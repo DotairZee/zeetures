@@ -615,13 +615,17 @@ replace rndv var0 1 4 setv ov01 var0 tick 10 kill ownr
 * the floor stops there (GRAV 0: resting, it was still counted as falling)
 * and roots where the launcher's seeds do (2 21 5: inorganic nutrient
 * 70-180), not in water and not where five trumpet flowers already grow
-* within 500 px; otherwise it rots back into the soil.
+* within 500 px; otherwise it rots back into the soil. It stands up from
+* where the seed lies, 23 left and 39 up, as the launcher's seed's does: the
+* script put the flower's top corner at the seed's, so it grew 39 px down
+* in the ground (late, 2026-12-29, beneath the incubator room; never seen
+* while the seeds did not root).
 scrp 2 21 4 6
 find doif wall eq 3 setv ov00 3 endi
 replace doif wall eq 3 setv ov00 2 setv grav 0 tick 20 endi
 scrp 2 21 4 9
 find doif ov00 eq 2 doif carr eq 0 doif grav eq 0 inst setv var0 posl setv var1 post new: simp trum 28
-replace doif ov00 eq 2 doif carr eq 0 doif grav eq 0 setv var4 0 doif rtyp eq 2 setv var4 1 endi doif intr lt 70 setv var4 1 endi doif intr gt 180 setv var4 1 endi setv rnge 500 setv var5 0 esee 2 24 3 addv var5 1 next targ ownr doif var5 ge 5 setv var4 1 endi doif var4 eq 1 addv ontr 5 kill ownr stop endi inst setv var0 posl setv var1 post new: simp trum 28
+replace doif ov00 eq 2 doif carr eq 0 doif grav eq 0 setv var4 0 doif rtyp eq 2 setv var4 1 endi doif intr lt 70 setv var4 1 endi doif intr gt 180 setv var4 1 endi setv rnge 500 setv var5 0 esee 2 24 3 addv var5 1 next targ ownr doif var5 ge 5 setv var4 1 endi doif var4 eq 1 addv ontr 5 kill ownr stop endi inst setv var0 posl setv var1 post subv var0 23 subv var1 39 new: simp trum 28
 
 * The volcano's lava under water (owner, 2026-12-16; volcano-waterlocks.cos,
 * after Jay Dino's Flood Volcano v2.0). Its flame (2 3 14) and its two

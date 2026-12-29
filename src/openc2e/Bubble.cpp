@@ -122,6 +122,11 @@ void Bubble::kill() {
 
 void Bubble::turnIntoSpeech() {
 	typingEnds = "Return";
+	// (nothing was typed: a bubble opened with Return, Engine::lettersMoveView)
+	if (getText().empty()) {
+		kill();
+		return;
+	}
 	newBubble((Agent*)world.hand(), true, getText());
 	// creatures in earshot of the hand hear the words in it (CreatureSpeech)
 	hearSpeech((Agent*)world.hand(), getText(), HEAR_HAND);

@@ -264,14 +264,14 @@ static std::pair<std::string, std::string> WriteEggGenomes(const std::vector<std
 // (2 5 2), whose scripts develop and hatch it. Its genomes are written to
 // the user data folder under short unique tokens for NEW: GENE. Used by the
 // Hatchery and by the Breeder's Kit ("lay an egg of this breed").
-bool LayC2Egg(const std::vector<std::vector<uint8_t>>& genomes, int gender, int frame, const std::string& token, std::string& err) {
+bool LayC2Egg(const std::vector<std::vector<uint8_t>>& genomes, int gender, int frame, const std::string& token, std::string& err, int atX) {
 	if (genomes.empty()) {
 		err = "no genome";
 		return false;
 	}
 	auto [mum, dad] = WriteEggGenomes(genomes, token);
 	frame = std::clamp(frame, 0, 16);
-	int x = rand_int32(5000, 5200);
+	int x = atX >= 0 ? atX : rand_int32(5000, 5200);
 	std::string script = fmt::format("new: simp eggs 8 {} 2000 0\n", frame * 8);
 	script += "pose 0\n"; // start of development; the egg's timer script advances it
 	script += "setv cls2 2 5 2\nsetv attr 195\n";

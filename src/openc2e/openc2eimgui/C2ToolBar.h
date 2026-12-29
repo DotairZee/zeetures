@@ -23,6 +23,8 @@ bool RunShortcut(int key, bool ctrl, bool shift);
 bool ShortcutAllowed(int key, bool ctrl, bool shift);
 // a key is being chosen in Preferences: keys and letters do nothing else
 bool CapturingShortcut();
+// W, A, S and D move the view, as the arrow keys do
+bool WasdMovesView();
 // the key that does an action ("save"), as shown in the menus, or ""
 std::string ShortcutText(const char* action);
 

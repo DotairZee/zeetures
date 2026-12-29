@@ -3159,7 +3159,10 @@ void BreedsPage() {
 		bool canLay = b->parts.count('a') && b->parts.count('b');
 		// the egg's sex (owner, 2026-11-11): either at random, or the one
 		// chosen, among the sexes the breed has parts for
-		static int s_eggSex = 0; // 0 either, 1 male, 2 female (as the egg carries it)
+		static int s_eggSex = 0; // 0 either, 1 male, 2 female (as the egg carries it), 3 one of each (late, 2026-12-29)
+		const bool bothSexes = b->male && b->female;
+		if (s_eggSex == 3 && !bothSexes)
+			s_eggSex = 0;
 		if (s_eggSex == 1 && !b->male)
 			s_eggSex = 0;
 		if (s_eggSex == 2 && !b->female)
@@ -3180,11 +3183,17 @@ void BreedsPage() {
 		ImGui::RadioButton("Male##eggsex", &s_eggSex, 1);
 		if (!b->male)
 			ImGui::EndDisabled();
+		ImGui::SameLine();
+		ImGui::BeginDisabled(!bothSexes);
+		ImGui::RadioButton("Pair##eggsex", &s_eggSex, 3);
+		ImGui::EndDisabled();
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip(bothSexes ? "Two eggs at once, a female and a male" : "This breed has pictures for one sex only.");
 		if (!canLay)
 			ImGui::BeginDisabled();
 		// developer aid: OPENC2E_TEST_BREED_LAY=1 lays one egg of the breed shown
 		static bool testLay = devenv("OPENC2E_TEST_BREED_LAY") != nullptr;
-		bool layNow = ImGui::Button("Lay an egg of this breed") || (testLay && canLay);
+		bool layNow = ImGui::Button(s_eggSex == 3 ? "Lay two eggs of this breed###lay" : "Lay an egg of this breed###lay") || (testLay && canLay);
 		if (layNow && testLay)
 			testLay = false;
 		if (layNow) {
@@ -3195,10 +3204,26 @@ void BreedsPage() {
 				std::string err;
 				static int s_laid = 0;
 				genome = GenomeWithBreed(genome, *b);
+				if (s_eggSex == 3) {
+					// (side by side, neither hiding the other)
+					const int x = rand_int32(5000, 5150);
+					int laid = 0;
+					for (int s : {2, 1})
+						if (err.empty() && LayC2Egg({genome}, s, rand_int32(0, 10), fmt::format("b{:02d}", s_laid++ % 100), err, x + 44 * laid))
+							laid++;
+					if (laid > 0 && b->imported)
+						Achievements::note("new_blood");
+					if (laid == 2)
+						Achievements::note("two_by_two");
+					s_breed_message = laid == 2 ? fmt::format("Laid two eggs of {} by the incubator, a female and a male.", BreedLabel(*b)) : laid == 1 ? "Laid the female egg, but couldn't lay the male: " + err : "Couldn't lay the eggs: " + err;
+					fmt::print("* {}\n", s_breed_message);
+				}
 				int sex = s_eggSex;
 				if (sex == 0) // either: at random among the sexes it has
 					sex = b->male && b->female ? rand_int32(1, 2) : b->female ? 2 : b->male ? 1 : rand_int32(1, 2);
-				if (LayC2Egg({genome}, sex, rand_int32(0, 10), fmt::format("b{:02d}", s_laid++ % 100), err)) {
+				if (sex == 3)
+					; // (laid above)
+				else if (LayC2Egg({genome}, sex, rand_int32(0, 10), fmt::format("b{:02d}", s_laid++ % 100), err)) {
 					if (b->imported)
 						Achievements::note("new_blood");
 					s_breed_message = fmt::format("Laid a {} egg of {} by the incubator.", sex == 2 ? "female" : "male", BreedLabel(*b));
@@ -3211,7 +3236,7 @@ void BreedsPage() {
 		if (!canLay)
 			ImGui::EndDisabled();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGuiUtils::SetTooltip(canLay ? "A new egg near the incubator from %s, wearing this breed's parts." : "This breed has no head or no body.",
+			ImGuiUtils::SetTooltip(!canLay ? "This breed has no head or no body." : s_eggSex == 3 ? "Two new eggs near the incubator from %s, wearing this breed's parts." : "A new egg near the incubator from %s, wearing this breed's parts.",
 				b->genome.empty() ? "the species' standard genome" : b->genome.c_str());
 		// (Caitlin, 2026-12-27: for artists to trace or draw over)
 		ImGui::BeginDisabled(BreedPictures::busy());

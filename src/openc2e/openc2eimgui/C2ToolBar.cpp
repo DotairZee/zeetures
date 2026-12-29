@@ -2532,6 +2532,30 @@ static void DrawWheelPreferences() {
 		writePlayerSetting("mousewheel", fmt::format("{},{},{},{}", (int)w[0], (int)w[1], (int)w[2], (int)w[3]));
 }
 
+// W, A, S and D move the view as well as the arrow keys (late, 2026-12-29),
+// "keys-wasd" 1; off as it comes, since a letter alone is the hand's speech
+bool WasdMovesView() {
+	return readPlayerSetting("keys-wasd") == "1";
+}
+
+static void DrawViewKeysPreferences() {
+	ImGui::SeparatorText("Moving the view");
+	static const char* const names[] = {"The arrow keys", "W, A, S, D, and the arrow keys"};
+	const int now = WasdMovesView() ? 1 : 0;
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("Moved by");
+	ImGui::SameLine(130);
+	ImGui::SetNextItemWidth(240);
+	if (ImGui::BeginCombo("##viewkeys", names[now])) {
+		for (int k = 0; k < 2; k++)
+			if (ImGui::Selectable(names[k], now == k) && k != now)
+				writePlayerSetting("keys-wasd", k ? "1" : "");
+		ImGui::EndCombo();
+	}
+	if (now)
+		ImGui::TextWrapped("To say something that starts with W, A, S, or D, press Return first. Any other letter still starts speech by itself.");
+}
+
 static void DrawKeysPreferences() {
 	auto& rows = bindings();
 	const auto& acts = actionDefs();
@@ -2717,7 +2741,9 @@ static void DrawKeysPreferences() {
 		s_capturing = -1;
 		s_keysNote.clear();
 		saveBindings();
+		writePlayerSetting("keys-wasd", "");
 	}
+	DrawViewKeysPreferences();
 	DrawWheelPreferences();
 	// developer aid: OPENC2E_KEYS_SHOT=file.bmp takes a picture of this tab
 	// after 40 frames (OPENC2E_OPEN_KITS=prefs:Keys opens it)

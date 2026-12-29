@@ -301,7 +301,7 @@ std::map<int, AgentRef> bubbles; // each speaker's bubble, by UNID
 // in any world, which a new world starts with when its preferences bring none
 // (pinKeys))
 static bool keySetting(const std::string& key) {
-	return key == "shortcuts" || key == "shortcuts-undo" || key == "shortcuts-clip" || key == "mousewheel";
+	return key == "shortcuts" || key == "shortcuts-undo" || key == "shortcuts-clip" || key == "mousewheel" || key == "keys-wasd";
 }
 static const char* const kKeysOwn = "keys-own";
 
@@ -563,7 +563,7 @@ void prepareWorldSettings(const std::filesystem::path& dir) {
 		// their keys are now the latest keys too (keySetting)
 		std::vector<std::string> lines = preferenceLines(dir / "settings.txt");
 		if (!ec && hasKey(lines, kKeysOwn))
-			for (const char* key : {"shortcuts", "shortcuts-undo", "shortcuts-clip", "mousewheel"}) {
+			for (const char* key : {"shortcuts", "shortcuts-undo", "shortcuts-clip", "mousewheel", "keys-wasd"}) {
 				std::string v;
 				for (auto& line : lines) {
 					std::istringstream l(line);

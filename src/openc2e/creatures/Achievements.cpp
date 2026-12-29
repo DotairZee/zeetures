@@ -72,6 +72,7 @@ const std::vector<Def>& table() {
 		{"encouragement", BREEDING, "A Little Encouragement", "Give a creature an aphrodisiac.", "", false, NO, 1, 1},
 		{"gone_not_forgotten", BREEDING, "Gone but Not Forgotten", "A baby hatches whose father died before they were conceived.", "", false, NO, 1, 3},
 		{"mixed_heritage", BREEDING, "Mixed Heritage", "A baby hatches whose parents were of different breeds.", "", false, NO, 1, 2},
+		{"two_by_two", BREEDING, "Two by Two", "Lay a pair of eggs of one breed at once.", "", false, NO, 1, 1},
 		{"making_waves", BREEDING, "Making Waves", "Two creatures conceive under water.", "", false, NO, 1, 2},
 		// (two species' young: Interbreeding.h)
 		{"star_crossed", BREEDING, "Star-Crossed", "A baby hatches whose parents were of two different species.", "", false, NO, 1, 2},
@@ -386,11 +387,12 @@ void writeBook() {
 		out << k << '\t' << e.date << '\t' << e.world << '\n';
 }
 
+static const char* const MONTHS[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+
 std::string today() {
 	std::time_t t = std::time(nullptr);
 	std::tm tm = *std::localtime(&t);
-	static const char* const months[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
-	return fmt::format("{} {} {}", tm.tm_mday, months[tm.tm_mon], tm.tm_year + 1900);
+	return fmt::format("{} {} {}", tm.tm_mday, MONTHS[tm.tm_mon], tm.tm_year + 1900);
 }
 
 void intoBook(const std::string& key) {
@@ -1100,6 +1102,18 @@ void noteStruckEgg(const std::string& genomeName) {
 }
 
 // ---- the book -----------------------------------------------------------------------
+
+int dateOrder(const std::string& date) {
+	std::istringstream l(date);
+	int day = 0, year = 0;
+	std::string month;
+	if (!(l >> day >> month >> year))
+		return 0;
+	for (int m = 0; m < 12; m++)
+		if (month == MONTHS[m])
+			return year * 10000 + (m + 1) * 100 + day;
+	return 0;
+}
 
 const std::map<std::string, BookEntry>& book() {
 	readBook();

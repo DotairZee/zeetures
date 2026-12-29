@@ -1523,6 +1523,74 @@ void Agent::fallingPassC2(bool addGravity) {
 		dragStepC2(r->type == 2);
 }
 
+// C2: an object falling past a ledge stops when the middle of its left or
+// right side comes down on the ledge's rock, though all of it hangs in the
+// open below. In the shaft beside the incubator room, whose right wall is the
+// rock under the dock, a ball with its edge a few pixels past the wall stayed
+// there in mid-air, 60 px under the floor (late, 2026-12-29: "small invisible
+// platform slightly into the shaft"). It is moved off sideways, 2 px a tick,
+// and falls on. Only what has nothing under its own middle for 8 px, and is
+// held on one side only (one held on both lies across a gap).
+int Agent::c2HungByEdge() {
+	if (engine.version != 2 || !world.map || family != 2 || carriedby || invehicle || outofroomsystem || !suffercollisions() || !sufferphysics() || accg <= 0)
+		return 0;
+	MetaRoom* m = world.map->metaRoomAt(x, y);
+	if (!m)
+		return 0;
+	const float cx = x + getWidth() / 2.0f, bottom = y + getHeight();
+	std::shared_ptr<Room> r = world.map->roomAt(cx, bottom - 1);
+	if (!r || r->type == 2)
+		return 0;
+	// (on its floor line, or near enough: the search below does not always see it)
+	if (r->floorpoints.size() && size > r->floorvalue && std::fabs(r->floorYatX(cx) - bottom) <= 8.0f)
+		return 0;
+	struct TestOnly {
+		bool was = s_nudging;
+		TestOnly() { s_nudging = true; }
+		~TestOnly() { s_nudging = was; }
+	} testOnly;
+	const int keepdir = lastcollidedirection;
+	auto blocked = [&](unsigned int side, int dx, int dy) {
+		Point deltapt(0, 0);
+		double delta = 1000000000;
+		bool collided = false;
+		findCollisionInDirection(side, m, boundingBoxPoint(side), dx, dy, deltapt, delta, collided, true);
+		return collided;
+	};
+	int way = 0;
+	if (!blocked(3, 0, 8)) {
+		const bool left = blocked(0, 0, 2), right = blocked(1, 0, 2);
+		if (left != right)
+			way = left ? 1 : -1;
+		// (nor into a wall on the other side)
+		if (way != 0 && blocked(way > 0 ? 1 : 0, 2 * way, 0))
+			way = 0;
+	}
+	lastcollidedirection = keepdir;
+	return way;
+}
+
+bool Agent::c2SlideOffEdge(bool look) {
+	static const bool off = devenv("OPENC2E_NO_EDGE_SLIDE") != nullptr; // (to compare)
+	static const bool watch = devenv("OPENC2E_WATCH_MIDAIR") != nullptr;
+	if (off || (!hungByEdge && !look))
+		return false;
+	const int way = c2HungByEdge();
+	if (way == 0) {
+		if (hungByEdge)
+			falling = true; // (off it)
+		hungByEdge = false;
+		return false;
+	}
+	if (watch && !hungByEdge)
+		fmt::print("* MIDAIR t{} {} hung by its {} edge at ({:.0f}, {:.0f}): slides off\n", world.tickcount, identify(), way > 0 ? "left" : "right", x, y);
+	hungByEdge = true;
+	velx = 0;
+	vely = 0;
+	moveTo(x + 2 * way, y);
+	return true;
+}
+
 // C2: a script has set this object's speed. In Creatures 2 every object moves,
 // then every script runs, and only then does gravity pull and drag slow what
 // is falling; so a push is weakened by one tick of both before the object
@@ -1587,6 +1655,8 @@ void Agent::c2StoppedInTheAir(bool landed) {
 	static const bool old = devenv("OPENC2E_OLD_MIDAIR_STOP") != nullptr;
 	static const bool watch = devenv("OPENC2E_WATCH_MIDAIR") != nullptr;
 	if (engine.version != 2 || !world.map || carriedby || invehicle || outofroomsystem)
+		return;
+	if (c2SlideOffEdge(true))
 		return;
 	if (!landed && sufferphysics() && accg > 0 && c2FreeBelow(2)) {
 		if (watch)
@@ -1677,6 +1747,12 @@ void Agent::physicsTickC2() {
 
 	if (dx != 0 || dy != 0)
 		falling = true;
+
+	// C2: one held in mid-air by a ledge at its side slides off it; now and
+	// then a resting thing that can be moved looks too, for those saved so
+	if (engine.version == 2 && family == 2 && !falling &&
+		(hungByEdge || ((attr & 3) && (world.tickcount + (unsigned int)getUNID() * 3) % 50 == 0)) && c2SlideOffEdge(true))
+		return;
 
 	// C2: an object at rest over open water sinks (owner, 2026-11-20: a toy,
 	// seeds and a tin lay on the east sea's surface). Objects stopped there

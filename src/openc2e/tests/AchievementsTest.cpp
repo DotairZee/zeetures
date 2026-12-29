@@ -80,3 +80,11 @@ TEST(Achievements, RecordRoundTrip) {
 	Achievements::save(fresh);
 	EXPECT_EQ(fresh.str(), "");
 }
+
+TEST(Achievements, DaysInTheBookSortByDate) {
+	EXPECT_EQ(Achievements::dateOrder("14 December 2026"), 20261214);
+	EXPECT_LT(Achievements::dateOrder("30 November 2026"), Achievements::dateOrder("2 December 2026"));
+	EXPECT_LT(Achievements::dateOrder("31 December 2026"), Achievements::dateOrder("1 January 2027"));
+	EXPECT_EQ(Achievements::dateOrder(""), 0);
+	EXPECT_EQ(Achievements::dateOrder("some day 2026"), 0);
+}

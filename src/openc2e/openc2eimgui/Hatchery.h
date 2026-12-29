@@ -6,7 +6,7 @@
 
 namespace Openc2eImgui {
 
-bool LayC2Egg(const std::vector<std::vector<uint8_t>>& genomes, int gender, int frame, const std::string& token, std::string& err);
+bool LayC2Egg(const std::vector<std::vector<uint8_t>>& genomes, int gender, int frame, const std::string& token, std::string& err, int atX = -1); // (atX: where it lies; -1, anywhere by the incubator)
 
 bool IsHatcheryEnabled();
 bool IsHatcheryOpen(); // (minimized too)

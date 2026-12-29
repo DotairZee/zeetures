@@ -13,6 +13,7 @@
 #include "World.h"
 #include "creatures/Achievements.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/CreatureSpeech.h"
 #include "historyManager.h"
 
 #include <algorithm>
@@ -22,6 +23,7 @@
 #include <fmt/format.h>
 #include <imgui.h>
 #include <string>
+#include <vector>
 
 namespace Openc2eImgui {
 
@@ -31,6 +33,14 @@ int s_category = -1; // -1: all
 bool s_showEarned = true, s_showNotYet = true, s_showSecrets = true;
 std::string s_scrollTo; // an achievement to bring into view (its notice clicked)
 double s_chimeAt = -1; // when the chime began (ImGui time), or -1
+
+// the order they are listed in (late, 2026-12-29: "by newest/by time that
+// you got it"), kept as "achievements-sort"
+enum Order { BY_KIND, NEWEST, OLDEST };
+const char* const ORDERS[] = {"By kind", "Newest first", "Oldest first"};
+int order() {
+	return std::clamp(atoi(readPlayerSetting("achievements-sort").c_str()), (int)BY_KIND, (int)OLDEST);
+}
 
 const ImU32 GOLD = IM_COL32(222, 178, 64, 255), GOLD_DARK = IM_COL32(120, 92, 30, 255);
 const ImU32 GREY = IM_COL32(80, 80, 86, 255);
@@ -100,6 +110,17 @@ void filters() {
 				s_category = c;
 		ImGui::EndCombo();
 	}
+	ImGui::SameLine(0, 8);
+	ImGui::SetNextItemWidth(120);
+	const int now = order();
+	if (ImGui::BeginCombo("##order", ORDERS[now])) {
+		for (int k = BY_KIND; k <= OLDEST; k++)
+			if (ImGui::Selectable(ORDERS[k], now == k))
+				writePlayerSetting("achievements-sort", k == BY_KIND ? "" : std::to_string(k));
+		ImGui::EndCombo();
+	}
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Newest and oldest go by when each was earned. Those not earned yet come after.");
 	ImGui::SameLine(0, 14);
 	ImGui::Checkbox("Earned", &s_showEarned);
 	ImGui::SameLine(0, 10);
@@ -119,7 +140,29 @@ void list(bool allWorlds) {
 	ImGui::TableSetupColumn("Achievement", ImGuiTableColumnFlags_WidthStretch);
 	ImGui::TableSetupColumn("Earned", ImGuiTableColumnFlags_WidthFixed, 150);
 	std::string scrollTo = s_scrollTo;
-	for (auto& d : Achievements::table()) {
+	std::vector<const Achievements::Def*> rows;
+	for (auto& d : Achievements::table())
+		rows.push_back(&d);
+	if (const int by = order(); by != BY_KIND) {
+		// (when it was earned: this world's tick, or the day in the book; those
+		// found already true came before all others; -1, not yet)
+		auto when = [&](const Achievements::Def* d) -> long long {
+			if (allWorlds) {
+				auto it = book.find(d->key);
+				return it == book.end() ? -1 : Achievements::dateOrder(it->second.date);
+			}
+			const Achievements::Earned* e = Achievements::earned(d->key);
+			return !e ? -1 : e->alreadyTrue ? 0 : (long long)e->tick;
+		};
+		std::stable_sort(rows.begin(), rows.end(), [&](const Achievements::Def* l, const Achievements::Def* r) {
+			const long long a = when(l), b = when(r);
+			if ((a < 0) != (b < 0))
+				return b < 0;
+			return by == NEWEST ? a > b : a < b;
+		});
+	}
+	for (const Achievements::Def* row : rows) {
+		const Achievements::Def& d = *row;
 		if (s_category >= 0 && d.category != s_category && scrollTo != d.key)
 			continue;
 		const Achievements::Earned* e = allWorlds ? nullptr : Achievements::earned(d.key);

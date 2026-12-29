@@ -38,7 +38,7 @@ Zeetures runs the world of Creatures 2 from your own copy of the game, with crea
 - **Any letters, then Return:** the hand speaks. Backspace corrects.
 - **Ctrl+R:** say the last thing you typed again.
 - **Ctrl+S:** save the world (as File > Save World).
-- **Arrow keys:** move the view.
+- **Arrow keys:** move the view. W, A, S, and D can as well: choose them in File > Preferences > Keys, under Moving the view. A creature still hears words that start with those letters if you press Return before you type.
 - **Ctrl+0:** zoom back to actual size.
 - **F1:** this Help.
 - **F9:** record a clip of what you see, and stop. **F10:** save the last 30 seconds as one. See [[Recording a clip]].
@@ -245,7 +245,7 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 - **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
-- **Keys:** which key does what, and what the mouse wheel does. Each world keeps its own.
+- **Keys:** which key does what, whether W, A, S, and D move the view, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
 - **Updates:** checking for new versions and installing them by themselves, and a button to check now.
 
@@ -1422,7 +1422,7 @@ Two pages: **Eggs**, every egg you can hatch, on its shelf (norns, grendels, ett
 Every breed you have, by kind.
 
 - **Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-- **Lay an egg of this breed,** of either sex or the one you choose.
+- **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 - **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
 - **Flight:** whether the breed can fly, and how (see [[Flying]]). Its nests on the shelf wear a badge to show it. It can also be set on an egg's card.
 - **Save pictures as PNGs:** every picture of its body parts as a file of its own, sorted by sex, age, and part, to trace or draw over in a paint program. You choose the folder. The Breed Builder takes them back (Advanced, on the Sprites tab).
@@ -1750,6 +1750,7 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
 
 - **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
+- **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
 - **Secrets** show only a hint until they are earned, in any of your worlds.
 - **Stars** after a name say how hard it is: one is easy; four, rare or long in the making.
 - **Counting up:** some count toward a number (tickles, kinds of weather, hatchings); a bar shows how far.

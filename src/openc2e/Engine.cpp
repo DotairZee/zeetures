@@ -2087,6 +2087,14 @@ void Engine::update() {
 //                     compare how creatures learn)
 //   wordsall          prints each creature's words known and temperament
 // For recording scripted shots with OPENC2E_RECORD.
+// a key held down now; the director's "holdkey" holds one too
+static std::map<int, uint64_t> s_heldForTest; // key -> until (ms)
+static bool keyHeld(int key) {
+	if (auto it = s_heldForTest.find(key); it != s_heldForTest.end() && engine.get_ticks_msec() < it->second)
+		return true;
+	return get_backend()->keyDown((Openc2eKeycode)key);
+}
+
 static void dumpRooms(int x0, int y0, int x1, int y1); // (below)
 
 static void runDirector() {
@@ -3323,6 +3331,24 @@ static void runDirector() {
 			int n = 0;
 			if (l >> n && n >= 1 && n <= 12)
 				fmt::print("* Director F{}: {}\n", n, Openc2eImgui::RunShortcut(OPENC2E_KEY_F1 + n - 1, false, false) ? "ran" : "nothing");
+		} else if (cmd == "holdkey") { // a letter key held on the world: "holdkey W 1.5" (seconds)
+			std::string k;
+			double sec = 0;
+			if (l >> k >> sec && k.size() == 1 && std::isalpha((unsigned char)k[0])) {
+				BackendEvent e;
+				e.type = eventrawkeydown;
+				e.key = OPENC2E_KEY_A + (std::toupper((unsigned char)k[0]) - 'A');
+				s_heldForTest[e.key] = engine.get_ticks_msec() + (uint64_t)(sec * 1000);
+				engine.handleRawKeyDown(e);
+				engine.handleTypedLetter((char32_t)std::tolower((unsigned char)k[0]));
+				fmt::print("* Director holdkey {}: view at {},{}, typing {}\n", k, (int)engine.camera->getX(), (int)engine.camera->getY(), world.focusagent ? "yes" : "no");
+			}
+		} else if (cmd == "return") { // Return pressed on the world
+			BackendEvent e;
+			e.type = eventrawkeydown;
+			e.key = OPENC2E_KEY_RETURN;
+			engine.handleRawKeyDown(e);
+			fmt::print("* Director return: view at {},{}, typing {}\n", (int)engine.camera->getX(), (int)engine.camera->getY(), world.focusagent ? "yes" : "no");
 		} else if (cmd == "putallback") { // Preferences > Objects > Put All Back (HandMovable.h)
 			HandMovable::putAllBack();
 		} else if (cmd == "ctrlkey") { // a letter pressed with Ctrl, as the Keys tab has it ("ctrlkey Z")
@@ -3685,6 +3711,12 @@ bool Engine::tick() {
 	return needupdate;
 }
 
+// W, A, S and D move the view, as the arrow keys do, unless the hand is
+// typing: then they are letters like any other
+bool Engine::lettersMoveView() {
+	return version == 2 && !world.focusagent && Openc2eImgui::WasdMovesView();
+}
+
 void Engine::handleKeyboardScrolling() {
 	// keyboard-based scrolling (not while a box in a window is typed in: its
 	// arrow keys are its own)
@@ -3714,6 +3746,18 @@ void Engine::handleKeyboardScrolling() {
 				wasdMode = false;
 				break;
 		}
+	}
+
+	// C2: W, A, S and D too, when the player chose them (Preferences > Keys;
+	// late, 2026-12-29), not with Ctrl (Ctrl+S saves). Asked of the keyboard,
+	// as the arrow keys are: a key let go while a window has the keyboard
+	// never reaches handleRawKeyUp.
+	if (lettersMoveView() && !Openc2eImgui::CapturingShortcut() && !get_backend()->keyDown(OPENC2E_KEY_CTRL)) {
+		wasdMode = true;
+		w_down = keyHeld(OPENC2E_KEY_W);
+		a_down = keyHeld(OPENC2E_KEY_A);
+		s_down = keyHeld(OPENC2E_KEY_S);
+		d_down = keyHeld(OPENC2E_KEY_D);
 	}
 
 	// check keys
@@ -3958,6 +4002,10 @@ void Engine::handleTypedLetter(char32_t u) {
 		swallowSpace = false;
 		return;
 	}
+	if (swallowLetter) {
+		swallowLetter = false;
+		return;
+	}
 	if (Openc2eImgui::CapturingShortcut())
 		return;
 	// the game's scripts get the letter in Windows-1252, when it has one
@@ -4020,6 +4068,7 @@ bool Engine::ctrlShortcut(int key) {
 
 void Engine::handleRawKeyDown(BackendEvent& event) {
 	swallowSpace = false;
+	swallowLetter = false;
 	if (version == 2) {
 		// the player's shortcuts (File > Preferences > Keys: Ctrl+S, Ctrl+R,
 		// Ctrl+0, F1, F12 and Space to pause, unless changed); a letter or
@@ -4030,6 +4079,18 @@ void Engine::handleRawKeyDown(BackendEvent& event) {
 			// (Space's own letter, which follows, would start a speech bubble)
 			swallowSpace = event.key == OPENC2E_KEY_SPACE;
 			return;
+		}
+		// (W, A, S and D moving the view say nothing; Return then opens an
+		// empty speech bubble, for words that begin with one of them)
+		if (lettersMoveView() && !ctrl) {
+			if (event.key == OPENC2E_KEY_W || event.key == OPENC2E_KEY_A || event.key == OPENC2E_KEY_S || event.key == OPENC2E_KEY_D) {
+				swallowLetter = true;
+				return;
+			}
+			if (event.key == OPENC2E_KEY_RETURN) {
+				Bubble::newBubble(world.hand(), false, std::string());
+				return;
+			}
 		}
 	} else {
 		// C1: Ctrl+0 shows the world at its actual size; F12 switches full

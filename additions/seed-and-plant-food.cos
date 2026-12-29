@@ -71,6 +71,14 @@ scrp 2 24 4 12
   doif ov00 eq 1 snde chwp stim writ from 0 255 0 0 73 30 79 20 37 30 1 10 setv ov00 3 endi
 endm
 
+* Trumpet flowers that grew in the ground (late, 2026-12-29): those from the
+* flower's own seed stood 39 px too low and 23 too far right
+* (script-patches.txt). Those that did are set up on the floor.
+enum 2 24 3
+  setv var0 post addv var0 hght setv var1 flor subv var0 var1
+  doif var0 gt 20 doif var0 lt 60 doif rtyp ne 2 negv var0 mvby -23 var0 endi endi endi
+next
+
 * Pollinated, they seed (2026-12-14). The teal pod plant and the trumpet
 * flower set seed (OV00 2: a volley of seeds, then back to flowering, or
 * withering after their last) on event 20, which nothing in Zeetures

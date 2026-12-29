@@ -70,8 +70,10 @@ class Engine {
 	// a letter typed (any language), as from the keyboard
 	void handleTypedLetter(char32_t letter);
 	bool ctrlShortcut(int key);
+	bool swallowLetter = false; // the W, A, S or D key moved the view: its letter is not speech
 	bool swallowSpace = false; // the Space key was a shortcut: its letter is not speech // (an Openc2eKeycode)
 	void handleRawKeyDown(BackendEvent& event);
+	bool lettersMoveView(); // W, A, S and D move the view (Preferences > Keys)
 	std::map<std::string, caosValue> eame_variables; // non-serialised
 
 	std::shared_ptr<class NetBackend> net;

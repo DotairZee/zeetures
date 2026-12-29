@@ -105,6 +105,7 @@ struct BookEntry {
 	std::string world;
 };
 const std::map<std::string, BookEntry>& book();
+int dateOrder(const std::string& date); // "14 December 2026" as 20261214, to sort by; 0 if it is no date
 bool bookWritable(); // false while a developer switch is set
 
 // ---- the interface ----------------------------------------------------------

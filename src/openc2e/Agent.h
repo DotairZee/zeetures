@@ -246,6 +246,7 @@ class Agent : public std::enable_shared_from_this<Agent> {
 
 	bool falling : 1; // TODO: icky hack, possibly
 	bool moved_last_tick : 1; // TODO: icky hack
+	bool hungByEdge = false; // C2: sliding off a ledge that holds it by one side (c2SlideOffEdge)
 	unsigned char wedgedStops = 0; // C2: physics stops in a row with its box across a wall (see physicsTickC2)
 	std::weak_ptr<class Room> roomcache[5];
 
@@ -347,6 +348,8 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	bool c2FreeBelow(int px = 2); // C2: nothing under the box for px (a test only)
 	bool c2BoxAcrossWall(); // C2: a wall runs through the box (a test only)
 	void c2StoppedInTheAir(bool landed);
+	int c2HungByEdge(); // C2: held up only by one side on another room's floor: the way off it, -1 or 1; 0 if not (a test only)
+	bool c2SlideOffEdge(bool look); // C2: moves an object so held a step off it
 
 	virtual void tick();
 	virtual void kill();
