@@ -92,6 +92,8 @@ std::vector<std::string> OwnThings() {
 		out.push_back("Gifts: " + named(gifts));
 	if (!recipes.empty())
 		out.push_back("Ready-made rules: " + named(recipes));
+	if (!t.ways.empty())
+		out.push_back(HabitsNow() < 0 ? "Habits of their own" : HabitsNow() == 0 ? "None of their kind's habits" : "Another kind's habits");
 	if (!t.rules.empty())
 		out.push_back("Rules of their own");
 	if (!morphs.empty())

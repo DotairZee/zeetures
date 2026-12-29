@@ -40,6 +40,7 @@
 #include "creatures/Hopping.h"
 #include "creatures/GenomeTraits.h"
 #include "creatures/Heredity.h"
+#include "creatures/Nature.h"
 #include "creatures/Lightning.h"
 #include "creatures/MindGenes.h"
 #include "creatures/Nursing.h"
@@ -1028,6 +1029,36 @@ void BeNature(int which) {
 	else
 		BeA(NO_CHARACTER, true);
 }
+float HabitNow(int way) {
+	auto it = s_proj.traits.ways.find(::Nature::wayKey(way));
+	return it != s_proj.traits.ways.end() ? it->second : ::Nature::usual((::Nature::Kind)HabitsOfKind(), way);
+}
+void SetHabit(int way, float strength) {
+	if (std::fabs(strength - ::Nature::usual((::Nature::Kind)HabitsOfKind(), way)) < 0.03f)
+		s_proj.traits.ways.erase(::Nature::wayKey(way));
+	else
+		s_proj.traits.ways[::Nature::wayKey(way)] = strength;
+}
+int HabitsOfKind() {
+	MakeGenes();
+	return s_read ? (int)::Nature::kindOf(s_read.get()) : s_proj.species == 1 ? ::Nature::BULBOUS : s_proj.species == 2 ? ::Nature::ETTIN : ::Nature::NORN;
+}
+int HabitsNow() {
+	for (int k = ::Nature::NORN; k <= ::Nature::ETTIN; k++) {
+		bool is = true;
+		for (int w = 0; w < ::Nature::WAYS && is; w++)
+			is = std::fabs(HabitNow(w) - ::Nature::usual((::Nature::Kind)k, w)) < 0.03f;
+		if (is)
+			return k;
+	}
+	return -1;
+}
+void BeHabits(int whose) {
+	Change();
+	for (int w = 0; w < ::Nature::WAYS; w++)
+		SetHabit(w, ::Nature::usual((::Nature::Kind)whose, w));
+	ChangedText();
+}
 int DialNow(const std::string& key) {
 	auto it = s_proj.dials.find(key);
 	return it == s_proj.dials.end() ? 0 : it->second;
@@ -1077,6 +1108,14 @@ std::vector<std::string> ChangesInWords() {
 		out.push_back(fmt::format("Lifespan: {} times as long", std::round(std::pow(4.0f, v) * 100) / 100));
 	dial("size", "Size"), dial("metabolism", "Metabolism"), dial("immunity", "Immunity"), dial("fertility", "Fertility");
 	draws("Seasons", s_proj.traits.season, "little changed by the seasons", "much changed by the seasons");
+	draws("Ageing", s_proj.traits.ageing, "early", "late");
+	draws("Brain at birth", s_proj.traits.brainGrowth, "less grown", "more grown");
+	draws("Brain's resilience", s_proj.traits.brainResilience, "fragile", "hardy");
+	for (int w = 0; w < ::Nature::WAYS; w++)
+		if (auto it = s_proj.traits.ways.find(::Nature::wayKey(w)); it != s_proj.traits.ways.end())
+			out.push_back(fmt::format("{}: {}", ::Nature::wayName(w), it->second < 0.1f ? "never" : it->second < 0.7f ? "a little" : it->second > 1.3f ? "strongly" : "yes"));
+	if (s_proj.traits.stock)
+		out.push_back(s_proj.traits.stock > 4 ? "Founders from a small herd" : "Founders all of one family");
 	if (const int b = s_proj.dials.count("breathes") ? s_proj.dials.at("breathes") : 0)
 		out.push_back(b == 1 ? "Breathes air and water" : "Breathes only water");
 	if (s_proj.milkOnly)
@@ -1094,6 +1133,11 @@ std::vector<std::string> ChangesInWords() {
 }
 
 namespace {
+
+bool HealthGene(const std::string& key) {
+	const Heredity::Locus* l = Heredity::findLocus(key);
+	return l && std::string(l->group) == "health";
+}
 
 void NaturePage() {
 	Choices();
@@ -1333,6 +1377,8 @@ void NaturePage() {
 			s_proj.cutGenes.clear(), s_proj.geneBytes.clear(), s_proj.addedGenes.clear();
 			s_proj.milkOnly = false;
 			t.temperament = {}, t.mind = {}, t.season = {};
+			t.ageing = {}, t.brainGrowth = {}, t.brainResilience = {}, t.ways.clear(), t.stock = 0;
+			std::erase_if(t.founders, [](auto& f) { return HealthGene(f.first); });
 			Changed();
 		}
 		std::string all;
@@ -1691,6 +1737,119 @@ void BodyPage() {
 	ImGui::EndChild();
 }
 
+// ---- Habits and family -------------------------------------------------------------------
+
+void HabitsPage() {
+	MakeGenes();
+	BreedTraits::Traits& t = s_proj.traits;
+	const float full = ImGui::GetContentRegionAvail().x;
+	const bool narrow = full < 1040;
+	const float wide = narrow ? full - ImGui::GetStyle().ScrollbarSize : std::floor(full * 0.54f), top = ImGui::GetCursorPosY();
+	const int own = HabitsOfKind(), now = HabitsNow();
+	static const char* const whose[] = {"None, as norns", "Bulbous grendels'", "Boney grendels'", "Grouchy grendels'", "Ettins'"};
+	BeginPanel("habits", ImVec2(narrow ? 0 : wide - 8, 0));
+	s_dialWide = std::clamp(wide - 8 - 286 - 24 - 150, 150.f, 260.f);
+	const float words = wide - 8 - 286 - s_dialWide - 24;
+	Heading("Habits");
+	Hint("What grendels and ettins do by nature, each a gene. Any breed can have any of them, as strong as you like. Their young by a creature without a habit have it about half as strong.");
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("All of them at once");
+	ImGui::SameLine(160);
+	ImGui::SetNextItemWidth(190);
+	if (ImGui::BeginCombo("##whose", now < 0 ? "a mixture" : whose[now])) {
+		for (int k = 0; k < 5; k++)
+			if (ImGui::Selectable(fmt::format("{}{}", whose[k], k == own ? " (their own)" : "").c_str(), k == now) && k != now)
+				BeHabits(k);
+		ImGui::EndCombo();
+	}
+	for (int w = 0; w < ::Nature::WAYS; w++) {
+		// (a heading for each group of kinds whose usual habits they are)
+		std::string of;
+		static const char* const kinds[] = {"", "bulbous grendels", "Boney grendels", "Grouchy grendels", "ettins"};
+		auto group = [](int way) {
+			int g = 0;
+			for (int k = 1; k < 5; k++)
+				g |= (way >= 0 && ::Nature::usual((::Nature::Kind)k, way) > 0) << k;
+			return g;
+		};
+		if (const int g = group(w); g != group(w - 1)) {
+			for (int k = 1; k < 5; k++)
+				if (g >> k & 1)
+					of += (of.empty() ? "Usual in " : g >> (k + 1) ? ", " : " and ") + std::string(kinds[k]);
+			ImGui::Spacing();
+			ImGui::TextColored(ImColor(GOLD), "%s", of.c_str());
+		}
+		const float usual = ::Nature::usual((::Nature::Kind)own, w);
+		float v = HabitNow(w);
+		const Words says{v < 0.1f ? "Never." : v < 0.7f ? "A little." : v <= 1.3f ? "Yes." : "Strongly.", std::fabs(v - usual) > 0.3f};
+		ImGui::PushID(w);
+		if (Row(::Nature::wayName(w), "Never", "Strongly", v, 0, 2, usual, nullptr, says, ::Nature::waySays(w), words)) {
+			SetHabit(w, v < 0.1f ? 0 : v);
+			ChangedText(!ImGui::IsMouseDown(ImGuiMouseButton_Left));
+		}
+		ImGui::PopID();
+	}
+	ImGui::Spacing();
+	if (!narrow) {
+		ImGui::EndChild();
+		ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + wide, top));
+		BeginPanel("family", ImVec2(0, 0));
+		s_dialWide = std::clamp(full - wide - 286 - 24 - 90, 90.f, 176.f);
+	}
+	const float beside = narrow ? words : std::max(80.f, full - wide - 286 - s_dialWide - 24);
+	Heading("Growing up");
+	auto grow = [&](const char* name, const char* low, const char* high, BreedTraits::Draw& d, const char* lowWord, const char* highWord, const char* about) {
+		Row(name, low, high, d.middle, -2, 2, 0, &d.spread, HowMuch(d.middle, lowWord, highWord), about, beside);
+	};
+	grow("Ageing", "Early", "Late", t.ageing, "early", "late", "How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.");
+	grow("Young brain", "Small", "Grown", t.brainGrowth, "less grown", "more grown", "How far their brain has grown when they hatch. It goes on growing as they learn and play.");
+	grow("Resilience", "Fragile", "Hardy", t.brainResilience, "fragile", "hardy", "How well their brain stands up to illness, injury, and old age.");
+	ImGui::Spacing();
+	Heading("Founding stock");
+	for (auto [name, n] : {std::pair<const char*, int>{"Unrelated", 0}, {"A small herd", 8}, {"One family", 4}}) {
+		if (n)
+			Along(ButtonWidth(name));
+		if (Choice(name, t.stock == n) && t.stock != n) {
+			Change();
+			t.stock = n;
+			ChangedText();
+		}
+	}
+	Hint(t.stock == 0 ? "The creatures who hatch from the breed's eggs are no kin. Their young are healthy unless you breed close relatives." : t.stock > 4 ? "They come from eight ancestors, as a rare breed might: any two are kin, as cousins are. Bring in others now and then." : "They come from four ancestors: any two are as brother and sister. Bred only with each other, the line weakens within a few generations.");
+	ImGui::Spacing();
+	Heading("Hidden weaknesses");
+	Hint("Harmful genes, carried unseen: only a creature with two copies is ill from one. They come out when close relatives breed.");
+	static const std::vector<std::pair<const char*, float>> carried = {{"By chance, as any", -1}, {"None carry it", 0}, {"Half carry it", 0.25f}, {"All carry it", 0.5f}};
+	for (auto& l : Heredity::loci()) {
+		if (!HealthGene(l.key))
+			continue;
+		auto it = t.founders.find(l.key);
+		int is = 0;
+		for (size_t k = 1; k < carried.size(); k++)
+			if (it != t.founders.end() && std::fabs(it->second - carried[k].second) < 0.01f)
+				is = (int)k;
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextUnformatted(l.name);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("%s", l.description);
+		ImGui::SameLine(150);
+		ImGui::SetNextItemWidth(std::min(190.f, ImGui::GetContentRegionAvail().x));
+		if (ImGui::BeginCombo(fmt::format("##{}", l.key).c_str(), carried[is].first)) {
+			for (size_t k = 0; k < carried.size(); k++)
+				if (ImGui::Selectable(carried[k].first, (int)k == is) && (int)k != is) {
+					Change();
+					if (k == 0)
+						t.founders.erase(l.key);
+					else
+						t.founders[l.key] = carried[k].second;
+					ChangedText();
+				}
+			ImGui::EndCombo();
+		}
+	}
+	ImGui::EndChild();
+}
+
 // ---- Every gene --------------------------------------------------------------------------
 
 const char* KindOf(const RawGene& g) {
@@ -2025,9 +2184,9 @@ void EveryGene() {
 void GenomeTab() {
 	static int page = 0;
 	ImGui::Spacing();
-	static const char* pages[] = {"Nature", "Body and gifts", "Every gene"};
-	static const char* about[] = {"What they are like, and how strongly they feel each need.", "What the breed can do, what that costs them, and what their young get.", "The genome itself, gene by gene."};
-	for (int i = 0; i < 3; i++) {
+	static const char* pages[] = {"Nature", "Habits and family", "Body and gifts", "Every gene"};
+	static const char* about[] = {"What they are like, and how strongly they feel each need.", "What they do by nature, how they grow up, and how closely the first of them are related.", "What the breed can do, what that costs them, and what their young get.", "The genome itself, gene by gene."};
+	for (int i = 0; i < 4; i++) {
 		if (Choice(pages[i], page == i) || s_goPage == pages[i])
 			page = i, s_goPage.clear();
 		ImGui::SameLine(0, 4);
@@ -2038,6 +2197,8 @@ void GenomeTab() {
 	if (page == 0)
 		NaturePage();
 	else if (page == 1)
+		HabitsPage();
+	else if (page == 2)
 		BodyPage();
 	else
 		EveryGene();

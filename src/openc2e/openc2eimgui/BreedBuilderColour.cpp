@@ -11,6 +11,7 @@
 #include "BreedBuilderInternal.h"
 #include "ImGuiUtils.h"
 #include "creatures/Heredity.h"
+#include "creatures/Nature.h"
 #include "creatures/Pigment.h"
 #include "creatures/SkeletalCreature.h"
 #include "fileformats/ImageUtils.h"
@@ -436,6 +437,28 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 	pick("Tone genes", "The colour of a monochrome coat. Unseen without one.", tones);
 	pick("Print depth", "How bold a speckled creature's print is. Unseen without it.", {{"any, as in the game", {}}, {"faint", {{"printdepth", 0.f}}}, {"in between", {{"printdepth", 0.5f}}}, {"bold", {{"printdepth", 1.f}}}});
 	ImGui::Spacing();
+	Heading("White patches");
+	Hint("Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.");
+	static const char* const places[8] = {"Feet", "Shins", "Face", "Tail tip", "Tail", "Hands", "Upper arms", "Body"};
+	static const char* const needs[8] = {"", "Only with white feet.", "", "", "Only with a white tail tip.", "", "Only with white hands.", ""};
+	for (int i = 0; i < 8; i++) {
+		int& patch = s_proj.traits.patches[i];
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextUnformatted(places[i]);
+		if (*needs[i] && ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("%s", needs[i]);
+		ImGui::SameLine(100);
+		for (int k = -1; k <= 1; k++) {
+			if (k > -1)
+				ImGui::SameLine(0, 4);
+			if (Choice(fmt::format("{}##patch{}", k < 0 ? "By chance" : k ? "White" : "Coloured", i).c_str(), patch == k) && patch != k) {
+				Change();
+				patch = k;
+				ChangedText();
+			}
+		}
+	}
+	ImGui::Spacing();
 	ImGui::Separator();
 	AgePanel();
 	ImGui::EndChild();
@@ -495,6 +518,7 @@ void PreviewPanel() {
 	const std::string want = fmt::format("{}|{}|{}|{}|{}|{}", s_dir.string(), s_gen, s_textGen, age, shown, clutch);
 	if (want != madeFor && !(ImGui::IsMouseDown(ImGuiMouseButton_Left) && gen && ImGui::GetFrameCount() % 8)) {
 		madeFor = want, gen++;
+		::Nature::tryingPatches(s_proj.traits.patches);
 		for (int f = 0; f < 2; f++)
 			pair[f] = Coloured(age, f == 0, copies, "pair");
 		std::mt19937 rng(clutch);

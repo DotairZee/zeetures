@@ -593,7 +593,7 @@ bool NatureByHand(const Project& p) {
 	return !p.genomeFile.empty() || !p.geneBytes.empty() || !p.cutGenes.empty() || !p.addedGenes.empty();
 }
 bool AdvancedBits(const Project& p) {
-	if (NatureByHand(p) || !p.traits.rules.empty() || p.traits.egg.kind == BreedTraits::Egg::STOCK || !p.traits.egg.picture.empty() || !p.traits.voice.sounds.empty() || BreedTraits::foundersSet(p.traits))
+	if (NatureByHand(p) || !p.traits.rules.empty() || p.traits.egg.kind == BreedTraits::Egg::STOCK || !p.traits.egg.picture.empty() || !p.traits.voice.sounds.empty() || BreedTraits::foundersSet(p.traits) || !p.traits.ageing.usual() || !p.traits.brainGrowth.usual() || !p.traits.brainResilience.usual() || p.traits.patches != BreedTraits::Traits().patches)
 		return true;
 	for (auto& t : p.tint)
 		if (t.on)
@@ -1761,6 +1761,7 @@ void NaturePage() {
 		BeNature(Any((int)Natures().size()));
 		for (auto& key : {"size", "lifespan", "fertility"})
 			SetDial(key, (Any(3) - 1) * 50, true);
+		BeHabits(Any(3) ? HabitsOfKind() : Any(5));
 	}
 	if (now < 0 || byHand) {
 		ImGui::TextColored(ImColor(GOLD), "Set in Advanced.");
@@ -1805,6 +1806,17 @@ void NaturePage() {
 			about = about.empty() ? "Set in Advanced." : "Set in Advanced. " + about;
 		if (const int to = Pick(label, choices, k, about); to >= 0)
 			SetDial(key, (to - 1) * 50, std::string(key) == "size");
+	}
+	Section("Their habits, and their family");
+	static const char* const does[5] = {"None of a grendel's or an ettin's: they do as they please.", "They lie up by day, and prowl after norns by night; they steal eggs, and carry germs.", "They run in a pack, hunt the weak, and steal food; they learn words fast, and are easily won over.", "Loners and thieves, deaf to the hand, who hardly breed. Not for a breed you mean to teach.", "They hoard, mind machines and eggs, and carry food to the hungry."};
+	const int habits = HabitsNow();
+	if (const int to = Pick("Habits", {"None", "Bulbous grendel", "Boney grendel", "Grouchy grendel", "Ettin"}, habits, habits < 0 ? "A mixture, set in Advanced." : std::string(habits == HabitsOfKind() ? "As their kind. " : "") + does[habits]); to >= 0 && to != habits)
+		BeHabits(to);
+	int& stock = s_proj.traits.stock;
+	if (const int to = Pick("Founders", {"Unrelated", "Small herd", "One family"}, stock == 0 ? 0 : stock > 4 ? 1 : 2, stock == 0 ? "The first of them are no kin." : stock > 4 ? "All are kin, as cousins are: a rare breed." : "All are as brother and sister: their line soon weakens."); to >= 0) {
+		OneChange change;
+		stock = to == 0 ? 0 : to == 1 ? 8 : 4;
+		ChangedText();
 	}
 }
 
@@ -2086,7 +2098,7 @@ void FinishPage() {
 				}
 		row("Colour", colours.empty() ? "As they are" : Capital(ListOf(colours)), 3);
 		const int nature = NatureNow(), size = Third(DialNow("size")), life = Third(DialNow("lifespan")), eggs = Third(DialNow("fertility"));
-		row("Nature", ListOf({nature < 0 || NatureByHand(s_proj) ? "Set in Advanced" : Natures()[nature].name, size == 0 ? "small" : size == 2 ? "large" : "", life == 0 ? "short lives" : life == 2 ? "long lives" : "", eggs == 0 ? "few eggs" : eggs == 2 ? "many eggs" : ""}), 4);
+		row("Nature", ListOf({nature < 0 || NatureByHand(s_proj) ? "Set in Advanced" : Natures()[nature].name, size == 0 ? "small" : size == 2 ? "large" : "", life == 0 ? "short lives" : life == 2 ? "long lives" : "", eggs == 0 ? "few eggs" : eggs == 2 ? "many eggs" : "", HabitsNow() < 0 ? "habits of their own" : HabitsNow() != HabitsOfKind() ? std::array<const char*, 5>{"no grendel's or ettin's habits", "a bulbous grendel's habits", "a Boney grendel's habits", "a Grouchy grendel's habits", "an ettin's habits"}[HabitsNow()] : "", s_proj.traits.stock > 4 ? "from a small herd" : s_proj.traits.stock ? "from one family" : ""}), 4);
 		static const char* const air[3] = {"air only", "air and water", "water only"};
 		std::vector<std::string> can = {s_proj.traits.flight ? "can fly" : "", s_proj.traits.hops ? Lowered(Hopping::styleName(s_proj.traits.hops)) : "", air[std::clamp(DialNow("breathes"), 0, 2)]};
 		size_t known = 0;

@@ -437,6 +437,13 @@ int NatureNow(); // -1: the sliders were set by hand
 void BeNature(int which);
 int DialNow(const std::string& key); // -100 to 100, 0 as it came
 void SetDial(const std::string& key, int value, bool pictures = false);
+// the habits of a kind (creatures/Nature.h), a gene each: how strong the
+// breed's founders have one, 0-2 (their kind's own unless set)
+float HabitNow(int way);
+void SetHabit(int way, float strength); // (told by the caller: Change, ChangedText)
+int HabitsNow(); // whose they are: 0 none, as norns; 1 bulbous, 2 Boney, 3 Grouchy grendels', 4 ettins'; -1 a mixture
+int HabitsOfKind(); // ... and their own kind's
+void BeHabits(int whose);
 std::string LifeWords(); // "About 11 hours of play."
 std::vector<std::string> ChangesInWords();
 std::array<int, 5> TintAmounts(const genomeFile& g, bool female); // red, green, blue, turn, swap
