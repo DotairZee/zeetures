@@ -23,7 +23,11 @@
 * activate 1: the hand's click or a creature's push
 scrp 2 9 28 1
   setv actv 0
-  doif movs eq 0 and grav eq 0
+  * (not while the hand or a creature holds it. One in a lift answers too,
+  * and one that has come to rest without the game noticing: they stayed as
+  * they were whatever was pressed; a playtester, 2026-12-29: "laptop still
+  * not opening and closing when clicked")
+  doif movs ne 1 and movs ne 4
     doif ov00 eq 0
       setv ov00 1
       gsub open
