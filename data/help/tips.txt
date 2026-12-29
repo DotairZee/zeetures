@@ -94,3 +94,4 @@ t68 | A honeycomb cell over a creature's head means they share a hive mind. Each
 t69 | The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart. | Breed Builder |  |  | 0.97
 t70 | In the Breed Builder, Test in Game puts one of your breed in the hand to try. They leave nothing behind: no young, and they are gone when the game closes. | Breed Builder |  |  | 0.97
 t71 | Press Tutorial in the Breed Builder for short lessons as you work, one step at a time, with a gold ring round what to press. | Breed Builder Tutorial |  |  | 0.104
+t72 | Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time. | Recording a clip |  |  | 0.106

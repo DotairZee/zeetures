@@ -1013,6 +1013,45 @@ bool SDLBackend::isFullscreen() {
 	return window && (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN);
 }
 
+void SDLBackend::hideWindows() {
+	int n = 0;
+	if (SDL_Window** all = SDL_GetWindows(&n)) { // (the kits' own windows too)
+		for (int i = 0; i < n; i++)
+			SDL_HideWindow(all[i]);
+		SDL_free(all);
+	}
+}
+
+// the picture about to be shown, for the frame sink (Backend.h)
+static ScreenFrame readScreenFrame(SDL_Renderer* renderer) {
+	ScreenFrame f;
+	SDL_SetRenderTarget(renderer, nullptr);
+	SDL_Surface* shot = SDL_RenderReadPixels(renderer, nullptr);
+	if (!shot)
+		return f;
+	// which byte of each pixel is which channel, if they are whole bytes of
+	// four (they are on every renderer met so far; others are converted)
+	auto byteOf = [](Uint8 shift) { return SDL_BYTEORDER == SDL_LIL_ENDIAN ? shift / 8 : 3 - shift / 8; };
+	const SDL_PixelFormatDetails* d = SDL_GetPixelFormatDetails(shot->format);
+	if (!d || d->bytes_per_pixel != 4 || d->Rbits != 8 || d->Gbits != 8 || d->Bbits != 8) {
+		SDL_Surface* converted = SDL_ConvertSurface(shot, SDL_PIXELFORMAT_XRGB8888);
+		SDL_DestroySurface(shot);
+		shot = converted;
+		if (!shot)
+			return f;
+		d = SDL_GetPixelFormatDetails(shot->format);
+	}
+	f.keep = std::shared_ptr<const void>(shot, [](const void* s) { SDL_DestroySurface(static_cast<SDL_Surface*>(const_cast<void*>(s))); });
+	f.pixels = static_cast<const uint8_t*>(shot->pixels);
+	f.width = shot->w;
+	f.height = shot->h;
+	f.pitch = shot->pitch;
+	f.r = byteOf(d->Rshift);
+	f.g = byteOf(d->Gshift);
+	f.b = byteOf(d->Bshift);
+	return f;
+}
+
 void SDLBackend::setFullscreen(bool on) {
 	if (window)
 		SDL_SetWindowFullscreen(window, on); // no mode set: the desktop's own size
@@ -1190,6 +1229,13 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 				fmt::print("* Screenshot saved: {}\n", pending_screenshot);
 			}
 			pending_screenshot.clear();
+		}
+
+		// (Help > Record a Clip: ClipRecorder.h)
+		if (frame_sink.wanted && frame_sink.wanted()) {
+			ScreenFrame f = readScreenFrame(renderer);
+			if (f.pixels)
+				frame_sink.take(std::move(f));
 		}
 
 		SDL_RenderPresent(renderer);

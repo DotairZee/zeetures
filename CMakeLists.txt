@@ -367,6 +367,8 @@ add_library(openc2e_core OBJECT
 	src/openc2e/ButtonPart.cpp
 	src/openc2e/CameraPart.cpp
 	src/openc2e/ChemicalNamesManager.cpp
+	src/openc2e/ClipFrames.cpp
+	src/openc2e/ClipRecorder.cpp
 	src/openc2e/CobManager.cpp
 	src/openc2e/CompoundPart.cpp
 	src/openc2e/DullPart.cpp
@@ -491,7 +493,9 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 	src/openc2e/openc2eimgui/BreedBuilderEgg.cpp
 	src/openc2e/openc2eimgui/BreedBuilderExport.cpp
+	src/openc2e/openc2eimgui/ClipWindow.cpp
 	src/openc2e/openc2eimgui/CrashReport.cpp
+	src/openc2e/openc2eimgui/ReportFiles.cpp
 	src/openc2e/openc2eimgui/FilesPreferences.cpp
 	src/openc2e/openc2eimgui/BreedersKit.cpp
 	src/openc2e/openc2eimgui/BreedPacks.cpp
@@ -580,6 +584,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/SoundManagerTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
 	src/openc2e/tests/SlotBoxTest.cpp
+	src/openc2e/tests/ClipFramesTest.cpp
 	src/openc2e/tests/WordWrapTest.cpp
 	src/openc2e/tests/TextMenuTest.cpp
 	src/openc2e/tests/KeptWidthTest.cpp

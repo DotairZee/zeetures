@@ -41,6 +41,7 @@ Zeetures runs the world of Creatures 2 from your own copy of the game, with crea
 - **Arrow keys:** move the view.
 - **Ctrl+0:** zoom back to actual size.
 - **F1:** this Help.
+- **F9:** record a clip of what you see, and stop. **F10:** save the last 30 seconds as one. See [[Recording a clip]].
 - **F12:** full screen, and back.
 - **Space:** pause and play, unless you are typing to a creature.
 - **Your own keys:** File > Preferences > Keys sets which key does what: the kits, the next creature, following them, the Creature's View, and the halo among the rest, none of them on a key until you choose one. A letter or number needs Ctrl with it: on its own, it is for speaking. Each world keeps its own keys, like its other preferences; a new world starts with the keys you set most recently, unless the preferences you start it with bring their own.
@@ -118,7 +119,20 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 - **An add-on does not look right.** Its pictures may be missing: import the whole package, not only its COB. See [[Breeds, objects, and genomes]].
 - **The wrong game folder.** File > Preferences > Files > Choose another... (under The Creatures 2 game folder) chooses another, used from the next start.
 - **Reporting a crash.** If Zeetures crashed or froze, start it again and choose Help > Report a Crash. **Make the report** puts a zip file on your Desktop with the crash file and the logs of the last run and this one; **Open the report page** opens a new report on the project's GitHub page (a free GitHub account is needed), where you say what you were doing and drag the zip into the box. The logs say what the game was doing and name your worlds, your creatures, and your computer's folders; nothing is sent until you send it.
-- **Reporting a bug.** Help > Zeetures on GitHub opens the project's page. Say which version you have (Help > About Zeetures) and what you did. The file zeetures-log.txt in the user folder (Documents\My Games on Windows, Documents/openc2e Data on a Mac, .openc2e in your home folder on Linux) holds the program's messages from this run, and zeetures-log-previous.txt the run before. Help > Report a Crash gathers them for you.
+- **Reporting a bug.** A short clip of it says the most: Help > Record a Clip films the game and opens the report page. See [[Recording a clip]]. Or Help > Zeetures on GitHub opens the project's page. Say which version you have (Help > About Zeetures) and what you did. The file zeetures-log.txt in the user folder (Documents\My Games on Windows, Documents/openc2e Data on a Mac, .openc2e in your home folder on Linux) holds the program's messages from this run, and zeetures-log-previous.txt the run before. Help > Report a Crash gathers them for you.
+
+## Recording a clip
+
+Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
+
+- **Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
+- **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
+- **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.
+- **Sending it:** **Show it** opens the folder, and **Open the report page** opens a new report on the project's GitHub page (a free GitHub account is needed). Say what happened and what you expected, and drag both files into the box: the clip, and the text file of the same name.
+- **The text file** says which version of Zeetures you have, the world's time, where the view was, the species and age of the creature selected, what you clicked and when, and the last lines of the game's log. The log may name your worlds and creatures. Your own name, your home folder, and e-mail addresses are left out.
+- **What the clip shows** is the whole game window, as you see it. Kits in windows of their own are not in it. Nothing is sent anywhere until you send it.
+
+File > Preferences > Keys gives the two shortcuts other keys.
 
 ## What differs from Creatures 2
 
@@ -147,7 +161,7 @@ If you know the original game, these are the main differences.
 - **Camera:** following, the halo, and favourite places.
 - **Tools:** the Hatchery and every kit.
 - **Creatures:** every living creature; choose one to select them and go to them.
-- **Help:** this window, a tip of the day, the projects on the web, checking for updates (see [[Updating Zeetures]]), and About Zeetures, which also lists the research behind the creatures' minds.
+- **Help:** this window, a tip of the day, reporting a crash, [[Recording a clip|recording a clip]], missing sounds, the projects on the web, checking for updates (see [[Updating Zeetures]]), and About Zeetures, which also lists the research behind the creatures' minds.
 
 ### Tip of the day
 

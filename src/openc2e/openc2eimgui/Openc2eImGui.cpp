@@ -13,6 +13,7 @@
 #include "C2ScrollBars.h"
 #include "C2StatusBar.h"
 #include "C2ToolBar.h"
+#include "ClipWindow.h"
 #include "CreatureGrapher.h"
 #include "Engine.h"
 #include "Hatchery.h"
@@ -75,6 +76,7 @@ void Update() {
 		Openc2eImgui::DrawEyeView();
 		Openc2eImgui::DrawC2Kits();
 		Openc2eImgui::DrawHelpWindow();
+		Openc2eImgui::DrawClipWindow();
 		Openc2eImgui::DrawTipOfTheDay();
 		Openc2eImgui::DrawOldBorgNotice();
 		Openc2eImgui::DrawWordPicker();

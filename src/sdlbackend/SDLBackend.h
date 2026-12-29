@@ -26,6 +26,7 @@
 #include <array>
 #include <memory>
 #include <string>
+#include <utility>
 
 class SDLBackend;
 
@@ -85,6 +86,9 @@ class SDLBackend : public Backend {
   public:
 	void requestScreenshot(const std::string& path) override { pending_screenshot = path; }
 	std::string pending_screenshot;
+	void setFrameSink(FrameSink sink) override { frame_sink = std::move(sink); }
+	FrameSink frame_sink;
+	void hideWindows() override;
 	void setWindowTitle(const std::string& title) override;
 	bool isFullscreen() override;
 	void setFullscreen(bool on) override;

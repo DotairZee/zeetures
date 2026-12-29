@@ -87,6 +87,23 @@ class RenderTarget {
 // the backend then sends the font's picture to the screen again.
 inline std::function<bool()> g_beforeUiFrame;
 
+// What is on the game window, just before it is shown: 32 bits a pixel, the
+// channels' bytes at r, g and b in each (Help > Record a Clip).
+struct ScreenFrame {
+	std::shared_ptr<const void> keep; // holds the pixels, which any thread may read
+	const uint8_t* pixels = nullptr;
+	int width = 0, height = 0, pitch = 0; // (in the screen's own pixels)
+	int r = 0, g = 1, b = 2;
+};
+
+// Something that takes pictures of the game window. Before each frame is shown
+// it is asked whether it wants this one; reading it back costs a few
+// milliseconds, so only a yes does.
+struct FrameSink {
+	std::function<bool()> wanted;
+	std::function<void(ScreenFrame&&)> take;
+};
+
 class Backend {
   public:
 	virtual void init(const std::string& name, int32_t width, int32_t height) = 0;
@@ -113,6 +130,10 @@ class Backend {
 	virtual void setFullscreen(bool) {}
 	// developer aid: save the next presented frame as a BMP file
 	virtual void requestScreenshot(const std::string&) {}
+	virtual void setFrameSink(FrameSink) {}
+	// every window put out of sight (the program is about to end, and has
+	// something to finish first)
+	virtual void hideWindows() {}
 	// Kits in their own windows (experimental, branch kit-windows): the
 	// interface's windows can be dragged out of the game window into windows
 	// of their own (Dear ImGui's multi-viewports), and dock together as tabs.

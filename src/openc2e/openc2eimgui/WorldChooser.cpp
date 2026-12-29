@@ -3,6 +3,7 @@
 #include "ImGuiUtils.h"
 #include "common/devenv.h"
 
+#include "ClipRecorder.h"
 #include "Engine.h"
 #include "PathResolver.h"
 #include "GameFolder.h"
@@ -507,7 +508,9 @@ static bool SpawnRelaunch(std::vector<std::string> args) {
 void RelaunchIntoWorld(const std::string& name) {
 	std::vector<std::string> args = RelaunchArgs(name);
 	fmt::print("* Switching to world '{}'\n", name);
+	ClipRecorder::beforeQuit();
 	engine.shutdown();
+	ClipRecorder::finishAtQuit(); // (once the world is saved)
 #ifdef __linux__
 	if (!devenv("OPENC2E_TEST_SPAWN_RELAUNCH")) {
 		std::vector<char*> argv;

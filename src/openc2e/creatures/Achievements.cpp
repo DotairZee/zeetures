@@ -237,6 +237,8 @@ const std::vector<Def>& table() {
 		{"old_hands", LONG_HAUL, "Old Hands", "The world reaches its tenth year.", "", false, NO, 1, 4},
 		{"welcome_back", LONG_HAUL, "Welcome Back", "Open a world you played in Creatures 2.", "", false, NO, 1, 1},
 		{"pen_pal", LONG_HAUL, "Pen Pal", "Export a creature, and import one, in the same world.", "", false, NO, 1, 2},
+		// (ClipRecorder.cpp)
+		{"caught_on_camera", KITS, "Caught on Camera", "Save a clip of your world with Help > Record a Clip.", "", false, NO, 1, 1},
 		// the Breed Builder
 		{"test_drive", KITS, "Test Drive", "Try out a breed of your own with Test in Game.", "", false, NO, 1, 1},
 		{"one_of_a_kind", KITS, "One of a Kind", "Install a breed you made in the Breed Builder.", "", false, NO, 1, 2},

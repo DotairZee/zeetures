@@ -18,6 +18,7 @@
  *
  */
 
+#include "ClipRecorder.h"
 #include "Engine.h"
 #include "common/devenv.h"
 #include "PathResolver.h"
@@ -321,12 +322,16 @@ int main(int argc, char* argv[]) {
 		return true;
 	});
 
+	ClipRecorder::beforeQuit(); // (a clip being recorded: ClipRecorder.h)
+
 	// C1/C2: once the world is saved, end at once. Tearing the world and
 	// the audio down after the save gained nothing and could hang: on
 	// 2026-11-13 stopping the mixer made PipeWire free corrupted memory,
 	// the C library aborted, and the crash report deadlocked in the abort
 	// (Home never closed). Test runs (--no-autosave) still shut down fully.
-	if (engine.saveForQuit()) {
+	const bool saved = engine.saveForQuit();
+	ClipRecorder::finishAtQuit([] { hang_watch_beat(); });
+	if (saved) {
 		TestCreatures::clearPictures();
 		Openc2eImgui::UpdaterAtExit(); // (a downloaded update, once the world is saved)
 		fflush(stdout);

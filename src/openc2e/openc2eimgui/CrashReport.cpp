@@ -2,14 +2,11 @@
 
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
+#include "ReportFiles.h"
 #include "SoundReport.h"
 #include "World.h"
 #include "common/devenv.h"
 
-#include <SDL3/SDL_filesystem.h>
-#include <SDL3/SDL_misc.h>
-#include <SDL3/SDL_platform.h>
-#include <cctype>
 #include <chrono>
 #include <cstdint>
 #include <ctime>
@@ -25,14 +22,10 @@ namespace fs = std::filesystem;
 
 namespace Openc2eImgui {
 
-const char* ZeeturesVersion(); // (C2ToolBar.cpp)
-
 namespace {
 
-constexpr const char* kIssuePage = "https://github.com/DotairZee/zeetures/issues/new";
-
 bool s_open = false;
-std::string s_made; // the report made this time (its path), or empty
+fs::path s_made; // the report made this time, or empty
 std::string s_error;
 
 // What goes into a report: the crash file (Windows writes one when Zeetures
@@ -131,27 +124,16 @@ bool writeZip(const fs::path& out, const std::vector<std::pair<std::string, std:
 	std::ofstream f(out, std::ios::binary);
 	f.write((const char*)zip.data(), (std::streamsize)zip.size());
 	if (!f) {
-		err = "couldn't write " + out.string();
+		err = "couldn't write " + ReportFiles::toUtf8(out);
 		return false;
 	}
 	return true;
 }
 
-fs::path reportFolder() {
-	std::error_code ec;
-	if (const char* d = SDL_GetUserFolder(SDL_FOLDER_DESKTOP); d && *d && fs::is_directory(d, ec))
-		return fs::path(d);
-	return storageBaseDirectory();
-}
-
-std::string systemText() {
-	return fmt::format("Zeetures {} on {}", ZeeturesVersion(), SDL_GetPlatform());
-}
-
 bool makeReport() {
 	s_error.clear();
 	std::vector<std::pair<std::string, std::vector<uint8_t>>> files;
-	std::string about = systemText() + "\n";
+	std::string about = ReportFiles::systemText() + "\n";
 	for (auto& part : kParts) {
 		fs::path p = storageBaseDirectory() / part.file;
 		std::error_code ec;
@@ -165,72 +147,54 @@ bool makeReport() {
 		return false;
 	}
 	files.emplace_back("about.txt", std::vector<uint8_t>(about.begin(), about.end()));
-	std::time_t now = std::time(nullptr);
-	char date[32];
-	std::strftime(date, sizeof date, "%Y-%m-%d %H%M", std::localtime(&now));
-	fs::path out = reportFolder() / fmt::format("Zeetures crash report {}.zip", date);
+	fs::path out = ReportFiles::folder() / fmt::format("Zeetures crash report {}.zip", ReportFiles::stamp());
 	if (!writeZip(out, files, s_error))
 		return false;
-	s_made = out.string();
-	fmt::print("* Crash report: {}\n", s_made);
+	s_made = out;
+	fmt::print("* Crash report: {}\n", ReportFiles::toUtf8(out));
 	return true;
-}
-
-std::string urlEncode(const std::string& s) {
-	std::string o;
-	for (unsigned char c : s) {
-		if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~')
-			o += (char)c;
-		else
-			o += fmt::format("%{:02X}", c);
-	}
-	return o;
 }
 
 // ---- the sound report ----
 
 bool s_soundOpen = false;
-std::string s_soundMade, s_soundError;
+fs::path s_soundMade;
+std::string s_soundError;
 
 bool makeSoundReport() {
 	s_soundError.clear();
-	std::time_t now = std::time(nullptr);
-	char date[32];
-	std::strftime(date, sizeof date, "%Y-%m-%d %H%M", std::localtime(&now));
-	fs::path out = reportFolder() / fmt::format("Zeetures sound report {}.txt", date);
-	std::string text = SoundReport::text(systemText());
+	fs::path out = ReportFiles::folder() / fmt::format("Zeetures sound report {}.txt", ReportFiles::stamp());
+	std::string text = SoundReport::text(ReportFiles::systemText());
 	std::ofstream f(out, std::ios::binary);
 	f << text;
 	if (!f) {
-		s_soundError = "Couldn't write " + out.string();
+		s_soundError = "Couldn't write " + ReportFiles::toUtf8(out);
 		return false;
 	}
-	s_soundMade = out.string();
-	fmt::print("* Sound report: {}\n", s_soundMade);
+	s_soundMade = out;
+	fmt::print("* Sound report: {}\n", ReportFiles::toUtf8(out));
 	return true;
 }
 
 void openSoundIssuePage() {
-	std::string name = s_soundMade.empty() ? std::string("the report") : fs::path(s_soundMade).filename().string();
+	std::string name = s_soundMade.empty() ? std::string("the report") : ReportFiles::toUtf8(s_soundMade.filename());
 	std::string body = fmt::format(
 		"**Which sounds don't you hear?** (the sea, machines, creatures, ...)\n\n\n\n"
 		"**Speakers or headphones?** And if you know it, what your computer's sound settings call them (stereo, 5.1, 7.1 ...):\n\n\n\n"
 		"**The report:** drag \"{}\" from your Desktop into this box.\n\n"
 		"({})\n",
-		name, systemText());
-	std::string url = fmt::format("{}?title={}&body={}", kIssuePage, urlEncode("Sound: "), urlEncode(body));
-	SDL_OpenURL(url.c_str());
+		name, ReportFiles::systemText());
+	ReportFiles::openIssuePage("Sound: ", body);
 }
 
 void openIssuePage() {
-	std::string name = s_made.empty() ? std::string("the report") : fs::path(s_made).filename().string();
+	std::string name = s_made.empty() ? std::string("the report") : ReportFiles::toUtf8(s_made.filename());
 	std::string body = fmt::format(
 		"**What were you doing when Zeetures crashed?**\n\n\n\n"
 		"**The report:** drag \"{}\" from your Desktop into this box.\n\n"
 		"({})\n",
-		name, systemText());
-	std::string url = fmt::format("{}?title={}&body={}", kIssuePage, urlEncode("Crash: "), urlEncode(body));
-	SDL_OpenURL(url.c_str());
+		name, ReportFiles::systemText());
+	ReportFiles::openIssuePage("Crash: ", body);
 }
 
 } // namespace
@@ -276,12 +240,10 @@ void DrawSoundReport() {
 	if (ImGui::Button("Open the report page"))
 		openSoundIssuePage();
 	if (!s_soundMade.empty()) {
-		ImGui::Text("Made: %s", fs::path(s_soundMade).filename().string().c_str());
+		ImGui::Text("Made: %s", ReportFiles::toUtf8(s_soundMade.filename()).c_str());
 		ImGui::SameLine();
-		if (ImGui::SmallButton("Show it")) {
-			std::string folder = "file://" + fs::path(s_soundMade).parent_path().string();
-			SDL_OpenURL(folder.c_str());
-		}
+		if (ImGui::SmallButton("Show it"))
+			ReportFiles::showFolderOf(s_soundMade);
 	}
 	if (!s_soundError.empty())
 		ImGui::TextColored(ImVec4(0.8f, 0.2f, 0.2f, 1.0f), "%s", s_soundError.c_str());
@@ -340,13 +302,11 @@ void DrawCrashReport() {
 		openIssuePage();
 	if (!s_made.empty()) {
 		ImGui::PushTextWrapPos(ImGui::GetFontSize() * 34);
-		ImGui::Text("Made: %s", fs::path(s_made).filename().string().c_str());
+		ImGui::Text("Made: %s", ReportFiles::toUtf8(s_made.filename()).c_str());
 		ImGui::PopTextWrapPos();
 		ImGui::SameLine();
-		if (ImGui::SmallButton("Show it")) {
-			std::string folder = "file://" + fs::path(s_made).parent_path().string();
-			SDL_OpenURL(folder.c_str());
-		}
+		if (ImGui::SmallButton("Show it"))
+			ReportFiles::showFolderOf(s_made);
 	}
 	if (!s_error.empty())
 		ImGui::TextColored(ImVec4(0.8f, 0.2f, 0.2f, 1.0f), "%s", s_error.c_str());

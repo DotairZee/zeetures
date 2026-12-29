@@ -24,6 +24,7 @@
 #include "openc2eimgui/WordPicker.h"
 
 #include "Camera.h"
+#include "ClipRecorder.h"
 #include "DullPart.h"
 #include "SpritePart.h"
 #include "Engine.h"
@@ -543,6 +544,7 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 		/* mouse move events are (apparently - see eg C3 agent help) still handled with handle_events disabled, but nothing else */
 		return;
 	} else if (event.type == eventmousebuttondown) {
+		ClipRecorder::noteWorldPress(event.button, x, y); // (Help > Record a Clip)
 		if (pickNext && (event.button == buttonleft || event.button == buttonright)) {
 			Agent* picked = event.button == buttonleft ? world.agentAt(x, y, true) : nullptr;
 			auto f = std::move(pickNext);

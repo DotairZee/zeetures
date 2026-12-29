@@ -46,6 +46,7 @@
 
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_video.h>
 
 #include "Blackboard.h"
 #include "creatures/Achievements.h"
@@ -81,6 +82,7 @@
 #include "PixelText.h"
 #include "WordLists.h"
 #include "Camera.h"
+#include "ClipRecorder.h"
 #include "CompoundAgent.h"
 #include "DullPart.h"
 #include "Map.h"
@@ -120,6 +122,7 @@
 #include "openc2eimgui/C2Kits.h"
 #include "openc2eimgui/AgentInjector.h"
 #include "openc2eimgui/C2ToolBar.h"
+#include "openc2eimgui/ClipWindow.h"
 #include "openc2eimgui/HelpWindow.h"
 #include "Scriptorium.h"
 #include "WorldSave.h"
@@ -2053,6 +2056,12 @@ void Engine::update() {
 //   rename MONIKER NAME that creature's name
 //   hover X Y         the hand at world X, Y ("hover view X Y": at the
 //                     window's X, Y), without a click
+//   clip WHAT         Help > Record a Clip: start, stop, last (save the last
+//                     thirty seconds), keep on|off, window (opens it), or
+//                     memory (prints what its pictures take)
+//   windowsize W H    the game window made that size
+//   fkey N            the function key N pressed on the world, as the Keys tab
+//                     has it
 //   smooth on|off     smooth movement on or off
 //   rate N            View > Creature Frame Rate set to N (saved)
 //   steps K           creatures drawn K steps a tick (0: every frame)
@@ -3241,6 +3250,29 @@ static void runDirector() {
 				for (auto& a : std::list<std::shared_ptr<Agent>>(world.agents.begin(), world.agents.end()))
 					if (a && a->family == f && a->genus == g && (int)a->species == sp)
 						ObjectLocks::setLocked(a.get(), cmd == "lock");
+		} else if (cmd == "clip") { // Help > Record a Clip (ClipRecorder.h)
+			std::string what, on;
+			l >> what >> on;
+			if (what == "start")
+				ClipRecorder::start();
+			else if (what == "stop")
+				ClipRecorder::stop();
+			else if (what == "last")
+				ClipRecorder::saveLast();
+			else if (what == "keep")
+				ClipRecorder::setKeeping(on != "off");
+			else if (what == "window")
+				Openc2eImgui::OpenClipWindow();
+			else if (what == "memory")
+				fmt::print("* Director clip: {:.1f} MB, {:.1f} s recorded, {:.1f} s kept{}\n", ClipRecorder::memoryUsed() / 1e6, ClipRecorder::recordedSeconds(), ClipRecorder::keptSeconds(), ClipRecorder::making() ? ", making one" : "");
+		} else if (cmd == "windowsize") {
+			int w = 0, h = 0;
+			if (l >> w >> h && w > 0 && h > 0)
+				SDL_SetWindowSize(ImGuiUtils::DialogParent(), w, h);
+		} else if (cmd == "fkey") {
+			int n = 0;
+			if (l >> n && n >= 1 && n <= 12)
+				fmt::print("* Director F{}: {}\n", n, Openc2eImgui::RunShortcut(OPENC2E_KEY_F1 + n - 1, false, false) ? "ran" : "nothing");
 		} else if (cmd == "putallback") { // Preferences > Objects > Put All Back (HandMovable.h)
 			HandMovable::putAllBack();
 		} else if (cmd == "ctrlkey") { // a letter pressed with Ctrl, as the Keys tab has it ("ctrlkey Z")

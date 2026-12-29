@@ -51,6 +51,7 @@
 #include "WordEditor.h"
 #include "WorldChooser.h"
 #include "SkyTint.h"
+#include "ClipWindow.h"
 #include "CrashReport.h"
 #include "common/backend/Backend.h"
 #include "WorldSave.h"
@@ -857,6 +858,10 @@ static bool s_set_aside_was_paused = false;
 			OpenCrashReport();
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Zips the crash file and logs onto your Desktop\nfor you to send on the report page.");
+		if (ImGui::MenuItem("Record a Clip...", ShortcutText("clip").c_str()))
+			OpenClipWindow();
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Films a few seconds of play, to show the people who\nmake Zeetures what went wrong.");
 		if (ImGui::MenuItem("Sound Report..."))
 			OpenSoundReport();
 		if (ImGui::IsItemHovered())
@@ -872,6 +877,7 @@ static bool s_set_aside_was_paused = false;
 			s_open_about = true;
 		ImGui::EndMenu();
 	}
+	DrawClipDot(); // (at the bar's right end, while a clip is recorded)
 
 	// About Zeetures (developer aid: OPENC2E_OPEN_KITS="about" opens it)
 	static bool s_test_about = devenv("OPENC2E_OPEN_KITS") && strstr(devenv("OPENC2E_OPEN_KITS"), "about");
@@ -2170,6 +2176,8 @@ const std::vector<ActionDef>& actionDefs() {
 		{"pause", "World", "Pause and play", [] { world.paused = !world.paused; }},
 		{"faster", "World", "Faster", [] { engine.speed = (float)std::clamp((int)std::lround(engine.speed) + 1, 1, 10); }},
 		{"slower", "World", "Slower", [] { engine.speed = (float)std::clamp((int)std::lround(engine.speed) - 1, 1, 10); }},
+		{"clip", "World", "Record a clip, and stop", [] { ClipStartStop(); }},
+		{"cliplast", "World", "Save the last 30 seconds as a clip", [] { ClipSaveLast(); }},
 		{"zoomin", "View", "Zoom in", [] { engine.zoomStep(1); }},
 		{"zoomout", "View", "Zoom out", [] { engine.zoomStep(-1); }},
 		{"actualsize", "View", "Actual size", [] { engine.setZoom(1.0f); }},
@@ -2259,6 +2267,8 @@ const std::vector<Binding> kUsualKeys = {
 	{OPENC2E_KEY_R, true, false, "sayagain"},
 	{OPENC2E_KEY_0, true, false, "actualsize"},
 	{OPENC2E_KEY_F1, false, false, "help"},
+	{OPENC2E_KEY_F9, false, false, "clip"},
+	{OPENC2E_KEY_F10, false, false, "cliplast"},
 	{OPENC2E_KEY_F12, false, false, "fullscreen"},
 	{OPENC2E_KEY_SPACE, false, false, "pause"},
 	{OPENC2E_KEY_Z, true, false, "undoobj"},
@@ -2346,6 +2356,26 @@ std::vector<Binding>& bindings() {
 			writePlayerSetting("shortcuts", nt.empty() ? "none" : nt);
 		} else if (t.empty())
 			writePlayerSetting("shortcuts-undo", "1");
+		// and key lists saved before clips could be recorded get their keys
+		// the same way, where the player has given those keys no other work
+		if (readPlayerSetting("shortcuts-clip") != "1") {
+			writePlayerSetting("shortcuts-clip", "1");
+			bool added = false;
+			for (auto& usual : kUsualKeys) {
+				if (t.empty() || t == "none" || (usual.action != "clip" && usual.action != "cliplast"))
+					continue;
+				if (std::any_of(b.begin(), b.end(), [&](const Binding& o) { return o.action == usual.action || (o.key == usual.key && !o.ctrl && !o.shift); }))
+					continue;
+				b.push_back(usual);
+				added = true;
+			}
+			if (added) {
+				std::string nt;
+				for (auto& o : b)
+					nt += (nt.empty() ? "" : ";") + keyText(o) + "=" + o.action;
+				writePlayerSetting("shortcuts", nt);
+			}
+		}
 	}
 	return b;
 }

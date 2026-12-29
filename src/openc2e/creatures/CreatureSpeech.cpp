@@ -300,13 +300,13 @@ std::map<int, AgentRef> bubbles; // each speaker's bubble, by UNID
 // in any world, which a new world starts with when its preferences bring none
 // (pinKeys))
 static bool keySetting(const std::string& key) {
-	return key == "shortcuts" || key == "shortcuts-undo" || key == "mousewheel";
+	return key == "shortcuts" || key == "shortcuts-undo" || key == "shortcuts-clip" || key == "mousewheel";
 }
 static const char* const kKeysOwn = "keys-own";
 
 bool machineSetting(const std::string& key) {
 	return key == "default-world" || key == "default-world-opening" || key == "update-auto" || key == "update-check" || key == "words-all-worlds" || key == "tips-at-launch" ||
-		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
+		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key == "clip-keep" || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
 }
 
 std::filesystem::path settingsFile() {
@@ -562,7 +562,7 @@ void prepareWorldSettings(const std::filesystem::path& dir) {
 		// their keys are now the latest keys too (keySetting)
 		std::vector<std::string> lines = preferenceLines(dir / "settings.txt");
 		if (!ec && hasKey(lines, kKeysOwn))
-			for (const char* key : {"shortcuts", "shortcuts-undo", "mousewheel"}) {
+			for (const char* key : {"shortcuts", "shortcuts-undo", "shortcuts-clip", "mousewheel"}) {
 				std::string v;
 				for (auto& line : lines) {
 					std::istringstream l(line);
