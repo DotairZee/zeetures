@@ -26,6 +26,7 @@
 
 #include "Agent.h"
 #include "Engine.h"
+#include "PointerAgent.h"
 #include "World.h"
 #include "creatures/Breeding.h"
 #include "creatures/Dreams.h"
@@ -266,6 +267,102 @@ void warmedTogether(Agent* creature, oldCreature* c, Agent* source, const std::a
 }
 } // namespace
 
+namespace {
+// what a stimulus did, as help and harm
+struct Felt {
+	float help = 0, harm = 0, fear = 0;
+	int eased = -1, easedAmount = 0, rewarded = 0, hurt = 0, punished = 0;
+};
+Felt feltOf(const std::array<int, 4>& chems, const std::array<int, 4>& amounts) {
+	Felt r;
+	for (size_t k = 0; k < 4; k++) {
+		int ch = chems[k], am = amounts[k];
+		if (am <= 0)
+			continue;
+		float f = am / 255.0f;
+		if (ch == REWARD) {
+			r.help += f;
+			r.rewarded += am;
+		} else if (ch >= EASE0 && ch < EASE0 + 17) {
+			r.help += 0.7f * f;
+			if (am > r.easedAmount) {
+				r.easedAmount = am;
+				r.eased = ch - EASE0;
+			}
+		} else if (ch == PAIN_UP || ch == INJURY_UP) {
+			r.harm += f;
+			r.fear += 0.6f * f;
+			r.hurt += am;
+		} else if (ch == PUNISH) {
+			r.harm += 0.7f * f;
+			r.punished += am;
+		}
+	}
+	return r;
+}
+
+// how far help and harm move a bond, and the fright of it, for this creature
+float moved(oldCreature* c, const Bond& b, float help, float harm, float& fear, unsigned int now) {
+	// temperament: sociable creatures warm faster, hot-tempered ones sour
+	// harder (a grudge: Temperament.h, LEARN_GRUDGES), shy ones take more
+	// fright
+	const Temperament& t = c->temperament;
+	float x = help * HELP_GAIN * t.factor(SOCIABILITY, 0.3f) - harm * HELP_GAIN * HARM_WEIGHT * Temperaments::learningFactor(t, Temperaments::LEARN_GRUDGES);
+	fear *= t.factor(BOLDNESS, -0.3f);
+	// making up after a fight counts double for a while (more for the
+	// easygoing, who forgive sooner: LEARN_FORGIVING)
+	if (x > 0 && b.lastHarm && now - b.lastHarm < 600)
+		x *= 2.0f * Temperaments::learningFactor(t, Temperaments::LEARN_FORGIVING);
+	// a Boney grendel is won over more easily (Kinds.h)
+	if (x > 0 && Kinds::isBoney(c))
+		x *= 1.5f;
+	return x;
+}
+
+std::string whatWasFelt(const Felt& f, const char* easing) {
+	if (f.hurt)
+		return "hurt me";
+	if (f.punished)
+		return "punished me";
+	if (f.rewarded)
+		return "pleased me";
+	return std::string(easing) + driveName(f.eased);
+}
+
+// a pat or slap counts at least this much (a breed whose genes give nothing
+// for one still knows it for what it is)
+const float TOUCH_LEAST = 0.25f;
+
+void handMoved(oldCreature* c, float help, float harm, float fear, const std::string& what) {
+	Bond& b = c->handBond;
+	const unsigned int now = world.worldtickcount;
+	const float x = moved(c, b, help, harm, fear, now);
+	move(b, x);
+	b.fear = std::clamp(b.fear + fear, 0.0f, 1.0f);
+	b.lastContact = now;
+	if (harm > 0)
+		b.lastHarm = now;
+	b.events[what]++;
+	relabel(b);
+	if (watching())
+		fmt::print("* BOND {} -> hand: {} ({:+.3f}) recent {:+.2f} affinity {:+.2f} fear {:.2f}\n", monikerOf(c), what, x, b.recent, b.affinity, b.fear);
+}
+} // namespace
+
+void handTouched(oldCreature* c, bool pat, const std::array<int, 4>& chems, const std::array<int, 4>& amounts) {
+	if (!c)
+		return;
+	const Felt f = feltOf(chems, amounts);
+	if (pat)
+		handMoved(c, std::max(f.help, TOUCH_LEAST), 0, 0, "patted me");
+	else
+		handMoved(c, 0, std::max(f.harm, TOUCH_LEAST), std::max(f.fear, 0.5f * TOUCH_LEAST), "slapped me");
+}
+
+bool metHand(const oldCreature* c) {
+	return c && (c->handBond.familiarity > 0 || !c->handBond.events.empty());
+}
+
 void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 4>& chems, const std::array<int, 4>& amounts) {
 	if (creature && c && source && source != creature && engine.version == 2 && !creatureOf(source))
 		warmedTogether(creature, c, source, chems, amounts);
@@ -283,36 +380,26 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 			gift = true;
 		}
 	}
+	// the hand: "yes" and "no" (hearPraise), and what it put down not long
+	// ago (only the good of that: a creature does not blame the hand for
+	// what it gave)
+	if (creature && c && source && !other && engine.version == 2 && world.hand()) {
+		Agent* hand = (Agent*)world.hand();
+		const bool said = source == hand;
+		const bool given = !said && source->lastDroppedBy.get() == hand && world.worldtickcount - source->lastDroppedTick < GIFT_WINDOW;
+		if (const Felt f = feltOf(chems, amounts); said && (f.help > 0 || f.harm > 0))
+			handMoved(c, f.help, f.harm, f.fear, f.harm > f.help ? "said no" : "said yes");
+		else if (given && f.help > 0 && f.harm <= 0)
+			handMoved(c, f.help, 0, 0, whatWasFelt(f, "gave me something that eased my "));
+	}
 	if (!creature || !c || !other || source == creature || engine.version != 2)
 		return;
 	std::string them = monikerOf(other);
 	if (them.empty())
 		return;
-	float help = 0, harm = 0, fear = 0;
-	int eased = -1, easedAmount = 0, rewarded = 0, hurt = 0, punished = 0;
-	for (size_t k = 0; k < 4; k++) {
-		int ch = chems[k], am = amounts[k];
-		if (am <= 0)
-			continue;
-		float f = am / 255.0f;
-		if (ch == REWARD) {
-			help += f;
-			rewarded += am;
-		} else if (ch >= EASE0 && ch < EASE0 + 17) {
-			help += 0.7f * f;
-			if (am > easedAmount) {
-				easedAmount = am;
-				eased = ch - EASE0;
-			}
-		} else if (ch == PAIN_UP || ch == INJURY_UP) {
-			harm += f;
-			fear += 0.6f * f;
-			hurt += am;
-		} else if (ch == PUNISH) {
-			harm += 0.7f * f;
-			punished += am;
-		}
-	}
+	const Felt f = feltOf(chems, amounts);
+	const float help = f.help, harm = f.harm;
+	float fear = f.fear;
 	if (help <= 0 && harm <= 0)
 		return;
 	// for its dreams (Dreams.h): the stronger of the two; and kindness in its
@@ -329,34 +416,12 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 		BrainOrgan::harmed(c, harm);
 	Bond& b = c->bonds[them];
 	unsigned int now = world.worldtickcount;
-	// temperament: sociable creatures warm faster, hot-tempered ones sour
-	// harder (a grudge: Temperament.h, LEARN_GRUDGES), shy ones take more
-	// fright
-	const Temperament& t = c->temperament;
-	float x = help * HELP_GAIN * t.factor(SOCIABILITY, 0.3f) - harm * HELP_GAIN * HARM_WEIGHT * Temperaments::learningFactor(t, Temperaments::LEARN_GRUDGES);
-	fear *= t.factor(BOLDNESS, -0.3f);
-	// making up after a fight counts double for a while (more for the
-	// easygoing, who forgive sooner: LEARN_FORGIVING)
-	if (x > 0 && b.lastHarm && now - b.lastHarm < 600)
-		x *= 2.0f * Temperaments::learningFactor(t, Temperaments::LEARN_FORGIVING);
-	// a Boney grendel is won over more easily (Kinds.h)
-	if (x > 0 && Kinds::isBoney(c))
-		x *= 1.5f;
+	const float x = moved(c, b, help, harm, fear, now);
 	bool wasFeared = b.fear > 0.5f;
 	move(b, x);
 	b.fear = std::clamp(b.fear + fear, 0.0f, 1.0f);
 	b.lastContact = now;
-	std::string what;
-	if (hurt)
-		what = "hurt me";
-	else if (punished)
-		what = "punished me";
-	else if (rewarded)
-		what = "pleased me";
-	else if (gift)
-		what = std::string("brought me something that eased my ") + driveName(eased);
-	else
-		what = std::string("eased my ") + driveName(eased);
+	const std::string what = whatWasFelt(f, gift ? "brought me something that eased my " : "eased my ");
 	if (harm > 0)
 		b.lastHarm = now;
 	b.events[what]++;
@@ -438,6 +503,23 @@ void tick() {
 				b.familiarity *= 0.9998f;
 			}
 			relabelAndTell(me.c, me.moniker, them.moniker, b, true);
+		}
+		// the hand near it: known by being about (not when it is invisible);
+		// it fades as others do, but never for one that imprinted on it
+		if (Bond& h = me.c->handBond; world.hand()) {
+			const float hx = (float)world.hand()->pointerX(), hy = (float)world.hand()->pointerY();
+			if (!world.handInvisible && std::fabs(me.body->x + me.body->getWidth() / 2.0f - hx) < 350.0f &&
+				std::fabs(me.body->y + me.body->getHeight() / 2.0f - hy) < 150.0f) {
+				h.familiarity += 0.004f * (1.0f - h.familiarity);
+				h.lastContact = now;
+			}
+			h.recent *= 0.97f;
+			h.fear *= 1.0f - 0.015f * Temperaments::learningFactor(me.c->temperament, Temperaments::LEARN_FEAR_FADES);
+			if (now - h.lastContact > APART && !me.c->imprintedOnHand) {
+				h.affinity *= 0.9995f;
+				h.familiarity *= 0.9998f;
+			}
+			relabel(h);
 		}
 		// a friend nearby eases fear and stress; a mate away is missed; a
 		// liked partner stirs desire

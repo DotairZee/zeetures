@@ -2001,6 +2001,7 @@ MindPerception oldCreature::buildPerception() {
 				Lightning::slapped(parentagent); // (Frankenstein's creature, spurned)
 			// (for its dreams; and a tickle in its sleep eases a nightmare)
 			Dreams::noteHand(this, s.id == 1);
+			Relationships::handTouched(this, s.id == 1, s.feltChem, s.feltAmount);
 			if (s.id == 1)
 				Dreams::soothe(this);
 			touchedTick = std::max(1u, world.tickcount);

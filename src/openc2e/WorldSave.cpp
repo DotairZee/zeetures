@@ -793,6 +793,8 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 	// what it feels about the creatures it has met (Relationships.h)
 	for (auto& [other, b] : c->bonds)
 		out << "bond " << Relationships::toLine(other, b) << "\n";
+	if (Relationships::metHand(c))
+		out << "handbond " << Relationships::toLine("hand", c->handBond) << "\n";
 	// words heard: word-list number:familiarity, for each one heard
 	{
 		std::string words;
@@ -1285,6 +1287,7 @@ struct SavedCreature {
 	std::vector<std::string> lang; // the experimental language system's lines (langword, langpair, langstate)
 	std::vector<std::string> dreams; // its dreams' lines (Dreams.h), without "dream"
 	std::vector<std::string> bonds; // bond lines (Relationships::fromLine)
+	std::string handBond; // and what it feels about the hand
 	std::string temperament; // Temperaments::toLine; empty: keep the one drawn at hatching
 	std::string temperamentBorn, temperamentDrift; // (saves before 2026-11-17 have neither: born is the temperament)
 	std::string seasonal; // its seasonal rhythm (SeasonalRhythm); empty: keep the one it has
@@ -1488,6 +1491,8 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 		if (Relationships::fromLine(line, other, b))
 			c->bonds[other] = b;
 	}
+	if (std::string other; !s.handBond.empty())
+		Relationships::fromLine(s.handBond, other, c->handBond);
 	for (auto& [word, n] : s.ownNames)
 		if (!word.empty() && n.first >= 1 && n.first <= 35)
 			c->ownNames[word][n.first] = std::clamp(n.second, 0, 255);
@@ -1825,6 +1830,8 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		std::string rest;
 		std::getline(l, rest);
 		c->bonds.push_back(rest);
+	} else if (key == "handbond") {
+		std::getline(l, c->handBond);
 	} else if (key == "dream") {
 		std::string rest;
 		std::getline(l, rest);
@@ -2363,6 +2370,8 @@ bool SetCreatureLifeStage(std::shared_ptr<Agent>& agent, int stage, std::string&
 		s.dryness = c->dryness;
 		s.driedOutTicks = c->driedOutTicks;
 		s.imprinted = c->imprintedOnHand;
+		if (Relationships::metHand(c))
+			s.handBond = Relationships::toLine("hand", c->handBond);
 		s.fertility = c->fertilityOverride;
 		std::shared_ptr<genomeFile> genome = c->getGenome();
 		std::string moniker = world.history->findMoniker(genome);

@@ -333,6 +333,7 @@ class oldCreature : public Creature {
 	// what it feels about each creature it has met, by moniker
 	// (creatures/Relationships.h); saved with the world
 	std::map<std::string, Bond> bonds;
+	Bond handBond; // and about the hand (Relationships::handTouched)
 	// a friend nearby was just hurt by this creature (Relationships::felt):
 	// the mind may stand up for it until defendUntil (world ticks)
 	AgentRef defendFrom;

@@ -365,6 +365,7 @@ void riseAsFrankenstein(std::shared_ptr<Agent> a, c2Creature* c, const std::stri
 	c->itemNames.clear();
 	c->lang = LanguageMemory{};
 	c->bonds.clear();
+	c->handBond = Bond{};
 	markFrankenstein(a, c, mon, was, keepStage);
 	// what it had forever comes with it (owner, 2026-12-11); a lifetime's
 	// ended with that life

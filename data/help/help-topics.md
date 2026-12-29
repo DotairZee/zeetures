@@ -663,6 +663,10 @@ Each creature remembers every other they have met, and feels something about eac
 
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
 
+### The hand
+
+They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
+
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list.
 
 ## Growing up and growing old
@@ -1442,6 +1446,7 @@ See [[Temperament]], and [[What creatures need]] for fear and comfort.
 ### Relationships
 
 - **The map:** the creature in the middle, others nearer the better liked; on the rim, those they have not met. The near half of each line is the creature's feeling, and the far half theirs: blue for liking, orange for dislike, thicker for more familiar. A pink ring is a mate, purple a creature they fear.
+- **The hand** is at the foot of the map and at the top of the list: how the creature feels about you. The hand has no feelings to show in return; those are yours.
 - **Wheel or pinch** to zoom, **drag** to move, **Reset view** to start again. Click anyone to select them.
 - **The list** has the same in figures: what the creature feels, what they feel, familiarity, fear, and what they are to each other.
 

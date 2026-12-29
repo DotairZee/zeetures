@@ -81,6 +81,15 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 // bonds' effects on the body (buffering, missing a mate, attraction).
 void tick();
 
+// What a creature feels about the hand (oldCreature::handBond; a playtester,
+// 2026-12-29: "could the hand be added to the relationships tab?"). Pats and
+// slaps come here from the mind's senses, as the creature's own script makes
+// them its own stimuli; "yes", "no", and what the hand brought come through
+// felt(). It is only shown: no behavior reads it, and the hand feels nothing
+// back.
+void handTouched(oldCreature* c, bool pat, const std::array<int, 4>& chems, const std::array<int, 4>& amounts);
+bool metHand(const oldCreature* c);
+
 // A pair conceived: each marks the other as its mate.
 void conceived(CreatureAgent* mum, CreatureAgent* dad);
 
