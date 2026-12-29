@@ -391,10 +391,14 @@ endm
 * seconds after a creature on its way to the water had opened the hatch;
 * when a door has opened, the watcher now waits 6 seconds.
 * Without the flood the hatches are the passage's doors again: pressed, they
-* open (volcano-passage.cos).
+* open, and the hand's press shuts an open one (volcano-passage.cos).
 scrp 2 9 10 1
   doif totl 2 3 265 eq 0
-    doif ov00 eq 1 anim [01234] over snde dor1 setv ov00 0 setv door 1 212 163 255 endi
+    doif ov00 eq 1
+      anim [01234] over snde dor1 setv ov00 0 setv door 1 212 163 255
+    else
+      doif from eq pntr setv ov00 1 setv door 1 212 163 0 snde dor1 anim [43210] over endi
+    endi
     setv actv 0 stop
   endi
   doif ov00 eq 0
@@ -428,7 +432,11 @@ scrp 2 9 10 1
 endm
 scrp 2 9 10 2
   doif totl 2 3 265 eq 0
-    doif ov00 eq 1 anim [01234] over snde dor1 setv ov00 0 setv door 1 212 163 255 endi
+    doif ov00 eq 1
+      anim [01234] over snde dor1 setv ov00 0 setv door 1 212 163 255
+    else
+      doif from eq pntr setv ov00 1 setv door 1 212 163 0 snde dor1 anim [43210] over endi
+    endi
     setv actv 0 stop
   endi
   doif ov00 eq 0
@@ -462,7 +470,11 @@ scrp 2 9 10 2
 endm
 scrp 2 9 211 1
   doif totl 2 3 266 eq 0
-    doif ov00 eq 1 anim [01234] over snde dor1 setv ov00 0 setv door 0 167 213 255 endi
+    doif ov00 eq 1
+      anim [01234] over snde dor1 setv ov00 0 setv door 0 167 213 255
+    else
+      doif from eq pntr setv ov00 1 setv door 0 167 213 0 snde dor1 anim [43210] over endi
+    endi
     setv actv 0 stop
   endi
   doif ov00 eq 0
@@ -496,7 +508,11 @@ scrp 2 9 211 1
 endm
 scrp 2 9 211 2
   doif totl 2 3 266 eq 0
-    doif ov00 eq 1 anim [01234] over snde dor1 setv ov00 0 setv door 0 167 213 255 endi
+    doif ov00 eq 1
+      anim [01234] over snde dor1 setv ov00 0 setv door 0 167 213 255
+    else
+      doif from eq pntr setv ov00 1 setv door 0 167 213 0 snde dor1 anim [43210] over endi
+    endi
     setv actv 0 stop
   endi
   doif ov00 eq 0
