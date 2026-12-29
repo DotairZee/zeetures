@@ -122,3 +122,38 @@ TEST(PictureColors, TurnedAsSampledPlainly) {
 		}
 	}
 }
+
+// see-through dots inside a picture are filled (a white Norn's face showed
+// the wall behind them by its pupils: the pictures have black dots there,
+// which C1 and C2 draw as nothing); its outside, larger gaps, and gaps open
+// to the edge are left
+TEST(PictureColors, SpecksInsideAreFilled) {
+	const char* const rows[] = {
+		".........",
+		".#######.",
+		".#.###..#",
+		".####...#",
+		".####...#",
+		".######.#",
+		".##.....#",
+		"..#######",
+		"........."};
+	Image im;
+	im.width = 9, im.height = 9;
+	im.format = if_rgb565;
+	im.data = shared_array<uint8_t>(81 * 2);
+	for (size_t i = 0; i < 81; i++) {
+		const uint16_t w = rows[i / 9][i % 9] == '#' ? 0xffff : 0;
+		std::memcpy(&im.data[i * 2], &w, 2);
+	}
+	const Image out = ImageUtils::FillSpecks(im, 8);
+	EXPECT_NE(at(out, 2 * 9 + 2), 0); // the dot
+	EXPECT_EQ(at(out, 3 * 9 + 6), 0); // the gap of 14
+	EXPECT_EQ(at(out, 0), 0); // around it
+	EXPECT_EQ(at(out, 7 * 9 + 1), 0);
+	EXPECT_EQ(at(out, 9 + 1), 0xffff);
+	int changed = 0;
+	for (size_t i = 0; i < 81; i++)
+		changed += at(out, i) != at(im, i);
+	EXPECT_EQ(changed, 1);
+}

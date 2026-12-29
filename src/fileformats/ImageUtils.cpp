@@ -659,6 +659,53 @@ Image Monochrome(const Image& src, int tr, int tg, int tb, float value, float be
 	return out;
 }
 
+Image FillSpecks(const Image& src, int most) {
+	const bool rgba = src.format == if_rgba32;
+	if (!rgba && src.format != if_rgb565 && src.format != if_rgb555)
+		return src;
+	const int W = (int)src.width, H = (int)src.height, bpp = rgba ? 4 : 2;
+	const size_t n = (size_t)W * H;
+	std::vector<uint8_t> open(n); // see-through, not looked at yet
+	for (size_t i = 0; i < n; i++) {
+		float r, g, b;
+		open[i] = !readPixel(src, src.data.data() + i * bpp, r, g, b);
+	}
+	std::vector<int> fill, group;
+	for (size_t from = 0; from < n; from++) {
+		if (!open[from])
+			continue;
+		group.assign(1, (int)from);
+		open[from] = 0;
+		bool shut = true;
+		for (size_t k = 0; k < group.size(); k++) {
+			const int x = group[k] % W, y = group[k] / W;
+			if (x == 0 || y == 0 || x == W - 1 || y == H - 1)
+				shut = false;
+			for (auto [dx, dy] : {std::pair{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+				const int xx = x + dx, yy = y + dy;
+				if (xx < 0 || yy < 0 || xx >= W || yy >= H || !open[(size_t)yy * W + xx])
+					continue;
+				open[(size_t)yy * W + xx] = 0;
+				group.push_back(yy * W + xx);
+			}
+		}
+		if (shut && (int)group.size() <= most)
+			fill.insert(fill.end(), group.begin(), group.end());
+	}
+	if (fill.empty())
+		return src;
+	Image out = src;
+	out.data = shared_array<uint8_t>(n * bpp);
+	std::memcpy(out.data.data(), src.data.data(), n * bpp);
+	for (int i : fill) {
+		uint8_t* p = out.data.data() + (size_t)i * bpp;
+		if (rgba)
+			p[3] = 255;
+		writePixel(src, p, 10, 10, 10);
+	}
+	return out;
+}
+
 // Lichtenberg figures over a picture (owner, 2026-12-18: the glowing look,
 // "the Lichtenberg figures--but in violet"): fern-like branching lines, as
 // lightning leaves on skin, with a bright core and a coloured edge, drawn

@@ -62,6 +62,10 @@ Image Rosettes(const Image& image, float opacity, uint32_t seed);
 // pixels, and with keepEyes irises and the whites by them, kept; with
 // keepSkin pink bare skin mostly kept
 Image Monochrome(const Image& image, int r, int g, int b, float value, float belly, bool keepSkin, bool keepEyes, float mean);
+// The see-through specks inside a face, filled with near-black: groups of at
+// most `most` see-through pixels, shut in on every side by opaque ones. The
+// same picture when there are none.
+Image FillSpecks(const Image& image, int most);
 // the lightness of its mid-toned opaque pixels (50-230), added to sum, with
 // their count in n
 void AddMidLuminance(const Image& image, double& sum, double& n);

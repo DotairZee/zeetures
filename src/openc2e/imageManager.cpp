@@ -426,6 +426,29 @@ std::shared_ptr<creaturesImage> imageManager::scaled(const std::shared_ptr<creat
 	return img;
 }
 
+// In C1's and C2's pictures pure black is see-through, and the artists' black
+// dots in the eyes came out as holes with it: by the pupils of many of the
+// game's own norns, up to a few pixels. On a dark face against a dark cave
+// they passed for black; on a white norn the cave showed through as dirt
+// ("this norn has transparent pixels on their face"; owner, 2026-12-29).
+std::shared_ptr<creaturesImage> imageManager::specksFilled(const std::shared_ptr<creaturesImage>& oldimage) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<const creaturesImage*, Entry> cache;
+	if (!oldimage)
+		return oldimage;
+	auto& e = cache[oldimage.get()];
+	if (e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	for (auto& im : oldimage->images)
+		img->images.push_back(ImageUtils::FillSpecks(im, 8));
+	e = Entry{oldimage, img};
+	return img;
+}
+
 std::shared_ptr<creaturesImage> imageManager::muted(const std::shared_ptr<creaturesImage>& oldimage, float grey, float lift) {
 	// keyed by the source image itself (a scaled one has its source's name),
 	// checked against a weak reference so a reused address never matches

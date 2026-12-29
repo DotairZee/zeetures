@@ -1276,6 +1276,8 @@ void SkeletalCreature::skeletonInit() {
 		// changed)
 		if (engine.version == 2 && x <= 'n')
 			images[i] = world.gallery->withEveryPose(images[i], x == 'a');
+		if (engine.version < 3 && x == 'a')
+			images[i] = world.gallery->specksFilled(images[i]);
 		if (x == 'a' && c1GrayHair)
 			images[i] = MadeArt::grayHaired(images[i]);
 		if (x == 'd' || x == 'g') {
