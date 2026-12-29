@@ -279,19 +279,24 @@ scrp 2 13 432 1
   endi
   fade setv actv 0
 endm
-* balls: thrown up, bouncing
+* balls: thrown up, bouncing. Round in the air (pose 0) and squashed as they
+* land, with C1's own pictures for it. Those are 37 px high and the one at
+* rest (6) 36: flickering between the two as it fell, as it did, a ball at
+* the floor grew into it and was thrown out again for ever (a playtester,
+* 2026-12-29: "c1 ball gets stuck in a bouncing infinitely loop").
 scrp 2 13 433 1
   doif ov00 eq 0
     stim writ from 0 255 0 0 36 60 45 60 23 10 0 0
     stim shou 100 255 30 0 0 0 0 0 0 0 0 0
+    mvby 0 -2 pose 0
     rndv var0 -5 5 setv velx var0 setv vely -12
-    anim [60R] snde boun setv ov01 0 tick 5
+    snde boun setv ov01 0 tick 5
   endi
   setv actv 0
 endm
 * a bounce on the floor (_P1_ 3)
 scrp 2 13 433 6
-  doif _p1_ eq 3 snde boun endi
+  doif _p1_ eq 3 snde boun doif grav eq 1 doif pose ne 6 anim [1210] endi endi endi
 endm
 scrp 2 13 433 9
   addv ov01 1

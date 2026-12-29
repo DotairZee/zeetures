@@ -1409,6 +1409,14 @@ static void readMade(std::istringstream& line) {
 			s.vars.push_back({n, caosValue(v)});
 		}
 	}
+	// (food of another kind since 2026-12-29: carrots and potatoes are roots,
+	// 2 23, and lemons, pears and the fern's fruit are fruit, 2 25)
+	if (f == 2 && g == 6) {
+		if (sp == 403 || sp == 461 || sp == 464)
+			g = 23;
+		else if (sp == 404 || sp == 459 || sp == 463)
+			g = 25;
+	}
 	if (line)
 		s_saved[{f, g, sp}].push_back(s);
 }

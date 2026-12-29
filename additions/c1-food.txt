@@ -14,16 +14,17 @@
 * gives protein and fat, honey sugar, drinks water), and C1's own sounds
 * (with the chewing or sipping of C1's own script for a creature eating
 * it). In C2's own object kinds (genus), so minds file them with their
-* like: food 2 6, drink 2 7, dispensers 2 8, nests 2 16 (the beehives),
+* like: food 2 6, roots 2 23, fruit 2 25 (the carrots and lemons were food
+* until 2026-12-29: a playtester, "they should be root"), drink 2 7, dispensers 2 8, nests 2 16 (the beehives),
 * herbs with plants 2 4, and C1's weeds (2 15, all harm of some kind) with
 * C2's bad plants, 2 15.
 *
 * - Cheese (2 6 401, C1 2 6 1): on the shelves and tables C1 put it.
 * - Honey pots (2 6 402, C1 2 6 2): ten helpings; empty, they fill again
 *   by a beehive, or slowly by themselves. OV00 helpings left.
-* - Carrots (2 6 403, C1 2 6 3): grow in their patches (poses 0-5), ripe
+* - Carrots (2 23 403, C1 2 6 3): grow in their patches (poses 0-5), ripe
 *   at 5; pulled up (picked up) they are pose 6. Eaten, one is sown again.
-* - Lemons (2 6 404, C1 2 6 4): on the tree by the deck, behind all else;
+* - Lemons (2 25 404, C1 2 6 4): on the tree by the deck, behind all else;
 *   picked, they come forward (below).
 * - The hot drink pot (2 7 405, C1 2 7 1) and cups (2 7 406, C1 2 7 2:
 *   five sips each; empty, they fill again by the tap, or slowly).
@@ -36,6 +37,8 @@
 * where C1 had them, one every 30 s. OV05, OV06: where a loose thing was
 * put (0 once it has been picked up).
 enum 2 6 0 doif spcs ge 401 doif spcs le 404 kill targ endi endi next
+enum 2 23 403 kill targ next
+enum 2 25 404 kill targ next
 enum 2 7 0 doif spcs ge 405 doif spcs le 406 kill targ endi endi next
 enum 2 8 0 doif spcs ge 408 doif spcs le 409 kill targ endi endi next
 enum 2 4 0 doif spcs ge 410 doif spcs le 413 kill targ endi endi next
@@ -65,19 +68,19 @@ doif c1ly eq 3
   inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 2928 setv ov06 3349 mvto 2928 3349 slow
   inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 3860 setv ov06 3357 mvto 3860 3357 slow
   inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 4608 setv ov06 3001 mvto 4608 3001 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3706 setv ov06 3403 mvto 3706 3403 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3684 setv ov06 3404 mvto 3684 3404 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3663 setv ov06 3404 mvto 3663 3404 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3643 setv ov06 3404 mvto 3643 3404 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3475 setv ov06 3398 mvto 3475 3398 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3456 setv ov06 3399 mvto 3456 3399 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3438 setv ov06 3399 mvto 3438 3399 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3412 setv ov06 3399 mvto 3412 3399 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4160 setv ov06 3365 mvto 4160 3365 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4161 setv ov06 3331 mvto 4161 3331 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3706 setv ov06 3403 mvto 3706 3403 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3684 setv ov06 3404 mvto 3684 3404 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3663 setv ov06 3404 mvto 3663 3404 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3643 setv ov06 3404 mvto 3643 3404 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3475 setv ov06 3398 mvto 3475 3398 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3456 setv ov06 3399 mvto 3456 3399 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3438 setv ov06 3399 mvto 3438 3399 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3412 setv ov06 3399 mvto 3412 3399 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 25 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 25 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 25 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 25 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4160 setv ov06 3365 mvto 4160 3365 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 25 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4161 setv ov06 3331 mvto 4161 3331 slow
   inst new: simp y033 4 4 750 0 setv cls2 2 7 405 setv attr 195 bhvr 0 112 pose 1 setv ov05 2838 setv ov06 3327 mvto 2838 3327 slow
   inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 5145 setv ov06 3305 mvto 5145 3305 slow
   inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1757 setv ov06 3581 mvto 1757 3581 slow
@@ -118,25 +121,25 @@ scrp 2 21 230 9
     doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 2960 doif ov06 eq 3346 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2960 setv ov06 3346 mvto 2960 3346 targ ownr setv var9 1 endi endi
   endi
   * a lemon on the tree, where none is (OV05, OV06: the place it was put; 0 once moved)
-  doif totl 2 6 404 lt 5
+  doif totl 2 25 404 lt 5
     setv var9 0
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4094 doif ov06 eq 3380 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4059 doif ov06 eq 3366 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4122 doif ov06 eq 3331 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4160 doif ov06 eq 3365 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4160 setv ov06 3365 mvto 4160 3365 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4161 doif ov06 eq 3331 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4161 setv ov06 3331 mvto 4161 3331 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 25 404 doif ov05 eq 4094 doif ov06 eq 3380 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 25 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 25 404 doif ov05 eq 4059 doif ov06 eq 3366 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 25 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 25 404 doif ov05 eq 4122 doif ov06 eq 3331 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 25 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 25 404 doif ov05 eq 4160 doif ov06 eq 3365 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 25 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4160 setv ov06 3365 mvto 4160 3365 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 25 404 doif ov05 eq 4161 doif ov06 eq 3331 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 25 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4161 setv ov06 3331 mvto 4161 3331 targ ownr setv var9 1 endi endi
   endi
   * a carrot sown in the patch, where none is (OV05, OV06: the place it was put; 0 once moved)
-  doif totl 2 6 403 lt 8
+  doif totl 2 23 403 lt 8
     setv var9 0
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3706 doif ov06 eq 3403 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3706 setv ov06 3403 mvto 3706 3403 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3684 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3684 setv ov06 3404 mvto 3684 3404 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3663 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3663 setv ov06 3404 mvto 3663 3404 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3643 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3643 setv ov06 3404 mvto 3643 3404 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3475 doif ov06 eq 3398 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3475 setv ov06 3398 mvto 3475 3398 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3456 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3456 setv ov06 3399 mvto 3456 3399 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3438 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3438 setv ov06 3399 mvto 3438 3399 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3412 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3412 setv ov06 3399 mvto 3412 3399 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 23 403 doif ov05 eq 3706 doif ov06 eq 3403 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3706 setv ov06 3403 mvto 3706 3403 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 23 403 doif ov05 eq 3684 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3684 setv ov06 3404 mvto 3684 3404 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 23 403 doif ov05 eq 3663 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3663 setv ov06 3404 mvto 3663 3404 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 23 403 doif ov05 eq 3643 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3643 setv ov06 3404 mvto 3643 3404 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 23 403 doif ov05 eq 3475 doif ov06 eq 3398 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3475 setv ov06 3398 mvto 3475 3398 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 23 403 doif ov05 eq 3456 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3456 setv ov06 3399 mvto 3456 3399 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 23 403 doif ov05 eq 3438 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3438 setv ov06 3399 mvto 3438 3399 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 23 403 doif ov05 eq 3412 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 23 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3412 setv ov06 3399 mvto 3412 3399 targ ownr setv var9 1 endi endi
   endi
 endm
 
@@ -155,10 +158,10 @@ endm
 * The layer's saves keep no planes, so one picked before the world was saved
 * does so at its timer, once, soon after the load. The fault was found by
 * LibreCreatures, h4rm0n1c and anon569: CITATIONS.md)
-scrp 2 6 404 4
+scrp 2 25 404 4
   setv ov05 0 setv ov06 0 plne 499
 endm
-scrp 2 6 404 9
+scrp 2 25 404 9
   doif ov05 eq 0 plne 499 endi
   tick 0
 endm
@@ -176,10 +179,10 @@ endm
 scrp 2 6 402 5
   setv grav 1 snde drop
 endm
-scrp 2 6 403 5
+scrp 2 23 403 5
   setv grav 1 snde drop
 endm
-scrp 2 6 404 5
+scrp 2 25 404 5
   plne 499 setv grav 1 snde drop
 endm
 scrp 2 7 405 5
@@ -216,7 +219,7 @@ endm
 * 2026-12-10: "some carrots still spawn vertically above the ground").
 * Pulled up, they fall and collide as other food (195). A carrot a world
 * saved standing so is set back in the ground at its next timer.
-scrp 2 6 403 9
+scrp 2 23 403 9
   doif attr eq 64 setv attr 0 endi
   doif attr eq 67 setv attr 3 endi
   doif ov05 ne 0 doif post ne ov06 mvto ov05 ov06 endi endi
@@ -225,17 +228,17 @@ scrp 2 6 403 9
     doif var0 eq 5 setv attr 3 bhvr 0 112 endi
   endi
 endm
-scrp 2 6 403 4
+scrp 2 23 403 4
   doif pose eq 5 pose 6 setv attr 195 endi
   setv ov05 0 setv ov06 0
 endm
-scrp 2 6 403 12
+scrp 2 23 403 12
   doif pose eq 5 snde chwp stim writ from 0 255 0 0 37 100 36 70 73 100 70 20 kill ownr endi
   doif pose eq 6 snde chwp stim writ from 0 255 0 0 37 100 36 70 73 100 70 20 kill ownr endi
 endm
 
 * lemons: a little sour
-scrp 2 6 404 12
+scrp 2 25 404 12
   doif pose eq 0 snde chwl snde chwp stim writ from 0 255 0 0 37 50 36 10 73 50 18 5 kill ownr endi
 endm
 

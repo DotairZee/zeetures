@@ -601,6 +601,8 @@ scrp 3 6 408 9
             * again): to its west, else, if that is water or no room, east
             setv var1 var8 subv var1 posb setv var0 var2 subv var0 posr mvby var0 var1
             setv var0 0 doif rtyp eq 2 setv var0 1 endi doif rtyp lt 0 setv var0 1 endi
+            * (at the east stop always east: west of it is the pool)
+            doif ov00 eq 1 setv var0 1 endi
             doif var0 eq 1 setv var0 var3 subv var0 posl mvby var0 0 endi
           endi endi endi endi
         next

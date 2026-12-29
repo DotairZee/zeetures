@@ -31,7 +31,9 @@
 * the dock (room 1900, the rooms file's 900), level with the deck: its side
 * onto the deck (1028) is open only while the car is there, so creatures
 * walk into the car and out of it, and nobody walks out onto thin air;
-* things left on the dock go out onto the deck as the car leaves.
+* things left on the dock go out onto the deck as the car leaves. Its floor
+* is the car's: with the car away, what is let go there falls to the garden
+* below (a playtester, 2026-12-29: a "ball on nonexistent floor").
 *
 * Owner, 2026-12-04: a caller at each station (C1 had none; C1's lift
 * caller, zc1l, as the way down's): on the deck between the station post
@@ -154,7 +156,18 @@ scrp 3 6 160 9
   doif ov09 eq 1
     setv ov09 0
     doif ov02 eq 2 gpas endi
-    doif ov02 eq 0 doif ov00 eq 1 door 1900 1028 255 endi endi
+    doif ov02 eq 0 doif ov00 eq 1 door 1900 1028 255 door 1900 1104 0 endi endi
+    * (a thing left on the dock by a world of before 2026-12-29 hung there)
+    setv var9 1
+    doif ov02 eq 0 doif ov00 eq 1 setv var9 0 endi endi
+    doif var9 eq 1
+      enum 2 0 0
+        doif posl ge 3960 doif posr le 4110 doif posb ge 3020 doif posb le 3030
+          setv var0 posl addv var0 posr divv var0 2
+          doif var0 lt 4075 doif var0 ge 3992 doif attr ge 128 setv grav 1 endi endi endi
+        endi endi endi endi
+      next
+    endi
   endi
   * parked after a ride: back again after 30 s (C1: wait 300)
   doif ov02 eq 0
@@ -187,7 +200,7 @@ scrp 3 6 160 9
       endi
     endi
     setv ov05 0
-    door 1900 1028 0
+    door 1900 1028 0 door 1900 1104 255
     doif ov01 eq 1
       part 2 pose 0 part 3 pose 1 part 4 pose 0
     else
@@ -234,7 +247,7 @@ scrp 3 6 160 9
       part 0
       fade
       setv ov00 ov01 setv ov02 0 setv ov04 300
-      doif ov00 eq 1 door 1900 1028 255 endi
+      doif ov00 eq 1 door 1900 1028 255 door 1900 1104 0 endi
       dpas
     endi
   endi

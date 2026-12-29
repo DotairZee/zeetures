@@ -45,8 +45,11 @@ room 38 1 7444 7548 343 343 457 457 1
 room 39 1 7548 7651 343 343 457 457 1
 room 40 1 7651 7755 343 343 457 457 1
 room 41 0 7602 7651 731 731 963 963 1
-room 42 0 7755 8090 731 731 963 963 1
-room 43 0 1635 1743 661 661 787 787 1
+# (the glass dome's room, out to the painted glass: one let go by the glass
+# was in the sea outside; a
+# playtester, 2026-12-29: "norns can phase through the dome here")
+room 42 0 7755 8130 731 731 963 963 1
+room 43 0 1660 1743 661 661 787 787 1
 room 44 0 1847 2064 661 661 787 787 1
 room 45 0 7178 7444 751 751 884 884 1
 room 46 0 652 856 865 865 1101 1101 1
@@ -56,14 +59,23 @@ room 49 0 7755 8149 988 988 1095 1095 1
 room 50 0 5879 5927 966 966 1142 1142 1
 room 51 0 6031 6087 966 966 1142 1142 1
 room 52 0 3259 4527 970 970 1150 1150 1
-room 53 2 1530 1635 810 810 890 890 1
+# (the pool under the waterfall, open above and to both its banks: it had no
+# way in; a playtester, 2026-12-29: "the water in this spot is fake, norns
+# can't get into it or be placed there at all")
+room 53 2 1530 1660 800 800 890 890 1
+room 904 3 1530 1660 605 605 800 800 1
 room 900 1 3992 4075 367 367 526 526 1
-room 55 3 0 652 0 0 688 650 1
-room 56 2 0 652 688 650 1100 1100 1
-room 57 3 652 701 0 0 650 587 1
-room 58 2 652 701 650 587 865 865 1
+# (the west sea's surface is level, as it is painted: C1's ground line climbs
+# to the tower, and creatures set down there stood on thin air beside the
+# balcony; a playtester, 2026-12-29: "some floor oddities here")
+room 55 3 0 652 0 0 688 688 1
+room 56 2 0 652 688 688 1100 1100 1
+room 57 3 652 701 0 0 688 688 1
+room 58 2 652 701 688 688 865 865 1
 room 59 3 701 760 0 0 453 453 1
-room 60 2 701 760 587 591 865 865 1
+room 60 2 701 795 688 688 865 865 1
+# (the air under the balcony)
+room 902 3 701 795 594 594 688 688 1
 room 61 3 760 810 0 0 310 310 1
 room 62 3 760 810 434 434 453 453 1
 room 63 3 810 856 0 0 310 310 1
@@ -205,7 +217,7 @@ room 198 3 7755 7948 0 0 542 542 1
 room 199 3 7755 7948 663 663 694 694 1
 room 200 3 7948 8090 0 7 694 694 1
 room 201 3 8090 8149 7 12 694 694 1
-room 202 2 8090 8149 694 694 988 988 1
+room 202 2 8130 8149 694 694 988 988 1
 room 203 3 8149 8352 12 0 694 694 1
 room 204 2 8149 8352 694 694 1090 1090 1
 room 901 0 2548 3021 757 757 927 927 1
@@ -408,7 +420,7 @@ door 46 69 255
 door 69 47 255
 door 48 197 255
 door 197 49 255
-door 202 49 255
+door 202 49 0
 door 49 204 0
 door 50 149 255
 door 149 51 255
@@ -416,7 +428,8 @@ door 154 51 255
 door 51 158 0
 door 102 900 0
 door 103 900 255
-door 900 104 0
+# (the cable car's dock: thin air while the car is away, c1-cablecar.txt)
+door 900 104 255
 door 55 56 255
 door 55 57 255
 door 203 55 255
@@ -426,6 +439,12 @@ door 204 56 255
 door 57 58 255
 door 57 59 255
 door 58 60 255
+door 57 902 255
+door 902 60 255
+door 902 0 0
+door 904 53 255
+door 904 3 255
+door 904 43 255
 door 59 61 255
 door 59 62 255
 door 61 63 255
@@ -645,6 +664,8 @@ eco 57 105 255 0 100 0 155 50 50 # air-ground
 eco 58 53 200 0 100 -3 190 0 0 # sea-west
 eco 59 105 255 0 100 0 150 0 0 # air
 eco 60 53 200 0 100 -3 190 0 0 # sea-west
+eco 902 105 255 0 100 0 150 0 0 # air
+eco 904 105 255 0 100 0 155 50 50 # air
 eco 61 105 255 0 100 0 150 0 0 # air
 eco 62 105 255 0 100 0 150 0 0 # air
 eco 63 105 255 0 100 0 150 0 0 # air
