@@ -685,7 +685,18 @@ static bool noAudioDevice() {
 void Agent::playAudio(std::string filename, bool controlled, bool loop, float pitch) {
 	assert(!dying);
 
-	sound.stop();
+	// A one-off sound (SNDE) is not the agent's own: it plays over the one
+	// running on it, which goes on until FADE, STPC or another (SNDC, SNDL)
+	// ends it. It used to be cut dead by any SNDE: the gene splicer's tubes
+	// lost the end of their hum to the splicing sound, and the submarine its
+	// engine to the first sound of its trip (a playtester, 2026-12-29: "the
+	// warmup and all the sounds layered gave it a lot of oomph"). And a new
+	// sound of its own takes over from the last as that fades.
+	Sound running;
+	if (!controlled)
+		running = std::move(sound);
+	else if (sound)
+		sound.fadeOut();
 	sound = soundmanager.playSound(filename, loop, pitch);
 	const char* by = controlled ? (loop ? "SNDL" : "SNDC") : "SNDE";
 	if (!sound)
@@ -703,9 +714,8 @@ void Agent::playAudio(std::string filename, bool controlled, bool loop, float pi
 		soundmanager.levelsOf(sound, volume, pan);
 		SoundReport::note(filename, SoundReport::Outcome::PLAYED, by, volume, pan);
 	}
-	if (!controlled) {
-		sound = {};
-	}
+	if (!controlled)
+		sound = std::move(running);
 }
 
 bool agentOnCamera(Agent* targ, bool checkall = false); // caosVM_camera.cpp
