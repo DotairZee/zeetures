@@ -446,10 +446,16 @@ unsigned int Engine::msUntilTick() {
 static int handViewX(Camera* cam, PointerAgent* hand) {
 	int dx = hand->pointerX() - (int)cam->getX();
 	MetaRoom* m = cam->getMetaRoom();
-	if (m && m->wraparound() && m->width() > 0) {
+	// (the window's, which may show more than the whole world)
+	const int view = (int)std::ceil(get_backend()->getMainRenderTarget()->getWidth() / engine.zoom);
+	if (m && m->wraparound() && m->width() > 0 && (dx < 0 || dx >= view)) {
 		int w = (int)m->width();
 		dx = ((dx % w) + w) % w;
-		if (dx > w / 2)
+		// (out past the nearer edge of the view, not of half a world: zoomed
+		// out to more than half of it, the hand was drawn off the left side
+		// whenever it was in the view's right part; a playtester, 2026-12-29:
+		// "the hand disappears when moved into the right hand side")
+		if (dx > (w + view) / 2)
 			dx -= w;
 	}
 	return dx;
