@@ -189,13 +189,26 @@ void SettleWhereLetGo(Agent* held) {
 		return;
 	}
 	float bx = held->x + w / 2.0f;
+	// (over the seam of a wrapping world, its middle is at the other end)
+	if (MetaRoom* m = world.map->metaRoomAt((unsigned int)std::max(0.0f, held->x), (unsigned int)std::max(0.0f, held->y)); m && m->wraparound() && bx >= m->x() + (float)m->width())
+		bx -= (float)m->width();
 	std::shared_ptr<Room> r = world.map->roomAt(bx, held->y + h - 1);
 	if (!r)
 		r = world.map->roomAt(bx, held->y + h / 2.0f);
 	// (a fixed object over a room that takes things as they are is set down
 	// on its floor too: kept at rest wherever it was let go, the electric
 	// gate hung in the air over the treehouses' swamp; Caitlin, 2026-12-11)
-	if (r && (r->dropstatus != 2 || fixed)) {
+	// In rock (the walls round the gene splicer's room and the ground under it
+	// and under the glass tube's mouth, among others: a playtester's
+	// pictures, 2026-12-29, of toys left hanging there) nothing is left: it
+	// goes to the nearest place in a real room. C2's own hand would not let go
+	// there at all.
+	struct OutOfRock {
+		OutOfRock() { Agent::placesOutOfRock = true; }
+		~OutOfRock() { Agent::placesOutOfRock = false; }
+	} outOfRock;
+	const bool inRock = r && !fixed && r->solidRock();
+	if (r && !inRock && (r->dropstatus != 2 || fixed)) {
 		float floory = r->floorYatX(bx);
 		// (a fixed object the hand moves is set down on the floor below it at
 		// once, with physics or not, so its pieces go with it)
@@ -238,11 +251,17 @@ void SettleWhereLetGo(Agent* held) {
 			}
 		}
 	}
-	if (held->validInRoomSystem()) {
+	if (!inRock && held->validInRoomSystem()) {
 		report("on the floor");
 		return;
 	}
 	if (held->tryMoveToPlaceAround(held->x, held->y)) {
+		// (not in the earth under that room's floor line: a pot let go under
+		// the willow garden stayed there, 2026-12-29)
+		const float mx = held->x + w / 2.0f;
+		if (auto in = world.map->roomAt(mx, held->y + h - 1); in && !fixed && in->type != 2 && in->floorvalue == 0 && !in->floorpoints.empty())
+			if (const float line = in->floorYatX(mx); held->y + h > line + 1 && held->validInRoomSystem(Point(held->x, line - h), w, h, held->perm))
+				held->moveTo(held->x, line - h);
 		report("at the nearest place it fits");
 		return;
 	}
@@ -251,7 +270,7 @@ void SettleWhereLetGo(Agent* held) {
 	float bestd = 0, bestx = 0;
 	float cy = held->y + h / 2.0f;
 	for (auto& rm : world.map->getRooms()) {
-		if (!rm || rm->x_right - rm->x_left < w)
+		if (!rm || rm->x_right - rm->x_left < w || rm->solidRock())
 			continue;
 		float x = std::clamp(bx, (float)rm->x_left + w / 2.0f, (float)rm->x_right - w / 2.0f);
 		float top = std::min(rm->y_left_ceiling, rm->y_right_ceiling), bottom = std::max(rm->y_left_floor, rm->y_right_floor);

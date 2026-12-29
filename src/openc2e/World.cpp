@@ -897,7 +897,7 @@ void World::tick() {
 			// in is a real, closed place: the terrarium of critters and
 			// plants in the west caves, room 85, is one)
 			for (auto& r : map->getRooms())
-				if (r->allDoorsShut() && r->floorpoints.empty() && r->dropstatus == 0)
+				if (r->allDoorsShut() && r->noFloorOfItsOwn() && r->dropstatus == 0)
 					sealedAtStart.insert(r->id);
 		}
 		auto sealed = [&](const std::shared_ptr<Room>& r) {
@@ -929,6 +929,11 @@ void World::tick() {
 			std::shared_ptr<Room> mid = map->roomAt(cx, a->y + a->getHeight() / 2.0f);
 			bool outside = !at && !mid;
 			bool pocket = at && sealed(at) && (!mid || sealed(mid));
+			// (an object in rock with its foot over the rock's lower edge, in
+			// the room below, hung there for good: under the glass tube's
+			// mouth, a playtester, 2026-12-29)
+			if (!creature && at && mid && !sealed(at) && sealed(mid))
+				pocket = true;
 			if (!(creature ? pocket : (outside || pocket)))
 				continue;
 			// and a creature whose feet stand in an open room is where it should be

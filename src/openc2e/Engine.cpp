@@ -162,6 +162,8 @@
 
 namespace fs = std::filesystem;
 
+void SettleWhereLetGo(Agent* held); // (PointerAgent.cpp)
+
 Engine engine;
 
 Engine::Engine() {
@@ -3031,6 +3033,14 @@ static void runDirector() {
 								if (auto* p = dynamic_cast<SpritePart*>(a->part(id)))
 									out += fmt::format(" p{}:{}", id, p->getPose());
 							return out; }());
+		} else if (cmd == "letgo") { // letgo F G S: each such object settles as if the hand let go of it where it is
+			int f, g, sp;
+			if (l >> f >> g >> sp)
+				for (auto& a : world.agents)
+					if (a && a->family == f && a->genus == g && (int)a->species == sp) {
+						a->falling = true;
+						SettleWhereLetGo(a.get());
+					}
 		} else if (cmd == "find") { // prints where each object of a kind is
 			int f, g, sp;
 			if (l >> f >> g >> sp)

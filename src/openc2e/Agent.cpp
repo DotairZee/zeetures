@@ -2601,6 +2601,8 @@ void Agent::setClassifier(unsigned char f, unsigned char g, unsigned short s) {
 	category = world.findCategory(family, genus, species);
 }
 
+bool Agent::placesOutOfRock = false;
+
 bool Agent::tryMoveToPlaceAround(float x, float y) {
 	if (!suffercollisions()) {
 		moveTo(x, y);
@@ -2632,9 +2634,15 @@ bool Agent::tryMoveToPlaceAround(float x, float y) {
 		if (!home)
 			home = world.map->roomAt(x + getWidth() - 2, by);
 	}
+	// (what the hand lets go of is not set down in rock: PointerAgent.cpp)
+	if (placesOutOfRock && home && home->solidRock())
+		home.reset();
 	auto fits = [&](float px, float py, bool sameRoom) {
 		if (!validInRoomSystem(Point(px, py), getWidth(), getHeight(), perm))
 			return false;
+		if (placesOutOfRock)
+			if (auto r = world.map->roomAt(px + getWidth() / 2.0f, py + getHeight() - 1); !r || r->solidRock())
+				return false;
 		if (!sameRoom)
 			return true;
 		return world.map->roomAt(px + getWidth() / 2.0f, py + getHeight() - 1) == home;

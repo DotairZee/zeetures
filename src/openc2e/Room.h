@@ -61,6 +61,23 @@ class Room {
 		return true;
 	}
 
+	// C2: rock the world's own map marks as no place to put things down (drop
+	// status 0), with no way in and no floor of its own. (A lift's shaft is
+	// marked so too, but it is open to the rooms at its stops.)
+	bool solidRock() const {
+		return dropstatus == 0 && type != 2 && noFloorOfItsOwn() && allDoorsShut();
+	}
+	// No floor line, or one that is only the room's own bottom edge. (The
+	// masonry under the west beach, room 191, has such a line, and so was not
+	// taken for rock: a playtester, 2026-12-29, "norns can get in the right
+	// bit i think, or fall in there, and you can place (lose) items in there".)
+	bool noFloorOfItsOwn() const {
+		for (auto& p : floorpoints)
+			if (p.second > 0)
+				return false;
+		return true;
+	}
+
 	unsigned int x_left, x_right, y_left_ceiling, y_right_ceiling;
 	unsigned int y_left_floor, y_right_floor;
 	// raised whenever any room's bounds are set: MetaRoom's lookup grid is
