@@ -1,0 +1,17 @@
+* The rock ledge in the sea west of the volcano (openc2e Creatures 2 project,
+* our own script). Run by openc2e after the world loads; safe to repeat.
+*
+* The ledge is the rock roof over the submarine's east berth. In the world's
+* rooms the corner of sea over it (room 147, x 7171-7306, y 693-826) was a
+* block of rock with an opening down into the berth (146): a thing let go
+* over the ledge dropped through the roof and lay on the berth's floor (a
+* playtester, 2026-12-29: "sea ledge here is permeable, objects fall through
+* to the room below"). It is sea now, open to the sea beside it and the air
+* above, closed to the berth, and its floor is the ledge as painted, from
+* (7171, 818) up to where the rock leaves the water at (7306, 712).
+room 147 7171 693 7306 826 room 148 4 room 148 5 room 148 6 room 148 7 room 148 8 room 148 9 room 148 12 room 148 13 room 148 14 room 148 15 room 148 16 room 148 17 room 148 19
+ssfc 147 4 0 8 40 51 90 81 135 114
+setv door 0 147 146 0
+setv door 0 147 145 0
+setv door 0 147 148 255
+setv door 0 147 142 255

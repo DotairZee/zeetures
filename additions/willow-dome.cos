@@ -1,0 +1,28 @@
+* The willow garden's west end (openc2e Creatures 2 project, our own script).
+* Run by openc2e after the world loads; safe to repeat.
+*
+* The garden's glass curves over to the volcano's side of the map. Under the
+* curve, above the garden's west room (185), the world has a small block of
+* rock (186, 97 by 100 px, joined to nothing) where the painting shows open
+* air: a thing let go there stood on the block's floor, 170 px over the ground
+* (a playtester, 2026-12-29: "you can place things in the air specifically
+* here"). It is part of the garden's air now, open to the room below it, and
+* things may be let go in it.
+room 186 8143 755 8240 855 room 185 4 room 185 5 room 185 6 room 185 7 room 185 8 room 185 9 room 185 12 room 185 13 room 185 14 room 185 15 room 185 16 room 185 17 room 185 19
+setv door 0 186 185 255
+*
+* The same on its east side, by the lift: rock (127, x 164-263, y 720-813)
+* painted as open air, over the garden's east room (125).
+room 127 164 720 263 813 room 125 4 room 125 5 room 125 6 room 125 7 room 125 8 room 125 9 room 125 12 room 125 13 room 125 14 room 125 15 room 125 16 room 125 17 room 125 19
+setv door 0 127 125 255
+setv door 0 127 124 255
+* what already hangs in either (saved so) falls
+enum 2 0 0
+  setv var0 posl addv var0 posr divv var0 2
+  doif var0 ge 8143 and var0 le 8240 and posb gt 755 and posb le 870
+    setv grav 1
+  endi
+  doif var0 ge 164 and var0 le 263 and posb gt 720 and posb le 828
+    setv grav 1
+  endi
+next

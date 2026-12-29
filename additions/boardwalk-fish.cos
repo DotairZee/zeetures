@@ -1,0 +1,13 @@
+* The boardwalk east of the incubators, over the west sea (openc2e Creatures 2
+* project, our own script). Run by openc2e after the world loads; safe to
+* repeat.
+*
+* The boardwalk's room (14) stands on the sea (123) with a wide open doorway
+* between them, as the world file has it: the planks hold what stands on them,
+* but a fish leaping from below came up through them, lay on the boards and
+* died, until the sea had none left (a playtester, 2026-12-29: "zander fish
+* can pass through the floor here, beach themselves, and rapidly go extinct in
+* the left ocean because of it"). The way is closed: a fish that leaps bumps
+* the underside of the boards and stays in the sea. Nothing went down through
+* it.
+setv door 0 14 123 0

@@ -269,6 +269,12 @@ room 233 7380 340 7530 693 room 233 4 room 233 5 room 233 6 room 233 7 room 233 
 ssfc 233 2 0 44 150 0
 setv door 0 142 233 255
 setv door 0 233 143 255
+* The sky over it and over the volcano's west wall (rooms 199 and 232, down to
+* y 340) opened into it for things and small animals but not for creatures,
+* who stood there on nothing from x 7380 to 7530 (a playtester, 2026-12-29:
+* "standable sky here"). They fall through to the ground now.
+setv door 3 199 233 255
+setv door 3 232 233 255
 
 * The west sea's dock (room 133, x 300-410, its floor the planks, 682
 * rising to 630 at its east end)

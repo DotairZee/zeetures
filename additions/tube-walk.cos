@@ -133,9 +133,12 @@ inst new: simp ztdp 1 0 -30 0 setv cls2 2 3 258 setv attr 0 mvto 4995 1610 slow
 *    the lamps and callers (5000) and the scenery in front (9000). Over the
 *    eggs (2000) too, so an egg lying in the tube is seen through the glass
 *    (owner, 2026-12-05: "this egg should be behind the overlay of the
-*    tube"; the glass was at 1800, the rock face at 1850).
+*    tube"; the glass was at 1800, the rock face at 1850). The rock face
+*    stands in front of everything (8990): things a player puts down in the
+*    tube's mouth lie behind the earth, not on it (a playtester, 2026-12-29;
+*    at 2100, any object with a higher plane, as most toys have, showed).
 inst new: simp ztwf 1 0 2050 0 setv cls2 2 3 259 setv attr 0 mvto 4720 1409 slow
-inst new: simp ztwr 1 0 2100 0 setv cls2 2 3 260 setv attr 0 mvto 5865 1404 slow
+inst new: simp ztwr 1 0 8990 0 setv cls2 2 3 260 setv attr 0 mvto 5865 1404 slow
 *    The bamboo cage lift east of the big hut (3 2 2 at x 5705) stands in
 *    front of the tube: plane 2060, over the glass, or the cage's top was
 *    hidden behind it at the walkway stop (owner, 2026-11-26; its riders
