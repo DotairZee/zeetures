@@ -9,6 +9,11 @@ name: nightly
 # Run workflow). Run on another branch, it builds everything but publishes
 # nothing.
 #
+# Players never read "nightly" (owner, 2026-12-30: "just refers to the version
+# as an update"): the release is titled "Zeetures update VERSION". Only the
+# tag keeps the old name, since every installed copy's updater looks there
+# (Updater.cpp), and so do the links already posted.
+#
 # Players' downloads (owner, 2026-11-20: no command line): Zeetures-Setup.exe
 # (Windows installer, 64- and 32-bit), Zeetures-macOS.dmg (one app for
 # Apple Silicon and Intel), Zeetures-x86_64.AppImage and Zeetures-i686.AppImage
@@ -65,11 +70,11 @@ jobs:
         cmake --build build
     - name: Package
       run: |
-        out=zeetures-nightly-linux-x86_64
+        out=zeetures-linux-x86_64
         cmake --install build --prefix "$out"
         # (without the debug information: the engine was 138 MB with it)
         strip "$out"/openc2e
-        cp .github/nightly/README.txt "$out/README-NIGHTLY.txt"
+        cp .github/nightly/README.txt "$out/README.txt"
         tar czf "$out.tar.gz" "$out"
         # (used only if linux-appimage's, which runs on older systems, fails)
         packaging/linux/make-appimage.sh "$out" x86_64 Zeetures-x86_64.AppImage
@@ -78,7 +83,7 @@ jobs:
     - uses: actions/upload-artifact@v4
       with:
         name: linux
-        path: zeetures-nightly-linux-x86_64.tar.gz
+        path: zeetures-linux-x86_64.tar.gz
     - uses: actions/upload-artifact@v4
       with:
         name: linux-appimage-fallback
@@ -133,14 +138,14 @@ jobs:
     - name: Package
       shell: bash
       run: |
-        out=zeetures-nightly-windows-x64
+        out=zeetures-windows-x64
         cmake --install build --config RelWithDebInfo --prefix "$out"
-        cp .github/nightly/README.txt "$out/README-NIGHTLY.txt"
+        cp .github/nightly/README.txt "$out/README.txt"
         7z a "$out.zip" "$out"
     - uses: actions/upload-artifact@v4
       with:
         name: windows
-        path: zeetures-nightly-windows-x64.zip
+        path: zeetures-windows-x64.zip
     # (the program's debug symbols, kept with the run and never published:
     # they turn a player's crash report, zeetures-crash.dmp, into function
     # names and lines; 2026-11-29)
@@ -242,14 +247,14 @@ jobs:
     - name: Package
       shell: bash
       run: |
-        out=zeetures-nightly-windows-x86
+        out=zeetures-windows-x86
         cmake --install build --config RelWithDebInfo --prefix "$out"
-        cp .github/nightly/README.txt "$out/README-NIGHTLY.txt"
+        cp .github/nightly/README.txt "$out/README.txt"
         7z a "$out.zip" "$out"
     - uses: actions/upload-artifact@v4
       with:
         name: windows-32
-        path: zeetures-nightly-windows-x86.zip
+        path: zeetures-windows-x86.zip
     # (the program's debug symbols, kept with the run and never published:
     # they turn a player's crash report, zeetures-crash.dmp, into function
     # names and lines; 2026-11-29)
@@ -274,12 +279,12 @@ jobs:
       shell: pwsh
       run: |
         $version = (Select-String -Path src/openc2e/openc2eimgui/C2ToolBar.cpp -Pattern '^#define OPENC2E_FORK_VERSION "(.*)"').Matches[0].Groups[1].Value
-        7z x dist/windows/zeetures-nightly-windows-x64.zip -oexpanded
+        7z x dist/windows/zeetures-windows-x64.zip -oexpanded
         if ($LASTEXITCODE -ne 0) { exit 1 }
-        $isccArgs = @("/DX64Dir=$PWD\expanded\zeetures-nightly-windows-x64", "/DAppVersion=$version", "/DOutDir=$PWD\out")
-        if (Test-Path dist/windows-32/zeetures-nightly-windows-x86.zip) {
-          7z x dist/windows-32/zeetures-nightly-windows-x86.zip -oexpanded
-          $isccArgs += "/DX86Dir=$PWD\expanded\zeetures-nightly-windows-x86"
+        $isccArgs = @("/DX64Dir=$PWD\expanded\zeetures-windows-x64", "/DAppVersion=$version", "/DOutDir=$PWD\out")
+        if (Test-Path dist/windows-32/zeetures-windows-x86.zip) {
+          7z x dist/windows-32/zeetures-windows-x86.zip -oexpanded
+          $isccArgs += "/DX86Dir=$PWD\expanded\zeetures-windows-x86"
         }
         $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
         if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
@@ -309,17 +314,17 @@ jobs:
         cmake --build build
     - name: Package
       run: |
-        out=zeetures-nightly-linux-i386
+        out=zeetures-linux-i386
         cmake --install build --prefix "$out"
         strip "$out"/openc2e
-        cp .github/nightly/README.txt "$out/README-NIGHTLY.txt"
+        cp .github/nightly/README.txt "$out/README.txt"
         tar czf "$out.tar.gz" "$out"
         packaging/linux/make-appimage.sh "$out" i686 Zeetures-i686.AppImage
     - uses: actions/upload-artifact@v4
       with:
         name: linux-32
         path: |
-          zeetures-nightly-linux-i386.tar.gz
+          zeetures-linux-i386.tar.gz
           Zeetures-i686.AppImage
 
   release:
@@ -354,10 +359,13 @@ jobs:
         gh release download nightly -D previous 2>/dev/null || true
         : > carried.txt
         for f in Zeetures-Setup.exe Zeetures-macOS.dmg Zeetures-x86_64.AppImage Zeetures-i686.AppImage \
-          zeetures-nightly-linux-x86_64.tar.gz zeetures-nightly-linux-i386.tar.gz \
-          zeetures-nightly-windows-x64.zip zeetures-nightly-windows-x86.zip; do
-          if [ ! -f "files/$f" ] && [ -f "previous/$f" ]; then
-            cp "previous/$f" files/
+          zeetures-linux-x86_64.tar.gz zeetures-linux-i386.tar.gz \
+          zeetures-windows-x64.zip zeetures-windows-x86.zip; do
+          # (the archives were zeetures-nightly-* until 2026-12-30)
+          old="previous/$f"
+          [ -f "$old" ] || old="previous/${f/#zeetures-/zeetures-nightly-}"
+          if [ ! -f "files/$f" ] && [ -f "$old" ]; then
+            cp "$old" "files/$f"
             echo "$f" >> carried.txt
           fi
         done
@@ -379,25 +387,26 @@ jobs:
     - name: Release notes
       run: |
         prev="${{ needs.check.outputs.previous }}"
+        version=$(sed -n 's/^version //p' files/zeetures-update.txt)
         {
-          echo "Nightly build of Zeetures, a labor of love by an old fan: a fan fork of [openc2e](https://github.com/openc2e/openc2e) (forked from its commit dfcd46f2, 7 October 2026), from the creature-mind branch at ${GITHUB_SHA:0:8}, $(date -u +%Y-%m-%d)."
+          echo "Zeetures $version, a labor of love by an old fan: a fan fork of [openc2e](https://github.com/openc2e/openc2e) (forked from its commit dfcd46f2, 7 October 2026), from the creature-mind branch at ${GITHUB_SHA:0:8}, $(date -u +%Y-%m-%d)."
           echo
           echo "You need your own copy of Creatures 2 (Steam's \"Creatures: The Albian Years\", or GOG). Zeetures finds it in the usual Steam and GOG folders, or asks for its folder the first time."
           echo
           echo "**Which file:** Windows: \`Zeetures-Setup.exe\`. Mac (Apple Silicon or Intel): \`Zeetures-macOS.dmg\`. Linux: \`Zeetures-x86_64.AppImage\` (\`Zeetures-i686.AppImage\` on 32-bit). The one-time steps for each are under [Download and play](https://github.com/${GITHUB_REPOSITORY}#download-and-play). The .zip and .tar.gz files are the same programs unpacked, for those who prefer them."
           echo
           if grep -qx Zeetures-macOS.dmg carried.txt; then
-            echo "<!-- mac-pending -->**Mac:** \`Zeetures-macOS.dmg\` is the previous nightly's ($(cat previous-title.txt 2>/dev/null)) until tonight's Mac build finishes and replaces it."
+            echo "<!-- mac-pending -->**Mac:** \`Zeetures-macOS.dmg\` is still the previous one ($(cat previous-title.txt 2>/dev/null)) until this update's Mac build finishes and replaces it."
             echo
           fi
           if grep -vqx Zeetures-macOS.dmg carried.txt; then
-            echo "**Kept from the previous nightly** ($(cat previous-title.txt 2>/dev/null)), because tonight's build of it did not finish (often no GitHub runner was free): $(grep -vx Zeetures-macOS.dmg carried.txt | sed 's/.*/`&`/' | paste -sd, - | sed 's/,/, /g'). It does not have tonight's changes."
+            echo "**Kept from the previous update** ($(cat previous-title.txt 2>/dev/null)), because this update's build of it did not finish (often no GitHub runner was free): $(grep -vx Zeetures-macOS.dmg carried.txt | sed 's/.*/`&`/' | paste -sd, - | sed 's/,/, /g'). It does not have this update's changes."
             echo
           fi
           echo "Every change since the fork, in technical detail: [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/CHANGELOG.md)."
           echo
           if [ -n "$prev" ] && [ "$prev" != "$GITHUB_SHA" ]; then
-            echo "Changes since the last nightly:"
+            echo "Changes in this update:"
             echo
             git log --format='- %s' "$prev..$GITHUB_SHA"
           else
@@ -420,16 +429,17 @@ jobs:
           echo "The branch moved on during the build; the nightly release is left as it was."
           exit 0
         fi
+        version=$(sed -n 's/^version //p' files/zeetures-update.txt)
         gh release delete nightly --cleanup-tag --yes || true
         git push origin ":refs/tags/nightly" || true
         gh release create nightly files/* --prerelease --target "$GITHUB_SHA" \
-          --title "Zeetures nightly $(date -u +%Y-%m-%d) (${GITHUB_SHA:0:8})" --notes-file notes.md
+          --title "Zeetures update $version" --notes-file notes.md
         # Players must be able to download it. GitHub can handle the old
         # tag's deletion after the new release is made and turn that into
         # a draft, which only the owner can see (2026-11-22: the job said
         # success, and every download was "not found"). Published again if
         # so; the job fails if a download still does not answer.
-        url="https://github.com/${GITHUB_REPOSITORY}/releases/download/nightly/zeetures-nightly-linux-x86_64.tar.gz"
+        url="https://github.com/${GITHUB_REPOSITORY}/releases/download/nightly/zeetures-linux-x86_64.tar.gz"
         for i in 1 2 3 4 5 6; do
           sleep 30
           if [ "$(gh release view nightly --json isDraft -q .isDraft)" = true ]; then

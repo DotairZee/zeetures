@@ -49,7 +49,7 @@ VERSIONS = [
      "old-age pictures; grown creatures tend the young and the senile; scents on the Ecology Kit's map; the "
      "\"+N\" notice list; pinch zoom; the hand pets on the head, spanks at the hips and pushes on the body."),
     ("0.6.1", "2c1d95d0",
-     "The first version published as Zeetures, with nightly builds for Linux, Windows and macOS. "
+     "The first version published as Zeetures, with builds for Linux, Windows and macOS. "
      "Notices kept through restarts, the hand's hot spot at the fingertip, scent dose bands and habituation, "
      "a narrower notice list, 32-bit Windows and Linux builds, and the README brought up to date."),
     ("0.7.0", "e97a386e",
@@ -198,8 +198,8 @@ VERSIONS = [
     ("0.18.0", "2d1670d4",
      "Install and play with no command line: a Windows installer, a Mac app in a disk image (Apple Silicon "
      "and Intel) and Linux AppImages. Zeetures finds Creatures 2 in the usual Steam and GOG folders, or asks "
-     "for its folder once and remembers it (File > Creatures 2 Folder changes it). The nightly keeps a "
-     "system's download from the night before when its build fails, so macOS no longer drops out."),
+     "for its folder once and remembers it (File > Creatures 2 Folder changes it). A release keeps a "
+     "system's download from the one before when its build fails, so macOS no longer drops out."),
     ("0.18.1", "7cf503c5",
      "A starving creature with no food in sight and no known way out tries a lift: it rides one that is "
      "there, calls one, or walks to one it can see (the west airlock's corridor, whose only ways out are lifts)."),
