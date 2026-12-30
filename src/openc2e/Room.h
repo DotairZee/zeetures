@@ -61,6 +61,16 @@ class Room {
 		return true;
 	}
 
+	// Every doorway shut, and none a script ever opens (everOpen): no way in or
+	// out. Water shut in so is no water to swim in: the rock under the dock
+	// west of the volcano (room 31) is a water room in the world's own map.
+	bool shutForGood() const {
+		for (auto& d : doors)
+			if (d.second.perm > 0 || d.second.everOpen)
+				return false;
+		return !doors.empty();
+	}
+
 	// C2: rock the world's own map marks as no place to put things down (drop
 	// status 0), with no way in and no floor of its own. (A lift's shaft is
 	// marked so too, but it is open to the rooms at its stops.)

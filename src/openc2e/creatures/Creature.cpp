@@ -1391,6 +1391,16 @@ void oldCreature::keepInRoomSystem() {
 			}
 			if (fr && livable(fr.get()))
 				feetInWorld = true;
+			// a swimmer is where the middle of its body is: stretched out in
+			// the sea beside the west dock, its box reaches over the rock
+			// there (room 31), and it was lifted onto the dock and back
+			// (owner, 2026-12-29)
+			if (sc->swimming()) {
+				auto [bx, by] = sc->swimmingAt();
+				std::shared_ptr<Room> in = world.map->roomAt(bx, by);
+				if (in && livable(in.get()))
+					feetInWorld = true;
+			}
 		}
 		// nor when its middle stands on a floor of the world, the middle on a
 		// wall line judged from either side: a norn facing the library's east
@@ -1412,6 +1422,13 @@ void oldCreature::keepInRoomSystem() {
 			haveLastWorld = true;
 		}
 		if (!feetInWorld && group.count(foot.get()) && group[foot.get()] != worldGroup) {
+			// (its swim over: it goes on from where it was, not from where it
+			// is put. It is judged afresh, standing.)
+			if (auto* sc = dynamic_cast<SkeletalCreature*>(a); sc && sc->swimming()) {
+				sc->endSwim("in the rock");
+				keepcheck = 0;
+				return;
+			}
 			// up onto the floor it sank through: a floor of the world just
 			// above its feet (owner, 2026-11-14: creatures sinking at the gene
 			// lab's east end were moved beside the pocket, into the space

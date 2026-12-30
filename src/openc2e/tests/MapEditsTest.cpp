@@ -240,6 +240,23 @@ TEST(MapEditsLog, TheVolcanoAirlocksDoorwaysAreNotPutBack) {
 	EXPECT_TRUE(log.doors.count({167, 166}));
 }
 
+// the rock under the west dock (room 31) is a water room with every doorway
+// shut: nothing swims in it. A door that a script opens is another matter.
+TEST_F(MapEditsTest, ShutForGood) {
+	auto r1 = world.map->getRoom(1), r3 = world.map->getRoom(3);
+	EXPECT_FALSE(r3->shutForGood());
+	auto alone = std::make_shared<Room>(0, 10, 0, 0, 10, 10);
+	EXPECT_FALSE(alone->shutForGood()); // (no doorways: not known to be rock)
+	world.map->setDoorPerm(r1, r3, 0);
+	EXPECT_FALSE(r3->shutForGood()); // (it has been open: an airlock's)
+	auto a = std::make_shared<Room>(200, 300, 0, 0, 100, 100);
+	world.map->getMetaRoom(0)->addRoom(a);
+	world.map->setDoorPerm(world.map->getRoom(2), a, 0);
+	EXPECT_TRUE(a->shutForGood());
+	world.map->markDoorOpenable(world.map->getRoom(2), a);
+	EXPECT_FALSE(a->shutForGood());
+}
+
 TEST_F(MapEditsTest, ReplayBringsBackTheLiveRooms) {
 	{
 		PlayerCobScope players;

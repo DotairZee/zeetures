@@ -513,6 +513,10 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	unsigned int waterRoomsLooked = 0;
 	static bool underSurface(float x, float y); // in a water room, and not in the air painted at the top of one
 	bool swimming() const { return water.on; }
+	// where the middle of a swimmer's body is
+	std::pair<float, float> swimmingAt() const { return {water.x, water.y}; }
+	// (taken out of the rock: its swim would put it back)
+	void endSwim(const char* why) { stopSwimming(why); }
 	// C2 flight (Flying.cpp): moved by the middle of its body, from floor to
 	// floor: it crouches, climbs to topY, hovers (not on body wings),
 	// travels by `points` (the doorways to pass) to over its landing, comes
