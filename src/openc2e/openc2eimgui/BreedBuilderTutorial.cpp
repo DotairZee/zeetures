@@ -188,7 +188,7 @@ void TutorialStrip(ImVec2 room) {
 	// which lesson: any of them, by name
 	const std::string title = HelpSectionTitle(TOPIC, now);
 	ImGui::SetCursorPos(ImVec2(left, PAD_Y));
-	// (the lessons are the Help's: in English for now)
+	// (the lessons are the Help's: in the player's language already)
 	const float titleW = (ImGui::g_TextAsIs++, ImGui::CalcTextSize(title.c_str()).x);
 	ImGui::g_TextAsIs--;
 	const ImVec2 menu(titleW + 24, ImGui::GetFrameHeight());
@@ -255,7 +255,8 @@ void TutorialStrip(ImVec2 room) {
 			dl->AddText(corner + ImVec2(left, line), GOLD, s.name.c_str());
 		}
 		if (!s_before.empty()) {
-			const float at = left + ImGui::CalcTextSize(s.name.c_str()).x + 14;
+			const float at = left + (ImGui::g_TextAsIs++, ImGui::CalcTextSize(s.name.c_str()).x) + 14;
+			ImGui::g_TextAsIs--;
 			static const std::map<std::string, const char*> places = {{"your breeds", "(First, open your breed.)"}, {"to the steps", "(First, press Step by Step.)"}, {"a new breed", "(First, press Step by step.)"}, {"a drawing", "(First, choose a picture.)"}, {"a breed to draw", "(First, press Start, and choose Draw them yourself.)"}};
 			const auto it = places.find(NameOf(s_before));
 			const std::string first = it != places.end() ? it->second : fmt::format("(First, press {}.)", s_before);

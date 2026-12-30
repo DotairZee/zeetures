@@ -20,6 +20,9 @@ std::string UiShown(const std::string& utf8);
 // before each frame (g_beforeUiFrame, set in Openc2eImGui::Init): true when
 // the font gained letters
 bool UiFontUpdate();
+// another window's font from now on, begun afresh (after the language
+// question's own: LanguageWindow.h)
+void UiFontRestart();
 // for text that zooms (the family tree): the pixel font nearest px in size,
 // each drawn at its own size or at twice it, pixel for pixel: 8, 10, 13
 // (the windows' own font), 16, 20 or 24

@@ -15,11 +15,19 @@
 //   **words** in gold; [[A topic]] or [[A topic|words]] links to it
 //
 // Player-visible: British spelling.
+//
+// In another language each text (a title, a paragraph) is looked up in
+// data/help/help-CODE.txt, whose form is that of the program's own languages
+// (UiLanguage.h), without {places}; what it lacks is shown in English. A
+// link names its topic in English there too: [[The hand|der Hand]], or
+// [[The hand]] for the topic's own title. Topics are asked for by their
+// English titles everywhere (OpenHelpTopic("Health Kit")).
 
 #include "HelpWindow.h"
 #include "creatures/Experiments.h"
 #include "Engine.h"
 #include "ImGuiUtils.h"
+#include "UiLanguage.h"
 
 #include "EmbeddedFiles.h"
 #include "common/Ascii.h"
@@ -30,6 +38,7 @@
 #include <fmt/core.h>
 #include <imgui.h>
 #include <imgui_internal.h>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -50,10 +59,11 @@ struct Line {
 	std::string show; // (what the step has the player press: HelpWindow.h)
 };
 struct Topic {
-	std::string title;
+	std::string title; // in English: what it is asked for by
 	std::string group;
 	std::vector<Line> lines;
 	std::string plain; // its whole text, lower case, for the search
+	std::string shownTitle, shownGroup; // in the player's language
 	// "@hidden-until cryolab" under its title: not shown (in the list, the
 	// search, links, or the arrows) until the Cryolab is unlocked in the
 	// world open (Experiments.h)
@@ -94,12 +104,14 @@ std::vector<Run> runsOf(const std::string& line) {
 				break;
 			}
 			flush();
-			std::string to = line.substr(k + 2, end - k - 2), shown = to;
+			std::string to = line.substr(k + 2, end - k - 2), shown;
 			if (size_t bar = to.find('|'); bar != std::string::npos) {
 				shown = to.substr(bar + 1);
 				to = to.substr(0, bar);
 			}
 			int topic = findTopic(to);
+			if (shown.empty())
+				shown = topic < 0 ? to : s_topics[topic].shownTitle;
 			if (topic < 0)
 				fmt::print(stderr, "Help: no topic called {}\n", to);
 			out.push_back({shown, strong, topic});
@@ -111,11 +123,55 @@ std::vector<Run> runsOf(const std::string& line) {
 	return out;
 }
 
+// the Help's texts in the language, by their English
+std::map<std::string, std::string> translations(const std::string& code) {
+	std::map<std::string, std::string> out;
+	const auto bytes = EmbeddedFile("help-" + code + ".txt");
+	const std::string text(bytes.begin(), bytes.end());
+	auto plain = [](const std::string& s) { // (a line that starts with "#" or "@" has a "\\" before it, and a "\\" is doubled)
+		std::string p;
+		for (size_t i = 0; i < s.size(); i++)
+			p += s[i] == '\\' && i + 1 < s.size() ? s[++i] : s[i];
+		return p;
+	};
+	std::string english;
+	for (size_t at = 0; at < text.size();) {
+		const size_t nl = std::min(text.find('\n', at), text.size());
+		std::string line = text.substr(at, nl - at);
+		at = nl + 1;
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		if (line.empty() || line[0] == '#')
+			continue;
+		if (line[0] != '\t')
+			english = plain(line);
+		else if (!english.empty() && line.size() > 1)
+			out[english] = plain(line.substr(1)), english.clear();
+	}
+	return out;
+}
+
+// lower case, for the search (each letter as long as it was: the marks on
+// what was found are measured by it)
+std::string lower(std::string s) {
+	s = to_ascii_lowercase(s);
+	for (size_t i = 0; i + 1 < s.size(); i++) // (A-umlaut to Thorn, but for the times sign)
+		if ((unsigned char)s[i] == 0xC3 && (unsigned char)s[i + 1] >= 0x80 && (unsigned char)s[i + 1] <= 0x9E && (unsigned char)s[i + 1] != 0x97)
+			s[i + 1] = (char)((unsigned char)s[i + 1] + 0x20);
+	return s;
+}
+
 void load() {
-	static bool done = false;
-	if (done)
+	static std::string done; // the language it was read in
+	if (done == UiLanguage::current())
 		return;
-	done = true;
+	done = UiLanguage::current();
+	s_topics.clear();
+	const std::map<std::string, std::string> theirs = done == "en" ? std::map<std::string, std::string>() : translations(done);
+	auto in = [&](const std::string& english) {
+		const auto it = theirs.find(english);
+		return it == theirs.end() ? english : it->second;
+	};
 	auto bytes = EmbeddedFile("help-topics.md");
 	std::string text(bytes.begin(), bytes.end());
 	std::vector<std::pair<int, std::string>> raw; // topic, line
@@ -127,7 +183,7 @@ void load() {
 		if (!line.empty() && line.back() == '\r')
 			line.pop_back();
 		if (line.rfind("## ", 0) == 0) {
-			s_topics.push_back({line.substr(3), group, {}, {}});
+			s_topics.push_back({line.substr(3), group, {}, {}, in(line.substr(3)), in(group)});
 		} else if (line.rfind("@hidden-until ", 0) == 0 && !s_topics.empty()) {
 			s_topics.back().hiddenUntil = line.substr(14);
 		} else if (line.rfind("# ", 0) == 0)
@@ -155,14 +211,14 @@ void load() {
 			l.number = line.substr(0, dot + 1);
 			rest = line.substr(dot + 2);
 		}
-		l.runs = runsOf(rest);
+		l.runs = runsOf(in(rest));
 		for (auto& r : l.runs)
 			s_topics[t].plain += r.text;
 		s_topics[t].plain += "\n";
 		s_topics[t].lines.push_back(std::move(l));
 	}
 	for (auto& t : s_topics)
-		t.plain = to_ascii_lowercase(t.title + "\n" + t.plain);
+		t.plain = lower(t.title + "\n" + t.shownTitle + "\n" + t.plain);
 }
 
 bool s_open = false;
@@ -189,7 +245,7 @@ std::vector<std::string> searchWords() {
 			word += *p;
 		else {
 			if (!word.empty())
-				out.push_back(to_ascii_lowercase(word));
+				out.push_back(lower(word));
 			word.clear();
 		}
 		if (!*p)
@@ -266,7 +322,7 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 				x += size.x;
 				continue;
 			}
-			std::string low = marks.empty() ? std::string() : to_ascii_lowercase(p.text);
+			std::string low = marks.empty() ? std::string() : lower(p.text);
 			for (auto& m : marks)
 				for (size_t f = low.find(m); f != std::string::npos; f = low.find(m, f + m.size())) {
 					float x0 = ImGui::CalcTextSize(p.text.substr(0, f).c_str()).x, x1 = ImGui::CalcTextSize(p.text.substr(0, f + m.size()).c_str()).x;
@@ -324,13 +380,13 @@ int drawLine(const Line& l, const std::vector<std::string>& marks) {
 	return clicked;
 }
 
-// (the Help is in English for now, whatever the program's language: UiLanguage.h)
+// (its text is in the player's language already: ImGui::TextAsIs)
 void drawTopic(const Topic& t, const std::vector<std::string>& marks) {
 	const ImGui::TextAsIs asIs;
 	ImGui::SetWindowFontScale(1.45f);
-	ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(GOLD), "%s", t.title.c_str());
+	ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(GOLD), "%s", t.shownTitle.c_str());
 	ImGui::SetWindowFontScale(1.0f);
-	ImGui::TextDisabled("%s", t.group.c_str());
+	ImGui::TextDisabled("%s", t.shownGroup.c_str());
 	ImGui::Separator();
 	ImGui::Spacing();
 	int to = -1;
@@ -446,8 +502,12 @@ float HelpStepWords(const std::string& topic, int section, int step, float width
 	if (!runs.empty() && runs[0].strong)
 		runs.erase(runs.begin());
 	if (!runs.empty()) // (a sentence of its own: "Layers: draw on ...")
-		if (const size_t first = runs[0].text.find_first_not_of(' '); first != std::string::npos)
-			runs[0].text[first] = (char)std::toupper((unsigned char)runs[0].text[first]);
+		if (const size_t first = runs[0].text.find_first_not_of(' '); first != std::string::npos) {
+			std::string& s = runs[0].text;
+			s[first] = (char)std::toupper((unsigned char)s[first]);
+			if ((unsigned char)s[first] == 0xC3 && first + 1 < s.size() && (unsigned char)s[first + 1] >= 0xA0 && (unsigned char)s[first + 1] != 0xB7 && (unsigned char)s[first + 1] < 0xBF)
+				s[first + 1] = (char)((unsigned char)s[first + 1] - 0x20); // (a-umlaut and the like)
+		}
 	float high = 0;
 	const ImGui::TextAsIs asIs;
 	drawRuns(runs, {}, 0, width, &high);
@@ -455,6 +515,12 @@ float HelpStepWords(const std::string& topic, int section, int step, float width
 		if (const int clicked = drawRuns(runs, {}, ImGui::GetColorU32(ImGuiCol_Text), width); clicked >= 0)
 			OpenHelpTopic(s_topics[clicked].title);
 	return high;
+}
+
+std::string HelpTopicTitle(const std::string& topic) {
+	load();
+	const int t = findTopic(topic);
+	return t < 0 ? topic : s_topics[t].shownTitle;
 }
 
 void SetHelpOpen(bool open) {
@@ -557,9 +623,9 @@ void DrawHelpWindow() {
 		if (!matches(t))
 			continue;
 		// (a title with the words in it is the likeliest one meant)
-		std::string title = to_ascii_lowercase(t.title);
+		std::string title = lower(t.shownTitle);
 		bool inTitle = !words.empty() && std::all_of(words.begin(), words.end(), [&](const std::string& w) { return title.find(w) != std::string::npos; });
-		if (first < 0 || (inTitle && to_ascii_lowercase(s_topics[first].title).find(words[0]) == std::string::npos))
+		if (first < 0 || (inTitle && lower(s_topics[first].shownTitle).find(words[0]) == std::string::npos))
 			first = (int)i;
 		shown++;
 		const ImGui::TextAsIs asIs;
@@ -567,12 +633,12 @@ void DrawHelpWindow() {
 			if (!group.empty())
 				ImGui::Spacing();
 			group = t.group;
-			ImGui::TextDisabled("%s", group.c_str());
+			ImGui::TextDisabled("%s", t.shownGroup.c_str());
 		}
 		ImGui::Indent(8);
 		if (inTitle)
 			ImGui::PushStyleColor(ImGuiCol_Text, GOLD);
-		if (ImGui::Selectable(t.title.c_str(), (int)i == s_topic))
+		if (ImGui::Selectable(fmt::format("{}##{}", t.shownTitle, t.title).c_str(), (int)i == s_topic))
 			goTo((int)i);
 		// (reached by a link or F1: brought into sight in the list)
 		if ((int)i == s_topic && s_in_list != s_topic) {
@@ -589,7 +655,7 @@ void DrawHelpWindow() {
 	ImGui::EndChild();
 	ImGui::EndChild();
 	// typing goes to the first topic found, unless this one has the words too
-	if (typed && !words.empty() && first >= 0 && (!matches(s_topics[s_topic]) || to_ascii_lowercase(s_topics[first].title).find(words[0]) != std::string::npos)) {
+	if (typed && !words.empty() && first >= 0 && (!matches(s_topics[s_topic]) || lower(s_topics[first].shownTitle).find(words[0]) != std::string::npos)) {
 		s_topic = first; // (not a step for Back: it would be one for each letter)
 		s_to_top = true;
 	}

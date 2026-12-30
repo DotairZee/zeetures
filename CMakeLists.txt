@@ -528,6 +528,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/AchievementsKit.cpp
 	src/openc2e/openc2eimgui/CryolabKit.cpp
 	src/openc2e/openc2eimgui/HelpWindow.cpp
+	src/openc2e/openc2eimgui/LanguageWindow.cpp
 	src/openc2e/openc2eimgui/TipOfTheDay.cpp
 	src/openc2e/openc2eimgui/Updater.cpp
 	src/openc2e/openc2eimgui/ScienceKit.cpp
@@ -740,6 +741,10 @@ set(EMBEDDED_FILES
 	${SRC}/data/fonts/fixed-6x13.zpf
 	${SRC}/data/fonts/unifont-part.zpf
 	${SRC}/CITATIONS.md)
+# (the Help in other languages: help-de.txt)
+file(GLOB HELP_LANGUAGE_FILES CONFIGURE_DEPENDS ${SRC}/data/help/help-*.txt)
+list(SORT HELP_LANGUAGE_FILES)
+list(APPEND EMBEDDED_FILES ${HELP_LANGUAGE_FILES})
 add_custom_command(
 	OUTPUT ${GEN}/embedded_files.cpp
 	COMMAND ${Python_EXECUTABLE} scripts/embed_files.py ${GEN}/embedded_files.cpp ${EMBEDDED_FILES}

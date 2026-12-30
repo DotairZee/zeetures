@@ -129,6 +129,8 @@
 #include "openc2eimgui/C2ToolBar.h"
 #include "openc2eimgui/ClipWindow.h"
 #include "openc2eimgui/HelpWindow.h"
+#include "openc2eimgui/LanguageWindow.h"
+#include "UiLanguage.h"
 #include "Scriptorium.h"
 #include "WorldSave.h"
 #include "creatures/CreatureSpeech.h"
@@ -4512,6 +4514,11 @@ bool Engine::parseCommandLine(int argc, char* argv[]) {
 	// if it holds a game; then a window asks the player
 	bool data_from_cmdline = !data_vec.empty();
 	if (data_vec.empty()) {
+		// (the very first question, in whose answer the others are asked)
+		if (preferred_backend != "null" && !Openc2eImgui::AskLanguage()) {
+			fmt::print("* Quit at the first start's question\n");
+			return false;
+		}
 		fs::path found = GameFolder::find();
 		if (found.empty()) {
 			fs::path d = data_default;
@@ -4840,6 +4847,7 @@ bool Engine::initialSetup() {
 		}
 		data_directories.push_back(storageDirectory());
 	}
+	UiLanguage::settled(); // (the first start's answer, now that there is a place to write it)
 
 	// -s (silent): no audio device at all. Only muting at the start was not
 	// enough: the player's own sound choices in settings.txt are loaded

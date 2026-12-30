@@ -274,7 +274,7 @@ Babies learn what food is by trying it and by watching others. Put food beside a
 Press Ctrl+S to save the world now. It also saves itself every five minutes, and whenever you quit or switch worlds.
 	Mit Strg+S speicherst du die Welt sofort. Sie speichert sich auch alle fünf Minuten selbst und immer beim Beenden oder Weltwechsel.
 Open the Hatchery, choose an egg, and press Put in the incubator to hatch it at once. Place in the world lays it by the incubator to hatch in its own time.
-	Öffne die Brutstätte, wähle ein Ei und drücke „In den Brutkasten legen“, damit es sofort schlüpft. „In die Welt legen“ legt es neben den Brutkasten, wo es zu seiner Zeit schlüpft.
+	Öffne die Brutstätte, wähle ein Ei und drücke „In den Brutkasten“, damit es sofort schlüpft. „In die Welt setzen“ legt es neben den Brutkasten, wo es zu seiner Zeit schlüpft.
 Rest the pointer on nearly anything in a kit and it explains itself. Press F1 with a kit in front to open that kit's own help.
 	Halte den Zeiger in einem Kit auf fast irgendetwas, und es erklärt sich selbst. F1 bei einem Kit im Vordergrund öffnet die Hilfe dieses Kits.
 Press Follow on the toolbar to keep the selected creature in view, and Next to go to the next creature.
@@ -284,7 +284,7 @@ Wondering what a creature wants? The Mind Kit's Feelings page says what is pushi
 Drop food on an unconscious creature, one with stars round their head, and it is eaten for them. That can bring a starving creature round.
 	Lass Futter auf ein bewusstloses Wesen fallen, eines mit Sternen um den Kopf, und es wird für es gegessen. So kann ein verhungerndes Wesen wieder zu sich kommen.
 When a creature says they are "hungry" or "tired," answer within about fifteen seconds, starting with "then": "then eat food," "then rest." They weigh that more than the same words without "then."
-	Wenn ein Wesen sagt, es sei „hungrig“ oder „müde“, antworte innerhalb von etwa fünfzehn Sekunden und beginne mit „dann“: „dann iss Futter“, „dann ruh dich aus“. Das wiegt für das Wesen mehr als dieselben Worte ohne „dann“.
+	Wenn ein Wesen sagt, es sei „hungry“ (hungrig) oder „tired“ (müde), antworte innerhalb von etwa fünfzehn Sekunden und beginne mit „then“ (dann): „then eat food“ (dann iss Futter), „then rest“ (dann ruh dich aus). Das wiegt für das Wesen mehr als dieselben Worte ohne „then“.
 Germs live in dark caves, and light kills them. Carry an ill creature out of the cave they caught it in.
 	Keime leben in dunklen Höhlen, und Licht tötet sie. Trage ein krankes Wesen aus der Höhle, in der es sich angesteckt hat.
 Give a creature a name in the Owner's Kit, then use it when you speak: only that creature is meant, and they listen a little better.
@@ -300,7 +300,7 @@ Fruit on the ground is good for about ten minutes, then goes overripe and half a
 Right-click the verb computer or the feelings computer and pick a word from its list. A tick marks the words the selected creature knows, and a dot the ones they are learning.
 	Rechtsklicke den Verbcomputer oder den Gefühlscomputer und wähle ein Wort aus der Liste. Ein Haken markiert die Wörter, die das gewählte Wesen kennt, ein Punkt die, die es gerade lernt.
 Open the Ecology Kit's Census to see where food is short: red marks a part of the world with two or fewer things to eat.
-	Öffne den Zensus im Umwelt-Kit, um zu sehen, wo Futter knapp ist: Rot markiert einen Teil der Welt mit höchstens zwei essbaren Dingen.
+	Öffne die Zählung im Umwelt-Kit, um zu sehen, wo Futter knapp ist: Rot markiert einen Teil der Welt mit höchstens zwei essbaren Dingen.
 The gene splicer in the gene lab makes one egg from two creatures in its pods; they do not survive it. With only one pod filled, the egg is a clone.
 	Der Genspleißer im Genlabor macht aus zwei Wesen in seinen Kapseln ein Ei; sie überleben das nicht. Ist nur eine Kapsel besetzt, ist das Ei ein Klon.
 Talk with a young creature, not only at them: say something, then give them time to answer. A conversation counts three times as much toward their growing brain.
@@ -316,7 +316,7 @@ Volcanic fruit, from the ember-red bushes by the volcano, clears heavy metals an
 The Metamorph Device in the splicer room turns the creature in its cabin into one of the opposite sex, made from their own genome. Only the hand can work it.
 	Der Metamorph-Apparat im Spleißerraum verwandelt das Wesen in seiner Kabine in eines des anderen Geschlechts, erschaffen aus seinem eigenen Genom. Nur die Hand kann ihn bedienen.
 Tick "Babies say their first words" in File > Preferences > Creatures, and a baby that has learned the word for what they want says just that word: "food!" "tired."
-	Setze den Haken bei „Babys sagen ihre ersten Wörter“ unter Datei > Einstellungen > Wesen, und ein Baby, das das Wort für seinen Wunsch gelernt hat, sagt genau dieses Wort: „Futter!“ „müde.“
+	Setze den Haken bei „Babys sagen erste Wörter“ unter Datei > Einstellungen > Wesen, und ein Baby, das das Wort für seinen Wunsch gelernt hat, sagt genau dieses Wort: „food!“ (Futter), „tired.“ (müde)
 Harm takes liking away three times as fast as help builds it, and leaves fear. A kiss, a tickle, or food or a toy brought all build liking.
 	Schaden nimmt Zuneigung dreimal so schnell weg, wie Hilfe sie aufbaut, und hinterlässt Angst. Ein Kuss, ein Kitzeln oder gebrachtes Futter oder Spielzeug schaffen Zuneigung.
 Click a notice on the status bar to go to that egg, creature, or gravestone. Right-click one to dismiss it or open the life log.
@@ -332,9 +332,9 @@ Only sleep keeps what a young brain has built. A young creature that goes too lo
 Cough syrup, fever drops, and painkiller from the Health Kit's Doctor page ease symptoms for a few minutes, but none of them cures. The illness runs its course either way.
 	Hustensaft, Fiebertropfen und Schmerzmittel von der Arzt-Seite des Gesundheits-Kits lindern die Symptome für ein paar Minuten, heilen aber nicht. Die Krankheit nimmt trotzdem ihren Lauf.
 To teach a creature to use a dispenser, say "push" while they stand beside one, and tickle them when they do.
-	Um einem Wesen den Automaten beizubringen, sag „drück“, während es neben einem steht, und kitzle es, wenn es das tut.
+	Um einem Wesen den Automaten beizubringen, sag „push“ (drücken), während es neben einem steht, und kitzle es, wenn es das tut.
 Teach a word of your own: rest the pointer on a thing, or hold it, and type a new name for it a few times. Then use it with verbs, as in "push zorb."
-	Bringe ein eigenes Wort bei: Halte den Zeiger auf ein Ding oder halte es fest und tippe ein paarmal einen neuen Namen dafür. Benutze ihn dann mit Verben, etwa „drück zorb“.
+	Bringe ein eigenes Wort bei: Halte den Zeiger auf ein Ding oder halte es fest und tippe ein paarmal einen neuen Namen dafür. Benutze ihn dann mit Verben, etwa „push zorb“ (drück den Zorb).
 Eggs hatch wherever they lie, as long as they are on dry land. "Find eggs in world" in the Hatchery goes from one to the next.
 	Eier schlüpfen dort, wo sie liegen, solange es trockenes Land ist. „Eier in der Welt suchen“ in der Brutstätte geht von einem zum nächsten.
 The throne statue in the west cave calms everyone about it, and heals those close by.
@@ -372,7 +372,7 @@ Want to see a thunderstorm or fog? Choose it under Weather now in File > Prefere
 The Owner's Kit's Relationships map shows how a creature feels about everyone: blue for liking, orange for dislike, a pink ring for a mate, and purple for one they fear.
 	Die Beziehungskarte im Besitzer-Kit zeigt, was ein Wesen für alle empfindet: Blau für Zuneigung, Orange für Abneigung, ein rosa Ring für einen Partner und Lila für eines, das es fürchtet.
 With "Grendel and ettin personalities" ticked in File > Preferences > World, bulbous grendels prowl by night and carry eggs they find back to the lair, while ettins carry stray eggs to the incubator.
-	Mit Haken bei „Persönlichkeiten für Grendels und Ettins“ unter Datei > Einstellungen > Welt streifen knollige Grendels nachts umher und tragen gefundene Eier in ihren Bau, während Ettins verstreute Eier zum Brutkasten bringen.
+	Mit Haken bei „Persönlichkeiten für Grendels und Ettins“ unter Datei > Einstellungen > Welt streifen Knollen-Grendels nachts umher und tragen gefundene Eier in ihren Bau, während Ettins verstreute Eier zum Brutkasten bringen.
 The domed lab has a treat dispenser.
 	Das Kuppellabor hat einen Leckerli-Automaten.
 Tick "Tooltips for objects" in File > Preferences > Display, and the game names whatever the hand rests on.
@@ -390,7 +390,7 @@ A creature struck by lightning may be left changed for a while, or now and then 
 The Breeder's Kit can make a female pregnant at once from any creature of their kind: living, departed, or a genome file.
 	Das Züchter-Kit kann ein Weibchen sofort von jedem Wesen seiner Art schwanger machen: lebend, verstorben oder aus einer Genomdatei.
 Swimmers who cannot get out drown. The submarine picks them up, and jump pads on the sea bed throw them onto the nearest shore.
-	Schwimmer, die nicht herauskommen, ertrinken. Das U-Boot nimmt sie auf, und Sprungkissen am Meeresgrund werfen sie ans nächste Ufer.
+	Schwimmer, die nicht herauskommen, ertrinken. Das U-Boot nimmt sie auf, und Sprungfelder am Meeresgrund werfen sie ans nächste Ufer.
 Right-click a room on the Ecology Kit's map to pin it, up to seven, then watch how it changes on the Monitor page.
 	Rechtsklicke einen Raum auf der Karte des Umwelt-Kits, um ihn anzuheften (bis zu sieben), und beobachte auf der Seite Monitor, wie er sich verändert.
 For illness as dangerous as in the original game, tick "Illness can damage organs, as in Creatures 2" in File > Preferences > World. Creatures can then die of illness.
@@ -426,7 +426,7 @@ The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own 
 In the Breed Builder, Test in Game puts one of your breed in the hand to try. They leave nothing behind: no young, and they are gone when the game closes.
 	Im Rassen-Baukasten legt „Im Spiel testen“ eines deiner Rasse zum Ausprobieren in die Hand. Es hinterlässt nichts: keinen Nachwuchs, und beim Schließen des Spiels ist es weg.
 Press Tutorial in the Breed Builder for short lessons as you work, one step at a time, with a gold ring round what to press.
-	Drücke Tutorial im Rassen-Baukasten für kurze Lektionen beim Arbeiten, Schritt für Schritt, mit einem goldenen Ring um das, was du drücken sollst.
+	Drücke Anleitung im Rassen-Baukasten für kurze Lektionen beim Arbeiten, Schritt für Schritt, mit einem goldenen Ring um das, was du drücken sollst.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Stimmt etwas nicht? Drücke F9, um einen Clip davon aufzunehmen, und F9 noch einmal zum Stoppen: Er landet versandfertig auf deinem Desktop. Hilfe > Clip aufnehmen kann auch dauerhaft die letzten 30 Sekunden behalten.
 
@@ -1422,7 +1422,7 @@ One creature remembers 25 places.
 The Long Haul
 	Die lange Tour
 A creature carries the Spinnomosa's seed launcher all the way to the desert.
-	Ein Wesen trägt die Samenschleuder der Spinnomosa bis in die Wüste.
+	Ein Wesen trägt den Kaktussamen-Werfer der Spinnomosa bis in die Wüste.
 Somebody very determined, and a long way to carry it.
 	Jemand sehr Entschlossenes und ein weiter Weg, sie zu tragen.
 A Year Goes By
@@ -1484,7 +1484,7 @@ Inject a chemical with the Science Kit's syringe.
 Mirror Image
 	Spiegelbild
 A creature changed by the Metamorph Device hatches.
-	Ein durch das Metamorph-Gerät verändertes Wesen schlüpft.
+	Ein durch den Metamorph-Apparat verändertes Wesen schlüpft.
 Every Kit
 	Alle Kits
 Open every kit at least once.
@@ -1632,19 +1632,19 @@ An ettin hatches.
 Bare Bones
 	Nur Haut und Knochen
 A Boney grendel hatches.
-	Ein Boney-Grendel schlüpft.
+	Ein Knochen-Grendel schlüpft.
 Grumpy Guts
 	Miesepeter
 A Grouchy grendel hatches.
-	Ein Grouchy-Grendel schlüpft.
+	Ein mürrischer Grendel schlüpft.
 Resting Grouch Face
 	Griesgram in Ruhestellung
 See Grouchy grendels you have selected look happy, sad, angry, and surprised.
-	Sieh, wie ausgewählte Grouchy-Grendel froh, traurig, wütend und überrascht schauen.
+	Sieh, wie ausgewählte mürrische Grendels froh, traurig, wütend und überrascht schauen.
 Grumpy Old Grendel
 	Mürrischer alter Grendel
 A Grouchy grendel goes grey.
-	Ein Grouchy-Grendel wird grau.
+	Ein mürrischer Grendel wird grau.
 The Full Set
 	Alle beisammen
 All three kinds of grendel alive at once.
@@ -1656,7 +1656,7 @@ A grendel and a norn become friends.
 Change of Heart
 	Sinneswandel
 A Bulbous grendel won over by a norn stands up for them.
-	Ein von einem Norn gewonnener Bulbous-Grendel steht für ihn ein.
+	Ein von einem Norn gewonnener Knollen-Grendel steht für ihn ein.
 A grendel, a norn, and a long kindness.
 	Ein Grendel, ein Norn und eine lange Freundlichkeit.
 The Hoard
@@ -3004,9 +3004,9 @@ gren.gen is not the genome the recipe expects
 couldn't write {1}.gen: {2=}
 	{1}.gen konnte nicht geschrieben werden: {2}
 Boney grendel
-	Knochiger Grendel
+	Knochen-Grendel
 Bulbous grendel
-	Knolliger Grendel
+	Knollen-Grendel
 A glutton: always hungry.
 	Ein Vielfraß: immer hungrig.
 Angered by other creatures' pats, slaps, and chatter.
@@ -6102,7 +6102,7 @@ Calm, patient, and fond of company.
 Explorer
 	Entdecker
 Bold, curious, and never long in one place.
-	Kühn, neugierig und nie lange an einem Ort.
+	Mutig, neugierig und nie lange an einem Ort.
 Scholar
 	Gelehrter
 Quick to learn, steady, and quiet.
@@ -6110,7 +6110,7 @@ Quick to learn, steady, and quiet.
 Warrior
 	Krieger
 Bold, hot-tempered, and hard to hurt.
-	Kühn, hitzköpfig und hart im Nehmen.
+	Mutig, hitzköpfig und hart im Nehmen.
 Loner
 	Einzelgänger
 Keeps to themself, and likes it.
@@ -6246,9 +6246,9 @@ The temperament, mind, and drive sliders back in the middle.
 Temperament
 	=
 Shy
-	Scheu
+	Schüchtern
 Incurious
-	Unneugierig
+	Uninteressiert
 Placid
 	Gemächlich
 Aloof
@@ -6260,11 +6260,11 @@ Steady
 Flighty
 	Sprunghaft
 Bold
-	Kühn
+	Mutig
 Curious
 	Neugierig
 Energetic
-	Tatkräftig
+	Lebhaft
 Sociable
 	Gesellig
 Hot-tempered
@@ -6322,7 +6322,7 @@ The creature you are making
 Six siblings, as they might hatch
 	Sechs Geschwister, wie sie schlüpfen könnten
 Boldness
-	Kühnheit
+	Mut
 Sociability
 	Geselligkeit
 Temper
@@ -7136,7 +7136,7 @@ Line {1#} is left out: {2}.
 The rules as text. Their words:
 	Die Regeln als Text. Ihre Wörter:
 Pheromone Guide
-	Pheromon-Leitfaden
+	Pheromon-Führer
 Line {1}: {2}.
 	Zeile {1}: {2}.
 
@@ -7350,7 +7350,7 @@ sprite sheet
 
 # src/openc2e/openc2eimgui/BreedBuilderTutorial.cpp
 Breed Builder Tutorial
-	Rassen-Baukasten-Tutorial
+	Anleitung zum Rassen-Baukasten
 All Steps
 	Alle Schritte
 One Step
@@ -7368,7 +7368,7 @@ Short lessons to follow as you work, from a first breed to one drawn by hand.
 Another lesson
 	Andere Lektion
 Put the lessons away. Tutorial brings them back, at this step.
-	Lektionen wegräumen. „Tutorial“ holt sie zurück, bei diesem Schritt.
+	Lektionen wegräumen. „Anleitung“ holt sie zurück, bei diesem Schritt.
 your breeds
 	deine Rassen
 (First, open your breed.)
@@ -8092,9 +8092,9 @@ no grendel's or ettin's habits
 a bulbous grendel's habits
 	Gewohnheiten eines Knollen-Grendels
 a Boney grendel's habits
-	Gewohnheiten eines Boney-Grendels
+	Gewohnheiten eines Knochen-Grendels
 a Grouchy grendel's habits
-	Gewohnheiten eines Grouchy-Grendels
+	Gewohnheiten eines mürrischen Grendels
 an ettin's habits
 	Gewohnheiten eines Ettins
 from a small herd
@@ -9482,11 +9482,11 @@ Breed Builder: make a breed of your own (pictures, genome, egg)
 Achievements Kit: what this world, and you in every world, have achieved
 	Erfolgs-Kit: was diese Welt und du in allen Welten erreicht haben
 Cryolab: change the creature frozen in the cryo cabinet, then thaw them
-	Kryolabor: das Wesen in der Kryokammer verändern und dann auftauen
+	Kryolabor: das Wesen im Kryoschrank verändern und dann auftauen
 Cryolab: opens once the creature in the cryo cabinet is frozen (click the cabinet)
-	Kryolabor: öffnet sich, sobald das Wesen in der Kryokammer eingefroren ist (auf die Kammer klicken)
+	Kryolabor: öffnet sich, sobald das Wesen im Kryoschrank eingefroren ist (auf den Schrank klicken)
 Cryolab: put a grown creature in the cryo cabinet in the domed lab with the hand, then click the cabinet to freeze them
-	Kryolabor: Setze mit der Hand ein erwachsenes Wesen in die Kryokammer im Kuppellabor und klicke dann auf die Kammer, um es einzufrieren
+	Kryolabor: Setze mit der Hand ein erwachsenes Wesen in den Kryoschrank im Kuppellabor und klicke dann auf die Kammer, um es einzufrieren
 Speech History:
 	Sprachverlauf:
 Nothing said yet
@@ -9772,7 +9772,7 @@ at most
 Grendel and ettin personalities
 	Persönlichkeiten für Grendels und Ettins
 Ticked, grendels and ettins each have their own ways: bulbous grendels prowl by night, Boney ones roam in packs,\ngrouchy grendels are gluttons and loners, ettins hoard gadgets and carry eggs, and they breed while a mate of their kind lives.\nUnticked, they are as the games made them: C2's own grendels and ettins, the original Boney grendels, and C1 grendels\non Creatures 1's own grendel genome. Grendels already alive keep their genes. See Help > Grendel and ettin personalities.
-	Mit Haken haben Grendels und Ettins jeweils eigene Art: bauchige Grendels streifen nachts umher, Boney Grendels ziehen in Rudeln,\nmürrische Grendels sind Vielfraße und Einzelgänger, Ettins horten Geräte und tragen Eier, und sie vermehren sich, solange ein Partner ihrer Art lebt.\nOhne Haken sind sie so, wie die Spiele sie schufen: die Grendels und Ettins von C2, die originalen Boney Grendels und C1-Grendels\nmit dem Grendel-Genom von Creatures 1. Lebende Grendels behalten ihre Gene. Siehe Hilfe > Persönlichkeiten von Grendels und Ettins.
+	Mit Haken haben Grendels und Ettins jeweils eigene Art: Knollen-Grendels streifen nachts umher, Knochen-Grendels ziehen in Rudeln,\nmürrische Grendels sind Vielfraße und Einzelgänger, Ettins horten Geräte und tragen Eier, und sie vermehren sich, solange ein Partner ihrer Art lebt.\nOhne Haken sind sie so, wie die Spiele sie schufen: die Grendels und Ettins von C2, die originalen Boney Grendels und C1-Grendels\nmit dem Grendel-Genom von Creatures 1. Lebende Grendels behalten ihre Gene. Siehe Hilfe > Persönlichkeiten von Grendels und Ettins.
 Grendels the game hatches at a time
 	Grendels, die das Spiel gleichzeitig ausbrütet
 Ettins the game hatches at a time
@@ -9931,8 +9931,8 @@ Ticked, the Syringe's Custom mixtures share 255 cc between their chemicals, so t
 	Mit Haken teilen sich die Stoffe der eigenen Mischungen der Spritze 255 cc, je mehr Stoffe\nalso in einer sind, desto weniger von jedem. Gespeicherte mit mehr werden beim Benutzen passend verkleinert.\nOhne Haken kann jeder Stoff bis zu 255 cc haben. Die Mischungen des Spiels sind wie immer.
 {1} (Language)
 	=
-The language of the menus, kits, and notices, in every world on this computer.\nThe Help is in English for now. The words creatures learn and speak are chosen in the Words tab.
-	Die Sprache der Menüs, Kits und Meldungen, in jeder Welt auf diesem Computer.\nDie Hilfe ist vorerst auf Englisch. Welche Wörter die Wesen lernen und sprechen, bestimmt der Reiter „Wörter“.
+The language of the menus, kits, notices, and Help, in every world on this computer.\nThe words creatures learn and speak are chosen in the Words tab.
+	Die Sprache der Menüs, Kits, Meldungen und der Hilfe, in jeder Welt auf diesem Computer.\nDie Wörter, die Wesen lernen und sprechen, wählst du im Reiter „Wörter“.
 Letters in the world
 	Schrift in der Welt
 Fusion Pixel, 10 pixels
@@ -10144,7 +10144,7 @@ Died of {1}.
 Was struck by lightning and knocked out.
 	Wurde vom Blitz getroffen und bewusstlos.
 Was knocked out by the strain of its changes in the cryo cabinet.
-	Wurde durch die Belastung der Veränderungen in der Kryokammer bewusstlos.
+	Wurde durch die Belastung der Veränderungen im Kryoschrank bewusstlos.
 Fainted from a quick thaw.
 	Wurde nach zu schnellem Auftauen ohnmächtig.
 Never woke: born too inbred to live.
@@ -10602,7 +10602,7 @@ Everything a creature can eat, where it is now
 Tint the world, too
 	Auch die Welt färben
 Choose a scent under Show first
-	Erst unter Anzeigen einen Duft wählen
+	Erst unter „Zeigen“ einen Duft wählen
 Tint the rooms in the main view by the chosen scent,\nto watch trails form where the creatures are
 	Die Räume in der Hauptansicht nach dem gewählten Duft färben,\num zu sehen, wie sich Spuren dort bilden, wo die Wesen sind
 {1=} ({2})\nClick to go to them
@@ -11592,6 +11592,12 @@ Exported
 Import Creature
 	Wesen importieren
 
+# src/openc2e/openc2eimgui/LanguageWindow.cpp
+Which language would you like to play in?
+	In welcher Sprache möchtest du spielen?
+You can change it later in File > Preferences > Display.
+	Du kannst sie später unter Datei > Einstellungen > Anzeige ändern.
+
 # src/openc2e/openc2eimgui/LayerTools.cpp
 Raise 50 layers
 	50 Ebenen höher
@@ -12174,7 +12180,7 @@ Moniker
 none: they hatched from an egg laid by the Hatchery or the Breeder's Kit
 	keine: aus einem Ei der Brutstätte oder des Züchter-Kits geschlüpft
 changed in the Metamorph Device from {1}, their former self
-	im Metamorph-Gerät aus {1} verwandelt, seinem früheren Ich
+	im Metamorph-Apparat aus {1} verwandelt, seinem früheren Ich
 cloned from {1}
 	aus {1} geklont
 spliced from {1} and {2} in the gene lab
@@ -13050,7 +13056,7 @@ The base world's own preferences and keys.
 Kept for new worlds
 	Für neue Welten
 The preferences and keys kept with Use for new worlds\n(File > Preferences).
-	Die mit „Für neue Welten verwenden“ behaltenen Einstellungen und Tasten\n(Datei > Einstellungen).
+	Die mit „Für neue Welten“ behaltenen Einstellungen und Tasten\n(Datei > Einstellungen).
 The usual
 	Die üblichen
 Every preference as the game comes,\nwith the keys you set most recently.
@@ -13452,7 +13458,7 @@ incurious
 curious
 	neugierig
 placid
-	träge
+	gemächlich
 energetic
 	lebhaft
 aloof
@@ -13634,7 +13640,7 @@ flower
 fruit
 	Frucht
 mover
-	Förderband
+	Fahrzeug
 lift
 	Aufzug
 computer
@@ -14231,6 +14237,8 @@ Upper arm
 	Oberarm
 Lower arm
 	Unterarm
+Back view
+	Hinten
 
 @ Breed Builder
 Company
@@ -14281,3 +14289,15 @@ Tired
 @ Observation Kit
 Sex
 	Geschlecht
+
+@ Record a Clip
+Show it
+	Ordner zeigen
+
+@ Report a Crash
+Show it
+	Ordner zeigen
+
+@ Sound Report
+Show it
+	Ordner zeigen

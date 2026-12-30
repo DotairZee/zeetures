@@ -12,6 +12,9 @@
                                   TRANSLATION", with the todo files beside
                                   them) into data/languages/CODE.txt
     languages.py tidy CODE        take out what the program no longer says
+    languages.py helptodo CODE DIR, helpadd CODE FILE...
+                                  the same as "todo" and "add", for the Help
+                                  (data/help/help-topics.md and help-CODE.txt)
     languages.py report LOG...    what OPENC2E_LANGUAGE_LOG wrote, sorted
                                   (exit 1 if any text was cut off)
 
@@ -45,6 +48,7 @@ ENGLISH = HERE / "english.txt"
 NOT_SHOWN = HERE / "not-shown.txt"
 BY_HAND = HERE / "by-hand.txt"
 LANGS = pathlib.Path("data/languages")
+HELP = pathlib.Path("data/help")
 
 # files with nothing the player sees (or only in logs)
 SKIP_DIRS = ("src/tools/", "src/openc2e/tests/", "src/openc2e/caos/", "src/fileformats/", "src/libmngmusic/", "src/openc2e/net/",
@@ -622,6 +626,147 @@ def read_language(code):
     return out, head
 
 
+# ---- the Help (data/help/help-topics.md; help-CODE.txt beside it) ----
+
+HELP_MARK = re.compile(r"(#{1,3} |- |\d{1,2}\. )")
+
+
+def help_lines():
+    """each text of the English Help once, without the mark its line begins with -> its topic"""
+    out, topic = {}, "(groups)"
+    for l in (HELP / "help-topics.md").read_text().splitlines():
+        if not l or l.startswith("@"):
+            continue
+        m = HELP_MARK.match(l)
+        text = l[m.end():] if m else l
+        if l.startswith("## "):
+            topic = text
+        out.setdefault(text, "(groups)" if l.startswith("# ") else topic)
+    return out
+
+
+def read_help(code):
+    """english -> translation"""
+    path, out, eng = HELP / f"help-{code}.txt", {}, None
+    for l in path.read_text().splitlines() if path.exists() else []:
+        if l.startswith("\t"):
+            if eng is not None and l[1:]:
+                out[eng] = unesc(l[1:])
+            eng = None
+        elif l and not l.startswith("#"):
+            eng = unesc(l)
+    return out
+
+
+def write_help(code, table):
+    out = ["# The Help in another language (data/help/help-topics.md is the English; each", "# text of it stands here with its translation under it after a tab. A link keeps",
+           "# the English name of its topic: [[Health Kit]] shows the topic's translated", "# name, and [[Health Kit|words]] these words. scripts/languages.py checks it).".replace("it)", "it")]
+    now = None
+    for text, topic in help_lines().items():
+        if text in table:
+            if topic != now:
+                now = topic
+                out += ["", "# " + topic]
+            out += [esc(text), "\t" + esc(table[text])]
+    (HELP / f"help-{code}.txt").write_text("\n".join(out) + "\n")
+
+
+def topic_titles():
+    return {l[3:] for l in (HELP / "help-topics.md").read_text().splitlines() if l.startswith("## ")}
+
+
+def links(s):
+    return sorted(x.split("|")[0] for x in re.findall(r"\[\[(.*?)\]\]", s))
+
+
+def help_faults(eng, t, ui):
+    """what is wrong with a translation; ui: the program's texts and their translations"""
+    if links(eng) != links(t):
+        yield "links to other topics than the English"
+    if t.count("**") % 2 or eng.startswith("**") != t.startswith("**"):
+        yield "the bold words do not match"
+    if "\u2013" in t:
+        yield "an en-dash"
+    if re.search(r"\]\][A-Za-z]", t) and not re.search(r"\]\][A-Za-z]", eng):
+        yield "letters joined to a link"
+    if len(t) > 33 and len(eng) <= 33 and eng in topic_titles():
+        yield "too long for the list of topics"
+    # what the English names as the window does (in bold, or "File > Save")
+    # is to be named as the translated window does
+    for name in help_names(eng):
+        for theirs in [ui[name]] if name in ui else []:
+            if theirs != "=" and theirs.rstrip(".:").lower() not in t.lower():
+                yield f'"{name}" is "{theirs}" in the windows'
+
+
+def help_names(eng):
+    out = [x.strip(" .:,") for x in re.findall(r"\*\*(.*?)\*\*", eng)] + re.findall(r'"([A-Z][^"]*?)[.,]?"', eng)
+    for way in re.findall(r"((?:[A-Z][\w'.-]*(?: (?:and |a |the |of |to )?[A-Za-z][\w'.-]*){0,3} > )+[A-Z][\w']*(?: [A-Z][\w']*)*)", eng):
+        out += way.split(" > ")
+    return list(dict.fromkeys(x for x in out if x))
+
+
+def check_help(code, show):
+    eng, table = help_lines(), read_help(code)
+    ui = {e: t for w, e, t in read_language(code)[0] if t}
+    missing = [e for e in eng if e not in table]
+    stale = [e for e in table if e not in eng]
+    wrong, named = [], []
+    for e in eng:
+        for why in help_faults(e, table[e], ui) if e in table else ():
+            (named if why.endswith("in the windows") else wrong).append((e, why))
+    print(f"{code}, the Help: {len(eng) - len(missing)} translated, {len(missing)} missing, {len(stale)} no longer used, {len(wrong)} to look at, {len(named)} names unlike the windows'")
+    for e in missing[:show]:
+        print("  missing: " + e[:120])
+    for e, why in wrong[:show * 3] + named[:show * 3]:
+        print(f"  {why}: {e[:90]}")
+    return len(missing) + len(wrong)
+
+
+def cmd_helptodo(args):
+    eng, table = help_lines(), read_help(args.code)
+    ui = {e: t for w, e, t in read_language(args.code)[0] if t}
+    d = pathlib.Path(args.dir)
+    d.mkdir(parents=True, exist_ok=True)
+    files, words, now, n = [[]], 0, None, 0
+    for text, topic in eng.items():
+        if text in table:
+            continue
+        n += 1
+        if topic != now:
+            if words > args.words:
+                files.append([])
+                words = 0
+            now = topic
+            files[-1].append(f"# {topic}")
+        files[-1].append(f"{n}\t{esc(text)}")
+        names = [f"{x} = {ui[x]}" for x in help_names(text) if ui.get(x, "=") != "="]
+        if names:
+            files[-1].append("#   in the windows: " + "; ".join(names))
+        words += len(text.split())
+    for i, lines in enumerate(files):
+        (d / f"{i + 1:02}.txt").write_text("\n".join(lines) + "\n")
+    print(f"{n} texts of the Help in {len(files)} files in {d}")
+
+
+def cmd_helpadd(args):
+    table = read_help(args.code)
+    added = 0
+    for f in map(pathlib.Path, args.file):
+        numbers = {}
+        for p in f.parent.glob("[0-9]*.txt"):
+            numbers |= {int(m.group(1)): unesc(m.group(2)) for l in p.read_text().splitlines() if (m := re.match(r"(\d+)\t(.*)", l))}
+        for l in f.read_text().splitlines():
+            if (m := re.match(r"(\d+)\t(.+)", l)) and int(m.group(1)) in numbers:
+                e = numbers[int(m.group(1))]
+                table[e] = e if m.group(2) == "=" else unesc(m.group(2))
+                added += 1
+            elif l.strip() and not l.startswith("#"):
+                print(f"{f}: not understood: {l[:80]}")
+    write_help(args.code, table)
+    print(f"{added} added")
+
+
 def slots(s):
     return re.findall(r"\{(\d+)[=#?}]", s.replace("{{", "").replace("}}", ""))
 
@@ -690,6 +835,7 @@ def cmd_check(args):
         for e, t, why in wrong[:args.show * 3]:
             print(f"  {why}: {esc(e)}  ->  {esc(t)}")
         bad += len(missing) + len(wrong)
+        bad += check_help(code, args.show)
     return 1 if bad else 0
 
 
@@ -809,12 +955,19 @@ def main():
     c = sub.add_parser("add")
     c.add_argument("code")
     c.add_argument("file", nargs="+")
+    c = sub.add_parser("helptodo")
+    c.add_argument("code")
+    c.add_argument("dir")
+    c.add_argument("--words", type=int, default=3000)
+    c = sub.add_parser("helpadd")
+    c.add_argument("code")
+    c.add_argument("file", nargs="+")
     c = sub.add_parser("tidy")
     c.add_argument("code")
     c = sub.add_parser("report")
     c.add_argument("log", nargs="+")
     args = ap.parse_args()
-    sys.exit({"collect": cmd_collect, "check": cmd_check, "todo": cmd_todo, "add": cmd_add, "tidy": cmd_tidy, "report": cmd_report}[args.cmd](args) or 0)
+    sys.exit({"collect": cmd_collect, "check": cmd_check, "todo": cmd_todo, "add": cmd_add, "tidy": cmd_tidy, "helptodo": cmd_helptodo, "helpadd": cmd_helpadd, "report": cmd_report}[args.cmd](args) or 0)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@
 // in, to change the breed's pictures or to make a new breed ("make it so those
 // sheets can be imported, as well, to create the breed sprites").
 
+#include "UiLanguage.h"
 #include "BreedBuilderInternal.h"
 #include "ImGuiUtils.h"
 #include "creatures/Achievements.h"
@@ -32,6 +33,10 @@ namespace {
 
 const int FRAMES[3] = {1, 8, 9}; // the angle they stand at from the side, toward you, away
 const char* const VIEWS[3] = {"Side", "Front", "Back"};
+// (the view from behind, not the way back: two words in most languages)
+const char* Seen(const char* name) {
+	return name == VIEWS[2] && UiLanguage::current() != "en" ? "Back view" : name;
+}
 // a foot has all its angles on the sheet: it bends as they walk, and one is
 // not turned to make another (owner, 2026-12-29: "we also need the bent foot
 // sprites for the sprite sheets", "have all the feet sprites in their own
@@ -69,7 +74,7 @@ std::vector<SpriteBlock> Blocks(int age, bool female, bool guides) {
 			return add(b, part, key, Pic(), {}, false);
 		add(b, part, key, (*frames)[key], (*joints)[key % 10], !mine);
 	};
-	SpriteBlock whole{{VIEWS[0], VIEWS[1], VIEWS[2]}, {"Whole"}, {}, {}};
+	SpriteBlock whole{{VIEWS[0], VIEWS[1], Seen(VIEWS[2])}, {"Whole"}, {}, {}};
 	for (char facing : {'2', '1', '0'}) {
 		std::string pose = STANDING;
 		pose[0] = facing;
@@ -92,14 +97,14 @@ std::vector<SpriteBlock> Blocks(int age, bool female, bool guides) {
 	for (int part : parts)
 		b.across.push_back(PARTS[part].name);
 	for (int v = 0; v < 3; v++) {
-		b.down.push_back(VIEWS[v]);
+		b.down.push_back(Seen(VIEWS[v]));
 		for (int part : parts)
 			frame(b, part, FRAMES[v]);
 	}
 	out.push_back(std::move(b));
 	SpriteBlock bends;
 	for (auto& look : FOOT)
-		bends.across.push_back(look.second);
+		bends.across.push_back(Seen(look.second));
 	for (int part : feet) {
 		bends.down.push_back(PARTS[part].name);
 		for (auto& look : FOOT)
@@ -109,7 +114,7 @@ std::vector<SpriteBlock> Blocks(int age, bool female, bool guides) {
 	SpriteBlock faces{{std::begin(EXPRESSIONS), std::end(EXPRESSIONS)}, {}, {}, {}};
 	for (int v = 0; v < 3; v++)
 		for (int shut = 0; shut < (v == 2 ? 1 : 2); shut++) { // (no eyes to shut from the back)
-			faces.down.push_back(std::string(VIEWS[v]) + (shut ? ", eyes shut" : ""));
+			faces.down.push_back(std::string(Seen(VIEWS[v])) + (shut ? ", eyes shut" : ""));
 			for (int e = 0; e < 6; e++)
 				frame(faces, 1, FaceBase(e, shut) + FRAMES[v]);
 		}
@@ -120,7 +125,7 @@ std::vector<SpriteBlock> Blocks(int age, bool female, bool guides) {
 		for (int p : positions)
 			wings.across.push_back(positions.size() > 1 ? fmt::format("Wings open, {}", p + 1) : "Wings open");
 		for (int v = 0; v < 3; v++) {
-			wings.down.push_back(VIEWS[v]);
+			wings.down.push_back(Seen(VIEWS[v]));
 			for (int p : positions) {
 				const Made& m = MadeFlight(age, female, p);
 				const bool there = FRAMES[v] < (int)m.frames.size() && FRAMES[v] < (int)m.joints.size();

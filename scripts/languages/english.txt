@@ -5058,7 +5058,7 @@ Creatures already named keep their names.
 A custom mixture holds 255 cc in all
 Ticked, the Syringe's Custom mixtures share 255 cc between their chemicals, so the more\nchemicals in one, the less of each. Saved ones that hold more are scaled down to fit when used.\nUnticked, each chemical can have up to 255 cc. The game's own mixtures are as they always were.
 {1} (Language)
-The language of the menus, kits, and notices, in every world on this computer.\nThe Help is in English for now. The words creatures learn and speak are chosen in the Words tab.
+The language of the menus, kits, notices, and Help, in every world on this computer.\nThe words creatures learn and speak are chosen in the Words tab.
 Letters in the world
 Fusion Pixel, 10 pixels
 Fusion Pixel, 12 pixels
@@ -5900,6 +5900,10 @@ here or in another Zeetures world, as they were: their body, mind, words, and li
 Zeetures exported creatures (zex)
 Exported
 Import Creature
+
+# src/openc2e/openc2eimgui/LanguageWindow.cpp
+Which language would you like to play in?
+You can change it later in File > Preferences > Display.
 
 # src/openc2e/openc2eimgui/LayerTools.cpp
 Raise 50 layers

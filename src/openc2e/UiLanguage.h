@@ -98,6 +98,12 @@ const std::string& current();
 // from now on, and remembered for this computer (settings.txt, "language")
 void choose(const std::string& code);
 
+// the same before there is a place to write it (the first start's question:
+// LanguageWindow.h): used at once, and kept by settled(), which is called
+// when the player's folder is known
+void chooseEarly(const std::string& code);
+void settled();
+
 // reads the player's choice and has ImGui show text in it (once, at startup;
 // OPENC2E_LANGUAGE=de, a developer aid, has the last word)
 void start();

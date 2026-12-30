@@ -6,6 +6,8 @@
 // frames, not world ticks, so it also works in menus, which stop the world,
 // and before a world is open. One step a line:
 //   kit ID [PAGE]     a kit, at a page (as the director's cue)
+//   help TOPIC        the Help at a topic, by its English title ("TOPIC|WORDS":
+//                     with those searched for)
 //   kits off          every kit closed
 //   press TEXT        a click on the text shown, given in English (a button,
 //                     menu, or tab; the frontmost if it is there more than

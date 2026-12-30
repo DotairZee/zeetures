@@ -9,6 +9,7 @@
 #include "PointerAgent.h"
 #include "openc2eimgui/C2Kits.h"
 #include "openc2eimgui/FilesPreferences.h"
+#include "openc2eimgui/HelpWindow.h"
 #include "openc2eimgui/ImGuiUtils.h"
 
 #include <SDL3/SDL_events.h>
@@ -141,6 +142,9 @@ void tick() {
 		const size_t sp = rest.find(' ');
 		const std::string id = rest.substr(0, sp), page = sp == std::string::npos ? "" : rest.substr(sp + 1);
 		Openc2eImgui::OpenC2KitAt(id.c_str(), page.empty() ? nullptr : page.c_str());
+		done(8);
+	} else if (cmd == "help") {
+		Openc2eImgui::OpenHelpForTest(rest);
 		done(8);
 	} else if (cmd == "kits") {
 		Openc2eImgui::CloseC2Kits();

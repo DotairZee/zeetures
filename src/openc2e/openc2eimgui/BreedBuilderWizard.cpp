@@ -1458,7 +1458,8 @@ void SheetToggle() {
 	for (int i = 0; i < 3; i++) {
 		if (i)
 			ImGui::SameLine(0, 2);
-		if (Choice(names[i], s_drawView == SHEET_VIEWS[i]))
+		// (the view from behind, not the way back: two words in most languages)
+		if (Choice(i == 2 && UiLanguage::current() != "en" ? "Back view" : names[i], s_drawView == SHEET_VIEWS[i]))
 			WorkOn(SHEET_VIEWS[i]);
 		PointTo(names[i], s_drawView == SHEET_VIEWS[i]);
 	}

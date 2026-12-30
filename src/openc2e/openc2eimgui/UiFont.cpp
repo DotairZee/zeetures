@@ -27,11 +27,12 @@ bool fontHas(ImFont* f, char32_t c) {
 	return c <= 0xFFFF && f->FindGlyphNoFallback((ImWchar)c) != nullptr;
 }
 
+bool s_preloaded = false, s_laddered = false;
+
 void preload() {
-	static bool done = false;
-	if (done)
+	if (s_preloaded)
 		return;
-	done = true;
+	s_preloaded = true;
 	auto range = [](char32_t a, char32_t b) {
 		for (char32_t c = a; c <= b; c++)
 			s_want.insert(c);
@@ -74,10 +75,9 @@ Rung s_ladder[] = {
 // (once: each rung a font of its own in the atlas, its letters (Latin-1)
 // added as pictures)
 bool addLadder() {
-	static bool done = false;
-	if (done)
+	if (s_laddered)
 		return false;
-	done = true;
+	s_laddered = true;
 	ImGuiIO& io = ImGui::GetIO();
 	bool any = false;
 	for (Rung& r : s_ladder) {
@@ -175,6 +175,14 @@ bool UiFontUpdate() {
 	return true;
 }
 
+void UiFontRestart() {
+	s_want.insert(s_have.begin(), s_have.end());
+	s_have.clear();
+	s_added.clear();
+	for (Rung& r : s_ladder)
+		r.font = nullptr;
+	s_laddered = false;
+}
 
 void UiFontNeed(const std::string& utf8) {
 	for (char32_t c : PixelText::decode(utf8))

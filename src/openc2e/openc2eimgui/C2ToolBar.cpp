@@ -3429,7 +3429,7 @@ static void DrawPreferences() {
 					}
 				}
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("The language of the menus, kits, and notices, in every world on this computer.\nThe Help is in English for now. The words creatures learn and speak are chosen in the Words tab.");
+					ImGuiUtils::SetTooltip("The language of the menus, kits, notices, and Help, in every world on this computer.\nThe words creatures learn and speak are chosen in the Words tab.");
 			}
 			ImGui::SeparatorText("Letters in the world");
 			{

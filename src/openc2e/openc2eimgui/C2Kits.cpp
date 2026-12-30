@@ -620,8 +620,11 @@ void KitHelpSign(const char* topic) {
 	}
 	if (open)
 		OpenHelpTopic(topic);
-	if (ImGui::IsItemHovered())
-		UiLanguage::keep(topic), ImGuiUtils::SetTooltip("Help: %s", topic); // (the Help is in English for now)
+	if (ImGui::IsItemHovered()) {
+		const std::string title = HelpTopicTitle(topic);
+		UiLanguage::keep(title); // (in the player's language already)
+		ImGuiUtils::SetTooltip("Help: %s", title.c_str());
+	}
 	ImGui::PopID();
 }
 

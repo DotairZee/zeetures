@@ -755,6 +755,14 @@ bool welcomeWanted() {
 	return state().r.firstStart && state().r.where == Where::USUAL && !state().noWelcome;
 }
 
+bool languageWanted() {
+	ensureStarted();
+	const State& s = state();
+	if (s.noWelcome || devenv("OPENC2E_TEST_WELCOME") || devenv("OPENC2E_LANGUAGE"))
+		return false;
+	return s.r.where == Where::PORTABLE ? !holdsData(s.r.base) : welcomeWanted();
+}
+
 void switchBase(const fs::path& newBase, Where w) {
 	ensureStarted();
 	State& s = state();

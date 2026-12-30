@@ -1,5 +1,6 @@
 #include "UiLanguage.h"
 
+#include "DataFolder.h"
 #include "common/devenv.h"
 #include "creatures/CreatureSpeech.h" // readPlayerSetting
 
@@ -30,6 +31,8 @@ std::vector<std::pair<std::string, std::string>> gameTexts(const std::string& co
 namespace {
 
 std::string s_current = "en";
+std::string s_early; // (chooseEarly)
+bool s_waits = false; // (the settings could not be read yet)
 std::unique_ptr<Catalogue> s_catalogue; // null in English
 
 struct Hash {
@@ -196,12 +199,28 @@ void choose(const std::string& code) {
 		use(code);
 }
 
+void chooseEarly(const std::string& code) {
+	s_early = code;
+	use(code, false);
+}
+
+void settled() {
+	const bool again = s_waits || !s_early.empty();
+	if (!s_early.empty())
+		writePlayerSetting("language", s_early), s_early.clear();
+	if (again)
+		start();
+}
+
 void start() {
 	s_log = devenv("OPENC2E_LANGUAGE_LOG");
 	if (s_log)
 		ImGui::g_TextCut = textCut;
-	std::string code = readPlayerSetting("language"); // (OPENC2E_LANGUAGE: a code, or a language file)
-	if (const char* e = devenv("OPENC2E_LANGUAGE"))
+	// (at a first start the folder with the settings is not known until the
+	// player has said where it goes: settled())
+	s_waits = !s_waits && DataFolder::welcomeWanted();
+	std::string code = !s_early.empty() ? s_early : s_waits ? s_current : readPlayerSetting("language");
+	if (const char* e = devenv("OPENC2E_LANGUAGE")) // (a code, or a language file)
 		code = e;
 	use(code);
 }
@@ -212,6 +231,8 @@ void startEarly(const std::filesystem::path& settings) {
 	for (std::string key, line; in >> key && std::getline(in, line);)
 		if (key == "language")
 			std::istringstream(line) >> code;
+	if (!s_early.empty())
+		code = s_early;
 	if (const char* e = devenv("OPENC2E_LANGUAGE"))
 		code = e;
 	use(code, false);

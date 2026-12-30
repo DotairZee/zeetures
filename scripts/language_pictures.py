@@ -43,8 +43,11 @@ KITS = {
 }
 
 
-# (the help, and the list of research, are in English for now)
-ENGLISH_WINDOWS = [["Help"], ["Research behind Zeetures"]]
+# (the list of research stays in English)
+ENGLISH_WINDOWS = [["Research behind Zeetures"]]
+
+# of the Help's topics, these: the longest titles, lists, and steps, and a search
+HELP = ["Welcome", "Keys and mouse", "Preferences", "The hand", "Quirks", "Pheromone Guide", "Grendel and ettin personalities", "Breed Builder Tutorial", "Food and hunger|ei"]
 
 # files, monikers, and names, which are in no language
 NAMES = re.compile(r"/\S+|\S+\.(gen|s16|sfc)|[0-9][A-Z]{3}|\S+  \(\S+\)  \*")
@@ -117,7 +120,8 @@ def tours():
     add("picker-protect", ["press File", "press World Picker...", "wait 10", "shot window-world-picker-protect", "sweep"], OPENC2E_TEST_PICKER_ASK="protect")
     add("picker-delete", ["press File", "press World Picker...", "wait 10", "shot window-world-picker-delete", "sweep"], OPENC2E_TEST_PICKER_ASK="delete")
     add("chooser", ["wait 20", "shot world-chooser", "sweep", "away", "press New World...", "wait 10", "shot world-chooser-new", "sweep"], world=False)
-    add("welcome", ["wait 20", "shot welcome", "sweep"], world=False, OPENC2E_TEST_WELCOME="ask")
+    add("welcome", ["wait 20", "shot welcome", "sweep"], world=False, OPENC2E_TEST_WELCOME="ask", OPENC2E_TEST_ASK_LANGUAGE="{language} {home}/first-language.bmp")
+    add("help", [s for t in HELP for s in ("help " + t, "wait 10", "away", "shot help-" + re.sub(r"\W+", "-", t.lower()))] + ["sweep"])
     return t
 
 
@@ -143,7 +147,8 @@ def run(a, name, steps, world, env, size, out):
             env = dict(env, OPENC2E_UPDATE_URL=f"file://{home}/")
         if a.texts:  # (what is drawn, and where, and no tips: to compare two builds)
             env = dict(env, OPENC2E_UI_TOUR_TEXTS="1")
-        shots, lines = [], []
+        env = {k: v.replace("{home}", str(home)).replace("{language}", a.language) for k, v in env.items()}
+        shots, lines = ["first-language"] if "OPENC2E_TEST_ASK_LANGUAGE" in env else [], []
         for s in steps:
             if a.texts and s.startswith("sweep"):
                 continue
