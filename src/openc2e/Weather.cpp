@@ -3933,26 +3933,107 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 	}
 }
 
-bool shimmering() {
-	return engine.version == 2 && on() && s_spell == HEATWAVE && s_mix > 0.05f;
+// The shimmer of hot air: over the open ground in a heatwave, and wherever a
+// room is as hot as the desert is then (owner, 2026-12-29: "there are areas of
+// the volcano just as hot all the time; apply the effect there, as well--and
+// anywhere else that ever gets that hot"). In a heatwave the desert's rooms
+// reach 185-199; on any other day they stop at 176-180, and the volcano's lava
+// chamber is at 206 in every season. Its neighbors are at 155-160, though the
+// lava runs on into them, so the shimmer thins out a way past the doorways.
+float shimmerAt(int temp) {
+	return std::clamp((temp - 183) / 15.0f, 0.0f, 1.0f);
+}
+
+struct HotAir {
+	int x0, x1; // (in the view, as are the rest)
+	int ground; // the floor: the most there, less up to HOT_BAND above it
+	int bottom; // and how far below it (lava lies below the path across it)
+	float k;
+};
+static const int HOT_COLUMN = 32, HOT_BAND = 110, HOT_SPILL = 260, HOT_FADE = 40;
+static std::vector<HotAir> s_hotAir; // (kept, so as not to be made anew each frame)
+
+static float hotRoom(const Room& r) {
+	return r.type != 2 ? shimmerAt(r.temp) : 0.0f; // (no air under water)
+}
+
+static void findHotAir(int camx, int camy, int w, int h) {
+	s_hotAir.clear();
+	if (engine.version != 2 || !world.map)
+		return;
+	MetaRoom* m = engine.camera ? engine.camera->getMetaRoom() : nullptr;
+	if (!m)
+		return;
+	const bool heatwave = on() && s_spell == HEATWAVE && s_mix > 0.05f;
+	std::vector<Room*> hot;
+	for (auto& r : world.map->getRooms())
+		if (hotRoom(*r) > 0)
+			hot.push_back(r.get());
+	if (!heatwave && hot.empty())
+		return;
+	auto add = [&](int bx, int ground, int bottom, float k) {
+		if (k > 0.02f && ground - HOT_BAND < h && bottom > 0)
+			s_hotAir.push_back({bx, std::min(bx + HOT_COLUMN, w), ground, bottom, k});
+	};
+	Places* P = on() ? placesFor(m) : nullptr;
+	const int mx = (int)m->x(), W = (int)m->width();
+	for (int bx = 0; bx < w; bx += HOT_COLUMN) {
+		int c = camx + bx + HOT_COLUMN / 2 - mx;
+		if (m->wraparound())
+			c = ((c % W) + W) % W;
+		const int wx = mx + c;
+		// the open ground
+		int open = INT_MIN;
+		if (P && c >= 0 && c < P->W && P->s0kind[c] == FLOOR) {
+			open = (int)P->s0[c] + P->my;
+			float k = heatwave ? std::clamp(s_mix, 0.0f, 1.0f) : 0.0f;
+			for (Room* r : hot)
+				if (r->containsPoint((float)wx, (float)open - 8))
+					k = std::max(k, hotRoom(*r));
+			add(bx, open - camy, open - camy + 2, k);
+		}
+		// the floors of hot rooms, and of those their doorways open into
+		auto floorOf = [&](Room& r, bool lava, float k) {
+			if (r.type == 2 || r.floorpoints.empty())
+				return;
+			const int floor = (int)r.floorYatX((float)wx);
+			if (std::abs(floor - open) <= 40)
+				return; // (the open ground, above)
+			const int bottom = lava ? (int)std::max(r.y_left_floor, r.y_right_floor) + HOT_FADE : floor + 2;
+			add(bx, floor - camy, bottom - camy, k);
+		};
+		for (Room* r : hot) {
+			const bool lava = r->hsrc >= 60;
+			if (wx >= (int)r->x_left && wx < (int)r->x_right) {
+				floorOf(*r, lava, hotRoom(*r));
+				continue;
+			}
+			const int past = wx < (int)r->x_left ? (int)r->x_left - wx : wx - (int)r->x_right;
+			if (past >= HOT_SPILL)
+				continue;
+			r->forEachDoor([&](const std::shared_ptr<Room>& n, const RoomDoor& door) {
+				if (door.perm > 0 && wx >= (int)n->x_left && wx < (int)n->x_right && hotRoom(*n) <= 0)
+					floorOf(*n, lava, hotRoom(*r) * (1.0f - (float)past / HOT_SPILL) * std::min(door.perm, 255) / 255.0f);
+			});
+		}
+	}
+}
+
+bool shimmering(int camx, int camy, int w, int h) {
+	findHotAir(camx, camy, w, h);
+	return !s_hotAir.empty();
 }
 
 // The heatwave's shimmer (owner, 2026-11-27: "I'm not seeing the heatwave
 // distortions"): the world, drawn off-screen, is copied onto the window, then
-// the air just above the open ground copied again in rows 3 px tall, each
+// the air just above the ground copied again in rows 3 px tall, each
 // moved a pixel or two sideways, the most near the ground, waving with time.
 // The same row moves the same way the length of the view, so the bands meet.
 void shimmer(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, int camy) {
 	const int zw = drawn->getWidth(), zh = drawn->getHeight();
 	window->blitRenderTarget(drawn, Rect2f(0, 0, zw * zoom, zh * zoom));
-	MetaRoom* m = engine.camera ? engine.camera->getMetaRoom() : nullptr;
-	Places* P = placesFor(m);
-	if (!P)
-		return;
-	const int vx = camx - P->mx, vy = camy - P->my;
 	const float t = ((float)world.worldtickcount + engine.tickFraction()) * 0.1f; // (seconds, at the world's pace)
-	const float mix = std::clamp(s_mix, 0.0f, 1.0f);
-	const int B = 32, ROW = 3, BAND = 110;
+	const int ROW = 3;
 	// speech bubbles stay steady (owner, 2026-11-27): the parts of rows they
 	// cover are left where they are
 	struct Box {
@@ -3964,43 +4045,56 @@ void shimmer(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, in
 			int ax = (int)a->x - camx, ay = (int)a->y - camy;
 			keep.push_back({ax - 3, ay - 3, ax + (int)a->getWidth() + 3, ay + (int)a->getHeight() + 3});
 		}
-	for (int bx = 0; bx < zw; bx += B) {
-		int c = ((vx + bx + B / 2) % P->W + P->W) % P->W;
-		if (P->s0kind[c] != FLOOR)
-			continue;
-		const int ground = (int)P->s0[c] - vy;
-		const int top = std::max(0, ground - BAND), bottom = std::min(zh, ground + 2);
-		for (int y = top - (((top + vy) % ROW) + ROW) % ROW; y < bottom; y += ROW) {
-			if (y < 0)
+	int first = zh, last = 0;
+	for (auto& b : s_hotAir)
+		first = std::min(first, std::max(0, b.ground - HOT_BAND)), last = std::max(last, std::min(zh, b.bottom));
+	std::vector<std::pair<int, int>> pieces, next;
+	auto draw = [&](int y, int x0, int x1, int dx) {
+		if (dx == 0 || x1 <= x0)
+			return;
+		// the row's piece, less any part a bubble covers
+		pieces.assign(1, {x0, x1});
+		for (auto& k : keep) {
+			if (y + ROW <= k.y0 || y >= k.y1)
 				continue;
-			const float k = std::clamp((float)(y - (ground - BAND)) / BAND, 0.0f, 1.0f) * mix;
-			const float wy = (float)(y + vy);
-			const float wave = std::sin(t * 2.6f + wy * 0.33f) * 1.3f + std::sin(t * 4.1f - wy * 0.71f) * 0.7f;
-			const int dx = (int)std::lround(wave * k);
-			if (dx == 0)
-				continue;
-			// the row's piece, less any part a bubble covers
-			std::vector<std::pair<int, int>> pieces = {{bx, std::min(bx + B, zw)}};
-			for (auto& k : keep) {
-				if (y + ROW <= k.y0 || y >= k.y1)
+			next.clear();
+			for (auto [a, b] : pieces) {
+				if (k.x1 <= a || k.x0 >= b) {
+					next.push_back({a, b});
 					continue;
-				std::vector<std::pair<int, int>> next;
-				for (auto [a, b] : pieces) {
-					if (k.x1 <= a || k.x0 >= b) {
-						next.push_back({a, b});
-						continue;
-					}
-					if (k.x0 > a)
-						next.push_back({a, k.x0});
-					if (k.x1 < b)
-						next.push_back({k.x1, b});
 				}
-				pieces.swap(next);
+				if (k.x0 > a)
+					next.push_back({a, k.x0});
+				if (k.x1 < b)
+					next.push_back({k.x1, b});
 			}
-			for (auto [a, b] : pieces)
-				if (b > a)
-					window->blitRenderTargetPart(drawn, Rect2f((float)a, (float)y, (float)(b - a), (float)ROW), Rect2f((a + dx) * zoom, y * zoom, (b - a) * zoom, ROW * zoom));
+			pieces.swap(next);
 		}
+		for (auto [a, b] : pieces)
+			if (b > a)
+				window->blitRenderTargetPart(drawn, Rect2f((float)a, (float)y, (float)(b - a), (float)ROW), Rect2f((a + dx) * zoom, y * zoom, (b - a) * zoom, ROW * zoom));
+	};
+	for (int y = first - (((first + camy) % ROW) + ROW) % ROW; y < last; y += ROW) {
+		if (y < 0)
+			continue;
+		const float wy = (float)(y + camy);
+		const float wave = std::sin(t * 2.6f + wy * 0.33f) * 1.3f + std::sin(t * 4.1f - wy * 0.71f) * 0.7f;
+		int from = 0, to = 0, by = 0; // columns moved alike are copied together
+		for (auto& b : s_hotAir) {
+			if (y < b.ground - HOT_BAND || y >= b.bottom)
+				continue;
+			float k = std::clamp((float)(y - (b.ground - HOT_BAND)) / HOT_BAND, 0.0f, 1.0f) * b.k;
+			if (b.bottom > b.ground + HOT_FADE) // (lava: thinning out at its foot)
+				k *= std::clamp((float)(b.bottom - y) / HOT_FADE, 0.0f, 1.0f);
+			const int dx = (int)std::lround(wave * k);
+			if (dx == by && b.x0 == to) {
+				to = b.x1;
+				continue;
+			}
+			draw(y, from, to, by);
+			from = b.x0, to = b.x1, by = dx;
+		}
+		draw(y, from, to, by);
 	}
 }
 

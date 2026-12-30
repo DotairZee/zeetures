@@ -117,3 +117,11 @@ TEST(FlightWeather, AWindsockTurnsToTheStorm) {
 	EXPECT_GE(Weather::stormOverRoomWind(-127, 210), 200);
 	EXPECT_EQ(Weather::stormOverRoomWind(127, 210), 210);
 }
+
+TEST(Weather, TheAirShimmersWhereItIsAsHotAsAHeatwave) {
+	EXPECT_FLOAT_EQ(Weather::shimmerAt(105), 0); // the incubator
+	EXPECT_FLOAT_EQ(Weather::shimmerAt(160), 0); // the caves beside the lava
+	EXPECT_FLOAT_EQ(Weather::shimmerAt(180), 0); // the desert on any other day
+	EXPECT_GT(Weather::shimmerAt(190), 0.3f); // and in a heatwave
+	EXPECT_FLOAT_EQ(Weather::shimmerAt(206), 1); // the volcano's lava chamber
+}

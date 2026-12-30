@@ -96,11 +96,13 @@ struct InPhoto {
 // in front of the distant background")
 void drawRainbowBehind(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 
-// the heatwave's shimmer: whether the world should be drawn off-screen so
-// it can be (Engine::drawWorld), and the copy onto the window with the air
-// over the open ground wavering (the world drawn 1:1 into `world`, the view's
-// top left corner at world camx, camy, scaled by zoom)
-bool shimmering();
+// the shimmer of hot air, in a heatwave and over the volcano's lava: whether
+// there is any in the view of w x h world pixels at camx, camy, so that the
+// world should be drawn off-screen (Engine::drawWorld), and then the copy onto
+// the window with the air over the hot ground wavering (the world drawn 1:1
+// into `world`, the same view, scaled by zoom)
+float shimmerAt(int temp); // how much in a room of that temperature (0 to 1)
+bool shimmering(int camx, int camy, int w, int h);
 void shimmer(RenderTarget* window, RenderTarget* world, float zoom, int camx, int camy);
 
 // ---- the weather's effects on creatures (WeatherCreatures.cpp; owner,

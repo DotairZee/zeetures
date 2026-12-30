@@ -594,19 +594,20 @@ void Engine::drawWorld() {
 		// test (UiPointer.h), also while a button pressed over the world is
 		// held (dragging a creature over a kit hid both: a player, 2026-11-30)
 		const bool overWindow = UiPointer::overInterface();
-		if (zoom == 1.0f && !Weather::shimmering()) {
+		const int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
+		const bool hotAir = Weather::shimmering((int)camera->getX(), (int)camera->getY(), zw, zh);
+		if (zoom == 1.0f && !hotAir) {
 			world.drawWorld(camera.get(), main, overWindow);
 		} else {
 			// draw the world at 1:1 into a texture the size of the view in
 			// world pixels, scale that onto the window, then draw the hand on
 			// top at its usual size
-			int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 			if (!zoomtarget || zoomtarget->getWidth() != zw || zoomtarget->getHeight() != zh)
 				zoomtarget = get_backend()->newRenderTarget(zw, zh);
 			world.drawWorld(camera.get(), zoomtarget.get(), true);
 			main->renderClear();
-			// (a heatwave's shimmer copies it on in wavering rows: Weather.h)
-			if (Weather::shimmering())
+			// (the shimmer of hot air copies it on in wavering rows: Weather.h)
+			if (hotAir)
 				Weather::shimmer(main, zoomtarget.get(), zoom, (int)camera->getX(), (int)camera->getY());
 			else
 				main->blitRenderTarget(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
