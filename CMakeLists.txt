@@ -328,6 +328,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/Additions.cpp
 	src/openc2e/C1Layer.cpp
 	src/openc2e/HandMovable.cpp
+	src/openc2e/Yoyo.cpp
 	src/openc2e/ObjectLocks.cpp
 	src/openc2e/madeart/MadeArt.cpp
 	src/openc2e/madeart/pillarfoot.cpp
@@ -620,6 +621,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/PoseTurnTest.cpp
 	src/openc2e/tests/HiveSignTest.cpp
 	src/openc2e/tests/FlightWeatherTest.cpp
+	src/openc2e/tests/YoyoTest.cpp
 	src/openc2e/tests/HiveQueenTest.cpp
 	src/openc2e/tests/NewVerbsTest.cpp
 	src/openc2e/tests/MindFlightTest.cpp

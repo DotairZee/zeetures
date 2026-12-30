@@ -142,6 +142,8 @@ const std::vector<Def>& table() {
 		// the world and places
 		{"down_below", PLACES, "Down Below", "A creature rides the submarine.", "", false, NO, 1, 2},
 		{"under_lock_and_key", PLACES, "Under Lock and Key", "Lock a door, so nobody can come through it.", "", false, NO, 1, 1},
+		// (Yoyo.cpp)
+		{"walk_the_dog", PLACES, "Walk the Dog", "Let a yo-yo out to the end of its string.", "", false, NO, 1, 1},
 		{"hanging_basket", PLACES, "Hanging Basket", "A creature rides the flying fox.", "", false, NO, 1, 2},
 		{"behind_the_water", PLACES, "Behind the Water", "A creature walks the path behind the waterfall.", "", false, NO, 1, 2},
 		{"splashdown", PLACES, "Splashdown", "A jump pad throws a swimmer onto the shore.", "", false, NO, 1, 2},

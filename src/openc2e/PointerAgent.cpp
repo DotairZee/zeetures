@@ -29,6 +29,7 @@
 #include "SpritePart.h"
 #include "Engine.h"
 #include "HandMovable.h"
+#include "Yoyo.h"
 #include "ObjectLocks.h"
 #include "openc2eimgui/LockMenu.h"
 
@@ -298,6 +299,8 @@ void PointerAgent::adjustCarried(float xoffset, float yoffset) {
 		HandMovable::follow(this, carrying.get());
 		return;
 	}
+	if (carrying && Yoyo::is(carrying.get()))
+		return; // (it hangs on its string: Yoyo.h)
 	Agent::adjustCarried(xoffset, yoffset);
 }
 
@@ -567,6 +570,10 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 			if (engine.version == 2 && !carrying && Experiments::handClick((float)x, (float)y))
 				return;
 			CompoundPart* a = world.partAt(x, y, true, false, true);
+			// the yo-yo in the hand: a click on nothing else lets its string
+			// out, or winds it in
+			if ((!a || a->getParent() == carrying.get()) && Yoyo::click())
+				return;
 			// C1/C2: clicking a creature selects it, also where something is
 			// drawn over it (its speech bubble, what it carries, the hand's
 			// typing bubble when teaching it a word; owner, 2026-11-10: a

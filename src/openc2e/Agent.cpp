@@ -50,6 +50,7 @@
 #include "Vehicle.h"
 #include "VoiceData.h"
 #include "World.h"
+#include "Yoyo.h"
 #include "historyManager.h"
 #include "caosVM.h"
 #include "caosScript.h"
@@ -935,8 +936,12 @@ void Agent::physicsTick() {
 	if (engine.version == 1)
 		return; // C1 has no physics, and different attributes.
 
-	if (carriedby)
+	if (carriedby) {
+		// (the yo-yo in the hand hangs, falls, and is stopped: Yoyo.h)
+		if (Yoyo::dangling(this))
+			Yoyo::tick(this);
 		return; // We don't move when carried, so what's the point?
+	}
 
 	if (engine.version == 2) {
 		// Creatures 2 physics is different.

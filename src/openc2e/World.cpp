@@ -48,6 +48,7 @@
 #include "SkyTint.h"
 #include "Weather.h"
 #include "ObjectLocks.h"
+#include "Yoyo.h"
 
 #include "Bubble.h"
 #include "creatures/Thoughts.h"
@@ -1532,6 +1533,10 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		gx = gy = 0;
 		if (!a)
 			return;
+		if (Yoyo::dangling(a)) {
+			Yoyo::glide(a, glide, gx, gy);
+			return;
+		}
 		// what a creature drawn between poses (SmoothMovement.cpp) carries,
 		// its speech, and the selected one's halo (2 1 3), go with it
 		Agent* with = a->carriedby ? a->carriedby.get() : a->floatingagent ? a->floatingagent.get() :
@@ -1747,6 +1752,9 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	inPhoto.reset();
 	if (only_creature && !bare && (photo_extras & PHOTO_THOUGHTS))
 		Thoughts::drawInPhoto(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, (photo_extras & PHOTO_OTHERS) ? nullptr : only_creature);
+
+	if (!skip_hand && !only_creature)
+		Yoyo::drawString(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, glide);
 
 	// render port connection lines. TODO: these should be rendered as some kind
 	// of renderable, not directly like this.

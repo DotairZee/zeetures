@@ -1,0 +1,26 @@
+* The yo-yo (Zeetures, our own; owner, 2026-12-29, for late, a playtester who
+* looks for floors that are not there: "make him a yo-yo that will assist his
+* process"). 2 13 460, sprite zyoy (art/yoyo.py: eight pictures of a turn).
+* The Agent Injector makes one (scripts/make_yoyo_cob.py). In the hand it
+* hangs on its string, falls, and is caught by whatever would catch a dropped
+* object: that is the engine's (Yoyo.cpp). Here is what is left: a toy for
+* creatures, and a knock as it lands. Run after every world load.
+
+* pushed, or played with: it spins on the spot
+scrp 2 13 460 1
+  lock
+  stim writ from 0 255 0 0 36 40 45 45 0 0 0 0
+  anim [012345670123456701234567]
+  wait 24
+  pose 0
+  unlk
+  setv actv 0
+endm
+scrp 2 13 460 0
+  pose 0
+  setv actv 0
+endm
+* it lands
+scrp 2 13 460 6
+  snde drop
+endm
