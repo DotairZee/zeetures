@@ -2605,11 +2605,8 @@ static void DrawKeysPreferences() {
 		}
 	}
 	ImGui::TextWrapped("Each key does the action beside it. Click a key to press a new one; click an action to choose another.");
-	// eight rows high; more scroll (owner: "scrollable beyond the height")
-	const float rowH = ImGui::GetFrameHeight() + ImGui::GetStyle().CellPadding.y * 2;
-	if (ImGui::BeginTable("keys", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_ScrollY,
-			ImVec2(0, rowH * 9))) {
-		ImGui::TableSetupScrollFreeze(0, 1);
+	// (all of it: the tab itself scrolls, 2026-12-30)
+	if (ImGui::BeginTable("keys", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit)) {
 		ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 120);
 		ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, 270);
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 22);
@@ -2771,7 +2768,8 @@ static void DrawPreferences() {
 	if (!s_prefs_open)
 		return;
 	// each section sizes the window to what it holds (owner, 2026-11-23: no
-	// unused space); Words, a long scrolling list, is tall and can be resized
+	// unused space), up to a height past which it scrolls (owner, 2026-12-30);
+	// Words, a long list that scrolls by itself, is tall and can be resized
 	static std::string shownTab;
 	bool words = shownTab == "Words";
 	static bool wasWords = false;
@@ -2780,10 +2778,10 @@ static void DrawPreferences() {
 	const ImGuiStyle& st = ImGui::GetStyle();
 	float tabsW = st.WindowPadding.x * 2;
 	for (const char* n : tabNames)
-		tabsW += ImGui::CalcTextSize(n).x + st.FramePadding.x * 2 + st.ItemInnerSpacing.x;
+		tabsW += ImGui::CalcTextSize(n).x + st.FramePadding.x * 2 + 1 + st.ItemInnerSpacing.x;
 	if (words) {
 		if (!wasWords)
-			ImGui::SetNextWindowSize(ImVec2(std::max(tabsW, 430.0f), 420));
+			ImGui::SetNextWindowSize(ImVec2(std::max(tabsW, 430.0f), std::min(420.0f, ImGui::GetMainViewport()->WorkSize.y * 0.8f)));
 		ImGui::SetNextWindowSizeConstraints(ImVec2(std::max(tabsW, 400.0f), 300), ImVec2(FLT_MAX, FLT_MAX));
 	} else {
 		ImGui::SetNextWindowSizeConstraints(ImVec2(tabsW, 0), ImVec2(FLT_MAX, FLT_MAX));
@@ -2794,6 +2792,7 @@ static void DrawPreferences() {
 		ImGui::End();
 		return;
 	}
+	static float belowTabs = 0; // how tall the part under the tabs is
 	auto tab = [&](const char* name) {
 		ImGuiTabItemFlags f = testTab == name ? ImGuiTabItemFlags_SetSelected : 0;
 		bool open = ImGui::BeginTabItem(name, nullptr, f);
@@ -2803,8 +2802,15 @@ static void DrawPreferences() {
 			shownTab = name;
 		return open;
 	};
+	// a tab's scrolling part: as tall as what it holds, up to this
+	auto scroll = [&](const char* name) {
+		const float most = std::min(ImGui::GetFrameHeightWithSpacing() * 13, ImGui::GetMainViewport()->WorkSize.y * 0.45f);
+		ImGui::SetNextWindowSizeConstraints(ImVec2(tabsW - st.WindowPadding.x * 2, 0), ImVec2(FLT_MAX, most));
+		ImGui::BeginChild(name, ImVec2(0, 0), ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
+	};
 	if (ImGui::BeginTabBar("prefs")) {
 		if (tab("World")) {
+			scroll("World");
 			ImGui::SeparatorText("Saving");
 			int cur = autosaveMinutes();
 			std::string shown = cur == 0 ? "Only when quitting" : fmt::format("Every {} minute{}", cur, cur == 1 ? "" : "s");
@@ -3095,6 +3101,8 @@ static void DrawPreferences() {
 				// "let's just disable it for now"; C1Layer::grendelMother)
 				ImGui::EndDisabled();
 			}
+			ImGui::EndChild();
+			// (always in sight, under the part that scrolls: owner, 2026-12-30)
 			ImGui::SeparatorText("The game");
 			bool packs = readPlayerSetting("breed-packs") != "off";
 			if (ImGui::Checkbox("Recommended breed packs", &packs))
@@ -3105,6 +3113,7 @@ static void DrawPreferences() {
 			ImGui::EndTabItem();
 		}
 		if (tab("Creatures")) {
+			scroll("Creatures");
 			ImGui::SeparatorText("Bubbles");
 			bool bubbles = speechBubblesShown();
 			if (ImGui::Checkbox("Speech bubbles", &bubbles))
@@ -3379,13 +3388,18 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, the Syringe's Custom mixtures share 255 cc between their chemicals, so the more\nchemicals in one, the less of each. Saved ones that hold more are scaled down to fit when used.\nUnticked, each chemical can have up to 255 cc. The game's own mixtures are as they always were.");
 			}
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Words")) {
+			// (its list takes the room there is, over the buttons below)
+			ImGui::BeginChild("Words", ImVec2(0, -(belowTabs > 0 ? belowTabs : ImGui::GetFrameHeightWithSpacing() * 2 + st.ItemSpacing.y)));
 			DrawWordEditor();
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Display")) {
+			scroll("Display");
 			ImGui::SeparatorText("Letters in the world");
 			{
 				// speech bubbles, the teaching computers, notices (PixelText)
@@ -3516,9 +3530,11 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("A tip about something to try, a few seconds after a world opens.\nHelp > Tip of the Day shows one any time. For every world on this computer.");
 			}
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Sound")) {
+			scroll("Sound");
 			// each kind of sound: on or off (as File > Sound) and how loud
 			struct Row {
 				const char* name;
@@ -3574,9 +3590,11 @@ static void DrawPreferences() {
 				}
 				ImGui::EndTable();
 			}
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Status Bar")) {
+			scroll("Status Bar");
 			bool statusbar = IsC2StatusBarShown();
 			if (ImGui::Checkbox("Status bar", &statusbar)) {
 				SetC2StatusBarShown(statusbar);
@@ -3604,23 +3622,31 @@ static void DrawPreferences() {
 			ImGui::SeparatorText("Notifications");
 			KitAllNoticeSwitches();
 			ImGui::EndDisabled();
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Keys")) {
+			scroll("Keys");
 			DrawKeysPreferences();
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		// where everything is kept (FilesPreferences.h; owner, 2026-12-19)
 		if (tab("Files")) {
+			scroll("Files");
 			DrawFilesPreferences();
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Updates")) {
+			scroll("Updates");
 			UpdaterPreferences();
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		ImGui::EndTabBar();
 	}
+	const float tabsEnd = ImGui::GetCursorPosY();
 	// (owner, 2026-12-12: new worlds can start with these preferences)
 	if (!engine.currentworlddir.empty()) {
 		ImGui::Separator();
@@ -3714,6 +3740,7 @@ static void DrawPreferences() {
 				ImGuiUtils::SetTooltip("New worlds start with the game's own preferences again.");
 		}
 	}
+	belowTabs = ImGui::GetCursorPosY() - tabsEnd;
 	ImGui::End();
 }
 
