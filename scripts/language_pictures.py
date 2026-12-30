@@ -26,6 +26,8 @@ import time
 
 import languages
 
+languages.LANGS = pathlib.Path(__file__).resolve().parent.parent / "data/languages"  # (from any folder)
+
 KITS = {
     "health": ["Fitness", "Drives", "Body", "Doctor"],
     "owners": ["Registration", "Photos", "Family", "Temperament", "Relationships", "Life Story"],
