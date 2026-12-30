@@ -404,6 +404,35 @@ TEST(BreedBuilder, ASpriteSheetComesBackToThePixel) {
 	}
 }
 
+TEST(BreedBuilder, ASpriteSheetKeepsEveryBendOfAFoot) {
+	SpriteBlock b;
+	const int keys[] = {0, 1, 2, 3, 8, 9};
+	for (int part : {12, 11}) {
+		b.down.push_back(part == 12 ? "Foot, near" : "Foot, far");
+		for (int key : keys) {
+			Pic p = NewPic(10 + key, 6 + part % 5);
+			for (size_t i = 0; i < p.px.size(); i += 4)
+				p.px[i] = (uint8_t)(20 * key + part), p.px[i + 3] = 255;
+			b.pics.push_back(p);
+			b.places.push_back({part, key, false, {{3, 1}, {(float)key, 5}}});
+		}
+	}
+	for (int key : keys)
+		b.across.push_back(std::to_string(key));
+	SpriteSheetInfo info, got;
+	Pic page;
+	bool resized = true;
+	ASSERT_TRUE(ReadSpriteStrip(LayOutSprites("Test", {b}, 4, true, &info), got, page, resized));
+	ASSERT_EQ(got.places.size(), 12u);
+	for (size_t i = 0; i < 12; i++) {
+		EXPECT_EQ(got.places[i].part, b.places[i].part);
+		EXPECT_EQ(got.places[i].key, b.places[i].key);
+		const SpriteCut cut = CutSprite(page, got.places[i], 4, false);
+		ASSERT_FALSE(cut.pic.empty());
+		EXPECT_EQ(cut.pic.at(cut.pic.w / 2, cut.pic.h / 2)[0], 20 * b.places[i].key + b.places[i].part);
+	}
+}
+
 TEST(BreedBuilder, ASpriteSheetCanBePaintedOnAndScaled) {
 	SpriteSheetInfo info, got;
 	Pic body, page;

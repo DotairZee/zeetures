@@ -32,6 +32,12 @@ namespace {
 
 const int FRAMES[3] = {1, 8, 9}; // the angle they stand at from the side, toward you, away
 const char* const VIEWS[3] = {"Side", "Front", "Back"};
+// a foot has all its angles on the sheet: it bends as they walk, and one is
+// not turned to make another (owner, 2026-12-29: "we also need the bent foot
+// sprites for the sprite sheets", "have all the feet sprites in their own
+// rows")
+const int BENDS[3] = {0, 2, 3}; // (but for the one it stands at)
+const std::pair<int, const char*> FOOT[6] = {{0, "Bend 1, heel up"}, {FRAMES[0], "Bend 2, standing"}, {2, "Bend 3, flat"}, {3, "Bend 4, toes up"}, {FRAMES[1], VIEWS[1]}, {FRAMES[2], VIEWS[2]}};
 int s_zoom = 4;
 bool s_labels = true;
 struct Asked {
@@ -72,12 +78,15 @@ std::vector<SpriteBlock> Blocks(int age, bool female, bool guides) {
 		whole.pics.push_back(PaintParts(placed));
 	}
 	out.push_back(std::move(whole));
-	// the parts, but for the head: it is below, in every feeling
+	// the parts, but for the feet and the head: they are below, in every bend
+	// and every feeling
 	// (the legs to the right of the rest: owner, 2026-12-29)
-	std::vector<int> parts;
+	std::vector<int> parts, feet;
 	for (int legs : {0, 1})
 		for (int part : CELLS)
-			if (part != 1 && (part == 2 || part == 3 || part == 7 || part == 8 || part == 11 || part == 12) == (legs == 1))
+			if (IsFoot(part) && legs)
+				feet.push_back(part);
+			else if (part != 1 && !IsFoot(part) && (part == 2 || part == 3 || part == 7 || part == 8 || part == 11 || part == 12) == (legs == 1))
 				parts.push_back(part);
 	SpriteBlock b;
 	for (int part : parts)
@@ -88,6 +97,15 @@ std::vector<SpriteBlock> Blocks(int age, bool female, bool guides) {
 			frame(b, part, FRAMES[v]);
 	}
 	out.push_back(std::move(b));
+	SpriteBlock bends;
+	for (auto& look : FOOT)
+		bends.across.push_back(look.second);
+	for (int part : feet) {
+		bends.down.push_back(PARTS[part].name);
+		for (auto& look : FOOT)
+			frame(bends, part, look.first);
+	}
+	out.push_back(std::move(bends));
 	SpriteBlock faces{{std::begin(EXPRESSIONS), std::end(EXPRESSIONS)}, {}, {}, {}};
 	for (int v = 0; v < 3; v++)
 		for (int shut = 0; shut < (v == 2 ? 1 : 2); shut++) { // (no eyes to shut from the back)
@@ -215,6 +233,30 @@ bool SameAs(const SpriteCut& cut, const Pic& now) {
 	return true;
 }
 
+// The picture they have, with the room round it that it had on the sheet: what
+// a sheet brings in loses its empty edges, so that the same sheet, brought in
+// again, would seem changed all over. Its joints tell how far it went; false
+// if they are as they were, or are not all moved alike
+bool LaidAs(const Pic& now, const std::vector<Pt>& joints, const std::vector<Pt>& on, Pic& out) {
+	if (joints.empty() || joints.size() != on.size())
+		return false;
+	const int dx = (int)std::lround(on[0].x - joints[0].x), dy = (int)std::lround(on[0].y - joints[0].y);
+	if (!dx && !dy)
+		return false;
+	for (size_t i = 0; i < on.size(); i++)
+		if (std::fabs(on[i].x - joints[i].x - dx) > 0.1f || std::fabs(on[i].y - joints[i].y - dy) > 0.1f)
+			return false;
+	out = NewPic(std::max(4, now.w + dx), std::max(4, now.h + dy));
+	for (int y = 0; y < now.h; y++)
+		for (int x = 0; x < now.w; x++)
+			if (const uint8_t* c = now.at(x, y); c[3]) {
+				if (x + dx < 0 || y + dy < 0)
+					return false;
+				std::copy(c, c + 4, out.at(x + dx, y + dy));
+			}
+	return true;
+}
+
 // a drawing's pixels made larger or smaller, whole ones kept whole
 void Rescale(SpriteCut& cut, float k) {
 	if (std::fabs(k - 1) < 0.001f)
@@ -305,11 +347,12 @@ bool TakeSpriteSheetIn(const Pic& given, std::string& msg, int& found) {
 		bool same = false;
 	};
 	const auto now = Blocks(info.age, info.female, true); // what they have there already
+	Pic moved;
 	auto there = [&](const SpritePlace& p) -> const Pic* {
 		for (auto& b : now)
 			for (size_t i = 0; i < b.places.size(); i++)
 				if (b.places[i].part == p.part && b.places[i].key == p.key && !b.places[i].guide)
-					return &b.pics[i];
+					return LaidAs(b.pics[i], b.places[i].joints, p.joints, moved) ? &moved : &b.pics[i];
 		return nullptr;
 	};
 	std::array<std::vector<Got>, 15> got; // (by part; 14 the body with its wings open)
@@ -354,8 +397,14 @@ bool TakeSpriteSheetIn(const Pic& given, std::string& msg, int& found) {
 		const bool drawn = UsesDrawing(part, female), here = which == 14 ? was.flight.count(age) && !was.flight.at(age).empty() : drawn && was.drawnAt(age);
 		// (at an age with drawings of its own only what was changed is new.
 		// At any other, all of the part: they can't do without a side view)
+		// (a foot's other bends: is one changed, or are they a breed's own?)
+		const bool foot = which != 14 && IsFoot(part) && std::any_of(info.places.begin(), info.places.end(), [&](auto& p) { return p.part == part && p.key == BENDS[0]; });
+		auto isBend = [&](const Got& g) { return foot && std::find(std::begin(BENDS), std::end(BENDS), g.place->key) != std::end(BENDS); };
+		const bool bent = std::any_of(cells.begin(), cells.end(), [&](auto& g) { return isBend(g) && (!drawn || !g.same); });
+		// (one drawing turned to all of them, until now: each is kept as it is)
+		const bool parting = drawn && bent && !was.drawEach;
 		if (here)
-			std::erase_if(cells, [](auto& g) { return g.same; });
+			std::erase_if(cells, [&](auto& g) { return g.same && !(parting && g.place->key < 4); });
 		else if (which != 14 && std::none_of(cells.begin(), cells.end(), [](auto& g) { return g.place->key == FRAMES[0]; })) {
 			aside += (aside.empty() ? "" : ", ") + std::string(PARTS[part].name);
 			continue;
@@ -386,7 +435,7 @@ bool TakeSpriteSheetIn(const Pic& given, std::string& msg, int& found) {
 		if (which != 14 && !drawn) {
 			// (what is left of it from before it was taken from a breed goes)
 			(female ? s_proj.hers[part].ages : s_proj.parts[part].ages).clear();
-			each = ownAngle();
+			each = bent || ownAngle();
 			if (!female || !s_proj.parts[part].drawn())
 				s_proj.parts[part].drawEach = each;
 			else
@@ -399,7 +448,7 @@ bool TakeSpriteSheetIn(const Pic& given, std::string& msg, int& found) {
 			scale = 1 / SizeScale(part, age, female);
 		else if (!was.autoSize)
 			scale = 1 / (was.percent / 100 * dial);
-		if (which != 14 && drawn && !here && !each && ownAngle()) {
+		if (parting || (bent && !each) || (which != 14 && drawn && !here && !each && ownAngle())) {
 			// (kept, then, at this stage and so at every one)
 			for (auto* all : {&s_proj.parts[part].ages, &s_proj.hers[part].ages})
 				for (auto& [stage, views] : *all) {
@@ -410,6 +459,8 @@ bool TakeSpriteSheetIn(const Pic& given, std::string& msg, int& found) {
 				}
 			s_proj.parts[part].drawEach = each = true;
 		}
+		if (!each)
+			std::erase_if(cells, isBend); // (they are turned from the one)
 		for (auto& g : cells) {
 			Rescale(g.cut, scale / g.cut.zoom);
 			int key = g.place->key;
@@ -423,6 +474,20 @@ bool TakeSpriteSheetIn(const Pic& given, std::string& msg, int& found) {
 			// a breed with a drawing for each angle: the others from the side
 			// are made from this one, turned as theirs were, or the old ones
 			// would show between it as they walk
+			// (a foot's are on the sheet, each its own: only the ones that
+			// face left go by it)
+			if (here && foot && key < 4) {
+				const Part all = PartOf(part, female);
+				if (const View* old = FindView(all, age, key + 4); old && ViewReady(part, old)) {
+					const Pic p = FlipPic(g.cut.pic);
+					View t;
+					t.file = files.save(p, part), t.joints = g.cut.joints;
+					for (Pt& q : t.joints)
+						q.x = p.w - 1 - q.x;
+					OwnView(part, female, age, key + 4) = t;
+				}
+				continue;
+			}
 			float now, then, l;
 			if (!here || g.place->key % 10 != FRAMES[0] || !Direction(part, g.cut.joints, now, l))
 				continue;
