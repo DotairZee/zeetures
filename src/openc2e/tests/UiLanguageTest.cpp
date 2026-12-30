@@ -4,7 +4,10 @@
 
 #include "imgui.h"
 #include "imgui_internal.h"
+#include "openc2eimgui/HelpWindow.h"
 
+#include <filesystem>
+#include <fstream>
 #include <gtest/gtest.h>
 #include <span>
 
@@ -190,4 +193,57 @@ TEST(UiLanguage, ImGuiShowsItAndKeepsIds) {
 	EXPECT_LE(n, 2u);
 	EXPECT_GE(n, 1u);
 	ImGui::DestroyContext(ctx);
+}
+
+// the Help in each language has the same topics, headings, and steps, and each
+// step still has the player press the same control
+TEST(UiLanguage, HelpKeepsItsShape) {
+	const std::filesystem::path file = std::filesystem::temp_directory_path() / ("ui-language-help-" + std::to_string((long long)::testing::UnitTest::GetInstance()->random_seed()) + "-" + std::to_string((long long)&say) + ".txt");
+	auto use = [&](const std::string& code) {
+		std::ofstream(file) << "language " << code << "\n";
+		UiLanguage::startEarly(file);
+		ASSERT_EQ(UiLanguage::current(), code);
+	};
+	const std::string tutorial = "Breed Builder Tutorial";
+	use("en");
+	EXPECT_EQ(Openc2eImgui::HelpTopicTitle("The hand"), "The hand");
+	const int n = Openc2eImgui::HelpSections(tutorial);
+	ASSERT_GT(n, 5);
+	std::vector<std::vector<Openc2eImgui::HelpStep>> steps;
+	std::vector<std::string> titles;
+	for (int i = 0; i < n; i++) {
+		steps.push_back(Openc2eImgui::HelpSteps(tutorial, i));
+		titles.push_back(Openc2eImgui::HelpSectionTitle(tutorial, i));
+	}
+	for (const auto& c : UiLanguage::choices()) {
+		if (c.code == "en")
+			continue;
+		use(c.code);
+		EXPECT_NE(Openc2eImgui::HelpTopicTitle("The hand"), "The hand") << c.code;
+		ASSERT_EQ(Openc2eImgui::HelpSections(tutorial), n) << c.code;
+		int same = 0;
+		for (int i = 0; i < n; i++) {
+			same += Openc2eImgui::HelpSectionTitle(tutorial, i) == titles[i];
+			const auto theirs = Openc2eImgui::HelpSteps(tutorial, i);
+			ASSERT_EQ(theirs.size(), steps[i].size()) << c.code << ": " << titles[i];
+			for (size_t k = 0; k < theirs.size(); k++) {
+				EXPECT_EQ(theirs[k].number, steps[i][k].number) << c.code << ": " << titles[i];
+				EXPECT_EQ(theirs[k].show, steps[i][k].show) << c.code << ": " << titles[i];
+				EXPECT_EQ(theirs[k].name.empty(), steps[i][k].name.empty()) << c.code << ": " << titles[i] << ", " << steps[i][k].name;
+			}
+		}
+		EXPECT_LT(same, n / 2) << c.code;
+	}
+	use("en");
+	EXPECT_EQ(Openc2eImgui::HelpSectionTitle(tutorial, 0), titles[0]);
+	std::filesystem::remove(file);
+}
+
+// the first start's answer is used at once, before there is anywhere to keep it
+TEST(UiLanguage, FirstAnswerIsUsedAtOnce) {
+	UiLanguage::chooseEarly("de");
+	EXPECT_EQ(UiLanguage::current(), "de");
+	EXPECT_EQ(UiLanguage::shown("Continue"), "Weiter");
+	UiLanguage::chooseEarly("en");
+	EXPECT_EQ(UiLanguage::shown("Continue"), "Continue");
 }
