@@ -46,6 +46,12 @@ bool agentIsVisibleSized(Agent* seeing, Agent* a, float w, float h, float ownerx
 std::vector<std::shared_ptr<Agent> > getVisibleList(Agent* seeing, unsigned char family, unsigned char genus, unsigned short species);
 
 bool agentsTouching(Agent* first, Agent* second);
+// C2: a creature can bend for what lies just below its feet. The world's small
+// things rest on a line drawn a little in front of the floor (24 px for the
+// toys in the start world); a tennis ball there, 24 px high, was one pixel out of
+// everybody's reach (2026-12-30)
+constexpr float REACH_BELOW = 8;
+bool withinReach(Agent* creature, Agent* it);
 std::shared_ptr<Room> roomContainingAgent(AgentRef agent);
 
 // how nourishing an object's eat script makes it smell, 0-1

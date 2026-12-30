@@ -2894,6 +2894,9 @@ static void TemperamentPage() {
 							  "the reactive learn danger quickly and let go of a fear slowly.");
 	}
 
+	ImGui::Spacing();
+	CreatureQuirkSection(KitCreatureAgent()); // (Quirks.h; 2026-12-30)
+
 	// comfort (Comfort.h; owner, 2026-12-02: "I like it showing familiarity
 	// and comfort"): how well it knows toys, how much one calms it when it is
 	// frightened (at its temperament and life stage), and how often one has

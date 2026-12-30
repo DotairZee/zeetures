@@ -36,6 +36,7 @@
 #include "creatures/Temperament.h"
 #include "creatures/oldCreature.h"
 #include "creatures/Pheromones.h"
+#include "creatures/Quirks.h"
 #include "Map.h"
 #include "Room.h"
 #include "Weather.h"
@@ -779,9 +780,12 @@ void strikeRect(Agent* bolt, float x0, float y0, float x1, float y1) {
 }
 
 void strikeAround(Agent* bolt) {
+	Quirks::struck(bolt->x + bolt->getWidth() / 2.0f, bolt->y + (float)bolt->getHeight());
 	const float pad = 4.0f;
 	strikeRect(bolt, bolt->x - pad, bolt->y - pad, bolt->x + bolt->getWidth() + pad, bolt->y + bolt->getHeight() + pad);
 }
+
+} // namespace
 
 // a short jig: arms up and a kick each way, turning about
 void danceStep(Agent* a, unsigned int step) {
@@ -791,8 +795,6 @@ void danceStep(Agent* a, unsigned int step) {
 	static const char* frames[4] = {"211111211" "3300XX", "211211111" "0033XX", "311111211" "3300XX", "311211111" "0033XX"};
 	sc->setPose(frames[step % 4]);
 }
-
-} // namespace
 
 DriveCosts::DriveCosts() {
 	up.fill(1.0f);

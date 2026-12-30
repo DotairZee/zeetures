@@ -93,6 +93,7 @@ ImU32 KitLevelColor(float level, bool need = false);
 // a section heading: warm text with a faint rule under it, and a "?" to a
 // help topic beside it if one is named
 void KitHeading(const char* text, const char* helpTopic = nullptr);
+void CreatureQuirkSection(Agent* creature); // (HealthKit.cpp: the Health Kit's, and the Temperament page's)
 // a temperament trait's bar in its own color (Owner's Kit, Temperament page)
 void TraitBar(int trait, int percent, const char* label, float width);
 // a reading in a small panel: heading, the value large with its unit, a

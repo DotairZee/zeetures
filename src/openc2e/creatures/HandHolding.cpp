@@ -5,6 +5,7 @@
  *  Holding hands: see HandHolding.h.
  */
 
+#include "creatures/Quirks.h"
 #include "HandHolding.h"
 
 #include "Achievements.h"
@@ -568,7 +569,7 @@ void scan() {
 			if (!parent && !friends)
 				continue;
 			const Why why = whyFor(errandOf(lc), parent);
-			if (rand_float(0.0f, 1.0f) >= reachChance(why, parent, lc->temperament.z[SOCIABILITY]))
+			if (rand_float(0.0f, 1.0f) >= reachChance(why, parent, lc->temperament.z[SOCIABILITY]) * (1 + 3 * Quirks::strength(lc, Quirks::HAND_HOLDER)))
 				continue;
 			const float w = willing(moodOf(f, l, towardFood(l)));
 			if (w < GIVES)

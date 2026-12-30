@@ -243,7 +243,7 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, whether W, A, S, and D move the view, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
@@ -657,6 +657,148 @@ Eight more settings are in the genes in the same way: how fast they learn, how d
 There is also a seasonal rhythm: how strongly a creature fattens in autumn and saves themselves in winter. That is all in the genes. So, in part, are how soon they age, how grown their brain is when they hatch, and how well it stands up to harm.
 
 The traits and the seasonal rhythm are on the [[Owner's Kit]]'s Temperament page, and the mind's own genes on the [[Mind Kit]]'s Genes page.
+
+## Quirks
+
+Small ways a creature has of their own: one is mad about tennis balls, one cannot pass a button without pressing it, one says goodnight to someone before bed. There are a hundred. Most creatures show one or two, some none, and nobody more than four.
+
+A quirk never comes before a need. A hungry, tired, or frightened creature sees to that first, and goes back to their ball afterwards.
+
+### Where quirks come from
+
+- **Some run in the family.** A parent who has one gives it to about half their young.
+- **Some are partly inherited.** Several genes add up to them, and chance has a say: likelier with one parent who has it, likelier still with two, and now and then out of nowhere.
+- **Some are pure chance.** A baby has it or not, whatever their parents are like, and does not pass it on.
+- **Some are learned,** from what a creature lives through, and are not passed on. The fears are among them. About one baby in ten has a faint echo of a parent's fear, and hands it no further.
+
+However they came by it, it is written into their genes. It stays with them when they are exported, and goes with them into another world.
+
+Of two opposites, such as Early riser and Night owl, only one shows, and the other is carried unseen. So is anything beyond the four a creature shows. They may still pass it on.
+
+### Fears, and getting over them
+
+A fear is learned from a fright, and wears off if nothing comes of it for long enough. It wears off sooner when they meet the thing they dread and nothing bad happens: a calm night, a lift that only goes up, water they only stand beside. It stays in the genes, and a new fright brings it back.
+
+### Seeing and changing them
+
+- The [[Health Kit]]'s Body page and the [[Owner's Kit]]'s Temperament page name each quirk a creature shows, and where it came from, and any they carry unseen.
+- The [[Cryolab]] can write one into a creature's genes, or take one out.
+- The [[Breed Builder]] can give a whole breed one, or see that they never have it.
+- **Creatures have quirks,** in File > Preferences > World, turns them all off and on. Off, nobody acts on theirs, but they are still passed on.
+
+### Quirks that run in the family
+
+- **Adventurous eater:** tries whatever food they have eaten least.
+- **Big appetite:** eats sooner than most, and more.
+- **Burrower:** likes caves and the dark.
+- **Caretaker:** looks after the young, the old, the ill, the hurt, and the pregnant, and brings them what they need.
+- **Cheese fiend:** will cross a room for cheese.
+- **Cool-seeker:** finds the coolest spot about.
+- **Cosy:** finds the warmest spot about.
+- **Daydreamer:** stops, and stares at nothing for a while.
+- **Decorator:** sets toys and gadgets out in a row. (Ettins only.)
+- **Early riser:** up at first light.
+- **Fickle:** soon forgets friends who are away.
+- **Fidget:** cannot keep still.
+- **Heavy sleeper:** sleeps longer than most.
+- **Light eater:** waits longer than most before eating.
+- **Light sleeper:** wakes if anyone comes near.
+- **Loyal:** their friendships hardly fade, however long apart.
+- **Midnight snacker:** gets up in the night for a bite.
+- **Musical:** plays instruments more than anything.
+- **Night owl:** wide awake long after dark.
+- **Picky:** has one food they will not touch until they are very hungry.
+- **Racer:** loves the toy car.
+- **Root-lover:** carrots and potatoes over anything else.
+- **Sleepwalker:** now and then walks in their sleep.
+- **Sleepyhead:** naps in the middle of the day.
+- **Sun-seeker:** basks outdoors on sunny days.
+- **Sweet tooth:** honey first, always.
+- **Tinkerer:** takes every machine as a personal challenge. (Ettins only.)
+- **Water baby:** drawn to the water, to paddle at its edge.
+
+### Quirks that are partly inherited
+
+- **Baby-lover:** fusses over babies and small children, whoever they belong to.
+- **Ball-mad:** seeks out tennis balls and bouncy balls, and plays with them most.
+- **Bashful:** backs away from strangers.
+- **Bookworm:** loves the learning machines.
+- **Button-pusher:** cannot pass a button without pressing it.
+- **Chatterbox:** talks to themself all day.
+- **Cheerful:** bright and glad, and says so.
+- **Collector:** gathers one kind of thing in one place.
+- **Cuddler:** tickles their friends, often.
+- **Dancer:** dances to music, and when happy.
+- **Easily bored:** soon tired of anything they have done before.
+- **Elder's friend:** keeps the old company.
+- **Flower-sniffer:** stops at flowers, and is happier for it.
+- **Garden-lover:** happiest among plants.
+- **Generous:** picks up what they like best, and gives it to someone else.
+- **Gossip:** seeks out company to talk to, about anything.
+- **Greeter:** goes to meet each new hatchling, and says hello.
+- **Grumbler:** grumbles about nothing much.
+- **Hand-holder:** takes a friend by the hand far more often than most.
+- **Jealous of toys:** cross when another takes the toy they were using.
+- **Loves heights:** likes the highest ground they can reach.
+- **Nut-cracker:** goes after nuts and acorns.
+- **Prankster:** tickles the sleeping, then runs away.
+- **Quiet one:** hardly speaks, even when they know the words.
+- **Romantic:** seeks out their mate, just to be near.
+- **Show-off:** carries a prize to where others can see it. (Grendels only.)
+- **Spinner:** sets a spinning top going, then watches it.
+- **Stargazer:** sits outside on clear nights.
+- **Teacher:** says words to the young.
+- **Wanderer:** never stays long in the same place.
+
+### Quirks of pure chance
+
+- **Beachcomber:** wanders the shores.
+- **Bug-watcher:** follows butterflies and other small flying things.
+- **Copycat:** does whatever the nearest creature is doing.
+- **Dog walker:** attached to the toy dog, and follows it about.
+- **Fetches:** carries a ball to the hand, and drops it there.
+- **Fish-watcher:** sits by the water and looks in at the fish.
+- **Gatekeeper:** waits about by lifts, as if to see who comes.
+- **Good audience:** goes to listen when someone else plays.
+- **Lift rider:** works lifts for the fun of it.
+- **Machine-gazer:** stands and watches machines.
+- **Night light:** goes to where there is light before the night.
+- **Picnicker:** carries food outdoors before eating it.
+- **Rain-lover:** goes out into the rain when others go in.
+- **Says goodnight:** goes to someone before bed, to say so.
+- **Snow-lover:** goes out to play in the snow.
+- **Storm-watcher:** finds a high place outdoors when a storm comes.
+- **Tidy:** carries stray things back to where they came from.
+- **Wind-chaser:** goes out when it blows hard.
+
+### Quirks learned from life
+
+What teaches each one is in italics.
+
+- **Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
+- **Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
+- **Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
+- **Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
+- **Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
+- **Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
+- **Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
+- **Clingy:** never wants to be alone. *Since a lonely childhood.*
+- **Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
+- **Gardener:** carries seeds to open ground. *Since many good meals from plants.*
+- **Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
+- **Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
+- **Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
+- **Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
+- **Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
+- **Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
+- **Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
+- **One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
+- **Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
+- **Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
+- **Pet-keeper:** has one small animal they look after. *Since it kept them company.*
+- **Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
+- **Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
+- **Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
 
 ## Relationships
 
@@ -1480,6 +1622,7 @@ A family tree with photos, living and dead: every ancestor the world's records r
 - **Seven traits,** each from 0% to 100%. The middle mark, 50%, is average: the share of creatures with less.
 - **What life has made of them** since they hatched, and what their genes' chemistry gives them.
 - **Their seasonal rhythm.**
+- **Quirks:** those they show, where each came from, and any they carry unseen. See [[Quirks]].
 - **Comfort:** how well they know toys (from how often they have played with them, and how that went), how much a toy calms them when they are frightened (at their temperament and age), and how many times one has. Hover over each for more.
 
 See [[Temperament]], and [[What creatures need]] for fear and comfort.
@@ -1526,6 +1669,7 @@ How they are built: walking pace, size against others of their age, the breeds e
 
 - **Colour:** the colour morphs their genes give them, and any they carry unseen; then their **tint**, how their own pigment genes colour them, with the tints of their parents who are in the world. The two squares show a plain orange-brown fur without the tint and with it. Rest the pointer on the line for the genes' amounts.
 - **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
+- **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 - **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
 
 ### Flight
@@ -1813,6 +1957,14 @@ Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on i
 - **Pass down to their young:** their babies may be born with it too. Off unless you tick it. Each baby has a one-in-three chance of showing it from each parent who has it, so a baby of two such parents shows it a little more than half the time. One baby in six carries it unseen instead: it does nothing to them, but they pass it on at the same odds, so a change can skip a generation and come back in the grandchildren. This holds for babies bred, spliced, or laid alone, and for an egg they carry while frozen; one remade by the Metamorph Device is the same creature, and keeps what they had. The Health Kit and the Cryolab's In force list name what a creature carries unseen.
 - **Add to the changes** puts it on the list waiting for the thaw. Click the cross beside one to take it off.
 
+### Quirks
+
+After lightning's changes and the recipes, the list has all the [[Quirks]] that the creature's kind can have, grouped by where quirks come from. **Find**, at the top of the list, looks through everything in it.
+
+- **A quirk is written into their genes** for good. It shows from the thaw on, before those they were born with; if they already show four, the faintest is hidden.
+- **Pass down to their young** works as for any change. Without it, it stays with this creature alone.
+- **In force now** lists the quirks they show, however they came by them, and **Remove** takes one out at the thaw. **Quirks they have unseen** lists the rest.
+
 ### More changes
 
 - **Random zap:** lightning's own odds, rolled at once, and the result shown: now and then a gift, sometimes something strange, most often only the jolt.
@@ -1932,6 +2084,7 @@ All that a breed is given is in its genes, so its young have it too, and pass it
 - **Founders:** unrelated, from a small herd, or all of one family. Related founders suit a rare breed, but their line weakens sooner when bred only with itself (see [[Breeding and eggs]], Inbreeding).
 - **Growing up** (Advanced, Habits and family): how soon they age, how grown their brain is when they hatch, and how well it stands up to harm.
 - **Hidden weaknesses** (the same page): which harmful genes the first of them carry unseen.
+- **Quirks:** at Nature, give them all one or two to be known by. In Advanced, on the Genome tab's **Quirks** page, set each of the hundred: never, half of them, or all of them; a learned one can be easily learned, or theirs from birth. See [[Quirks]].
 - **White patches** (Advanced, Colour): where a piebald one is white.
 
 ### Advanced

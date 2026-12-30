@@ -2248,6 +2248,21 @@ class HomeostatMind : public CreatureMind {
 		if (p.asleep && !chooseSleep)
 			out.sleep = 0;
 		logChoice(p, choice, candidates, D);
+		if (static const bool watchQuirks = devenv("OPENC2E_WATCH_QUIRKS") != nullptr; watchQuirks) {
+			auto ofQuirk = [](const Candidate& c) { return c.urge.rfind("quirk:", 0) == 0 ? c.urge.substr(6) : c.place.rfind("quirk:", 0) == 0 ? c.place.substr(6) : std::string(); };
+			if (const std::string q = ofQuirk(choice); !q.empty())
+				fmt::print("* QUIRKS {} CHOSE {} {} on {}\n", p.self, q, choice.decision, choice.category);
+			else if (!p.quirkWishes.empty()) {
+				const Candidate* best = nullptr;
+				for (auto& c : candidates)
+					if (!ofQuirk(c).empty() && (!best || c.score > best->score))
+						best = &c;
+				fmt::print("* QUIRKS {} INSTEAD OF {} ({:.3f} of {:.3f}) {} on {} {} ({:.3f}) at {:.0f},{:.0f} for {:.0f},{:.0f} room {:.2f} hunger {:.2f} pain {:.2f} cold {:.2f} hot {:.2f} fear {:.2f} sleepy {:.2f} tired {:.2f} thirst {:.2f}\n", p.self, p.quirkWishes[0].quirk, best ? best->score : -1.0f, p.quirkWishes[0].want, choice.decision, choice.category, choice.urge, choice.score, p.x, p.y, p.quirkWishes[0].x, p.quirkWishes[0].y, quirkRoom(d, p.quirkWishes[0].fear), d[HUNGER], d[PAIN], d[COLD], d[HOT], d[FEAR], d[SLEEPY], d[TIRED], d[THIRST]);
+			}
+			for (auto& q : p.quirkPulls)
+				if (q.category == choice.category && q.decision == choice.decision)
+					fmt::print("* QUIRKS {} CHOSE {} {} on {}\n", p.self, q.by > 0 ? "taste" : "distaste", choice.decision, choice.category);
+		}
 		thinkAbout(p, choice, out);
 		if (choice.urge.rfind("bring:", 0) == 0 && choice.decision == 6)
 			bringPickupCategory = choice.category;
@@ -4009,6 +4024,9 @@ class HomeostatMind : public CreatureMind {
 			if (p.machineMinder > 0 && !p.electrophile && (decision == 1 || decision == 2) &&
 				(category == 2 || category == 8 || category == 27 || category == 28 || category == 29 || category == 32 || category == 33 || category == 35))
 				c.score += p.machineMinder * prm.ettinMachinePull * (0.5f + d[BORED]);
+			for (auto& q : p.quirkPulls) // (its tastes: Quirks.h)
+				if (q.category == category && q.decision == decision)
+					c.score += q.by * (q.by < 0 && d[HUNGER] > 0.8f ? 0.0f : 1.0f);
 			if (who && !who->who.empty()) {
 				c.score += prm.strangerBias * z[0] * (1.0f - who->familiarity); // boldness
 				if (decision == prm.hitDecision)
@@ -6799,6 +6817,64 @@ class HomeostatMind : public CreatureMind {
 		addCureTrip(p, d, D, canWest, canEast, out);
 		addLeave(p, d, D, canWest, canEast, out);
 		addExplore(p, d, canWest, canEast, out);
+		addQuirks(p, d, canWest, canEast, out);
+	}
+
+	// What its quirks would have it do (Quirks.h). Needs come first: the more
+	// one presses, the less a quirk counts, and past a point not at all; a
+	// fear gives way only to hunger and pain. Held as steps (chain), so that
+	// nothing is learned from them about what eases which need.
+	float quirkRoom(const std::array<float, NUM_DRIVES>& d, bool fear) const {
+		float presses = std::max(d[HUNGER], d[PAIN]);
+		if (!fear)
+			presses = std::max({presses, d[COLD], d[HOT], d[THIRST], d[FEAR], d[SLEEPY] - 0.1f, d[TIRED] - 0.1f});
+		return std::clamp((0.8f - presses) / 0.35f, 0.0f, 1.0f);
+	}
+	void addQuirks(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, bool canWest, bool canEast, std::vector<Candidate>& out) {
+		if (p.carried || p.riding || p.attentionOnHand)
+			return;
+		for (auto& w : p.quirkWishes) {
+			const float want = w.want * quirkRoom(d, w.fear);
+			if (want < prm.seekMinWant)
+				continue;
+			const std::string label = "quirk:" + w.quirk;
+			Candidate c{-1, 0, 0, want, 0, want};
+			c.chain = true;
+			c.urge = label;
+			switch (w.kind) {
+				case QuirkWish::DO: {
+					const SeenAgent* s = nullptr;
+					for (auto& v : p.visible)
+						if (v.agent == w.target)
+							s = &v;
+					if (!s || isFutile(p, w.category, w.decision) || std::none_of(p.actions->begin(), p.actions->end(), [&](const MindAction& a) { return a.decision == w.decision && a.needsObject; }))
+						break;
+					c.category = s->category, c.decision = w.decision, c.distance = s->distance;
+					c.score = want - prm.distanceCost * s->distance;
+					c.target = s->agent, c.who = s->who;
+					out.push_back(c);
+					break;
+				}
+				case QuirkWish::GO: // (worth a longer walk than most places)
+					addGoTo(p, want * (1.0f + std::min(std::fabs(dxTo(p, w.x)), 1500.0f) / (2.0f * prm.travelHalf)) * (std::fabs(w.y - p.y) > prm.seekMaxHeight ? 1.6f : 1.0f), w.x, w.y, label, canWest, canEast, out);
+					break;
+				case QuirkWish::AWAY: {
+					const int dir = dxTo(p, w.x) < 0 ? 11 : 10;
+					if ((dir == 10 ? canWest : canEast) && !waterAhead(p, dir) && !wallAhead(p, dir) && !isBlocked(p, dir) && !cliffAhead(p, dir)) {
+						c.decision = dir;
+						out.push_back(c);
+					}
+					break;
+				}
+				case QuirkWish::PUT:
+					if (p.carryingCategory < 0)
+						break;
+					c.decision = 7;
+					out.push_back(c);
+					break;
+				default: out.push_back(c); break; // (stays)
+			}
+		}
 	}
 
 	void addScentFollow(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, bool canWest, bool canEast, std::vector<Candidate>& out) {

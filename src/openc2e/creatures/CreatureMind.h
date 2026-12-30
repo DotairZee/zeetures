@@ -175,6 +175,24 @@ struct WaterRoomNear {
 	float x = 0, y = 0, distance = 0;
 };
 
+// What a quirk would have it do (Quirks.h, QuirkWishes.cpp): use a thing or
+// someone in sight (DO), go somewhere, keep away from somewhere, stay where it
+// is, or put down what it carries; and tastes and dislikes, which add to or
+// take from doing `decision` to a thing of `category`
+struct QuirkWish {
+	enum Kind { DO, GO, AWAY, STAY, PUT } kind = GO;
+	std::string quirk;
+	float want = 0;
+	bool fear = false;
+	AgentRef target;
+	int category = -1, decision = 0;
+	float x = 0, y = 0;
+};
+struct QuirkPull {
+	int category = -1, decision = 0;
+	float by = 0;
+};
+
 struct MindPerception {
 	int creatureId = 0; // the creature agent's UNID, for logging
 	std::string self; // its moniker (C2), or empty
@@ -304,6 +322,8 @@ struct MindPerception {
 		float x = 0, y = 0, milk = 0, hunger = 0;
 	};
 	Nurse nurse, nursingBaby, orphan;
+	std::vector<QuirkWish> quirkWishes;
+	std::vector<QuirkPull> quirkPulls;
 	// signature scents (Pheromones::signatureIn) of the creatures the mind
 	// asked for (CreatureMind::wantedSignatures), by moniker: here and through
 	// the doorways each way

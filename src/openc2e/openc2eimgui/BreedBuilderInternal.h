@@ -446,6 +446,7 @@ struct Nature {
 const std::vector<Nature>& Natures();
 int NatureNow(); // -1: the sliders were set by hand
 void BeNature(int which);
+void SetQuirk(int q, int setting); // (Quirks.h; BreedTraits::QuirkSetting, or -1: as usual)
 int DialNow(const std::string& key); // -100 to 100, 0 as it came
 void SetDial(const std::string& key, int value, bool pictures = false);
 // the habits of a kind (creatures/Nature.h), a gene each: how strong the

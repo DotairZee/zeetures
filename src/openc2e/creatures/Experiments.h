@@ -127,11 +127,12 @@ void setKitOpener(void (*open)());
 
 // ---- Changes, made when it is let out ---------------------------------------
 // (RECIPE and UNDO_RECIPE: a recipe, Recipes.h, given or taken away;
-// CURE: a creature being turned by Assimilation cured, Assimilation.h)
-enum class ChangeKind { LIGHTNING, ZAP, RAISE, REPAIR, UNDO, RECIPE, UNDO_RECIPE, CURE };
+// CURE: a creature being turned by Assimilation cured, Assimilation.h;
+// QUIRK and UNDO_QUIRK: a quirk, Quirks.h, written into its genes or taken out)
+enum class ChangeKind { LIGHTNING, ZAP, RAISE, REPAIR, UNDO, RECIPE, UNDO_RECIPE, CURE, QUIRK, UNDO_QUIRK };
 struct Change {
 	ChangeKind kind = ChangeKind::LIGHTNING;
-	std::string key; // a Lightning catalogue key (LIGHTNING, UNDO; ZAP: what it rolled, "" only the jolt), or a recipe's
+	std::string key; // a Lightning catalogue key (LIGHTNING, UNDO; ZAP: what it rolled, "" only the jolt), or a recipe's, or a quirk's
 	long ticks = 0; // how long (Lightning's durations)
 	bool inherit = false; // "Pass down to its young": written into their genes (Heredity.h)
 	std::string options; // a recipe's chosen options ("who=kin,strength=faint"; Recipes::readChosen)

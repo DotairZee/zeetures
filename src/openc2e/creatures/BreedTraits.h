@@ -79,6 +79,9 @@ struct Voice {
 // the sounds a breed can have of its own: key, name
 const std::vector<std::pair<const char*, const char*>>& soundKinds();
 
+// (saved as these numbers)
+enum QuirkSetting { QUIRK_NEVER, QUIRK_SOMETIMES, QUIRK_ALWAYS, QUIRK_EASILY }; // (sometimes: the inborn ones; easily: the learned)
+
 struct Traits {
 	std::string name, author, version = "1.0", email, website, credits, about, care, tags;
 	int sharing = 0; // index into sharingChoices()
@@ -91,6 +94,7 @@ struct Traits {
 	Draw season;
 	Draw ageing, brainGrowth, brainResilience; // (Nature.h's, as these are)
 	std::map<std::string, float> ways; // a habit's key (Nature::wayKey) -> how strong, 0-2; the rest are their kind's
+	std::map<std::string, int> quirks; // a quirk's key (Quirks.h) -> a QuirkSetting; the rest as usual
 	std::array<int, 8> patches{-1, -1, -1, -1, -1, -1, -1, -1}; // where a piebald one is white (Heredity.cpp's patches): 1, 0 not, -1 by chance
 	int stock = 0; // how many the founders descend from: 0 no kin, or a few (Inbreeding::founding)
 	std::string rules; // RuleText.h's language, with the word "breed" for this breed

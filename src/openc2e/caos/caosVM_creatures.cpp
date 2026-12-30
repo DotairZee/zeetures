@@ -32,6 +32,7 @@
 #include "GenomeDigests.h"
 #include "World.h"
 #include "creatures/Nature.h"
+#include "creatures/Quirks.h"
 #include "BirthPortrait.h"
 #include "WorldSave.h"
 #include "caosVM.h"
@@ -985,7 +986,7 @@ class blockUntilApproached : public blockCond {
 			return false; // TODO: CAs
 		}
 
-		if (agentsTouching(parent, it)) {
+		if (withinReach(parent.get(), it.get())) {
 			static const bool watch = devenv("OPENC2E_WATCH_CREATURES") != nullptr;
 			if (watch)
 				fmt::print("* WATCH REACHED unid {} {} {} {}\n", parent->getUNID(), (int)it->family, (int)it->genus, it->species);
@@ -1226,7 +1227,7 @@ void v_CAGE(caosVM* vm) {
 void v_BYIT(caosVM* vm) {
 	vm->getTargCreature();
 
-	if (vm->_it_ && agentsTouching(vm->targ, vm->_it_)) // TODO
+	if (vm->_it_ && withinReach(vm->targ.get(), vm->_it_.get())) // TODO
 		vm->result.setInt(1);
 	else
 		vm->result.setInt(0);
@@ -1426,6 +1427,7 @@ void c_NEW_CREA_c1(caosVM* vm) {
 	BreedTraits::hatching(c, realmoniker);
 	Experiments::hatched(AgentRef(a).lock(), realmoniker);
 	BreedTraits::hatched(a, c, world.history->findMoniker(genome));
+	Quirks::settle(c, world.history->findMoniker(genome));
 	Nature::settle(c, world.history->findMoniker(genome)); // (after all that sets what a founder is)
 	// a mother whose genome uses Oxytocin gets it now (Nursing.h)
 	if (!world.history->quiet)

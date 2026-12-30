@@ -17,6 +17,7 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/Experiments.h"
 #include "creatures/Lightning.h"
+#include "creatures/Quirks.h"
 #include "creatures/Recipes.h"
 #include "creatures/RuleText.h"
 #include "creatures/oldCreature.h"
@@ -71,7 +72,8 @@ const Span SPANS[] = {
 };
 const int NUM_SPANS = (int)(sizeof(SPANS) / sizeof(SPANS[0]));
 
-std::string s_chosen = "giant"; // the change shown on the right (a recipe: "recipe:KEY")
+std::string s_chosen = "giant"; // the change shown on the right (a recipe: "recipe:KEY"; a quirk: "quirk:KEY")
+char s_find[48] = ""; // the list's Find box
 std::map<std::string, Recipes::Chosen> s_options; // each recipe's options as last chosen
 bool s_scrollToChosen = false;
 int s_span = 1; // (an hour)
@@ -219,11 +221,23 @@ const char* kindWord(Lightning::Kind k) {
 	}
 }
 
-void drawList(bool dead) {
+void drawList(bool dead, int genus) {
 	ImGui::BeginChild("changes", ImVec2(230, std::max(330.0f, s_paneHeight)), ImGuiChildFlags_Borders);
 	if (dead)
 		ImGui::BeginDisabled();
 	std::set<std::string> placed;
+	// Find: only what has those letters in its name or what it says (since
+	// the hundred quirks, 2026-12-30)
+	ImGui::SetNextItemWidth(-1);
+	ImGui::InputTextWithHint("##find", "Find", s_find, sizeof s_find);
+	const std::string want = [] { std::string s = s_find; std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); }); return s; }();
+	auto found = [&](const std::string& name, const std::string& says) {
+		if (want.empty())
+			return true;
+		std::string s = name + "\n" + says;
+		std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+		return s.find(want) != std::string::npos;
+	};
 	auto item = [&](const Lightning::EffectInfo& e) {
 		placed.insert(e.key);
 		bool waiting = false;
@@ -265,9 +279,11 @@ void drawList(bool dead) {
 			if (std::find(seen.begin(), seen.end(), r.group) == seen.end())
 				seen.push_back(r.group);
 		for (auto& g : seen) {
+			if (std::none_of(Recipes::all().begin(), Recipes::all().end(), [&](const Recipes::Recipe& r) { return r.group == g && found(r.name, r.summary); }))
+				continue;
 			KitHeading(g.empty() ? "Recipes" : g.c_str());
 			for (auto& r : Recipes::all())
-				if (r.group == g)
+				if (r.group == g && found(r.name, r.summary))
 					recipe(r);
 		}
 	};
@@ -277,25 +293,68 @@ void drawList(bool dead) {
 			recipeGroups();
 			recipesDrawn = true;
 		}
-		KitHeading(g.name);
+		bool headed = false;
 		for (const char* k : g.keys)
-			if (const Lightning::EffectInfo* e = Lightning::findEffect(k); e && e->kind != Lightning::Kind::RAISE)
+			if (const Lightning::EffectInfo* e = Lightning::findEffect(k); e && e->kind != Lightning::Kind::RAISE) {
+				placed.insert(k);
+				if (!found(e->name, e->description))
+					continue;
+				if (!headed)
+					KitHeading(g.name);
+				headed = true;
 				item(*e);
+			}
 	}
 	if (!recipesDrawn)
 		recipeGroups();
 	bool more = false;
 	for (auto& e : Lightning::catalogue())
-		if (e.kind != Lightning::Kind::RAISE && !placed.count(e.key)) {
+		if (e.kind != Lightning::Kind::RAISE && !placed.count(e.key) && found(e.name, e.description)) {
 			if (!more)
 				KitHeading("More");
 			more = true;
 			item(e);
 		}
+	// the quirks (Quirks.h), folded away by how creatures otherwise come by them
+	bool headed = false;
+	for (int o = 0; o < 4; o++) {
+		std::vector<int> of;
+		for (int q = 0; q < Quirks::QUIRKS; q++)
+			if (Quirks::origin(q) == o && Quirks::fits(q, genus) && found(Quirks::name(q), Quirks::says(q)))
+				of.push_back(q);
+		if (of.empty())
+			continue;
+		std::sort(of.begin(), of.end(), [](int a, int b) { return std::string(Quirks::name(a)) < Quirks::name(b); });
+		if (!headed)
+			KitHeading("Quirks");
+		headed = true;
+		const bool here = s_scrollToChosen && s_chosen.rfind("quirk:", 0) == 0 && std::any_of(of.begin(), of.end(), [](int q) { return s_chosen.substr(6) == Quirks::key(q); });
+		if (!want.empty() || here)
+			ImGui::SetNextItemOpen(true);
+		if (!ImGui::TreeNode(fmt::format("{} ({})##quirks{}", Quirks::originName((Quirks::Origin)o), of.size(), o).c_str()))
+			continue;
+		for (int q : of) {
+			const std::string id = std::string("quirk:") + Quirks::key(q);
+			bool waiting = false;
+			for (auto& c : Experiments::changes())
+				waiting |= c.kind == Experiments::ChangeKind::QUIRK && c.key == Quirks::key(q);
+			if (ImGui::Selectable(fmt::format("{}{}##{}", Quirks::name(q), waiting ? "  (waiting)" : "", id).c_str(), s_chosen == id))
+				s_chosen = id;
+			if (s_scrollToChosen && s_chosen == id) {
+				ImGui::SetScrollHereY(0.3f);
+				s_scrollToChosen = false;
+			}
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s", Quirks::says(q));
+		}
+		ImGui::TreePop();
+	}
 	if (dead)
 		ImGui::EndDisabled();
 	ImGui::EndChild();
 }
+
+void drawPassDown();
 
 // How long, and "Pass down to their young" beside it (owner, 2026-12-12)
 void drawHowLong() {
@@ -308,6 +367,10 @@ void drawHowLong() {
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("A lifetime ends when they die. Forever stays even if they are raised from the dead.");
 	ImGui::SameLine();
+	drawPassDown();
+}
+
+void drawPassDown() {
 	ImGui::Checkbox("Pass down to their young", &s_inherit);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Written into their genes, so their young can inherit it, as dominant or recessive (chosen beside this).\nA creature has two copies of each gene, one from each parent. Babies bred, spliced, or laid alone;\none remade by the Metamorph keeps what they had.");
@@ -383,7 +446,50 @@ void drawRecipe(const Recipes::Recipe& r, Agent* who, bool dead, bool canChange)
 		ImGui::EndDisabled();
 }
 
+// a quirk: what it is, how else they might have had it, and passed down or not
+void drawQuirk(int q, Agent* who, const std::string& mon, bool dead, bool canChange) {
+	KitHeading(Quirks::name(q));
+	const auto shown = Quirks::shown(mon);
+	const bool has = std::any_of(shown.begin(), shown.end(), [&](const Quirks::Shown& s) { return s.quirk == q; });
+	Experiments::Change c;
+	c.kind = Experiments::ChangeKind::QUIRK;
+	c.key = Quirks::key(q);
+	ImGui::PushTextWrapPos(wrapAt());
+	ImGui::TextUnformatted(Quirks::says(q));
+	ImGui::TextDisabled("A quirk, written into their genes for good. Strain %d.", Experiments::changeStrain(c));
+	for (auto& s : shown) {
+		if (s.quirk == q)
+			ImGui::TextColored(ICE, "They have it already. (%s.)", s.from.c_str());
+		else if (Quirks::opposites(s.quirk, q))
+			ImGui::TextColored(ICE, "Its opposite, %s, will be hidden.", Quirks::name(s.quirk));
+	}
+	if (!has && (int)shown.size() >= Quirks::MOST_SHOWN)
+		ImGui::TextColored(ICE, "They show %d already, the most one creature can: the faintest of those will be hidden.", Quirks::MOST_SHOWN);
+	ImGui::PopTextWrapPos();
+	drawPassDown();
+	if (!canChange || dead)
+		ImGui::BeginDisabled();
+	if (ImGui::Button("Add to the changes")) {
+		c.inherit = s_inherit;
+		c.recessive = s_inherit && s_recessive;
+		add(c, fmt::format("{} will be written in at the thaw{}.", Quirks::name(q), c.inherit ? c.recessive ? ", and passed down as a recessive gene" : ", and passed down as a dominant gene" : ""));
+	}
+	if (!canChange || dead)
+		ImGui::EndDisabled();
+}
+
+std::string monikerIn(Agent* who) {
+	auto* a = dynamic_cast<CreatureAgent*>(who);
+	auto* c = a ? dynamic_cast<oldCreature*>(a->getCreature()) : nullptr;
+	return c && world.history ? world.history->findMoniker(c->getGenome()) : std::string();
+}
+
 void drawChosen(Agent* who, bool dead, bool canChange) {
+	if (s_chosen.rfind("quirk:", 0) == 0) {
+		if (const int q = Quirks::fromKey(s_chosen.substr(6)); q >= 0 && who)
+			drawQuirk(q, who, monikerIn(who), dead, canChange);
+		return;
+	}
 	if (s_chosen.rfind("recipe:", 0) == 0) {
 		if (const Recipes::Recipe* r = Recipes::find(s_chosen.substr(7)))
 			drawRecipe(*r, who, dead, canChange);
@@ -513,7 +619,8 @@ void drawInForce(Agent* who, bool canChange) {
 	const std::string mon = wc ? world.history->findMoniker(wc->getGenome()) : std::string();
 	const bool turning = Assimilation::infoOf(mon);
 	auto carried = Experiments::carriedBy(mon);
-	if (in.empty() && recipes.empty() && !turning)
+	const auto quirks = Quirks::on() ? Quirks::shown(mon) : std::vector<Quirks::Shown>();
+	if (in.empty() && recipes.empty() && !turning && quirks.empty())
 		ImGui::TextDisabled("Nothing.");
 	// being turned by another's Assimilation (Assimilation.h): the undo cures it
 	if (turning) {
@@ -587,6 +694,34 @@ void drawInForce(Agent* who, bool canChange) {
 		ImGui::PopTextWrapPos();
 		ImGui::PopID();
 	}
+	// their quirks, born with, learned, or given
+	for (auto& s : quirks) {
+		ImGui::PushID(Quirks::key(s.quirk));
+		bool undoing = false;
+		for (auto& c : Experiments::changes())
+			undoing |= c.kind == Experiments::ChangeKind::UNDO_QUIRK && c.key == Quirks::key(s.quirk);
+		if (!canChange || undoing)
+			ImGui::BeginDisabled();
+		if (ImGui::SmallButton("Remove"))
+			add({Experiments::ChangeKind::UNDO_QUIRK, Quirks::key(s.quirk), 0, false, ""}, std::string(Quirks::name(s.quirk)) + " will be taken out of their genes at the thaw.");
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip("Taken out of their genes, so they no longer pass it on either. Life could teach a learned one again.");
+		if (!canChange || undoing)
+			ImGui::EndDisabled();
+		ImGui::SameLine();
+		ImGui::PushTextWrapPos(wrapAt());
+		ImGui::Text("Quirk: %s. %s.", Quirks::name(s.quirk), s.from.c_str());
+		ImGui::PopTextWrapPos();
+		ImGui::PopID();
+	}
+	if (const auto unseen = Quirks::on() ? Quirks::unseen(mon) : std::vector<Quirks::Shown>(); !unseen.empty()) {
+		std::string list;
+		for (auto& s : unseen)
+			list += (list.empty() ? "" : ", ") + std::string(Quirks::name(s.quirk));
+		ImGui::PushTextWrapPos(wrapAt());
+		ImGui::TextDisabled("Quirks they have unseen: %s.", list.c_str());
+		ImGui::PopTextWrapPos();
+	}
 	// carried unseen (one copy of a recessive gene, Heredity.h): it does nothing
 	// to them, so no undo; their young may have it
 	if (!carried.empty()) {
@@ -616,6 +751,8 @@ float fitPane(Agent* who, bool dead) {
 				w = std::max(w, labelColumn() + optionBoxWidth(o));
 			w = std::max(w, ImGui::GetTreeNodeToLabelSpacing() + ImGui::CalcTextSize("Show the rules").x);
 		}
+	} else if (s_chosen.rfind("quirk:", 0) == 0) {
+		w = std::max(w, ImGui::CalcTextSize(Quirks::name(Quirks::fromKey(s_chosen.substr(6)))).x);
 	} else if (const Lightning::EffectInfo* e = Lightning::findEffect(s_chosen)) {
 		w = std::max(w, ImGui::CalcTextSize(e->name).x);
 	}
@@ -724,7 +861,7 @@ void DrawCryolabKit() {
 	ImGui::Separator();
 	if (ImGui::BeginTable("cryolab", 2, ImGuiTableFlags_SizingFixedFit)) {
 		ImGui::TableNextColumn();
-		drawList(dead && !raising);
+		drawList(dead && !raising, who->genus);
 		ImGui::TableNextColumn();
 		s_paneLeft = ImGui::GetCursorScreenPos().x;
 		s_pane = std::max({PANE_MIN, fitPane(who.get(), dead), std::ceil(aboveRight - s_paneLeft)});

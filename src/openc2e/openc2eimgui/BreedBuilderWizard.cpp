@@ -16,6 +16,7 @@
 #include "creatures/Flight.h"
 #include "creatures/Hopping.h"
 #include "creatures/Recipes.h"
+#include "creatures/Quirks.h"
 
 #include <SDL3/SDL_filesystem.h>
 #include <cctype>
@@ -1819,6 +1820,42 @@ void NaturePage() {
 		stock = to == 0 ? 0 : to == 1 ? 8 : 4;
 		ChangedText();
 	}
+	// quirks they are all to have (Quirks.h; never, or half of them: Advanced)
+	Section("Their quirks");
+	Hint("Every creature comes by a few of their own. You can give the whole breed one or two more, to be known by.");
+	ImGui::SetNextItemWidth(260);
+	if (ImGui::BeginCombo("##addquirk", "Give them all a quirk", ImGuiComboFlags_HeightLarge)) {
+		std::vector<int> all;
+		for (int q = 0; q < Quirks::QUIRKS; q++)
+			if (Quirks::fits(q, s_proj.species + 1))
+				all.push_back(q);
+		std::sort(all.begin(), all.end(), [](int a, int b) { return std::string(Quirks::name(a)) < Quirks::name(b); });
+		for (int q : all) {
+			auto it = s_proj.traits.quirks.find(Quirks::key(q));
+			if (ImGui::Selectable(Quirks::name(q), it != s_proj.traits.quirks.end() && it->second == BreedTraits::QUIRK_ALWAYS))
+				SetQuirk(q, BreedTraits::QUIRK_ALWAYS);
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s", Quirks::says(q));
+		}
+		ImGui::EndCombo();
+	}
+	int gone = -1, n = 0;
+	for (auto& [k, v] : s_proj.traits.quirks) {
+		if (v != BreedTraits::QUIRK_ALWAYS)
+			continue;
+		const int q = Quirks::fromKey(k);
+		const std::string label = fmt::format("{}  x##{}", Quirks::name(q), k);
+		Along(ButtonWidth(label.c_str()));
+		if (ImGui::Button(label.c_str()))
+			gone = q;
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("%s\nClick to take it off.", Quirks::says(q));
+		n++;
+	}
+	if (gone >= 0)
+		SetQuirk(gone, -1);
+	if (n > Quirks::MOST_SHOWN)
+		Hint(fmt::format("A creature shows {} at most: the rest will be carried unseen.", Quirks::MOST_SHOWN).c_str());
 }
 
 void AbilitiesPage() {

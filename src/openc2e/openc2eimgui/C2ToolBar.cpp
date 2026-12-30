@@ -65,6 +65,7 @@
 #include "creatures/Creature.h"
 #include "creatures/oldCreature.h"
 #include "creatures/SkeletalCreature.h"
+#include "creatures/Quirks.h"
 #include "Camera.h"
 #include "Engine.h"
 #include "EmbeddedFiles.h"
@@ -3000,6 +3001,14 @@ static void DrawPreferences() {
 					HandHolding::setCreaturesDo(hold);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.");
+			}
+			// (Quirks.h; 2026-12-30: on by default)
+			{
+				bool quirks = Quirks::on();
+				if (ImGui::Checkbox("Creatures have quirks", &quirks))
+					Quirks::setOn(quirks);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.");
 			}
 			// (Flight.h; owner, 2026-12-22: off by default)
 			{

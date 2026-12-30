@@ -54,6 +54,7 @@
 #include "Engine.h"
 #include "World.h"
 #include "creatures/Nature.h"
+#include "creatures/Quirks.h"
 #include "Lift.h"
 #include "historyManager.h"
 #include "Map.h"
@@ -1604,7 +1605,7 @@ void oldCreature::buildMindActions() {
 	}
 }
 
-void oldCreature::seeAround(MindPerception& p, const std::vector<AgentRef>& chosenagents) {
+void oldCreature::seeAround(MindPerception& p, const std::vector<AgentRef>& chosenagents, bool thingsOnly) {
 	float cx = parentagent->x + parentagent->getWidth() / 2.0f;
 	float cy = parentagent->y + parentagent->getHeight() / 2.0f;
 	const bool milkOnly = Nursing::milkOnly(this);
@@ -1613,7 +1614,7 @@ void oldCreature::seeAround(MindPerception& p, const std::vector<AgentRef>& chos
 		float ay = a->y + a->getHeight() / 2.0f;
 		// walking only moves the creature sideways, and it must touch the object
 		// (APPR): reachable only if their heights overlap
-		bool reachable = !(a->y + a->getHeight() < parentagent->y || a->y > parentagent->y + parentagent->getHeight());
+		bool reachable = !(a->y + a->getHeight() < parentagent->y || a->y > parentagent->y + parentagent->getHeight() + (engine.version == 2 ? REACH_BELOW : 0.0f)); // (a little below its feet: AgentHelpers.h)
 		// and nothing but open doorways between (not a wall)
 		if (reachable && engine.version == 2 && world.map)
 			if (float sx; std::shared_ptr<Room> here = senseRoom(parentagent, cx, cy, sx))
@@ -1759,6 +1760,8 @@ void oldCreature::seeAround(MindPerception& p, const std::vector<AgentRef>& chos
 			healingSeen = healingSeen || h;
 			rottenSeen = rottenSeen || r;
 		}
+	if (thingsOnly)
+		return;
 	if (rottenSeen) {
 		AgentRef best;
 		float bestd = 1e18f;
@@ -1801,6 +1804,20 @@ void oldCreature::seeAround(MindPerception& p, const std::vector<AgentRef>& chos
 			if (agentInSight(AgentRef(a)))
 				see(AgentRef(a), (unsigned int)a->category);
 		}
+}
+
+bool oldCreature::seeOne(Agent* a, SeenAgent& s) {
+	if (!a || a->category < 0 || a->category >= (int)chosenagents.size() || !agentInSight(AgentRef(a)))
+		return false;
+	std::vector<AgentRef> one(chosenagents.size());
+	one[a->category] = AgentRef(a);
+	MindPerception p;
+	p.self = world.history->findMoniker(getGenome());
+	seeAround(p, one, true);
+	if (p.visible.empty())
+		return false;
+	s = p.visible[0];
+	return true;
 }
 
 // Will it look about on the next tick (tickMind)?
@@ -2756,6 +2773,7 @@ MindPerception oldCreature::buildPerception() {
 			}
 		}
 	}
+	Quirks::look(this, p);
 	return p;
 }
 
@@ -3241,9 +3259,12 @@ void oldCreature::tickMind() {
 	tickReply(parentagent, this);
 	Language::tick(parentagent, this); // (the experimental language system: fading, sleep)
 	for (auto& m : out.moments)
-		Dreams::noteOutcome(this, m);
+		Dreams::noteOutcome(this, m), Quirks::luck(this, m.decision, m.category, m.reward, m.surprise);
 	Hive::lessons(parentagent, this, out.lessons); // (its hive learns them too)
 	Dreams::tick(parentagent, this);
+	// (a quiet one keeps most things to itself; not a cry of pain)
+	if (!out.say.empty() && out.say != "ow" && Quirks::has(this, Quirks::QUIET_ONE) && rand_float(0, 1) < 0.9f)
+		out.say.clear();
 	if (!out.say.empty()) {
 		creatureSays(parentagent, (int)stage, phraseFor(out.say, parentagent, this));
 		if (out.say.rfind("need:", 0) == 0)
@@ -3344,6 +3365,7 @@ void oldCreature::tickMind() {
 				ca->setDirection(dx > 0 ? 2 : 3);
 		}
 		parentagent->queueScript(decn + 16);
+		Quirks::acted(this, decn, attention.get());
 	}
 }
 
@@ -3351,6 +3373,7 @@ void oldCreature::notifyMindOfDeath() {
 	if (!mind || !mindborn || minddied)
 		return;
 	minddied = true;
+	Quirks::died(this);
 	mind->died(buildPerception());
 }
 

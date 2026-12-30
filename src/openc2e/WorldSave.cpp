@@ -41,6 +41,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/Inbreeding.h"
 #include "creatures/Nature.h"
+#include "creatures/Quirks.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Dreams.h"
 #include "creatures/Exposure.h"
@@ -1066,6 +1067,7 @@ static bool takeSnapshot(const fs::path& worlddir, Snapshot& snapshot, std::stri
 	Experiments::save(out); // (the Cryolab's unlock: splices counted)
 	Inbreeding::save(out); // (the vigour genes, and those born dying: Inbreeding.h)
 	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
+	Quirks::save(out); // (quirks: Quirks.h)
 	Nature::save(out); // (temperament's, the mind's, and the kinds' ways: Nature.h)
 	Collective::save(out); // (who has lost the link; blows they know)
 	Flight::save(out); // (who can fly, and how: Flight.h)
@@ -2063,6 +2065,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Collective::readLine(key, l);
 		} else if (key.rfind("inbred", 0) == 0 || key.rfind("vigour", 0) == 0) {
 			Inbreeding::readLine(key, l);
+		} else if (key.rfind("quirk", 0) == 0) {
+			Quirks::readLine(key, l);
 		} else if (key.rfind("nature", 0) == 0) {
 			Nature::readLine(key, l);
 		} else if (key.rfind("heredity", 0) == 0) {
@@ -2526,7 +2530,7 @@ static std::vector<uint8_t> readBytes(const fs::path& p) {
 	return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 }
 
-// Zeetures' own genes (Heredity.h, Inbreeding.h, Nature.h, Flight.h, Hopping.h) are not
+// Zeetures' own genes (Heredity.h, Inbreeding.h, Nature.h, Quirks.h, Flight.h, Hopping.h) are not
 // in the genome file: they go with the creature too, and with a baby she
 // carries, as "own-gene" lines, each a line of the world save's. (Before
 // 2026-12-29 they were left behind: a white norn came back brown, and an
@@ -2535,10 +2539,12 @@ static void writeOwnGenes(std::ostream& out, const std::string& mon, const std::
 	(void)Heredity::describe(mon); // (rolled now, if nothing has asked for them yet)
 	(void)Inbreeding::matching(mon);
 	(void)Nature::wayOf(mon, 0);
+	(void)Quirks::written(mon, 0);
 	std::stringstream all;
 	Heredity::save(all);
 	Inbreeding::save(all, true);
 	Nature::save(all);
+	Quirks::save(all);
 	Flight::save(all);
 	Hopping::save(all);
 	for (std::string line; std::getline(all, line);) {
@@ -2559,7 +2565,7 @@ static void readOwnGenes(const std::vector<std::string>& lines, const std::strin
 		l >> key >> who;
 		// (it may have another moniker in this world)
 		std::istringstream as(key == "heredity-loci" || who != was ? line.substr(std::min(line.size(), key.size() + 1)) : mon + " " + restOfLine(l));
-		if (!Heredity::readLine(key, as) && !Inbreeding::readLine(key, as) && !Nature::readLine(key, as) && !Flight::readLine(key, as))
+		if (!Heredity::readLine(key, as) && !Inbreeding::readLine(key, as) && !Nature::readLine(key, as) && !Quirks::readLine(key, as) && !Flight::readLine(key, as))
 			Hopping::readLine(key, as);
 	}
 	Heredity::importing(false);

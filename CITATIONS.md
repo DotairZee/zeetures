@@ -217,6 +217,12 @@ How the brain grows, holds up, and wears (researched 2026-11-26; several entries
 - Luchetti, M., Terracciano, A., Sutin, A. R., et al. (2024). A meta-analysis of loneliness and risk of dementia using longitudinal data from >600,000 individuals. *Nature Mental Health* (title from memory; details from a summary). Loneliness raising the risk of dementia by about 31%. Informed: loneliness from adulthood speeding the brain's ageing a little.
 - Quan, L., Bierens, J. J. L. M., Lis, R., et al. (2016). Predicting outcome of drowning at the scene: a systematic review and meta-analyses. *Resuscitation, 104*, 63-75. [Link](https://doi.org/10.1016/j.resuscitation.2016.04.006) Under five minutes under water mostly recoverable, much longer almost never. Informed: oxygen gone for more than 30 s damaging the brain, fast.
 
+## Quirks
+
+- Falconer, D. S. (1965). The inheritance of liability to certain diseases, estimated from the incidence among relatives. *Annals of Human Genetics, 29*(1), 51-76. (From memory, not looked up again.) A trait that is either there or not can still come from many small genes and chance, showing past a threshold. Informed: the partly inherited quirks, likelier with one parent who has it, likelier still with two, and now and then with neither.
+- Turkheimer, E. (2000). Three laws of behavior genetics and what they mean. *Current Directions in Psychological Science, 9*(5), 160-164. (From memory, not looked up again.) Behavioral traits are in part inherited, little shaped by the shared home, and left in good part to what is neither. Informed: quirks of four origins (family genes, many genes with chance, chance alone, and experience).
+- Dias, B. G., & Ressler, K. J. (2014). Parental olfactory experience influences behavior and neural structure in subsequent generations. *Nature Neuroscience, 17*(1), 89-96. (From memory, not looked up again; how far the finding holds is disputed.) The young of mice taught to fear a smell startled more at it. Informed: about one baby in ten having a faint echo of a parent's fear, handed no further.
+
 ## Dreams
 
 - Wilson, M. A., & McNaughton, B. L. (1994). Reactivation of hippocampal ensemble memories during sleep. *Science, 265*(5172), 676-679. [DOI](https://doi.org/10.1126/science.8036517) Cells that fired together during the day fired together again in the sleep after. Informed: sleep replaying the day's moments, and the day's words settling as they are replayed.

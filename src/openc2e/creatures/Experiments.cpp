@@ -40,6 +40,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/Inbreeding.h"
 #include "creatures/Nature.h"
+#include "creatures/Quirks.h"
 
 #include <algorithm>
 #include <array>
@@ -618,6 +619,19 @@ void release() {
 							what = fmt::format("{} it had turned cured", n);
 				break;
 			case ChangeKind::CURE: ok = Assimilation::cure(mon, &what); break;
+			case ChangeKind::QUIRK: // (into its genes, for good; passed down or not as chosen)
+				if (const int q = Quirks::fromKey(ch.key); q >= 0) {
+					Quirks::give(mon, q, ch.inherit, ch.recessive);
+					if (ch.inherit && who->babymoniker != 0 && (ch.recessive || rand_bool()))
+						Quirks::giveUnborn(genomeNameFromInt(who->babymoniker), q, ch.recessive);
+					Achievements::note("custom_character", mon, Quirks::name(q));
+					ok = true;
+				}
+				break;
+			case ChangeKind::UNDO_QUIRK:
+				if (const int q = Quirks::fromKey(ch.key); q >= 0)
+					Quirks::takeAway(mon, q), ok = true;
+				break;
 			case ChangeKind::REPAIR: {
 				int n = 0;
 				if (auto* c2 = dynamic_cast<c2Creature*>(c))
@@ -1204,6 +1218,7 @@ void risen(const std::string& moniker, const std::string& was) {
 	Heredity::risen(moniker, was);
 	Inbreeding::risen(moniker, was);
 	Nature::risen(moniker, was);
+	Quirks::risen(moniker, was);
 	Collective::risen(moniker, was);
 	Flight::risen(moniker, was);
 	Hopping::risen(moniker, was);
@@ -1452,6 +1467,8 @@ std::string changeName(const Change& c) {
 		const Recipes::Recipe* r = Recipes::find(c.key);
 		return "Undo: " + (r ? r->name : c.key);
 	}
+	if (c.kind == ChangeKind::QUIRK || c.kind == ChangeKind::UNDO_QUIRK)
+		return (c.kind == ChangeKind::QUIRK ? "Quirk: " : "Remove the quirk: ") + std::string(Quirks::name(Quirks::fromKey(c.key)));
 	const Lightning::EffectInfo* e = c.key.empty() ? nullptr : Lightning::findEffect(c.key);
 	std::string name = e ? e->name : c.key;
 	switch (c.kind) {
@@ -1470,6 +1487,8 @@ int changeStrain(const Change& c) {
 		case ChangeKind::REPAIR: return 25;
 		case ChangeKind::UNDO: return 5;
 		case ChangeKind::UNDO_RECIPE: return 5;
+		case ChangeKind::QUIRK: return 10;
+		case ChangeKind::UNDO_QUIRK: return 5;
 		case ChangeKind::CURE: return 15;
 		case ChangeKind::ZAP: return 15;
 		case ChangeKind::RECIPE: {
@@ -1525,6 +1544,15 @@ bool addChange(const Change& c, std::string* why) {
 				return fail("they do not have it");
 		}
 	}
+	if (c.kind == ChangeKind::QUIRK || c.kind == ChangeKind::UNDO_QUIRK) {
+		const int q = Quirks::fromKey(c.key);
+		if (q < 0)
+			return fail("no such quirk");
+		if (c.kind == ChangeKind::QUIRK && !Quirks::fits(q, who->genus))
+			return fail("their kind never shows it");
+		if (c.kind == ChangeKind::UNDO_QUIRK && !Quirks::written(s_mon, q))
+			return fail("they do not have it");
+	}
 	if (c.kind == ChangeKind::CURE && !Assimilation::infoOf(s_mon))
 		return fail("they are not being turned");
 	for (auto& ch : s_changes)
@@ -1540,7 +1568,9 @@ bool addChange(const Change& c, std::string* why) {
 		n.options = Recipes::writeChosen(Recipes::complete(*r, Recipes::readChosen(n.options)));
 		if (n.ticks == 0)
 			n.ticks = Lightning::AN_HOUR; // (recipes have no nature's time)
-	} else
+	} else if (n.kind == ChangeKind::QUIRK)
+		n.ticks = 0; // (a gene: for good)
+	else
 		n.inherit = false;
 	// (a raising comes first)
 	if (n.kind == ChangeKind::RAISE)
@@ -1563,7 +1593,7 @@ void setChangeTicks(size_t i, long ticks) {
 }
 
 void setChangeInherit(size_t i, bool inherit, bool recessive) {
-	if (i < s_changes.size() && (s_changes[i].kind == ChangeKind::LIGHTNING || s_changes[i].kind == ChangeKind::RECIPE))
+	if (i < s_changes.size() && (s_changes[i].kind == ChangeKind::LIGHTNING || s_changes[i].kind == ChangeKind::RECIPE || s_changes[i].kind == ChangeKind::QUIRK))
 		s_changes[i].inherit = inherit, s_changes[i].recessive = inherit && recessive;
 }
 
@@ -1609,12 +1639,14 @@ void conceived(const std::string& child, const std::string& mum, const std::stri
 	Heredity::conceived(child, mum, dad, remade);
 	Inbreeding::conceived(child, mum, dad, remade);
 	Nature::conceived(child, mum, dad, remade, donor);
+	Quirks::inherit(child, mum, dad, remade);
 }
 
 void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 	// (its own name in the world, not its genome's: Heredity.h)
 	std::string mon = baby ? monikerOf(baby.get()) : std::string(), names, unseen;
 	Nature::hatched(genome, mon.empty() ? genome : mon);
+	Quirks::hatched(genome, mon.empty() ? genome : mon);
 	Heredity::hatched(baby, genome, mon);
 	Inbreeding::hatched(genome, mon.empty() ? genome : mon);
 	Flight::hatched(genome, mon.empty() ? genome : mon);

@@ -47,6 +47,7 @@
 #include "creatures/Pigment.h"
 #include "creatures/Temperament.h"
 #include "creatures/oldCreature.h"
+#include "creatures/Quirks.h"
 #include "fileformats/genomeFile.h"
 
 #include <algorithm>
@@ -1059,6 +1060,18 @@ void BeHabits(int whose) {
 		SetHabit(w, ::Nature::usual((::Nature::Kind)whose, w));
 	ChangedText();
 }
+void SetQuirk(int q, int setting) {
+	Change();
+	auto& set = s_proj.traits.quirks;
+	if (setting < 0)
+		set.erase(Quirks::key(q));
+	else {
+		set[Quirks::key(q)] = setting;
+		if (setting == BreedTraits::QUIRK_ALWAYS) // (two opposites cannot both be in all of them)
+			std::erase_if(set, [&](auto& x) { return x.second == BreedTraits::QUIRK_ALWAYS && Quirks::opposites(q, Quirks::fromKey(x.first)); });
+	}
+	ChangedText();
+}
 int DialNow(const std::string& key) {
 	auto it = s_proj.dials.find(key);
 	return it == s_proj.dials.end() ? 0 : it->second;
@@ -1114,6 +1127,11 @@ std::vector<std::string> ChangesInWords() {
 	for (int w = 0; w < ::Nature::WAYS; w++)
 		if (auto it = s_proj.traits.ways.find(::Nature::wayKey(w)); it != s_proj.traits.ways.end())
 			out.push_back(fmt::format("{}: {}", ::Nature::wayName(w), it->second < 0.1f ? "never" : it->second < 0.7f ? "a little" : it->second > 1.3f ? "strongly" : "yes"));
+	for (auto& [k, v] : s_proj.traits.quirks) {
+		const int q = Quirks::fromKey(k);
+		const bool learned = Quirks::origin(q) == Quirks::LEARNED;
+		out.push_back(fmt::format("{}: {}", Quirks::name(q), v == BreedTraits::QUIRK_NEVER ? "never" : v == BreedTraits::QUIRK_EASILY ? "easily learned" : v == BreedTraits::QUIRK_SOMETIMES ? "half of them" : learned ? "from birth" : "all of them"));
+	}
 	if (s_proj.traits.stock)
 		out.push_back(s_proj.traits.stock > 4 ? "Founders from a small herd" : "Founders all of one family");
 	if (const int b = s_proj.dials.count("breathes") ? s_proj.dials.at("breathes") : 0)
@@ -1377,7 +1395,7 @@ void NaturePage() {
 			s_proj.cutGenes.clear(), s_proj.geneBytes.clear(), s_proj.addedGenes.clear();
 			s_proj.milkOnly = false;
 			t.temperament = {}, t.mind = {}, t.season = {};
-			t.ageing = {}, t.brainGrowth = {}, t.brainResilience = {}, t.ways.clear(), t.stock = 0;
+			t.ageing = {}, t.brainGrowth = {}, t.brainResilience = {}, t.ways.clear(), t.quirks.clear(), t.stock = 0;
 			std::erase_if(t.founders, [](auto& f) { return HealthGene(f.first); });
 			Changed();
 		}
@@ -1870,6 +1888,88 @@ void HabitsPage() {
 	ImGui::EndChild();
 }
 
+// ---- Quirks ----------------------------------------------------------------------------------
+
+// (Quirks.h: a hundred of them, each as usual, never, for some, or for all)
+void QuirksPage() {
+	BreedTraits::Traits& t = s_proj.traits;
+	static char find[48] = "";
+	static bool onlySet = false;
+	Hint("Small ways to be different from the rest. Creatures come by a few of their own; here you say which this breed never has, and which it always has. What you set is in their genes, and passed on.");
+	ImGui::SetNextItemWidth(220);
+	ImGui::InputTextWithHint("##find", "Find", find, sizeof find);
+	ImGui::SameLine(0, 12);
+	ImGui::Checkbox("Only those I have set", &onlySet);
+	if (!t.quirks.empty()) {
+		ImGui::SameLine(0, 12);
+		if (ImGui::Button("All as usual")) {
+			Change();
+			t.quirks.clear();
+			ChangedText();
+		}
+	}
+	ImGui::Spacing();
+	auto lower = [](std::string s) { std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); }); return s; };
+	const std::string want = lower(find);
+	BeginPanel("quirks", ImVec2(0, 0));
+	static const char* const how[] = {"Runs in families: a parent with it gives it to about half their young.", "Partly inherited: likelier with a parent who has it.", "Pure chance: a baby has it or not, whatever their parents. Set here, it is passed on.", "Learned: something they live through teaches it. Set to From birth, they need no lesson."};
+	bool any = false;
+	for (int o = 0; o < 4; o++) {
+		std::vector<int> of;
+		for (int q = 0; q < Quirks::QUIRKS; q++)
+			if (Quirks::origin(q) == o && Quirks::fits(q, s_proj.species + 1) && (!onlySet || t.quirks.count(Quirks::key(q))) && (want.empty() || lower(std::string(Quirks::name(q)) + " " + Quirks::says(q)).find(want) != std::string::npos))
+				of.push_back(q);
+		if (of.empty())
+			continue;
+		any = true;
+		std::sort(of.begin(), of.end(), [](int a, int b) { return std::string(Quirks::name(a)) < Quirks::name(b); });
+		Heading(Quirks::originName((Quirks::Origin)o));
+		Hint(how[o]);
+		if (!ImGui::BeginTable(fmt::format("quirks{}", o).c_str(), 3, ImGuiTableFlags_RowBg))
+			continue;
+		ImGui::TableSetupColumn("name", ImGuiTableColumnFlags_WidthFixed, 170);
+		ImGui::TableSetupColumn("set", ImGuiTableColumnFlags_WidthFixed, 150);
+		ImGui::TableSetupColumn("says", ImGuiTableColumnFlags_WidthStretch);
+		// (in the order of BreedTraits::QuirkSetting, but for "as usual")
+		const bool learned = o == Quirks::LEARNED;
+		const std::vector<std::pair<const char*, int>> choices = learned ? std::vector<std::pair<const char*, int>>{{"As usual", -1}, {"Never", BreedTraits::QUIRK_NEVER}, {"Easily", BreedTraits::QUIRK_EASILY}, {"From birth", BreedTraits::QUIRK_ALWAYS}}
+																		 : std::vector<std::pair<const char*, int>>{{"As usual", -1}, {"Never", BreedTraits::QUIRK_NEVER}, {"Half of them", BreedTraits::QUIRK_SOMETIMES}, {"All of them", BreedTraits::QUIRK_ALWAYS}};
+		for (int q : of) {
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			auto it = t.quirks.find(Quirks::key(q));
+			const int now = it == t.quirks.end() ? -1 : it->second;
+			ImGui::AlignTextToFramePadding();
+			if (now >= 0)
+				ImGui::TextColored(ImColor(GOLD), "%s", Quirks::name(q));
+			else
+				ImGui::TextUnformatted(Quirks::name(q));
+			ImGui::TableNextColumn();
+			ImGui::SetNextItemWidth(-1);
+			const char* is = "As usual";
+			for (auto& [word, v] : choices)
+				if (v == now)
+					is = word;
+			if (ImGui::BeginCombo(fmt::format("##{}", Quirks::key(q)).c_str(), is)) {
+				for (auto& [word, v] : choices)
+					if (ImGui::Selectable(word, v == now) && v != now)
+						SetQuirk(q, v);
+				ImGui::EndCombo();
+			}
+			ImGui::TableNextColumn();
+			ImGui::AlignTextToFramePadding();
+			ImGui::PushTextWrapPos(0);
+			ImGui::TextUnformatted(Quirks::says(q));
+			ImGui::PopTextWrapPos();
+		}
+		ImGui::EndTable();
+		ImGui::Spacing();
+	}
+	if (!any)
+		ImGui::TextDisabled(want.empty() ? "None set: they come by quirks as any creature does." : "No quirk by that name.");
+	ImGui::EndChild();
+}
+
 // ---- Every gene --------------------------------------------------------------------------
 
 const char* KindOf(const RawGene& g) {
@@ -2204,9 +2304,9 @@ void EveryGene() {
 void GenomeTab() {
 	static int page = 0;
 	ImGui::Spacing();
-	static const char* pages[] = {"Nature", "Habits and family", "Body and gifts", "Every gene"};
-	static const char* about[] = {"What they are like, and how strongly they feel each need.", "What they do by nature, how they grow up, and how closely the first of them are related.", "What the breed can do, what that costs them, and what their young get.", "The genome itself, gene by gene."};
-	for (int i = 0; i < 4; i++) {
+	static const char* pages[] = {"Nature", "Habits and family", "Quirks", "Body and gifts", "Every gene"};
+	static const char* about[] = {"What they are like, and how strongly they feel each need.", "What they do by nature, how they grow up, and how closely the first of them are related.", "Small ways to be different, and who has them.", "What the breed can do, what that costs them, and what their young get.", "The genome itself, gene by gene."};
+	for (int i = 0; i < 5; i++) {
 		if (Choice(pages[i], page == i) || s_goPage == pages[i])
 			page = i, s_goPage.clear();
 		ImGui::SameLine(0, 4);
@@ -2219,6 +2319,8 @@ void GenomeTab() {
 	else if (page == 1)
 		HabitsPage();
 	else if (page == 2)
+		QuirksPage();
+	else if (page == 3)
 		BodyPage();
 	else
 		EveryGene();

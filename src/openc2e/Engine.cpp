@@ -58,6 +58,7 @@
 #include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
 #include "creatures/Nature.h"
+#include "creatures/Quirks.h"
 #include "creatures/Inbreeding.h"
 #include "creatures/Nursing.h"
 #include "creatures/Starfreckle.h"
@@ -2385,13 +2386,13 @@ static void runDirector() {
 						fmt::print("* Director experiment click: {} ({})\n", took ? "taken" : "not taken", Experiments::podWords());
 						break;
 					}
-			} else if (what == "add" || what == "zap" || what == "raise" || what == "repair" || what == "undo" || what == "unturn") { // a change for the frozen creature
+			} else if (what == "add" || what == "zap" || what == "raise" || what == "repair" || what == "undo" || what == "unturn" || what == "quirk" || what == "unquirk") { // a change for the frozen creature
 				Experiments::Change c;
-				c.kind = what == "zap" ? Experiments::ChangeKind::ZAP : what == "raise" ? Experiments::ChangeKind::RAISE : what == "repair" ? Experiments::ChangeKind::REPAIR : what == "undo" ? Experiments::ChangeKind::UNDO : what == "unturn" ? Experiments::ChangeKind::CURE : Experiments::ChangeKind::LIGHTNING;
+				c.kind = what == "zap" ? Experiments::ChangeKind::ZAP : what == "raise" ? Experiments::ChangeKind::RAISE : what == "repair" ? Experiments::ChangeKind::REPAIR : what == "undo" ? Experiments::ChangeKind::UNDO : what == "unturn" ? Experiments::ChangeKind::CURE : what == "quirk" ? Experiments::ChangeKind::QUIRK : what == "unquirk" ? Experiments::ChangeKind::UNDO_QUIRK : Experiments::ChangeKind::LIGHTNING;
 				if (what == "unturn")
 					c.key = "assimilation";
 				c.ticks = Lightning::AN_HOUR;
-				if (what == "add" || what == "undo")
+				if (what == "add" || what == "undo" || what == "quirk" || what == "unquirk")
 					l >> c.key;
 				while (l >> arg)
 					if (arg == "inherit")
@@ -2638,6 +2639,97 @@ static void runDirector() {
 						sk->skeletonInit();
 			}
 			fmt::print("* HEREDITY {}: {}\n", mon, Heredity::describe(mon));
+		} else if (cmd == "quirk") { // "quirk WHO": theirs, printed; "quirk WHO KEY give|pass|hidden|take": as in the Cryolab; "quirk each [FROM]": every creature has one quirk and no more, the next on the list for each; "quirk all": printed for everyone
+			std::string who, what, how;
+			l >> who >> what >> how;
+			auto print = [](const std::string& mon) {
+				std::string line;
+				for (auto& s : Quirks::shown(mon))
+					line += fmt::format(" {} {:.2f} ({})", Quirks::key(s.quirk), s.strength, s.from);
+				line += " | unseen:";
+				for (auto& s : Quirks::unseen(mon))
+					line += fmt::format(" {}", Quirks::key(s.quirk));
+				fmt::print("* QUIRKS OF {}:{}\n", mon, line);
+			};
+			if (who == "at") { // "quirk at KEY F G S [DX]": the first creature who shows it is put DX px (default 120) from the first such thing with room beside it, every need met
+				const int q = Quirks::fromKey(what);
+				int f = atoi(how.c_str()), g = 0, sp = 0;
+				float dx = 120;
+				l >> g >> sp >> dx;
+				Agent* it = nullptr;
+				for (Agent* a : world.agentsNow())
+					if (a && a->family == f && a->genus == g && (sp == 0 || a->species == sp) && !a->carriedby && !a->invehicle && !a->invisible())
+						if (auto r = world.map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f); r && r->type != 2 && a->x + dx > r->x_left + 40.0f && a->x + dx < r->x_right - 40.0f) {
+							it = a;
+							break;
+						}
+				static std::map<std::string, int> cast; // (each has one part to play)
+				auto taken = [&](oldCreature* oc) { auto c = cast.find(world.history->findMoniker(oc->getGenome())); return c != cast.end() && c->second != q; };
+				if (q == Quirks::FETCHES)
+					world.handInvisible = false;
+				if (q >= 0 && std::none_of(world.creaturesNow().begin(), world.creaturesNow().end(), [&](Agent* a) { auto* ca = dynamic_cast<CreatureAgent*>(a); auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr; return oc && oc->isAlive() && Quirks::has(oc, q) && !taken(oc); }))
+					for (Agent* a : std::vector<Agent*>(world.creaturesNow())) // (nobody has it: the first who could, and old enough)
+						if (auto* ca = dynamic_cast<CreatureAgent*>(a); ca && Quirks::fits(q, a->genus))
+							if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()); oc && oc->isAlive() && ((int)oc->getStage() >= 2 || a->genus != 1) && !taken(oc)) {
+								Quirks::give(world.history->findMoniker(oc->getGenome()), q, false, false);
+								break;
+							}
+				for (Agent* a : std::vector<Agent*>(world.creaturesNow())) {
+					auto* ca = dynamic_cast<CreatureAgent*>(a);
+					auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+					if (!oc || !oc->isAlive() || !Quirks::has(oc, q) || !it || a == it || taken(oc))
+						continue;
+					auto r = world.map->roomAt(it->x + it->getWidth() / 2.0f, it->y + it->getHeight() / 2.0f);
+					a->moveTo(it->x + dx, r->floorYatX(it->x + dx) - a->getHeight());
+					for (int c = 1; c <= 17; c++)
+						oc->subChemical((unsigned char)c, 255);
+					Quirks::urge(oc, q);
+					cast[world.history->findMoniker(oc->getGenome())] = q;
+					fmt::print("* QUIRK {} put {} by {} {} {} at {:.0f},{:.0f}\n", world.history->findMoniker(oc->getGenome()), what, f, g, it->species, it->x, it->y);
+					break;
+				}
+			} else if (who == "moods") { // "quirk moods WHO": their needs as felt, and the chemicals they come from
+				for (Agent* a : world.creaturesNow())
+					if (auto* ca = dynamic_cast<CreatureAgent*>(a))
+						if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()); oc && world.history->findMoniker(oc->getGenome()) == what) {
+							std::string line;
+							for (int i = 0; i < 12; i++)
+								line += fmt::format(" {}/{}", (int)oc->getDrive(i), (int)oc->getChemical((unsigned char)(i + 1)));
+							fmt::print("* QUIRK MOODS {}{}\n", what, line);
+						}
+			} else if (who == "each" || who == "all") {
+				int next = atoi(what.c_str());
+				for (Agent* a : std::vector<Agent*>(world.creaturesNow())) {
+					auto* ca = dynamic_cast<CreatureAgent*>(a);
+					auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+					if (!oc || !oc->isAlive() || !world.history)
+						continue;
+					const std::string mon = world.history->findMoniker(oc->getGenome());
+					if (who == "each") {
+						while (!Quirks::fits(next % Quirks::QUIRKS, a->genus))
+							next++;
+						const int q = next++ % Quirks::QUIRKS;
+						const bool place = q == Quirks::HOMEBODY || q == Quirks::MOURNER;
+						std::istringstream in(fmt::format("{} f - w {} 1 cryolab - {} 0", mon, Quirks::key(q), place ? fmt::format("{:.0f},{:.0f}", a->x, a->y) : std::string("-")));
+						Quirks::readLine("quirk", in);
+						oc->quirksRead = 0;
+					}
+					print(mon);
+				}
+			} else {
+				std::string mon = who;
+				if (world.history && !world.history->hasMoniker(who))
+					for (auto& [m, d] : world.history->all())
+						if (d.name == who)
+							mon = m;
+				if (const int q = Quirks::fromKey(what); q >= 0) {
+					if (how == "take")
+						Quirks::takeAway(mon, q);
+					else
+						Quirks::give(mon, q, how == "pass" || how == "hidden", how == "hidden");
+				}
+				print(mon);
+			}
 		} else if (cmd == "flight") { // "flight on|off": the Preferences box; "flight WHO": printed; "flight WHO STYLE": set, as by the Health Kit (none, wingless, body-wings, arm-wings); "flight WHO copies A B": their two copies; "flight WHO to X Y": sent there; "flight WHO skill F"; "flight WHO strength F"; "flight breed SPECIES SLOT STYLE": as by the Hatchery, those living too; "flight all STYLE|mixed [SKILL]": everyone
 			std::string who, what;
 			l >> who >> what;
@@ -4959,6 +5051,7 @@ bool Engine::initialSetup() {
 		Experiments::reset();
 		Heredity::reset();
 		Nature::reset();
+		Quirks::reset();
 		Inbreeding::reset();
 		Flight::reset();
 		BreedTraits::reset();

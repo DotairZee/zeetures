@@ -99,7 +99,7 @@ class oldCreature : public Creature {
 	MindPerception buildPerception();
 	// what it sees of the things it has noticed (and the other creatures
 	// about); reads the world and changes nothing in it
-	void seeAround(MindPerception& p, const std::vector<AgentRef>& chosenagents);
+	void seeAround(MindPerception& p, const std::vector<AgentRef>& chosenagents, bool thingsOnly = false);
 	void notifyMindOfDeath();
 	void tickBody(); // a dead creature's body (see Creature.cpp)
 	unsigned int deadTicks = 0;
@@ -112,6 +112,9 @@ class oldCreature : public Creature {
 	AgentRef selectRepresentativeAgent(int type, const std::vector<AgentRef>& possibles);
 
   public:
+	// one thing, as it would see it if it were what it had noticed of its
+	// kind; false if it is out of sight (Quirks.h)
+	bool seeOne(Agent* a, SeenAgent& s);
 	// a look about made ahead of the tick it is for (LookAhead.h)
 	struct Near {
 		bool mate = false, otherSex = false, kin[3] = {false, false, false};
@@ -363,6 +366,13 @@ class oldCreature : public Creature {
 	// reads them again now and then: waysRead is the tick after, 0 never)
 	std::array<float, 32> ways{};
 	unsigned int waysRead = 0;
+	// its quirks (Quirks.h): how strongly each shows, 0-255, and which do;
+	// read again now and then (quirksRead is the tick after, 0 never); and
+	// what it is at because of them
+	std::array<uint8_t, 100> quirks{};
+	std::vector<uint8_t> quirksShown;
+	unsigned int quirksRead = 0;
+	std::shared_ptr<void> quirkLife;
 	float lifeDecayDue = 0.0f; // (decay steps owed, between ticks)
 	// world saving: the half-lives' clock (tickBiochemistry), kept so a
 	// reload goes on where it was. Restarted at 0, every slowly fading

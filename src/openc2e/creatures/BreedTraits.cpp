@@ -20,6 +20,7 @@
 #include "Lightning.h"
 #include "PathResolver.h"
 #include "Nature.h"
+#include "Quirks.h"
 #include "Pheromones.h"
 #include "SkeletalCreature.h"
 #include "SpritePart.h"
@@ -191,6 +192,8 @@ std::string write(const Traits& t) {
 		line("brain-resilience", drawText(t.brainResilience));
 	for (auto& [k, v] : t.ways)
 		line("habit", fmt::format("{},{:.3g}", k, v));
+	for (auto& [k, v] : t.quirks)
+		line("quirk", fmt::format("{},{}", k, v));
 	for (size_t i = 0; i < t.patches.size(); i++)
 		if (t.patches[i] >= 0)
 			line("patch", fmt::format("{},{}", i, t.patches[i]));
@@ -291,6 +294,9 @@ bool readLine(const std::string& key, const std::string& value, Traits& t) {
 	else if (key == "habit" && both(a, b)) {
 		if (Nature::wayFromKey(a) >= 0)
 			t.ways[a] = std::clamp(number(b), 0.0f, 2.0f);
+	} else if (key == "quirk" && both(a, b)) {
+		if (Quirks::fromKey(a) >= 0)
+			t.quirks[a] = std::clamp(std::atoi(b.c_str()), 0, (int)QUIRK_EASILY);
 	} else if (key == "patch" && both(a, b)) {
 		if (int i = std::atoi(a.c_str()); i >= 0 && i < (int)t.patches.size())
 			t.patches[i] = std::atoi(b.c_str()) ? 1 : 0;
@@ -678,6 +684,7 @@ void hatched(Agent* a, oldCreature* c, const std::string& moniker) {
 		c->seasonalZ = drawn(t->season, c->seasonalZ);
 	if (!t->ageing.usual())
 		c->lifespanScale = 1.0f + Nature::AGEING_SD * drawn(t->ageing, (c->lifespanScale - 1.0f) / Nature::AGEING_SD);
+	Quirks::settle(c, moniker);
 	Nature::settle(c, moniker); // (genes for all this, before its coat is drawn)
 	if (t->stock)
 		Inbreeding::founding(moniker, keyOf(c) + t->name, t->stock);

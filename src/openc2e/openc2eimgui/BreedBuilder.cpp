@@ -2085,6 +2085,8 @@ bool Install(std::string& msg) {
 		Achievements::note("in_a_flap");
 	if (!traits.rules.empty() || std::any_of(traits.gifts.begin(), traits.gifts.end(), [](auto& g) { return g.key.rfind("recipe:", 0) == 0; }))
 		Achievements::note("house_rules");
+	if (std::any_of(traits.quirks.begin(), traits.quirks.end(), [](auto& q) { return q.second != BreedTraits::QUIRK_NEVER; }))
+		Achievements::note("bred_peculiar");
 	msg = fmt::format("Installed as {} breed {}. Creatures already wearing them keep their old pictures until the next start.", SpeciesWord(s_proj.species),
 		breedSlotName(s_proj.slot));
 	if (traits.flight == Flight::BODY_WINGS && FlightDrawn() && traits.flightPictures.empty())

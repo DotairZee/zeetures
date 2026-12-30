@@ -29,6 +29,7 @@
 #include "PointerAgent.h"
 #include "World.h"
 #include "creatures/Nature.h"
+#include "creatures/Quirks.h"
 #include "creatures/Breeding.h"
 #include "creatures/Dreams.h"
 #include "creatures/CreatureAgent.h"
@@ -499,8 +500,12 @@ void tick() {
 			// reactive: Temperament.h, LEARN_FEAR_FADES)
 			b.fear *= 1.0f - 0.015f * Temperaments::learningFactor(me.c->temperament, Temperaments::LEARN_FEAR_FADES);
 			if (now - b.lastContact > APART) {
-				b.affinity *= b.mate ? 0.9999f : 0.9995f;
-				b.familiarity *= 0.9998f;
+				// (a loyal one's hardly fades, a fickle one's soon does, and
+				// a grudge is kept: Quirks.h)
+				const float apart = 1 - 0.9f * Quirks::strength(me.c, Quirks::LOYAL) + 5 * Quirks::strength(me.c, Quirks::FICKLE);
+				if (!(b.affinity < 0 && Quirks::has(me.c, Quirks::GRUDGE)))
+					b.affinity *= 1 - (b.mate ? 0.0001f : 0.0005f) * apart;
+				b.familiarity *= 1 - 0.0002f * apart;
 			}
 			relabelAndTell(me.c, me.moniker, them.moniker, b, true);
 		}

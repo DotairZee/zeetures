@@ -228,6 +228,15 @@ bool agentsTouching(Agent* first, Agent* second) {
 	return true;
 }
 
+bool withinReach(Agent* creature, Agent* it) {
+	if (agentsTouching(creature, it))
+		return true;
+	if (engine.version != 2 || !creature || !it || creature == it)
+		return false;
+	const float below = it->y - (creature->y + creature->getHeight());
+	return below > 0 && below <= REACH_BELOW && it->x <= creature->x + creature->getWidth() && creature->x <= it->x + it->getWidth();
+}
+
 std::shared_ptr<Room> roomContainingAgent(AgentRef agent) {
 	MetaRoom* m = world.map->metaRoomAt(agent->x, agent->y);
 	if (!m)

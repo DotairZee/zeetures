@@ -33,6 +33,7 @@
 #include "creatures/Heredity.h"
 #include "FlightMenu.h"
 #include "creatures/BreedSlots.h"
+#include "creatures/Quirks.h"
 #include "Agent.h"
 #include "World.h"
 #include "Engine.h"
@@ -670,6 +671,8 @@ static void BodyPage() {
 		}
 	}
 
+	CreatureQuirkSection(a); // (Quirks.h; 2026-12-30)
+
 	// Rich milk (Heredity.h; Nursing.h, owner 2026-12-19): how much milk they
 	// give a baby they nurse, on one line; the gene's story in the tooltip
 	KitHeading("Nursing");
@@ -695,6 +698,36 @@ static void BodyPage() {
 	}
 	CreatureHopSection(a); // (Hopping.h; owner, 2026-12-24)
 	CreatureFlightSection(a); // (Flight.h; owner, 2026-12-22)
+}
+
+// Their quirks, and where each came from; what it says on the pointer
+void CreatureQuirkSection(Agent* a) {
+	auto* ca = dynamic_cast<CreatureAgent*>(a);
+	oldCreature* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+	if (!c || !Quirks::on() || !world.history)
+		return;
+	const std::string mon = world.history->findMoniker(c->getGenome());
+	KitHeading("Quirks", "Quirks");
+	const auto shown = Quirks::shown(mon);
+	if (shown.empty())
+		ImGui::TextWrapped("None. Not every creature has one, but life may give them one yet.");
+	for (auto& s : shown) {
+		ImGui::TextWrapped("%s%s: %s %s.", Quirks::name(s.quirk), Quirks::isFear(s.quirk) && s.strength < 0.7f ? " (wearing off)" : "", Quirks::says(s.quirk), s.from.c_str());
+		if (ImGui::IsItemHovered()) {
+			static const char* const how[] = {"It runs in families: about half their young will have it too.", "Partly inherited: their young are likelier to have it than most.", "It came by pure chance, and is not passed on.", "Life taught them this, and it is not passed on."};
+			ImGuiUtils::SetTooltip("%s", Quirks::isFear(s.quirk) ? "Life taught them this. It wears off if nothing frightens them again. About one in ten of their young may have a faint echo of it."
+										 : s.from == "Given in the Cryolab" ? "Written into their genes in the Cryolab, and passed down only if that was chosen."
+																			: how[Quirks::origin(s.quirk)]);
+		}
+	}
+	if (const auto unseen = Quirks::unseen(mon); !unseen.empty()) {
+		std::string list;
+		for (auto& s : unseen)
+			list += (list.empty() ? "" : ", ") + std::string(Quirks::name(s.quirk));
+		ImGui::TextWrapped("In their genes, unseen: %s.", list.c_str());
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Hidden behind an opposite, worn off, a kind of quirk theirs never shows,\nor beyond the four a creature shows at once. They may still pass it on.");
+	}
 }
 
 void DrawHealthKit() {
