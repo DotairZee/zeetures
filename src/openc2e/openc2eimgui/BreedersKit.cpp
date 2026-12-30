@@ -2960,7 +2960,10 @@ void BreedsPage() {
 			std::string label = b.name.empty() ? fmt::format("Breed {}", breedSlotName(b.slot)) : fmt::format("{}  ({})", b.name, breedSlotName(b.slot));
 			if (b.inUser && (!b.inGame || b.inOverrides))
 				label += "  *";
-			if (ImGui::Selectable(fmt::format("{}##{}_{}", label, b.species, b.slot).c_str(), sel_species == b.species && sel_slot == b.slot)) {
+			ImGui::g_TextAsIs += !b.name.empty(); // (the breed's own)
+			const bool picked = ImGui::Selectable(fmt::format("{}##{}_{}", label, b.species, b.slot).c_str(), sel_species == b.species && sel_slot == b.slot);
+			ImGui::g_TextAsIs -= !b.name.empty();
+			if (picked) {
 				sel_species = b.species; // its picture set and slot identify it
 				sel_slot = b.slot;
 			}

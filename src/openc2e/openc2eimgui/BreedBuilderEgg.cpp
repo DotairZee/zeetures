@@ -718,11 +718,11 @@ void SoundsPanel() {
 	Heading("Other sounds");
 	Hint("A WAV of your own in place of the game's, or as the game has it.");
 	const float half = std::floor(ImGui::GetContentRegionAvail().x / 2), x = ImGui::GetCursorPosX();
-	const int across = half < 205 ? 1 : 2;
 	int n = 0;
 	float names = 52;
 	for (auto& [key, name] : BreedTraits::soundKinds())
 		names = UiLanguage::room(names, {name});
+	const int across = half < (UiLanguage::current() == "en" ? 205 : names + 8 + ButtonWidth("Choose...") + UiLanguage::room(0, {"the game's"})) ? 1 : 2;
 	for (auto& [key, name] : BreedTraits::soundKinds()) {
 		// (two to a row, where there is room for their buttons)
 		const float from = x + (n % across) * half;

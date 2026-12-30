@@ -113,6 +113,7 @@ struct Card {
 	bool centred = false;
 	std::string why; // why it can't be chosen, or ""
 	const char* point = nullptr; // (what a lesson calls it, if not its title)
+	bool named = false; // its title is a breed's name: the same in every language
 };
 
 float TextHeight(const std::string& s, float width) {
@@ -124,7 +125,9 @@ float HeightOf(const Card& c, float w) {
 	float h = PAD * 2 + c.room + c.extra;
 	if (c.room > 0)
 		h += 5;
+	ImGui::g_TextAsIs += c.named;
 	h += TextHeight(c.title, in);
+	ImGui::g_TextAsIs -= c.named;
 	if (!c.text.empty())
 		h += 3 + TextHeight(c.text, in);
 	if (!c.cost.empty())
@@ -161,7 +164,9 @@ bool DrawCard(const Card& c, ImVec2 size) {
 		PaintText(dl, ImVec2(c.centred ? std::floor(a.x + (size.x - room.x) / 2) : a.x + PAD, y), can ? colour : IM_COL32(110, 113, 122, 255), s.c_str(), in);
 		y += room.y;
 	};
+	ImGui::g_TextAsIs += c.named;
 	write(c.title, c.on ? GOLD : WHITE);
+	ImGui::g_TextAsIs -= c.named;
 	if (!c.text.empty())
 		y += 3;
 	write(c.text, DIM);
@@ -178,7 +183,7 @@ bool DrawCard(const Card& c, ImVec2 size) {
 int Cards(const char* id, std::vector<Card> cards, int across, float least, float grow = 0, float from = 0) {
 	const float room = ImGui::GetContentRegionAvail().x;
 	for (auto& c : cards) { // (no word of a name is broken in two)
-		std::istringstream words(UiLanguage::shown(c.title));
+		std::istringstream words(c.named ? c.title : UiLanguage::shown(c.title));
 		for (std::string word; words >> word;)
 		{
 			const ImGui::TextAsIs asIs;
@@ -1351,7 +1356,7 @@ void MixPage() {
 	std::vector<Card> cards;
 	for (auto& b : breeds) {
 		Card c;
-		c.title = b.name, c.on = IsWhole(b.slot), c.centred = true, c.room = 92;
+		c.title = b.name, c.named = true, c.on = IsWhole(b.slot), c.centred = true, c.room = 92;
 		c.picture = [slot = b.slot](ImDrawList* dl, ImVec2 a, ImVec2 to) { PaintBreed(dl, a, to, s_proj.species, slot, s_previewFemale, std::max(1.f, (to.y - a.y) / 92)); };
 		cards.push_back(std::move(c));
 	}
@@ -1393,8 +1398,13 @@ void SwapPieces() {
 		const std::string name = now == LEFT_OUT ? "No tail" : now == OTHERWISE ? "Mixed in Advanced" : now == NOT_TAKEN ? "Your drawing" : TakenName(s_proj.species, now);
 		const float room = w - button * 2 - ImGui::GetStyle().ItemSpacing.x * 2;
 		ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(29, 42, 64, 255));
-		if (ImGui::Button((name + "##which").c_str(), ImVec2(room, 0)))
-			ImGui::OpenPopup("which");
+		{
+			const bool named = now != LEFT_OUT && now != OTHERWISE && now != NOT_TAKEN;
+			ImGui::g_TextAsIs += named;
+			if (ImGui::Button((name + "##which").c_str(), ImVec2(room, 0)))
+				ImGui::OpenPopup("which");
+			ImGui::g_TextAsIs -= named;
+		}
 		ImGui::PopStyleColor();
 		ImGui::SameLine();
 		if (ImGui::ArrowButton("on", ImGuiDir_Right))
@@ -1404,9 +1414,12 @@ void SwapPieces() {
 		if (go)
 			take = from[at >= n ? 0 : (at + go + n) % n];
 		if (ImGui::BeginPopup("which")) {
-			for (int f : from)
+			for (int f : from) {
+				ImGui::g_TextAsIs += f != LEFT_OUT;
 				if (ImGui::Selectable(fmt::format("{}##{}", f == LEFT_OUT ? "No tail" : TakenName(s_proj.species, f), f).c_str(), f == now))
 					take = f;
+				ImGui::g_TextAsIs -= f != LEFT_OUT;
+			}
 			ImGui::EndPopup();
 		}
 		if (take != OTHERWISE && take != now) {

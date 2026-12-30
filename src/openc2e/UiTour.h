@@ -22,6 +22,7 @@
 //   key esc           a key: esc, enter, or tab
 //   type TEXT         letters typed
 //   size W H          the game's window made that size
+//   folder PATH       PATH chosen for the player's files (Preferences > Files)
 //   wait N            N frames
 //   shot FILE.bmp     a picture
 //   quit

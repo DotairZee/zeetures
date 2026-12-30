@@ -264,15 +264,10 @@ void FeelingsPage(const MindView& v) {
 		float am = (a0 + a1) / 2;
 		ImVec2 ts = ImGui::CalcTextSize(NEED_NAMES[i]);
 		ImVec2 lp(c.x + (r1 + 18) * std::cos(am) - ts.x / 2, c.y + (r1 + 12) * std::sin(am) - ts.y / 2);
-		// (a word longer than the English one: moved out until it is clear of
-		// the dial, but not past the window's edge)
+		// (words of any length: each begins, or at the left ends, at the dial;
+		// those at the top and the bottom stand over it, apart)
 		if (UiLanguage::current() != "en") {
-			for (int k = 0; k < 40; k++) {
-				const float dx = std::max({lp.x - c.x, 0.0f, c.x - (lp.x + ts.x)}), dy = std::max({lp.y - c.y, 0.0f, c.y - (lp.y + ts.y)});
-				if (dx * dx + dy * dy > (r1 + 3) * (r1 + 3))
-					break;
-				lp.x += 2 * std::cos(am), lp.y += 1 * std::sin(am);
-			}
+			lp.x = c.x + (r1 + 8) * std::cos(am) + (std::clamp(3 * std::cos(am), -1.0f, 1.0f) - 1) * ts.x / 2;
 			lp.x = std::max(lp.x, ImGui::GetWindowPos().x + 4);
 		}
 		dl->AddText(lp, pv > 0.15f ? TEXT : DIM, NEED_NAMES[i]);
@@ -460,9 +455,11 @@ void ChoosingPage(const MindView& v) {
 	for (size_t k = 0; k < v.options.size(); k++) {
 		const auto& op = v.options[k];
 		float y = o.y + k * rowH + 6;
-		std::string label = (op.chosen ? "> " : "  ") + optionLabel(op);
+		std::string label = (op.chosen ? "> " : "  ") + UiLanguage::shown(optionLabel(op));
+		ImGui::g_TextAsIs++;
 		dl->PushClipRect(ImVec2(o.x, y - 2), ImVec2(o.x + barX - 8, y + rowH), true);
 		dl->AddText(ImVec2(o.x + 6, y), op.chosen ? IM_COL32(255, 220, 120, 255) : TEXT, label.c_str());
+		ImGui::g_TextAsIs--;
 		// why, in a few words
 		std::string why;
 		int top = -1;
@@ -1022,6 +1019,11 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 	ImGui::Spacing();
 	ImGui::SeparatorText("Learning to talk");
 	std::string mixed, unsure, settled, fading, sound;
+	// (the creature's words are its own: the same in every language)
+	auto ownWords = [](const std::string& words) {
+		const ImGui::TextAsIs asIs;
+		ImGui::TextDisabled("%s", words.c_str());
+	};
 	int nSettled = 0;
 	for (size_t i = 0; i < c->vocab.size() && i < engine.wordlist.size(); i++) {
 		if (word(i).empty() || c->vocab[i] == 0)
@@ -1032,7 +1034,7 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 			if (m.guess < 0)
 				sound += (sound.empty() ? "" : ", ") + word(i);
 			else if (m.guess != Language::kindOfWord((int)i))
-				mixed += fmt::format("{}\"{}\" (takes it for {})", mixed.empty() ? "" : ", ", word(i), word(Language::wordOfKind(m.guess)));
+				mixed += fmt::format("{}\"{}\" ({} {})", mixed.empty() ? "" : ", ", word(i), UiLanguage::shown("takes it for"), word(Language::wordOfKind(m.guess)));
 			else if (m.sure < 120)
 				unsure += (unsure.empty() ? "" : ", ") + word(i);
 		}
@@ -1044,21 +1046,24 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 	ImGui::Text("Phrases of up to %d word%s", Language::phraseLimit((int)c->getStage(), wordsKnown(c)), Language::phraseLimit((int)c->getStage(), wordsKnown(c)) == 1 ? "" : "s");
 	if (!mixed.empty()) {
 		ImGui::TextUnformatted("Mixed up");
-		ImGui::TextDisabled("%s", mixed.c_str());
+		ownWords(mixed);
 	}
 	if (!unsure.empty()) {
 		ImGui::TextUnformatted("Not sure yet (they say these with a \"?\")");
-		ImGui::TextDisabled("%s", unsure.c_str());
+		ownWords(unsure);
 	}
 	if (!sound.empty()) {
 		ImGui::TextUnformatted("Knows the sound, not what it means");
-		ImGui::TextDisabled("%s", sound.c_str());
+		ownWords(sound);
 	}
 	ImGui::Text("Kept for life (%d)", nSettled);
-	ImGui::TextDisabled("%s", settled.empty() ? "None yet: words settle when heard again after a while, and over sleep." : nSettled == wordsKnown(c) ? "Every word they know." : settled.c_str());
+	if (settled.empty() || nSettled == wordsKnown(c))
+		ImGui::TextDisabled("%s", settled.empty() ? "None yet: words settle when heard again after a while, and over sleep." : "Every word they know.");
+	else
+		ownWords(settled);
 	if (!fading.empty()) {
 		ImGui::TextUnformatted("Forgotten, but quick to come back");
-		ImGui::TextDisabled("%s", fading.c_str());
+		ownWords(fading);
 	}
 
 	// the colony's own names for things, and where each is said most

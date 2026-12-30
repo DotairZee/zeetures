@@ -30,14 +30,17 @@ bool isSpace(char c) {
 	return c == ' ' || c == '\n' || c == '\t' || c == '\r';
 }
 
-// "Norn 1152": the name of a creature that was given none
+// "Norn 1152": the name of a creature that was given none, "Norn h": a breed's slot
+// or "6SVE", a moniker
 bool isUnnamed(std::string_view s) {
+	if (s.size() == 4 && std::all_of(s.begin(), s.end(), [](char c) { return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'); }))
+		return true;
 	size_t at = s.find(' ');
 	if (at == std::string_view::npos || at + 1 == s.size() || at + 9 < s.size())
 		return false;
-	for (char c : s.substr(at + 1))
-		if (c < '0' || c > '9')
-			return false;
+	const std::string_view which = s.substr(at + 1);
+	if (std::any_of(which.begin(), which.end(), [](char c) { return c < '0' || c > '9'; }) && !(which.size() <= 2 && std::all_of(which.begin(), which.end(), [](char c) { return c >= 'a' && c <= 'z'; })))
+		return false;
 	const std::string_view kind = s.substr(0, at);
 	return kind == "Norn" || kind == "Grendel" || kind == "Ettin" || kind == "Creature";
 }

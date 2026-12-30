@@ -2823,10 +2823,10 @@ Words end with
 In the middle
 Other sounds
 A WAV of your own in place of the game's, or as the game has it.
+the game's
 {1=} is not a WAV sound (or is larger than 8 MB).
 WAV sounds
 Take it away: the game's again.
-the game's
 
 # src/openc2e/openc2eimgui/BreedBuilderExport.cpp
 Flight ({1}), where the player lets creatures fly
@@ -5678,13 +5678,13 @@ Recently placed
 {1}\nClick to choose it; double-click to place it in the world.
 No breed matches.
 No eggs.
+By
 Choose an egg.
 In the world now.
 {1}, from a genome file
 male (its breed has only male pictures)
 female (its breed has only female pictures)
 unknown until it hatches
-By
 every age
 (fitted to every age)
 Place in the world

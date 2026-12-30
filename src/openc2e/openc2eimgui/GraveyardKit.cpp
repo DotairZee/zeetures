@@ -16,6 +16,7 @@
 #include "World.h"
 #include "historyManager.h"
 #include "UiFont.h"
+#include "UiLanguage.h"
 #include "creatures/CreatureSpeech.h"
 
 #include <algorithm>
@@ -199,7 +200,11 @@ void DrawGraveyardKit() {
 	if (!cause.empty()) {
 		ImGui::TextColored(dim, "Cause");
 		ImGui::SameLine(90);
+		if (UiLanguage::current() != "en") // (longer than the card is wide, in some)
+			ImGui::PushTextWrapPos(W - 8);
 		ImGui::TextColored(ImVec4(0.95f, 0.6f, 0.55f, 1), "%s", cause.c_str());
+		if (UiLanguage::current() != "en")
+			ImGui::PopTextWrapPos();
 	}
 	ImGui::Spacing();
 	ImGui::BeginDisabled(!IsC2KitAvailable("owners"));

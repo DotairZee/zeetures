@@ -559,3 +559,18 @@ Hatched, the child of {1}.
 {1} reaches {2}
 , and
 Grandfather
+illness: {1}
+low
+medium
+high
+and {1#} more
+{1#} copy
+{1#} copies
+takes it for
+far
+near
+Thigh
+Shin
+Foot
+Upper arm
+Lower arm

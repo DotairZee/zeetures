@@ -74,7 +74,7 @@ def tours():
     for m in ("File", "View", "Camera", "Tools", "Creatures", "Help"):
         s += [f"press {m}", f"shot menu-{slug(m)}", "close"]
     for m, sub in (("File", "Open World"), ("File", "Sound"), ("View", "Toolbars"), ("View", "Thought Bubbles")):
-        s += [f"press {m}", f"press {sub}", f"shot menu-{slug(m)}-{slug(sub)}", "close"]
+        s += [f"press {m}", f"press {sub}", "wait 10", f"shot menu-{slug(m)}-{slug(sub)}", "close"]
     add("menus", s)
     add("bars", ["away", "shot bars", "sweep MainMenuBar", "sweep Statusbar", "away"])
 
@@ -84,7 +84,7 @@ def tours():
             s += [f"press {m}", f"press {item}", "wait 15", "away", f"shot window-{slug(item)}", "sweep", "away", how]
         add(name, s)
     windows("windows-1", [("File", "New World...", "close"), ("File", "Save World As...", "close"), ("File", "Save as Base World...", "close"), ("File", "World Picker...", "x"),
-                          ("File", "Export Current Creature...", "close"), ("File", "Import Creature...", "close"), ("Camera", "Add Favourite Place...", "close")])
+                          ("File", "Export Current Creature...", "close"), ("Camera", "Add Favourite Place...", "close")])
     windows("windows-2", [("Help", "Tip of the Day", "x"), ("Help", "Report a Crash...", "x"), ("Help", "Record a Clip...", "x"), ("Help", "Sound Report...", "x"),
                           ("Help", "Help Topics", "x"), ("View", "Creature's View", "x"), ("Help", "About Zeetures...", "close")])
     add("hatchery", ["press Tools", "press Hatchery", "wait 40", "away", "shot hatchery-eggs", "sweep", "press Breeds", "away", "shot hatchery-breeds", "sweep", "away"])
@@ -107,7 +107,7 @@ def tours():
     add("breed-tutorial", ["wait 40", "away", "shot breed-builder-tutorial"], OPENC2E_TEST_BREED_BUILDER="Test;;;;lesson:1/1")
     # questions
     add("questions", ["press File", "press Preferences...", "wait 10", "press World", "press Copy to...", "wait 5", "shot question-copy-preferences-list", "press Full", "wait 8",
-                      "shot question-copy-preferences", "press Cancel", "press Files", "press Move back there", "wait 10", "shot question-move-files", "sweep", "close",
+                      "shot question-copy-preferences", "press Cancel", "press Files", "folder /tmp", "wait 10", "shot question-move-files", "sweep", "press Cancel",
                       "press Updates", "press Check for updates now", "wait 60", "shot window-update", "sweep", "close"])
     add("picker-protect", ["press File", "press World Picker...", "wait 10", "shot window-world-picker-protect", "sweep"], OPENC2E_TEST_PICKER_ASK="protect")
     add("picker-delete", ["press File", "press World Picker...", "wait 10", "shot window-world-picker-delete", "sweep"], OPENC2E_TEST_PICKER_ASK="delete")

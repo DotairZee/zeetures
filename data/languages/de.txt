@@ -4388,7 +4388,7 @@ Newest and oldest go by when each was earned. Those not earned yet come after.
 Earned
 	Errungen
 Not yet
-	Noch offen
+	Offen
 Secrets
 	Geheime
 Achievement
@@ -5310,7 +5310,7 @@ White patches
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Wo ein geschecktes Wesen weiß ist, ein Gen je Stelle. Ohne zwei Kopien von „Gescheckt“ (oben) unsichtbar.
 Shins
-	Unterschenkel
+	Schienbeine
 Upper arms
 	Oberarme
 Only with white feet.
@@ -5334,7 +5334,7 @@ Six of them, as they might hatch
 Another six
 	Sechs andere
 as drawn
-	wie gezeichnet
+	unverändert
 Among a hundred of their eggs
 	Unter hundert ihrer Eier
 None as drawn{1}.
@@ -5350,7 +5350,7 @@ Starfreckle's lights show only in the game, after dark.
 
 # src/openc2e/openc2eimgui/BreedBuilderEgg.cpp
 Robin
-	Rotkehlchen
+	Drossel
 Quail
 	Wachtel
 Jade
@@ -5472,7 +5472,7 @@ Click one to hear an adult say it.
 Their own tongue
 	Ihre eigene Sprache
 As any {1}
-	Wie alle {1}
+	Wie jeder {1}
 Nornish
 	Nornisch
 A dialect of their own
@@ -5499,14 +5499,14 @@ Other sounds
 	Andere Laute
 A WAV of your own in place of the game's, or as the game has it.
 	Eine eigene WAV anstelle der des Spiels oder wie im Spiel.
+the game's
+	aus dem Spiel
 {1=} is not a WAV sound (or is larger than 8 MB).
 	{1} ist kein WAV-Klang (oder ist größer als 8 MB).
 WAV sounds
 	WAV-Klänge
 Take it away: the game's again.
 	Wegnehmen: wieder der aus dem Spiel.
-the game's
-	aus dem Spiel
 
 # src/openc2e/openc2eimgui/BreedBuilderExport.cpp
 Flight ({1}), where the player lets creatures fly
@@ -7900,7 +7900,7 @@ How strong
 A hint
 	Ein Hauch
 Light
-	Leicht
+	Licht
 Full
 	Voll
 As drawn
@@ -9542,7 +9542,7 @@ Slower
 Record a clip, and stop
 	Clip aufnehmen und beenden
 Save the last 30 seconds as a clip
-	Die letzten 30 Sekunden als Clip speichern
+	Letzte 30 Sekunden als Clip
 Zoom in
 	Vergrößern
 Zoom out
@@ -11153,6 +11153,8 @@ No breed matches.
 	Keine Rasse passt.
 No eggs.
 	Keine Eier.
+By
+	Von
 Choose an egg.
 	Wähle ein Ei.
 In the world now.
@@ -11165,8 +11167,6 @@ female (its breed has only female pictures)
 	weiblich (die Rasse hat nur weibliche Bilder)
 unknown until it hatches
 	erst nach dem Schlüpfen bekannt
-By
-	Von
 every age
 	jedes Alter
 (fitted to every age)
@@ -11186,7 +11186,7 @@ Search breeds...
 No eggs in the world
 	Keine Eier in der Welt
 Find eggs in world ({1#})
-	Eier in der Welt finden ({1})
+	Eier finden ({1})
 Egg {1} of {2#} at {3#}, {4#}: {5}
 	Ei {1} von {2} bei {3}, {4}: {5}
 Egg {1} of {2#} (genome {3}) at {4#}, {5#}: {6}
@@ -11582,7 +11582,7 @@ Export Creature
 Export {1}?
 	{1} exportieren?
 They leave this world and go into a file. File > Import Creature brings them back
-	Es verlässt diese Welt und kommt in eine Datei. Datei > Wesen importieren holt es zurück,
+	Sie verlassen diese Welt und kommen in eine Datei. Datei > Wesen importieren holt sie zurück
 here or in another Zeetures world, as they were: their body, mind, words, and life story.
 	hierher oder in eine andere Zeetures-Welt, so wie es war: mit Körper, Geist, Wörtern und Lebensgeschichte.
 Zeetures exported creatures (zex)
@@ -14201,6 +14201,36 @@ Hatched, the child of {1}.
 	und
 Grandfather
 	Großvater
+illness: {1}
+	Krankheit: {1}
+low
+	niedrig
+medium
+	mittel
+high
+	hoch
+and {1#} more
+	und {1} weitere
+{1#} copy
+	{1} Kopie
+{1#} copies
+	{1} Kopien
+takes it for
+	hält es für
+far
+	hinten
+near
+	vorn
+Thigh
+	Oberschenkel
+Shin
+	Schienbein
+Foot
+	Fuß
+Upper arm
+	Oberarm
+Lower arm
+	Unterarm
 
 @ Breed Builder
 Company
@@ -14213,6 +14243,12 @@ drop
 	ablegen
 bored
 	gelangweilt
+Light
+	Leicht
+Tired
+	Müde
+tired
+	müde
 
 @ Hatchery
 Sex

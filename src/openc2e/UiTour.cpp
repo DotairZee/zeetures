@@ -5,6 +5,7 @@
 #include "common/backend/Backend.h"
 #include "common/devenv.h"
 #include "openc2eimgui/C2Kits.h"
+#include "openc2eimgui/FilesPreferences.h"
 #include "openc2eimgui/ImGuiUtils.h"
 
 #include <SDL3/SDL_events.h>
@@ -242,6 +243,9 @@ void tick() {
 		int w = 0, h = 0;
 		if (std::istringstream(rest) >> w >> h && w > 0 && h > 0)
 			SDL_SetWindowSize(ImGuiUtils::DialogParent(), w, h);
+		done(20);
+	} else if (cmd == "folder") {
+		Openc2eImgui::FilesTestChoose(false, rest);
 		done(20);
 	} else if (cmd == "wait") {
 		done(std::max(1, std::atoi(rest.c_str())));
