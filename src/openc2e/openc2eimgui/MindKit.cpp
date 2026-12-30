@@ -31,6 +31,7 @@
 #include "creatures/oldCreature.h"
 #include "fileformats/ImageUtils.h"
 #include "historyManager.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <functional>
@@ -159,8 +160,10 @@ std::string nameOf(const std::string& moniker) {
 		return "towards " + nameOf(moniker.substr(7));
 	if (world.history && world.history->hasMoniker(moniker)) {
 		auto& m = world.history->getMoniker(moniker);
-		if (!m.name.empty())
+		if (!m.name.empty()) {
+			UiLanguage::keep(m.name);
 			return m.name;
+		}
 	}
 	return moniker;
 }
@@ -1166,11 +1169,21 @@ void WordsPage(oldCreature* c) {
 		ImGui::Text("Nouns (%d)", nNouns);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Words for kinds of things: food, toys, the hand, other creatures, and \"me.\"");
-		ImGui::TextDisabled("%s", nouns.empty() ? "None yet." : nouns.c_str());
+		if (nouns.empty())
+			ImGui::TextDisabled("None yet.");
+		else {
+			const ImGui::TextAsIs asIs; // (the creatures' words, not the program's)
+			ImGui::TextDisabled("%s", nouns.c_str());
+		}
 		ImGui::Text("Verbs and other words (%d)", nOthers);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Words for doing things, such as \"push,\" \"eat,\" and \"come,\" and the rest: feelings, \"yes,\" \"no,\" and questions.");
-		ImGui::TextDisabled("%s", others.empty() ? "None yet." : others.c_str());
+		if (others.empty())
+			ImGui::TextDisabled("None yet.");
+		else {
+			const ImGui::TextAsIs asIs;
+			ImGui::TextDisabled("%s", others.c_str());
+		}
 		ImGui::Unindent();
 	}
 	ImGui::Spacing();
@@ -1179,7 +1192,12 @@ void WordsPage(oldCreature* c) {
 	std::string some;
 	for (size_t i = 0; i < learning.size() && i < 12; i++)
 		some += fmt::format("{}{} ({:.0f}%)", i ? ", " : "", learning[i].second, 100.0f * learning[i].first / WORD_KNOWN);
-	ImGui::TextDisabled("%s", some.empty() ? "None." : some.c_str());
+	if (some.empty())
+		ImGui::TextDisabled("None.");
+	else {
+		const ImGui::TextAsIs asIs;
+		ImGui::TextDisabled("%s", some.c_str());
+	}
 	ImGui::Spacing();
 	ImGui::TextUnformatted("Names of their own for things");
 	ColumnList("ownnames", own, 3);

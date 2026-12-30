@@ -886,6 +886,7 @@ void DrawAgentInjector() {
 		std::vector<size_t> shown;
 		for (size_t i = 0; i < objs.size(); i++) {
 			auto& o = objs[i];
+			UiLanguage::keep(o.name), UiLanguage::keep(o.description);
 			if (setOf(o.name) != s_set)
 				continue;
 			if (!q.empty() && to_ascii_lowercase(UiLanguage::searched(o.name)).find(q) == std::string::npos && to_ascii_lowercase(UiLanguage::searched(o.description)).find(q) == std::string::npos &&

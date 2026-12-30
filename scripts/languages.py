@@ -21,6 +21,9 @@ become "{1} eggs" and "Eggs of {1=}"; choices between literals inside one
 sentences. Run it after merging newer work, then "todo" for what is new.
 Text that is collected but never shown costs nothing but a translator's
 time: scripts/languages/not-shown.txt lists such texts, to be left out.
+What the script cannot see (single words in tables, phrases put together
+from pieces) is written by hand in scripts/languages/by-hand.txt; the
+pictures' report (scripts/language_pictures.py) shows what is still missing.
 Run from the repository's top folder. Nothing here needs more than Python.
 """
 import argparse
@@ -33,6 +36,7 @@ import sys
 HERE = pathlib.Path("scripts/languages")
 ENGLISH = HERE / "english.txt"
 NOT_SHOWN = HERE / "not-shown.txt"
+BY_HAND = HERE / "by-hand.txt"
 LANGS = pathlib.Path("data/languages")
 
 # files with nothing the player sees (or only in logs)
@@ -124,6 +128,7 @@ def unquote(lit):
 
 def tokens(src):
     # (preprocessor lines hold no text)
+    src = re.sub(r"\bFORK_NAME\b", '"Zeetures"', src)
     src = re.sub(r"(?m)^[ \t]*#(?:[^\n\\]|\\.|\\\n)*", "", src)
     out, line = [], 1
     stack = []
@@ -518,6 +523,14 @@ def data_texts():
             t = re.sub(r"\{names\}", "{1=}", m.group(1))
             t = re.sub(r"\{date\}", "{2}" if "{1=}" in t else "{1}", t)
             out.append(("additions/announcements.txt", i, t.replace("|", "\n")))
+    for i, l in lines("additions/recipes.txt", "#"):
+        w = l.split(None, 1)
+        if len(w) == 2 and w[0] in ("name", "summary", "about", "group"):
+            out.append(("additions/recipes.txt", i, w[1]))
+        elif w[0] in ("option", "choice"):
+            f = l.split(None, 2 if w[0] == "option" else 3)
+            if len(f) == (3 if w[0] == "option" else 4):
+                out.append(("additions/recipes.txt", i, f[-1]))
     return out
 
 
@@ -609,6 +622,7 @@ def slots(s):
 def cmd_collect(_):
     HERE.mkdir(exist_ok=True)
     skip = set(read_list(NOT_SHOWN))
+    skip |= set(read_list(BY_HAND))
     where = {s: w for s, w in collect().items() if s not in skip}
     by_file = {}
     for s, (rel, line) in where.items():
@@ -624,8 +638,8 @@ def cmd_collect(_):
 
 def english():
     out, rel = {}, ""
-    for l in ENGLISH.read_text().splitlines():
-        if l.startswith("# src/") or l.startswith("# data/") or l.startswith("# additions/"):
+    for l in ENGLISH.read_text().splitlines() + ["# " + BY_HAND.as_posix()] + [x for x in BY_HAND.read_text().splitlines() if not x.startswith("#")]:
+        if l.startswith("# scripts/") or l.startswith("# src/") or l.startswith("# data/") or l.startswith("# additions/"):
             rel = l[2:]
         elif l and not l.startswith("#"):
             out[unesc(l)] = rel
@@ -636,16 +650,16 @@ def cmd_check(args):
     eng = english()
     now = {s for s in collect() if s not in set(read_list(NOT_SHOWN))}
     bad = 0
-    if now != set(eng):
-        new, gone = now - set(eng), set(eng) - now
+    hand = set(read_list(BY_HAND))
+    if now - set(eng) or set(eng) - now - hand:
+        new, gone = now - set(eng), set(eng) - now - hand
         print(f"english.txt is out of date ({len(new)} new, {len(gone)} gone): run \"scripts/languages.py collect\"")
         bad += 1
     for code in args.code or sorted(p.stem for p in LANGS.glob("*.txt")):
         entries, _ = read_language(code)
         have = {e: t for w, e, t in entries if t}
-        extra = set(read_list(HERE / "by-hand.txt"))
         missing = [e for e in eng if e not in have]
-        stale = [e for w, e, t in entries if e not in eng and e not in extra and not w]
+        stale = [e for w, e, t in entries if e not in eng and not w]
         wrong = []
         for w, e, t in entries:
             if t in ("", "="):
@@ -655,6 +669,8 @@ def cmd_check(args):
                 wrong.append((e, t, "a place the English has not"))
             elif {x for x in a - b} and len(a - b) > 0:
                 wrong.append((e, t, "leaves out {%s}" % "}, {".join(sorted(a - b))))
+            if not re.search(r"[^\W\d_]", re.sub(r"\{[^}]*\}", "", e)):
+                wrong.append((e, t, "nothing but places in the English"))
             if "\u2013" in t:
                 wrong.append((e, t, "an en-dash"))
             if re.search(r"%[ds]", t) and not re.search(r"%[ds]", e):
@@ -690,7 +706,7 @@ def cmd_todo(args):
 
 
 def write_language(code, entries, head):
-    """in the English's order, by file, then what is written by hand"""
+    """in the English's order, by file"""
     order = {e: (i, rel) for i, (e, rel) in enumerate(english().items())}
     plain = {e: t for w, e, t in entries if not w}
     windows = {}
@@ -701,15 +717,15 @@ def write_language(code, entries, head):
            "# how these files are written; scripts/languages.py checks and adds to them).", ""]
     out += head
     rel_now = None
-    hand = [e for e in plain if e not in order]
+    old = [e for e in plain if e not in order]
     for e in sorted((e for e in plain if e in order), key=lambda e: order[e][0]):
         if order[e][1] != rel_now:
             rel_now = order[e][1]
             out += ["", "# " + rel_now]
         out += [esc(e), "\t" + ("=" if plain[e] == "=" else esc(plain[e]))]
-    if hand:
-        out += ["", "# written by hand (put together by the program in ways the script cannot see)"]
-        for e in hand:
+    if old:
+        out += ["", "# no longer in the program (\"tidy\" takes these out)"]
+        for e in old:
             out += [esc(e), "\t" + ("=" if plain[e] == "=" else esc(plain[e]))]
     for w in sorted(windows):
         out += ["", "@ " + w]
@@ -756,8 +772,8 @@ def cmd_add(args):
 
 def cmd_tidy(args):
     entries, head = read_language(args.code)
-    eng, extra = english(), set(read_list(HERE / "by-hand.txt"))
-    write_language(args.code, [(w, e, t) for w, e, t in entries if w or e in eng or e in extra], head)
+    eng = english()
+    write_language(args.code, [(w, e, t) for w, e, t in entries if w or e in eng], head)
 
 
 def cmd_report(args):

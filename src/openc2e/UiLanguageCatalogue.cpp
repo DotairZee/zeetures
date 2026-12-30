@@ -117,6 +117,8 @@ struct Catalogue::Impl {
 	TextMap<std::string> exact;
 	std::map<std::string, TextMap<std::string>, std::less<>> byWindow;
 	std::deque<Template> templates;
+	TextMap<std::string> game; // (addFromGame)
+	TextMap<char> names; // (addName)
 
 	using Memo = std::unordered_map<std::string, Found>;
 
@@ -207,12 +209,18 @@ struct Catalogue::Impl {
 		Found best;
 		best.letters = lettersIn(s);
 		best.text = std::string(whole);
-		if (best.letters == 0)
+		if (best.letters < 2) { // (a figure, a sign, a letter)
+			best.known = best.letters;
 			return best;
+		}
 		auto around = [&](const std::string& t) { return std::string(whole.substr(0, a)) + t + std::string(whole.substr(b)); };
 		if (const std::string* e = exactly(s, window)) {
 			best.known = best.letters;
 			best.text = around(*e);
+			return best;
+		}
+		if (names.find(s) != names.end()) {
+			best.known = best.letters;
 			return best;
 		}
 		const std::string key(s);
@@ -226,9 +234,11 @@ struct Catalogue::Impl {
 		memo[key] = core; // (while it is looked for: no going round in circles)
 		if (depth < 8) {
 			templated(s, window, memo, depth, core);
+			if (auto g = game.find(s); g != game.end() && core.known < core.letters)
+				core.known = core.letters, core.text = g->second;
 			if (core.known < core.letters)
 				bySentences(s, window, memo, depth, core);
-			for (const char* sep : {"; ", ": ", " (", " \xe2\x80\x94 ", "\xe2\x80\x94", ", ", " and ", "/", " + ", "+"})
+			for (const char* sep : {"   |   ", " ... ", " \xe2\x80\x94 ", "\xe2\x80\x94", ", ", " and ", "/", " + ", "+", "; ", ": ", " ("})
 				if (core.known < core.letters)
 					byPieces(s, sep, window, memo, depth, core);
 			if (core.known < core.letters)
@@ -258,6 +268,10 @@ struct Catalogue::Impl {
 			int known = t.letters;
 			std::string text = fill(t, got, window, memo, depth, known);
 			known = std::min(known, best.letters);
+			// (a few joining words, "{1} to {2}", put nothing right in a
+			// sentence that is not known)
+			if (known < best.letters && t.letters < 12)
+				continue;
 			if (known > best.known) {
 				best.known = known;
 				best.text = text;
@@ -351,9 +365,9 @@ struct Catalogue::Impl {
 	// "Name:" by "Name", "(asleep)" by "asleep"
 	void byEnds(std::string_view s, std::string_view window, Memo& memo, int depth, Found& best) const {
 		size_t a = 0, b = s.size();
-		while (a < b && std::strchr("(\"'[*-0123456789 .", s[a]))
+		while (a < b && std::strchr("(\"'[*-<>0123456789 .", s[a]))
 			a++;
-		while (b > a && std::strchr(")\"']*:;,.!? 0123456789%-", s[b - 1]))
+		while (b > a && std::strchr(")\"']*:;,.!? 0123456789%-<>", s[b - 1]))
 			b--;
 		if (a == 0 && b == s.size())
 			return;
@@ -527,6 +541,14 @@ bool Catalogue::load(std::string_view file, std::vector<std::string>* errors) {
 		wrong("no translation (line " + std::to_string(waitingLine) + ")");
 	std::stable_sort(m->templates.begin(), m->templates.end(), [](const Template& a, const Template& b) { return a.letters > b.letters; });
 	return bad == 0;
+}
+
+void Catalogue::addFromGame(const std::string& english, const std::string& translation) {
+	m->game.emplace(english, translation);
+}
+
+void Catalogue::addName(const std::string& name) {
+	m->names.emplace(name, 0);
 }
 
 Catalogue::Found Catalogue::find(std::string_view english, std::string_view window) const {

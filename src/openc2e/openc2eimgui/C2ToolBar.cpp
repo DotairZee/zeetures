@@ -306,6 +306,7 @@ static void GoToFavoritePlace(int i) {
 	if (i < 0 || i >= (int)world.favoriteplaces.size())
 		return;
 	auto& f = world.favoriteplaces[i];
+	UiLanguage::keep(f.name);
 	engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
 	engine.camera->moveToGlobal(f.x, f.y, UiPanStyle());
 }
@@ -1968,9 +1969,13 @@ void DrawC2Toolbar() {
 		std::string toSay = hist.empty() ? std::string() : hist.front().text;
 		std::string picked;
 		ToolbarListRows();
-		if (ImGui::BeginCombo("##Speech History:", toSay.c_str())) {
+		ImGui::g_TextAsIs++; // (what was said, as it was said)
+		const bool speechOpen = ImGui::BeginCombo("##Speech History:", toSay.c_str());
+		ImGui::g_TextAsIs--;
+		if (speechOpen) {
 			if (hist.empty())
 				ImGui::TextDisabled("Nothing said yet");
+			const ImGui::TextAsIs asIs;
 			for (size_t i = 0; i < hist.size(); i++)
 				if (ImGui::Selectable(fmt::format("{}##{}", hist[i].text, i).c_str(), i == 0))
 					picked = hist[i].text;

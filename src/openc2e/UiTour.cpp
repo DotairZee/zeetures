@@ -10,6 +10,7 @@
 #include <SDL3/SDL_video.h>
 #include <algorithm>
 #include <cfloat>
+#include <chrono>
 #include <fmt/core.h>
 #include <fstream>
 #include <imgui.h>
@@ -98,8 +99,10 @@ void tick() {
 	}
 	s_drawn.swap(s_drawing);
 	s_drawing.clear();
+	static auto last = std::chrono::steady_clock::now(); // (when the last step was done)
 	if (next >= steps.size() || (wait > 0 && wait--))
 		return;
+	g_unseenFrames = true;
 	std::istringstream l(steps[next]);
 	std::string cmd, rest;
 	l >> cmd;
@@ -108,6 +111,7 @@ void tick() {
 	ImGuiIO& io = ImGui::GetIO();
 	auto done = [&](int frames) {
 		next++, wait = frames, tried = stage = 0;
+		last = std::chrono::steady_clock::now();
 	};
 	if (cmd == "kit") {
 		const size_t sp = rest.find(' ');
@@ -139,7 +143,7 @@ void tick() {
 			io.AddMouseButtonEvent(cmd == "rpress" ? 1 : 0, false);
 			done(8);
 		}
-	} else if (cmd == "sweep") {
+	} else if (cmd == "sweep") { // (all over the front window, for its tips; "sweep 60": at 60 places at most)
 		if (stage == 0) {
 			// (the front window and its panes)
 			ImGuiWindow* front = nullptr;
@@ -151,6 +155,14 @@ void tick() {
 			for (auto& t : s_drawn)
 				if (t.window->RootWindow == front)
 					places.push_back(t.at);
+			// (a long table: some of its rows are enough)
+			const size_t most = rest.empty() ? 220 : std::max(2, std::atoi(rest.c_str())), all = places.size();
+			if (all > most) {
+				std::vector<ImVec2> some(places.begin(), places.begin() + most / 2);
+				for (size_t i = most / 2; i < most; i++)
+					some.push_back(places[most / 2 + (i - most / 2) * (all - most / 2) / (most - most / 2)]);
+				places.swap(some);
+			}
 			stage = 1;
 		}
 		if (places.empty())
@@ -166,6 +178,25 @@ void tick() {
 			ImGui::ClosePopupToLevel(0, true);
 		io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
 		done(5);
+	} else if (cmd == "x") { // the front window's own close button
+		if (stage == 0) {
+			ImGuiWindow* front = nullptr;
+			int d = -1;
+			for (auto& t : s_drawn)
+				if (const int k = depthOf(t.window); k > d && !(t.window->Flags & ImGuiWindowFlags_Tooltip) && t.window->RootWindow->HasCloseButton)
+					d = k, front = t.window->RootWindow;
+			if (!front)
+				return done(1);
+			const float h = front->TitleBarHeight;
+			io.AddMousePosEvent(front->Pos.x + front->Size.x - h / 2, front->Pos.y + h / 2);
+			stage = 1, wait = 2;
+		} else {
+			io.AddMouseButtonEvent(0, stage == 1);
+			if (stage == 1)
+				stage = 2, wait = 1;
+			else
+				done(8);
+		}
 	} else if (cmd == "away") {
 		io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
 		done(3);
@@ -187,9 +218,12 @@ void tick() {
 	} else if (cmd == "wait") {
 		done(std::max(1, std::atoi(rest.c_str())));
 	} else if (cmd == "shot") {
-		if (stage == 0)
-			stage = 1, wait = 6;
-		else {
+		// (as they would be found: what the world's next ticks change is there)
+		if (stage == 0) {
+			if (std::chrono::steady_clock::now() - last > std::chrono::milliseconds(400))
+				stage = 1, wait = 6;
+		} else {
+			g_unseenFrames = false;
 			get_backend()->requestScreenshot(rest);
 			done(2);
 		}

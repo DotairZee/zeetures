@@ -62,6 +62,11 @@ class Catalogue {
 	bool load(std::string_view file, std::vector<std::string>* errors = nullptr);
 	const std::string& name() const { return m_name; }
 	size_t size() const { return m_size; }
+	// a text from the player's own game and the game's translation of it,
+	// for what the catalogue itself lacks
+	void addFromGame(const std::string& english, const std::string& translation);
+	// a name (a creature's, a world's, a file's), to be shown as it is
+	void addName(const std::string& name);
 
 	struct Found {
 		std::string text;
@@ -104,6 +109,10 @@ void tick();
 // own boxes, notices drawn in the world), and for text measured or cut up
 // by the program itself before it is drawn. In English, the text itself.
 std::string shown(const std::string& english);
+// a name the player or a pack's maker gave, about to be shown among the
+// program's own words: it stays as it is (unless it is one of those words;
+// where a name stands alone, ImGui::TextAsIs keeps it whatever it is)
+void keep(const std::string& name);
 // for a search box to look in: the text as the player sees it, and the
 // English after it if that is another
 std::string searched(const std::string& english);

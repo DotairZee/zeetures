@@ -87,6 +87,9 @@ class RenderTarget {
 // one: true when it gave their font new letters (Openc2eImgui UiFont), and
 // the backend then sends the font's picture to the screen again.
 inline std::function<bool()> g_beforeUiFrame;
+// a test run's frames that nobody will look at (UiTour.h): laid out as ever,
+// but not drawn, and one straight after another
+inline bool g_unseenFrames = false;
 
 // What is on the game window, just before it is shown: 32 bits a pixel, the
 // channels' bytes at r, g and b in each (Help > Record a Clip).

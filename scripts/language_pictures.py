@@ -4,7 +4,7 @@ a picture of each, and lists the text found untranslated or cut off.
 
   scripts/language_pictures.py --bin build/openc2e --world TESTWORLD --home SEEDHOME
       [--language de] [--size 1440x900] [--size 1024x700] [--only NAME,...]
-      [--jobs 5] [--out pictures]
+      [--jobs 6] [--out pictures]
 
 TESTWORLD is a world's folder and SEEDHOME a home folder with the game set up
 (.openc2e); both are copied, never changed. The program must be a developer
@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 KITS = {
     "health": ["Fitness", "Drives", "Body", "Doctor"],
@@ -37,6 +38,10 @@ KITS = {
 }
 
 
+# (the help, and the list of research, are in English for now)
+ENGLISH_WINDOWS = [["Help"], ["Research behind Zeetures"]]
+
+
 def slug(s):
     return "".join(c if c.isalnum() else "-" for c in s.lower()).strip("-")
 
@@ -48,20 +53,17 @@ def tours():
     def add(name, steps, world=True, **env):
         t[name] = (steps, world, env)
 
-    def kits(name, ids):
-        steps = []
-        for k in ids:
+    # the kits, a few at a time (a world takes longer to load than to look at)
+    for some in (("health", "graveyard"), ("science", "cryolab"), ("owners", "achievements"), ("breeders", "observation"), ("chronicles",), ("mind",), ("ecology",)):
+        s = []
+        for k in some:
             for page in KITS[k]:
-                steps += [f"kit {k} {page}".strip(), "wait 20", "away", f"shot {k}-{slug(page)}".rstrip("-"), "sweep", "away"]
-            steps.append("kits off")
-        add(name, steps)
-
-    kits("kits-1", ["health", "science"])
-    kits("kits-2", ["owners", "breeders", "observation"])
-    kits("kits-3", ["mind", "chronicles", "graveyard"])
-    kits("kits-4", ["ecology", "cryolab", "achievements"])
+                # (Chronicles counts all its records again for each frame)
+                s += [f"kit {k} {page}".strip(), "wait 20", "away", f"shot {k}-{slug(page)}".rstrip("-"), "sweep 40" if k == "chronicles" else "sweep", "away"]
+        add("kit-" + "-".join(some), s)
+    tabs = ("World", "Creatures", "Words", "Display", "Sound", "Status Bar", "Keys", "Files", "Updates")
     s = ["press File", "press Preferences...", "wait 10"]
-    for tab in ("World", "Creatures", "Words", "Display", "Sound", "Status Bar", "Keys", "Files", "Updates"):
+    for tab in tabs:
         s += [f"press {tab}", "away", f"shot preferences-{slug(tab)}", "sweep", "away"]
     add("preferences", s)
     s = []
@@ -69,34 +71,42 @@ def tours():
         s += [f"press {m}", f"shot menu-{slug(m)}", "close"]
     for m, sub in (("File", "Open World"), ("File", "Sound"), ("View", "Toolbars"), ("View", "Thought Bubbles")):
         s += [f"press {m}", f"press {sub}", f"shot menu-{slug(m)}-{slug(sub)}", "close"]
-    for m, item in (("File", "New World..."), ("File", "Save World As..."), ("File", "Save as Base World..."), ("File", "World Picker..."), ("File", "Export Current Creature..."),
-                    ("File", "Import Creature..."), ("Camera", "Add Favourite Place..."), ("Help", "Tip of the Day"), ("Help", "Report a Crash..."), ("Help", "Record a Clip..."),
-                    ("Help", "Sound Report..."), ("Help", "Help Topics"), ("View", "Creature's View"), ("Help", "About Zeetures...")):
-        close = {"World Picker...": "Close", "Tip of the Day": "Close", "Report a Crash...": "Close", "Record a Clip...": "Close", "Sound Report...": "Close"}.get(item)
-        s += [f"press {m}", f"press {item}", "wait 15", "away", f"shot window-{slug(item)}", "sweep", "away"]
-        s += [f"press {close}"] if close else ["close"]
-        if item in ("Creature's View",):
-            s += [f"press {m}", f"press {item}"]
-    s += ["press Help", "press About Zeetures...", "press Research behind Zeetures", "away", "shot window-citations", "close"]
     add("menus", s)
-    add("tools", ["press Tools", "press Hatchery", "wait 40", "away", "shot hatchery-eggs", "sweep", "press Breeds", "away", "shot hatchery-breeds", "sweep", "away", "close"])
+
+    def windows(name, items):
+        s = []
+        for m, item, how in items:
+            s += [f"press {m}", f"press {item}", "wait 15", "away", f"shot window-{slug(item)}", "sweep", "away", how]
+        add(name, s)
+    windows("windows-1", [("File", "New World...", "close"), ("File", "Save World As...", "close"), ("File", "Save as Base World...", "close"), ("File", "World Picker...", "x"),
+                          ("File", "Export Current Creature...", "close"), ("File", "Import Creature...", "close"), ("Camera", "Add Favourite Place...", "close")])
+    windows("windows-2", [("Help", "Tip of the Day", "x"), ("Help", "Report a Crash...", "x"), ("Help", "Record a Clip...", "x"), ("Help", "Sound Report...", "x"),
+                          ("Help", "Help Topics", "x"), ("View", "Creature's View", "x"), ("Help", "About Zeetures...", "close")])
+    add("hatchery", ["press Tools", "press Hatchery", "wait 40", "away", "shot hatchery-eggs", "sweep", "press Breeds", "away", "shot hatchery-breeds", "sweep", "away"])
     add("injector", ["press Tools", "press Agent Injector", "wait 40", "away", "shot injector", "sweep", "away"])
-    steps = ["Start", "Look", "Colour", "Nature", "Abilities", "Egg and voice", "Finish"]
-    s = ["wait 40", "away", "shot breed-builder", "sweep", "press Step by step", "wait 20"]
-    for i, name in enumerate(steps):
-        s += ([f"press {name}", "wait 20"] if i else []) + ["away", f"shot breed-builder-step-{i + 1}", "sweep", "away"]
-    add("breed-steps", s, OPENC2E_TEST_BREED_BUILDER="")
-    s = ["wait 40", "press Step by step", "wait 20", "press Advanced...", "wait 20"]
-    for tab in ("Sprites", "Genome", "Rules", "Colour", "Egg", "Voice", "Description"):
-        s += [f"press {tab}", "wait 20", "away", f"shot breed-builder-{slug(tab)}", "sweep", "away"]
-    s += ["press Checklist*", "wait 10", "away", "shot breed-builder-checklist", "sweep"]
-    add("breed-advanced", s, OPENC2E_TEST_BREED_BUILDER="")
+    add("breed-start", ["wait 40", "away", "shot breed-builder", "sweep"], OPENC2E_TEST_BREED_BUILDER=";;;;wizard:0")
+    steps = ("Start", "Look", "Colour", "Nature", "Abilities", "Egg and voice", "Finish")
+    for i, some in enumerate((steps[:4], steps[4:])):
+        s = ["wait 40"]
+        for name in some:
+            s += [f"press {name}", "wait 20", "away", f"shot breed-builder-step-{steps.index(name) + 1}", "sweep", "away"]
+        add(f"breed-steps-{i + 1}", s, OPENC2E_TEST_BREED_BUILDER="Test;;;;wizard:1")
+    tabs = ("Sprites", "Genome", "Rules", "Colour", "Egg", "Voice", "Description")
+    for i, some in enumerate((tabs[:3], tabs[3:])):
+        s = ["wait 40"]
+        for tab in some:
+            s += [f"press {tab}", "wait 20", "away", f"shot breed-builder-{slug(tab)}", "sweep", "away"]
+        add(f"breed-advanced-{i + 1}", s, OPENC2E_TEST_BREED_BUILDER="Test;;;;")
+    add("breed-checklist", ["wait 40", "away", "shot breed-builder-checklist", "sweep"], OPENC2E_TEST_BREED_BUILDER="Test;;;;checklist")
+    add("breed-export", ["wait 40", "away", "shot breed-builder-export", "sweep"], OPENC2E_TEST_BREED_BUILDER="Test;;;;exportwindow")
+    add("breed-tutorial", ["wait 40", "away", "shot breed-builder-tutorial"], OPENC2E_TEST_BREED_BUILDER="Test;;;;lesson:1/1")
     add("chooser", ["wait 20", "shot world-chooser", "sweep", "away", "press New World...", "wait 10", "shot world-chooser-new", "sweep"], world=False)
     add("welcome", ["wait 20", "shot welcome", "sweep"], world=False, OPENC2E_TEST_WELCOME="ask")
     return t
 
 
 def run(a, name, steps, world, env, size, out):
+    begun = time.time()
     home = pathlib.Path(tempfile.mkdtemp(prefix="zt-pictures-", dir=a.scratch))
     try:
         shutil.copytree(a.home / ".openc2e", home / ".openc2e", symlinks=True)
@@ -116,7 +126,7 @@ def run(a, name, steps, world, env, size, out):
             lines.append(s)
         (home / "tour.txt").write_text("\n".join(lines + ["quit"]) + "\n")
         e = dict(os.environ, HOME=str(home), SDL_VIDEODRIVER="offscreen", SDL_VIDEO_DRIVER="offscreen", SDL_AUDIODRIVER="dummy", OPENC2E_NO_BREED_PACKS="1",
-                 OPENC2E_WINDOW_SIZE=size, OPENC2E_LANGUAGE=a.language, OPENC2E_LANGUAGE_LOG=str(home / "language.txt"), OPENC2E_UI_TOUR=str(home / "tour.txt"), OPENC2E_OPEN_KITS="none", **env)
+                 OPENC2E_WINDOW_SIZE=size, OPENC2E_LANGUAGE=a.language, OPENC2E_LANGUAGE_LOG=str(home / "language.txt"), OPENC2E_UI_TOUR=str(home / "tour.txt"), OPENC2E_OPEN_KITS="none", LP_NUM_THREADS="1", **env)
         cmd = [str(a.bin)] + (["--world", "Test", "--no-world-chooser"] if world else [])
         try:
             r = subprocess.run(cmd, env=e, cwd=home, capture_output=True, timeout=a.timeout)
@@ -134,6 +144,8 @@ def run(a, name, steps, world, env, size, out):
             else:
                 notes.append(f"no picture of {s}")
         found = home / "language.txt"
+        if a.times:
+            notes.append(f"{time.time() - begun:.0f} s")
         return name, notes, found.read_text(errors="replace").splitlines() if found.exists() else []
     finally:
         shutil.rmtree(home, ignore_errors=True)
@@ -147,8 +159,9 @@ def main():
     p.add_argument("--language", default="de")
     p.add_argument("--size", action="append")
     p.add_argument("--only")
-    p.add_argument("--jobs", type=int, default=5)
+    p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--timeout", type=int, default=150)
+    p.add_argument("--times", action="store_true", help="how long each part took")
     p.add_argument("--scratch", default=None)
     p.add_argument("--out", type=pathlib.Path, default=pathlib.Path("pictures"))
     a = p.parse_args()
@@ -158,10 +171,12 @@ def main():
     code = pathlib.Path(a.language).stem
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
         jobs = []
+        # (the longest first)
+        order = sorted(which.items(), key=lambda t: -sum(6 if s == "sweep" else 1 for s in t[1][0]) - 30 * ("chronicles" in t[0]))
         for size in a.size or ["1440x900", "1024x700"]:
             out = a.out / f"{code}-{size}"
             out.mkdir(parents=True, exist_ok=True)
-            jobs.append((size, out, [pool.submit(run, a, n, s, w, e, size, out) for n, (s, w, e) in which.items()]))
+            jobs.append((size, out, [pool.submit(run, a, n, s, w, e, size, out) for n, (s, w, e) in order]))
         for size, out, fs in jobs:
             found = set()
             for f in fs:
@@ -178,7 +193,7 @@ def main():
             if a.only and before.exists():
                 found |= set(before.read_text().splitlines())
             before.write_text("\n".join(sorted(found)) + "\n")
-            mine = sorted(l for l in found if "\t".join(l.split("\t")[:3]) not in known)
+            mine = sorted(l for l in found if "\t".join(l.split("\t")[:3]) not in known and l.split("\t")[1:2] not in ENGLISH_WINDOWS)
             (out / "report.txt").write_text("\n".join(mine) + "\n")
             missing, cut = sum(l.startswith("missing") for l in mine), sum(l.startswith("cut") for l in mine)
             print(f"{size}: {len(list(out.glob('*.jpg')))} pictures, {missing} texts not (all) translated, {cut} cut off: {out}/report.txt")

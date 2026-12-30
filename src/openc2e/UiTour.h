@@ -16,6 +16,7 @@
 //   sweep             the pointer visits everything in the front window, so
 //                     that every tooltip has been shown once
 //   close             every menu, list, and question closed
+//   x                 the front window's close button pressed
 //   away              the pointer off the window
 //   key esc           a key: esc, enter, or tab
 //   type TEXT         letters typed

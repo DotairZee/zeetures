@@ -574,6 +574,7 @@ void HearPanel() {
 		const bool now = !s_say.empty() && i + 1 == spoken;
 		dl->AddRectFilled(ImVec2(x0, p.y + 8), ImVec2(x1 - 2, p.y + 26), now ? GOLD : i < spoken ? IM_COL32(120, 110, 70, 255) : IM_COL32(66, 70, 86, 255));
 		if (x1 - x0 > ImGui::CalcTextSize(s_said[i].first.c_str()).x)
+			const ImGui::TextAsIs asIs; // (their own tongue)
 			dl->AddText(ImVec2(x0 + 1, p.y + 28), IM_COL32(190, 190, 196, 255), s_said[i].first.c_str());
 	}
 	if (s_said.empty())
@@ -629,6 +630,7 @@ void WordsPanel() {
 		const float y = a.y + (each - 1 - ImGui::GetFontSize()) / 2;
 		dl->PushClipRect(a, b, true);
 		dl->AddText(ImVec2(a.x + 6, y), IM_COL32(160, 160, 166, 255), words[i]);
+		const ImGui::TextAsIs asIs; // (in their own tongue)
 		dl->AddText(ImVec2(a.x + 70, y), IM_COL32(206, 217, 242, 255), said[i].c_str());
 		dl->PopClipRect();
 	}

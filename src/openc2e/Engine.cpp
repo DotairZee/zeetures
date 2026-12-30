@@ -597,7 +597,9 @@ void Engine::drawWorld() {
 		const bool overWindow = UiPointer::overInterface();
 		const int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 		const bool hotAir = Weather::shimmering((int)camera->getX(), (int)camera->getY(), zw, zh);
-		if (zoom == 1.0f && !hotAir) {
+		if (g_unseenFrames)
+			; // (a test run's: Backend.h)
+		else if (zoom == 1.0f && !hotAir) {
 			world.drawWorld(camera.get(), main, overWindow);
 		} else {
 			// draw the world at 1:1 into a texture the size of the view in

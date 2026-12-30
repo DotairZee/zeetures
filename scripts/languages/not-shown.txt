@@ -26,6 +26,8 @@
 ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
 Action Script To Neuron Mappings
 Agent Classifiers
+Applet Data/ChemGroups
+Applet Data/ChemMixtures
 Backspace to empty
 Backups
 Body Data

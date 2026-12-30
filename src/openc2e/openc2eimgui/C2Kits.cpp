@@ -621,7 +621,7 @@ void KitHelpSign(const char* topic) {
 	if (open)
 		OpenHelpTopic(topic);
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("Help: %s", topic);
+		UiLanguage::keep(topic), ImGuiUtils::SetTooltip("Help: %s", topic); // (the Help is in English for now)
 	ImGui::PopID();
 }
 
@@ -821,8 +821,10 @@ const char* KitSpeciesWord(Agent* a) {
 
 std::string KitCreatureName(Agent* a) {
 	monikerData* m = KitRecordsOf(a);
-	if (m && !m->name.empty())
+	if (m && !m->name.empty()) {
+		UiLanguage::keep(m->name);
 		return m->name;
+	}
 	return fmt::format("Unnamed {}", KitSpeciesWord(a));
 }
 
@@ -915,6 +917,8 @@ std::string KitWhereAt(float cx, float cy) {
 			best = &f;
 		}
 	}
+	if (best)
+		UiLanguage::keep(best->name);
 	if (best && bestd < 900.0f * 900.0f)
 		return fmt::format("near {}", best->name);
 	// otherwise its part of the metaroom: fifths across, thirds down
@@ -1337,6 +1341,8 @@ static std::vector<ShelfItem>& shelfItems(const std::string& sub) {
 			list.push_back(m);
 		}
 	}
+	for (auto& m : list) // (as their files name them, but for ours)
+		UiLanguage::keep(m.name), UiLanguage::keep(m.description);
 	return list;
 }
 
@@ -1660,6 +1666,7 @@ static const std::map<NoteKey, KitGeneNote>& notesFile(const std::string& name) 
 		std::string comment(d.begin() + p, d.begin() + p + len);
 		p += len;
 		notes[{type, sub, which}] = {tidyCaption(caption), rtfToText(comment)};
+		UiLanguage::keep(tidyCaption(caption));
 	}
 	return notes;
 }

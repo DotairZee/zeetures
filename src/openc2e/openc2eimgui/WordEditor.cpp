@@ -59,7 +59,10 @@ void row(size_t slot) {
 	std::string shown = UiShown(word);
 	if (shown != word) {
 		ImGui::AlignTextToFramePadding();
-		ImGui::TextUnformatted(shown.c_str());
+		{
+			const ImGui::TextAsIs asIs;
+			ImGui::TextUnformatted(shown.c_str());
+		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("As creatures and the computers show it");
 		ImGui::SameLine();

@@ -1111,6 +1111,7 @@ static std::shared_ptr<Agent> bodyOf(monikerData* m) {
 }
 
 static std::string recordName(monikerData* m) {
+	UiLanguage::keep(m->name);
 	return m->name.empty() ? fmt::format("Unnamed {}", genusWord(m->genus)) : m->name;
 }
 
@@ -1140,6 +1141,7 @@ static std::pair<std::string, std::string> recordStatus(monikerData* m) {
 }
 
 static std::string fitText(std::string t, float w) {
+	t = UiLanguage::shown(t);
 	if (ImGui::CalcTextSize(t.c_str()).x <= w)
 		return t;
 	while (!t.empty() && ImGui::CalcTextSize((t + "..").c_str()).x > w)
@@ -1264,7 +1266,7 @@ static std::string wrapWords(const std::string& text, float width) {
 // (measured at the tree's zoom k, with the font scaled to match)
 static CardText cardText(const FamilyCard& c, float k = 1) {
 	CardText t;
-	t.role = wrapWords(roleText(c.roles), (recordOf(c.mon) ? CARD_W - THUMB_W - 3 * PAD : CARD_W - 2 * PAD) * k);
+	t.role = wrapWords(UiLanguage::shown(roleText(c.roles)), (recordOf(c.mon) ? CARD_W - THUMB_W - 3 * PAD : CARD_W - 2 * PAD) * k);
 	t.roleH = std::max(LINE_H * k, ImGui::CalcTextSize(t.role.c_str()).y);
 	if (monikerData* m = recordOf(c.mon)) {
 		t.name = recordName(m);

@@ -13,6 +13,7 @@
 #include <imgui_internal.h>
 #include <iterator>
 #include <map>
+#include <set>
 #include <span>
 #include <sstream>
 
@@ -21,6 +22,10 @@ std::span<const uint8_t> EmbeddedLanguage(const std::string& name);
 std::vector<std::string> EmbeddedLanguageNames();
 
 namespace UiLanguage {
+
+// what the player's own game says in the language, by its English
+// (UiLanguageGame.cpp)
+std::vector<std::pair<std::string, std::string>> gameTexts(const std::string& code);
 
 namespace {
 
@@ -37,16 +42,19 @@ using Shown = std::unordered_map<std::string, std::string, Hash, std::equal_to<>
 // stays where it is until the next frame.
 std::map<std::string, Shown, std::less<>> s_shown;
 size_t s_shownSize = 0;
+std::unordered_map<std::string, char, Hash, std::equal_to<>> s_names; // (keep)
 bool s_forget = false;
 
 // the check's findings (OPENC2E_LANGUAGE_LOG)
 const char* s_log = nullptr;
 std::map<std::string, int> s_missing; // "window\ttext"
+std::set<std::string> s_given; // translations: no text to be missed when shown() put them there
 struct Cut {
 	int frames = 0, last = 0;
 	float needs = 0, has = 0;
 };
 std::map<std::string, Cut> s_cut;
+std::map<std::string, std::string, std::less<>> s_from; // (a translation, and its English)
 int s_frame = 0;
 
 std::string oneLine(std::string_view s) {
@@ -85,6 +93,8 @@ const std::string& lookUp(std::string_view english, std::string_view window) {
 	Catalogue::Found f = s_catalogue->find(english, window);
 	if (s_log && f.known < f.letters)
 		s_missing.emplace(std::string(window) + "\t" + oneLine(english), 0);
+	else if (s_log)
+		s_given.insert(oneLine(f.text)), s_from[f.text] = english;
 	if (++s_shownSize > 30000)
 		s_forget = true; // (a clock's or a count's every reading, in the end)
 	return w->second.emplace(std::string(english), std::move(f.text)).first->second;
@@ -96,7 +106,7 @@ void showText(const char** text, const char** text_end) {
 	bool letters = false;
 	for (const char* c = *text; c + 1 < end && !letters; c++)
 		letters = ((c[0] | 0x20) >= 'a' && (c[0] | 0x20) <= 'z') && ((c[1] | 0x20) >= 'a' && (c[1] | 0x20) <= 'z');
-	if (!letters || end - *text > 20000)
+	if (!letters || end - *text > 20000 || (end - *text > 2 && (*text)[0] == '#' && (*text)[1] == '#')) // ("##name": nothing is shown)
 		return;
 	const std::string& s = lookUp(std::string_view(*text, (size_t)(end - *text)), windowNow());
 	*text = s.c_str();
@@ -106,13 +116,19 @@ void showText(const char** text, const char** text_end) {
 void textCut(const char* text, const char* text_end, float needs, float has) {
 	if (!text_end)
 		text_end = text + std::strlen(text);
+	// (what has no room in English either is as it was made)
+	if (auto e = s_from.find(std::string_view(text, (size_t)(text_end - text))); e != s_from.end()) {
+		const ImGui::TextAsIs asIs;
+		if (ImGui::CalcTextSize(e->second.c_str()).x > has + 1)
+			return;
+	}
 	Cut& c = s_cut[std::string(windowNow()) + "\t" + oneLine(std::string_view(text, (size_t)(text_end - text)))];
 	if (c.last != s_frame)
 		c.frames++, c.last = s_frame;
 	c.needs = needs, c.has = has;
 }
 
-void use(const std::string& code) {
+void use(const std::string& code, bool gameKnown = true) {
 	s_shown.clear();
 	s_shownSize = 0;
 	s_catalogue.reset();
@@ -131,6 +147,11 @@ void use(const std::string& code) {
 			if (!s_catalogue->load(std::string_view((const char*)bytes.data(), bytes.size()), &errors))
 				for (auto& e : errors)
 					fmt::print("* Language {}: {}\n", code, e);
+			if (gameKnown)
+				for (auto& [english, translation] : gameTexts(code))
+					s_catalogue->addFromGame(english, translation);
+			for (auto& [name, _] : s_names)
+				s_catalogue->addName(name);
 			s_current = code;
 		} else
 			fmt::print("* Language {}: not in this version, so English\n", code);
@@ -191,7 +212,7 @@ void startEarly(const std::filesystem::path& settings) {
 			std::istringstream(line) >> code;
 	if (const char* e = devenv("OPENC2E_LANGUAGE"))
 		code = e;
-	use(code);
+	use(code, false);
 }
 
 void tick() {
@@ -207,6 +228,14 @@ std::string shown(const std::string& english) {
 	return s_catalogue ? lookUp(english, {}) : english;
 }
 
+void keep(const std::string& name) {
+	if (name.empty() || s_names.find(name) != s_names.end())
+		return;
+	s_names.emplace(name, 0);
+	if (s_catalogue)
+		s_catalogue->addName(name);
+}
+
 std::string searched(const std::string& english) {
 	if (!s_catalogue)
 		return english;
@@ -218,8 +247,22 @@ void writeLog() {
 	if (!s_log)
 		return;
 	std::ofstream out(s_log);
+	// (a translation that was cut into lines, or shortened, is no text of its own)
+	auto letters = [](std::string_view s) {
+		std::string l;
+		for (size_t i = 0; i < s.size(); i++)
+			if (s[i] == '\\' && i + 1 < s.size() && s[i + 1] == 'n')
+				i++;
+			else if ((unsigned char)s[i] > ' ' && s[i] != '.')
+				l += s[i];
+		return l;
+	};
+	std::string given;
+	for (auto& g : s_given)
+		given += letters(g) + "\n";
 	for (auto& [what, n] : s_missing)
-		out << "missing\t" << what << "\n";
+		if (given.find(letters(std::string_view(what).substr(what.find('\t') + 1))) == std::string::npos)
+			out << "missing\t" << what << "\n";
 	// (a window that sizes itself to its text takes a few frames)
 	for (auto& [what, c] : s_cut)
 		if (c.frames > 20)

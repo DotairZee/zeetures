@@ -329,6 +329,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/UiLanguage.cpp
 	src/openc2e/UiLanguageBoxes.cpp
 	src/openc2e/UiLanguageCatalogue.cpp
+	src/openc2e/UiLanguageGame.cpp
 	src/openc2e/UiTour.cpp
 	src/openc2e/Additions.cpp
 	src/openc2e/C1Layer.cpp

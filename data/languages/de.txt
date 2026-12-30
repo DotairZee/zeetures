@@ -16,6 +16,248 @@ In this world, too, {1=} hatched together, grew old together, and reached the en
 {1=}\n\nThey were not born, but awakened, and the world that shrank from them taught them only solitude. Yet each found in the other the companion that heaven had denied, and, content, they went together into the dark.\n\n{2}
 	{1}\n\nSie wurden nicht geboren, sondern erweckt, und die Welt, die vor ihnen zurückwich, lehrte sie nur die Einsamkeit. Doch jedes fand im anderen den Gefährten, den der Himmel ihm verwehrt hatte, und so gingen sie zufrieden gemeinsam in die Dunkelheit.\n\n{2}
 
+# additions/recipes.txt
+Predator aura
+	Raubtier-Aura
+Others flee them.
+	Andere fliehen vor ihm.
+Others smell danger on this creature. They keep out of the creature's way, and grow afraid when the creature comes close.
+	Andere wittern bei diesem Wesen Gefahr. Sie gehen ihm aus dem Weg und bekommen Angst, wenn es näher kommt.
+They pay for it in company: everyone keeps away, and they grow lonely.
+	Der Preis ist die Gesellschaft: Alle halten sich fern, und es wird einsam.
+Presence
+	Ausstrahlung
+strong
+	stark
+Who flees them
+	Wer vor ihm flieht
+every creature
+	jedes Wesen
+their own kind
+	die eigene Art
+other kinds
+	andere Arten
+Eases fear and pain.
+	Lindert Angst und Schmerz.
+A soothing scent hangs about them while they are awake. Those near them grow less afraid and feel less pain, and the frightened seek them out.
+	Ein beruhigender Duft umgibt es, solange es wach ist. Wer in seiner Nähe ist, bekommt weniger Angst und spürt weniger Schmerz, und die Verängstigten suchen es auf.
+Easing others costs them: they take on some of the stress they soothe.
+	Andere zu beruhigen hat seinen Preis: Es nimmt etwas von dem Stress auf, den es lindert.
+gentle
+	sanft
+The frightened
+	Die Verängstigten
+seek them out
+	suchen es auf
+stay where they are
+	bleiben, wo sie sind
+Mood contagion
+	Ansteckende Stimmung
+Their moods spread.
+	Seine Stimmung greift über.
+When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them.
+	Ist es verängstigt oder wütend, überträgt sich das Gefühl auf alle in der Nähe; ist es zufrieden, beruhigt seine gute Laune die anderen um es herum.
+It runs both ways: they catch the fear, anger, and cheer of those near them, too.
+	Das gilt in beide Richtungen: Auch es selbst übernimmt Angst, Wut und gute Laune von denen in seiner Nähe.
+Which moods
+	Welche Stimmungen
+fear, anger and good cheer
+	Angst, Wut und gute Laune
+fear only
+	nur Angst
+fear and anger
+	Angst und Wut
+good cheer only
+	nur gute Laune
+Mimicry
+	Mimikry
+Smells like another kind.
+	Riecht wie eine andere Art.
+They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel.
+	Es verströmt den Duft einer anderen Art statt des eigenen, und andere reagieren auf den Duft, als gehörte es zu dieser Art: Ettins meiden einen Norn, der nach Grendel riecht.
+Their own kind smell something not quite right about them, and now and then turn them away.
+	Die eigene Art riecht, dass etwas nicht ganz stimmt, und weist es ab und zu ab.
+Smells like
+	Riecht wie
+a grendel
+	ein Grendel
+an ettin
+	ein Ettin
+a norn
+	ein Norn
+Thrall scent
+	Duft der Hörigkeit
+Others serve them.
+	Andere dienen ihm.
+Those who smell this creature want to serve them, following them about, bringing them food, and standing up for them when they are hurt. Over about an hour in their company, the servants grow used to the scent and the spell weakens; time apart renews it.
+	Wer dieses Wesen riecht, will ihm dienen: folgt ihm, bringt ihm Futter und steht ihm bei, wenn es verletzt wird. Nach etwa einer Stunde in seiner Nähe gewöhnen sich die Diener an den Duft, und der Bann lässt nach; Zeit ohne es erneuert ihn.
+Those who serve them neglect themselves, growing hungry and worn out, and the one served grows lazy.
+	Wer ihm dient, vernachlässigt sich selbst, wird hungrig und erschöpft, und das bediente Wesen wird träge.
+Who serves them
+	Wer ihm dient
+The spell
+	Der Bann
+fades in an hour
+	lässt in einer Stunde nach
+never fades
+	lässt nie nach
+Assimilation
+	Assimilation
+Converts others.
+	Bekehrt andere.
+They carry a germ that passes by touch and sneezes, or by the blows they strike, and slowly turns others, of any kind, into their own breed: one body part at a time (tail, arms, legs, body, then head), and then the genes of the turned, so the young of the turned are born the carrier's breed. The turned keep their names and memories, but their minds fall under the carrier's spell, and they follow and serve the carrier. Undoing it here cures every creature the carrier turned; undoing it on one who was turned cures that one.
+	Es trägt einen Keim, der durch Berührung und Niesen oder durch seine Schläge übertragen wird und andere jeder Art langsam in die eigene Rasse verwandelt: erst einen Körperteil nach dem anderen (Schwanz, Arme, Beine, Körper, dann Kopf), dann die Gene, sodass die Jungen der Verwandelten als Rasse des Trägers geboren werden. Die Verwandelten behalten Namen und Erinnerungen, aber ihr Geist gerät unter den Bann des Trägers: Sie folgen ihm und dienen ihm. Wird es hier rückgängig gemacht, sind alle geheilt, die der Träger verwandelt hat; bei einem Verwandelten wird nur dieser geheilt.
+How fast
+	Wie schnell
+a part a game day
+	ein Körperteil pro Spieltag
+a part every few minutes
+	alle paar Minuten ein Körperteil
+a part a season
+	ein Körperteil pro Jahreszeit
+It spreads
+	Übertragung
+by touch and sneezes
+	durch Berührung und Niesen
+by touch only
+	nur durch Berührung
+by a blow
+	durch einen Schlag
+Who passes it on
+	Wer es weitergibt
+they and all they turn
+	es und alle Verwandelten
+they alone
+	nur es selbst
+Antibodies
+	Antikörper
+cannot be fought off
+	Abwehr nicht möglich
+can be fought off
+	Abwehr möglich
+Their minds
+	Ihr Geist
+the turned serve them
+	die Verwandelten dienen ihm
+the turned keep their minds
+	die Verwandelten behalten ihren Willen
+Shield
+	Schutzschild
+Learns to take a blow.
+	Lernt, Schläge wegzustecken.
+Each time the same creature strikes them, it hurts them less, until it hardly hurts at all. A day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever.
+	Jedes Mal, wenn dasselbe Wesen es schlägt, tut es weniger weh, bis es kaum noch schmerzt. Nach einem Tag ohne Schlag muss es das bei diesem Wesen neu lernen. Stürze, Stiche und Hunger tun so weh wie immer.
+Learning to shield themselves takes strength: they tire and hunger sooner.
+	Sich abzuhärten kostet Kraft: Es wird schneller müde und hungrig.
+How quickly
+	Wie schnell
+each blow hurts half as much
+	jeder Schlag schmerzt halb so sehr
+each blow hurts a quarter less
+	jeder Schlag schmerzt ein Viertel weniger
+Seasonal habits
+	Jahreszeiten-Verhalten
+Hibernates, gathers.
+	Hält Winterschlaf, sammelt.
+The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold.
+	Die Jahreszeiten wirken stärker auf es: Es frisst sich im Herbst Fett an, schläft in Winternächten lange und drängt sich in der Kälte zum Wärmen an die eigene Art.
+Winter takes its toll: they come out of it thin and very hungry in spring.
+	Der Winter fordert seinen Tribut: Im Frühling ist es mager und sehr hungrig.
+Rhythm
+	Rhythmus
+mild
+	mild
+In winter
+	Im Winter
+sleeps long and huddles
+	schläft lange und kuschelt
+sleeps long
+	schläft lange
+huddles
+	kuschelt
+Never settles.
+	Kommt nie zur Ruhe.
+They move on from wherever they have been lately, and grow restless when they keep still.
+	Es zieht weiter, wo immer es zuletzt war, und wird unruhig, wenn es stillhält.
+Always moving on, they need longer to count another as a friend.
+	Weil es immer weiterzieht, braucht es länger, um Freundschaft zu schließen.
+How restless
+	Wie rastlos
+restless
+	rastlos
+never still
+	nie still
+Imprinting
+	Prägung
+Bonds to the first they see.
+	Bindet sich an den Ersten, den es sieht.
+When they wake, they bond to the first creature they see, or to the hand. They follow that one about and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch.
+	Wenn es aufwacht, bindet es sich an das erste Wesen, das es sieht, oder an die Hand. Es folgt ihm und ist einsam, wenn es getrennt ist; ist es an die Hand gebunden, hört es umso mehr auf sie. Vererbt bindet sich jedes Baby an den Ersten, den es beim Schlüpfen sieht.
+Bonds and care
+	Bindung und Fürsorge
+Bonds to
+	Bindet sich an
+the first they see
+	den Ersten, den es sieht
+the first creature
+	das erste Wesen
+How strongly
+	Wie stark
+mildly
+	schwach
+Healer
+	Heiler
+Tends the ill.
+	Pflegt die Kranken.
+The healer answers the ill, the hurt, the young, and the old of every kind, going to them, comforting them, and bringing them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness.
+	Der Heiler kümmert sich um Kranke, Verletzte, Junge und Alte jeder Art: Er geht zu ihnen, tröstet sie und bringt ihnen Futter oder die Heilfrucht, sobald er deren Wirkung kennt. Seine Berührung lindert Schmerz und heilt ab und zu eine Krankheit.
+Tending the ill, they now and then catch what they tend.
+	Beim Pflegen der Kranken steckt es sich ab und zu selbst an.
+Whom they tend
+	Wen es pflegt
+every kind
+	jede Art
+Their touch
+	Seine Berührung
+heals
+	heilt
+only comforts
+	tröstet nur
+Defends the young.
+	Verteidigt die Jungen.
+Whoever hurts a baby or a child carries a scent for half a minute. The guardian goes after them and strikes them, whatever their size, and between times keeps near the young.
+	Wer ein Baby oder ein Kind verletzt, trägt eine halbe Minute lang einen Duft. Der Wächter verfolgt und schlägt ihn, egal wie groß er ist, und bleibt sonst in der Nähe der Jungen.
+Guarding wears them out: they tire and hunger sooner, and fights hurt them more.
+	Wachen zehrt: Es wird schneller müde und hungrig, und Kämpfe schmerzen es mehr.
+Whose young
+	Wessen Junge
+their own kind's
+	die der eigenen Art
+every kind's
+	die jeder Art
+Between times
+	Zwischendurch
+near the young
+	bei den Jungen
+goes their own way
+	geht eigene Wege
+Learns as one.
+	Lernt gemeinsam.
+They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same. A kiss from one of the hive brings another in, and passed down, a family becomes one hive.
+	Es gründet einen Schwarm, und die Wesen eines Schwarms lernen aus den Erfahrungen der anderen, ohne sie zu sehen: Merkt eines, dass ein Futter seinen Hunger stillt, erwarten die anderen dasselbe. Ein Kuss von einem Schwarmmitglied nimmt ein weiteres Wesen auf, und vererbt wird eine Familie zu einem Schwarm.
+They share pain as well: when one of the hive is hurt, those near them feel a little of it.
+	Sie teilen auch Schmerz: Wird eines aus dem Schwarm verletzt, spüren alle in seiner Nähe etwas davon.
+Reach
+	Reichweite
+within their scent
+	so weit der Duft reicht
+the whole world
+	die ganze Welt
+A kiss brings in
+	Ein Kuss nimmt auf
+any kind
+	jede Art
+
 # data/help/tips.txt
 Right-click a thing or a creature to pick it up, and right-click again to put it down. Move the mouse as you let go to throw it.
 	Rechtsklicke ein Ding oder ein Wesen, um es aufzuheben, und noch einmal, um es abzusetzen. Bewege beim Loslassen die Maus, um es zu werfen.
@@ -530,7 +772,7 @@ Couldn't finish the copy in {1}.
 {1#} GB
 	{1} GB
 {1#} MB
-	{1} MB
+	=
 {1#} KB
 	{1} KB
 {1} bytes
@@ -2130,7 +2372,7 @@ a sneezing cold
 a cough
 	einen Husten
 sleeping sickness
-	die Schlafkrankheit
+	Schlafkrankheit
 a fever
 	ein Fieber
 {1} (strain {2})
@@ -4092,7 +4334,7 @@ a marked seasonal rhythm
 an average seasonal rhythm
 	ein durchschnittlicher Jahresrhythmus
 a slight seasonal rhythm
-	ein schwacher Jahresrhythmus
+	einen leichten Jahreszeiten-Rhythmus
 almost no seasonal rhythm: they live the same all year
 	fast kein Jahresrhythmus: es lebt das ganze Jahr gleich
 
@@ -4716,7 +4958,7 @@ Choose PNG... to draw this face.
 No drawing yet: Choose PNG...
 	Noch keine Zeichnung: PNG wählen...
 {1} x {2}, shown {3#}%
-	{1} x {2}, bei {3}% gezeigt
+	{1} x {2}, Ansicht {3}%
 Live preview
 	Live-Vorschau
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
@@ -5232,7 +5474,7 @@ Click one to hear an adult say it.
 Their own tongue
 	Ihre eigene Sprache
 As any {1}
-	Wie jeder {1}
+	Wie alle {1}
 Nornish
 	Nornisch
 A dialect of their own
@@ -5884,7 +6126,7 @@ Your own
 {1#} hours
 	{1} {1?Stunde|Stunden}
 As even-tempered as any {1}.
-	So ausgeglichen wie jeder {1}.
+	So ausgeglichen wie alle {1}.
 Their {1}s tend to be {2}.
 	Ihre {1}s sind meist {2}.
 They live about {1} of play
@@ -7906,7 +8148,7 @@ bold, hot-tempered, and hard to hurt
 happiest on their own
 	am liebsten für sich
 as ordinary as any {1}
-	so gewöhnlich wie jeder {1}
+	so gewöhnlich wie alle {1}
 as you set them in Advanced
 	so, wie du sie in „Erweitert“ eingestellt hast
 {1} are {2}.
@@ -8618,7 +8860,7 @@ nothing in particular
 another creature
 	ein anderes Wesen
 a lift or vehicle
-	ein Aufzug oder Fahrzeug
+	Aufzug oder Fahrzeug
 something poisonous
 	etwas Giftiges
 some food
@@ -8628,29 +8870,29 @@ something growing wild
 something to drink
 	etwas zu trinken
 a dispenser
-	ein Automat
+	Automat
 a tool
-	ein Werkzeug
+	Werkzeug
 some litter
-	etwas Abfall
+	Abfall
 some medicine
-	etwas Medizin
+	Medizin
 the weather
 	das Wetter
 a harmful plant
-	eine schädliche Pflanze
+	schädliche Pflanze
 a harmful bug
-	ein schädlicher Käfer
+	schädlicher Käfer
 a harmful critter
-	ein schädliches Tier
+	schädliches Tier
 the Shee statue
 	die Shee-Statue
 a vehicle
-	ein Fahrzeug
+	Fahrzeug
 a media box
-	eine Medienbox
+	Medienkasten
 a sign
-	ein Schild
+	Schild
 Dead
 	Tot
 Asleep
@@ -8660,7 +8902,7 @@ Not paying attention to anything
 putting down {1}
 	legt {1} ab
 looking at {1}
-	betrachtet {1}
+	sieht an: {1}
 looking at the hand
 	betrachtet die Hand
 (they call it "{1}")
@@ -9041,12 +9283,12 @@ Sound Report...
 	Tonbericht...
 Missing sounds? Writes what the world asked to play,\nand your sound device, to a file on your Desktop\nfor you to send on the report page.
 	Fehlende Töne? Schreibt, was die Welt abspielen wollte,\nund dein Tongerät in eine Datei auf deinem Desktop,\ndie du auf der Meldeseite einsenden kannst.
-on GitHub
-	auf GitHub
 openC2e on the Web
 	openC2e im Web
-About
-	Über
+About Zeetures...
+	Über Zeetures...
+About Zeetures
+	Über Zeetures
 A fork of openC2e (from its commit dfcd46f2, 7 October 2026)
 	Ein Fork von openC2e (ab Commit dfcd46f2 vom 7. Oktober 2026)
 Version {1} (built {2})
@@ -9063,12 +9305,8 @@ A labour of love by an old fan.
 	Mit Liebe gemacht von einem alten Fan.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
 	Creatures 2 mit Wesen, die selbst denken: mit eigenem Geist, Worten, Temperament und Beziehungen, Zucht und einem vollständigen Satz Kits.
-is a fork of openC2e, the open-source Creatures engine, by the developers below. openC2e
-	ist ein Fork von openC2e, der quelloffenen Creatures-Engine der unten genannten Entwickler. openC2e
-is free software under the GNU Lesser General Public License 2.1, and so are
-	ist freie Software unter der GNU Lesser General Public License 2.1, ebenso wie
-'s changes to it.
-	s Änderungen daran.
+Zeetures is a fork of openC2e, the open-source Creatures engine, by the developers below. openC2e is free software under the GNU Lesser General Public License 2.1, and so are Zeetures's changes to it.
+	Zeetures ist eine Abspaltung von openC2e, der quelloffenen Creatures-Engine der unten genannten Entwickler. openC2e ist freie Software unter der GNU Lesser General Public License 2.1, ebenso wie die Änderungen von Zeetures daran.
 Based on openC2e
 	Basiert auf openC2e
 The game's art, sounds, and worlds come from your own copy of Creatures 2.
@@ -9105,14 +9343,14 @@ Bertram Bourdrez (bbz)
 	=
 with contributions from expwnent, Michael Lynch, Shreddan, pushfoo, Jelle De Loecker, and callym.
 	mit Beiträgen von expwnent, Michael Lynch, Shreddan, pushfoo, Jelle De Loecker und callym.
-Research behind
-	Forschung hinter
 Check for Updates
 	Nach Updates suchen
 Save World As
 	Welt speichern unter
 Name for the new world:
 	Name der neuen Welt:
+{1} - Zeetures
+	=
 Save as Base World
 	Als Basiswelt speichern
 A base world is a starting point for new worlds. It keeps this world as it is now: its creatures, eggs, and objects, its preferences, and its kit layout.
@@ -9203,10 +9441,8 @@ Help: how to play, what this version adds, and every kit (F1)
 	Hilfe: wie man spielt, was diese Version neu bringt, und alle Kits (F1)
 Web
 	=
-Web:
-	Web:
-on GitHub (downloads, what's new, and where to report a problem)
-	auf GitHub (Downloads, Neuigkeiten und wo du Probleme melden kannst)
+Web: Zeetures on GitHub (downloads, what's new, and where to report a problem)
+	Web: Zeetures auf GitHub (Downloads, Neuigkeiten und wo man ein Problem meldet)
 Invisible
 	Unsichtbar
 Invisible Hand: creatures can't see the hand (click to show it again)
@@ -12931,3 +13167,1011 @@ Parse error at line (UNKNOWN) in file {1=}: {2=}
 	Lesefehler in Zeile (UNBEKANNT) in Datei {1}: {2}
 Parse error at line {1} in file {2=}: {3=}
 	Lesefehler in Zeile {1} in Datei {2}: {3}
+
+# scripts/languages/by-hand.txt
+norn
+	Norn
+norns
+	Norns
+grendel
+	Grendel
+grendels
+	Grendels
+ettin
+	Ettin
+ettins
+	Ettins
+geat
+	Geat
+geats
+	Geats
+Shee
+	=
+a {1}
+	{1}
+female {1}
+	{1}, weiblich
+male {1}
+	{1}, männlich
+female norn
+	weiblicher Norn
+male norn
+	männlicher Norn
+female grendel
+	weiblicher Grendel
+male grendel
+	männlicher Grendel
+female ettin
+	weiblicher Ettin
+male ettin
+	männlicher Ettin
+female geat
+	weiblicher Geat
+male geat
+	männlicher Geat
+a female {1}
+	ein weiblicher {1}
+a male {1}
+	ein männlicher {1}
+baby
+	Baby
+child
+	Kind
+adolescent
+	jugendlich
+youth
+	jungerwachsen
+adult
+	erwachsen
+old
+	alt
+senile
+	greisenhaft
+female baby
+	weiblich, Baby
+female child
+	weiblich, Kind
+female adolescent
+	weiblich, jugendlich
+female youth
+	weiblich, jungerwachsen
+female adult
+	weiblich, erwachsen
+female old
+	weiblich, alt
+female senile
+	weiblich, greisenhaft
+male baby
+	männlich, Baby
+male child
+	männlich, Kind
+male adolescent
+	männlich, jugendlich
+male youth
+	männlich, jungerwachsen
+male adult
+	männlich, erwachsen
+male old
+	männlich, alt
+male senile
+	männlich, greisenhaft
+Became a child.
+	Wurde zum Kind.
+Became an adolescent.
+	Wurde jugendlich.
+Became a youth.
+	Wurde jungerwachsen.
+Became an adult.
+	Wurde erwachsen.
+Became old.
+	Wurde alt.
+Became senile.
+	Wurde greisenhaft.
+{1} bigger than the average {2} {3} ({4#} others).
+	{1} größer als der Durchschnitt ({2}, {3}; {4} andere).
+{1} smaller than the average {2} {3} ({4#} others).
+	{1} kleiner als der Durchschnitt ({2}, {3}; {4} andere).
+aged {1}
+	Alter {1}
+age {1}
+	Alter {1}
+{1#} days
+	{1} {1?Tag|Tage}
+{1#} day
+	{1} Tag
+{1#} days old
+	{1} Tage alt
+{1#} day old
+	{1} Tag alt
+{1#}h {2#}m
+	{1} Std. {2} Min.
+{1#}m
+	{1} Min.
+{1#}s
+	{1} s
+{1#}h
+	{1} Std.
+{1#} s
+	=
+now
+	jetzt
+died {1}, yr {2=}
+	gest. {1}, J. {2}
+starvation
+	Verhungern
+drowning
+	Ertrinken
+illness
+	Krankheit
+poison
+	Gift
+sneezing cold
+	Schnupfen
+cough
+	Husten
+fever
+	Fieber
+a cough (strain {1=})
+	Husten (Stamm {1})
+a fever (strain {1=})
+	Fieber (Stamm {1})
+a sneezing cold (strain {1=})
+	Schnupfen (Stamm {1})
+sleeping sickness (strain {1=})
+	Schlafkrankheit (Stamm {1})
+carries {1}
+	trägt {1}
+well
+	gesund
+unconscious
+	bewusstlos
+asleep
+	schläft
+awake
+	wach
+content
+	zufrieden
+uneasy
+	unruhig
+unhappy
+	unglücklich
+above
+	über
+below
+	unter
+yes
+	ja
+no
+	nein
+normal
+	normal
+warm
+	warm
+chilled
+	unterkühlt
+resting
+	in Ruhe
+quickened
+	beschleunigt
+racing
+	rasend
+calm
+	ruhig
+faint
+	ohnmächtig
+bpm
+	pro min
+forever
+	für immer
+father
+	Vater
+parent
+	Elternteil
+sole parent
+	einziger Elternteil
+daughter
+	Tochter
+son
+	Sohn
+Mother's mother
+	Mutter der Mutter
+Mother's father
+	Vater der Mutter
+Father's mother
+	Mutter des Vaters
+Father's father
+	Vater des Vaters
+Mother's sole parent
+	Einziger Elternteil der Mutter
+Father's sole parent
+	Einziger Elternteil des Vaters
+grandmother
+	Großmutter
+grandfather
+	Großvater
+grandparent
+	Großelternteil
+granddaughter
+	Enkelin
+grandson
+	Enkel
+grandchild
+	Enkelkind
+great-grandmother
+	Urgroßmutter
+great-grandfather
+	Urgroßvater
+great-grandparent
+	Urgroßelternteil
+great-granddaughter
+	Urenkelin
+great-grandson
+	Urenkel
+great-grandchild
+	Urenkelkind
+great-great-grandmother
+	Ururgroßmutter
+great-great-grandfather
+	Ururgroßvater
+great-great-grandparent
+	Ururgroßelternteil
+great-great-granddaughter
+	Ururenkelin
+great-great-grandson
+	Ururenkel
+great-great-grandchild
+	Ururenkelkind
+{1#}x great-grandmother
+	{1}x Ur-Großmutter
+{1#}x great-grandfather
+	{1}x Ur-Großvater
+{1#}x great-grandparent
+	{1}x Ur-Großelternteil
+{1#}x great-granddaughter
+	{1}x Ur-Enkelin
+{1#}x great-grandson
+	{1}x Ur-Enkel
+{1#}x great-grandchild
+	{1}x Ur-Enkelkind
+{1}, also {2}
+	{1}, auch {2}
+unknown
+	unbekannt
+missing
+	fehlt
+(missing)
+	(fehlt)
+mate
+	Partner
+enemy
+	Feind
+feared
+	gefürchtet
+friend
+	Freund
+fond
+	mag es
+wary
+	misstrauisch
+known
+	bekannt
+kin
+	verwandt
+imprinted
+	geprägt
+shy
+	schüchtern
+bold
+	mutig
+incurious
+	uninteressiert
+curious
+	neugierig
+placid
+	träge
+energetic
+	lebhaft
+aloof
+	distanziert
+sociable
+	gesellig
+easygoing
+	gelassen
+steady-nerved
+	nervenstark
+flighty
+	sprunghaft
+persistent
+	beharrlich
+hesitant
+	zögerlich
+decisive
+	entschlossen
+impatient
+	ungeduldig
+patient
+	geduldig
+homebody
+	häuslich
+wanderer
+	wanderlustig
+Curiosity
+	Neugier
+Reactivity
+	Reizbarkeit
+Steadiness
+	Beharrlichkeit
+watch
+	ansehen
+push
+	drücken
+pull
+	ziehen
+stop
+	anhalten
+drop
+	fallen lassen
+ask
+	bitten
+rest
+	ausruhen
+eat
+	essen
+hit
+	schlagen
+fidget
+	zappeln
+sleep
+	schlafen
+watch the {1}
+	{1} ansehen
+push the {1}
+	{1} drücken
+pull the {1}
+	{1} ziehen
+stop the {1}
+	{1} anhalten
+go to the {1}
+	zu: {1}
+back away from the {1}
+	zurückweichen: {1}
+pick up the {1}
+	{1} aufheben
+drop the {1}
+	{1} fallen lassen
+ask for help with the {1}
+	Um Hilfe bitten: {1}
+eat the {1}
+	{1} essen
+hit the {1}
+	{1} schlagen
+watch {1=}
+	{1} ansehen
+push {1=}
+	{1} streicheln
+pull {1=}
+	{1} ziehen
+stop {1=}
+	{1} anhalten
+go to {1=}
+	zu {1} gehen
+back away from {1=}
+	vor {1} zurückweichen
+ask for help with {1=}
+	bei {1} um Hilfe bitten
+hit {1=}
+	{1} schlagen
+walk west {1}
+	nach Westen gehen, {1}
+walk east {1}
+	nach Osten gehen, {1}
+towards {1=}
+	auf {1} zu
+finished
+	fertig
+arrived {1}
+	angekommen; {1}
+overall: {1#} ({2})
+	insgesamt: {1} ({2})
+breathless
+	atemlos
+better
+	besser
+worse
+	schlechter
+company
+	Gesellschaft
+it matters a great deal to them
+	ist ihm sehr wichtig
+it matters to them
+	ist ihm wichtig
+it matters a little
+	ist ihm etwas wichtig
+it hardly matters to them
+	ist ihm kaum wichtig
+here
+	hier
+{1#} visits, {2} there, last {3}
+	{1} {1?Besuch|Besuche}, {2} dort, zuletzt {3}
+{1#} visit, {2} there, last {3}
+	{1} Besuch, {2} dort, zuletzt {3}
+({1}): {2#} visits, {3} there, last {4}
+	({1}): {2} {2?Besuch|Besuche}, {3} dort, zuletzt {4}
+({1}): {2#} visit, {3} there, last {4}
+	({1}): {2} Besuch, {3} dort, zuletzt {4}
+hand
+	Hand
+button
+	Knopf
+nature
+	Natur
+plant
+	Pflanze
+egg
+	Ei
+food
+	Futter
+drink
+	Getränk
+dispensor
+	Automat
+dispenser
+	Automat
+implement
+	Werkzeug
+detritus
+	Abfall
+medicine
+	Medizin
+toy
+	Spielzeug
+weather
+	Wetter
+badplant
+	Giftpflanze
+nest
+	Nest
+badbug
+	Ungeziefer
+bug
+	Käfer
+badcritter
+	schädliches Tier
+critter
+	Tier
+seed
+	Samen
+leaf
+	Blatt
+root
+	Wurzel
+flower
+	Blume
+fruit
+	Frucht
+mover
+	Förderband
+lift
+	Aufzug
+computer
+	Computer
+mediabox
+	Medienkasten
+message
+	Nachricht
+leftright
+	Links-Rechts
+incubator
+	Brutkasten
+teleporter
+	Teleporter
+machine
+	Maschine
+kind {1#}
+	Art {1}
+thing {1#}
+	Ding {1}
+airlock
+	Luftschleuse
+hatch
+	Luke
+door
+	Tür
+vehicle
+	Fahrzeug
+submarine
+	U-Boot
+cart
+	Wagen
+raft
+	Floß
+boat
+	Boot
+head
+	Kopf
+body
+	Körper
+arms
+	Arme
+legs
+	Beine
+tail
+	Schwanz
+neck
+	Hals
+chin
+	Kinn
+hip
+	Hüfte
+knee
+	Knie
+shoulder
+	Schulter
+elbow
+	Ellbogen
+base
+	Ansatz
+joint
+	Gelenk
+ankle
+	Knöchel
+wrist
+	Handgelenk
+toe
+	Zehe
+end
+	Ende
+front
+	vorn
+back
+	hinten
+Skin
+	Haut
+Spleen
+	Milz
+Heart
+	Herz
+Liver
+	Leber
+Lung
+	Lunge
+Lungs
+	Lunge
+Kidney
+	Niere
+Kidneys
+	Nieren
+Bones
+	Knochen
+Muscle
+	Muskeln
+Muscles
+	Muskeln
+Gonad
+	Keimdrüse
+Stomach
+	Magen
+Tummy
+	Bauch
+Womb
+	Gebärmutter
+Pancreas
+	Bauchspeicheldrüse
+redder
+	röter
+greener
+	grüner
+bluer
+	blauer
+yellower
+	gelber
+pinker
+	rosiger
+no tint to see
+	keine Färbung zu sehen
+Tint: {1} than a plain norn.
+	Färbung: {1} als ein gewöhnlicher Norn.
+red to blue to green
+	Rot zu Blau zu Grün
+red to green to blue
+	Rot zu Grün zu Blau
+flounder
+	strampelt
+paddle
+	paddelt
+swim
+	schwimmt
+flutter
+	flattert
+fly
+	fliegt
+always
+	immer
+never
+	nie
+somewhat
+	ziemlich
+strongly
+	stark
+lonelier
+	einsamer
+angrier
+	wütender
+calmer
+	ruhiger
+bored
+	gelangweilt
+sleepier
+	schläfriger
+hungrier
+	hungriger
+stressed
+	gestresst
+rewarded
+	belohnt
+punished
+	bestraft
+early
+	früh
+late
+	spät
+fragile
+	anfällig
+hardy
+	robust
+less
+	weniger
+more
+	mehr
+neither
+	keines von beiden
+added
+	hinzugefügt
+you
+	du
+sometimes
+	manchmal
+nourishment
+	Nahrung
+ok {1}
+	{1}: in Ordnung
+fertile
+	fruchtbar
+({1#} days)
+	({1} {1?Tag|Tage})
+laid by a {1}, {2}; the egg is at {3#}, counting down to hatching
+	gelegt von einem {1}, {2}; das Ei liegt bei {3} und zählt bis zum Schlüpfen
+laid by a {1}, {2}; the egg is at {3#}, not counting down yet
+	gelegt von einem {1}, {2}; das Ei liegt bei {3} und zählt noch nicht
+Need for Pleasure
+	Verlangen nach Vergnügen
+Sex Drive
+	Paarungstrieb
+{1} Increase
+	{1} +
+{1} Decrease
+	{1} -
+{1} Echo
+	{1}, Echo
+Antigen {1#}
+	=
+Antibody {1#}
+	Antikörper {1}
+{1} Pheromone
+	Pheromon: {1}
+Mating Pheromone
+	Paarungspheromon
+Species Pheromone
+	Artpheromon
+Parent Pheromone
+	Elternpheromon
+Child Pheromone
+	Kindpheromon
+Sibling Pheromone
+	Geschwisterpheromon
+Opposite Sex Pheromone
+	Pheromon des anderen Geschlechts
+Zeetures on GitHub
+	Zeetures auf GitHub
+Research behind Zeetures
+	Forschung hinter Zeetures
+Debug
+	=
+Test
+	=
+high up
+	hoch oben
+low down
+	tief unten
+come
+	kommen
+run
+	laufen
+get
+	nehmen
+why
+	warum
+left
+	links
+right
+	rechts
+look
+	schauen
+what
+	was
+very
+	sehr
+really
+	wirklich
+extremely
+	äußerst
+seriously
+	ernsthaft
+intensely
+	heftig
+pain
+	Schmerz
+sad
+	traurig
+hungry
+	hungrig
+cold
+	kalt
+hot
+	heiß
+tired
+	müde
+sleepy
+	schläfrig
+lonely
+	einsam
+crowded
+	bedrängt
+scared
+	ängstlich
+angry
+	wütend
+friendly
+	freundlich
+hurt
+	verletzt
+choking
+	atemlos
+thirsty
+	durstig
+me
+	ich
+stay
+	bleiben
+{1}, and {2}
+	{1} und {2}
+Default
+	Standard
+Let creatures hop in this world.\nThe same as ticking "Creatures can hop" in File > Preferences > World.
+	Lässt Wesen in dieser Welt hüpfen.\nDasselbe wie der Haken bei „Wesen können hüpfen“ unter Datei > Einstellungen > Welt.
+Let creatures fly in this world.\nThe same as ticking "Creatures can fly" in File > Preferences > World.
+	Lässt Wesen in dieser Welt fliegen.\nDasselbe wie der Haken bei „Wesen können fliegen“ unter Datei > Einstellungen > Welt.
+o {1}
+	=
+an {1}
+	{1}
+pushing {1}
+	drückt: {1}
+pulling {1}
+	zieht: {1}
+stopping {1}
+	hält an: {1}
+going to {1}
+	geht zu: {1}
+backing away from {1}
+	weicht zurück: {1}
+picking up {1}
+	hebt auf: {1}
+dropping {1}
+	lässt fallen: {1}
+asking about {1}
+	fragt nach: {1}
+walking west past {1}
+	geht nach Westen, vorbei an: {1}
+walking east past {1}
+	geht nach Osten, vorbei an: {1}
+eating {1}
+	isst: {1}
+hitting {1}
+	schlägt: {1}
+sleeping by {1}
+	schläft neben: {1}
+themselves
+	sich selbst
+something
+	etwas
+sneezing
+	Niesen
+coughing
+	Husten
+sleepiness
+	Schläfrigkeit
+east
+	Osten
+west
+	Westen
+middle
+	Mitte
+arrived grew too strong
+	angekommen
+done {1#} times to this kind of thing
+	{1} Mal mit so etwas gemacht
+done {1#} time to this kind of thing
+	{1} Mal mit so etwas gemacht
+Pushing them most: {1}
+	Am meisten drängt: {1}
+fear
+	Angst
+hunger
+	Hunger
+boredom
+	Langeweile
+anger
+	Wut
+sex
+	Paarungstrieb
+suffocate
+	Ersticken
+thirst
+	Durst
+stress
+	Stress
+pleasure
+	Vergnügen
+{1} {2#} MB
+	{1} {2} MB
+Images
+	Bilder
+Genetics
+	Genetik
+Zeetures made
+	von Zeetures erstellt
+They have {1}.
+	Es hat {1}.
+; their genes leave them as their species' usual
+	; seine Gene lassen es so, wie es für seine Art üblich ist
+saved
+	gespeichert
+chosen when installed
+	wird bei der Installation gewählt
+air
+	Luft
+water
+	Wasser
+{1} One breed to start from.
+	{1} Eine Rasse zur Auswahl.
+{1} Two breeds to start from.
+	{1} Zwei Rassen zur Auswahl.
+{1} Three breeds to start from.
+	{1} Drei Rassen zur Auswahl.
+myoglobin
+	Myoglobin
+oxymyoglobin
+	Oxymyoglobin
+Phosphoglycerokinase
+	=
+Protease
+	=
+dDNA
+	=
+Alt+{1}
+	=
+Based on openC2e commit {1=}, {2} ({3#} commits after its v0.2 release).
+	Beruht auf openC2e, Commit {1} vom {2} ({3} Commits nach dessen Version 0.2).
+{1#} January {2#}
+	{1}. Januar {2}
+{1#} February {2#}
+	{1}. Februar {2}
+{1#} March {2#}
+	{1}. März {2}
+{1#} April {2#}
+	{1}. April {2}
+{1#} May {2#}
+	{1}. Mai {2}
+{1#} June {2#}
+	{1}. Juni {2}
+{1#} July {2#}
+	{1}. Juli {2}
+{1#} August {2#}
+	{1}. August {2}
+{1#} September {2#}
+	{1}. September {2}
+{1#} October {2#}
+	{1}. Oktober {2}
+{1#} November {2#}
+	{1}. November {2}
+{1#} December {2#}
+	{1}. Dezember {2}
+Jan {1#} {2#}
+	{1}. Januar {2}
+Feb {1#} {2#}
+	{1}. Februar {2}
+Mar {1#} {2#}
+	{1}. März {2}
+Apr {1#} {2#}
+	{1}. April {2}
+May {1#} {2#}
+	{1}. Mai {2}
+Jun {1#} {2#}
+	{1}. Juni {2}
+Jul {1#} {2#}
+	{1}. Juli {2}
+Aug {1#} {2#}
+	{1}. August {2}
+Sep {1#} {2#}
+	{1}. September {2}
+Oct {1#} {2#}
+	{1}. Oktober {2}
+Nov {1#} {2#}
+	{1}. November {2}
+Dec {1#} {2#}
+	{1}. Dezember {2}
+could
+	möglich
+should
+	empfohlen
+go
+	gehen
+hello
+	hallo
+good
+	gut
+bad
+	schlecht
+happy
+	glücklich
+home
+	Zuhause
+play
+	spielen
+kiss
+	Kuss
+music
+	Musik
+ball
+	Ball
+fish
+	Fisch
+carrot
+	Karotte
+cheese
+	Käse
+honey
+	Honig
+bee
+	Biene
+{1}  (open now)
+	{1}  (jetzt offen)
+{1}  (opens at launch)
+	{1}  (öffnet beim Start)
+{1}  (protected)
+	{1}  (geschützt)
+mind
+	Geist
+curiosity
+	Neugier
+
+@ Mind Kit
+rest
+	Ruhe
+company
+	Gesellschaft
+hot
+	Hitze
+cold
+	Kälte
+tired
+	Müdigkeit
+sleepy
+	Schläfrigkeit
+lonely
+	Einsamkeit
+crowded
+	Gedränge
+bored
+	Langeweile

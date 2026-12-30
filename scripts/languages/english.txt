@@ -8,6 +8,128 @@ The four who grew old together\n\nSad news, though I don't think it's a bug. Whi
 In this world, too, {1=} hatched together, grew old together, and reached the end together. {2}.
 {1=}\n\nThey were not born, but awakened, and the world that shrank from them taught them only solitude. Yet each found in the other the companion that heaven had denied, and, content, they went together into the dark.\n\n{2}
 
+# additions/recipes.txt
+Predator aura
+Others flee them.
+Others smell danger on this creature. They keep out of the creature's way, and grow afraid when the creature comes close.
+They pay for it in company: everyone keeps away, and they grow lonely.
+Presence
+strong
+Who flees them
+every creature
+their own kind
+other kinds
+Eases fear and pain.
+A soothing scent hangs about them while they are awake. Those near them grow less afraid and feel less pain, and the frightened seek them out.
+Easing others costs them: they take on some of the stress they soothe.
+gentle
+The frightened
+seek them out
+stay where they are
+Mood contagion
+Their moods spread.
+When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them.
+It runs both ways: they catch the fear, anger, and cheer of those near them, too.
+Which moods
+fear, anger and good cheer
+fear only
+fear and anger
+good cheer only
+Mimicry
+Smells like another kind.
+They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel.
+Their own kind smell something not quite right about them, and now and then turn them away.
+Smells like
+a grendel
+an ettin
+a norn
+Thrall scent
+Others serve them.
+Those who smell this creature want to serve them, following them about, bringing them food, and standing up for them when they are hurt. Over about an hour in their company, the servants grow used to the scent and the spell weakens; time apart renews it.
+Those who serve them neglect themselves, growing hungry and worn out, and the one served grows lazy.
+Who serves them
+The spell
+fades in an hour
+never fades
+Assimilation
+Converts others.
+They carry a germ that passes by touch and sneezes, or by the blows they strike, and slowly turns others, of any kind, into their own breed: one body part at a time (tail, arms, legs, body, then head), and then the genes of the turned, so the young of the turned are born the carrier's breed. The turned keep their names and memories, but their minds fall under the carrier's spell, and they follow and serve the carrier. Undoing it here cures every creature the carrier turned; undoing it on one who was turned cures that one.
+How fast
+a part a game day
+a part every few minutes
+a part a season
+It spreads
+by touch and sneezes
+by touch only
+by a blow
+Who passes it on
+they and all they turn
+they alone
+Antibodies
+cannot be fought off
+can be fought off
+Their minds
+the turned serve them
+the turned keep their minds
+Shield
+Learns to take a blow.
+Each time the same creature strikes them, it hurts them less, until it hardly hurts at all. A day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever.
+Learning to shield themselves takes strength: they tire and hunger sooner.
+How quickly
+each blow hurts half as much
+each blow hurts a quarter less
+Seasonal habits
+Hibernates, gathers.
+The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold.
+Winter takes its toll: they come out of it thin and very hungry in spring.
+Rhythm
+mild
+In winter
+sleeps long and huddles
+sleeps long
+huddles
+Never settles.
+They move on from wherever they have been lately, and grow restless when they keep still.
+Always moving on, they need longer to count another as a friend.
+How restless
+restless
+never still
+Imprinting
+Bonds to the first they see.
+When they wake, they bond to the first creature they see, or to the hand. They follow that one about and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch.
+Bonds and care
+Bonds to
+the first they see
+the first creature
+How strongly
+mildly
+Healer
+Tends the ill.
+The healer answers the ill, the hurt, the young, and the old of every kind, going to them, comforting them, and bringing them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness.
+Tending the ill, they now and then catch what they tend.
+Whom they tend
+every kind
+Their touch
+heals
+only comforts
+Defends the young.
+Whoever hurts a baby or a child carries a scent for half a minute. The guardian goes after them and strikes them, whatever their size, and between times keeps near the young.
+Guarding wears them out: they tire and hunger sooner, and fights hurt them more.
+Whose young
+their own kind's
+every kind's
+Between times
+near the young
+goes their own way
+Learns as one.
+They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same. A kiss from one of the hive brings another in, and passed down, a family becomes one hive.
+They share pain as well: when one of the hive is hurt, those near them feel a little of it.
+Reach
+within their scent
+the whole world
+A kiss brings in
+any kind
+
 # data/help/tips.txt
 Right-click a thing or a creature to pick it up, and right-click again to put it down. Move the mouse as you let go to throw it.
 To speak, type while a creature is near and press Return. Ctrl+R says the last thing you typed again.
@@ -4612,9 +4734,9 @@ Record a Clip...
 Films a few seconds of play, to show the people who\nmake Zeetures what went wrong.
 Sound Report...
 Missing sounds? Writes what the world asked to play,\nand your sound device, to a file on your Desktop\nfor you to send on the report page.
-on GitHub
 openC2e on the Web
-About
+About Zeetures...
+About Zeetures
 A fork of openC2e (from its commit dfcd46f2, 7 October 2026)
 Version {1} (built {2})
 Version {1} ({2})
@@ -4623,9 +4745,7 @@ Lead playtester: Caitlin Koi
 Playtester: Plague Bunni
 A labour of love by an old fan.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
-is a fork of openC2e, the open-source Creatures engine, by the developers below. openC2e
-is free software under the GNU Lesser General Public License 2.1, and so are
-'s changes to it.
+Zeetures is a fork of openC2e, the open-source Creatures engine, by the developers below. openC2e is free software under the GNU Lesser General Public License 2.1, and so are Zeetures's changes to it.
 Based on openC2e
 The game's art, sounds, and worlds come from your own copy of Creatures 2.
 The world's letters: Fusion Pixel Font by TakWolf (with Ark Pixel, Galmuri by Lee Minseo, and Cubic 11) and GNU Unifont by Roman Czyborra, Paul Hardy, and contributors, under the SIL Open Font License 1.1, and Markus Kuhn's public-domain misc-fixed fonts.
@@ -4644,10 +4764,10 @@ Dylan William Hardison (dylan)
 Sven Eckelmann
 Bertram Bourdrez (bbz)
 with contributions from expwnent, Michael Lynch, Shreddan, pushfoo, Jelle De Loecker, and callym.
-Research behind
 Check for Updates
 Save World As
 Name for the new world:
+{1} - Zeetures
 Save as Base World
 A base world is a starting point for new worlds. It keeps this world as it is now: its creatures, eggs, and objects, its preferences, and its kit layout.
 Name for the base world:
@@ -4693,8 +4813,7 @@ Pause
 Pause: stop the world
 Help: how to play, what this version adds, and every kit (F1)
 Web
-Web:
-on GitHub (downloads, what's new, and where to report a problem)
+Web: Zeetures on GitHub (downloads, what's new, and where to report a problem)
 Invisible
 Invisible Hand: creatures can't see the hand (click to show it again)
 Invisible Hand: hide the hand from creatures

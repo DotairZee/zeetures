@@ -1083,7 +1083,7 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 		focused = focused || fullRate;
 		Uint32 desired_ticks_per_frame = 1000 / (focused ? OPENC2E_MAX_FPS : OPENC2E_MIN_FPS);
 		Uint32 frame_end = SDL_GetTicks();
-		if (frame_end - last_frame_end < desired_ticks_per_frame) {
+		if (frame_end - last_frame_end < desired_ticks_per_frame && !g_unseenFrames) {
 			SDL_Delay(desired_ticks_per_frame - (frame_end - last_frame_end));
 		}
 		last_frame_end = SDL_GetTicks();
@@ -1150,7 +1150,7 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 					}
 				}
 			}
-		} else {
+		} else if (!g_unseenFrames) {
 			ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
 		}
 

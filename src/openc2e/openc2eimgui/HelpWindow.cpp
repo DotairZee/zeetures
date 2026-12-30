@@ -324,7 +324,9 @@ int drawLine(const Line& l, const std::vector<std::string>& marks) {
 	return clicked;
 }
 
+// (the Help is in English for now, whatever the program's language: UiLanguage.h)
 void drawTopic(const Topic& t, const std::vector<std::string>& marks) {
+	const ImGui::TextAsIs asIs;
 	ImGui::SetWindowFontScale(1.45f);
 	ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(GOLD), "%s", t.title.c_str());
 	ImGui::SetWindowFontScale(1.0f);
@@ -390,6 +392,7 @@ void DrawHelpSection(const std::string& topic, int section) {
 	if (t < 0)
 		return;
 	int go = -1;
+	const ImGui::TextAsIs asIs;
 	const auto [from, to] = sectionOf(s_topics[t], section);
 	for (size_t i = from + 1; i < to; i++)
 		if (const int clicked = drawLine(s_topics[t].lines[i], {}); clicked >= 0)
@@ -446,6 +449,7 @@ float HelpStepWords(const std::string& topic, int section, int step, float width
 		if (const size_t first = runs[0].text.find_first_not_of(' '); first != std::string::npos)
 			runs[0].text[first] = (char)std::toupper((unsigned char)runs[0].text[first]);
 	float high = 0;
+	const ImGui::TextAsIs asIs;
 	drawRuns(runs, {}, 0, width, &high);
 	if (draw)
 		if (const int clicked = drawRuns(runs, {}, ImGui::GetColorU32(ImGuiCol_Text), width); clicked >= 0)
@@ -558,6 +562,7 @@ void DrawHelpWindow() {
 		if (first < 0 || (inTitle && to_ascii_lowercase(s_topics[first].title).find(words[0]) == std::string::npos))
 			first = (int)i;
 		shown++;
+		const ImGui::TextAsIs asIs;
 		if (t.group != group) {
 			if (!group.empty())
 				ImGui::Spacing();

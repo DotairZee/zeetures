@@ -755,7 +755,9 @@ void DescriptionTab() {
 	BeginPanel("readme", ImVec2(0, -190), ImGuiChildFlags_Borders);
 	Heading("The readme, as the export will write it");
 	ImGui::PushTextWrapPos(0);
+	ImGui::g_TextAsIs++; // (as the file has it)
 	ImGui::TextUnformatted(Readme().c_str());
+	ImGui::g_TextAsIs--;
 	ImGui::PopTextWrapPos();
 	ImGui::EndChild();
 	BeginPanel("exportside", ImVec2(0, 0), ImGuiChildFlags_Borders);

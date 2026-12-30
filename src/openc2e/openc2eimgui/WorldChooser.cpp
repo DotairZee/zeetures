@@ -2,6 +2,7 @@
 #include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "common/devenv.h"
+#include "UiLanguage.h"
 
 #include "ClipRecorder.h"
 #include "Engine.h"
@@ -59,6 +60,8 @@ std::vector<WorldEntry> ListWorlds() {
 	std::sort(result.begin(), result.end(), [](const WorldEntry& a, const WorldEntry& b) {
 		return to_ascii_lowercase(a.name) < to_ascii_lowercase(b.name);
 	});
+	for (auto& w : result)
+		UiLanguage::keep(w.name);
 	return result;
 }
 

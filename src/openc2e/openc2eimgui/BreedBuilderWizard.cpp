@@ -178,9 +178,12 @@ bool DrawCard(const Card& c, ImVec2 size) {
 int Cards(const char* id, std::vector<Card> cards, int across, float least, float grow = 0, float from = 0) {
 	const float room = ImGui::GetContentRegionAvail().x;
 	for (auto& c : cards) { // (no word of a name is broken in two)
-		std::istringstream words(c.title);
+		std::istringstream words(UiLanguage::shown(c.title));
 		for (std::string word; words >> word;)
+		{
+			const ImGui::TextAsIs asIs;
 			least = std::max(least, ImGui::CalcTextSize(word.c_str()).x + 2 * PAD + 1);
+		}
 	}
 	while (across > 1 && (room - SPACE * (across - 1)) / across < least)
 		across--;
