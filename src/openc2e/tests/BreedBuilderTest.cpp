@@ -37,6 +37,26 @@ void Dab(Pic& p, int x0, int y0, int w, int h, std::array<uint8_t, 3> c) {
 
 } // namespace
 
+TEST(BreedBuilder, ProjectsKeepWhichInstalledBreedsTheyTakeFrom) {
+	Project p;
+	p.name = "Mixed Grendels", p.species = 1;
+	const int ax = breedSlotFromName("ax");
+	p.parts[1].from = ax;
+	p.sources[ax] = {"Snapper", "snapper-grendel-1.0.zip"};
+	Project back;
+	ASSERT_TRUE(Deserialize(Serialize(p), back));
+	ASSERT_EQ(back.sources.count(ax), 1u);
+	EXPECT_EQ(back.sources[ax].name, "Snapper");
+	EXPECT_EQ(back.sources[ax].file, "snapper-grendel-1.0.zip");
+	EXPECT_EQ(Serialize(back), Serialize(p));
+	// (no such breed here: said to be gone, and left as it was)
+	EXPECT_TRUE(Openc2eImgui::Builder::SourceGone(back, ax));
+	Openc2eImgui::Builder::SettleSources(back);
+	EXPECT_EQ(back.parts[1].from, ax);
+	// (one with none has no such line)
+	EXPECT_EQ(Serialize(Project{}).find("taken="), std::string::npos);
+}
+
 TEST(BreedBuilder, ProjectsKeepWhereTheirPartsAreFrom) {
 	Project p;
 	p.name = "Sapphire Norns", p.way = DRAWN, p.step = 5, p.refSlot = 7;

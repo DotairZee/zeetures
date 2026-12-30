@@ -1287,7 +1287,7 @@ void StartPage() {
 	const std::string settled = KindSettled();
 	for (int k = 0; k < 3; k++) {
 		static const char* const about[3] = {"Curious and friendly.", "Green, grumpy, and strong.", "Busy collectors of machines."};
-		const int n = (int)GameBreeds(k).size();
+		const int n = (int)StartBreeds(k).size();
 		static const char* const count[11] = {"No breeds", "One breed", "Two breeds", "Three breeds", "Four breeds", "Five breeds", "Six breeds", "Seven breeds", "Eight breeds", "Nine breeds", "Ten breeds"};
 		kinds[k].title = Capital(Plural(k)), kinds[k].on = s_proj.species == k, kinds[k].centred = true;
 		kinds[k].text = fmt::format("{} {} to start from.", about[k], n < 11 ? count[n] : fmt::format("{} breeds", n));
@@ -1299,10 +1299,10 @@ void StartPage() {
 		SetSpecies(k);
 
 	Section("Their pictures");
-	const auto& breeds = GameBreeds(s_proj.species);
+	const auto breeds = StartBreeds(s_proj.species);
 	std::vector<Card> ways(2);
 	ways[0].title = "Mix and colour", ways[0].on = WayNow() == MIXED;
-	ways[0].text = breeds.size() > 1 ? "Choose a head, body, limbs, and tail from the game's own breeds, and colour them. No drawing." : fmt::format("Start from the game's own {} and colour them. No drawing.", Kind(s_proj.species));
+	ways[0].text = breeds.size() > 1 ? "Choose a head, body, limbs, and tail from any breeds you have, and colour them. No drawing." : fmt::format("Start from the game's own {} and colour them. No drawing.", Kind(s_proj.species));
 	ways[0].why = breeds.empty() ? "This copy of the game has no breeds of that kind to start from." : "";
 	ways[1].title = "Draw them yourself", ways[1].on = WayNow() == DRAWN;
 	ways[1].text = "One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.";
@@ -1331,14 +1331,15 @@ void SwapPieces();
 const float SIDES = 215; // (what SideBySide takes, at its least)
 
 void MixPage() {
-	const auto& breeds = GameBreeds(s_proj.species);
+	const auto breeds = StartBreeds(s_proj.species);
 	const bool many = breeds.size() > 1;
-	if (Intro("Put them together", many ? "Start from a whole breed, then swap any piece for another breed's." : fmt::format("The game has one breed of {}. The next step makes yours different.", Kind(s_proj.species)), many)) {
+	if (Intro("Put them together", many ? "Start from a whole breed, the game's own or one you have installed, then swap any piece for another's." : fmt::format("The game has one breed of {}. The next step makes yours different.", Kind(s_proj.species)), many)) {
 		OneChange change;
 		for (auto& p : PIECES)
 			TakePiece(p, breeds[Any((int)breeds.size())].slot, false);
 	}
 	const bool sides = Spare(SIDES, SIDES) > 0;
+	// (the game's own, then those the player has installed: owner, 2026-12-29)
 	Heading("Start from");
 	std::vector<Card> cards;
 	for (auto& b : breeds) {
@@ -1347,7 +1348,7 @@ void MixPage() {
 		c.picture = [slot = b.slot](ImDrawList* dl, ImVec2 a, ImVec2 to) { PaintBreed(dl, a, to, s_proj.species, slot, s_previewFemale, std::max(1.f, (to.y - a.y) / 92)); };
 		cards.push_back(std::move(c));
 	}
-	if (const int k = Cards("breeds", cards, 5, 110, many ? 130 : 480); k >= 0) {
+	if (const int k = Cards("breeds", cards, breeds.size() > 10 ? 7 : 5, 110, many ? 130 : 480); k >= 0) {
 		OneChange change;
 		for (auto& p : PIECES)
 			TakePiece(p, breeds[k].slot, false);
@@ -1359,7 +1360,7 @@ void MixPage() {
 }
 
 void SwapPieces() {
-	const auto& breeds = GameBreeds(s_proj.species);
+	const auto breeds = StartBreeds(s_proj.species);
 	Section("Swap a piece");
 	if (!BeginBoxes("pieces", 4, 190))
 		return;

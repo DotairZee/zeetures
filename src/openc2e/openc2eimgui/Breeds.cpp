@@ -196,7 +196,7 @@ std::vector<BreedInfo>& KnownBreeds(bool rescan) {
 		}
 	}
 	// names and file lists of imported breeds
-	std::ifstream in(registryPath());
+	std::ifstream in(user.empty() ? fs::path() : registryPath()); // (none without a folder of the player's)
 	std::string line;
 	while (std::getline(in, line)) {
 		if (line.empty() || line[0] == '#')
@@ -237,7 +237,7 @@ std::vector<BreedInfo>& KnownBreeds(bool rescan) {
 	// breed-names.txt ("species|slot|name"; kept out of the engine: the
 	// names are the game's)
 	{
-		std::istringstream in(Additions::text("breed-names.txt")); // (the player's own, or the built-in one)
+		std::istringstream in(user.empty() ? std::string() : Additions::text("breed-names.txt")); // (the player's own, or the built-in one)
 		std::string line;
 		while (std::getline(in, line)) {
 			if (line.empty() || line[0] == '#')

@@ -1680,7 +1680,7 @@ Adds objects (COBs) to the world: toys, plants, food, machines, and anything els
 - **Doozer:** one of the game's own doozers, the little critters that teach the names of things, added by Zeetures. It always comes to the hand.
 - **Water fountain:** one of the game's own water fountains, for creatures to drink from, added by Zeetures. It always comes to the hand, and the hand can move it afterwards, unlike the fountain the world starts with. Built into every world, either is put in each world once, and then kept where it goes, like one you added.
 - **Baby's Milk:** a nursery machine for babies, after Lis Morris's Baby's Milk vendor from her Kai Norns, with pictures of its own. It stands beside the incubator. Press it, or let a baby press it, and it drops a bottle of milk out of its hatch (up to six lie about at once). A baby drinks from a bottle five times, and an empty bottle vanishes once it lands. Milk is good for every baby: each sip fills them up at once with goodness they need not digest, eases their loneliness and fear a little, as being fed by a parent does, so they learn that the bottle is good, and, like a mother's first milk, gives them a little of every antibody, which helps keep illness away for a while and then fades (it never makes a baby immune, nor cures one who is already ill). Kai babies, who cannot eat solid food until they are children, live on it: their sips are real milk, and a hungry one standing beside the machine is given a bottle without pressing it. Children and grown creatures do not want it: they do not see the bottles as food, and one made to drink finds it unpleasant and gets nothing from it. Any copy of the original vendor in a world is swapped for this one.
-- **Yo-yo:** a toy that hangs from the hand on a string, added by Zeetures. It always comes to the hand. Click where there is nothing to let the string out, and again to wind it in; right-click to put the yo-yo down. It falls, swings, and stops against floors and walls as any object does, so it also finds the ones you cannot see: carry it about, and where it comes to rest on nothing, with its string gone slack, there is an invisible floor.
+- **Yo-yo:** a toy that hangs from the hand on a string, added by Zeetures. It always comes to the hand. Click where there is nothing to let the string out, and again to wind it in; right-click to put the yo-yo down. Wound in, it goes wherever the hand goes. Let out, it falls, swings, and stops against floors and walls as any object does, so it also finds the ones you cannot see: let it out, carry it about, and where it comes to rest on nothing, with its string gone slack, there is an invisible floor.
 - **Remove from world** runs the object's own removal script, so every one of it goes, not only yours.
 - **Remove one...** takes out a single object: press it, then click the object in the world. The hand outlines what is under it and says whether a click removes it. Only objects added from the injector (or made by one that was) can go this way; right-click or press Esc to stop.
 
@@ -1872,8 +1872,8 @@ New to it? The [[Breed Builder Tutorial]] takes you from a first breed in ten mi
 
 ### Step by step
 
-- **1. Start:** norn, grendel, or ettin; a name; and whether to mix the game's own breeds or draw your own.
-- **2. Look:** choose whose head, body, arms, legs, and tail they have, or bring in your drawings.
+- **1. Start:** norn, grendel, or ettin; a name; and whether to mix breeds you have or draw your own.
+- **2. Look:** start from any breed of their kind, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. Or bring in your drawings.
 - **3. Colour:** colours for all of them, or for the females alone.
 - **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 - **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
@@ -1908,9 +1908,9 @@ A breed that flies on wings on its body can have a second drawing of the body, w
 
 - **Test in Game:** one of them goes in your hand, to put down anywhere. They cannot have young, and are gone when the game closes. If you made them to fly or hop, they do so here even in a world where creatures do not.
 - **Install in Game:** adds the breed to your game. The [[Hatchery]] then has their eggs.
-- **Export Zip:** one file for other players, who bring it in through the Hatchery's Breeds tab. Parts taken from the game's own breeds are not in it: each player's own copy of Creatures 2 supplies those.
+- **Export Zip:** one file for other players, who bring it in through the Hatchery's Breeds tab. Parts taken from other breeds are not in it. Each player's own copy of Creatures 2 supplies the game's; for those of a breed you installed, they need that breed installed first, and the zip's readme says which.
 
-All fourteen parts are needed before a breed can go into the game.
+All fourteen parts are needed before a breed can go into the game. A part from a breed you have since removed counts as missing until you install that breed again, or choose another; a breed already in the game keeps its pictures.
 
 ### What is in their genes
 
@@ -1926,41 +1926,11 @@ All that a breed is given is in its genes, so its young have it too, and pass it
 
 **Advanced** has everything else, for the same breed: each age, view, and feeling drawn by hand, joints, the genome, rules of their own (see [[Pheromone Guide]]), and the voice in detail. **Step by Step** goes back.
 
-**Sprite sheet**, on the Sprites tab, puts an age and sex of the breed on one picture: all of them, every part, and every face, from the side, the front, and the back. **Save This Age...** saves the one shown; **Save Every Age...** saves a sheet for each age with pictures of its own (not those that wear another age's, resized). The size is the game's own, or 2 or 4 times that. A part still to draw is there as a grey shape.
+**Sprite sheet**, on the Sprites tab, puts an age and sex of the breed on one picture: all of them, every part, and every face, from the side, the front, and the back. **Save This Age...** saves the one shown; **Save Every Age...** saves a sheet for each age with pictures of its own (not those that wear another age's, resized). The size is the game's own, or 2 or 4 times that. A part still to draw is there as a grey shape; with **Undrawn parts**, choose any breed to have its pictures there instead, and leave what you have drawn as it is.
 
 To change them, or to make a new breed, paint over any of the pictures in a paint program, each in its place, and bring the sheets back with **Bring in Sheets...**, one or several at once. What you changed takes the place of what they had; in a new breed, all of it is brought in. A sheet has one angle from the side; the others are made from it, in place of any there were. Keep the squares at the foot of the sheet: they say where the parts join, and whose age and sex it is. The three whole ones at the top are only to look at. Untick **Labels** for the pictures alone, see-through round them; a sheet like that can't be brought back.
 
 The pictures belong to whoever drew them: ask before you share a breed made from them.
-
-A breed that flies on wings on its body can have a second drawing of the body, with the wings open, shown only from take-off to landing: a beetle, say, whose wing cases are shut as it walks. In Advanced, on the Sprites tab, choose the Body, then **Open, in flight** beside Wings. Place its joints on the same spots of the body as in the usual drawing, however far the wings reach. To make the wings beat, draw them in two to four positions, from up to down: they go there and back through them as long as they fly. **Speed** sets how fast: Butterfly, Bird, or Bee.
-
-### Trying, keeping, and sharing
-
-- **Test in Game:** one of them goes in your hand, to put down anywhere. They cannot have young, and are gone when the game closes. If you made them to fly or hop, they do so here even in a world where creatures do not.
-- **Install in Game:** adds the breed to your game. The [[Hatchery]] then has their eggs.
-- **Export Zip:** one file for other players, who bring it in through the Hatchery's Breeds tab. Parts taken from the game's own breeds are not in it: each player's own copy of Creatures 2 supplies those.
-
-All fourteen parts are needed before a breed can go into the game.
-
-### What is in their genes
-
-All that a breed is given is in its genes, so its young have it too, and pass it on.
-
-- **Habits:** at Nature, choose whose they have: none, a grendel's of one kind, or an ettin's. In Advanced, on the Genome tab's **Habits and family** page, set each habit by itself, from never to strongly: a norn who minds the eggs, or an ettin who never hoards. See [[Grendel and ettin personalities]] for what they do.
-- **Founders:** unrelated, from a small herd, or all of one family. Related founders suit a rare breed, but their line weakens sooner when bred only with itself (see [[Breeding and eggs]], Inbreeding).
-- **Growing up** (Advanced, Habits and family): how soon they age, how grown their brain is when they hatch, and how well it stands up to harm.
-- **Hidden weaknesses** (the same page): which harmful genes the first of them carry unseen.
-- **White patches** (Advanced, Colour): where a piebald one is white.
-
-### Advanced
-
-**Advanced** has everything else, for the same breed: each age, view, and feeling drawn by hand, joints, the genome, rules of their own (see [[Pheromone Guide]]), and the voice in detail. **Step by Step** goes back.
-
-**Sprite sheet**, on the Sprites tab, puts the breed on one picture: all of them, every part, and every face, from the side, the front, and the back, at the age and sex you choose. **Save as PNG...** saves it, at the game's own size or 2 or 4 times that. A part still to draw is there as a grey shape.
-
-To change them, or to make a new breed, paint over any of its pictures in a paint program, each in its place, and bring the sheet back with **Bring in a Sheet...** What you changed takes the place of what they had; in a new breed, all of it is brought in. The sheet has one angle from the side; the others are made from it, in place of any there were. Keep the squares at the foot of the sheet: they say where the parts join, and whose age and sex it is. The three whole ones at the top are only to look at. Untick **Labels** for the pictures alone, see-through round them; a sheet like that can't be brought back.
-
-The pictures belong to whoever drew them: ask before you share a breed made from someone else's.
 
 ## Breed Builder Tutorial
 

@@ -20,6 +20,7 @@
 #include <ctime>
 #include <fmt/format.h>
 #include <map>
+#include <set>
 
 namespace fs = std::filesystem;
 
@@ -57,7 +58,7 @@ std::vector<SpriteBlock> Blocks(int age, bool female, bool guides) {
 	auto frame = [&](SpriteBlock& b, int part, int key) {
 		const std::vector<Pic>* frames = nullptr;
 		const std::vector<std::vector<Pt>>* joints = nullptr;
-		const bool mine = Mine(part, female);
+		const bool mine = Mine(part, female) && !SourceGone(s_proj, PartOf(part, female).from); // (from a breed that is not installed any more: grey)
 		if (PartOf(part, female).from == LEFT_OUT || (!mine && !guides) || !ShownPart(part, age, female, frames, joints) || key >= (int)frames->size() || key % 10 >= (int)joints->size())
 			return add(b, part, key, Pic(), {}, false);
 		add(b, part, key, (*frames)[key], (*joints)[key % 10], !mine);
@@ -67,7 +68,7 @@ std::vector<SpriteBlock> Blocks(int age, bool female, bool guides) {
 		std::string pose = STANDING;
 		pose[0] = facing;
 		auto placed = PlaceParts(age, female, pose);
-		std::erase_if(placed, [&](const Placed& p) { return !Mine(p.part, female); });
+		std::erase_if(placed, [&](const Placed& p) { return !Mine(p.part, female) || SourceGone(s_proj, PartOf(p.part, female).from); });
 		whole.pics.push_back(PaintParts(placed));
 	}
 	out.push_back(std::move(whole));
@@ -554,6 +555,50 @@ void TakeSpriteSheet() {
 		s_message = fmt::format("Couldn't save {}.", got.string());
 }
 
+// whose pictures the sheet has of the parts not drawn: none (grey shapes), or
+// any breed's there is (owner, 2026-12-29: "how do I make it so this extracts
+// the actual sprites, and not just outlines?")
+void UndrawnMenu() {
+	std::vector<int> parts;
+	std::set<int> from;
+	for (int i = 0; i < 14; i++)
+		if (const Part pt = PartOf(i, s_previewFemale); !pt.drawn() || pt.from != NOT_TAKEN) {
+			parts.push_back(i);
+			if (pt.from != LEFT_OUT || (i != 6 && i != 13)) // (a breed with no tail)
+				from.insert(pt.from);
+		}
+	const char* const label = "Undrawn parts";
+	Along(TextWidth(label) + 8 + 230, 18);
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextColored(ImColor(GOLD), "%s", label);
+	ImGui::SameLine(0, 8);
+	ImGui::SetNextItemWidth(230);
+	ImGui::BeginDisabled(parts.empty());
+	const int now = from.size() == 1 ? *from.begin() : LEFT_OUT;
+	const std::string shown = parts.empty() ? "None: all are drawn" : from.size() > 1 ? "From several breeds" : now >= 0 ? TakenName(s_proj.species, now) + (SourceGone(s_proj, now) ? " (not installed)" : "") : "Grey shapes";
+	if (ImGui::BeginCombo("##undrawn", shown.c_str(), ImGuiComboFlags_HeightLarge)) {
+		auto offer = [&](const std::string& name, int slot, bool tail) {
+			if (!ImGui::Selectable(fmt::format("{}##{}", name, slot).c_str(), slot == now) || slot == now)
+				return;
+			OneChange change;
+			for (int i : parts)
+				SetFrom(i, s_previewFemale, (i == 6 || i == 13) && !tail ? LEFT_OUT : slot);
+		};
+		offer("Grey shapes", NOT_TAKEN, true);
+		bool installed = false;
+		for (auto& b : StartBreeds(s_proj.species)) {
+			if (b.installed != installed)
+				ImGui::Separator();
+			installed = b.installed;
+			offer(b.name, b.slot, b.tail);
+		}
+		ImGui::EndCombo();
+	}
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGuiUtils::SetTooltip("What the parts you have not drawn are: a grey shape each, to draw over, or the pictures of any breed you have, the game's or installed. The breed being made wears them too. What you have drawn is kept.");
+}
+
 void SpriteSheetView() {
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "Age ");
@@ -576,6 +621,7 @@ void SpriteSheetView() {
 	ImGui::Checkbox("Labels", &s_labels);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("What each picture is, on a plain page, with a grey shape for each part still to draw. The sheet can be brought back in.\nWithout them, the pictures alone, see-through round them: to look at or use elsewhere.");
+	UndrawnMenu();
 	static Pic page;
 	static std::vector<int> stages;
 	static std::tuple<int, int, bool, bool, float> of{-1, 0, false, false, 0.f};

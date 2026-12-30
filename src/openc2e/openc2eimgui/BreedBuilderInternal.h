@@ -147,6 +147,10 @@ struct TintGenes {
 };
 enum Way { MIXED, // from pieces of the game's own breeds
 	DRAWN }; // the player's drawings
+// an installed breed some part is taken from, to find it again by
+struct Source {
+	std::string name, file; // (the file it was installed from)
+};
 struct Project {
 	std::string name;
 	int species = 0;
@@ -156,6 +160,7 @@ struct Project {
 	int step = 0; // ... and the furthest step reached, 1-7 (0: never opened there)
 	Part parts[14]; // the males', and the females' but for hers
 	Hers hers[14];
+	std::map<int, Source> sources; // by slot: those parts are from that are not the game's own
 	std::array<std::map<int, Paint>, 3> paint; // [Who][part]: a sex's own, else BOTH's
 	bool paintEyes = false; // (else a painted head keeps its eyes)
 	// the genome: one to start from ("" the species' ordinary one, else a
@@ -364,9 +369,15 @@ struct GameBreed {
 	int slot = 0;
 	std::string name;
 	bool tail = true;
+	bool installed = false; // (by the player: StartBreeds only)
 };
 const std::vector<GameBreed>& GameBreeds(int species);
 const GameBreed* FindGameBreed(int species, int slot);
+// ... and those the player has installed: all that a new one can start from
+std::vector<GameBreed> StartBreeds(int species);
+void NoteSource(Project& p, int from); // (a part is taken from it now)
+bool SourceGone(const Project& p, int from); // the installed breed that was there is not
+void SettleSources(Project& p); // finds those that are in another slot now
 extern bool s_whole;
 extern std::string s_goTab, s_goPage;
 extern bool s_previewFemale; // the toggle: which sex is worked on, shown, heard, and tested
@@ -508,6 +519,7 @@ bool TestButton(const std::string& missing); // Test in Game (true: clicked), or
 bool Install(std::string& msg);
 bool LayEgg(std::string& msg);
 extern int s_testGenome, s_testAge;
+std::string Stem(int pi, int species, bool female, int age, int slot); // a part's file: "a45ax"
 std::string TakenName(int species, int slot); // "Hebe"
 const PartSet& PartsOf(int slot, int pi, int age, bool female); // one of the game's breeds', as its files have them
 const PartSet& PartsOf(int species, int slot, int pi, int age, bool female); // ... of any kind

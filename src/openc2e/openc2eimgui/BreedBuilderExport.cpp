@@ -109,6 +109,24 @@ std::vector<std::string> OwnThings() {
 	return out;
 }
 
+// "Hebe, Kai, and Mer"
+std::string Together(const std::vector<std::string>& v) {
+	std::string s;
+	for (size_t i = 0; i < v.size(); i++)
+		s += (!i ? "" : v.size() == 2 ? " and " : i + 1 < v.size() ? ", " : ", and ") + v[i];
+	return s;
+}
+
+// the installed breeds some parts are from, which whoever has the zip needs
+std::vector<std::string> InstalledSources() {
+	std::set<std::string> names;
+	for (int i = 0; i < 14; i++)
+		for (bool female : {false, true})
+			if (const int from = PartOf(i, female).from; s_proj.sources.count(from))
+				names.insert(TakenName(s_proj.species, from));
+	return {names.begin(), names.end()};
+}
+
 std::string Readme() {
 	const BreedTraits::Traits& t = s_proj.traits;
 	std::string title = BreedName();
@@ -127,8 +145,9 @@ std::string Readme() {
 		s += "\n";
 	}
 	s += "Installing\n" + Wrapped("They need Zeetures. In the game: the Hatchery, Breeds, Import, then this zip. Their eggs then appear in the Hatchery. They do not work in the original Creatures 2.", 72, "  ") + "\n";
+	const auto others = InstalledSources();
 	if (std::any_of(std::begin(LIST), std::end(LIST), [](int i) { return PartOf(i, false).from >= 0 || PartOf(i, true).from >= 0; }))
-		s += "Their pictures\n" + Wrapped("Some of their parts are those of the game's own breeds. None of the game's pictures are in this zip: Zeetures takes them from your own copy of Creatures 2.", 72, "  ") + "\n";
+		s += "Their pictures\n" + Wrapped("Some of their parts are those of other breeds, whose pictures are not in this zip: Zeetures takes the game's own from your copy of Creatures 2." + (others.empty() ? "" : fmt::format(" Others are from {}: install {} first, then this.", Together(others), others.size() == 1 ? "that breed" : "those breeds")), 72, "  ") + "\n";
 	if (!t.credits.empty())
 		s += "Credits\n" + Wrapped(t.credits, 72, "  ") + "\n";
 	s += "Sharing\n" + Wrapped(std::string(BreedTraits::sharingChoices()[t.sharing]) + ".", 72, "  ");
@@ -143,10 +162,10 @@ std::string Readme() {
 
 } // namespace
 
-// A breed with parts of the game's own breeds is shared without them: the zip
-// says which breeds' they are, and in what colours and size, and the other
-// player's own copy of the game supplies the pictures (owner's ground rule:
-// the game's files are never passed on)
+// A breed with parts of other breeds is shared without them: the zip says
+// which breeds' they are, and in what colours and size, and the other
+// player's own copy supplies the pictures (owner's ground rule: the game's
+// files are never passed on; nor are another maker's)
 const char* const MIX_FILE = "mix.zeetures";
 
 namespace {
@@ -170,6 +189,7 @@ std::string MixText(int slot) {
 	Project mix;
 	mix.name = "mix";
 	mix.species = s_proj.species, mix.slot = slot, mix.refSlot = s_proj.refSlot;
+	mix.sources = s_proj.sources;
 	mix.paint = s_proj.paint, mix.paintEyes = s_proj.paintEyes;
 	if (auto size = s_proj.dials.find("size"); size != s_proj.dials.end())
 		mix.dials.insert(*size);
@@ -188,20 +208,22 @@ std::vector<std::pair<std::string, Bytes>> FilesOfMix(const std::string& text, s
 		return files;
 	}
 	const auto& breeds = GameBreeds(mix.species);
-	std::set<int> lacking;
+	std::set<std::string> lacking;
+	SettleSources(mix); // (an installed breed: by its name, wherever this player has it)
 	std::vector<int*> froms;
 	for (auto& p : mix.parts)
 		p.ages.clear(), p.flight.clear(), froms.push_back(&p.from); // (it has no drawings, whatever it says)
 	for (auto& h : mix.hers)
 		h.ages.clear(), h.flight.clear(), froms.push_back(&h.from);
 	for (int* from : froms) {
-		if (*from >= 0 && !FindGameBreed(mix.species, *from)) {
-			lacking.insert(*from);
+		const auto known = mix.sources.find(*from);
+		if (*from >= 0 && (known != mix.sources.end() ? SourceGone(mix, *from) : !FindGameBreed(mix.species, *from))) {
+			lacking.insert(known != mix.sources.end() && !known->second.name.empty() ? known->second.name : "one of the breeds");
 			*from = breeds.empty() ? NOT_TAKEN : FindGameBreed(mix.species, DefaultReference(mix.species)) ? DefaultReference(mix.species) : breeds[0].slot;
 		}
 	}
 	if (!lacking.empty())
-		note = breeds.empty() ? "Your copy of the game has none of the breeds they are mixed from, so those parts are missing." : fmt::format("Your copy of the game lacks {} of the breeds they are mixed from: {} takes the place of those parts.", lacking.size(), FindGameBreed(mix.species, DefaultReference(mix.species)) ? FindGameBreed(mix.species, DefaultReference(mix.species))->name : breeds[0].name);
+		note = breeds.empty() ? "Your copy of the game has none of the breeds they are mixed from, so those parts are missing." : fmt::format("Some of their parts are from {}, which you do not have: {}'s take their place. To have them as they were made, install {} first, then import this again.", Together({lacking.begin(), lacking.end()}), FindGameBreed(mix.species, DefaultReference(mix.species)) ? FindGameBreed(mix.species, DefaultReference(mix.species))->name : breeds[0].name, lacking.size() == 1 ? "that breed" : "those breeds");
 	if (mix.refSlot < 0 || !FindBreed(mix.species, mix.refSlot))
 		mix.refSlot = DefaultReference(mix.species);
 	const int slot = mix.slot;
@@ -357,7 +379,8 @@ void ExportWindow() {
 			(g.key.rfind("recipe:", 0) == 0 ? recipes : gifts)++;
 		const auto changes = ChangesInWords();
 		const int own = 14 - TakenParts();
-		row("Pictures and body data", true, own == 14 ? std::string("392 files: 14 parts at 7 ages, for both sexes") : fmt::format("{}which of the game's breeds {} part{} from: other players' own games supply those pictures", own ? fmt::format("{} files for the {} you drew, and ", own * 28, own) : "", 14 - own, own == 13 ? " is" : "s are"));
+		const auto others = InstalledSources();
+		row("Pictures and body data", true, own == 14 ? std::string("392 files: 14 parts at 7 ages, for both sexes") : fmt::format("{}which breeds {} part{} from, not their pictures: other players' own copies supply those{}", own ? fmt::format("{} files for the {} you drew, and ", own * 28, own) : "", 14 - own, own == 13 ? " is" : "s are", others.empty() ? "" : fmt::format(". They need {} installed first", Together(others))));
 		if (t.flight == Flight::BODY_WINGS) {
 			const size_t open = TraitsForGame().flightPictures.size();
 			row("Wings open in flight", open > 0, open ? fmt::format("{} files: their body at 7 ages, for both sexes{}", open * 2, open > 14 ? fmt::format(", in {} positions of the wings", open / 14) : "") : FlightDrawn() ? "left out: their joints are not all placed" : "none: they fly in their usual pictures");
@@ -432,7 +455,8 @@ std::vector<Item> MakeList() {
 		const std::string name = std::string(PARTS[i].name) + (female ? " (females)" : "");
 		const bool ok = std::none_of(missing.begin(), missing.end(), [&](auto& m) { return m.rfind(PARTS[i].name, 0) == 0 && (m.size() == std::strlen(PARTS[i].name) || m[std::strlen(PARTS[i].name)] == ' ') && (!female || m.find("(males)") == std::string::npos); });
 		if (pt.from != NOT_TAKEN) {
-			add("Pictures", NEEDED, true, "", name + (pt.from == LEFT_OUT ? ": they have no tail" : ": the game's own, " + TakenName(s_proj.species, pt.from)), "Sprites").part = i;
+			const std::string whose = TakenName(s_proj.species, pt.from);
+			add("Pictures", NEEDED, !SourceGone(s_proj, pt.from), name + ": from " + whose + ", which is not installed any more", name + (pt.from == LEFT_OUT ? ": they have no tail" : s_proj.sources.count(pt.from) ? ": from " + whose : ": the game's own, " + whose), "Sprites").part = i;
 			continue;
 		}
 		add("Pictures", NEEDED, ok, name + (pt.drawn() ? ": a side view's joints are not placed" : ": not drawn"), name + ": drawn, with its joints", "Sprites").part = i;
