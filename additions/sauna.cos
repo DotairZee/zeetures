@@ -262,6 +262,14 @@ scrp 2 8 201 1
 * the valve turns, about once round
   anim [02460246024602460]
   wait 17
+* (whoever has gone from beside the lift by now is not taken: they were put
+* on it from wherever they were; reported by late, 2026-12-29. At once, up to
+* their boarding: nobody can go between the two)
+  inst
+  setv var7 650 setv var8 910 setv var9 1780 setv ov14 1865
+  gsub still
+  enum 2 3 298 setv var9 targ next
+  targ ownr
 * with nobody to take in: a puff of steam, and that is all
   doif ov13 eq 0
     new: simp zssj 6 0 9100 0 setv cls2 2 3 295 setv attr 0 mvto 815 1786 anim [012345] tick 7
@@ -294,6 +302,7 @@ scrp 2 8 201 1
     targ ownr
     addv ov14 1
   repe
+  slow
   targ var3
   anim [12345678]
   setv var7 9
@@ -302,6 +311,12 @@ scrp 2 8 201 1
   setv var7 10
   setv var8 1
   gsub up
+* (nor is one that left the lift, or was taken off it, on the way up)
+  inst
+  setv var7 690 setv var8 850 setv var9 1680 setv ov14 1760
+  gsub still
+  enum 2 3 298 setv var9 targ next
+  targ ownr
 * 3. each onto its seat, the first's head behind the porthole's glass (the
 * middle of the glass at y 1591, its head about a fifth of its height down),
 * and the lift back down
@@ -323,6 +338,7 @@ scrp 2 8 201 1
     targ ownr
     addv ov14 1
   repe
+  slow
   setv var7 12
   setv var8 0
   gsub down
@@ -476,6 +492,40 @@ scrp 2 8 201 1
   doif ov14 eq 2
     setv var0 ov12
   endi
+  retn
+* those taken who are no longer there are forgotten: there, their middle is
+* between x VAR7 and VAR8 and their feet between y VAR9 and OV14 (which it
+* uses, and VAR0); OV13 how many are left
+  subr still
+  targ ownr
+  setv var6 ov14
+  setv ov13 0
+  setv ov14 0
+  reps 3
+    gsub rider
+    doif var0 ne 0
+      setv var5 0
+      targ var0
+      doif posx gt var7 and posx lt var8 and posb gt var9 and posb lt var6
+        setv var5 1
+      endi
+      targ ownr
+      doif var5 eq 1
+        addv ov13 1
+      else
+        doif ov14 eq 0
+          setv ov10 0
+        endi
+        doif ov14 eq 1
+          setv ov11 0
+        endi
+        doif ov14 eq 2
+          setv ov12 0
+        endi
+      endi
+    endi
+    addv ov14 1
+  repe
   retn
 * VAR5 where on the lift that one stands: the middle, then west, then east
   subr spot
