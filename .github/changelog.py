@@ -1023,6 +1023,13 @@ VERSIONS = [
      "floors; a bar for how two creatures feel about each other; lightning "
      "that lights up what is around it; air that shimmers over the "
      "volcano's lava; and many fixes."),
+    ("0.109.0", "1ac1e600",
+     "A hundred quirks: small ways each creature can differ, some from their "
+     "family, some by chance, and some learned from life; a Popularity tab "
+     "that ranks everyone by how they feel about you; hungry Kai babies who "
+     "seek out milk; a rooms layer; tennis balls within reach at last; and "
+     "fixes to the incubator, lifts, and locked objects. With thanks to the "
+     "playtester late."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

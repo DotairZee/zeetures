@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1603 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1610 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.109.0](#version-01090): 7 commits, 30 December 2026
 - [0.108.0](#version-01080): 19 commits, 29 December 2026
 - [0.107.0](#version-01070): 6 commits, 29 December 2026
 - [0.106.0](#version-01060): 26 commits, 29 December 2026
@@ -236,6 +237,66 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.109.0
+
+A hundred quirks: small ways each creature can differ, some from their family, some by chance, and some learned from life; a Popularity tab that ranks everyone by how they feel about you; hungry Kai babies who seek out milk; a rooms layer; tennis balls within reach at last; and fixes to the incubator, lifts, and locked objects. With thanks to the playtester late.
+
+### 30 December 2026
+
+#### Version 0.109.0
+
+[`1ac1e600`](https://github.com/DotairZee/zeetures/commit/1ac1e6005bf2d70a447472aa3d7e024762662544)
+
+#### A hundred quirks, and tennis balls within reach
+
+[`f9d9a3dd`](https://github.com/DotairZee/zeetures/commit/f9d9a3dddb4f4f25afe6be06b4c7a426bf3d7ea3)
+
+- Creatures have quirks: a hundred small ways to differ, such as ball-mad, night owl, sleepwalker, generous, or afraid of heights. Nobody shows more than four, and needs come first.
+- 28 run in the family, 30 are partly inherited, 18 are pure chance, and 24 are learned from life. Learned fears wear off in time. All are written in the genes, so they go with an exported creature.
+- See them on the Health Kit's Body page and the Owner's Kit's Temperament page. The Cryolab adds or removes them. The Breed Builder gives them to a whole breed (step by step, or Genome &gt; Quirks in Advanced). Preferences &gt; World turns them off.
+- 21 new achievements, and a Help topic with all hundred.
+- Some toys, the start world's tennis balls among them, lay one pixel below every creature's reach, so nobody could play with them. Creatures now reach things lying just below their feet.
+- The idea, and the generous and caretaker quirks, are from the playtester "late".
+
+#### Milk-seeking: a gene that sends hungry babies to find milk
+
+[`9ac0cbbe`](https://github.com/DotairZee/zeetures/commit/9ac0cbbe8276411e1703024f9546558ff8c1e45b)
+
+- Every Kai Norn has it, those in older worlds too. A hungry Kai baby heads for the nearest milk: a parent with some to give, a bottle, or the Baby's Milk dispenser, even from out of sight.
+- One copy is enough, and it is inherited. The Health Kit's Body tab shows it, or its lack in a baby who lives on milk, and the Breed Builder can give it to any breed or leave it out.
+- Babies who can digest only milk no longer follow the smell of solid food.
+- Help covers all of this, the Popularity tab, and what becomes of fruit left in lifts.
+
+#### Fix eggs, fruit, and locks: the incubator, lifts, and the milk dispenser
+
+[`b766c489`](https://github.com/DotairZee/zeetures/commit/b766c4891ab7b979a1f39471c1c146bf05e8dab5)
+
+- The incubator takes one egg at a time: a second one, by hand or from the Hatchery, is refused until the first has hatched and its baby is out. (Reported by late)
+- The halo stays over the head of a creature carried quickly by the hand. (Reported by late)
+- Fruit, seeds, and roots left in a lift, a boat, or the incubator wither away after two and a half minutes instead of staying there forever.
+- The Baby's Milk dispenser stays where it is put, or where the hand first places it, unless stationary objects are made movable in Preferences.
+- An object locked in place stays locked with that preference off, too.
+
+#### Popularity tab in the Observation Kit
+
+[`905f6042`](https://github.com/DotairZee/zeetures/commit/905f60429e8b7ac9c80cf522a83bb7d5049fc8e9)
+
+- Every creature in the world by how they feel about the hand, in two scrolling lists side by side: those who like you most, and those who like you least. Point at one to see why, or click to select them and go to them. (Idea: late)
+- New achievement: Crowd Pleaser.
+
+#### The hidden floor in the sky by the great tree's treehouse is gone
+
+[`1c026998`](https://github.com/DotairZee/zeetures/commit/1c0269981a7e1046e602dff8ffa36cc62b55e0a2)
+
+- Two of the sky's rooms met there with no doorway between them, so a strip of air 46 pixels wide, above the treehouse's landing, held up whatever fell on it. Things fall through it now, down to the landing. Found by late, a playtester, with the yo-yo. It was the only gap of its kind in the sky.
+
+#### Preferences: a rooms layer, on or off
+
+[`1acee7c6`](https://github.com/DotairZee/zeetures/commit/1acee7c6f2f529ad68f4a4ff44bb0af44da9b5e3)
+
+- Preferences &gt; Display has a "Rooms layer" checkbox, which outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not. It is off to begin with, and each world remembers it.
+- Photos and the Creature's View leave the outlines out.
 
 ## Version 0.108.0
 
