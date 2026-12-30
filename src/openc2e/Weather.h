@@ -110,6 +110,10 @@ float mixNow();
 unsigned int spellEnds();
 // under the open sky there (rain, hail and snow reach it)
 bool openSky(float wx, float wy);
+// the wind a windsock there shows (WNDX for 2 9 6): its room's own, from the
+// air pressure, unless a storm blows, always eastward, out in the open
+int windsockWind(Agent* sock, int roomWind);
+int stormOverRoomWind(int roomWind, float storm); // (the sum alone)
 // the share of a room under the open sky (0-1)
 float roomOpenness(Room* r);
 // each world tick: wetting and drying, cold, heat, hail, storms, huddling

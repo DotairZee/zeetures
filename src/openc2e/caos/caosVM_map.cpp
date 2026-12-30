@@ -24,6 +24,7 @@
 #include "MapEdits.h"
 #include "MetaRoom.h"
 #include "Room.h"
+#include "Weather.h"
 #include "World.h"
 #include "caosVM.h"
 #include "creatures/Breeding.h"
@@ -986,7 +987,11 @@ void v_WNDX(caosVM* vm) {
 	valid_agent(vm->targ);
 	std::shared_ptr<Room> r = roomForAirOf(vm->targ);
 	THROW_IFNOT(r);
-	vm->result.setInt(r->windx);
+	// (a windsock shows the storm's wind; the rest that ask, the clouds,
+	// seeds, and bees, go on with the room's: a storm's would fling them)
+	Agent* t = vm->targ.get();
+	const bool sock = engine.version == 2 && t->family == 2 && t->genus == 9 && t->species == 6;
+	vm->result.setInt(sock ? Weather::windsockWind(t, r->windx) : r->windx);
 }
 
 /**

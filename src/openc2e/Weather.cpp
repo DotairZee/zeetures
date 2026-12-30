@@ -2984,7 +2984,7 @@ void stage2Tick() {
 				}
 			}
 		}
-	// the wind storm blows light loose things along
+	// the wind storm blows light loose things along (and windsocks: windsockWind)
 	if (s_spell == WINDSTORM && s_mix > 0.3f) {
 		const float gust = 0.55f + 0.45f * std::sin(now * 0.07f) * std::sin(now * 0.023f + 1.0f);
 		for (auto& a : world.agents) {
@@ -4023,6 +4023,39 @@ bool openSky(float wx, float wy) {
 	if (x < 0 || y < 0 || x >= P->W || y >= P->H)
 		return false;
 	return P->precip.get(x, y);
+}
+
+// Windsocks (2 9 6) turn and fill by their room's WNDX, which our storms never
+// touched: the air pressure's wind, often a light westward one, held the sock
+// out to the west in a storm blowing east (late, 2026-12-29). A storm's wind
+// takes over from it as it grows. The sock's script stands it out further at
+// 100 and 200: a wind storm holds it straight, with the gusts.
+int stormOverRoomWind(int roomWind, float storm) {
+	return (int)std::lround(roomWind * (1.0f - std::clamp(storm / 60.0f, 0.0f, 1.0f)) + storm);
+}
+
+int windsockWind(Agent* sock, int roomWind) {
+	if (engine.version != 2 || !world.map || !sock)
+		return roomWind;
+	const float full = s_spell == WINDSTORM ? 250.0f : s_spell == THUNDERSTORM ? 120.0f : s_spell == TORRENTIAL ? 70.0f : 0.0f;
+	if (full <= 0 || s_mix <= 0)
+		return roomWind;
+	const float cx = sock->x + sock->getWidth() / 2.0f, cy = sock->y + sock->getHeight() / 2.0f;
+	MetaRoom* m = world.map->metaRoomAt((unsigned int)std::max(0.0f, cx), (unsigned int)std::max(0.0f, cy));
+	Places* P = m ? placesFor(m) : nullptr;
+	if (!P)
+		return roomWind;
+	// (out in the open: part of its box may hang over a branch or a mast)
+	bool open = false;
+	for (int dy : {-24, 0, 24})
+		for (int dx : {-24, 0, 24}) {
+			const int c = (((int)cx + dx - P->mx) % P->W + P->W) % P->W, y = (int)cy + dy - P->my;
+			open = open || (y >= 0 && y < P->H && P->wind.get(c, y));
+		}
+	if (!open)
+		return roomWind;
+	const float t = (float)world.tickcount, blow = 0.85f + 0.15f * std::sin(t * 0.07f) * std::sin(t * 0.023f + 1.0f);
+	return stormOverRoomWind(roomWind, full * s_mix * blow);
 }
 
 unsigned int sinceRain() {

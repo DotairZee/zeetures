@@ -1,5 +1,6 @@
 // Weather and flight (creatures/FlightWeather.h): harder in a storm but never
 // refused, and each kind of flier feels each kind of weather its own way.
+#include "Weather.h"
 #include "creatures/Flight.h"
 #include "creatures/FlightWeather.h"
 
@@ -107,4 +108,12 @@ TEST(FlightWeather, WhenTheyFeelLikeFlying) {
 	EXPECT_FLOAT_EQ(wantsCover(0, -2), 0);
 	EXPECT_LT(reach(1, 0), reach(1, 1));
 	EXPECT_LT(reach(1, 1), 600);
+}
+
+TEST(FlightWeather, AWindsockTurnsToTheStorm) {
+	EXPECT_EQ(Weather::stormOverRoomWind(-40, 0), -40); // calm: its room's own air
+	EXPECT_LT(Weather::stormOverRoomWind(-40, 10), 0);
+	EXPECT_GE(Weather::stormOverRoomWind(-127, 60), 10); // full east, however its room blows
+	EXPECT_GE(Weather::stormOverRoomWind(-127, 210), 200);
+	EXPECT_EQ(Weather::stormOverRoomWind(127, 210), 210);
 }
