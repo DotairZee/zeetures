@@ -1522,6 +1522,7 @@ static void LoadViewSettings() {
 	s_show_special = readFlag("toolbar-special", s_show_special);
 	s_text_labels = readFlag("text-labels", s_text_labels);
 	s_object_tips = readFlag("object-tooltips", s_object_tips);
+	world.showrooms = readFlag("rooms-layer", devenv("OPENC2E_SHOW_ROOMS") != nullptr);
 	s_smooth_scrolling = readFlag("smooth-scrolling", s_smooth_scrolling);
 	SetC2StatusBarShown(readFlag("status-bar", IsC2StatusBarShown()));
 	SetC2ScrollBarsShown(readFlag("scroll-bars", AreC2ScrollBarsShown()));
@@ -3455,6 +3456,12 @@ static void DrawPreferences() {
 				writeFlag("scroll-bars", scrollbars);
 			}
 			PrefCheck("Tooltips for objects", s_object_tips, "object-tooltips", "Name what the hand rests on: a creature, or the kind of object");
+			// (owner, 2026-12-30; it could only be turned on from the other
+			// games' Debug menu, or for developers)
+			PrefCheck("Rooms layer", world.showrooms, "rooms-layer",
+				"Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, "
+				"and yellow for the rest. It shows where the floors and walls are, seen or not.\n"
+				"Photos and the Creature's View leave it out.");
 			bool full = get_backend()->isFullscreen();
 			if (ImGui::Checkbox("Full screen (F12)", &full))
 				get_backend()->setFullscreen(full);

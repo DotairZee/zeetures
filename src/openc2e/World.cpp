@@ -1777,7 +1777,9 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		}
 	}
 
-	if (showrooms) {
+	// the rooms layer (Preferences > Display): in the window's view alone, not
+	// in photos or what a creature sees
+	if (showrooms && !only_creature && cam == engine.camera.get()) {
 		std::shared_ptr<Room> room_under_hand = map->roomAt(hand()->x, hand()->y);
 		auto draw_room = [&](const auto& r, Color color) {
 			// rooms don't wrap over the boundary, so just draw twice

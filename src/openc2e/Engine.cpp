@@ -3537,7 +3537,7 @@ bool Engine::tick() {
 	}();
 	// developer aid: OPENC2E_DUMP_ROOMS="x0,y0,x1,y1" prints the rooms overlapping
 	// that area with their floors, C2 floor values and doors (with permeability);
-	// OPENC2E_SHOW_ROOMS draws room outlines (as View > Show Map does)
+	// OPENC2E_SHOW_ROOMS draws room outlines (as Preferences > Display does)
 	static bool rooms_dumped = false;
 	if (!rooms_dumped && world.map) {
 		rooms_dumped = true;
