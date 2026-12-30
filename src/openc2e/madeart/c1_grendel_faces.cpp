@@ -15,6 +15,9 @@
 // were holes (owner, 2026-12-29: "why is there weird transparency stuff with
 // the male sprite sheet?", "Fill them in"). Where they were is written down
 // too (art/c1_grendel_ink_embed.py, c1_grendel_ink_data.inc), for every part.
+// The females' arms were drawn with bites out of them, seen from the front and
+// the back, which the males' do not have: those are filled as well, each pixel
+// from one beside it.
 //
 // The pack has one age only. Once a Grouchy grendel is old their hair is gray
 // (owner, 2026-12-26: "gray hair, and whatever is standard for creatures as
@@ -131,22 +134,32 @@ bool mendGrendelPart(std::vector<Image>& frames, int* hair) {
 		return false;
 	const uint32_t h = fingerprint(frames); // (as they came: before the faces)
 	bool mended = drawGrendelFaces(frames, hair);
-	for (const Ink& ink : kInk) {
-		if (ink.fnv != h)
-			continue;
-		const uint16_t black = 0x0020; // (565 0 is clear: the darkest green)
-		int own = -1; // the frame that has its own copy (the pictures are shared)
-		for (int s = ink.first; s < ink.first + ink.count; s++) {
-			Image& f = frames[kSpots[s].frame];
-			const size_t size = size_t(f.width) * f.height * 2, at = size_t(kSpots[s].at) * 2;
-			if (at + 2 > size)
-				continue;
-			if (own != kSpots[s].frame)
-				f.data = shared_array<uint8_t>(f.data.begin(), f.data.begin() + size), own = kSpots[s].frame;
-			std::memcpy(f.data.data() + at, &black, 2);
+	int own = -1; // the frame that has its own copy (the pictures are shared)
+	auto set = [&](int frame, int where, uint16_t v) {
+		Image& f = frames[frame];
+		const size_t size = size_t(f.width) * f.height * 2, at = size_t(where) * 2;
+		if (at + 2 > size)
+			return;
+		if (own != frame)
+			f.data = shared_array<uint8_t>(f.data.begin(), f.data.begin() + size), own = frame;
+		std::memcpy(f.data.data() + at, &v, 2);
+	};
+	for (const Ink& ink : kInk)
+		if (ink.fnv == h) {
+			for (int s = ink.first; s < ink.first + ink.count; s++)
+				set(kSpots[s].frame, kSpots[s].at, 0x0020); // black (565 0 is clear: the darkest green)
+			mended = true;
 		}
-		mended = true;
-	}
+	for (const Ink& ink : kPatched)
+		if (ink.fnv == h) {
+			for (int s = ink.first; s < ink.first + ink.count; s++) { // (in order: some are copied on)
+				const Patch& p = kPatches[s];
+				const Image& f = frames[p.frame];
+				const bool in = p.from < f.width * f.height;
+				set(p.frame, p.at, in ? pixel(f, p.from % f.width, p.from / f.width) : 0);
+			}
+			mended = true;
+		}
 	return mended;
 }
 
