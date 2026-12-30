@@ -76,6 +76,52 @@ std::string eventsText(const Bond* b) {
 	return s;
 }
 
+// How far along its half a feeling's bar reaches (-1 to 1): the square root,
+// since most feelings are small (in a full world 98 of 100 are between -0.31
+// and +0.43) and would hardly show
+float reach(float liking) {
+	liking = std::clamp(liking, -1.0f, 1.0f);
+	return liking < 0 ? -std::sqrt(-liking) : std::sqrt(liking);
+}
+
+// a bar for each: from the middle, red to the left for dislike, green to the
+// right for liking. The small ticks: where "wary" and "fond" begin
+void feelingBars(const std::vector<std::pair<std::string, const Bond*>>& sides, const char* unmet) {
+	const float em = ImGui::GetFontSize(), left = ImGui::GetCursorPosX(), wide = std::floor(em * 20), high = std::floor(em * 0.6f), gap = std::floor(em * 0.8f);
+	float names = 0;
+	for (auto& [who, b] : sides)
+		names = std::max(names, ImGui::CalcTextSize((who + " feels").c_str()).x);
+	const float bar = left + names + gap;
+	if (std::any_of(sides.begin(), sides.end(), [](auto& s) { return s.second != nullptr; })) {
+		ImGui::SetCursorPosX(bar);
+		ImGui::TextDisabled("dislikes");
+		ImGui::SameLine(bar + wide - ImGui::CalcTextSize("likes").x);
+		ImGui::TextDisabled("likes");
+	}
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	for (auto& [who, b] : sides) {
+		if (!b) {
+			ImGui::Text("%s %s", who.c_str(), unmet);
+			continue;
+		}
+		ImGui::Text("%s feels", who.c_str());
+		ImGui::SameLine(bar);
+		const ImVec2 at = ImGui::GetCursorScreenPos();
+		const float y = std::floor(at.y + (ImGui::GetTextLineHeight() - high) / 2), middle = std::floor(at.x + wide / 2), end = std::floor(middle + reach(b->affinity) * wide / 2);
+		dl->AddRectFilled(ImVec2(at.x, y), ImVec2(at.x + wide, y + high), IM_COL32(60, 60, 66, 255));
+		if (end != middle)
+			dl->AddRectFilled(ImVec2(std::min(middle, end), y), ImVec2(std::max(middle, end), y + high), b->affinity < 0 ? IM_COL32(214, 69, 58, 255) : IM_COL32(76, 175, 80, 255));
+		for (float begins : {-0.2f, 0.2f}) {
+			const float x = std::floor(middle + reach(begins) * wide / 2);
+			dl->AddRectFilled(ImVec2(x, y + high - 3), ImVec2(x + 1, y + high), IM_COL32(150, 150, 156, 255));
+		}
+		dl->AddRectFilled(ImVec2(middle, y - 2), ImVec2(middle + 1, y + high + 2), IM_COL32(225, 225, 225, 255));
+		ImGui::SetCursorPosX(bar + wide + gap);
+		ImGui::Text("%+.2f %s", b->affinity, Relationships::label(*b).c_str());
+	}
+	ImGui::Spacing();
+}
+
 } // namespace
 
 void RelationshipsPage() {
@@ -291,22 +337,25 @@ void RelationshipsPage() {
 		ImGui::BeginTooltip();
 		ImGui::Text("%s and %s%s", myName.c_str(), r.hand ? "the hand" : r.name.c_str(), r.kin ? " (close kin)" : "");
 		ImGui::Separator();
-		auto side = [&](const char* who, const Bond* b) {
-			if (!b) {
-				ImGui::Text("%s: has not met %s", who, r.hand ? "it" : "them");
-				return;
+		// how strongly each feels, side by side (owner, 2026-12-29, of three
+		// mock-ups), then the rest
+		std::vector<std::pair<std::string, const Bond*>> sides{{myName, r.mine}};
+		if (!r.hand)
+			sides.push_back({r.name, r.theirs});
+		feelingBars(sides, r.hand ? "has not met it" : "has not met them");
+		for (auto& [who, b] : sides)
+			if (b) {
+				ImGui::Text("%s: recently %+.2f, familiar %.0f%%, fear %.0f%%", who.c_str(), b->recent, b->familiarity * 100, b->fear * 100);
+				std::string events = eventsText(b);
+				if (events.ends_with('\n'))
+					events.pop_back();
+				ImGui::TextUnformatted(events.c_str());
 			}
-			ImGui::Text("%s: liking %+.2f, recently %+.2f, familiar %.0f%%, fear %.0f%% %s", who, b->affinity, b->recent, b->familiarity * 100,
-				b->fear * 100, Relationships::label(*b).c_str());
-			ImGui::TextUnformatted(eventsText(b).c_str());
-		};
-		side(fmt::format("{} feels", myName).c_str(), r.mine);
 		if (r.hand) {
 			if (me->imprintedOnHand)
 				ImGui::TextUnformatted("Imprinted on it as a baby: this never fades.");
 			ImGui::TextDisabled("The hand is you: how you feel about %s is up to you.", myName.c_str());
 		} else {
-			side(fmt::format("{} feels", r.name).c_str(), r.theirs);
 			ImGui::TextDisabled("Click to select %s", r.name.c_str());
 		}
 		ImGui::EndTooltip();
