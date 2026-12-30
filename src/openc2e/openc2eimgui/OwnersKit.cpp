@@ -1153,8 +1153,11 @@ static std::string fitText(std::string t, float w) {
 	const ImGui::TextAsIs asIs;
 	if (ImGui::CalcTextSize(t.c_str()).x <= w)
 		return t;
-	while (!t.empty() && ImGui::CalcTextSize((t + "..").c_str()).x > w)
+	while (!t.empty() && ImGui::CalcTextSize((t + "..").c_str()).x > w) {
+		while (t.size() > 1 && (t.back() & 0xC0) == 0x80) // (a letter such as "ü" is two bytes)
+			t.pop_back();
 		t.pop_back();
+	}
 	return t + "..";
 }
 
@@ -1450,10 +1453,11 @@ static bool drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 		}
 	}
 	ImU32 sub = m->died ? IM_COL32(210, 120, 120, 255) : gray;
-	dl->AddText(font, fs, at + ImVec2(pad + 1, y), sub, fitText(t.status, cw - 2 * pad).c_str());
-	dl->AddText(font, fs, at + ImVec2(pad + 1, y + line), sub, fitText(t.when, cw - 2 * pad).c_str());
+	const float wide = cw - (UiLanguage::current() == "en" ? 2 : 1.5f) * pad; // ("Alter 81,5 Tage / 40h 46m" just fits)
+	dl->AddText(font, fs, at + ImVec2(pad + 1, y), sub, fitText(t.status, wide).c_str());
+	dl->AddText(font, fs, at + ImVec2(pad + 1, y + line), sub, fitText(t.when, wide).c_str());
 	if (!t.aged.empty())
-		dl->AddText(font, fs, at + ImVec2(pad + 1, y + 2 * line), sub, fitText(t.aged, cw - 2 * pad).c_str());
+		dl->AddText(font, fs, at + ImVec2(pad + 1, y + 2 * line), sub, fitText(t.aged, wide).c_str());
 	ImGui::g_TextAsIs--;
 	if (go) {
 		ImGui::SetCursorScreenPos(at + ImVec2(cw - pad - goW + 4 * k, pad - 2 * k));

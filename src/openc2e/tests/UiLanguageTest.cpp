@@ -121,6 +121,28 @@ TEST(UiLanguage, BuiltInLanguagesAreWhole) {
 	}
 }
 
+// the German, on texts put together in the ways the kits do
+TEST(UiLanguage, PutTogetherTexts) {
+	auto bytes = EmbeddedLanguage("de.txt");
+	ASSERT_FALSE(bytes.empty());
+	Catalogue c;
+	c.load(std::string_view((const char*)bytes.data(), bytes.size()));
+	c.addName("Open Door");
+	// names, numbers, and monikers stay, and the words around them do not
+	EXPECT_EQ(say(c, "Norn 1152"), "Norn 1152");
+	EXPECT_EQ(say(c, "Norn 1009  (4OXL), adult"), "Norn 1009  (4OXL), erwachsen");
+	EXPECT_EQ(say(c, "Open Door"), "Open Door");
+	EXPECT_EQ(say(c, "Open Door, adult"), "Open Door, erwachsen");
+	// lists, with no comma before "und", and with a place of two pieces in them
+	EXPECT_EQ(say(c, "Body, Head, and 9 more"), "Körper, Kopf und 9 weitere");
+	EXPECT_EQ(say(c, "Body, Thigh, far, and 9 more"), "Körper, Oberschenkel, hinten und 9 weitere");
+	// one word, two windows
+	EXPECT_EQ(say(c, "Light"), "Licht");
+	EXPECT_EQ(say(c, "Light", "Breed Builder"), "Leicht");
+	// a sentence of its own is not swallowed by the one before
+	EXPECT_EQ(say(c, "Leucistic: 1 copy. A creature gets over an illness."), "Leuzistisch: 1 Kopie. " + say(c, "A creature gets over an illness."));
+}
+
 // ImGui shows the other language's text, sized for it, and keeps the
 // English for ids; what the player types stays as it is
 TEST(UiLanguage, ImGuiShowsItAndKeepsIds) {

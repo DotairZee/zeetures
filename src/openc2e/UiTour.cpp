@@ -4,6 +4,9 @@
 #include "UiLanguage.h"
 #include "common/backend/Backend.h"
 #include "common/devenv.h"
+#include "creatures/Experiments.h"
+#include "World.h"
+#include "PointerAgent.h"
 #include "openc2eimgui/C2Kits.h"
 #include "openc2eimgui/FilesPreferences.h"
 #include "openc2eimgui/ImGuiUtils.h"
@@ -244,6 +247,27 @@ void tick() {
 		if (std::istringstream(rest) >> w >> h && w > 0 && h > 0)
 			SDL_SetWindowSize(ImGuiUtils::DialogParent(), w, h);
 		done(20);
+	} else if (cmd == "freeze") { // (step by step, as the world gets round to each)
+		namespace Ex = Experiments;
+		float x, y;
+		std::shared_ptr<Agent> who = world.selectedcreature.lock();
+		const bool late = std::chrono::steady_clock::now() - last > std::chrono::seconds(45);
+		if (Ex::pod() == Ex::Pod::FROZEN || late) {
+			if (late)
+				fmt::print("* Tour: the creature is not frozen: the cabinet is {} ({})\n", Ex::podWords(), Ex::statusLine());
+			done(10);
+			return;
+		}
+		if (!Ex::unlocked())
+			Ex::unlock("test");
+		else if (who && Ex::cabinetMiddle(x, y)) {
+			if (Ex::pod() == Ex::Pod::EMPTY) {
+				who->moveTo(x - who->getWidth() / 2.0f, y - who->getHeight() / 2.0f, true);
+				Ex::handDropped(who.get(), (Agent*)world.hand());
+			} else if (Ex::pod() == Ex::Pod::LOADED)
+				Ex::handClick(x, y);
+		}
+		wait = 6;
 	} else if (cmd == "folder") {
 		Openc2eImgui::FilesTestChoose(false, rest);
 		done(20);

@@ -24,6 +24,8 @@ import sys
 import tempfile
 import time
 
+import languages
+
 KITS = {
     "health": ["Fitness", "Drives", "Body", "Doctor"],
     "owners": ["Registration", "Photos", "Family", "Temperament", "Relationships", "Life Story"],
@@ -58,13 +60,14 @@ def tours():
         t[name] = (steps, world, env)
 
     # the kits, a few at a time (a world takes longer to load than to look at)
-    for some in (("health", "graveyard"), ("science", "cryolab"), ("owners", "achievements"), ("breeders", "observation"), ("chronicles",), ("mind",), ("ecology",)):
+    for some in (("health", "graveyard"), ("science",), ("owners", "achievements"), ("breeders", "observation"), ("chronicles",), ("mind",), ("ecology",)):
         s = []
         for k in some:
             for page in KITS[k]:
                 # (Chronicles counts all its records again for each frame)
                 s += [f"kit {k} {page}".strip(), "wait 20", "away", f"shot {k}-{slug(page)}".rstrip("-"), "sweep 40" if k == "chronicles" else "sweep", "away"]
         add("kit-" + "-".join(some), s)
+    add("kit-cryolab", ["freeze", "kit cryolab", "wait 40", "away", "shot cryolab", "sweep", "away"])
     tabs = ("World", "Creatures", "Words", "Display", "Sound", "Status Bar", "Keys", "Files", "Updates")
     s = ["press File", "press Preferences...", "wait 10"]
     for tab in tabs:
@@ -212,6 +215,12 @@ def main():
             english = a.out / f"en-{size}/found.txt"
             if code != "en" and english.exists():
                 known = {"\t".join(l.split("\t")[:3]) for l in english.read_text().splitlines()}
+                # (cut off in English too: the same button, in its own words)
+                texts = {(w, x): y for w, x, y in languages.read_language(code)[0]}
+                for l in list(known):
+                    kind, window, text = (l.split("\t") + ["", ""])[:3]
+                    if kind == "cut" and (theirs := texts.get((window, text)) or texts.get(("", text))):
+                        known.add(f"cut\t{window}\t{theirs}")
             before = out / "found.txt"
             if a.only and before.exists():
                 found |= set(before.read_text().splitlines())

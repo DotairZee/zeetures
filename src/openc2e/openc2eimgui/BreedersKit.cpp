@@ -3189,7 +3189,10 @@ void BreedsPage() {
 		ImGui::RadioButton("Male##eggsex", &s_eggSex, 1);
 		if (!b->male)
 			ImGui::EndDisabled();
-		ImGui::SameLine();
+		if (UiLanguage::current() == "en" || ImGui::GetItemRectMax().x + 40 + ImGui::CalcTextSize("Pair").x < ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x)
+			ImGui::SameLine();
+		else // (on a line of its own, below the others)
+			ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::CalcTextSize("Egg:").x + ImGui::GetStyle().ItemSpacing.x);
 		ImGui::BeginDisabled(!bothSexes);
 		ImGui::RadioButton("Pair##eggsex", &s_eggSex, 3);
 		ImGui::EndDisabled();

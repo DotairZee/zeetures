@@ -23,6 +23,7 @@
 //   type TEXT         letters typed
 //   size W H          the game's window made that size
 //   folder PATH       PATH chosen for the player's files (Preferences > Files)
+//   freeze            the chosen creature in the cryo cabinet, for the Cryolab
 //   wait N            N frames
 //   shot FILE.bmp     a picture
 //   quit

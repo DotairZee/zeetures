@@ -787,7 +787,8 @@ void VoiceTab() {
 		ImGui::EndChild();
 		return;
 	}
-	BeginPanel("voice-left", ImVec2(std::max(410.f, w * 0.34f), 0), ImGuiChildFlags_Borders);
+	const float ages = UiLanguage::current() == "en" ? 410.f : UiLanguage::room(84, AGES, 16) + 150 + 110 + 8 + ButtonWidth("Play") + 40;
+	BeginPanel("voice-left", ImVec2(std::max(ages, w * 0.34f), 0), ImGuiChildFlags_Borders);
 	AgesPanel();
 	ImGui::EndChild();
 	ImGui::SameLine();

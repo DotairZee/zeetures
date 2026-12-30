@@ -11582,7 +11582,7 @@ Export Creature
 Export {1}?
 	{1} exportieren?
 They leave this world and go into a file. File > Import Creature brings them back
-	Sie verlassen diese Welt und kommen in eine Datei. Datei > Wesen importieren holt sie zurück
+	Es verlässt diese Welt und kommt in eine Datei. Datei > Wesen importieren holt es zurück
 here or in another Zeetures world, as they were: their body, mind, words, and life story.
 	hierher oder in eine andere Zeetures-Welt, so wie es war: mit Körper, Geist, Wörtern und Lebensgeschichte.
 Zeetures exported creatures (zex)
@@ -14273,6 +14273,10 @@ crowded
 	Gedränge
 bored
 	Langeweile
+Sleepy
+	Schläfrigkeit
+Tired
+	Müdigkeit
 
 @ Observation Kit
 Sex
