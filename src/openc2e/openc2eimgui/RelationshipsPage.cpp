@@ -5,6 +5,8 @@
 // unmet wait on the rim) and a list. The hand is among them (a playtester,
 // 2026-12-29), at the foot of the map and first in the list, drawn as the
 // toolbar's hand: what the creature feels about it (oldCreature::handBond).
+// The Observation Kit's Popularity page is here too: everyone, by how they
+// feel about the hand.
 
 #include "Agent.h"
 #include "common/devenv.h"
@@ -84,8 +86,22 @@ float reach(float liking) {
 	return liking < 0 ? -std::sqrt(-liking) : std::sqrt(liking);
 }
 
-// a bar for each: from the middle, red to the left for dislike, green to the
-// right for liking. The small ticks: where "wary" and "fond" begin
+// one feeling's bar: from the middle, red to the left for dislike, green to
+// the right for liking. The small ticks: where "wary" and "fond" begin
+void feelingBar(ImVec2 at, float wide, float high, float liking) {
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	const float y = at.y, middle = std::floor(at.x + wide / 2), end = std::floor(middle + reach(liking) * wide / 2);
+	dl->AddRectFilled(ImVec2(at.x, y), ImVec2(at.x + wide, y + high), IM_COL32(60, 60, 66, 255));
+	if (end != middle)
+		dl->AddRectFilled(ImVec2(std::min(middle, end), y), ImVec2(std::max(middle, end), y + high), liking < 0 ? IM_COL32(214, 69, 58, 255) : IM_COL32(76, 175, 80, 255));
+	for (float begins : {-0.2f, 0.2f}) {
+		const float x = std::floor(middle + reach(begins) * wide / 2);
+		dl->AddRectFilled(ImVec2(x, y + high - 3), ImVec2(x + 1, y + high), IM_COL32(150, 150, 156, 255));
+	}
+	dl->AddRectFilled(ImVec2(middle, y - 2), ImVec2(middle + 1, y + high + 2), IM_COL32(225, 225, 225, 255));
+}
+
+// a bar for each of the two
 void feelingBars(const std::vector<std::pair<std::string, const Bond*>>& sides, const char* unmet) {
 	const float em = ImGui::GetFontSize(), left = ImGui::GetCursorPosX(), wide = std::floor(em * 20), high = std::floor(em * 0.6f), gap = std::floor(em * 0.8f);
 	float names = 0;
@@ -98,7 +114,6 @@ void feelingBars(const std::vector<std::pair<std::string, const Bond*>>& sides, 
 		ImGui::SameLine(bar + wide - ImGui::CalcTextSize("likes").x);
 		ImGui::TextDisabled("likes");
 	}
-	ImDrawList* dl = ImGui::GetWindowDrawList();
 	for (auto& [who, b] : sides) {
 		if (!b) {
 			ImGui::Text("%s %s", who.c_str(), unmet);
@@ -107,15 +122,7 @@ void feelingBars(const std::vector<std::pair<std::string, const Bond*>>& sides, 
 		ImGui::Text("%s feels", who.c_str());
 		ImGui::SameLine(bar);
 		const ImVec2 at = ImGui::GetCursorScreenPos();
-		const float y = std::floor(at.y + (ImGui::GetTextLineHeight() - high) / 2), middle = std::floor(at.x + wide / 2), end = std::floor(middle + reach(b->affinity) * wide / 2);
-		dl->AddRectFilled(ImVec2(at.x, y), ImVec2(at.x + wide, y + high), IM_COL32(60, 60, 66, 255));
-		if (end != middle)
-			dl->AddRectFilled(ImVec2(std::min(middle, end), y), ImVec2(std::max(middle, end), y + high), b->affinity < 0 ? IM_COL32(214, 69, 58, 255) : IM_COL32(76, 175, 80, 255));
-		for (float begins : {-0.2f, 0.2f}) {
-			const float x = std::floor(middle + reach(begins) * wide / 2);
-			dl->AddRectFilled(ImVec2(x, y + high - 3), ImVec2(x + 1, y + high), IM_COL32(150, 150, 156, 255));
-		}
-		dl->AddRectFilled(ImVec2(middle, y - 2), ImVec2(middle + 1, y + high + 2), IM_COL32(225, 225, 225, 255));
+		feelingBar(ImVec2(at.x, std::floor(at.y + (ImGui::GetTextLineHeight() - high) / 2)), wide, high, b->affinity);
 		ImGui::SetCursorPosX(bar + wide + gap);
 		ImGui::Text("%+.2f %s", b->affinity, Relationships::label(*b).c_str());
 	}
@@ -123,6 +130,109 @@ void feelingBars(const std::vector<std::pair<std::string, const Bond*>>& sides, 
 }
 
 } // namespace
+
+// The Observation Kit's Popularity page: everyone by how they feel about the
+// hand, those who like it most and those who like it least side by side, each
+// list with every creature in it (late, a playtester, 2026-12-30: "to see
+// somewhere at a glance how all norns rank you, the ones that like you most
+// and least (and that we can click to centre on them)"; the owner chose the
+// page, "scrollable with all creatures")
+void PopularityPage() {
+	struct Row {
+		std::shared_ptr<Agent> agent;
+		oldCreature* c;
+		std::string name;
+		const Bond* b; // null: has not met the hand
+	};
+	std::vector<Row> rows;
+	int like = 0, dislike = 0, unmet = 0;
+	for (auto& a : KitLivingCreatures()) {
+		oldCreature* c = oldOf(a.get());
+		if (!c)
+			continue;
+		const Bond* b = Relationships::metHand(c) ? &c->handBond : nullptr;
+		// (a feeling that reads 0.00 is neither)
+		like += b && b->affinity >= 0.005f;
+		dislike += b && b->affinity <= -0.005f;
+		unmet += !b;
+		rows.push_back({a, c, KitCreatureName(a.get()), b});
+	}
+	if (rows.empty()) {
+		ImGui::Dummy(ImVec2(360, 20));
+		KitNote("No creatures in this world.");
+		ImGui::Dummy(ImVec2(360, 20));
+		return;
+	}
+	const float em = ImGui::GetFontSize(), rowH = ImGui::GetTextLineHeight() + ImGui::GetStyle().CellPadding.y * 2;
+	const float listH = std::min(rowH * (float)std::min((int)rows.size() + 1, 21) + 4, ImGui::GetIO().DisplaySize.y * 0.6f);
+	const Agent* selected = KitCreatureAgent();
+	std::shared_ptr<Agent> go;
+	auto list = [&](const char* id, const char* head, bool least) {
+		// (those who have not met the hand last in both)
+		std::sort(rows.begin(), rows.end(), [&](const Row& x, const Row& y) {
+			if (!x.b != !y.b)
+				return x.b != nullptr;
+			if (x.b && x.b->affinity != y.b->affinity)
+				return least ? x.b->affinity < y.b->affinity : x.b->affinity > y.b->affinity;
+			return x.name != y.name ? x.name < y.name : x.agent->getUNID() < y.agent->getUNID();
+		});
+		const float wide = em * 21 + ImGui::GetStyle().CellPadding.x * 6 + ImGui::GetStyle().ScrollbarSize;
+		if (!ImGui::BeginTable(id, 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_ScrollY, ImVec2(wide, listH)))
+			return;
+		ImGui::TableSetupScrollFreeze(0, 1);
+		ImGui::TableSetupColumn(head, ImGuiTableColumnFlags_WidthFixed, em * 11);
+		ImGui::TableSetupColumn("##bar", ImGuiTableColumnFlags_WidthFixed, em * 7);
+		ImGui::TableSetupColumn("##number", ImGuiTableColumnFlags_WidthFixed, em * 3);
+		ImGui::TableHeadersRow();
+		ImGuiListClipper clip;
+		clip.Begin((int)rows.size());
+		while (clip.Step())
+			for (int i = clip.DisplayStart; i < clip.DisplayEnd; i++) {
+				const Row& r = rows[i];
+				ImGui::PushID(r.agent.get());
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+				if (ImGui::Selectable(r.name.c_str(), r.agent.get() == selected, ImGuiSelectableFlags_SpanAllColumns))
+					go = r.agent;
+				if (ImGui::IsItemHovered()) {
+					ImGui::BeginTooltip();
+					if (r.b) {
+						const std::string is = Relationships::label(*r.b);
+						ImGui::Text("%s%s", r.name.c_str(), is.empty() ? "" : is == "feared" ? ": fears you" : (": " + is).c_str());
+						ImGui::Text("Recently %+.2f, familiar %.0f%%, fear %.0f%%", r.b->recent, r.b->familiarity * 100, r.b->fear * 100);
+						std::string events = eventsText(r.b);
+						if (events.ends_with('\n'))
+							events.pop_back();
+						ImGui::TextUnformatted(events.c_str());
+					} else
+						ImGui::Text("%s has not met you yet", r.name.c_str());
+					if (r.c->imprintedOnHand)
+						ImGui::TextUnformatted("Imprinted on you as a baby: this never fades.");
+					ImGui::TextDisabled("Click to go to %s", r.name.c_str());
+					ImGui::EndTooltip();
+				}
+				ImGui::TableNextColumn();
+				if (r.b) {
+					const ImVec2 at = ImGui::GetCursorScreenPos();
+					const float high = std::floor(em * 0.6f);
+					feelingBar(ImVec2(at.x, std::floor(at.y + (ImGui::GetTextLineHeight() - high) / 2)), std::floor(em * 7), high, r.b->affinity);
+					ImGui::TableNextColumn();
+					ImGui::Text("%+.2f", r.b->affinity);
+				} else
+					ImGui::TextDisabled("not met");
+				ImGui::PopID();
+			}
+		ImGui::EndTable();
+	};
+	ImGui::Text("Of %d creature%s, %d like you, %d dislike you, and %d have not met you yet.", (int)rows.size(), rows.size() == 1 ? "" : "s", like, dislike, unmet);
+	ImGui::Spacing();
+	list("most", "Like you most", false);
+	ImGui::SameLine(0, em * 1.5f);
+	list("least", "Like you least", true);
+	ImGui::TextDisabled("Everyone is in both lists. Click a creature to select them and go to them.");
+	if (go)
+		KitGoTo(go);
+}
 
 void RelationshipsPage() {
 	if (!KitNeedsCreature())

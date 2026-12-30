@@ -243,6 +243,7 @@ const std::vector<Def>& table() {
 		{"thousand_lives", LONG_HAUL, "A Thousand Lives", "A thousand creatures hatched in this world.", "", false, NO, 1000, 4},
 		{"full_house", LONG_HAUL, "Full House", "The world reaches its limit on norns.", "", false, NO, 1, 2},
 		{"popular", LONG_HAUL, "Popular", "One creature has ten friends.", "", false, NO, 1, 3},
+		{"crowd_pleaser", LONG_HAUL, "Crowd Pleaser", "Ten creatures are fond of you.", "", false, NO, 1, 3},
 		{"second_spring", LONG_HAUL, "Second Spring", "The world reaches its second year.", "", false, NO, 1, 3},
 		{"old_hands", LONG_HAUL, "Old Hands", "The world reaches its tenth year.", "", false, NO, 1, 4},
 		{"welcome_back", LONG_HAUL, "Welcome Back", "Open a world you played in Creatures 2.", "", false, NO, 1, 1},
@@ -651,7 +652,7 @@ void lookAtWorld() {
 		int d = 1 + std::max(depth(m.mother, guard + 1), depth(m.father, guard + 1));
 		return depthMemo[mon] = d;
 	};
-	int babies = 0, norns = 0;
+	int babies = 0, norns = 0, fondOfHand = 0;
 	bool bulbous = false, boney = false, grouchy = false;
 	for (auto& [mon, m] : all) {
 		if (m.genus < 1 || m.genus > 3)
@@ -710,6 +711,7 @@ void lookAtWorld() {
 			f += b.friend_ ? 1 : 0;
 		if (f >= 10)
 			award("popular", mon, "");
+		fondOfHand += c->handBond.affinity > 0.2f ? 1 : 0; // ("fond", as the Relationships page has it)
 		if (m.genus == 2) {
 			if (Kinds::isC1(c)) {
 				grouchy = true, award("grumpy_guts", mon, "");
@@ -723,6 +725,8 @@ void lookAtWorld() {
 	}
 	if (babies >= 10)
 		award("the_nursery", "", "");
+	if (fondOfHand >= 10)
+		award("crowd_pleaser", "", "");
 	if (bulbous && boney && grouchy)
 		award("the_full_set", "", "");
 	int limit = populationLimit();

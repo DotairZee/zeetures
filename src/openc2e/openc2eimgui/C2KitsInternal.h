@@ -214,6 +214,7 @@ bool KitNoticeShown(int kind);
 // a page tab (ImGui::BeginTabItem; the test aid can pick one)
 bool KitTab(const char* label);
 void RelationshipsPage(); // Owner's Kit (RelationshipsPage.cpp)
+void PopularityPage(); // Observation Kit (RelationshipsPage.cpp)
 void LifeStoryPage(); // Owner's Kit (ChroniclesKit.cpp)
 void WorldHistoryPage(); // Chronicles Kit (OwnersKit.cpp)
 void DrawChroniclesKit();

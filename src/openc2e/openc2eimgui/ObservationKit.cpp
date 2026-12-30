@@ -1,6 +1,7 @@
 // The Observation Kit (Creatures 2): Details (every creature in the world,
 // one row each, in the columns the player picks: age, health, illness,
-// pregnancy, where, family, needs and more; filtered by species) and
+// pregnancy, where, family, needs and more; filtered by species),
+// Popularity (who likes the hand most and least: RelationshipsPage.cpp) and
 // Alarms (warn when a chemical in a creature goes above or below a level).
 // Alarms are kept in kits.ini and checked whether or not the kit is open; a
 // note pops up over the world when one goes off.
@@ -824,6 +825,10 @@ void DrawObservationKit() {
 	if (ImGui::BeginTabBar("pages")) {
 		if (KitTab("Details")) {
 			DetailsPage();
+			ImGui::EndTabItem();
+		}
+		if (KitTab("Popularity")) {
+			PopularityPage();
 			ImGui::EndTabItem();
 		}
 		if (KitTab("Alarms")) {
