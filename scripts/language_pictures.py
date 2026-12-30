@@ -104,6 +104,8 @@ def tours():
         for name in some:
             s += [f"press {name}", "wait 20", "away", f"shot breed-builder-step-{steps.index(name) + 1}", "sweep", "away"]
         add(f"breed-steps-{i + 1}", s, OPENC2E_TEST_BREED_BUILDER="Test;;;;wizard:1")
+    add("breed-draw", ["wait 40", "press Start", "wait 20", "press Draw them yourself", "wait 20", "press Look", "wait 20", "away", "shot breed-builder-draw", "sweep", "away"], OPENC2E_TEST_BREED_BUILDER="Test;;;;wizard:1")
+    add("breed-sheet", ["wait 40", "press Sprites", "wait 20", "press Sprite sheet", "wait 40", "away", "shot breed-builder-sprite-sheet", "sweep", "away"], OPENC2E_TEST_BREED_BUILDER="Test;;;;")
     tabs = ("Sprites", "Genome", "Rules", "Colour", "Egg", "Voice", "Description")
     for i, some in enumerate((tabs[:3], tabs[3:])):
         s = ["wait 40"]
