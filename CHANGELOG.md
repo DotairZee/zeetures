@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1610 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1612 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.109.1](#version-01091): 2 commits, 30 December 2026
 - [0.109.0](#version-01090): 7 commits, 30 December 2026
 - [0.108.0](#version-01080): 19 commits, 29 December 2026
 - [0.107.0](#version-01070): 6 commits, 29 December 2026
@@ -237,6 +238,24 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.109.1
+
+Shorter tabs in Preferences, which scroll when they hold more than fits.
+
+### 30 December 2026
+
+#### Version 0.109.1
+
+[`01d29ba5`](https://github.com/DotairZee/zeetures/commit/01d29ba55f84bb1ad438d3b6c55cd35435d747a7)
+
+#### Preferences: shorter tabs that scroll
+
+[`deaddb0a`](https://github.com/DotairZee/zeetures/commit/deaddb0a2043db21cdde92be876b569632caff5a)
+
+- Every tab in Preferences keeps to a modest height, and scrolls when it holds more. World and Creatures were about 770 pixels tall and are now about 450 and 410.
+- In World, "The game" stays in sight under the part that scrolls. The buttons for new worlds, copying, saving, and loading stay in sight in every tab, Words included.
+- Keys has one scroll bar for the whole tab, not a second one for its list.
 
 ## Version 0.109.0
 

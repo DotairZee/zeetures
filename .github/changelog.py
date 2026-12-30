@@ -1030,6 +1030,9 @@ VERSIONS = [
      "seek out milk; a rooms layer; tennis balls within reach at last; and "
      "fixes to the incubator, lifts, and locked objects. With thanks to the "
      "playtester late."),
+    ("0.109.1", "01d29ba5",
+     "Shorter tabs in Preferences, which scroll when they hold more than "
+     "fits."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
