@@ -3,6 +3,7 @@
 #include "DataFolder.h"
 #include "common/devenv.h"
 #include "creatures/CreatureSpeech.h" // readPlayerSetting
+#include "openc2eimgui/UiFont.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -154,7 +155,8 @@ void use(const std::string& code, bool gameKnown = true) {
 					fmt::print("* Language {}: {}\n", code, e);
 			if (gameKnown)
 				for (auto& [english, translation] : gameTexts(code))
-					s_catalogue->addFromGame(english, translation);
+					s_catalogue->addFromGame(english, translation), Openc2eImgui::UiFontNeedAll(translation);
+			Openc2eImgui::UiFontNeedAll(std::string_view((const char*)bytes.data(), bytes.size()));
 			for (auto& [name, first] : s_names)
 				s_catalogue->addName(name, first);
 			s_current = code;
@@ -273,7 +275,14 @@ std::string searched(const std::string& english) {
 	if (!s_catalogue)
 		return english;
 	const std::string& s = lookUp(english, {});
-	return s == english ? english : s + "\n" + english;
+	return s == english ? english : unmarked(s) + "\n" + english;
+}
+
+std::string unmarked(std::string s) {
+	static const std::string MARK = "\xE2\x80\x8B";
+	for (size_t at = s.find(MARK); at != std::string::npos; at = s.find(MARK, at))
+		s.erase(at, MARK.size());
+	return s;
 }
 
 void writeLog() {

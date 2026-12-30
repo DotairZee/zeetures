@@ -1003,6 +1003,10 @@ namespace ImGui
     // every button, box, and slider, and where (the same aid; may be NULL)
     typedef void (*ItemPlacedFn)(const ImVec2& min, const ImVec2& max);
     extern IMGUI_API ItemPlacedFn g_ItemPlaced;
+    // whether a line may end between two letters without a blank between them, as in Chinese and
+    // Japanese (not before a full stop or a small kana, nor after an opening bracket), or at a
+    // zero-width space (U+200B: between words in Thai). 'before' is 0 at the start.
+    IMGUI_API bool          MayBreakBetween(unsigned int before, unsigned int after);
     IMGUI_API ImVec2        CalcTextSize(const char* text, const char* text_end = NULL, bool hide_text_after_double_hash = false, float wrap_width = -1.0f);
 
     // Color Utilities

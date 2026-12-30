@@ -27,6 +27,8 @@
 #include "creatures/Experiments.h"
 #include "Engine.h"
 #include "ImGuiUtils.h"
+#include "PixelText.h"
+#include "UiFont.h"
 #include "UiLanguage.h"
 
 #include "EmbeddedFiles.h"
@@ -128,6 +130,7 @@ std::map<std::string, std::string> translations(const std::string& code) {
 	std::map<std::string, std::string> out;
 	const auto bytes = EmbeddedFile("help-" + code + ".txt");
 	const std::string text(bytes.begin(), bytes.end());
+	UiFontNeed(text);
 	auto plain = [](const std::string& s) { // (a line that starts with "#" or "@" has a "\\" before it, and a "\\" is doubled)
 		std::string p;
 		for (size_t i = 0; i < s.size(); i++)
@@ -154,11 +157,12 @@ std::map<std::string, std::string> translations(const std::string& code) {
 // lower case, for the search (each letter as long as it was: the marks on
 // what was found are measured by it)
 std::string lower(std::string s) {
-	s = to_ascii_lowercase(s);
-	for (size_t i = 0; i + 1 < s.size(); i++) // (A-umlaut to Thorn, but for the times sign)
-		if ((unsigned char)s[i] == 0xC3 && (unsigned char)s[i + 1] >= 0x80 && (unsigned char)s[i + 1] <= 0x9E && (unsigned char)s[i + 1] != 0x97)
-			s[i + 1] = (char)((unsigned char)s[i + 1] + 0x20);
-	return s;
+	std::string out;
+	for (char32_t c : PixelText::decode(s)) {
+		const std::string was = PixelText::encode(c), low = PixelText::lower(was);
+		out += low.size() == was.size() ? low : was;
+	}
+	return out.size() == s.size() ? out : to_ascii_lowercase(s);
 }
 
 void load() {
@@ -218,7 +222,7 @@ void load() {
 		s_topics[t].lines.push_back(std::move(l));
 	}
 	for (auto& t : s_topics)
-		t.plain = lower(t.title + "\n" + t.shownTitle + "\n" + t.plain);
+		t.plain = lower(UiLanguage::unmarked(t.title + "\n" + t.shownTitle + "\n" + t.plain));
 }
 
 bool s_open = false;
@@ -504,9 +508,11 @@ float HelpStepWords(const std::string& topic, int section, int step, float width
 	if (!runs.empty()) // (a sentence of its own: "Layers: draw on ...")
 		if (const size_t first = runs[0].text.find_first_not_of(' '); first != std::string::npos) {
 			std::string& s = runs[0].text;
-			s[first] = (char)std::toupper((unsigned char)s[first]);
-			if ((unsigned char)s[first] == 0xC3 && first + 1 < s.size() && (unsigned char)s[first + 1] >= 0xA0 && (unsigned char)s[first + 1] != 0xB7 && (unsigned char)s[first + 1] < 0xBF)
-				s[first + 1] = (char)((unsigned char)s[first + 1] - 0x20); // (a-umlaut and the like)
+			std::u32string letters = PixelText::decode(s.substr(first));
+			letters[0] = PixelText::upper(letters[0]);
+			if (UiLanguage::current() == "tr" && letters[0] == 'I' && s[first] == 'i')
+				letters[0] = 0x130; // (dotted)
+			s = s.substr(0, first) + PixelText::encode(letters);
 		}
 	float high = 0;
 	const ImGui::TextAsIs asIs;
@@ -623,9 +629,9 @@ void DrawHelpWindow() {
 		if (!matches(t))
 			continue;
 		// (a title with the words in it is the likeliest one meant)
-		std::string title = lower(t.shownTitle);
+		std::string title = lower(UiLanguage::unmarked(t.shownTitle));
 		bool inTitle = !words.empty() && std::all_of(words.begin(), words.end(), [&](const std::string& w) { return title.find(w) != std::string::npos; });
-		if (first < 0 || (inTitle && lower(s_topics[first].shownTitle).find(words[0]) == std::string::npos))
+		if (first < 0 || (inTitle && lower(UiLanguage::unmarked(s_topics[first].shownTitle)).find(words[0]) == std::string::npos))
 			first = (int)i;
 		shown++;
 		const ImGui::TextAsIs asIs;
@@ -655,7 +661,7 @@ void DrawHelpWindow() {
 	ImGui::EndChild();
 	ImGui::EndChild();
 	// typing goes to the first topic found, unless this one has the words too
-	if (typed && !words.empty() && first >= 0 && (!matches(s_topics[s_topic]) || lower(s_topics[first].shownTitle).find(words[0]) != std::string::npos)) {
+	if (typed && !words.empty() && first >= 0 && (!matches(s_topics[s_topic]) || lower(UiLanguage::unmarked(s_topics[first].shownTitle)).find(words[0]) != std::string::npos)) {
 		s_topic = first; // (not a step for Back: it would be one for each letter)
 		s_to_top = true;
 	}

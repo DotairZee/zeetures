@@ -5669,16 +5669,10 @@ colours by the game's own chances, and no Rich milk
 	Farben nach den Chancen des Spiels, und keine nahrhafte Milch
 how many of the founders carry them
 	wie viele Gründer sie tragen
-{1} ready-made, and
-	{1} fertige, und
 {1} ready-made, and their own
 	{1} fertige, und eigene
 {1} ready-made
 	{1} fertige
-{1} ready-madetheir own
-	{1} fertigeeigene
-and their own
-	und eigene
 any of the game's
 	irgendeins aus dem Spiel
 always the same one of the game's
@@ -8717,18 +8711,6 @@ Ages: {1}
 	Alter: {1}
 male and female
 	männlich und weiblich
-male and
-	männlich und
-malefemale
-	männlich, weiblich
-male
-	männlich
-and female
-	und weiblich
-and
-	und
-female
-	weiblich
 No body data (.att) in this slot: creatures fall back to another breed's.
 	Keine Körperdaten (.att) in diesem Platz: Wesen nutzen die einer anderen Rasse.
 From {1}
@@ -13177,6 +13159,12 @@ geats
 	Geats
 Shee
 	=
+male
+	männlich
+female
+	weiblich
+and
+	und
 a {1}
 	{1}
 female {1}
@@ -14223,6 +14211,10 @@ and {1#} more
 	{1} Kopien
 takes it for
 	hält es für
+dread
+	fürchtet es sehr
+love
+	liebt es
 far
 	hinten
 near

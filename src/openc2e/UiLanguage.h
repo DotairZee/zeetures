@@ -132,6 +132,10 @@ void keep(const std::string& name, bool first = false);
 // English after it if that is another
 std::string searched(const std::string& english);
 
+// the text without the marks that show where a line may break (Thai has them
+// between its words, scripts/languages.py): for finding what somebody types
+std::string unmarked(std::string text);
+
 // OPENC2E_LANGUAGE_LOG=FILE (developer aid; scripts/languages.py reads it):
 // at the end of the run, every text shown that is not (all) translated, and
 // every text that had less room than it needs, by window

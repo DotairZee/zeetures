@@ -3062,7 +3062,7 @@ void BreedsPage() {
 		ImGui::PushTextWrapPos(0);
 		ImGui::Text("Parts: %s", ps.c_str());
 		ImGui::Text("Ages: %s", ss.c_str());
-		ImGui::Text("%s%s%s", b->male ? "male" : "", b->male && b->female ? " and " : "", b->female ? "female" : "");
+		ImGui::TextUnformatted(b->male && b->female ? "male and female" : b->male ? "male" : b->female ? "female" : "");
 		if (!b->bodyData)
 			KitNoteColored(ImVec4(1, 0.7f, 0.4f, 1), "No body data (.att) in this slot: creatures fall back to another breed's.");
 		if (b->imported && !b->source.empty())

@@ -12,6 +12,9 @@ ettins
 geat
 geats
 Shee
+male
+female
+and
 a {1}
 female {1}
 male {1}
@@ -567,6 +570,8 @@ and {1#} more
 {1#} copy
 {1#} copies
 takes it for
+dread
+love
 far
 near
 Thigh

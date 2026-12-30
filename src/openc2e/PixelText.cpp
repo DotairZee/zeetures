@@ -459,6 +459,13 @@ std::string lower(std::string_view s) {
 	return encode(u);
 }
 
+char32_t upper(char32_t c) {
+	for (char32_t u = 'A'; u < 0x530; u++)
+		if (u != c && lowerOne(u) == c)
+			return u;
+	return c;
+}
+
 std::string dropLast(const std::string& s) {
 	std::u32string u = decode(s);
 	if (!u.empty())

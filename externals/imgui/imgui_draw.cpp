@@ -3940,6 +3940,27 @@ static inline const char* CalcWordWrapNextLineStartA(const char* text, const cha
 // Simple word-wrapping for English, not full-featured. Please submit failing cases!
 // This will return the next location to wrap from. If no wrapping if necessary, this will fast-forward to e.g. text_end.
 // FIXME: Much possible improvements (don't cut things like "word !", "word!!!" but cut within "word,,,,", more sensible support for punctuations, support for Unicode punctuations, etc.)
+// [ZEETURES] (imgui.h)
+bool ImGui::MayBreakBetween(unsigned int before, unsigned int after)
+{
+    if (before == 0x200B)
+        return true;
+    if (before < 0x2018 && after < 0x2018)
+        return false;
+    auto wide = [](unsigned int c) { return (c >= 0x2E80 && c < 0xA000) || (c >= 0xF900 && c < 0xFB00) || (c >= 0xFF01 && c < 0xFFE7); }; // (Hangul has blanks between words)
+    if (!wide(before) && !wide(after))
+        return false;
+    static const ImWchar not_first[] = { '.', ',', ';', ':', '!', '?', ')', ']', '}', '%', '"', '\'', 0xBB, 0x2019, 0x201D, 0x2026, 0x3001, 0x3002, 0x3005, 0x3009, 0x300B, 0x300D, 0x300F, 0x3011, 0x3015, 0x3017, 0x3041, 0x3043, 0x3045, 0x3047, 0x3049, 0x3063, 0x3083, 0x3085, 0x3087, 0x308E, 0x30A1, 0x30A3, 0x30A5, 0x30A7, 0x30A9, 0x30C3, 0x30E3, 0x30E5, 0x30E7, 0x30EE, 0x30FB, 0x30FC, 0xFF01, 0xFF05, 0xFF09, 0xFF0C, 0xFF0E, 0xFF1A, 0xFF1B, 0xFF1F, 0xFF3D, 0xFF5D };
+    static const ImWchar not_last[] = { '(', '[', '{', '"', '\'', 0xAB, 0x2018, 0x201C, 0x3008, 0x300A, 0x300C, 0x300E, 0x3010, 0x3014, 0x3016, 0xFF08, 0xFF3B, 0xFF5B };
+    for (ImWchar c : not_first)
+        if (c == after)
+            return false;
+    for (ImWchar c : not_last)
+        if (c == before)
+            return false;
+    return true;
+}
+
 const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const char* text_end, float wrap_width)
 {
     // For references, possible wrap point marked with ^
@@ -3961,6 +3982,7 @@ const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const c
     const char* word_end = text;
     const char* prev_word_end = NULL;
     bool inside_word = true;
+    unsigned int prev_c = 0; // [ZEETURES]
 
     const char* s = text;
     IM_ASSERT(text_end != NULL);
@@ -4003,6 +4025,8 @@ const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const c
         }
         else
         {
+            if (inside_word && s > text && ImGui::MayBreakBetween(prev_c, c)) // [ZEETURES]
+                inside_word = false;
             word_width += char_width;
             if (inside_word)
             {
@@ -4028,6 +4052,7 @@ const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const c
             break;
         }
 
+        prev_c = c; // [ZEETURES]
         s = next_s;
     }
 

@@ -1,0 +1,32 @@
+# One English word, two meanings: where a window needs another word than the
+# rest of the program, a language file has it under "@ WINDOW". These are the
+# places known; a translator answers with lines "@ WINDOW<tab>ENGLISH<tab>
+# TRANSLATION" for those where the language's word is not the usual one.
+# ("Open" alone always means "to open"; the eyes' button is "o Open" or "+ Open",
+# a text of its own.)
+# WINDOW, ENGLISH, what is meant there (what the usual entry means)
+Breed Builder	Company	a slider: how much they like to be with others (elsewhere: having others near)
+Breed Builder	Light	of weight: a build that is not heavy (elsewhere: daylight, lamps)
+Breed Builder	drop	what the hand or a creature does with a thing it holds: puts it down
+Breed Builder	sleepy	how a creature feels: "they are sleepy" (elsewhere the same, or the name of the need)
+Breed Builder	Sleepy	the same, as a label
+Breed Builder	tired	how a creature feels: "they are tired"
+Breed Builder	Tired	the same, as a label: a tired face
+Breed Builder	bored	how a creature feels: "they are bored"
+Breed Builder	Show it	a column of tick boxes: whether each is shown
+Hatchery	Sex	male or female (elsewhere: mating)
+Observation Kit	Sex	male or female
+Mind Kit	rest	a noun, the name of a need or a gain: "rest" beside "hunger" (elsewhere: the verb creatures know, "to rest")
+Mind Kit	company	a noun, the same: company, others near
+Mind Kit	hot	a noun, the name of the need: heat, being too hot
+Mind Kit	cold	a noun, the name of the need: being cold
+Mind Kit	tired	a noun, the name of the need: tiredness
+Mind Kit	Tired	the same, with a capital
+Mind Kit	sleepy	a noun: sleepiness
+Mind Kit	Sleepy	the same, with a capital
+Mind Kit	lonely	a noun: loneliness
+Mind Kit	crowded	a noun: crowding, too many near
+Mind Kit	bored	a noun: boredom
+Record a Clip	Show it	a button: opens the folder the file is in
+Report a Crash	Show it	a button: opens the folder the file is in
+Sound Report	Show it	a button: opens the folder the file is in

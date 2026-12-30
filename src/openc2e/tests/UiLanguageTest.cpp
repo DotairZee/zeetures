@@ -2,6 +2,8 @@
 
 #include "UiLanguage.h"
 
+#include "EmbeddedFiles.h"
+
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "openc2eimgui/HelpWindow.h"
@@ -216,7 +218,7 @@ TEST(UiLanguage, HelpKeepsItsShape) {
 		titles.push_back(Openc2eImgui::HelpSectionTitle(tutorial, i));
 	}
 	for (const auto& c : UiLanguage::choices()) {
-		if (c.code == "en")
+		if (c.code == "en" || EmbeddedFile("help-" + c.code + ".txt").empty()) // (none yet: scripts/languages.py check tells)
 			continue;
 		use(c.code);
 		EXPECT_NE(Openc2eImgui::HelpTopicTitle("The hand"), "The hand") << c.code;
@@ -246,4 +248,18 @@ TEST(UiLanguage, FirstAnswerIsUsedAtOnce) {
 	EXPECT_EQ(UiLanguage::shown("Continue"), "Weiter");
 	UiLanguage::chooseEarly("en");
 	EXPECT_EQ(UiLanguage::shown("Continue"), "Continue");
+}
+
+// Chinese and Japanese lines may end between letters, but not before a full stop
+TEST(UiLanguage, LinesWithoutBlanks) {
+	auto may = ImGui::MayBreakBetween;
+	EXPECT_TRUE(may(0x6F22, 0x5B57));
+	EXPECT_TRUE(may(0x3042, 'N'));
+	EXPECT_FALSE(may(0x5B57, 0x3002)); // (full stop)
+	EXPECT_FALSE(may(0x300C, 0x5B57)); // (after an opening bracket)
+	EXPECT_FALSE(may('a', 'b'));
+	EXPECT_FALSE(may(0xAC00, 0xAC01)); // (Korean has blanks)
+	EXPECT_FALSE(may(0x0E01, 0x0E02)); // (Thai: only where words are marked)
+	EXPECT_TRUE(may(0x200B, 0x0E02));
+	EXPECT_FALSE(may(0x0E02, 0x200B));
 }

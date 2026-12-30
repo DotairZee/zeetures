@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 struct ImFont;
 
@@ -14,6 +15,9 @@ namespace Openc2eImgui {
 // alphabets (Latin, Greek, Cyrillic, Hebrew, kana) and punctuation (dashes,
 // curly quotes, the ellipsis) are there from the start.
 void UiFontNeed(const std::string& utf8);
+// the same for every letter of a language (UiLanguage.h), and for text that
+// zooms as well
+void UiFontNeedAll(std::string_view utf8);
 // the text as such a window shows it: right-to-left runs turned around,
 // Arabic letters joined (PixelText::visualOrder), with its letters added
 std::string UiShown(const std::string& utf8);

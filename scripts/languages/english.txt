@@ -2909,11 +2909,8 @@ as any creature comes by them
 by the game's own chances
 colours by the game's own chances, and no Rich milk
 how many of the founders carry them
-{1} ready-made, and
 {1} ready-made, and their own
 {1} ready-made
-{1} ready-madetheir own
-and their own
 any of the game's
 always the same one of the game's
 their own design
@@ -4446,12 +4443,6 @@ In the game's folders
 Parts: {1}
 Ages: {1}
 male and female
-male and
-malefemale
-male
-and female
-and
-female
 No body data (.att) in this slot: creatures fall back to another breed's.
 From {1}
 Disabled: an earlier version of the Borg Norns. It has no eggs.

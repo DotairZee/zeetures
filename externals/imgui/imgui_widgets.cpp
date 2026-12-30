@@ -3959,6 +3959,7 @@ static const char* InputTextWrapRow(ImGuiContext* ctx, const char* s, const char
     const char* row_begin = s;
     const char* after_blank = NULL;
     float width = 0.0f, width_after_blank = 0.0f;
+    unsigned int prev_c = 0;
     while (s < text_end)
     {
         unsigned int c = (unsigned int)*s;
@@ -3972,6 +3973,12 @@ static const char* InputTextWrapRow(ImGuiContext* ctx, const char* s, const char
         }
         const float char_width = c == '\r' ? 0.0f : ((int)c < font->IndexAdvanceX.Size ? font->IndexAdvanceX.Data[c] : font->FallbackAdvanceX) * scale;
         const bool blank = ImCharIsBlankW(c);
+        if (s > row_begin && ImGui::MayBreakBetween(prev_c, c))
+        {
+            after_blank = s;
+            width_after_blank = width;
+        }
+        prev_c = c;
         if (!blank && s > row_begin && width + char_width > wrap_width)
         {
             if (after_blank != NULL)

@@ -16,6 +16,8 @@ namespace {
 
 std::set<char32_t> s_have; // added
 std::set<char32_t> s_want; // to add before the next frame
+std::set<char32_t> s_zoomed; // those to add to the fonts that zoom as well (UiFontNeedAll)
+std::set<char32_t> s_all; // (every one of those so far)
 struct Added {
 	int rect;
 	PixelText::Glyph g;
@@ -108,6 +110,37 @@ bool addLadder() {
 	return any;
 }
 
+// a letter of another alphabet for the fonts that zoom: from their own, or
+// from the windows' at the nearest size
+void addToLadder(char32_t c) {
+	for (Rung& r : s_ladder) {
+		int ascent, descent;
+		if (!r.font || !PixelText::fontLine(r.file, ascent, descent) || fontHas(r.font, c))
+			continue;
+		PixelText::Glyph g;
+		int scale = r.scale;
+		if (!PixelText::fontGlyph(r.file, c, g)) {
+			if (!PixelText::uiGlyph(c, g))
+				continue;
+			scale = r.px >= 20 ? 2 : 1;
+		}
+		if (!g.width)
+			continue;
+		const float xoff = g.mark ? -(float)(g.width + 6) / 2.0f - 1 : (float)g.xoff;
+		int id = ImGui::GetIO().Fonts->AddCustomRectFontGlyph(r.font, (ImWchar)c, g.width * scale, g.height * scale, g.mark ? 0.0f : (float)(g.advance * scale),
+			ImVec2(xoff * scale, (float)(ascent * r.scale + g.top * scale)));
+		s_added.push_back({id, g, scale});
+	}
+}
+
+// (between words in Thai, where a line may end: nothing to see)
+void addNoWidthSpace(ImFont* font) {
+	if (fontHas(font, 0x200B))
+		return;
+	int id = ImGui::GetIO().Fonts->AddCustomRectFontGlyph(font, 0x200B, 1, 1, 0.0f, ImVec2(0, 0));
+	s_added.push_back({id, PixelText::Glyph(), 1});
+}
+
 } // namespace
 
 ImFont* UiPixelFont(float px) {
@@ -130,10 +163,18 @@ bool UiFontUpdate() {
 	if (io.Fonts->Fonts.empty())
 		return false;
 	const bool ladder = addLadder();
-	if (s_want.empty() && !ladder)
+	if (s_want.empty() && s_zoomed.empty() && !ladder)
 		return false;
 	ImFont* font = io.Fonts->Fonts[0];
 	size_t before = ladder ? 0 : s_added.size();
+	addNoWidthSpace(font);
+	for (Rung& r : s_ladder)
+		if (r.font)
+			addNoWidthSpace(r.font);
+	for (char32_t c : s_zoomed)
+		if (c <= 0xFFFF)
+			addToLadder(c);
+	s_zoomed.clear();
 	// the line's baseline in the default font (its ascent, in whole pixels)
 	float base = std::round(font->Ascent);
 	for (char32_t c : s_want) {
@@ -177,6 +218,7 @@ bool UiFontUpdate() {
 
 void UiFontRestart() {
 	s_want.insert(s_have.begin(), s_have.end());
+	s_zoomed.insert(s_all.begin(), s_all.end());
 	s_have.clear();
 	s_added.clear();
 	for (Rung& r : s_ladder)
@@ -188,6 +230,12 @@ void UiFontNeed(const std::string& utf8) {
 	for (char32_t c : PixelText::decode(utf8))
 		if (c >= 0x100 && !s_have.count(c))
 			s_want.insert(c);
+}
+
+void UiFontNeedAll(std::string_view utf8) {
+	for (char32_t c : PixelText::decode(utf8))
+		if (c >= 0x100 && c != 0x200B)
+			s_all.insert(c), s_zoomed.insert(c), s_want.insert(c);
 }
 
 std::string UiShown(const std::string& utf8) {

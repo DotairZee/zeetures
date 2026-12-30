@@ -42,6 +42,8 @@ std::string encode(char32_t c);
 std::u32string visualOrder(const std::u32string& s);
 // lower case, for comparing words (Latin, Greek, Cyrillic)
 std::string lower(std::string_view s);
+// one letter's capital (the same alphabets)
+char32_t upper(char32_t c);
 // the word in plain a-z letters for the creatures' voice, which speaks only
 // those (Latin letters without their accents, Greek and Cyrillic spelled
 // out, other alphabets as made-up syllables, always the same)

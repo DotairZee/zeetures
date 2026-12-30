@@ -11,6 +11,16 @@
     languages.py add CODE FILE... put a translator's answers ("NUMBER<tab>
                                   TRANSLATION", with the todo files beside
                                   them) into data/languages/CODE.txt
+    languages.py todo CODE DIR --names
+                                  only the names of buttons, tabs, and such that
+                                  other texts mention: to be settled first (they
+                                  stand in the other files as hints)
+    languages.py answers CODE FILE... [--help-texts]
+                                  what is wrong with a translator's answers
+    languages.py same CODE [--help-texts]
+                                  things that one text names otherwise than
+                                  another (to be read by a person)
+    languages.py breaks th        mark the ends of words (Thai shows none)
     languages.py tidy CODE        take out what the program no longer says
     languages.py helptodo CODE DIR, helpadd CODE FILE...
                                   the same as "todo" and "add", for the Help
@@ -37,11 +47,16 @@ A new language is a new file in data/languages, begun by "todo" and "add".
 Run from the repository's top folder. Nothing here needs more than Python.
 """
 import argparse
+import ctypes
+import functools
 import itertools
 import os
 import pathlib
 import re
+import signal
+import struct
 import sys
+import zlib
 
 HERE = pathlib.Path("scripts/languages")
 ENGLISH = HERE / "english.txt"
@@ -767,6 +782,29 @@ def cmd_helpadd(args):
     print(f"{added} added")
 
 
+def cmd_same(args):
+    """names of things (two words or more, or a name in quotes) that a longer
+    text mentions, in other words than the thing itself has"""
+    entries, _ = read_language(args.code)
+    have = {e: (e if t == "=" else t) for w, e, t in entries if t and not w}
+    small = lambda s: re.sub(r"[\s\u200b]+", " ", s).lower()
+    short = {e for e in have if e[:1].isupper() and len(e) > 5 and 2 <= len(e.split()) <= 5 and e[-1] not in ".:?!," and "{" not in e}
+    first = {}
+    for e in short:
+        first.setdefault(e.split()[0], []).append(e)
+    n = 0
+    texts = [("", e, t) for e, t in have.items()] + ([("the Help: ", e, t) for e, t in read_help(args.code).items()] if args.help_texts else [])
+    for where, e, t in texts:
+        found = [x for word in set(re.findall(r"[A-Z][\w'.-]*", e)) for x in first.get(word, ()) if x != e and re.search(r"(?<![\w-])" + re.escape(x) + r"(?![\w-])", e)]
+        found += [x for x in re.findall(r'"([A-Z][^"]+)"', e) if x in have and x not in found]
+        found = [x for x in found if not any(x != y and x in y for y in found)]
+        for x in dict.fromkeys(found):
+            if small(have[x]).rstrip(".:") not in small(t):
+                n += 1
+                print(f"{where}{esc(e)}\n\t{esc(t)}\n\t({x} = {have[x]})")
+    print(f"{args.code}: {n} to look at")
+
+
 def slots(s):
     return re.findall(r"\{(\d+)[=#?}]", s.replace("{{", "").replace("}}", ""))
 
@@ -808,7 +846,8 @@ def cmd_check(args):
         print(f"english.txt is out of date ({len(new)} new, {len(gone)} gone): run \"scripts/languages.py collect\"")
         bad += 1
     for code in args.code or sorted(p.stem for p in LANGS.glob("*.txt")):
-        entries, _ = read_language(code)
+        entries, head = read_language(code)
+        rule = next((h.split(": ")[1] for h in head if h.startswith("plurals: ")), "one-other")
         have = {e: t for w, e, t in entries if t}
         missing = [e for e in eng if e not in have]
         stale = [e for w, e, t in entries if e not in eng and not w]
@@ -816,17 +855,7 @@ def cmd_check(args):
         for w, e, t in entries:
             if t in ("", "="):
                 continue
-            a, b = set(slots(e)), set(slots(t))
-            if b - a:
-                wrong.append((e, t, "a place the English has not"))
-            elif {x for x in a - b} and len(a - b) > 0:
-                wrong.append((e, t, "leaves out {%s}" % "}, {".join(sorted(a - b))))
-            if not re.search(r"[^\W\d_]", re.sub(r"\{[^}]*\}", "", e)):
-                wrong.append((e, t, "nothing but places in the English"))
-            if "\u2013" in t:
-                wrong.append((e, t, "an en-dash"))
-            if re.search(r"%[ds]", t) and not re.search(r"%[ds]", e):
-                wrong.append((e, t, "a stray %d or %s"))
+            wrong += [(e, t, why) for why in text_faults(e, t, rule)]
         print(f"{code}: {len(have)} translated, {len(missing)} missing, {len(stale)} no longer used, {len(wrong)} to look at")
         for e in missing[:args.show]:
             print("  missing: " + esc(e))
@@ -839,10 +868,33 @@ def cmd_check(args):
     return 1 if bad else 0
 
 
+def names_first():
+    """texts that other texts name (a button in quotes, "File > Save"), the
+    Help's titles apart: to be settled before the rest is translated"""
+    eng, out = english(), {}
+    for text in list(eng) + list(help_lines()):
+        for name in help_names(text):
+            if name in eng:
+                out[name] = eng[name]
+    # (and what the tips and achievements name without quotes: "the Census page",
+    # "press Put in the incubator")
+    label = lambda s: s[:1].isupper() and len(s) > 3 and len(s.split()) <= 6 and s[-1] not in ".:?!," and "{" not in s
+    first = {}
+    for e in filter(label, eng):
+        first.setdefault(e.split()[0], []).append(e)
+    for text, rel in eng.items():
+        if rel.endswith(("tips.txt", "Achievements.cpp")) and len(text.split()) > 6:
+            for m in re.finditer(r"(?<=[a-z,>'] )[A-Z][\w'.-]*", text):
+                fits = [e for e in first.get(m[0].rstrip("."), ()) if re.match(re.escape(e) + r"(?![\w-])", text[m.start():])]
+                if fits:
+                    out[max(fits, key=len)] = eng[max(fits, key=len)]
+    return out
+
+
 def cmd_todo(args):
     entries, _ = read_language(args.code)
-    have = {e for w, e, t in entries if t}
-    todo = [(e, rel) for e, rel in english().items() if e not in have]
+    have = {e: t for w, e, t in entries if t}
+    todo = [(e, rel) for e, rel in (names_first() if args.names else english()).items() if e not in have]
     d = pathlib.Path(args.dir or f"todo-{args.code}")
     d.mkdir(parents=True, exist_ok=True)
     n = 0
@@ -855,7 +907,83 @@ def cmd_todo(args):
                     rel_now = rel
                 n += 1
                 f.write(f"{n}\t{esc(e)}\n")
+                names = [f"{x} = {have[x]}" for x in help_names(e) if have.get(x, "=") != "="]
+                if names:
+                    f.write("#   in the windows: " + "; ".join(names) + "\n")
     print(f"{n} texts in {d}")
+
+
+FORMS = {"none": 1, "one-other": 2, "zero-one-other": 2, "east-slavic": 3, "polish": 3, "czech": 3, "hebrew": 3, "arabic": 6}
+
+
+@functools.cache
+def letters():
+    """what the windows' letters can show: those of UiFont.cpp, and plain ones"""
+    out = set(range(0x20, 0x7F)) | set(range(0xA0, 0x100)) | {10, 0x200B}  # (200B: a word's end where none is seen)
+    for name in ("fusion-12", "unifont-part"):
+        d = zlib.decompress(pathlib.Path(f"data/fonts/{name}.zpf").read_bytes()[8:])
+        n = struct.unpack_from("<BBHI", d)[3]
+        out |= {struct.unpack_from("<IbbbBBBI", d, 8 + 14 * i)[0] for i in range(n)}
+    return out
+
+
+def text_faults(eng, t, rule):
+    """what is wrong with a translation of one of the program's texts"""
+    a, b = set(slots(eng)), set(slots(t))
+    if b - a:
+        yield "a place the English has not"
+    elif a - b:
+        yield "leaves out {%s}" % "}, {".join(sorted(a - b))
+    if not re.search(r"[^\W\d_]", re.sub(r"\{[^}]*\}", "", eng)):
+        yield "nothing but places in the English"
+    if "\u2013" in t:
+        yield "an en-dash"
+    if re.search(r"%[ds]", t) and not re.search(r"%[ds]", eng):
+        yield "a stray %d or %s"
+    for forms in re.findall(r"\{\d+\?([^}]*)\}", t):
+        if forms.count("|") + 1 != FORMS.get(rule, 2):
+            yield f"{forms.count('|') + 1} plural forms, not {FORMS.get(rule, 2)}: {forms}"
+    # (Arabic is joined from other letters than it is written with: checked by the pictures)
+    if odd := {c for c in t if ord(c) not in letters() and not 0x600 <= ord(c) < 0x700}:
+        yield "no such letter in the fonts: " + " ".join(f"{c} (U+{ord(c):04X})" for c in sorted(odd))
+
+
+def cmd_answers(args):
+    """a translator's answers, before "add" or "helpadd" takes them"""
+    entries, head = read_language(args.code)
+    ui = {e: t for w, e, t in entries if t}
+    rule = next((h.split(": ")[1] for h in head if h.startswith("plurals: ")), "one-other")
+    bad = 0
+    for f in map(pathlib.Path, args.file):
+        rows = lambda p: [(int(m[1]), m[2]) for l in p.read_text().splitlines() if (m := re.match(r"(\d+)\t(.+)", l))]
+        eng, ans = dict(rows(f.with_name(f.name.replace("answers-", "")))), rows(f)
+        got = dict(ans)
+        faults = [f"not answered: {k}" for k in sorted(set(eng) - set(got))][:30]
+        faults += [f"no such number: {k}" for k in sorted(set(got) - set(eng))] + ["a number answered twice"] * (len(ans) != len(got))
+        faults += [f"not understood: {l[:60]}" for l in f.read_text().splitlines() if l.strip() and l[0] not in "#@" and not re.match(r"\d+\t.", l)]
+        hints = []
+        for k, t in got.items():
+            if t == "-":  # (for the first language only: it hides the text from every other)
+                faults.append(f"{k}: to be translated all the same")
+            if k not in eng or t in ("=", "-"):
+                continue
+            e, t = unesc(eng[k]), unesc(t)
+            some = list(help_faults(e, t, ui)) if args.help_texts else list(text_faults(e, t, rule))
+            if args.help_texts:
+                some += [x for x in text_faults(e, t, rule) if x.startswith("no such letter")]
+            else:
+                some += [x for x in help_faults(e, t, ui) if x.endswith("in the windows")]
+            if re.search(r'(?<![=\w])"\w', t) and '"' in e:
+                some.append("straight quotation marks")
+            if gone := {x for x in re.findall(r"\d+", re.sub(r"\{[^}]*\}", "", e))} - set(re.findall(r"\d+", re.sub(r"\{[^}]*\}", "", t))):
+                some.append(f"numbers of the English missing: {' '.join(sorted(gone))}")
+            for why in some:
+                (hints if why.endswith("in the windows") or why.startswith("numbers") else faults).append(f"{k}: {why}")
+        print(f"{f.name}: {len(set(got) & set(eng))} of {len(eng)} answered, {len(faults)} faults, {len(hints)} hints")
+        for x in faults[:80] + ["(hints, right unless the word has another meaning there)"] * bool(hints) + hints[:80]:
+            print("  " + x)
+        bad += len(faults)
+    return 1 if bad else 0
 
 
 def write_language(code, entries, head):
@@ -903,6 +1031,10 @@ def cmd_add(args):
                     numbers[int(m.group(1))] = unesc(m.group(2))
         for l in d.read_text().splitlines():
             m = re.match(r"(\d+)\t(.+)", l)
+            if w := re.match(r"@ (.+?)\t(.+?)\t(.+)", l):  # (for one window only)
+                table[(w[1], unesc(w[2]))] = unesc(w[3])
+                added += 1
+                continue
             if not m:
                 if l.strip() and not l.startswith("#"):
                     print(f"{f}: not understood: {l[:80]}")
@@ -921,6 +1053,29 @@ def cmd_add(args):
     if hidden:
         NOT_SHOWN.write_text("# Text in the source that no player sees (logs, tests, the developer's own aids).\n" + "".join(esc(s) + "\n" for s in sorted(set(hidden))))
     print(f"{added} added, {len(set(hidden))} never shown")
+
+
+def cmd_breaks(args):
+    """mark the ends of words where the writing shows none (Thai), so that
+    lines can break there: U+200B, which shows nothing. To be run last, after
+    any other change (it takes the old marks out first). Needs libthai."""
+    thai = ctypes.CDLL("libthai.so.0")
+
+    def words(m):
+        run = m[0]
+        at = (ctypes.c_int * (len(run) + 1))()
+        n = thai.th_wbrk(ctypes.c_wchar_p(run), at, len(run))
+        cuts = [0] + [i for i in at[:max(n, 0)] if 0 < i < len(run)] + [len(run)]
+        return "\u200b".join(run[a:b] for a, b in zip(cuts, cuts[1:]))
+
+    def marked(t):
+        return re.sub(r"[\u0e01-\u0e5b]+", words, t.replace("\u200b", ""))
+
+    entries, head = read_language(args.code)
+    write_language(args.code, [(w, e, marked(t)) for w, e, t in entries], head)
+    table = read_help(args.code)
+    if table:
+        write_help(args.code, {e: marked(t) for e, t in table.items()})
 
 
 def cmd_tidy(args):
@@ -952,6 +1107,11 @@ def main():
     c.add_argument("code")
     c.add_argument("dir", nargs="?")
     c.add_argument("--size", type=int, default=400)
+    c.add_argument("--names", action="store_true")
+    c = sub.add_parser("answers")
+    c.add_argument("code")
+    c.add_argument("file", nargs="+")
+    c.add_argument("--help-texts", action="store_true")
     c = sub.add_parser("add")
     c.add_argument("code")
     c.add_argument("file", nargs="+")
@@ -962,12 +1122,18 @@ def main():
     c = sub.add_parser("helpadd")
     c.add_argument("code")
     c.add_argument("file", nargs="+")
+    c = sub.add_parser("same")
+    c.add_argument("code")
+    c.add_argument("--help-texts", action="store_true")
+    c = sub.add_parser("breaks")
+    c.add_argument("code")
     c = sub.add_parser("tidy")
     c.add_argument("code")
     c = sub.add_parser("report")
     c.add_argument("log", nargs="+")
     args = ap.parse_args()
-    sys.exit({"collect": cmd_collect, "check": cmd_check, "todo": cmd_todo, "add": cmd_add, "tidy": cmd_tidy, "helptodo": cmd_helptodo, "helpadd": cmd_helpadd, "report": cmd_report}[args.cmd](args) or 0)
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    sys.exit({"collect": cmd_collect, "check": cmd_check, "todo": cmd_todo, "add": cmd_add, "answers": cmd_answers, "tidy": cmd_tidy, "breaks": cmd_breaks, "same": cmd_same, "helptodo": cmd_helptodo, "helpadd": cmd_helpadd, "report": cmd_report}[args.cmd](args) or 0)
 
 
 if __name__ == "__main__":
