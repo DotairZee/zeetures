@@ -535,24 +535,33 @@ void LearnedPage(const MindView& v) {
 	}
 	// rows: kinds of things (most experienced first), then individuals;
 	// columns: the actions it has learned about
-	std::map<std::string, int> rowCount;
-	std::map<std::string, std::pair<int, std::string>> rowKey; // label -> (category, who)
+	struct Row {
+		int category = -1, count = 0;
+		std::string who, label;
+	};
+	std::map<std::pair<int, std::string>, Row> found; // by kind, or by creature
 	std::vector<std::string> cols; // headings: decisions with the same word share one
 	for (auto& l : v.lessons) {
 		if (l.decision == 10 || l.decision == 11 || l.decision == 26 || l.decision == 27 || l.decision == 0)
 			continue; // walking and staying still: not about the thing
-		std::string label = l.who.empty() ? (l.category < 0 ? std::string("(by themselves)") : thing(l.category)) : nameOf(l.who);
-		rowCount[label] += l.count;
-		rowKey[label] = {l.category, l.who};
+		Row& r = found[{l.who.empty() ? l.category : -2, l.who}];
+		r.category = l.category;
+		r.who = l.who;
+		r.count += l.count;
 		if (std::find(cols.begin(), cols.end(), shortVerb(l.decision)) == cols.end())
 			cols.push_back(shortVerb(l.decision));
 	}
-	std::vector<std::pair<int, std::string>> rows;
-	for (auto& [label, n] : rowCount)
-		rows.push_back({-n - (rowKey[label].second.empty() ? 1000000 : 0), label});
-	std::sort(rows.begin(), rows.end());
-	if (rows.size() > 13)
-		rows.resize(13);
+	// (all of them: only the 13 most tried were listed until 2026-12-29, and
+	// food was past the cut for 72 of the 73 creatures of a test world who
+	// knew it: late, "should food be on this list?")
+	std::vector<Row> rows;
+	for (auto& [key, r] : found) {
+		r.label = r.who.empty() ? (r.category < 0 ? std::string("(by themselves)") : thing(r.category)) : nameOf(r.who);
+		rows.push_back(r);
+	}
+	std::stable_sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
+		return a.who.empty() != b.who.empty() ? a.who.empty() : a.count > b.count;
+	});
 	// Needs rise on their own while it does anything, so nearly everything
 	// raises some need: each lesson is judged against its usual result
 	// (the median), green better, red worse, scaled to the widest spread
@@ -577,10 +586,21 @@ void LearnedPage(const MindView& v) {
 		ImVec2 ts = ImGui::CalcTextSize(t);
 		dl->AddText(ImVec2(o.x + labelW + j * cw + cw / 2 - ts.x / 2, o.y), DIM, t);
 	}
-	float y0 = o.y + 20;
+	// the rows scroll beneath the headings, which stay
+	ImGui::Dummy(ImVec2(labelW + cols.size() * cw, 16));
+	bool anyone = false;
+	for (auto& r : rows)
+		anyone |= !r.who.empty();
+	const float foot = anyone ? ImGui::GetTextLineHeightWithSpacing() * 2 : 0;
+	const float tall = rows.size() * ch + 4, seen = std::min(tall, std::max(13 * ch + 4, ImGui::GetContentRegionAvail().y - foot));
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+	ImGui::BeginChild("learned", ImVec2(labelW + cols.size() * cw + ImGui::GetStyle().ScrollbarSize + 2, seen));
+	ImGui::PopStyleVar();
+	dl = ImGui::GetWindowDrawList();
+	const float y0 = ImGui::GetCursorScreenPos().y;
 	for (size_t i = 0; i < rows.size(); i++) {
-		const std::string& label = rows[i].second;
-		auto [cat, who] = rowKey[label];
+		const std::string &label = rows[i].label, &who = rows[i].who;
+		const int cat = rows[i].category;
 		dl->AddText(ImVec2(o.x + 4, y0 + i * ch + 5), who.empty() ? TEXT : IM_COL32(226, 170, 210, 255), label.c_str());
 		for (size_t j = 0; j < cols.size(); j++) {
 			ImVec2 a(o.x + labelW + j * cw + 2, y0 + i * ch + 2), b(a.x + cw - 4, a.y + ch - 4);
@@ -613,10 +633,8 @@ void LearnedPage(const MindView& v) {
 			}
 		}
 	}
-	ImGui::Dummy(ImVec2(labelW + cols.size() * cw, 24 + rows.size() * ch));
-	bool anyone = false;
-	for (auto& r : rows)
-		anyone |= !rowKey[r.second].second.empty();
+	ImGui::Dummy(ImVec2(labelW + cols.size() * cw, rows.size() * ch));
+	ImGui::EndChild();
 	if (anyone)
 		ImGui::TextDisabled("Names in pink are creatures this creature knows one by one.");
 }

@@ -1201,7 +1201,16 @@ void KitChemicalReadings(const std::vector<std::pair<int, ScriptStimulus>>& read
 	// by event, in the order of what is done to it
 	auto rank = [](int e) { static const int order[] = {-1, 12, 1, 2, 3, 4, 5, 9}; for (int i = 0; i < 8; i++) if (order[i] == e) return i; return 8 + e; };
 	std::stable_sort(lines.begin(), lines.end(), [&](const Line& x, const Line& y) { return rank(x.event) < rank(y.event); });
-	const float barW = 150, nameW = 170;
+	// the names' column is as wide as its longest name ("Hunger Decrease
+	// (Saccharin)" ran under its bar; late, 2026-12-29), and the bars take what
+	// is left; in a narrow window a long name wraps
+	const float numberW = ImGui::CalcTextSize("+255").x + ImGui::GetStyle().ItemSpacing.x, room = ImGui::GetContentRegionAvail().x - 8 - numberW;
+	float nameW = 170;
+	for (auto& l : lines)
+		for (int k = 0; k < l.st.n; k++)
+			nameW = std::max(nameW, ImGui::CalcTextSize(chemName(l.st.chem[k]).c_str()).x + 12);
+	nameW = std::max(80.0f, std::min(nameW, room - 80));
+	const float barW = std::clamp(room - nameW, 40.0f, 150.0f);
 	int shownEvent = -1;
 	for (auto& l : lines) {
 		if (l.event != shownEvent) {
@@ -1228,7 +1237,9 @@ void KitChemicalReadings(const std::vector<std::pair<int, ScriptStimulus>>& read
 			ImGui::Dummy(ImVec2(8, 1));
 			ImGui::SameLine(0, 0);
 			ImVec2 p = ImGui::GetCursorScreenPos();
+			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + nameW - 8);
 			ImGui::TextUnformatted(chemName(chem).c_str());
+			ImGui::PopTextWrapPos();
 			if (ImGui::IsItemHovered())
 			{
 				std::string groups = chemGroupsOf(chem);
@@ -1244,7 +1255,7 @@ void KitChemicalReadings(const std::vector<std::pair<int, ScriptStimulus>>& read
 				else
 					ImGuiUtils::SetTooltip("%s (chemical %d)\nIn the Science Kit's lists: %s", word.c_str(), chem, groups.c_str());
 			}
-			ImGui::SameLine(8 + nameW);
+			ImGui::SameLine(p.x + nameW - ImGui::GetWindowPos().x + ImGui::GetScrollX());
 			ImVec2 b = ImGui::GetCursorScreenPos();
 			float h = ImGui::GetTextLineHeight();
 			ImDrawList* dl = ImGui::GetWindowDrawList();
