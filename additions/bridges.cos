@@ -163,6 +163,13 @@ inst new: simp zsrp 1 0 600 0 setv cls2 2 3 225 setv attr 0 mvto 1205 950 slow
 * not walk back out (regression batch reg4). Doorways: water to bank open; air over the
 * pond to the bank stays solid (no walking out onto the water), the rest
 * as they were.
+* (The pump itself stands with its hose on the pipe down the bank, x 4659.
+* late's stood 11 px too far west, off its pipe, 2026-12-29: it is put back.)
+enum 2 7 2
+  doif posl ge 4629 and posl le 4689 and post ge 780 and post le 810
+    mvto 4659 794
+  endi
+next
 room 18 4358 810 4630 888 room 18 4 room 18 5 room 18 6 room 18 7 room 18 8 room 18 9 room 18 12 room 18 13 room 18 14 room 18 15 room 18 16 room 18 17 room 18 19
 room 19 4358 888 4630 941 room 19 4 room 19 5 room 19 6 room 19 7 room 19 8 room 19 9 room 19 12 room 19 13 room 19 14 room 19 15 room 19 16 room 19 17 room 19 19
 room 17 4630 632 4894 941 room 17 4 room 17 5 room 17 6 room 17 7 room 17 8 room 17 9 room 17 12 room 17 13 room 17 14 room 17 15 room 17 16 room 17 17 room 17 19
