@@ -20,7 +20,9 @@ frame), at rest (GRAV 0), so physics does not lift it back onto the floor
 line. Carried off and let go by the hand, it falls to the floor and settles
 the same 3 px into it wherever it lands (SinksInto, PointerAgent.cpp). A vendor placed in the arcade's westmost arch by the
 first build (4296, 1086) is moved here by additions/milk-vendor.cos.
-"Into the hand" takes it to the hand instead.
+"Into the hand" takes it to the hand instead. Once it stands somewhere, or the
+hand has let go of it, additions/milk-vendor.cos fixes it there (owner,
+2026-12-30).
 
 It carries no picture: the injector draws the vendor's own first picture
 (CobManager::getPicture). Run from the repository's top folder after changing

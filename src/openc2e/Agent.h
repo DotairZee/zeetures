@@ -142,6 +142,9 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	// not take it straight back aboard (caosVM_vehicles.cpp)
 	AgentRef lastLetOutBy;
 	unsigned int lastLetOutTick = 0;
+	// the vehicle it is aboard, and since when (Vehicle::witherFruitAboard)
+	AgentRef aboardWith;
+	unsigned int aboardSince = 0;
 
 	inline bool isDying() const {
 		return dying;

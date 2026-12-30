@@ -62,7 +62,9 @@ class Vehicle : public CompoundAgent {
 
 	virtual void tick();
 	void letOffStrays();
+	void witherFruitAboard();
 	bool isIncubator() const;
+	bool incubatorFull() const;
 	void letOutOfIncubator();
 	void fitCreaturePassengers();
 	virtual void kill();

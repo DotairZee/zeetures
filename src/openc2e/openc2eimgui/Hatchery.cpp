@@ -44,6 +44,7 @@
 #include "Camera.h"
 #include "FileDialogs.h"
 #include "ImGuiUtils.h"
+#include "Vehicle.h"
 #include "World.h"
 #include "Room.h"
 #include "Map.h"
@@ -303,6 +304,11 @@ static bool PutC2EggInIncubator(const std::vector<std::vector<uint8_t>>& genomes
 		}
 	if (!incubator) {
 		err = "There is no incubator in this world.";
+		return false;
+	}
+	// (asked first: with an egg in it, its flag is off as well)
+	if (auto* v = dynamic_cast<Vehicle*>(incubator); v && v->incubatorFull()) {
+		err = "There is an egg in the incubator already.";
 		return false;
 	}
 	if (!incubator->greedycabin()) {

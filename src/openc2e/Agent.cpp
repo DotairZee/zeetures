@@ -2442,7 +2442,10 @@ void Agent::stopScript() {
 }
 
 bool Agent::mouseable() {
-	return (attr & 2) || HandMovable::movable(this);
+	// (one locked in place stays there with "Make all stationary objects
+	// movable" unticked again too: an object the hand can carry anyway, as many
+	// add-ons' are, could then be picked up, lock or no; owner, 2026-12-30)
+	return ((attr & 2) && !(engine.version == 2 && HandMovable::locked(this))) || HandMovable::movable(this);
 }
 
 void Agent::addCarried(AgentRef a) {
@@ -2546,6 +2549,8 @@ bool Agent::beDropped() {
 			if (!v || Experiments::isCabinet(v)) // (the cryo cabinet takes only what the hand gives it, above)
 				continue;
 			if (family == 4 && v->isIncubator()) // (it holds eggs: see Vehicle::letOutOfIncubator)
+				continue;
+			if (v->isIncubator() && v->incubatorFull()) // (one at a time)
 				continue;
 
 			/* check whether our *centre* lies inside the vehicle cabin */

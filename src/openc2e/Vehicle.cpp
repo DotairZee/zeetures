@@ -29,12 +29,16 @@
 #include "Map.h"
 #include "MetaRoom.h"
 #include "Room.h"
+#include "Scriptorium.h"
+#include "caosScript.h"
+#include "SpritePart.h"
 #include "World.h"
 #include "historyManager.h"
 
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <regex>
 
 Vehicle::Vehicle(unsigned int family, unsigned int genus, unsigned int species, unsigned int plane,
 	std::string spritefile, unsigned int firstimage, unsigned int imagecount)
@@ -65,6 +69,8 @@ void Vehicle::tick() {
 
 	if (engine.version < 3)
 		letOffStrays();
+	if (engine.version == 2)
+		witherFruitAboard();
 	if (isIncubator())
 		letOutOfIncubator();
 
@@ -78,6 +84,27 @@ void Vehicle::tick() {
 // C2's incubator (3 7 1) and Old Albia's (3 7 160)
 bool Vehicle::isIncubator() const {
 	return engine.version == 2 && family == 3 && genus == 7;
+}
+
+// The incubator holds one egg, and then the newborn from it. The egg's script
+// marks it full as it goes in (it takes the "container" flag, 8, off ATTR
+// until the newborn is out), which nothing here read, so a second egg went in
+// with the first (late, a playtester, 2026-12-30: "you can place an egg in
+// the incubator when an egg is already in the incubator"). Who is in it is
+// asked instead of the flag, so one whose egg was lost is not full for ever.
+// An empty shell counts while its script runs, the newborn still to come; one
+// left by a hatching that failed does not.
+bool Vehicle::incubatorFull() const {
+	for (auto& p : passengers) {
+		if (!p || p->isDying() || p->invehicle.get() != this)
+			continue;
+		if (p->family == 4)
+			return true;
+		auto* egg = p->family == 2 && p->genus == 5 ? dynamic_cast<SpritePart*>(p->part(0)) : nullptr;
+		if (egg && (egg->getPose() < 7 || !p->vmStopped()))
+			return true;
+	}
+	return false;
 }
 
 // An incubator is a vehicle whose one passenger is an egg, and then its
@@ -133,6 +160,44 @@ void Vehicle::letOffStrays() {
 	for (auto& p : strays) {
 		fmt::print("* {} at ({:.0f}, {:.0f}) is no longer aboard {} at ({:.0f}, {:.0f})\n", p->identify(), p->x, p->y, identify(), x, y);
 		dropCarried(p);
+	}
+}
+
+// Fruit and seeds ripen, rot, and sprout by a timer of their own that waits
+// while something carries them, and a vehicle counts as carrying what is
+// aboard. So one dropped in a lift, a boat, or an incubator stayed there for
+// ever, and those already eaten or gone over can be neither eaten nor, by a
+// creature, picked up (a playtester, 2026-12-30: "sprouted tomatoes get
+// stuck forever, in the incubator and in lifts"). Now they go over in there as
+// they do on the ground, in about the time a tomato takes, and are gone; they
+// do not sprout, for a plant would hang in the shaft when the lift left.
+static bool agesOnlyUncarried(const Agent* a) {
+	if (a->family != 2 || (a->genus != 11 && a->genus != 15 && a->genus != 23 && a->genus != 25))
+		return false;
+	auto sc = world.scriptorium->getScript(a->family, a->genus, a->species, 9);
+	static const std::regex waits("\\bcarr\\s+(eq|ne)\\s+0\\b", std::regex::icase);
+	return sc && std::regex_search(sc->code, waits);
+}
+
+void Vehicle::witherFruitAboard() {
+	const int WITHERS = 1500; // ticks (two and a half minutes)
+	std::vector<AgentRef> gone;
+	for (auto& p : passengers) {
+		if (!p || p->isDying() || p->family != 2 || p->invehicle != AgentRef(this))
+			continue;
+		if (p->aboardWith.get() != this || world.tickcount < p->aboardSince) { // (just got in)
+			p->aboardWith = AgentRef(this);
+			p->aboardSince = world.tickcount;
+		} else if (world.tickcount - p->aboardSince >= (unsigned int)WITHERS) {
+			p->aboardSince = world.tickcount; // (asked again in as long)
+			if (agesOnlyUncarried(p.get()))
+				gone.push_back(p);
+		}
+	}
+	for (auto& p : gone) {
+		fmt::print("* {} withered away aboard {}\n", p->identify(), identify());
+		dropCarried(p);
+		p->kill();
 	}
 }
 
@@ -233,6 +298,7 @@ void Vehicle::carry(AgentRef passenger) {
 }
 
 void Vehicle::drop(AgentRef passenger) {
+	passenger->aboardWith.clear();
 	std::vector<AgentRef>::iterator i = std::find(passengers.begin(), passengers.end(), passenger);
 	assert(i != passengers.end());
 	// (one on the list that is not aboard is only struck off it: letOffStrays)

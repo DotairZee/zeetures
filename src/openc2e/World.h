@@ -108,6 +108,7 @@ class World {
 	AgentRef selectedcreature;
 	// C1/C2 Pointer toolbar: creatures do not see the hand; a click on a
 	// creature shoves it instead of tickling or slapping it
+	void haloOverHead(); // the selected creature's
 	bool handInvisible = false, handPush = false;
 	// Preferences > World's fertility by kind: norns, grendels, ettins
 	// (owner, 2026-12-17; one "All creatures fertile" from 2026-11-14 until

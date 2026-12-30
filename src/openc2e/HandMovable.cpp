@@ -98,6 +98,7 @@ static const Kind kinds[] = {
 	{3, 10, 12, 12}, // the medicine maker (its tap and button with it)
 	// Zeetures's own (additions)
 	{2, 8, 200, 200}, // the medicine cabinet (medicine-cabinet.cos)
+	{2, 8, 480, 480}, // the Baby's Milk vendor, once put somewhere (milk-vendor.cos)
 	{2, 3, 236, 236}, // the lab-treat dispenser (labtreat.cos)
 	{2, 3, 254, 254}, // the memorial stone (memorial.cos)
 	{2, 25, 16, 16}, // the cave fungus's mushroom patches (incubator-mushrooms.cos)

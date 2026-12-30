@@ -109,7 +109,8 @@ void toggleLock();
 void toggleGravity();
 bool toolsLocked();
 bool toolsStay();
-// whether the hand may not pick a up (Lock position)
+// whether the hand may not pick a up (Lock position), with the setting on or
+// off; its tools, to unlock it, show only with the setting on
 bool locked(const Agent* a);
 // whether a, let go, stays where it is (Gravity toggle off)
 bool staysPut(const Agent* a);

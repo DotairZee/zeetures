@@ -74,6 +74,23 @@ enum 2 8 480
   endi
 next
 
+* The vendor stays where it is put (owner, 2026-12-30: "make the milk dispenser
+* stay in place where it is injected (or where the hand first places it) and
+* only be movable if the movable objects preference is turned on"). The
+* injector makes it so that the hand can carry it (ATTR 198), for "Into the
+* hand"; once it stands somewhere (its timer, below), or the hand has let go of
+* it (its drop event), it is one of the fixed objects (196), which the hand can
+* only take with Preferences > "Make all stationary objects movable"
+* (HandMovable.cpp). So is one already in a world, at each load.
+enum 2 8 480
+  doif carr eq 0
+    setv attr 196
+  endi
+next
+scrp 2 8 480 5
+  setv attr 196
+endm
+
 * What creatures may do with them is not kept by a saved world (BHVR comes
 * back unknown, which lets creatures eat an empty bottle): set again at each
 * load. An empty bottle left over is taken away.
@@ -89,12 +106,15 @@ enum 2 6 480
   endi
 next
 
-* A baby who can live on nothing but milk (a Kai norn: DIGE), hungry and
-* beside the vendor, is given a bottle without having to press it (a player's
+* A baby who can live on nothing but milk (a Kai norn: DIGE), or whose genes
+* send them to look for it (MILK), hungry and beside the vendor, is given a bottle without having to press it (a player's
 * report, 2026-12-23: Hatchery Kai babies, with no parent to nurse them, never
 * got milk). Not while a bottle already stands within reach.
 scrp 2 8 480 9
   inst
+  doif carr eq 0
+    setv attr 196
+  endi
   setv var2 posx
   setv var3 posb
   setv var4 0
@@ -102,7 +122,7 @@ scrp 2 8 480 9
     doif cage eq 0
       doif dead eq 0
         doif chem 3 ge 50
-          doif dige targ 194 eq 1
+          doif dige targ 194 eq 1 or milk targ eq 1
             setv var5 posx
             subv var5 var2
             setv var6 posb

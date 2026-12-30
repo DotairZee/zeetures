@@ -301,6 +301,24 @@ void World::setFocus(CompoundPart* p) {
 	}
 }
 
+// C2's halo (2 1 3, the toolbar's halo button) puts itself over the middle of
+// the selected creature's bounding box, which is off its head when it faces
+// sideways or crouches (owner, 2026-11-09): it is set over the middle of the
+// head picture instead, after the scripts of each tick, and on every frame
+// while the creature is in the hand, which moves every frame (late, a
+// playtester, 2026-12-30: "if you hold a norn then move quite fast, the halo
+// lags behind").
+void World::haloOverHead() {
+	if (engine.version != 2)
+		return;
+	auto* sc = dynamic_cast<SkeletalCreature*>(selectedcreature.get());
+	float hx, hy;
+	if (sc && sc->headTop(hx, hy))
+		for (auto& a : agents)
+			if (a && a->family == 2 && a->genus == 1 && a->species == 3 && !a->isDying())
+				a->moveTo(hx - a->getWidth() / 2.0f, hy - a->getHeight() - 2);
+}
+
 void World::tick() {
 	if (saving) {
 	} // TODO: save
@@ -493,19 +511,7 @@ void World::tick() {
 		}
 	}
 
-	// C2's halo (2 1 3, the toolbar's halo button) puts itself over the
-	// middle of the selected creature's bounding box, which is off its head
-	// when it faces sideways or crouches (owner, 2026-11-09): after the
-	// scripts, set it over the middle of the head picture instead
-	if (engine.version == 2) {
-		if (auto* sc = dynamic_cast<SkeletalCreature*>(selectedcreature.get())) {
-			float hx, hy;
-			if (sc->headTop(hx, hy))
-				for (auto& a : agents)
-					if (a && a->family == 2 && a->genus == 1 && a->species == 3 && !a->isDying())
-						a->moveTo(hx - a->getWidth() / 2.0f, hy - a->getHeight() - 2);
-		}
-	}
+	haloOverHead();
 
 	HandHolding::tick(); // (creatures hand in hand: in the same tick as the steps they took, so both are drawn moving together)
 
@@ -1460,6 +1466,8 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			throw Exception("drawWorld() couldn't find any metarooms");
 		cam->goToMetaRoom(m->id);
 	}
+	if (selectedcreature && selectedcreature->carriedby && selectedcreature->carriedby.get() == (Agent*)hand())
+		haloOverHead();
 	int adjustx = cam->getX();
 	int adjusty = cam->getY();
 	// TODO: current backgrounds is per camera (supposedly?)

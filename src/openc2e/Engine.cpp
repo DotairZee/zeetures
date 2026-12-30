@@ -3356,6 +3356,14 @@ static void runDirector() {
 			fmt::print("* Director return: view at {},{}, typing {}\n", (int)engine.camera->getX(), (int)engine.camera->getY(), world.focusagent ? "yes" : "no");
 		} else if (cmd == "putallback") { // Preferences > Objects > Put All Back (HandMovable.h)
 			HandMovable::putAllBack();
+		} else if (cmd == "movable") { // "movable 0|1": Preferences > "Make all stationary objects movable"; "movable lock": Lock position clicked for the object the layer tools are shown for
+			std::string w;
+			l >> w;
+			if (w == "lock")
+				HandMovable::toggleLock();
+			else
+				HandMovable::setOn(w == "1");
+			fmt::print("* Director movable {}: {}, {}\n", w, HandMovable::on() ? "on" : "off", HandMovable::toolsLocked() ? "locked" : "not locked");
 		} else if (cmd == "ctrlkey") { // a letter pressed with Ctrl, as the Keys tab has it ("ctrlkey Z")
 			std::string k;
 			if (l >> k && k.size() == 1 && std::isalpha((unsigned char)k[0])) {
