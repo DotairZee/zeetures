@@ -1626,7 +1626,7 @@ What a creature feels, how they decide, and what they know. (It shows nothing fo
 
 ### Learned
 
-Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. The kinds they have the most to do with come first; scroll down for the rest. Names in pink, at the end, are creatures they know one by one.
+Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one.
 
 ### Genes
 

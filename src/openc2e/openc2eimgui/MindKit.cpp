@@ -559,8 +559,14 @@ void LearnedPage(const MindView& v) {
 		r.label = r.who.empty() ? (r.category < 0 ? std::string("(by themselves)") : thing(r.category)) : nameOf(r.who);
 		rows.push_back(r);
 	}
-	std::stable_sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
-		return a.who.empty() != b.who.empty() ? a.who.empty() : a.count > b.count;
+	// food, fruit, and drink on top, what people look for (owner, 2026-12-29);
+	// then the other kinds, those most dealt with first; then creatures by name
+	auto place = [](const Row& r) {
+		return !r.who.empty() ? 4 : r.category == 6 ? 0 : r.category == 25 ? 1 : r.category == 7 ? 2 : 3;
+	};
+	std::stable_sort(rows.begin(), rows.end(), [&](const Row& a, const Row& b) {
+		const int pa = place(a), pb = place(b);
+		return pa != pb ? pa < pb : a.count > b.count;
 	});
 	// Needs rise on their own while it does anything, so nearly everything
 	// raises some need: each lesson is judged against its usual result
