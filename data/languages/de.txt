@@ -361,8 +361,8 @@ Add a breed from the Hatchery's Breeds page with Import files or Import a folder
 	Füge auf der Seite Rassen der Brutstätte mit „Dateien importieren“ oder „Ordner importieren“ eine Rasse hinzu. Vor der Installation siehst du, was darin ist und wohin jede Rasse kommt.
 The Mind Kit's Places page is a creature's own map: the rooms they know, food they remember, rides they know, and places they keep away from.
 	Die Orte-Seite des Denk-Kits ist die eigene Karte eines Wesens: bekannte Räume, erinnertes Futter, bekannte Fahrten und gemiedene Orte.
-Two cactus seed launchers are hidden at the west end of the glass tube under the Gelsemium pit, for creatures determined enough to carry them to the desert.
-	Am Westende der Glasröhre unter der Gelsemium-Grube sind zwei Kaktussamen-Werfer versteckt, für Wesen, die entschlossen genug sind, sie in die Wüste zu tragen.
+One cactus seed launcher is hidden in the glass tube under the Gelsemium pit, for a creature determined enough to carry it to the desert. The other is by the dead tree at the desert's east end.
+	Ein Kaktussamen-Werfer ist in der Glasröhre unter der Gelsemium-Grube versteckt, für ein Wesen, das entschlossen genug ist, ihn in die Wüste zu tragen. Der andere steht beim toten Baum am Ostende der Wüste.
 Press Invisible on the Pointer toolbar to hide the hand from creatures, so that you can watch without drawing a crowd.
 	Drücke Unsichtbar in der Zeiger-Symbolleiste, um die Hand vor den Wesen zu verbergen, damit du zusehen kannst, ohne Publikum anzulocken.
 Spring is the breeding season, and two creatures who dislike or fear each other do not conceive. The Breeder's Kit shows each one's sex drive and fertility as they are now.

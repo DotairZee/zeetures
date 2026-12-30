@@ -112,8 +112,8 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 
 - **Nothing happens when I type.** Click on the world, so that no box in a window has the keyboard.
 - **Creatures take no notice of me.** They may be asleep, unconscious, or too far away; the hand may be invisible (Pointer toolbar); or they may know none of your words yet. See [[Talking to creatures]].
-- **No eggs hatch.** The world may be at its limit, set at the foot of the [[Hatchery]]. Eggs in water wait until they are on dry land if "Eggs grow and hatch in water" is unticked (File > Preferences > World).
-- **Nobody breeds.** See the list in [[Breeding and eggs]]: their age, their feelings for each other, kinship, the Hatchery's fertility setting, the season, and radiation all count.
+- **No eggs hatch.** The world may be at its limit, set in File > Preferences > World (the foot of the [[Hatchery]] says so). Eggs in water wait until they are on dry land if "Eggs grow and hatch in water" is unticked (File > Preferences > World).
+- **Nobody breeds.** See the list in [[Breeding and eggs]]: their age, their feelings for each other, kinship, whether their species is set fertile (File > Preferences > World), the season, and radiation all count.
 - **A creature is unconscious.** They have run out of energy. Food dropped on them is eaten for them. See [[Illness and medicine]].
 - **The game runs slowly.** Large populations are the main cause: lower the limit in File > Preferences > World. At more than 1x, the Speed box's tooltip says when the world cannot keep up.
 - **An add-on does not look right.** Its pictures may be missing: import the whole package, not only its COB. See [[Breeds, objects, and genomes]].
@@ -241,15 +241,16 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
 
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+- **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 - **Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, whether W, A, S, and D move the view, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
 - **Updates:** checking for new versions and installing them by themselves, and a button to check now.
 
-The toolbars, bubbles, and full screen stay in their menus, too, to flip while you play; the halo is on the toolbar and in the Camera menu, and sound is under File > Sound.
+The toolbars, bubbles, and full screen stay in their menus, too, to flip while you play; the halo is on the toolbar and in the Camera menu, and the sounds can be turned on and off under File > Sound, too.
 
 ## Words and languages
 
@@ -295,10 +296,10 @@ Right click a door, a lift, a boat, the submarine, or a teleporter for a menu wi
 
 ### Moving machines and other fixed things
 
-With **Make all stationary objects movable** ticked (File > Preferences > World; unticked as it comes), the hand can move the things that are fixed in place: the machines and dispensers, the computers, the incubators, the clock and the calendar, the fountain and the pumps, the launchers, the ant nest and the doghouse, Old Albia's projector, jukebox, stove, beehives and the rest, and the fixed things that add-ons bring. Right-click one to pick it up, carry it where you like, and right-click again to put it down. The hand holds it where you took hold of it. A machine made of several pieces moves as one: the projector takes its picture with it, and the medicine maker its tap and button.
+With **Make all stationary objects movable** ticked (File > Preferences > World; unticked as it comes), the hand can move the things that are fixed in place: the machines and dispensers, the computers, the incubators, the clock and the calendar, the drinking fountain, the launchers, the ant nest and the doghouse, Old Albia's projector, jukebox, beehives and the rest, and the fixed things that add-ons bring. Right-click one to pick it up, carry it where you like, and right-click again to put it down. The hand holds it where you took hold of it. A machine made of several pieces moves as one: the projector takes its picture with it, and the medicine maker its tap and button.
 
 - **Creatures still cannot carry them off,** and they work wherever you put them.
-- **Some things never move:** vehicles, lifts and the buttons that call them, the teleporters, doors, plants, the machinery built into the labs, and the scenery itself.
+- **Some things never move:** vehicles, lifts and the buttons that call them, the teleporters, doors, plants, the machinery built into the labs, and the scenery itself, which includes the water pumps and Old Albia's stove and shower.
 - **The teaching computers:** while it is ticked, a right click picks a computer up instead of opening its list of words. Untick it to have the list back.
 - **The cave fungus's mushroom patches** are among these things: without the setting they stay where they grow.
 - **What you move stays where you put it,** and is saved with the world. The setting is kept with each world. Untick the setting and everything stays where it is, but the hand can no longer pick these things up.
@@ -841,7 +842,7 @@ The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [
 There are seven stages: baby, child, adolescent, youth, adult, old, and senile. How long each lasts is in the genome; a usual norn lives about nine or ten hours of play. Each creature ages at a slightly different pace.
 
 - **Babies** speak only their own tongue, are tended by others, and take things in by watching.
-- **Children** learn words fastest, explore the most, and say one word at a time.
+- **Children** learn words fastest, explore the most, and say at most two words at a time.
 - **Adolescents** can breed, though not often. Temperament is settling.
 - **Youths and adults** are at their strongest. Adults are the most fertile.
 - **The old** are less fertile, learn more slowly, and need more rest and company in winter.
@@ -933,9 +934,9 @@ Two creatures of one kind and opposite sexes may mate from adolescence on. They 
 - **kinship:** parents and children, brothers and sisters, and other close kin do not breed while either has an unrelated partner alive;
 - **the season:** more in spring and less in winter;
 - **radiation:** the more either has lately been in, the less;
-- **you:** "All creatures fertile" (File > Preferences > World), the Infertile box in the Breeder's Kit, and the limit on the number of creatures.
+- **you:** whether their species is ticked beside "Fertile:" (File > Preferences > World), the Infertile box in the Breeder's Kit, and the limit on the number of creatures.
 
-When the world is at its limit, a willing pair of norns still mates, but no egg comes of it. Grendels and ettins come first: their eggs hatch even at the limit, and the norns' eggs wait for room. Either way, a mating leaves both content: their desire rests for about ten minutes, and they go their own ways.
+When the world is at its limit, a willing pair still mates, but no egg comes of it, and eggs already laid wait for room. Only grendels and ettins come first, and only while they are few: while fewer than two grendels live, a grendel can still conceive and their eggs hatch, whatever the limit, and the same goes for ettins. If you have the game hatch more than two of them at a time (File > Preferences > World), that number counts instead. Either way, a mating leaves both content: their desire rests for about ten minutes, and they go their own ways.
 
 ### The child
 
@@ -968,7 +969,7 @@ Creatures avoid their own close kin while there is anyone else. In a world with 
 - A notice on the status bar follows it: click to see it.
 - "Find eggs in world" in the [[Hatchery]] goes from one to the next.
 - Radiation around an egg, or around its mother, adds mutations, which the child can pass on.
-- At the limit on creatures, norns' eggs wait; grendels' and ettins' come first.
+- At the limit on creatures, eggs wait for room; grendels' and ettins' come first only while few of them live.
 
 ### Nursing
 
@@ -1002,7 +1003,7 @@ An illness is a nuisance more than a danger to a creature that is well fed. It l
 
 ### Illness that harms
 
-In the original game, illness could wear down a creature's organs and kill them. Zeetures leaves that off. To have it, tick **Illness can damage organs, as in Creatures 2** (Options, World; it applies to every world). Then, while a creature is ill, the organs their genes name for each germ wear down, at the pace measured in the original game, and **the harm lasts**: an organ stays as worn as it was when the illness ended. A long or severe illness, or two at once, can kill. **Creatures can die of illness with this on.** The [[Science Kit]] shows each organ's health.
+In the original game, illness could wear down a creature's organs and kill them. Zeetures leaves that off. To have it, tick **Illness can damage organs, as in Creatures 2** (File > Preferences > World; each world keeps its own choice). Then, while a creature is ill, the organs their genes name for each germ wear down, at the pace measured in the original game, and **the harm lasts**: an organ stays as worn as it was when the illness ended. A long or severe illness, or two at once, can kill. **Creatures can die of illness with this on.** The [[Science Kit]] shows each organ's health.
 
 ### What helps
 
@@ -1123,7 +1124,7 @@ Every creature carries 256 chemicals, each at a level from 0 to 255. Their genes
 
 ### The unnamed chemicals
 
-Creatures 2 names 152 chemicals and leaves 100 unnamed (shown by number). Its own creatures use none of them, but some breed packs do, and Zeetures shows their names:
+Creatures 2 names 156 chemicals (four of them only "unknown toxin") and leaves 100 unnamed (shown by number). Its own creatures use none of them, but some breed packs do, and Zeetures shows their names:
 
 - **The Canny Norns,** and the Kai and Goat Norns made from them: **SeaASH** (132), a third connection-growing signal like ConASH, and an **Echo** for each drive (200-216, Pain Echo to Stress Echo): when a drive is eased, besides Reward, its echo tells the brain which one. Names from the Canny Norns' own chemical list.
 - **The Kai Norns** (Joelle Vara and Lis Morris), whose mothers nurse their babies: **Broodiness** (199), the mother's drive to care for their baby, with **Broodiness Increase** (192), **Broodiness Decrease** (193), and **Broodiness Echo** (197); **Oxytocin** (198), released in a mother when their baby hatches (in Zeetures; in the pack, when they lay), which makes them broody and pauses their cycle; **Maternal Pheromone** (196), the scent that tells a baby they are nursing; **Milk** (194), from a Kai nurser or the milk vendor; and **Milk Byproducts** (195), half-digested milk. Names from the pack's own list.
@@ -1141,7 +1142,7 @@ Creatures 2 names 152 chemicals and leaves 100 unnamed (shown by number). Its ow
 
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first: they hatch, and the norns' eggs wait for room (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
 
 ## Grendel and ettin personalities
 
@@ -1326,7 +1327,7 @@ Name each scent of your own on a line first. The name is one word. The game's ow
 
 - **scent lullaby spread 0.12 fade 0.03**
 - **spread:** how freely it flows through an open doorway, 0 to 0.24 (usually 0.12).
-- **fade:** the share of it lost each step, 0 to 1 (usually 0.02, about a minute to fade by half). There are two steps a second.
+- **fade:** the share of it lost each step, 0 to 1 (usually 0.02, about 17 seconds to fade by half). There are two steps a second.
 - **habituate:** those who stay in it get used to it, over this many ticks. Ten ticks are a second.
 
 ### Who a rule is for
@@ -1699,7 +1700,7 @@ Notices kept here: deaths, and those who grew old together.
 ### Reproductive
 
 - **Sex drive, fertility, and, for females, receptiveness** as they are now.
-- **Infertile:** ticked, this creature cannot conceive or father young. Their own setting always beats "All creatures fertile" in Preferences; Follow the Hatchery gives it up again.
+- **Infertile:** ticked, this creature cannot conceive or father young. Their own setting always beats "Fertile:" in Preferences; **Follow their kind's setting** gives it up again.
 - **Pregnancy:** how far along they are.
 - **Hormones:** the chemicals behind it all.
 
@@ -1954,7 +1955,7 @@ Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on i
 - **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes, in groups of their own (below). Rest the pointer on one to read what it does. Chosen, it shows whether it happens once, lasts a while, or is a gift, and how much it strains the frozen body.
 - **Every change has a cost**, named on its page (and in the Health Kit while they have it): a giant is hungrier and slower and falls harder, the tiny feel the cold, the ageless have no young and catch up on their ageing afterwards, a healer may catch what they cure, and so on. Lightning's changes cost the same when a storm gives them, and a creature carrying a change unseen pays nothing.
 - **How long:** a few minutes, an hour, a game day, a season, a lifetime, or forever. A lifetime ends when they die; forever stays even if they are raised from the dead. Some changes happen once, and have no length.
-- **Pass down to their young:** their babies may be born with it too. Off unless you tick it. Each baby has a one-in-three chance of showing it from each parent who has it, so a baby of two such parents shows it a little more than half the time. One baby in six carries it unseen instead: it does nothing to them, but they pass it on at the same odds, so a change can skip a generation and come back in the grandchildren. This holds for babies bred, spliced, or laid alone, and for an egg they carry while frozen; one remade by the Metamorph Device is the same creature, and keeps what they had. The Health Kit and the Cryolab's In force list name what a creature carries unseen.
+- **Pass down to their young:** the change is written into their genes, so their babies may be born with it too. Off unless you tick it; then choose beside it how it is inherited. A creature has two copies of each gene, one from each parent. **Dominant:** they get one copy, and one is enough to show it. About half their babies show it, and those without it cannot pass it on. **Recessive:** they get two copies, and it shows only in a creature with two. Their babies with an ordinary mate all carry it unseen: it does nothing to them, but they may pass it on, and when two carriers breed, about one baby in four shows it. So a change can skip a generation and come back in the grandchildren. This holds for babies bred, spliced, or laid alone, and for an egg they carry while frozen; one remade by the Metamorph Device is the same creature, and keeps what they had. The Health Kit and the Cryolab's In force list name what a creature carries unseen.
 - **Add to the changes** puts it on the list waiting for the thaw. Click the cross beside one to take it off.
 
 ### Quirks

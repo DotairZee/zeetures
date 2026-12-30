@@ -13,7 +13,7 @@
 #   scent NAME [spread S] [fade F] [habituate T]
 #       S: share of the difference that flows through a fully open doorway
 #          each step (0-0.24, default 0.12); F: share lost each step (default
-#          0.02; 0.02 is about a minute to fade by half at normal speed).
+#          0.02; 0.02 is about 17 seconds to fade by half at normal speed).
 #       T: habituation: a creature in the scent gets used to it over about
 #          T ticks (10 a second), and everything it does for the scent
 #          (follow, avoid, chem) weakens by as much; away from it, it

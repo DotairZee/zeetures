@@ -61,7 +61,7 @@ t41 | Take a photo in the Owner's Kit, and tick Objects, Other creatures, or the
 t42 | In autumn creatures feel hungrier than they are, and fatten. In winter they grow sleepier and lonelier, and keep warm in company. | Time, seasons, and weather
 t43 | Add a breed from the Hatchery's Breeds page with Import files or Import a folder. You are shown what is in it, and where each breed will go, before anything is installed. | Breeds, objects, and genomes
 t44 | The Mind Kit's Places page is a creature's own map: the rooms they know, food they remember, rides they know, and places they keep away from. | Mind Kit | mind:Places
-s07 | Two cactus seed launchers are hidden at the west end of the glass tube under the Gelsemium pit, for creatures determined enough to carry them to the desert. | Getting about, and new places
+s07 | One cactus seed launcher is hidden in the glass tube under the Gelsemium pit, for a creature determined enough to carry it to the desert. The other is by the dead tree at the desert's east end. | Getting about, and new places
 t45 | Press Invisible on the Pointer toolbar to hide the hand from creatures, so that you can watch without drawing a crowd. | The hand
 t46 | Spring is the breeding season, and two creatures who dislike or fear each other do not conceive. The Breeder's Kit shows each one's sex drive and fertility as they are now. | Breeding and eggs | breeders:Reproductive
 t47 | Want to see a thunderstorm or fog? Choose it under Weather now in File > Preferences > World. | Time, seasons, and weather |  | weather
