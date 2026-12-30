@@ -1,0 +1,203 @@
+#include "UiLanguage.h"
+
+#include "common/devenv.h"
+#include "creatures/CreatureSpeech.h" // readPlayerSetting
+
+#include <algorithm>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <fmt/core.h>
+#include <fstream>
+#include <imgui.h>
+#include <imgui_internal.h>
+#include <map>
+#include <span>
+
+// the languages (data/languages), built in (scripts/embed_files.py)
+std::span<const uint8_t> EmbeddedLanguage(const std::string& name);
+std::vector<std::string> EmbeddedLanguageNames();
+
+namespace UiLanguage {
+
+namespace {
+
+std::string s_current = "en";
+std::unique_ptr<Catalogue> s_catalogue; // null in English
+
+struct Hash {
+	using is_transparent = void;
+	size_t operator()(std::string_view s) const { return std::hash<std::string_view>()(s); }
+};
+using Shown = std::unordered_map<std::string, std::string, Hash, std::equal_to<>>;
+// what was found, by the window it was asked for in ("" for the program's
+// own code): a text is looked for once, then it is here. What is given out
+// stays where it is until the next frame.
+std::map<std::string, Shown, std::less<>> s_shown;
+size_t s_shownSize = 0;
+bool s_forget = false;
+
+// the check's findings (OPENC2E_LANGUAGE_LOG)
+const char* s_log = nullptr;
+std::map<std::string, int> s_missing; // "window\ttext"
+struct Cut {
+	int frames = 0, last = 0;
+	float needs = 0, has = 0;
+};
+std::map<std::string, Cut> s_cut;
+int s_frame = 0;
+
+std::string oneLine(std::string_view s) {
+	std::string out;
+	for (char c : s)
+		if (c == '\n')
+			out += "\\n";
+		else if (c == '\t')
+			out += ' ';
+		else
+			out += c;
+	return out;
+}
+
+std::string_view windowNow() {
+	ImGuiContext* g = ImGui::GetCurrentContext();
+	if (!g || !g->CurrentWindow)
+		return {};
+	// the window it belongs to: a list's or a menu's, the one it opened from
+	const ImGuiWindow* w = g->CurrentWindow;
+	for (int i = 0; i < 20; i++)
+		if ((w->Flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Popup | ImGuiWindowFlags_ChildMenu)) && !(w->Flags & ImGuiWindowFlags_Modal) && w->ParentWindowInBeginStack && w->ParentWindowInBeginStack != w)
+			w = w->ParentWindowInBeginStack;
+		else
+			break;
+	std::string_view name(w->Name);
+	return name.substr(0, name.find("##"));
+}
+
+const std::string& lookUp(std::string_view english, std::string_view window) {
+	auto w = s_shown.find(window);
+	if (w == s_shown.end())
+		w = s_shown.emplace(std::string(window), Shown()).first;
+	if (auto it = w->second.find(english); it != w->second.end())
+		return it->second;
+	Catalogue::Found f = s_catalogue->find(english, window);
+	if (s_log && f.known < f.letters)
+		s_missing.emplace(std::string(window) + "\t" + oneLine(english), 0);
+	if (++s_shownSize > 30000)
+		s_forget = true; // (a clock's or a count's every reading, in the end)
+	return w->second.emplace(std::string(english), std::move(f.text)).first->second;
+}
+
+void showText(const char** text, const char** text_end) {
+	const char* end = *text_end ? *text_end : *text + std::strlen(*text);
+	// (figures, signs, and single letters are the same in every language)
+	bool letters = false;
+	for (const char* c = *text; c + 1 < end && !letters; c++)
+		letters = ((c[0] | 0x20) >= 'a' && (c[0] | 0x20) <= 'z') && ((c[1] | 0x20) >= 'a' && (c[1] | 0x20) <= 'z');
+	if (!letters || end - *text > 20000)
+		return;
+	const std::string& s = lookUp(std::string_view(*text, (size_t)(end - *text)), windowNow());
+	*text = s.c_str();
+	*text_end = s.c_str() + s.size();
+}
+
+void textCut(const char* text, const char* text_end, float needs, float has) {
+	if (!text_end)
+		text_end = text + std::strlen(text);
+	Cut& c = s_cut[std::string(windowNow()) + "\t" + oneLine(std::string_view(text, (size_t)(text_end - text)))];
+	if (c.last != s_frame)
+		c.frames++, c.last = s_frame;
+	c.needs = needs, c.has = has;
+}
+
+void use(const std::string& code) {
+	s_shown.clear();
+	s_shownSize = 0;
+	s_catalogue.reset();
+	s_current = "en";
+	if (code != "en" && !code.empty()) {
+		auto bytes = EmbeddedLanguage(code + ".txt");
+		if (!bytes.empty()) {
+			s_catalogue = std::make_unique<Catalogue>();
+			std::vector<std::string> errors;
+			if (!s_catalogue->load(std::string_view((const char*)bytes.data(), bytes.size()), &errors))
+				for (auto& e : errors)
+					fmt::print("* Language {}: {}\n", code, e);
+			s_current = code;
+		} else
+			fmt::print("* Language {}: not in this version, so English\n", code);
+	}
+	ImGui::g_TextShown = s_catalogue ? showText : nullptr;
+	// (the system's title bars, of kits in their own windows, are written
+	// again only when their name changes)
+	if (ImGuiContext* g = ImGui::GetCurrentContext())
+		for (ImGuiViewportP* v : g->Viewports)
+			v->LastNameHash = 0;
+}
+
+} // namespace
+
+const std::vector<Choice>& choices() {
+	static std::vector<Choice> all;
+	if (all.empty()) {
+		for (const std::string& file : EmbeddedLanguageNames()) {
+			auto bytes = EmbeddedLanguage(file);
+			std::string_view s((const char*)bytes.data(), bytes.size());
+			size_t at = s.find("name: "); // (each file's first line that is no comment)
+			if (at == std::string_view::npos || file.size() < 5)
+				continue;
+			s = s.substr(at + 6);
+			all.push_back({file.substr(0, file.size() - 4), std::string(s.substr(0, s.find_first_of("\r\n")))});
+		}
+		std::sort(all.begin(), all.end(), [](const Choice& a, const Choice& b) { return a.name < b.name; });
+		all.insert(all.begin(), {"en", "English"});
+	}
+	return all;
+}
+
+const std::string& current() {
+	return s_current;
+}
+
+void choose(const std::string& code) {
+	writePlayerSetting("language", code);
+	if (code != s_current)
+		use(code);
+}
+
+void start() {
+	s_log = devenv("OPENC2E_LANGUAGE_LOG");
+	if (s_log)
+		ImGui::g_TextCut = textCut;
+	std::string code = readPlayerSetting("language");
+	if (const char* e = devenv("OPENC2E_LANGUAGE"))
+		code = e;
+	use(code);
+}
+
+void tick() {
+	s_frame++;
+	if (s_forget) {
+		s_forget = false;
+		s_shown.clear();
+		s_shownSize = 0;
+	}
+}
+
+std::string shown(const std::string& english) {
+	return s_catalogue ? lookUp(english, {}) : english;
+}
+
+void writeLog() {
+	if (!s_log)
+		return;
+	std::ofstream out(s_log);
+	for (auto& [what, n] : s_missing)
+		out << "missing\t" << what << "\n";
+	// (a window that sizes itself to its text takes a few frames)
+	for (auto& [what, c] : s_cut)
+		if (c.frames > 20)
+			out << "cut\t" << what << "\t" << (int)c.needs << "\t" << (int)c.has << "\n";
+}
+
+} // namespace UiLanguage

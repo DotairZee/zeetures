@@ -1675,6 +1675,7 @@ void ImDrawList::AddText(ImFont* font, float font_size, const ImVec2& pos, ImU32
     // Accept null ranges
     if (text_begin == text_end || text_begin[0] == 0)
         return;
+    ImGui::PassText(&text_begin, &text_end); // [ZEETURES]
     if (text_end == NULL)
         text_end = text_begin + strlen(text_begin);
 

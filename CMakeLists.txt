@@ -325,6 +325,9 @@ add_library(openc2e_core OBJECT
 	${GEN}/embedded_files.cpp
 	${GEN}/embedded_additions.cpp
 	${GEN}/embedded_wordlists.cpp
+	${GEN}/embedded_languages.cpp
+	src/openc2e/UiLanguage.cpp
+	src/openc2e/UiLanguageCatalogue.cpp
 	src/openc2e/Additions.cpp
 	src/openc2e/C1Layer.cpp
 	src/openc2e/HandMovable.cpp
@@ -595,6 +598,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/SlotBoxTest.cpp
 	src/openc2e/tests/ClipFramesTest.cpp
 	src/openc2e/tests/WordWrapTest.cpp
+	src/openc2e/tests/UiLanguageTest.cpp
 	src/openc2e/tests/TextMenuTest.cpp
 	src/openc2e/tests/KeptWidthTest.cpp
 	src/openc2e/tests/RenderOrderTest.cpp
@@ -756,6 +760,16 @@ add_custom_command(
 	OUTPUT ${GEN}/embedded_wordlists.cpp
 	COMMAND ${Python_EXECUTABLE} scripts/embed_files.py ${GEN}/embedded_wordlists.cpp --func EmbeddedWordList ${WORDLIST_FILES}
 	DEPENDS scripts/embed_files.py ${WORDLIST_FILES}
+	WORKING_DIRECTORY ${SRC})
+
+# the program's own text in other languages (data/languages; UiLanguage.h),
+# built in
+file(GLOB LANGUAGE_FILES CONFIGURE_DEPENDS ${SRC}/data/languages/*.txt)
+list(SORT LANGUAGE_FILES)
+add_custom_command(
+	OUTPUT ${GEN}/embedded_languages.cpp
+	COMMAND ${Python_EXECUTABLE} scripts/embed_files.py ${GEN}/embedded_languages.cpp --func EmbeddedLanguage ${LANGUAGE_FILES}
+	DEPENDS scripts/embed_files.py ${LANGUAGE_FILES}
 	WORKING_DIRECTORY ${SRC})
 
 # Zeetures's own sprites for the world additions (art/sprites, drawn from

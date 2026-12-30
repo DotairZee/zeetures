@@ -1,0 +1,4 @@
+name: Deutsch
+plurals: one-other
+Preferences
+	Einstellungen

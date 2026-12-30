@@ -19,6 +19,7 @@
 #include "Hatchery.h"
 #include "MainMenu.h"
 #include "UiFont.h"
+#include "UiLanguage.h"
 #include "LayerTools.h"
 #include "WordPicker.h"
 #include "LockMenu.h"
@@ -36,7 +37,11 @@ void Init() {
 	if (!ImGui::GetCurrentContext())
 		return;
 	// (letters of any alphabet for the program's own windows: UiFont)
-	g_beforeUiFrame = Openc2eImgui::UiFontUpdate;
+	g_beforeUiFrame = [] {
+		UiLanguage::tick();
+		return Openc2eImgui::UiFontUpdate();
+	};
+	UiLanguage::start(); // (the program's text in the player's language)
 	{
 		// {
 		// 	io.Fonts->Clear();

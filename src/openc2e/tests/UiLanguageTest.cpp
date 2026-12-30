@@ -1,0 +1,171 @@
+// The program's text in other languages (UiLanguage.h)
+
+#include "UiLanguage.h"
+
+#include "imgui.h"
+#include "imgui_internal.h"
+
+#include <gtest/gtest.h>
+#include <span>
+
+std::span<const uint8_t> EmbeddedLanguage(const std::string& name);
+std::vector<std::string> EmbeddedLanguageNames();
+
+using UiLanguage::Catalogue;
+
+namespace {
+
+std::string say(const Catalogue& c, const std::string& s, const std::string& window = "") {
+	return c.find(s, window).text;
+}
+
+const char* const kFile =
+	"# a comment\n"
+	"name: Test\n"
+	"plurals: one-other\n"
+	"Autosave\n\tAutomatisch\n"
+	"Open\n\tOffen\n"
+	"norn\n\tNorn\n"
+	"grendel\n\tGrendel\n"
+	"and\n\tund\n"
+	"asleep\n\tschlafend\n"
+	"Every {1#} minutes\n\tAlle {1} Minuten\n"
+	"{1} of {2=}\n\t{2}: {1}\n"
+	"{1#} egg(s)\n\t{1} {1?Ei|Eier}\n"
+	"It is asleep.\n\tEs schläft.\n"
+	"Tint: {1} than a plain {2}.\n\tFarbe: {1} als ein {2}.\n"
+	"redder\n\tröter\n"
+	"One.\\nTwo.\n\tEins.\\nZwei.\n"
+	"Norn Kit\n\t=\n"
+	"@ Menu\n"
+	"Open\n\tÖffnen\n"
+	"@\n"
+	"Close\n\tSchließen\n";
+
+} // namespace
+
+TEST(UiLanguage, FindsTexts) {
+	Catalogue c;
+	std::vector<std::string> errors;
+	EXPECT_TRUE(c.load(kFile, &errors)) << (errors.empty() ? "" : errors[0]);
+	EXPECT_EQ(c.name(), "Test");
+	EXPECT_EQ(say(c, "Autosave"), "Automatisch");
+	EXPECT_EQ(say(c, "  Autosave:"), "  Automatisch:");
+	EXPECT_EQ(say(c, "Every 15 minutes"), "Alle 15 Minuten");
+	EXPECT_EQ(say(c, "Every few minutes"), "Every few minutes"); // (a number belongs there)
+	EXPECT_EQ(say(c, "norn of Autosave"), "Autosave: Norn"); // ({2=} stays as it is)
+	EXPECT_EQ(say(c, "1 egg(s)"), "1 Ei");
+	EXPECT_EQ(say(c, "12 egg(s)"), "12 Eier");
+	EXPECT_EQ(say(c, "Norn Kit"), "Norn Kit");
+	EXPECT_EQ(say(c, "Something new"), "Something new");
+	EXPECT_EQ(say(c, "12.5%"), "12.5%");
+}
+
+TEST(UiLanguage, TakesTextApart) {
+	Catalogue c;
+	c.load(kFile);
+	EXPECT_EQ(say(c, "One.\nTwo."), "Eins.\nZwei.");
+	EXPECT_EQ(say(c, "It is asleep. Every 5 minutes\nAutosave"), "Es schläft. Alle 5 Minuten\nAutomatisch");
+	EXPECT_EQ(say(c, "norn, grendel, asleep"), "Norn, Grendel, schlafend");
+	EXPECT_EQ(say(c, "norn and grendel"), "Norn und Grendel");
+	EXPECT_EQ(say(c, "norn, Bob"), "norn, Bob"); // (not half of a list)
+	EXPECT_EQ(say(c, "Tint: redder than a plain norn."), "Farbe: röter als ein Norn.");
+	EXPECT_EQ(say(c, "Asleep"), "Schlafend");
+	EXPECT_EQ(say(c, "(asleep)"), "(schlafend)");
+	// what it says it knows
+	auto f = c.find("It is asleep. Nobody knows this.");
+	EXPECT_LT(f.known, f.letters);
+	f = c.find("Tint: redder than a plain norn.");
+	EXPECT_EQ(f.known, f.letters);
+}
+
+TEST(UiLanguage, OneWordInTwoWindows) {
+	Catalogue c;
+	c.load(kFile);
+	EXPECT_EQ(say(c, "Open"), "Offen");
+	EXPECT_EQ(say(c, "Open", "Menu"), "Öffnen");
+	EXPECT_EQ(say(c, "Open", "Hatchery"), "Offen");
+	EXPECT_EQ(say(c, "Close", "Menu"), "Schließen");
+}
+
+TEST(UiLanguage, SaysWhatIsWrong) {
+	Catalogue c;
+	std::vector<std::string> errors;
+	EXPECT_FALSE(c.load("name: X\nOne {1}\n\tEins {2}\nTwo\nThree\n\tDrei\nFour {\n\tVier\n\tFünf\n", &errors));
+	ASSERT_EQ(errors.size(), 4u);
+	EXPECT_NE(errors[0].find("{2} is not in the English"), std::string::npos);
+	EXPECT_NE(errors[1].find("no translation"), std::string::npos);
+	EXPECT_EQ(say(c, "Three"), "Drei"); // (what is right is used)
+}
+
+TEST(UiLanguage, Plurals) {
+	EXPECT_EQ(Catalogue::pluralForm("one-other", 1), 0);
+	EXPECT_EQ(Catalogue::pluralForm("one-other", 0), 1);
+	EXPECT_EQ(Catalogue::pluralForm("zero-one-other", 0), 0);
+	EXPECT_EQ(Catalogue::pluralForm("none", 7), 0);
+	EXPECT_EQ(Catalogue::pluralForm("east-slavic", 21), 0);
+	EXPECT_EQ(Catalogue::pluralForm("east-slavic", 11), 2);
+	EXPECT_EQ(Catalogue::pluralForm("east-slavic", 33), 1);
+	EXPECT_EQ(Catalogue::pluralForm("polish", 21), 2);
+	EXPECT_EQ(Catalogue::pluralForm("arabic", 5), 3);
+}
+
+// every language built in reads without a fault
+TEST(UiLanguage, BuiltInLanguagesAreWhole) {
+	for (auto& name : EmbeddedLanguageNames()) {
+		auto bytes = EmbeddedLanguage(name);
+		Catalogue c;
+		std::vector<std::string> errors;
+		EXPECT_TRUE(c.load(std::string_view((const char*)bytes.data(), bytes.size()), &errors)) << name << ": " << (errors.empty() ? "" : errors[0]);
+		EXPECT_FALSE(c.name().empty()) << name;
+	}
+}
+
+// ImGui shows the other language's text, sized for it, and keeps the
+// English for ids; what the player types stays as it is
+TEST(UiLanguage, ImGuiShowsItAndKeepsIds) {
+	ImGuiContext* ctx = ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+	io.IniFilename = nullptr;
+	io.DisplaySize = ImVec2(800, 600);
+	io.DeltaTime = 1.0f / 60.0f;
+	unsigned char* px;
+	int w, h;
+	io.Fonts->GetTexDataAsRGBA32(&px, &w, &h);
+	static std::string said;
+	auto frame = [] {
+		ImGui::NewFrame();
+		ImGui::Begin("Kit");
+		ImGui::Button("Go");
+		const ImGuiID id = ImGui::GetItemID();
+		const float wide = ImGui::GetItemRectSize().x;
+		char typed[8] = "Go";
+		ImGui::InputText("##typed", typed, sizeof(typed));
+		ImGui::End();
+		ImGui::Render();
+		return std::make_pair(id, wide);
+	};
+	auto english = frame();
+	ImGui::g_TextShown = [](const char** text, const char** end) {
+		std::string_view s(*text, *end ? *end - *text : strlen(*text));
+		said += std::string(s) + "|";
+		static const char german[] = "Los geht es";
+		if (s == "Go")
+			*text = german, *end = german + sizeof(german) - 1;
+	};
+	auto german = frame();
+	ImGui::g_TextShown = nullptr;
+	EXPECT_EQ(english.first, german.first);
+	EXPECT_GT(german.second, english.second + 40);
+	EXPECT_NE(ImGui::FindWindowByName("Kit"), nullptr);
+	EXPECT_EQ(ImGui::g_TextAsIs, 0);
+	// (asked for as the button is measured and drawn, not for the text box,
+	// and never for its own answer)
+	EXPECT_EQ(said.find("Los geht es"), std::string::npos);
+	size_t n = 0;
+	for (size_t at = 0; (at = said.find("|Go|", at)) != std::string::npos; at++)
+		n++;
+	EXPECT_LE(n, 2u);
+	EXPECT_GE(n, 1u);
+	ImGui::DestroyContext(ctx);
+}

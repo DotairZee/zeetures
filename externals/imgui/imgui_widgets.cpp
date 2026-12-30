@@ -170,6 +170,9 @@ void ImGui::TextEx(const char* text, const char* text_end, ImGuiTextFlags flags)
     const char* text_begin = text;
     if (text_end == NULL)
         text_end = text + strlen(text); // FIXME-OPT
+    PassText(&text, &text_end); // [ZEETURES]
+    text_begin = text;
+    TextAsIs as_is;
 
     const ImVec2 text_pos(window->DC.CursorPos.x, window->DC.CursorPos.y + window->DC.CurrLineTextBaseOffset);
     const float wrap_pos_x = window->DC.TextWrapPos;
@@ -184,6 +187,9 @@ void ImGui::TextEx(const char* text, const char* text_end, ImGuiTextFlags flags)
         ItemSize(text_size, 0.0f);
         if (!ItemAdd(bb, 0))
             return;
+
+        if (g_TextCut && !wrap_enabled && bb.Max.x > window->ClipRect.Max.x + 1.0f && window->ScrollMax.x <= 0.0f) // [ZEETURES]
+            g_TextCut(text_begin, text_end, text_size.x, window->ClipRect.Max.x - bb.Min.x);
 
         // Render (we don't hide text after ## in this end-user function)
         RenderTextWrapped(bb.Min, text_begin, text_end, wrap_width);
@@ -5376,7 +5382,9 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
     {
         buf_display = hint;
         buf_display_end = hint + strlen(hint);
+        PassText(&buf_display, &buf_display_end); // [ZEETURES]
     }
+    g_TextAsIs++; // [ZEETURES] (what the player types is shown as it is)
 
     // Render text. We currently only render selection when the widget is active or while scrolling.
     // FIXME: We could remove the '&& render_cursor' to keep rendering selection when inactive.
@@ -5586,6 +5594,7 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
         }
     }
 
+    g_TextAsIs--; // [ZEETURES]
     if (is_password && !is_displaying_hint)
         PopFont();
 
