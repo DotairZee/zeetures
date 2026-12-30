@@ -117,9 +117,12 @@ bool c1FacesMade(const std::string& name);
 // The owner's side faces for the Grouchy grendels (madeart/
 // c1_grendel_faces.cpp), drawn into the head picture just read from the
 // player's copy of the C1-in-C2 Grendel pack; any other picture is left as it
-// is (drawGrendelFaces: whether it was one). grendelFacesIn: whether the
+// is (drawGrendelFaces: whether it was one). mendGrendelPart: those, and the
+// black that pack's pictures lost, put back; any part of theirs (whether it
+// was one). mendGrendel: the same for a file by its name. grendelFacesIn: whether the
 // picture last read under this name ("a10b") has them.
-void addGrendelFaces(const std::string& name, std::vector<Image>& frames);
+void mendGrendel(const std::string& name, std::vector<Image>& frames);
+bool mendGrendelPart(std::vector<Image>& frames, int* hair = nullptr);
 bool drawGrendelFaces(std::vector<Image>& frames, int* hair = nullptr);
 bool grendelFacesIn(const std::string& name);
 // that head with its hair gray, for the old; any other as it is

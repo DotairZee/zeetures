@@ -10,6 +10,12 @@
 // is read. A picture is known by what is in it, not by its name, as a breed
 // is moved to another slot when its own is taken; any other is left alone.
 //
+// The pack's pictures also lost their black: Creatures 1's solid blacks and
+// its clear came out as the same 0, so that the male's shut eyes, above all,
+// were holes (owner, 2026-12-29: "why is there weird transparency stuff with
+// the male sprite sheet?", "Fill them in"). Where they were is written down
+// too (art/c1_grendel_ink_embed.py, c1_grendel_ink_data.inc), for every part.
+//
 // The pack has one age only. Once a Grouchy grendel is old their hair is gray
 // (owner, 2026-12-26: "gray hair, and whatever is standard for creatures as
 // they age relative to muting"), as the C1 norns' is: in full color while
@@ -34,6 +40,7 @@ namespace MadeArt {
 namespace {
 
 #include "c1_grendel_faces_data.inc"
+#include "c1_grendel_ink_data.inc"
 
 uint16_t pixel(const Image& f, int x, int y) {
 	uint16_t v;
@@ -56,6 +63,13 @@ uint32_t fingerprint(const std::vector<Image>& frames) {
 	return h;
 }
 
+bool readable(const std::vector<Image>& frames) {
+	for (const Image& f : frames)
+		if (f.format != if_rgb565 || f.width <= 0 || f.height <= 0 || f.data.size() < size_t(f.width) * f.height * 2)
+			return false;
+	return !frames.empty();
+}
+
 // the head pictures with the faces in, and where their hair starts in kHair
 std::map<std::string, int>& withFaces() {
 	static std::map<std::string, int> s;
@@ -73,9 +87,8 @@ std::string lower(std::string s) {
 bool drawGrendelFaces(std::vector<Image>& frames, int* hair) {
 	if (frames.size() != 120)
 		return false;
-	for (const Image& f : frames)
-		if (f.format != if_rgb565 || f.width <= 0 || f.height <= 0 || f.data.size() < size_t(f.width) * f.height * 2)
-			return false;
+	if (!readable(frames))
+		return false;
 	const uint32_t h = fingerprint(frames);
 	const Pack* pack = nullptr;
 	for (const Pack& p : kPacks)
@@ -113,11 +126,39 @@ bool drawGrendelFaces(std::vector<Image>& frames, int* hair) {
 	return true;
 }
 
-void addGrendelFaces(const std::string& name, std::vector<Image>& frames) {
-	const std::string key = lower(name); // a{1 or 5}{stage}{slot}: a grendel's head
-	if (key.size() < 4 || key[0] != 'a' || (key[1] != '1' && key[1] != '5'))
+bool mendGrendelPart(std::vector<Image>& frames, int* hair) {
+	if (!readable(frames) || (frames.size() != 10 && frames.size() != 120))
+		return false;
+	const uint32_t h = fingerprint(frames); // (as they came: before the faces)
+	bool mended = drawGrendelFaces(frames, hair);
+	for (const Ink& ink : kInk) {
+		if (ink.fnv != h)
+			continue;
+		const uint16_t black = 0x0020; // (565 0 is clear: the darkest green)
+		int own = -1; // the frame that has its own copy (the pictures are shared)
+		for (int s = ink.first; s < ink.first + ink.count; s++) {
+			Image& f = frames[kSpots[s].frame];
+			const size_t size = size_t(f.width) * f.height * 2, at = size_t(kSpots[s].at) * 2;
+			if (at + 2 > size)
+				continue;
+			if (own != kSpots[s].frame)
+				f.data = shared_array<uint8_t>(f.data.begin(), f.data.begin() + size), own = kSpots[s].frame;
+			std::memcpy(f.data.data() + at, &black, 2);
+		}
+		mended = true;
+	}
+	return mended;
+}
+
+void mendGrendel(const std::string& name, std::vector<Image>& frames) {
+	const std::string key = lower(name); // {part}{1 or 5}{stage}{slot}: a grendel's
+	if (key.size() < 4 || key[0] < 'a' || key[0] > 'n' || (key[1] != '1' && key[1] != '5'))
 		return;
-	if (int hair = 0; drawGrendelFaces(frames, &hair))
+	int hair = -1;
+	mendGrendelPart(frames, &hair);
+	if (key[0] != 'a')
+		return;
+	if (hair >= 0)
 		withFaces()[key] = hair;
 	else
 		withFaces().erase(key);

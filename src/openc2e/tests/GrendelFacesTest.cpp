@@ -22,6 +22,7 @@ TEST(GrendelFaces, AnotherHeadIsLeftAlone) {
 		auto frames = plainHead(n);
 		const auto before = frames;
 		EXPECT_FALSE(MadeArt::drawGrendelFaces(frames));
+		EXPECT_FALSE(MadeArt::mendGrendelPart(frames));
 		ASSERT_EQ(frames.size(), before.size());
 		for (size_t i = 0; i < n; i++)
 			EXPECT_EQ(frames[i].data.data(), before[i].data.data());
@@ -32,6 +33,7 @@ TEST(GrendelFaces, APictureOfAnotherKindOrCutShortIsNotRead) {
 	auto frames = plainHead(120);
 	frames[7].format = if_rgba32;
 	EXPECT_FALSE(MadeArt::drawGrendelFaces(frames));
+	EXPECT_FALSE(MadeArt::mendGrendelPart(frames));
 	frames = plainHead(120);
 	frames[7].data = shared_array<uint8_t>(10);
 	EXPECT_FALSE(MadeArt::drawGrendelFaces(frames));
@@ -39,7 +41,7 @@ TEST(GrendelFaces, APictureOfAnotherKindOrCutShortIsNotRead) {
 
 TEST(GrendelFaces, OnlyAGrendelsHeadIsLookedAt) {
 	auto frames = plainHead(120);
-	MadeArt::addGrendelFaces("a10b", frames);
+	MadeArt::mendGrendel("a10b", frames);
 	EXPECT_FALSE(MadeArt::grendelFacesIn("a10b"));
 	EXPECT_FALSE(MadeArt::grendelFacesIn("a40b"));
 	EXPECT_EQ(MadeArt::grayHaired(nullptr), nullptr);

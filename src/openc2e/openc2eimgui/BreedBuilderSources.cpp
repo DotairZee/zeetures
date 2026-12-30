@@ -15,6 +15,7 @@
 #include "BreedBuilderInternal.h"
 #include "Breeds.h"
 #include "PathResolver.h"
+#include "madeart/MadeArt.h"
 #include "creatures/BodyDataMatch.h"
 #include "creatures/BorgNorns.h"
 #include "creatures/BreedSlots.h"
@@ -52,6 +53,28 @@ std::vector<std::vector<Pt>> JointsOf(const attFile& a) {
 	return out;
 }
 
+// a file's pictures, as they are on a living creature: with the faces that are
+// drawn in as the game reads them (madeart/: the C1 norns' and grendels'),
+// and the black the grendels' pictures lost (the last gaps in their hair too:
+// imageManager::specksFilled)
+std::vector<Pic> PicturesOf(const std::string& stem, const fs::path& file) {
+	std::vector<::Image> images;
+	if (MadeArt::replacesGame(stem))
+		if (auto made = MadeArt::make(stem))
+			images = made->images;
+	if (images.empty()) {
+		for (auto& im : ImageUtils::ReadImage(file))
+			images.push_back(im);
+		if (MadeArt::mendGrendelPart(images) && stem[0] == 'a')
+			for (auto& im : images)
+				im = ImageUtils::FillSpecks(im, 8);
+	}
+	std::vector<Pic> out;
+	for (auto& im : images)
+		out.push_back(FromImage(im));
+	return out;
+}
+
 PartSet LoadPartFiles(const std::string& stem) {
 	PartSet s;
 	fs::path img = findImageFile(stem + ".s16");
@@ -59,8 +82,7 @@ PartSet LoadPartFiles(const std::string& stem) {
 	if (img.empty() || att.empty())
 		return s;
 	try {
-		for (auto& im : ImageUtils::ReadImage(img))
-			s.frames.push_back(FromImage(im));
+		s.frames = PicturesOf(stem, img);
 		FileReader r(att);
 		s.joints = JointsOf(ReadAttFile(r));
 	} catch (const std::exception&) {
@@ -79,8 +101,7 @@ PartSet LoadInstalled(int pi, int species, bool female, int age, int slot) {
 	if (img.empty() || BorgNorns::leftOut(part, species, female, age, slot))
 		return s;
 	try {
-		for (auto& im : ImageUtils::ReadImage(img))
-			s.frames.push_back(FromImage(im));
+		s.frames = PicturesOf(stem, img);
 	} catch (const std::exception&) {
 		return {};
 	}
