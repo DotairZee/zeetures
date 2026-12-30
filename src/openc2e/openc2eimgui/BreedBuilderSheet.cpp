@@ -11,11 +11,14 @@
 #include "creatures/BreedSlots.h"
 #include "fileformats/pngImage.h"
 
+#include <algorithm>
 #include <cmath>
 #include <ctime>
+#include <fmt/format.h>
+#include <sstream>
 #include <tuple>
 #include <utility>
-#include <fmt/format.h>
+#include <zlib.h>
 
 namespace fs = std::filesystem;
 
@@ -463,6 +466,8 @@ int TakeSheet(const Pic& given, int& view, std::string& msg) {
 		msg = "Couldn't read that as a picture (PNG or BMP).";
 		return 0;
 	}
+	if (int found = 0; TakeSpriteSheetIn(given, msg, found)) // (either kind of sheet will do)
+		return found;
 	Pic sheet = given;
 	const bool resized = sheet.w != SHEET_W || sheet.h != SHEET_H;
 	if (resized) {
@@ -601,6 +606,455 @@ int TakeSheet(const Pic& given, int& view, std::string& msg) {
 		left += (left.empty() ? "" : ", ") + name, missing++;
 	msg = fmt::format("{} of {} parts found{}.{}{}", found, noTail ? 12 : 14, female ? ", for the females" : "", noTail ? " No tail was drawn, so they have none." : "", missing ? " Still to draw: " + left + "." : "") + still;
 	return found;
+}
+
+// ---- the sprite sheet: every picture that matters on one page ----
+
+namespace {
+int WriteWidth(const std::string& text, int zoom) {
+	int w = 0;
+	for (char32_t letter : PixelText::decode(text))
+		if (PixelText::Glyph g; PixelText::fontGlyph("fusion-12.zpf", letter, g))
+			w += g.advance * zoom;
+	return w;
+}
+// ("Upper arm, near" in two lines)
+std::vector<std::string> InLines(const std::string& name) {
+	const size_t comma = name.find(", ");
+	if (comma == std::string::npos)
+		return {name};
+	return {name.substr(0, comma), name.substr(comma + 2)};
+}
+} // namespace
+
+// ---- ... and what it says of itself ----
+
+namespace {
+
+struct Out {
+	std::string s;
+	void put(int v, int bytes) {
+		for (int i = 0; i < bytes; i++)
+			s += (char)(v >> (8 * i) & 255);
+	}
+};
+struct In {
+	const std::string& s;
+	size_t at = 0;
+	bool ok = true;
+	int get(int bytes) {
+		if (at + bytes > s.size())
+			return ok = false, 0;
+		uint32_t v = 0;
+		for (int i = 0; i < bytes; i++)
+			v |= (uint32_t)(uint8_t)s[at++] << (8 * i);
+		return bytes == 2 ? (int)(int16_t)v : (int)v; // (two bytes: with a sign)
+	}
+};
+
+const int HEADER = 12; // bytes: "ZS", the sheet's width and height, how much follows, and its sum
+int Edge(int text) { return 14 * text; }
+int Square(int text) { return 2 * text; }
+
+std::string PackInfo(const SpriteSheetInfo& info, int w, int h) {
+	Out o;
+	for (int v : {1, info.zoom, info.species, info.age, (int)info.female, (int)info.wings})
+		o.put(v, 1);
+	o.put(info.slot, 4);
+	o.put((int)info.places.size(), 2);
+	for (auto& p : info.places) {
+		o.put(p.part, 1), o.put(p.key, 2), o.put(p.guide, 1);
+		for (int v : {p.x, p.y, p.w, p.h, p.ox - p.x, p.oy - p.y})
+			o.put(v, 2);
+		for (int j = 0; j < JointCount(p.part); j++)
+			for (float v : {p.joints[j].x, p.joints[j].y})
+				o.put((int)std::lround(v * 8), 2);
+	}
+	uLongf size = compressBound((uLong)o.s.size());
+	std::string packed(size, 0);
+	if (compress2((Bytef*)packed.data(), &size, (const Bytef*)o.s.data(), (uLong)o.s.size(), 9) != Z_OK)
+		return {};
+	packed.resize(size);
+	Out head;
+	head.s = "ZS";
+	head.put(w, 2), head.put(h, 2), head.put((int)packed.size(), 2);
+	head.put((int)crc32(0, (const Bytef*)packed.data(), (uInt)packed.size()), 4);
+	return head.s + packed;
+}
+
+bool UnpackInfo(const std::string& packed, int w, int h, SpriteSheetInfo& info) {
+	uLongf size = 1 << 18;
+	std::string raw(size, 0);
+	if (uncompress((Bytef*)raw.data(), &size, (const Bytef*)packed.data(), (uLong)packed.size()) != Z_OK)
+		return false;
+	raw.resize(size);
+	In in{raw};
+	if (in.get(1) != 1)
+		return false;
+	info.zoom = in.get(1), info.species = in.get(1), info.age = in.get(1), info.female = in.get(1), info.wings = in.get(1), info.slot = in.get(4);
+	if (!in.ok || info.zoom < 1 || info.zoom > 8 || info.species > 3 || info.age > 6)
+		return false;
+	info.places.clear();
+	for (int n = in.get(2); n > 0 && in.ok; n--) {
+		SpritePlace p;
+		p.part = in.get(1), p.key = in.get(2), p.guide = in.get(1);
+		p.x = in.get(2), p.y = in.get(2), p.w = in.get(2), p.h = in.get(2), p.ox = in.get(2) + p.x, p.oy = in.get(2) + p.y;
+		if (p.part < 0 || p.part > 13 || p.key < 0 || p.key >= FLYING + 10 * BreedTraits::WING_POSITIONS || (p.key < FLYING && p.key >= (p.part == 1 ? 120 : 10)) || (p.key >= FLYING && p.part))
+			return false;
+		if (p.x < 0 || p.y < 0 || p.w < 1 || p.h < 1 || p.x + p.w > w || p.y + p.h > h || p.ox < p.x || p.oy < p.y || p.ox >= p.x + p.w || p.oy >= p.y + p.h)
+			return false;
+		for (int j = 0; j < JointCount(p.part); j++) {
+			const float x = in.get(2) / 8.0f, y = in.get(2) / 8.0f;
+			p.joints.push_back({x, y});
+		}
+		info.places.push_back(std::move(p));
+	}
+	return in.ok;
+}
+
+bool Near(const uint8_t* a, const Colour& c, int within) {
+	return Alike(a, c.data(), within);
+}
+
+} // namespace
+
+Pic LayOutSprites(const std::string& title, const std::vector<SpriteBlock>& blocks, int zoom, bool labels, SpriteSheetInfo* info) {
+	zoom = std::clamp(zoom, 1, 8);
+	// (with labels there is room round each to draw it larger)
+	const int text = zoom > 2 ? 2 : 1, line = 15 * text, gap = labels ? 6 * text : 2 * zoom, apart = labels ? 16 * text : 4 * zoom, room = labels ? 3 * zoom : 0;
+	struct Grid {
+		std::vector<int> cols, rows, w, h; // (those with something in them, and their sizes)
+		int names = 0, top = 0; // the room for the names, at the left and above
+	};
+	std::vector<Grid> grids;
+	int wide = 0, high = 0;
+	for (auto& b : blocks) {
+		Grid g;
+		const int across = (int)b.across.size(), down = (int)b.down.size();
+		auto at = [&](int c, int r) -> const Pic& { return b.pics[size_t(r) * across + c]; };
+		for (int c = 0; c < across; c++) {
+			int w = 0;
+			for (int r = 0; r < down; r++)
+				w = std::max(w, at(c, r).w * zoom);
+			if (!w)
+				continue;
+			w += 2 * room;
+			if (labels) {
+				const auto lines = InLines(b.across[c]);
+				for (auto& t : lines)
+					w = std::max(w, WriteWidth(t, text));
+				g.top = std::max(g.top, (int)lines.size() * line + 2 * text);
+			}
+			g.cols.push_back(c), g.w.push_back(w);
+		}
+		for (int r = 0; r < down; r++) {
+			int h = 0;
+			for (int c = 0; c < across; c++)
+				h = std::max(h, at(c, r).h * zoom);
+			if (!h)
+				continue;
+			h += 2 * room;
+			if (labels)
+				for (auto& t : InLines(b.down[r]))
+					g.names = std::max(g.names, WriteWidth(t, text) + gap), h = std::max(h, 2 * line);
+			g.rows.push_back(r), g.h.push_back(h);
+		}
+		int w = g.names - gap, h = g.top - gap;
+		for (int v : g.w)
+			w += v + gap;
+		for (int v : g.h)
+			h += v + gap;
+		if (!g.cols.empty())
+			wide = std::max(wide, w), high += h + apart;
+		grids.push_back(std::move(g));
+	}
+	if (std::all_of(grids.begin(), grids.end(), [](auto& g) { return g.cols.empty(); }))
+		return {};
+	const int edge = labels ? Edge(text) : 0, square = Square(text);
+	std::vector<std::string> notes;
+	if (labels) {
+		wide = std::max(wide, HEADER * 8 * square);
+		// (the words at the top, in as many lines as they need)
+		std::string say = title;
+		if (info)
+			say += ". To change them: paint over any picture on grey, in its place, and bring the sheet back in to the Breed Builder.";
+		std::string now;
+		std::stringstream words(say);
+		for (std::string word; words >> word;) {
+			if (!now.empty() && WriteWidth(now + " " + word, text) > wide)
+				notes.push_back(now), now.clear();
+			now += (now.empty() ? "" : " ") + word;
+		}
+		notes.push_back(now);
+		high += (int)notes.size() * line + apart;
+	}
+	Pic out = NewPic(wide + 2 * edge, high - apart + 2 * edge);
+	if (labels) {
+		Fill(out, 0, 0, out.w, out.h, PAPER);
+		for (size_t i = 0; i < notes.size(); i++)
+			Write(out, edge, edge + (int)i * line, notes[i], text, INK);
+	}
+	if (info)
+		info->zoom = zoom, info->places.clear();
+	int y = edge + (labels ? (int)notes.size() * line + apart : 0);
+	for (size_t i = 0; i < blocks.size(); i++) {
+		const Grid& g = grids[i];
+		if (g.cols.empty())
+			continue;
+		const SpriteBlock& b = blocks[i];
+		int x = edge + g.names;
+		for (size_t c = 0; c < g.cols.size() && labels; x += g.w[c++] + gap) {
+			const auto lines = InLines(b.across[g.cols[c]]);
+			for (size_t l = 0; l < lines.size(); l++)
+				Write(out, x + (g.w[c] - WriteWidth(lines[l], text)) / 2, y + ((int)l - (int)lines.size()) * line + g.top - 2 * text, lines[l], text, INK);
+		}
+		y += g.top;
+		for (size_t r = 0; r < g.rows.size(); y += g.h[r++] + gap) {
+			if (labels) {
+				const auto lines = InLines(b.down[g.rows[r]]);
+				for (size_t l = 0; l < lines.size(); l++)
+					Write(out, edge, y + (g.h[r] - (int)lines.size() * line) / 2 + (int)l * line, lines[l], text, INK);
+			}
+			x = edge + g.names;
+			for (size_t c = 0; c < g.cols.size(); x += g.w[c++] + gap) {
+				const size_t which = size_t(g.rows[r]) * b.across.size() + g.cols[c];
+				const Pic& p = b.pics[which];
+				if (p.empty())
+					continue;
+				const int ox = x + (g.w[c] - p.w * zoom) / 2, oy = y + (g.h[r] - p.h * zoom) / 2;
+				const bool drawn = which < b.places.size() && b.places[which].part >= 0;
+				const bool grey = drawn && b.places[which].guide;
+				if (labels && drawn)
+					Fill(out, x, y, g.w[c], g.h[r], PLACE);
+				for (int py = 0; py < p.h; py++)
+					for (int px = 0; px < p.w; px++)
+						if (const uint8_t* from = p.at(px, py); from[3] >= 128) { // (as the game shows them)
+							Colour c = grey ? SHAPE : Colour{from[0], from[1], from[2]};
+							if (labels && (Near(from, PLACE, 2) || Near(from, PAPER, 2)))
+								c[2] -= 5; // (told from the paper when it comes back, and not by eye)
+							Fill(out, ox + px * zoom, oy + py * zoom, zoom, zoom, c);
+						}
+				if (info && drawn && (int)b.places[which].joints.size() >= JointCount(b.places[which].part)) {
+					SpritePlace at = b.places[which];
+					at.x = x, at.y = y, at.w = g.w[c], at.h = g.h[r], at.ox = ox, at.oy = oy;
+					info->places.push_back(std::move(at));
+				}
+			}
+		}
+		y += apart - gap;
+	}
+	if (!info || !labels)
+		return out;
+	// the strip: squares, dark for 1, in rows from the foot up
+	const int across = wide / square, note = line + 4 * text;
+	int rows = 1;
+	std::string code;
+	int foot = 0;
+	do { // (it says how high the sheet is, itself and all)
+		rows = std::max<int>(rows, ((int)code.size() * 8 + across - 1) / across);
+		foot = note + rows * square;
+		code = PackInfo(*info, out.w, out.h + foot);
+	} while (((int)code.size() * 8 + across - 1) / across > rows);
+	Pic page = std::move(out);
+	page.h += foot;
+	page.px.resize(size_t(page.w) * page.h * 4);
+	Fill(page, 0, page.h - foot, page.w, foot, PAPER);
+	Write(page, edge, page.h - edge - rows * square - note + 2 * text, "Leave these squares as they are: they tell the Builder where the parts join.", text, INK);
+	for (size_t i = 0; i < code.size() * 8; i++)
+		if ((uint8_t)code[i / 8] >> (i % 8) & 1)
+			Fill(page, edge + int(i % across) * square, page.h - edge - (int(i / across) + 1) * square, square, square, INK);
+	return page;
+}
+
+bool ReadSpriteStrip(const Pic& given, SpriteSheetInfo& info, Pic& page, bool& resized) {
+	if (given.empty())
+		return false;
+	auto read = [&](int wide, int text, size_t from, size_t count, std::string& to) {
+		// (as it would be on a sheet of that width, wherever that is on this one)
+		const double k = (double)given.w / wide;
+		const int across = (wide - 2 * Edge(text)) / Square(text);
+		to.assign(count, 0);
+		for (size_t i = 0; i < count * 8; i++) {
+			const size_t bit = from * 8 + i;
+			const int x = (int)((Edge(text) + (bit % across + 0.5) * Square(text)) * k), y = (int)(given.h - (Edge(text) + (bit / across + 0.5) * Square(text)) * k);
+			if (x < 0 || y < 0 || x >= given.w || y >= given.h)
+				return false;
+			const uint8_t* c = given.at(x, y);
+			const bool dark = c[3] >= 128 && c[0] + c[1] + c[2] < 3 * 150;
+			if (from == 0 && i < 16 && dark != (bool)("ZS"[i / 8] >> (i % 8) & 1))
+				return false;
+			to[i / 8] |= (char)(dark << (i % 8));
+		}
+		return true;
+	};
+	auto as = [&](int wide) {
+		for (int text : {1, 2}) {
+			std::string head, code;
+			if ((wide - 2 * Edge(text)) / Square(text) < HEADER * 8 || !read(wide, text, 0, HEADER, head))
+				continue;
+			In in{head, 2};
+			const int w = in.get(2), h = in.get(2), size = (uint16_t)in.get(2);
+			const uint32_t sum = (uint32_t)in.get(4);
+			if (w != wide || h < 1 || std::fabs((double)given.h * wide / given.w - h) > h * 0.02 + 1 || !read(wide, text, HEADER, size, code))
+				continue;
+			if (crc32(0, (const Bytef*)code.data(), (uInt)code.size()) != sum || !UnpackInfo(code, w, h, info))
+				continue;
+			resized = w != given.w || h != given.h;
+			if (!resized)
+				page = given;
+			else {
+				const Pic scaled = ScalePic(given, (float)w / given.w);
+				page = NewPic(w, h);
+				for (int y = 0; y < std::min(scaled.h, h); y++)
+					std::copy(scaled.at(0, y), scaled.at(0, y) + size_t(std::min(scaled.w, w)) * 4, page.at(0, y));
+			}
+			return true;
+		}
+		return false;
+	};
+	if (as(given.w))
+		return true;
+	for (int wide = 200; wide <= 12000; wide++) // (scaled in a paint program)
+		if (wide != given.w && as(wide))
+			return true;
+	return false;
+}
+
+SpriteCut CutSprite(const Pic& page, const SpritePlace& place, int zoom, bool resized, const Pic* was) {
+	SpriteCut out;
+	const int w = place.w, h = place.h, x0 = place.x, y0 = place.y, within = resized ? 12 : 2;
+	if (x0 < 0 || y0 < 0 || x0 + w > page.w || y0 + h > page.h)
+		return out;
+	enum : uint8_t { BARE,
+		LIGHT, // like the paper: bare if it is open to the edge, else theirs (the white of an eye)
+		GREY,
+		DRAWN };
+	// (the paper gone from behind it: another plain colour at every corner)
+	const uint8_t* corner = page.at(x0, y0);
+	Colour behind{PLACE};
+	if (corner[3] >= 250 && Alike(corner, page.at(x0 + w - 1, y0), 2) && Alike(corner, page.at(x0, y0 + h - 1), 2) && Alike(corner, page.at(x0 + w - 1, y0 + h - 1), 2))
+		behind = {corner[0], corner[1], corner[2]};
+	std::vector<uint8_t> is(size_t(w) * h, BARE);
+	size_t drawn = 0;
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++) {
+			const uint8_t* c = page.at(x0 + x, y0 + y);
+			if (c[3] < 32 || (!resized && (Near(c, PLACE, 1) || Near(c, behind, 1)))) // (between fingers too)
+				continue;
+			const bool light = Near(c, PLACE, within) || Near(c, PAPER, within) || Near(c, behind, within);
+			const bool grey = !light && place.guide && Near(c, SHAPE, within);
+			is[size_t(y) * w + x] = light ? LIGHT : grey ? GREY : DRAWN;
+			drawn += !light && !grey;
+		}
+	if (drawn < size_t(4 * zoom * zoom)) // (specks are not drawings)
+		return out;
+	{
+		// (as is grey left round what was drawn: the guide's; shut in by it, it stays)
+		std::vector<int> stack;
+		std::vector<uint8_t> seen(is.size(), 0);
+		auto open = [&](int x, int y) {
+			if (const int b = y * w + x; x >= 0 && y >= 0 && x < w && y < h && !seen[b] && is[b] != DRAWN)
+				seen[b] = 1, is[b] = BARE, stack.push_back(b);
+		};
+		for (int x = 0; x < w; x++)
+			open(x, 0), open(x, h - 1);
+		for (int y = 0; y < h; y++)
+			open(0, y), open(w - 1, y);
+		while (!stack.empty()) {
+			const int x = stack.back() % w, y = stack.back() / w;
+			stack.pop_back();
+			open(x + 1, y), open(x - 1, y), open(x, y + 1), open(x, y - 1);
+		}
+	}
+	if (resized) {
+		// (blurred, a gap between fingers and the white of an eye are much
+		// alike: what was there tells, or else whether it is mostly paper)
+		std::vector<uint8_t> seen(is.size(), 0);
+		for (size_t start = 0; start < is.size(); start++) {
+			if (is[start] != LIGHT || seen[start])
+				continue;
+			std::vector<int> all{(int)start};
+			seen[start] = 1;
+			size_t paper = 0;
+			for (size_t i = 0; i < all.size(); i++) {
+				const int x = all[i] % w, y = all[i] / w;
+				paper += Near(page.at(x0 + x, y0 + y), PLACE, 5) || Near(page.at(x0 + x, y0 + y), behind, 5);
+				for (auto [nx, ny] : {std::pair{x + 1, y}, {x - 1, y}, {x, y + 1}, {x, y - 1}})
+					if (const int b = ny * w + nx; nx >= 0 && ny >= 0 && nx < w && ny < h && is[b] == LIGHT && !seen[b])
+						seen[b] = 1, all.push_back(b);
+			}
+			for (int b : all) {
+				bool bare = paper * 2 >= all.size();
+				if (was) {
+					const int x = (int)std::floor((float)(x0 + b % w - place.ox) / zoom), y = (int)std::floor((float)(y0 + b / w - place.oy) / zoom);
+					bare = x < 0 || y < 0 || x >= was->w || y >= was->h || was->at(x, y)[3] < 128;
+				}
+				if (bare)
+					is[b] = BARE;
+			}
+		}
+	}
+	// drawn in the game's own pixels? Then it is kept so, to the pixel
+	const int ox = place.ox - x0, oy = place.oy - y0, gx = ox % zoom, gy = oy % zoom, nw = (w - gx) / zoom, nh = (h - gy) / zoom;
+	bool whole = !resized;
+	for (int y = 0; y < h && whole; y++)
+		for (int x = 0; x < w && whole; x++) {
+			const bool inside = x >= gx && y >= gy && x < gx + nw * zoom && y < gy + nh * zoom;
+			const uint8_t now = is[size_t(y) * w + x];
+			if (!inside)
+				whole = now == BARE;
+			else {
+				const int bx = gx + (x - gx) / zoom * zoom, by = gy + (y - gy) / zoom * zoom;
+				whole = now == is[size_t(by) * w + bx] && (now == BARE || Alike(page.at(x0 + x, y0 + y), page.at(x0 + bx, y0 + by), 0));
+			}
+		}
+	Pic pic;
+	if (whole) {
+		pic = NewPic(nw, nh);
+		for (int y = 0; y < nh; y++)
+			for (int x = 0; x < nw; x++)
+				if (const int px = gx + x * zoom, py = gy + y * zoom; is[size_t(py) * w + px] != BARE) {
+					std::copy(page.at(x0 + px, y0 + py), page.at(x0 + px, y0 + py) + 3, pic.at(x, y));
+					pic.at(x, y)[3] = 255;
+				}
+		out.zoom = 1, out.ox = ox / zoom, out.oy = oy / zoom;
+	} else {
+		pic = NewPic(w, h);
+		auto bare = [&](int x, int y) { return x < 0 || y < 0 || x >= w || y >= h || is[size_t(y) * w + x] == BARE; };
+		for (int y = 0; y < h; y++)
+			for (int x = 0; x < w; x++) {
+				if (bare(x, y))
+					continue;
+				const uint8_t* c = page.at(x0 + x, y0 + y);
+				uint8_t* to = pic.at(x, y);
+				std::copy(c, c + 4, to);
+				if (bare(x - 1, y) || bare(x + 1, y) || bare(x, y - 1) || bare(x, y + 1)) {
+					// (a soft brush's edge has the paper in it)
+					const int off = std::max({std::abs(c[0] - behind[0]), std::abs(c[1] - behind[1]), std::abs(c[2] - behind[2])});
+					to[3] = (uint8_t)std::min<int>(c[3], off * 255 / 72);
+				}
+			}
+		out.zoom = zoom, out.ox = ox, out.oy = oy;
+	}
+	for (Pt j : place.joints)
+		out.joints.push_back({out.ox + (j.x + 0.5f) * out.zoom - 0.5f, out.oy + (j.y + 0.5f) * out.zoom - 0.5f});
+	// cut to size, its joints inside
+	int lx = pic.w, ly = pic.h, hx = -1, hy = -1;
+	for (int y = 0; y < pic.h; y++)
+		for (int x = 0; x < pic.w; x++)
+			if (pic.at(x, y)[3])
+				lx = std::min(lx, x), ly = std::min(ly, y), hx = std::max(hx, x), hy = std::max(hy, y);
+	for (Pt j : out.joints)
+		lx = std::min(lx, (int)std::floor(j.x)), ly = std::min(ly, (int)std::floor(j.y)), hx = std::max(hx, (int)std::ceil(j.x)), hy = std::max(hy, (int)std::ceil(j.y));
+	out.pic = NewPic(hx - lx + 1, hy - ly + 1);
+	for (int y = 0; y < pic.h; y++)
+		for (int x = 0; x < pic.w; x++)
+			if (pic.at(x, y)[3])
+				std::copy(pic.at(x, y), pic.at(x, y) + 4, out.pic.at(x - lx, y - ly));
+	for (Pt& j : out.joints)
+		j.x -= lx, j.y -= ly;
+	out.ox -= lx, out.oy -= ly;
+	return out;
 }
 
 } // namespace Openc2eImgui::Builder

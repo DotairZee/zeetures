@@ -1417,7 +1417,8 @@ void MakeViews(const Part& pt, int pi, int src, float k, const PartSet& ref, int
 				q.x = p.w - 1 - q.x;
 		}
 		float as, ls, ar, lr;
-		if (turn && ref.ok() && f < (int)ref.joints.size() && Direction(pi, j, as, ls) && Direction(pi, ref.joints[f], ar, lr))
+		// (by less than three degrees it is left as it is: turning it would only blur it)
+		if (turn && ref.ok() && f < (int)ref.joints.size() && Direction(pi, j, as, ls) && Direction(pi, ref.joints[f], ar, lr) && std::fabs(std::remainder(ar - as, 6.2831853f)) > 0.05f)
 			p = RotatePic(p, ar - as, pi == 0 ? j[5] : j[0], j);
 		p = CropPic(p, j);
 		if (base >= FLYING)
@@ -1770,18 +1771,21 @@ void SDLCALL PicturePicked(void*, const char* const* files, int) {
 }
 
 // a file picked for one of the other tabs, by what it is for
-std::map<std::string, fs::path> s_files;
+std::map<std::string, std::vector<fs::path>> s_files;
 void SDLCALL FileChosen(void* what, const char* const* files, int) {
 	auto* id = (std::string*)what;
 	if (files && *files) {
 		std::lock_guard<std::mutex> lock(s_pickMutex);
-		s_files[*id] = files[0];
+		auto& got = s_files[*id];
+		got.clear();
+		for (; *files; files++)
+			got.push_back(*files);
 	}
 	delete id;
 }
 // (each starts in the folder last used for its kind: FileDialogs.h; a breed
 // exported is brought in from the same place, by the Breeder's Kit)
-void AskForFile(const std::string& id, const char* what, const char* pattern, bool save, const std::string& name) {
+void AskForFile(const std::string& id, const char* what, const char* pattern, bool save, const std::string& name, bool many) {
 	static std::map<std::string, SDL_DialogFileFilter> filters; // (the dialog reads them later)
 	SDL_DialogFileFilter& f = filters[id];
 	f = {what, pattern};
@@ -1789,15 +1793,22 @@ void AskForFile(const std::string& id, const char* what, const char* pattern, bo
 	if (save)
 		FileDialogs::save(kind, FileChosen, new std::string(id), &f, 1, name);
 	else
-		FileDialogs::open(kind, FileChosen, new std::string(id), &f, 1);
+		FileDialogs::open(kind, FileChosen, new std::string(id), &f, 1, many);
 }
-bool TakeFile(const std::string& id, fs::path& got) {
+bool TakeFiles(const std::string& id, std::vector<fs::path>& got) {
 	std::lock_guard<std::mutex> lock(s_pickMutex);
 	auto it = s_files.find(id);
 	if (it == s_files.end())
 		return false;
 	got = it->second;
 	s_files.erase(it);
+	return true;
+}
+bool TakeFile(const std::string& id, fs::path& got) {
+	std::vector<fs::path> files;
+	if (!TakeFiles(id, files) || files.empty())
+		return false;
+	got = files[0];
 	return true;
 }
 
@@ -2928,16 +2939,25 @@ void LivePreview(bool small) {
 
 void SpritesTab() {
 	TakePicked();
-	if (Choice("One part", !s_whole))
-		s_whole = false;
-	PointTo("One part", !s_whole);
+	TakeSpriteSheet();
+	if (Choice("One part", !s_whole && !s_spriteSheet))
+		s_whole = s_spriteSheet = false;
+	PointTo("One part", !s_whole && !s_spriteSheet);
 	ImGui::SameLine(0, 2);
-	if (Choice("Whole creature", s_whole))
-		s_whole = true;
-	PointTo("Whole creature", s_whole);
+	if (Choice("Whole creature", s_whole && !s_spriteSheet))
+		s_whole = true, s_spriteSheet = false;
+	PointTo("Whole creature", s_whole && !s_spriteSheet);
+	ImGui::SameLine(0, 2);
+	if (Choice("Sprite sheet", s_spriteSheet))
+		s_spriteSheet = true;
 	ImGui::SameLine();
-	ImGui::TextDisabled(s_whole ? "No new drawings needed: the game swims and flies with the same pictures, turned by quarters. A joint a little off shows here first."
+	ImGui::TextDisabled(s_spriteSheet ? "Every part and every face on one picture, from the side, the front, and the back."
+						: s_whole ? "No new drawings needed: the game swims and flies with the same pictures, turned by quarters. A joint a little off shows here first."
 								: "Draw or bring in each part, and place its joints.");
+	if (s_spriteSheet) {
+		SpriteSheetView();
+		return;
+	}
 	if (s_whole) {
 		WholeCreature();
 		return;
@@ -3697,6 +3717,7 @@ void DrawBreedBuilder() {
 			if (const size_t at = steps.find("wings:"); at != std::string::npos)
 				s_wings = std::clamp(std::atoi(steps.c_str() + at + 6) - 1, 0, BreedTraits::WING_POSITIONS - 1);
 			s_whole = steps.find("whole") != std::string::npos;
+			s_spriteSheet = steps.find("sprites") != std::string::npos;
 			const size_t lesson = steps.find("lesson:"); // ("lesson:3": the tutorial, open there; "lesson:3/2": at that step; "all": all of it)
 			if (const size_t at = steps.find("move:"); at != std::string::npos) {
 				std::stringstream names(steps.substr(at + 5, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 5));
@@ -3734,6 +3755,25 @@ void DrawBreedBuilder() {
 					TakeSheet(LoadPic(file), view, s_message);
 					fmt::print("* Breed Builder: {} ({})\n", s_message, view);
 				}
+			}
+			// ("/tmp/a.png": their sprite sheets, all seven ages, with labels at 4x; the adults' at 1x, without; and those Save Every Age... saves)
+			if (const char* sheet = devenv("OPENC2E_TEST_SPRITE_SHEET")) {
+				const std::string stem = std::string(sheet).substr(0, std::string(sheet).rfind('.'));
+				for (int a = 0; a < 7; a++)
+					fmt::print("* Breed Builder: sprite sheet {}\n", SaveSpriteSheet(fmt::format("{}-{}.png", stem, a), a, a % 2, 4, true) ? "saved" : "FAILED");
+				fmt::print("* Breed Builder: sprite sheet {}\n", SaveSpriteSheet(stem + "-plain.png", 4, false, 1, false) ? "saved" : "FAILED");
+				SaveSpriteSheets(stem + "-every.png", false, 4, true, s_message);
+				fmt::print("* Breed Builder: {}\n", s_message);
+			}
+			// (what those sheets make of a project with nothing in it: "/tmp/a.png", and its own saved after)
+			if (const char* sheet = devenv("OPENC2E_TEST_SPRITES_BACK")) {
+				std::vector<std::string> files; // ("a.png;b.png")
+				std::stringstream names(sheet);
+				for (std::string file; std::getline(names, file, ';');)
+					files.push_back(file);
+				TakeSpriteSheets({files.begin(), files.end()}, s_message);
+				fmt::print("* Breed Builder: {}\n", s_message);
+				fmt::print("* Breed Builder: sprite sheet {}\n", SaveSpriteSheet(files.back() + "-again.png", s_age, s_previewFemale, 4, true) ? "saved" : "FAILED");
 			}
 			s_drawView = steps.find("front") != std::string::npos ? 8 : steps.find("away") != std::string::npos ? 9 : 0; // (the sheet at Look)
 			if (steps.find("film") != std::string::npos)

@@ -265,6 +265,7 @@ const std::vector<Def>& table() {
 		{"in_a_flap", KITS, "In a Flap", "Install a breed of your own whose wings beat as it flies.", "", false, NO, 1, 3},
 		{"true_colours", KITS, "True Colours", "Install a breed whose babies or ancients keep their drawn colours.", "", false, NO, 1, 2},
 		{"new_and_improved", KITS, "New and Improved", "Bring in a later version of a breed you have.", "", false, NO, 1, 2},
+		{"model_sheet", KITS, "Model Sheet", "Save a breed's sprite sheet from the Breed Builder.", "", false, NO, 1, 1},
 		{"tracing_paper", KITS, "Tracing Paper", "Save a breed's pictures as PNGs, to draw over.", "", false, NO, 1, 1},
 		{"star_pupil", KITS, "Star Pupil", "Read all eight lessons in the Breed Builder.", "", false, NO, 1, 1},
 		{"house_rules", KITS, "House Rules", "Install a breed with rules of their own.", "", false, NO, 1, 3},

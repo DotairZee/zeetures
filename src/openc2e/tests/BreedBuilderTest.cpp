@@ -308,6 +308,133 @@ TEST(BreedBuilder, PicturesOnASheetComeBackAsTheyWere) {
 	}
 }
 
+TEST(BreedBuilder, ASpriteSheetHasThePicturesAsTheyAre) {
+	auto block = [](int w, int h, uint8_t red) {
+		Pic p = NewPic(w, h);
+		for (int i = 0; i < w * h; i++)
+			p.px[i * 4] = red, p.px[i * 4 + 3] = 255;
+		return p;
+	};
+	const SpriteBlock b{{"One", "None", "Two, near"}, {"Side", "Back"}, {block(5, 4, 200), Pic(), block(3, 2, 90), Pic(), Pic(), block(7, 6, 40)}};
+	// alone: see-through but for them, the column with nothing in it left out
+	const Pic plain = LayOutSprites("Test", {b}, 2, false);
+	EXPECT_EQ(plain.w, (5 + 7) * 2 + 4);
+	EXPECT_EQ(plain.h, (4 + 6) * 2 + 4);
+	size_t solid = 0;
+	for (size_t i = 3; i < plain.px.size(); i += 4)
+		solid += plain.px[i] == 255;
+	EXPECT_EQ(solid, size_t(4 * (5 * 4 + 3 * 2 + 7 * 6)));
+	EXPECT_EQ(plain.at(0, 0)[0], 200);
+	// with their names, on paper
+	const Pic page = LayOutSprites("Test", {b, SpriteBlock{{"Empty"}, {"Side"}, {Pic()}}}, 4, true);
+	EXPECT_GT(page.w, plain.w * 2);
+	for (size_t i = 3; i < page.px.size(); i += 4)
+		ASSERT_EQ(page.px[i], 255);
+	EXPECT_TRUE(LayOutSprites("Test", {SpriteBlock{{"Empty"}, {"Side"}, {Pic()}}}, 1, true).empty());
+}
+
+// a sheet of a body and a tail, the tail still to draw
+static Pic SpritePage(SpriteSheetInfo& info, int zoom, Pic& body) {
+	body = NewPic(20, 16);
+	for (int y = 0; y < 16; y++)
+		for (int x = 2; x < 18; x++)
+			if (x < 8 || x > 11 || y < 5 || y > 9) { // (a hole in it)
+				uint8_t* c = body.at(x, y);
+				c[0] = (uint8_t)(100 + x * 8), c[1] = (uint8_t)(y * 9), c[2] = 40, c[3] = 255;
+			}
+	Pic tail = NewPic(12, 6);
+	for (size_t i = 0; i < tail.px.size(); i += 4)
+		tail.px[i + 1] = 200, tail.px[i + 3] = 255;
+	SpriteBlock b{{"Body", "Tail root"}, {"Side"}, {body, tail}, {{0, 1, false, {{4, 3}, {5, 12}, {14, 12}, {6, 5}, {13, 5}, {17.5f, 8}}}, {6, 1, true, {{11, 3}, {-1.5f, 2}}}}};
+	info.species = 2, info.slot = 731, info.age = 1, info.female = true;
+	return LayOutSprites("Test", {b}, zoom, true, &info);
+}
+
+TEST(BreedBuilder, ASpriteSheetComesBackToThePixel) {
+	for (int zoom : {1, 2, 4}) {
+		SpriteSheetInfo info, got;
+		Pic body, page;
+		const Pic sheet = SpritePage(info, zoom, body);
+		bool resized = true;
+		ASSERT_TRUE(ReadSpriteStrip(sheet, got, page, resized)) << zoom;
+		EXPECT_FALSE(resized);
+		EXPECT_EQ(got.zoom, zoom);
+		EXPECT_EQ(got.species, 2);
+		EXPECT_EQ(got.slot, 731);
+		EXPECT_TRUE(got.female);
+		ASSERT_EQ(got.places.size(), 2u);
+		EXPECT_EQ(got.age, 1);
+		EXPECT_TRUE(got.places[1].guide);
+		// (the grey is a guide, not a drawing)
+		EXPECT_TRUE(CutSprite(page, got.places[1], zoom, false).pic.empty());
+		const SpriteCut cut = CutSprite(page, got.places[0], zoom, false);
+		EXPECT_EQ(cut.zoom, 1);
+		ASSERT_EQ(cut.joints.size(), 6u);
+		EXPECT_FLOAT_EQ(cut.joints[5].x - cut.ox, 17.5f);
+		EXPECT_FLOAT_EQ(cut.joints[5].y - cut.oy, 8);
+		for (int y = 0; y < body.h; y++)
+			for (int x = 0; x < body.w; x++) {
+				const uint8_t* was = body.at(x, y);
+				const int cx = x + cut.ox, cy = y + cut.oy;
+				const bool in = cx >= 0 && cy >= 0 && cx < cut.pic.w && cy < cut.pic.h;
+				ASSERT_EQ(in && cut.pic.at(cx, cy)[3] != 0, was[3] != 0) << x << "," << y;
+				if (was[3])
+					ASSERT_TRUE(std::equal(was, was + 4, cut.pic.at(cx, cy))) << x << "," << y;
+			}
+	}
+}
+
+TEST(BreedBuilder, ASpriteSheetCanBePaintedOnAndScaled) {
+	SpriteSheetInfo info, got;
+	Pic body, page;
+	Pic sheet = SpritePage(info, 4, body);
+	const SpritePlace tail = info.places[1];
+	// a brush over the grey, not in whole pixels of the game's, some grey left round it
+	for (int y = tail.oy + 5; y < tail.oy + 18; y++)
+		for (int x = tail.ox + 7; x < tail.ox + 42; x++) {
+			uint8_t* c = sheet.at(x, y);
+			c[0] = 20, c[1] = 30, c[2] = 150;
+		}
+	bool resized = true;
+	ASSERT_TRUE(ReadSpriteStrip(sheet, got, page, resized));
+	SpriteCut cut = CutSprite(page, got.places[1], 4, resized);
+	ASSERT_FALSE(cut.pic.empty());
+	EXPECT_EQ(cut.zoom, 4);
+	size_t solid = 0;
+	for (size_t i = 3; i < cut.pic.px.size(); i += 4)
+		solid += cut.pic.px[i] >= 128;
+	EXPECT_EQ(solid, 13u * 35u);
+	EXPECT_NEAR(cut.joints[1].x, cut.ox + (-1.5f + 0.5f) * 4 - 0.5f, 0.01f); // (off its picture, and kept)
+	// scaled in a paint program, up and down
+	for (float k : {2.0f, 1.37f, 0.8f}) {
+		SpriteSheetInfo again;
+		ASSERT_TRUE(ReadSpriteStrip(ScalePic(sheet, k), again, page, resized)) << k;
+		EXPECT_TRUE(resized);
+		EXPECT_EQ(page.w, sheet.w);
+		EXPECT_EQ(page.h, sheet.h);
+		cut = CutSprite(page, again.places[1], 4, true);
+		ASSERT_FALSE(cut.pic.empty()) << k;
+		EXPECT_EQ(cut.pic.at(cut.ox + 24, cut.oy + 11)[2], 150);
+	}
+	// white shut in by a drawing is part of it, not paper, though the sheet be blurred
+	for (int y = tail.oy + 9; y < tail.oy + 15; y++)
+		for (int x = tail.ox + 18; x < tail.ox + 30; x++)
+			sheet.at(x, y)[0] = 238, sheet.at(x, y)[1] = 238, sheet.at(x, y)[2] = 236;
+	for (float k : {1.0f, 1.5f}) {
+		SpriteSheetInfo again;
+		ASSERT_TRUE(ReadSpriteStrip(ScalePic(sheet, k), again, page, resized)) << k;
+		cut = CutSprite(page, again.places[1], 4, resized);
+		EXPECT_GT(cut.pic.at(cut.ox + 24, cut.oy + 12)[3], 250) << k;
+		EXPECT_GT(cut.pic.at(cut.ox + 24, cut.oy + 12)[0], 230) << k;
+	}
+	// not one of these, or spoiled
+	EXPECT_FALSE(ReadSpriteStrip(LayOutSheet(Oblongs(), "Test").pic, got, page, resized));
+	for (int x = 0; x < sheet.w; x++)
+		for (int y = sheet.h - 60; y < sheet.h; y++)
+			sheet.at(x, y)[0] = sheet.at(x, y)[1] = sheet.at(x, y)[2] = (uint8_t)(x * 7 + y * 3);
+	EXPECT_FALSE(ReadSpriteStrip(sheet, got, page, resized));
+}
+
 TEST(BreedBuilder, APlantedFootCarriesThemOn) {
 	// two steps of 10: the lower foot goes back under them, then the other
 	const std::vector<std::array<Pt, 2>> feet = {{Pt{0, 40}, Pt{5, 50}}, {Pt{5, 50}, Pt{-5, 45}}};

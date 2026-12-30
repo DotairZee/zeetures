@@ -620,7 +620,7 @@ void ChecklistWindow() {
 					else if (i.fix && !i.done)
 						test = true;
 					else {
-						s_whole = i.tab == "whole";
+						s_whole = i.tab == "whole", s_spriteSheet = false;
 						s_goTab = s_whole ? "Sprites" : i.tab;
 						if (i.part >= 0)
 							s_part = i.part, s_inFlight = i.flight;

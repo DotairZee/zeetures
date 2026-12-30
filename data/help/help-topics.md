@@ -1485,6 +1485,7 @@ See [[Temperament]], and [[What creatures need]] for fear and comfort.
 ### Relationships
 
 - **The map:** the creature in the middle, others nearer the better liked; on the rim, those they have not met. The near half of each line is the creature's feeling, and the far half theirs: blue for liking, orange for dislike, thicker for more familiar. A pink ring is a mate, purple a creature they fear.
+- **Point at anyone** to see how the two feel about each other: a bar for each, from the middle to the left in red for dislike, and to the right in green for liking. The small ticks are where wary and fond begin. Small feelings are drawn larger than they are, so that they show.
 - **The hand** is at the foot of the map and at the top of the list: how the creature feels about you. The hand has no feelings to show in return; those are yours.
 - **Wheel or pinch** to zoom, **drag** to move, **Reset view** to start again. Click anyone to select them.
 - **The list** has the same in figures: what the creature feels, what they feel, familiarity, fear, and what they are to each other.
@@ -1924,6 +1925,42 @@ All that a breed is given is in its genes, so its young have it too, and pass it
 ### Advanced
 
 **Advanced** has everything else, for the same breed: each age, view, and feeling drawn by hand, joints, the genome, rules of their own (see [[Pheromone Guide]]), and the voice in detail. **Step by Step** goes back.
+
+**Sprite sheet**, on the Sprites tab, puts an age and sex of the breed on one picture: all of them, every part, and every face, from the side, the front, and the back. **Save This Age...** saves the one shown; **Save Every Age...** saves a sheet for each age with pictures of its own (not those that wear another age's, resized). The size is the game's own, or 2 or 4 times that. A part still to draw is there as a grey shape.
+
+To change them, or to make a new breed, paint over any of the pictures in a paint program, each in its place, and bring the sheets back with **Bring in Sheets...**, one or several at once. What you changed takes the place of what they had; in a new breed, all of it is brought in. A sheet has one angle from the side; the others are made from it, in place of any there were. Keep the squares at the foot of the sheet: they say where the parts join, and whose age and sex it is. The three whole ones at the top are only to look at. Untick **Labels** for the pictures alone, see-through round them; a sheet like that can't be brought back.
+
+The pictures belong to whoever drew them: ask before you share a breed made from them.
+
+A breed that flies on wings on its body can have a second drawing of the body, with the wings open, shown only from take-off to landing: a beetle, say, whose wing cases are shut as it walks. In Advanced, on the Sprites tab, choose the Body, then **Open, in flight** beside Wings. Place its joints on the same spots of the body as in the usual drawing, however far the wings reach. To make the wings beat, draw them in two to four positions, from up to down: they go there and back through them as long as they fly. **Speed** sets how fast: Butterfly, Bird, or Bee.
+
+### Trying, keeping, and sharing
+
+- **Test in Game:** one of them goes in your hand, to put down anywhere. They cannot have young, and are gone when the game closes. If you made them to fly or hop, they do so here even in a world where creatures do not.
+- **Install in Game:** adds the breed to your game. The [[Hatchery]] then has their eggs.
+- **Export Zip:** one file for other players, who bring it in through the Hatchery's Breeds tab. Parts taken from the game's own breeds are not in it: each player's own copy of Creatures 2 supplies those.
+
+All fourteen parts are needed before a breed can go into the game.
+
+### What is in their genes
+
+All that a breed is given is in its genes, so its young have it too, and pass it on.
+
+- **Habits:** at Nature, choose whose they have: none, a grendel's of one kind, or an ettin's. In Advanced, on the Genome tab's **Habits and family** page, set each habit by itself, from never to strongly: a norn who minds the eggs, or an ettin who never hoards. See [[Grendel and ettin personalities]] for what they do.
+- **Founders:** unrelated, from a small herd, or all of one family. Related founders suit a rare breed, but their line weakens sooner when bred only with itself (see [[Breeding and eggs]], Inbreeding).
+- **Growing up** (Advanced, Habits and family): how soon they age, how grown their brain is when they hatch, and how well it stands up to harm.
+- **Hidden weaknesses** (the same page): which harmful genes the first of them carry unseen.
+- **White patches** (Advanced, Colour): where a piebald one is white.
+
+### Advanced
+
+**Advanced** has everything else, for the same breed: each age, view, and feeling drawn by hand, joints, the genome, rules of their own (see [[Pheromone Guide]]), and the voice in detail. **Step by Step** goes back.
+
+**Sprite sheet**, on the Sprites tab, puts the breed on one picture: all of them, every part, and every face, from the side, the front, and the back, at the age and sex you choose. **Save as PNG...** saves it, at the game's own size or 2 or 4 times that. A part still to draw is there as a grey shape.
+
+To change them, or to make a new breed, paint over any of its pictures in a paint program, each in its place, and bring the sheet back with **Bring in a Sheet...** What you changed takes the place of what they had; in a new breed, all of it is brought in. The sheet has one angle from the side; the others are made from it, in place of any there were. Keep the squares at the foot of the sheet: they say where the parts join, and whose age and sex it is. The three whole ones at the top are only to look at. Untick **Labels** for the pictures alone, see-through round them; a sheet like that can't be brought back.
+
+The pictures belong to whoever drew them: ask before you share a breed made from someone else's.
 
 ## Breed Builder Tutorial
 

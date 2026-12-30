@@ -2373,7 +2373,7 @@ void OpenWizard(int page, bool fresh) {
 			TakePiece(p, FirstBreed(s_proj.species));
 		Changed();
 	}
-	s_whole = false;
+	s_whole = s_spriteSheet = false;
 	Go(std::clamp(page, 1, 7));
 }
 

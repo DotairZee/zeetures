@@ -494,8 +494,9 @@ Bytes ProjectFile(const std::string& name); // a picture or sound of the breed's
 // and a file it names, those pictures (made here) or one of the project's
 BreedTraits::Traits TraitsForGame();
 Bytes BreedFile(const std::string& name);
-void AskForFile(const std::string& id, const char* what, const char* pattern, bool save = false, const std::string& name = "");
-bool TakeFile(const std::string& id, std::filesystem::path& got); // true once, when one was picked for id
+void AskForFile(const std::string& id, const char* what, const char* pattern, bool save = false, const std::string& name = "", bool many = false);
+bool TakeFile(const std::string& id, std::filesystem::path& got);
+bool TakeFiles(const std::string& id, std::vector<std::filesystem::path>& got); // true once, when one was picked for id
 
 // ---- (BreedBuilder.cpp) ----
 bool ReadyForGame(std::string& msg);
@@ -594,6 +595,44 @@ bool SaveSheet(const std::filesystem::path& to, const SheetMark& whose); // that
 int TakeSheet(const Pic& sheet, int& view, std::string& msg);
 bool SideDrawn(int part, bool female); // from the side, for the adults, as the sheet has it: a front or back goes by that
 extern int s_drawView; // the sheet shown in the steps
+// ---- the sprite sheet (BreedBuilderSprites.cpp; laid out in BreedBuilderSheet.cpp) ----
+struct SpritePlace { // a picture's place on it
+	int part = -1, key = 0; // whose, and its number as the game has it (-1: only to be seen)
+	bool guide = false; // a grey shape to draw over: that part is not drawn yet
+	std::vector<Pt> joints; // from the picture's corner, in the game's pixels
+	int x = 0, y = 0, w = 0, h = 0, ox = 0, oy = 0; // (laid out: the place, and the picture's corner)
+};
+struct SpriteBlock { // pictures in rows and columns, those with nothing in them left out
+	std::vector<std::string> across, down; // what each column and row is
+	std::vector<Pic> pics; // a row at a time
+	std::vector<SpritePlace> places; // ... and what each is (none: only to be seen)
+};
+// What a sheet says of itself, in the strip of small squares along its foot,
+// so that it can be brought back into any project, on any computer
+struct SpriteSheetInfo {
+	int zoom = 1, species = 0, slot = 0, age = 4; // (slot: whose size and angles the breed goes by)
+	bool female = false, wings = false; // (wings: they fly on wings on their body)
+	std::vector<SpritePlace> places;
+};
+// (labels: names, on paper; else the pictures alone, see-through round them. info: what the strip is to say; its places are filled in)
+Pic LayOutSprites(const std::string& title, const std::vector<SpriteBlock>& blocks, int zoom, bool labels, SpriteSheetInfo* info = nullptr);
+// (page: the sheet at the size it was saved at; resized: it had been scaled)
+bool ReadSpriteStrip(const Pic& given, SpriteSheetInfo& info, Pic& page, bool& resized);
+struct SpriteCut {
+	Pic pic; // (empty: nothing is drawn there)
+	std::vector<Pt> joints;
+	int zoom = 1; // how many of its pixels go to one of the game's: 1 if it is made of whole ones
+	int ox = 0, oy = 0; // where the picture that was there began on it
+};
+// (was: the picture that was put there, if it is known)
+SpriteCut CutSprite(const Pic& page, const SpritePlace& place, int zoom, bool resized, const Pic* was = nullptr);
+bool TakeSpriteSheetIn(const Pic& given, std::string& msg, int& found); // false: it is not one of those
+extern bool s_spriteSheet; // the Sprite sheet view is shown, on the Sprites tab
+void SpriteSheetView();
+void TakeSpriteSheet(); // (saved once a file for it is chosen)
+bool SaveSpriteSheet(const std::filesystem::path& to, int age, bool female, int zoom, bool labels);
+int SaveSpriteSheets(const std::filesystem::path& to, bool female, int zoom, bool labels, std::string& msg); // (one for each age with pictures of its own)
+void TakeSpriteSheets(const std::vector<std::filesystem::path>& files, std::string& msg);
 int DrawnCount(int pi, int age);
 int DrawnOf(int pi);
 std::string CleanName(const std::string& name); // for files
