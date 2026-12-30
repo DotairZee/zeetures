@@ -42,6 +42,7 @@ struct RenderOptions {
 	bool mirror = false;
 	bool multiply = false; // multiply what is beneath by the texture's colour (a light filter)
 	bool additive = false; // add the texture's colour (times its alpha) to what is beneath (a light's halo)
+	bool brighten = false; // light what is beneath: its colour, times one and the texture's (whose alpha must be 0)
 	bool smooth = false; // scale with linear filtering
 	uint8_t tintr = 255, tintg = 255, tintb = 255; // multiplies the picture's colour (a creature under water: Swimming.cpp)
 	float scale = 1.0;

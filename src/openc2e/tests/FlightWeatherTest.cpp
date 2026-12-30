@@ -125,3 +125,13 @@ TEST(Weather, TheAirShimmersWhereItIsAsHotAsAHeatwave) {
 	EXPECT_GT(Weather::shimmerAt(190), 0.3f); // and in a heatwave
 	EXPECT_FLOAT_EQ(Weather::shimmerAt(206), 1); // the volcano's lava chamber
 }
+
+TEST(Weather, ABoltsLightFadesWithTheDistance) {
+	EXPECT_FLOAT_EQ(Weather::strikeLight(0), 1);
+	EXPECT_GT(Weather::strikeLight(100), Weather::strikeLight(200));
+	EXPECT_LT(Weather::strikeLight(300), 0.15f);
+	EXPECT_LT(Weather::strikeLight(560), 0.01f); // (where its picture ends)
+	EXPECT_LT(Weather::strikeLightBy(1), 0.2f); // (noon: the sky is nearly white already)
+	EXPECT_GT(Weather::strikeLightBy(0.7f), Weather::strikeLightBy(0.9f));
+	EXPECT_FLOAT_EQ(Weather::strikeLightBy(0.45f), 1);
+}

@@ -1205,8 +1205,7 @@ struct Splash {
 };
 std::vector<Splash> s_splashes;
 
-std::shared_ptr<creaturesImage> s_flakes, s_stones, s_leaves, s_white, s_warm, s_glow;
-const int FLASH_LEVELS = 5, FLASH_TILE = 32;
+std::shared_ptr<creaturesImage> s_flakes, s_stones, s_leaves, s_warm, s_glow;
 std::vector<std::shared_ptr<creaturesImage>> s_fogBanks;
 
 void makePictures() {
@@ -1215,19 +1214,6 @@ void makePictures() {
 	s_flakes = picture("zeetures weather snow", {ball(3, {255, 255, 255}, {200, 212, 232}), ball(4, {255, 255, 255}, {196, 208, 230}), ball(6, {255, 255, 255}, {190, 204, 228})});
 	s_stones = picture("zeetures weather hail", {ball(4, {250, 252, 255}, {150, 165, 190}), ball(5, {248, 250, 255}, {140, 156, 184})});
 	s_leaves = picture("zeetures weather leaves", {leaf(0, 0), leaf(0, 1), leaf(1, 0), leaf(1, 1), leaf(2, 0), leaf(2, 1)});
-	// the lightning's flash: white pixels, from one in sixteen to five
-	{
-		std::vector<Image> levels;
-		for (int k = 1; k <= FLASH_LEVELS; k++) {
-			Image im = newImage(FLASH_TILE, FLASH_TILE);
-			for (int y = 0; y < FLASH_TILE; y++)
-				for (int x = 0; x < FLASH_TILE; x++)
-					if (dither(x, y, k / 16.0f))
-						put(im, x, y, 235, 238, 255);
-			levels.push_back(std::move(im));
-		}
-		s_white = picture("zeetures weather flash", std::move(levels));
-	}
 	// the heatwave's warm light, multiplied over the view
 	{
 		Image im = newImage(1, 1);
@@ -1273,6 +1259,8 @@ struct Bolt {
 	std::vector<std::vector<std::pair<float, float>>> strokes; // the main bolt, then its forks
 	float gx = 0, gy = 0; // where it lands
 	float age = 0; // ms
+	std::shared_ptr<creaturesImage> light; // (made when first drawn: makeStrikeLight)
+	int lightX = 0, lightY = 0;
 };
 std::vector<Bolt> s_bolts;
 
@@ -3863,8 +3851,9 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 			}
 	}
 
-	// lightning: the bolt, a second stroke, a flash over the view, the glow
-	// where it landed
+	// lightning: the bolt, a second stroke, the glow where it landed (and its
+	// light on everything near it, once the night's dark is drawn:
+	// drawStrikeLight)
 	for (size_t i = 0; i < s_bolts.size();) {
 		Bolt& b = s_bolts[i];
 		b.age += dt;
@@ -3889,28 +3878,6 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 				}
 			}
 		}
-		// The flash (its pixels on the world's grid too): one soft pulse that
-		// fades, over the surface alone, gone 160 px under the lowest sky. It
-		// was half the pixels white over the whole view, wherever that was (a
-		// playtester, 2026-12-29: "a bit harsh, especially when i'm deep
-		// underground at the time. it should be restricted just to the
-		// surface areas").
-		const float FLASH_MS = 280.0f;
-		if (b.age < FLASH_MS) {
-			const float strength = FLASH_LEVELS * (1.0f - b.age / FLASH_MS);
-			const int T = FLASH_TILE, W = (int)m->width();
-			const int ox = -(((vx % T) + T) % T), oy = -(((vy % T) + T) % T);
-			for (int y = oy; y < vh; y += T)
-				for (int x = ox; x < vw; x += T) {
-					int wx = vx + x;
-					if (m->wraparound())
-						wx = ((wx % W) + W) % W;
-					const float out = SkyTint::outdoors(m, wx + P->mx, vy + y + P->my, wx + P->mx + T - 1, vy + y + P->my + T - 1);
-					const int level = (int)std::lround(strength * std::clamp((out - 0.6f) / 0.4f, 0.0f, 1.0f));
-					if (level > 0)
-						surface->renderCreaturesImage(*s_white, level - 1, x, y);
-				}
-		}
 		if (b.age < 2500 && (b.age < 1200 || ((int)b.age / 120) % 2 == 0)) {
 			auto [gx, gy] = toScreen(b.gx, b.gy);
 			surface->renderCreaturesImage(*s_glow, 0, gx - 45 - (((gx - 45 + vx) % 4) + 4) % 4, gy - 18 - (((gy - 18 + vy) % 4) + 4) % 4);
@@ -3930,6 +3897,88 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 	} else if (s_rainSound) {
 		s_rainSound.stop();
 		s_rainSound = {};
+	}
+}
+
+// A bolt's light: everything near it is lit, in its own colors, less and less
+// with the distance from it and only under the open sky, and gone in under half
+// a second (owner, 2026-12-29: "I don't think I like the new lightning flash
+// effect as an overlay"; of five others, "do C": the light around the bolt).
+// Before, white dots flashed over all of the surface in view. A picture of 16 px
+// cells, drawn smoothly: how much brighter (its alpha 0: RenderOptions'
+// brighten), then what is added to that, most of it where the bolt lands.
+float strikeLight(float distance) {
+	return std::exp(-std::pow(std::max(0.0f, distance) / 170.0f, 1.4f));
+}
+
+// how much of it shows in the light of the day: all in the dead of night, and
+// little at noon, when the sky is nearly white already (all of it made a solid
+// white column there)
+float strikeLightBy(float daylight) {
+	const float dark = std::clamp((1.0f - daylight) / 0.5f, 0.0f, 1.0f);
+	return 0.15f + 0.85f * dark;
+}
+
+static const int LIGHT_CELL = 16, LIGHT_REACH = 560;
+static const float LIGHT_MS = 400.0f;
+
+static void makeStrikeLight(Bolt& b, MetaRoom* m, const Places& P) {
+	const auto& path = b.strokes[0];
+	float x0 = b.gx, x1 = b.gx, y0 = b.gy, y1 = b.gy;
+	for (auto [x, y] : path)
+		x0 = std::min(x0, x), x1 = std::max(x1, x), y0 = std::min(y0, y), y1 = std::max(y1, y);
+	b.lightX = (int)std::floor(x0) - LIGHT_REACH, b.lightY = (int)std::floor(y0) - LIGHT_REACH;
+	const int w = ((int)(x1 - x0) + 2 * LIGHT_REACH) / LIGHT_CELL + 1, h = ((int)(y1 - y0) + 2 * LIGHT_REACH) / LIGHT_CELL + 1;
+	const int W = (int)m->width();
+	Image brighter = newImage(w, h), added = newImage(w, h);
+	for (int cy = 0; cy < h; cy++)
+		for (int cx = 0; cx < w; cx++) {
+			const int left = b.lightX + cx * LIGHT_CELL, top = b.lightY + cy * LIGHT_CELL;
+			const float x = left + LIGHT_CELL / 2.0f, y = top + LIGHT_CELL / 2.0f;
+			float nearest = 1e9f;
+			for (size_t i = 0; i < path.size(); i += 4)
+				nearest = std::min(nearest, std::hypot(x - path[i].first, y - path[i].second));
+			const int wx = P.mx + (m->wraparound() ? ((left % W) + W) % W : left);
+			const float out = SkyTint::outdoors(m, wx, P.my + top, wx + LIGHT_CELL - 1, P.my + top + LIGHT_CELL - 1);
+			const float open = out < 0 ? 1.0f : out; // (no sky known there: all of it open)
+			const float k = strikeLight(nearest) * open;
+			const float dx = (x - b.gx) / 120.0f, dy = (y - b.gy) / 55.0f, foot = std::exp(-dx * dx - dy * dy) * 0.75f * open;
+			put(brighter, cx, cy, (int)std::lround(157 * k), (int)std::lround(168 * k), (int)std::lround(200 * k));
+			brighter.data.data()[(size_t(cy) * w + cx) * 4 + 3] = 0;
+			put(added, cx, cy, (int)std::lround(24 * k + 120 * foot), (int)std::lround(28 * k + 125 * foot), (int)std::lround(42 * k + 150 * foot));
+		}
+	b.light = picture("zeetures weather strike light", {brighter, added});
+}
+
+void drawStrikeLight(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
+	if (engine.version != 2 || !on() || !surface || !m || s_bolts.empty())
+		return;
+	Places* P = placesFor(m);
+	if (!P)
+		return;
+	const std::array<float, 3> day = SkyTint::currentLight();
+	const float much = strikeLightBy((day[0] + day[1] + day[2]) / 3);
+	for (Bolt& b : s_bolts) {
+		if (b.age >= LIGHT_MS || b.strokes.empty())
+			continue;
+		if (!b.light)
+			makeStrikeLight(b, m, *P);
+		RenderOptions o;
+		o.smooth = true;
+		o.override_drawsize = true;
+		o.overridden_drawwidth = (int)b.light->width(0) * LIGHT_CELL;
+		o.overridden_drawheight = (int)b.light->height(0) * LIGHT_CELL;
+		o.tintr = o.tintg = o.tintb = (uint8_t)std::lround(255 * much * (1.0f - b.age / LIGHT_MS));
+		const int x = b.lightX - (adjustx - P->mx), y = b.lightY - (adjusty - P->my), W = m->wraparound() ? (int)m->width() : 0;
+		for (int pass = W ? -1 : 0; pass <= (W ? 1 : 0); pass++) {
+			o.additive = false;
+			o.brighten = true;
+			for (int twice = 0; twice < 2; twice++) // (once can no more than double)
+				surface->renderCreaturesImage(*b.light, 0, x + pass * W, y, o);
+			o.brighten = false;
+			o.additive = true;
+			surface->renderCreaturesImage(*b.light, 1, x + pass * W, y, o);
+		}
 	}
 }
 

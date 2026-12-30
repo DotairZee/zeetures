@@ -73,6 +73,12 @@ void tick(); // each world tick
 // corner at world (adjustx, adjusty)
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 
+// the light of a bolt of lightning on everything near it, over the light of the
+// day (SkyTint::draw), under the hand and speech bubbles
+void drawStrikeLight(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
+float strikeLight(float distance); // how much of it that far from the bolt (0 to 1)
+float strikeLightBy(float daylight); // and in that much daylight (0 to 1)
+
 // the flash floods, drawn among the objects (World::drawWorld): over
 // creatures and the waterwheels, under the scenery drawn in front of them
 // from FLOOD_PLANE up (a cave's front rock, a stream bed's earth; owner,
