@@ -2639,6 +2639,7 @@ void PartsColumn() {
 	ImGui::EndDisabled();
 	ImGui::TextColored(ImColor(GOLD), "Its pictures");
 	ImGui::Text("  %d made from your %d", s_part == 1 ? 120 : 10, AllDrawn(s_part, SourceAge(pt, s_age) < 0 ? s_age : SourceAge(pt, s_age)));
+	const ImGui::TextAsIs asIs; // (their files)
 	ImGui::TextDisabled("  %s.s16, .att", Stem(s_part, s_proj.species, s_previewFemale, s_age, s_proj.slot >= 0 ? s_proj.slot : 0).c_str());
 
 }

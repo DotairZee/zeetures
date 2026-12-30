@@ -61,7 +61,7 @@ std::vector<WorldEntry> ListWorlds() {
 		return to_ascii_lowercase(a.name) < to_ascii_lowercase(b.name);
 	});
 	for (auto& w : result)
-		UiLanguage::keep(w.name);
+		UiLanguage::keep(w.name, true);
 	return result;
 }
 
@@ -834,11 +834,12 @@ void DrawWorldPicker() {
 			const auto& w = worlds[i];
 			std::string label = w.name;
 			if (w.name == engine.currentworld)
-				label += "  (open now)";
+				label += "  " + UiLanguage::shown("(open now)");
 			if (WorldProtected(w.dir))
-				label += "  (protected)";
+				label += "  " + UiLanguage::shown("(protected)");
 			if (w.name == DefaultWorld())
-				label += "  (opens at launch)";
+				label += "  " + UiLanguage::shown("(opens at launch)");
+			const ImGui::TextAsIs asIs;
 			if (ImGui::Selectable((label + "##" + w.name).c_str(), i == s_selected, ImGuiSelectableFlags_AllowDoubleClick)) {
 				if (i != s_selected)
 					ask(NONE);
@@ -1055,6 +1056,7 @@ std::string RunWorldChooser() {
 			}
 			ImGui::Text("Your worlds:");
 			if (ImGui::BeginListBox("##worlds", ImVec2(-1, 160))) {
+				const ImGui::TextAsIs asIs;
 				for (int i = 0; i < (int)worlds.size(); i++) {
 					if (ImGui::Selectable(worlds[i].name.c_str(), i == s_selected, ImGuiSelectableFlags_AllowDoubleClick)) {
 						s_selected = i;

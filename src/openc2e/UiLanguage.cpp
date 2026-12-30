@@ -47,7 +47,7 @@ bool s_forget = false;
 
 // the check's findings (OPENC2E_LANGUAGE_LOG)
 const char* s_log = nullptr;
-std::map<std::string, int> s_missing; // "window\ttext"
+std::map<std::string, std::string> s_missing; // "window\ttext"
 std::set<std::string> s_given; // translations: no text to be missed when shown() put them there
 struct Cut {
 	int frames = 0, last = 0;
@@ -81,7 +81,9 @@ std::string_view windowNow() {
 		else
 			break;
 	std::string_view name(w->Name);
-	return name.substr(0, name.find("##"));
+	name = name.substr(0, name.find("##"));
+	// ("Breed Builder: Sapphire Norns", "Breed Builder   -   ...")
+	return name.substr(0, std::min(name.find(": "), name.find("   ")));
 }
 
 const std::string& lookUp(std::string_view english, std::string_view window) {
@@ -92,7 +94,7 @@ const std::string& lookUp(std::string_view english, std::string_view window) {
 		return it->second;
 	Catalogue::Found f = s_catalogue->find(english, window);
 	if (s_log && f.known < f.letters)
-		s_missing.emplace(std::string(window) + "\t" + oneLine(english), 0);
+		s_missing.emplace(std::string(window) + "\t" + oneLine(english), std::string(english));
 	else if (s_log)
 		s_given.insert(oneLine(f.text)), s_from[f.text] = english;
 	if (++s_shownSize > 30000)
@@ -150,8 +152,8 @@ void use(const std::string& code, bool gameKnown = true) {
 			if (gameKnown)
 				for (auto& [english, translation] : gameTexts(code))
 					s_catalogue->addFromGame(english, translation);
-			for (auto& [name, _] : s_names)
-				s_catalogue->addName(name);
+			for (auto& [name, first] : s_names)
+				s_catalogue->addName(name, first);
 			s_current = code;
 		} else
 			fmt::print("* Language {}: not in this version, so English\n", code);
@@ -228,12 +230,22 @@ std::string shown(const std::string& english) {
 	return s_catalogue ? lookUp(english, {}) : english;
 }
 
-void keep(const std::string& name) {
-	if (name.empty() || s_names.find(name) != s_names.end())
-		return;
-	s_names.emplace(name, 0);
+float room(float base, std::span<const char* const> texts, float gap) {
 	if (s_catalogue)
-		s_catalogue->addName(name);
+		for (const char* t : texts)
+			base = std::max(base, ImGui::CalcTextSize(t).x + gap);
+	return base;
+}
+
+void keep(const std::string& name, bool first) {
+	if (name.empty())
+		return;
+	auto [it, isNew] = s_names.emplace(name, 0);
+	if (!isNew && it->second >= (int)first)
+		return;
+	it->second = first;
+	if (s_catalogue)
+		s_catalogue->addName(name, first), s_forget = true;
 }
 
 std::string searched(const std::string& english) {
@@ -260,9 +272,12 @@ void writeLog() {
 	std::string given;
 	for (auto& g : s_given)
 		given += letters(g) + "\n";
-	for (auto& [what, n] : s_missing)
+	for (auto& [what, english] : s_missing) {
+		if (Catalogue::Found f = s_catalogue->find(english, std::string_view(what).substr(0, what.find('\t'))); f.known >= f.letters)
+			continue; // (it holds a name that was not known as one yet)
 		if (given.find(letters(std::string_view(what).substr(what.find('\t') + 1))) == std::string::npos)
 			out << "missing\t" << what << "\n";
+	}
 	// (a window that sizes itself to its text takes a few frames)
 	for (auto& [what, c] : s_cut)
 		if (c.frames > 20)

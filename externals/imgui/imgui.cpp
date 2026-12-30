@@ -3626,6 +3626,7 @@ ImGui::TextShownFn ImGui::g_TextShown = NULL; // [ZEETURES]
 int ImGui::g_TextAsIs = 0;
 ImGui::TextCutFn ImGui::g_TextCut = NULL;
 ImGui::TextDrawnFn ImGui::g_TextDrawn = NULL;
+ImGui::ItemPlacedFn ImGui::g_ItemPlaced = NULL;
 
 const char* ImGui::FindRenderedTextEnd(const char* text, const char* text_end)
 {
@@ -11162,6 +11163,8 @@ bool ImGui::ItemAdd(const ImRect& bb, ImGuiID id, const ImRect* nav_bb_arg, ImGu
     if (id != 0)
     {
         KeepAliveID(id);
+        if (g_ItemPlaced) // [ZEETURES]
+            g_ItemPlaced(bb.Min, bb.Max);
 
         // Directional navigation processing
         // Runs prior to clipping early-out

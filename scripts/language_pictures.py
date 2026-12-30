@@ -17,6 +17,7 @@ import argparse
 import concurrent.futures
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -40,6 +41,9 @@ KITS = {
 
 # (the help, and the list of research, are in English for now)
 ENGLISH_WINDOWS = [["Help"], ["Research behind Zeetures"]]
+
+# files, monikers, and names, which are in no language
+NAMES = re.compile(r"/\S+|\S+\.(gen|s16|sfc)|[0-9][A-Z]{3}|\S+  \(\S+\)  \*")
 
 
 def slug(s):
@@ -72,6 +76,7 @@ def tours():
     for m, sub in (("File", "Open World"), ("File", "Sound"), ("View", "Toolbars"), ("View", "Thought Bubbles")):
         s += [f"press {m}", f"press {sub}", f"shot menu-{slug(m)}-{slug(sub)}", "close"]
     add("menus", s)
+    add("bars", ["away", "shot bars", "sweep MainMenuBar", "sweep Statusbar", "away"])
 
     def windows(name, items):
         s = []
@@ -100,6 +105,12 @@ def tours():
     add("breed-checklist", ["wait 40", "away", "shot breed-builder-checklist", "sweep"], OPENC2E_TEST_BREED_BUILDER="Test;;;;checklist")
     add("breed-export", ["wait 40", "away", "shot breed-builder-export", "sweep"], OPENC2E_TEST_BREED_BUILDER="Test;;;;exportwindow")
     add("breed-tutorial", ["wait 40", "away", "shot breed-builder-tutorial"], OPENC2E_TEST_BREED_BUILDER="Test;;;;lesson:1/1")
+    # questions
+    add("questions", ["press File", "press Preferences...", "wait 10", "press World", "press Copy to...", "wait 5", "shot question-copy-preferences-list", "press Full", "wait 8",
+                      "shot question-copy-preferences", "press Cancel", "press Files", "press Move back there", "wait 10", "shot question-move-files", "sweep", "close",
+                      "press Updates", "press Check for updates now", "wait 60", "shot window-update", "sweep", "close"])
+    add("picker-protect", ["press File", "press World Picker...", "wait 10", "shot window-world-picker-protect", "sweep"], OPENC2E_TEST_PICKER_ASK="protect")
+    add("picker-delete", ["press File", "press World Picker...", "wait 10", "shot window-world-picker-delete", "sweep"], OPENC2E_TEST_PICKER_ASK="delete")
     add("chooser", ["wait 20", "shot world-chooser", "sweep", "away", "press New World...", "wait 10", "shot world-chooser-new", "sweep"], world=False)
     add("welcome", ["wait 20", "shot welcome", "sweep"], world=False, OPENC2E_TEST_WELCOME="ask")
     return t
@@ -118,6 +129,13 @@ def run(a, name, steps, world, env, size, out):
             for p in sorted(photos.iterdir())[:40]:
                 if p.is_file():
                     shutil.copy(p, worlds / "Test/photos")
+        if not world:  # (no world opens by itself)
+            f = home / ".openc2e/Creatures 2/settings.txt"
+            f.write_text("".join(l for l in f.read_text().splitlines(True) if not l.startswith("default-world")))
+        # (a new version, for the update window: no download, nothing asked of the net)
+        (home / "zeetures-update.txt").write_text("version 99.0.0\n" + "".join(f"file {n} 52428800 {'0' * 64}\n" for n in ("Zeetures-x86_64.AppImage", "Zeetures-Setup.exe", "Zeetures-macOS.dmg")))
+        if name == "questions":
+            env = dict(env, OPENC2E_UPDATE_URL=f"file://{home}/")
         shots, lines = [], []
         for s in steps:
             if s.startswith("shot "):
@@ -137,6 +155,11 @@ def run(a, name, steps, world, env, size, out):
         notes = [l for l in log.splitlines() if l.startswith("* Tour: ") and "steps from" not in l and l != "* Tour: done"]
         if code:
             notes.append(f"ended with {code}: " + " / ".join(log.splitlines()[-3:]))
+        for l in log.splitlines():  # (where the windows are in each picture)
+            if l.startswith("* Tour picture: "):
+                file, *at = l[16:].rsplit(None, 4)
+                (out / "places").mkdir(exist_ok=True)
+                (out / "places" / (pathlib.Path(file).stem + ".txt")).write_text(" ".join(at) + "\n")
         for s in shots:
             bmp = home / (s + ".bmp")
             if bmp.exists():
@@ -193,7 +216,7 @@ def main():
             if a.only and before.exists():
                 found |= set(before.read_text().splitlines())
             before.write_text("\n".join(sorted(found)) + "\n")
-            mine = sorted(l for l in found if "\t".join(l.split("\t")[:3]) not in known and l.split("\t")[1:2] not in ENGLISH_WINDOWS)
+            mine = sorted(l for l in found if len(l.split("\t")) > 2 and "\t".join(l.split("\t")[:3]) not in known and l.split("\t")[1:2] not in ENGLISH_WINDOWS and not NAMES.fullmatch(l.split("\t")[2]))
             (out / "report.txt").write_text("\n".join(mine) + "\n")
             missing, cut = sum(l.startswith("missing") for l in mine), sum(l.startswith("cut") for l in mine)
             print(f"{size}: {len(list(out.glob('*.jpg')))} pictures, {missing} texts not (all) translated, {cut} cut off: {out}/report.txt")

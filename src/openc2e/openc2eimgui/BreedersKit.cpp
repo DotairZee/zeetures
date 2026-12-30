@@ -52,6 +52,7 @@
 #include "fileformats/genomeFile.h"
 #include "fileformats/attFile.h"
 #include "openc2e/creatures/Interbreeding.h"
+#include "UiLanguage.h"
 
 #include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_misc.h>
@@ -572,7 +573,9 @@ static void InseminationPage() {
 	}
 
 	// the two, side by side
-	const float colW = 270, PW = 120, PH = 90;
+	const float PW = 120, PH = 90;
+	const std::string herKind = fmt::format("Female {}, {}", kind, stages[std::clamp((int)c->getStage(), 0, 6)]);
+	const float colW = UiLanguage::room(270 - PW - 8, {herKind.c_str()}, 0) + PW + 8;
 	auto photoBox = [&](const std::string& photo) {
 		ImDrawList* dl = ImGui::GetWindowDrawList();
 		ImVec2 p0 = ImGui::GetCursorScreenPos();
@@ -595,7 +598,7 @@ static void InseminationPage() {
 	ImGui::BeginGroup();
 	ImGui::TextUnformatted(KitCreatureName(a).c_str());
 	ImGui::TextDisabled("%s", mumMon.c_str());
-	ImGui::Text("Female %s, %s", kind, stages[std::clamp((int)c->getStage(), 0, 6)]);
+	ImGui::TextUnformatted(herKind.c_str());
 	ImGui::TextColored(gold, "mother");
 	ImGui::EndGroup();
 	ImGui::EndGroup();

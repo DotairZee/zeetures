@@ -16,6 +16,7 @@
 #include "creatures/SkeletalCreature.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/genomeFile.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <cmath>
@@ -158,7 +159,10 @@ void PaintRow(const char* name, const std::vector<int>& parts) {
 	ImGui::BeginDisabled(!drawn);
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted(name);
-	ImGui::SameLine(s_eachPart ? 124 : 78);
+	static float column[2] = {124, 78}; // (each part's, each area's)
+	float& at = column[!s_eachPart];
+	at = UiLanguage::room(at, {name}, 16);
+	ImGui::SameLine(at);
 	float c[3] = {now.rgb[0] / 255.f, now.rgb[1] / 255.f, now.rgb[2] / 255.f};
 	auto put = [&](bool save) {
 		for (int p : parts)
@@ -291,12 +295,13 @@ void TintPanel() {
 	std::array<int, 5> now = TintWanted(*base, female);
 	static const char* names[5] = {"Red", "Green", "Blue", "Hue turn", "Red-blue swap"};
 	static const char* about[5] = {"More red, or less.", "More green, or less.", "More blue, or less.", "How far the colours turn into one another: red to green, green to blue, blue to red.", "How far red and blue change places."};
+	const float labels = UiLanguage::room(100, names, 16);
 	for (int i = 0; i < 5; i++) {
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextUnformatted(names[i]);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s", about[i]);
-		ImGui::SameLine(100);
+		ImGui::SameLine(labels);
 		float v = (float)now[i];
 		if (Dial(names[i], 150, v, 0, 255, (float)marks[i])) {
 			now[i] = (int)std::lround(v);
@@ -404,7 +409,7 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 		ImGui::TextUnformatted(label);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s", about);
-		ImGui::SameLine(100);
+		ImGui::SameLine(UiLanguage::room(100, {"Tone genes", "Print depth"}, 16));
 		int now = -1;
 		for (size_t i = 0; i < ways.size(); i++) {
 			bool is = true;
@@ -447,7 +452,7 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 		ImGui::TextUnformatted(places[i]);
 		if (*needs[i] && ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s", needs[i]);
-		ImGui::SameLine(100);
+		ImGui::SameLine(UiLanguage::room(100, places, 16));
 		for (int k = -1; k <= 1; k++) {
 			if (k > -1)
 				ImGui::SameLine(0, 4);

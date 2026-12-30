@@ -10,6 +10,7 @@
 #include "common/audio/AudioBackend.h"
 #include "creatures/BreedTraits.h"
 #include "creatures/CreatureSpeech.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <cctype>
@@ -480,11 +481,12 @@ void AgesPanel() {
 	Heading("Pitch and pace, by age");
 	Hint("The blue mark is an ordinary creature's.");
 	const Voice usual;
+	const float labels = UiLanguage::room(84, AGES, 16);
 	for (int a = 0; a < 7; a++) {
 		ImGui::PushID(a);
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextUnformatted(AGES[a]);
-		ImGui::SameLine(84);
+		ImGui::SameLine(labels);
 		float p = std::log2(v.pitch[a]);
 		if (Dial("pitch", 150, p, -1.2f, 1.2f, std::log2(usual.pitch[a])))
 			v.pitch[a] = std::fabs(p - std::log2(usual.pitch[a])) < 1e-4f ? usual.pitch[a] : std::pow(2.0f, p), ChangedText(!ImGui::IsMouseDown(ImGuiMouseButton_Left));
@@ -503,7 +505,7 @@ void AgesPanel() {
 	}
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted("Males");
-	ImGui::SameLine(84);
+	ImGui::SameLine(labels);
 	float m = std::log2(v.male);
 	if (Dial("male", 150, m, -1, 0.6f, 0))
 		v.male = std::fabs(m) < 1e-4f ? 1 : std::pow(2.0f, m), ChangedText(!ImGui::IsMouseDown(ImGuiMouseButton_Left));
@@ -617,7 +619,7 @@ void WordsPanel() {
 	BeginPanel("words", ImVec2(0, ImGui::GetContentRegionAvail().y < 160 ? std::ceil(count / (float)columns()) * least + 2 : 0));
 	const float w = ImGui::GetContentRegionAvail().x;
 	const int cols = columns(), rows = (count + cols - 1) / cols;
-	const float each = std::floor(std::clamp(ImGui::GetContentRegionAvail().y / rows, least, 40.f)), wide = std::floor(w / cols);
+	const float each = std::floor(std::clamp(ImGui::GetContentRegionAvail().y / rows, least, 40.f)), wide = std::floor(w / cols), first = UiLanguage::room(70, words, 14);
 	const ImVec2 p = ImGui::GetCursorScreenPos();
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	for (int i = 0; i < count; i++) {
@@ -631,7 +633,7 @@ void WordsPanel() {
 		dl->PushClipRect(a, b, true);
 		dl->AddText(ImVec2(a.x + 6, y), IM_COL32(160, 160, 166, 255), words[i]);
 		const ImGui::TextAsIs asIs; // (in their own tongue)
-		dl->AddText(ImVec2(a.x + 70, y), IM_COL32(206, 217, 242, 255), said[i].c_str());
+		dl->AddText(ImVec2(a.x + first, y), IM_COL32(206, 217, 242, 255), said[i].c_str());
 		dl->PopClipRect();
 	}
 	ImGui::SetCursorScreenPos(p);
@@ -718,6 +720,9 @@ void SoundsPanel() {
 	const float half = std::floor(ImGui::GetContentRegionAvail().x / 2), x = ImGui::GetCursorPosX();
 	const int across = half < 205 ? 1 : 2;
 	int n = 0;
+	float names = 52;
+	for (auto& [key, name] : BreedTraits::soundKinds())
+		names = UiLanguage::room(names, {name});
 	for (auto& [key, name] : BreedTraits::soundKinds()) {
 		// (two to a row, where there is room for their buttons)
 		const float from = x + (n % across) * half;
@@ -738,7 +743,7 @@ void SoundsPanel() {
 		const bool own = it != v.sounds.end() && !it->second.empty();
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextUnformatted(name);
-		ImGui::SameLine(from + 52);
+		ImGui::SameLine(from + names);
 		if (ImGui::SmallButton("Choose..."))
 			AskForFile(std::string("sound-") + key, "WAV sounds", "wav");
 		ImGui::SameLine();

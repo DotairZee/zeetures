@@ -43,8 +43,10 @@
 
 #include <filesystem>
 #include <functional>
+#include <initializer_list>
 #include <map>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -66,7 +68,7 @@ class Catalogue {
 	// for what the catalogue itself lacks
 	void addFromGame(const std::string& english, const std::string& translation);
 	// a name (a creature's, a world's, a file's), to be shown as it is
-	void addName(const std::string& name);
+	void addName(const std::string& name, bool first = false);
 
 	struct Found {
 		std::string text;
@@ -109,10 +111,17 @@ void tick();
 // own boxes, notices drawn in the world), and for text measured or cut up
 // by the program itself before it is drawn. In English, the text itself.
 std::string shown(const std::string& english);
+// how wide a column made for English is to be: base in English, and in
+// another language as much more as its widest text needs (with gap after it)
+float room(float base, std::span<const char* const> texts, float gap = 8);
+inline float room(float base, std::initializer_list<const char*> texts, float gap = 8) {
+	return room(base, std::span<const char* const>(texts.begin(), texts.size()), gap);
+}
 // a name the player or a pack's maker gave, about to be shown among the
 // program's own words: it stays as it is (unless it is one of those words;
-// where a name stands alone, ImGui::TextAsIs keeps it whatever it is)
-void keep(const std::string& name);
+// where a name stands alone, ImGui::TextAsIs keeps it whatever it is).
+// first: within a sentence, a name before a word (a world called "Home")
+void keep(const std::string& name, bool first = false);
 // for a search box to look in: the text as the player sees it, and the
 // English after it if that is another
 std::string searched(const std::string& english);

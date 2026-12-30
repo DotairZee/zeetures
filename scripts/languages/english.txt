@@ -1646,7 +1646,6 @@ drew things to them
 came away with a gift
 a test
 a broken heart
-{1=} and {2}
 Frankenstein's creature
 Scorched
 Glowing
@@ -2712,6 +2711,7 @@ Unseen
 {1}\nNeeds two copies to show.
 {1}\nShows with one copy.
 Their details
+Tone genes
 their own
 any, as in the game
 all black
@@ -2722,7 +2722,6 @@ all rust
 all fawn
 all cream
 all sandy
-Tone genes
 The colour of a monochrome coat. Unseen without one.
 How bold a speckled creature's print is. Unseen without it.
 in between
@@ -3761,6 +3760,8 @@ Breed Builder Tutorial
 All Steps
 One Step
 Next Lesson
+Next Step
+Done
 Put the lessons away.
 Short lessons to follow as you work, from a first breed to one drawn by hand.
 Another lesson
@@ -3776,8 +3777,6 @@ a breed to draw
 (First, press {1}.)
 Only the step you are at.
 All of this lesson, to read through.
-Done
-Next Step
 
 # src/openc2e/openc2eimgui/BreedBuilderWhole.cpp
 In the air
@@ -4291,9 +4290,9 @@ from
 No other {1} old enough to give their genes (adolescent or older).
 No departed {1}'s genes are kept yet: they are kept for creatures that die from now on.
 No {1} genome files in the Genetics folders.
+Female {1}, {2}
 genome file
 no photo
-Female {1}, {2}
 mother
 a genome file
 {1=}, departed
@@ -4596,7 +4595,6 @@ far west
 far east
 high up in the {1}
 low down in the {1}
-in the {1}
 far from {1}
 Show Old Albia
 The map reaches down into Old Albia
@@ -5620,9 +5618,6 @@ This breed is left as it is: its creatures hop only if they inherit it or are se
 They have two copies of the gene, one from each parent, and pass one of them on to each of their young.\nOne copy makes for lower, shorter hops, two for full ones.\nChosen here, both copies become the same.\nYoung they have afterwards inherit it; those already born, or conceived, do not change.
 
 # src/openc2e/openc2eimgui/GraveyardKit.cpp
-Grendel {1=}
-Ettin {1=}
-Norn {1=}
 No creature has died in this world yet.
 Show the grendels that have died
 Show the ettins that have died
@@ -6199,15 +6194,15 @@ Their name (kept with the world)
 female {1}, {2}
 male {1}, {2}
 Born
-none: they hatched from an egg laid by the Hatchery or the Breeder's Kit
 Parent
+Moniker
+none: they hatched from an egg laid by the Hatchery or the Breeder's Kit
 changed in the Metamorph Device from {1}, their former self
 cloned from {1}
 spliced from {1} and {2} in the gene lab
 unknown and unknown
 unknown and {1}
 {1} and unknown
-Moniker
 Registered
 Register this birth
 Seal their record. The name can still be changed.
@@ -6324,9 +6319,6 @@ Mate ({1} children)
 (this photo's file is missing)
 Back to the tree
 Photo {1} of {2}, taken {3}
-Grendel {1}
-Ettin {1}
-Norn {1}
 The family of {1} (died {2}).
 The family of {1}.
 Back to their gravestone

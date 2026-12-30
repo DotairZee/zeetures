@@ -523,8 +523,39 @@ carrot
 cheese
 honey
 bee
-{1}  (open now)
-{1}  (opens at launch)
-{1}  (protected)
 mind
 curiosity
+(protected)
+{1=}, shown {2#}x
+near {1}
+in the west
+in the far west
+in the middle
+in the east
+in the far east
+high up in the west
+high up in the far west
+high up in the middle
+high up in the east
+high up in the far east
+low down in the west
+low down in the far west
+low down in the middle
+low down in the east
+low down in the far east
+{1}h {2}m
+{1}m
+very {1}
+Ill for {1}.
+They live about {1} of play, and can drown.
+They live about {1} of play, and breathe air and water.
+They live about {1} of play, and breathe only water.
+Curious and friendly. {1} to start from.
+Hatched, the child of {1} and {2}.
+Hatched, the child of {1}.
+{1}. {2} in under a minute.
+{1}. {2} in {3#} minutes.
+{1}. {2} in {3#} minute.
+{1} reaches {2}
+, and
+Grandfather

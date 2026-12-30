@@ -108,7 +108,7 @@ const float DOT = 21;
 const char* const ALL = "All Steps";
 const char* const ONE = "One Step";
 float ButtonsWidth() {
-	return ButtonWidth(ALL) + ButtonWidth("Back") + ButtonWidth("Next Lesson") + 2 * ImGui::GetStyle().ItemSpacing.x;
+	return ButtonWidth(ALL) + ButtonWidth("Back") + std::max({ButtonWidth("Next Lesson"), ButtonWidth("Next Step"), ButtonWidth("Done")}) + 2 * ImGui::GetStyle().ItemSpacing.x;
 }
 bool Wide(float width) { // the buttons at the right of the words, not below them
 	return width >= 760;
@@ -281,7 +281,7 @@ void TutorialStrip(ImVec2 room) {
 	ImGui::SameLine();
 	const bool on = s_all || last, end = on && now >= lessons - 1;
 	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.26f, 0.43f, 0.67f, 1));
-	if (ImGui::Button(end ? "Done###next" : on ? "Next Lesson###next" : "Next Step###next", ImVec2(ButtonWidth("Next Lesson"), 0))) {
+	if (ImGui::Button(end ? "Done###next" : on ? "Next Lesson###next" : "Next Step###next", ImVec2(std::max({ButtonWidth("Next Lesson"), ButtonWidth("Next Step"), ButtonWidth("Done")}), 0))) {
 		if (end)
 			s_lessons = false;
 		else if (on)

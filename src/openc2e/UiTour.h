@@ -14,7 +14,8 @@
 //   rpress TEXT       a right click
 //   hover TEXT        the pointer rests on it (for its tooltip)
 //   sweep             the pointer visits everything in the front window, so
-//                     that every tooltip has been shown once
+//                     that every tooltip has been shown once ("sweep 60": at
+//                     most 60 places; "sweep NAME": the window of that name)
 //   close             every menu, list, and question closed
 //   x                 the front window's close button pressed
 //   away              the pointer off the window

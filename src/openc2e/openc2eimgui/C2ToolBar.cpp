@@ -614,7 +614,7 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::BeginMenu("Open World", worlds.size() > 1 || (worlds.size() == 1 && worlds[0].name != engine.currentworld))) {
 			for (auto& w : worlds) {
 				bool current = w.name == engine.currentworld;
-				if (ImGui::MenuItem(w.name.c_str(), nullptr, current, !current)) {
+				if (const ImGui::TextAsIs asIs; ImGui::MenuItem(w.name.c_str(), nullptr, current, !current)) {
 					if (WorldProtected(w.dir))
 						OpenWorldPicker(w.name); // (its password first)
 					else
@@ -756,7 +756,7 @@ static bool s_set_aside_was_paused = false;
 			for (size_t i = 0; i < world.favoriteplaces.size(); i++) {
 				auto& f = world.favoriteplaces[i];
 				ImGui::PushID((int)i);
-				if (!f.name.empty() && ImGui::MenuItem(f.name.c_str())) {
+				if (const ImGui::TextAsIs asIs; !f.name.empty() && ImGui::MenuItem(f.name.c_str())) {
 					f.name.clear();
 					f.x = f.y = 0;
 				}
@@ -2000,7 +2000,7 @@ void DrawC2Toolbar() {
 		std::vector<int> places; // indexes of named slots
 		for (size_t i = 0; i < world.favoriteplaces.size(); i++)
 			if (!world.favoriteplaces[i].name.empty())
-				places.push_back((int)i);
+				places.push_back((int)i), UiLanguage::keep(world.favoriteplaces[i].name);
 		if (s_place >= (int)world.favoriteplaces.size() || (s_place < (int)world.favoriteplaces.size() && world.favoriteplaces[s_place].name.empty()))
 			s_place = places.empty() ? 0 : places[0];
 		const char* preview = places.empty() ? "" : world.favoriteplaces[s_place].name.c_str();
@@ -3707,7 +3707,7 @@ static void DrawPreferences() {
 			else {
 				ImGui::TextDisabled("Give these preferences to:");
 				for (auto& w : s_copyWorlds)
-					if (ImGui::Selectable(w.name.c_str()))
+					if (const ImGui::TextAsIs asIs; ImGui::Selectable(w.name.c_str()))
 						s_copyTo = w.name;
 				if (s_copyWorlds.size() > 1) {
 					ImGui::Separator();

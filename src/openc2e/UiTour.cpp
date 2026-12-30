@@ -7,9 +7,11 @@
 #include "openc2eimgui/C2Kits.h"
 #include "openc2eimgui/ImGuiUtils.h"
 
+#include <SDL3/SDL_events.h>
 #include <SDL3/SDL_video.h>
 #include <algorithm>
 #include <cfloat>
+#include <cstring>
 #include <chrono>
 #include <fmt/core.h>
 #include <fstream>
@@ -39,6 +41,21 @@ void textDrawn(const char* text, const char* end, const ImVec2& pos, const ImVec
 	if (middle.x < clip.x || middle.y < clip.y || middle.x > clip.z || middle.y > clip.w)
 		return;
 	s_drawing.push_back({std::string(text, end), middle, g->CurrentWindow});
+}
+
+// what can be pressed or hovered, too: a button with a picture has no text
+struct Item {
+	ImRect box;
+	ImGuiWindow* window;
+};
+std::vector<Item> s_placing, s_placed;
+
+void itemPlaced(const ImVec2& min, const ImVec2& max) {
+	ImGuiWindow* w = ImGui::GetCurrentContext()->CurrentWindow;
+	ImRect r(min, max);
+	r.ClipWithFull(w->ClipRect);
+	if (r.GetWidth() >= 4 && r.GetHeight() >= 4 && s_placing.size() < 20000)
+		s_placing.push_back({r, w});
 }
 
 int depthOf(const ImGuiWindow* w) { // (the larger, the nearer the front)
@@ -91,6 +108,7 @@ void tick() {
 	if (!begun) {
 		begun = true;
 		ImGui::g_TextDrawn = textDrawn;
+		ImGui::g_ItemPlaced = itemPlaced;
 		std::ifstream in(file);
 		for (std::string line; std::getline(in, line);)
 			if (!line.empty() && line[0] != '#')
@@ -99,6 +117,8 @@ void tick() {
 	}
 	s_drawn.swap(s_drawing);
 	s_drawing.clear();
+	s_placed.swap(s_placing);
+	s_placing.clear();
 	static auto last = std::chrono::steady_clock::now(); // (when the last step was done)
 	if (next >= steps.size() || (wait > 0 && wait--))
 		return;
@@ -143,7 +163,8 @@ void tick() {
 			io.AddMouseButtonEvent(cmd == "rpress" ? 1 : 0, false);
 			done(8);
 		}
-	} else if (cmd == "sweep") { // (all over the front window, for its tips; "sweep 60": at 60 places at most)
+	} else if (cmd == "sweep") { // (all over the front window, for its tips; "sweep 60": at 60 places at most;
+		// "sweep NAME": over that window)
 		if (stage == 0) {
 			// (the front window and its panes)
 			ImGuiWindow* front = nullptr;
@@ -151,12 +172,19 @@ void tick() {
 			for (auto& t : s_drawn)
 				if (const int k = depthOf(t.window); k > d && !(t.window->Flags & ImGuiWindowFlags_Tooltip))
 					d = k, front = t.window->RootWindow;
+			if (!rest.empty() && !std::isdigit((unsigned char)rest[0]))
+				if (ImGuiWindow* named = ImGui::FindWindowByName(rest.c_str()))
+					front = named->RootWindow;
 			places.clear();
-			for (auto& t : s_drawn)
-				if (t.window->RootWindow == front)
+			std::vector<ImRect> boxes;
+			for (auto& i : s_placed)
+				if (i.window->RootWindow == front)
+					places.push_back(i.box.GetCenter()), boxes.push_back(i.box);
+			for (auto& t : s_drawn) // (not the words on a button just listed)
+				if (t.window->RootWindow == front && std::none_of(boxes.begin(), boxes.end(), [&](const ImRect& b) { return b.GetWidth() < 400 && b.Contains(t.at); }))
 					places.push_back(t.at);
 			// (a long table: some of its rows are enough)
-			const size_t most = rest.empty() ? 220 : std::max(2, std::atoi(rest.c_str())), all = places.size();
+			const size_t most = std::atoi(rest.c_str()) > 1 ? std::atoi(rest.c_str()) : 260, all = places.size();
 			if (all > most) {
 				std::vector<ImVec2> some(places.begin(), places.begin() + most / 2);
 				for (size_t i = most / 2; i < most; i++)
@@ -225,11 +253,21 @@ void tick() {
 		} else {
 			g_unseenFrames = false;
 			get_backend()->requestScreenshot(rest);
+			// where in it the windows are, but for the bars around the game
+			ImRect all(FLT_MAX, FLT_MAX, -FLT_MAX, -FLT_MAX);
+			for (ImGuiWindow* w : ImGui::GetCurrentContext()->Windows)
+				if (w->WasActive && !w->Hidden && w == w->RootWindow && w->Size.x > 20 && w->Size.y > 20 && std::strncmp(w->Name, "##c2", 4) && std::strcmp(w->Name, "MainMenuBar") && std::strcmp(w->Name, "Statusbar"))
+					all.Add(w->Rect());
+			if (all.Min.x < all.Max.x)
+				fmt::print("* Tour picture: {} {:.0f} {:.0f} {:.0f} {:.0f}\n", rest, all.Min.x, all.Min.y, all.GetWidth(), all.GetHeight());
 			done(2);
 		}
 	} else if (cmd == "quit") {
 		fmt::print("* Tour: done\n");
 		engine.done = true;
+		SDL_Event e{};
+		e.type = SDL_EVENT_QUIT; // (a box before the world is open looks for this)
+		SDL_PushEvent(&e);
 		done(1000000);
 	} else {
 		fmt::print("* Tour: \"{}\" is no step\n", steps[next]);

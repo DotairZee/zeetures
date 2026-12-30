@@ -400,7 +400,7 @@ static void BiochemistryPage() {
 	dl->AddRect(p, p + size, IM_COL32(90, 110, 150, 255));
 	dl->AddText(p + ImVec2(4, 2), IM_COL32(150, 170, 200, 255), "255");
 	dl->AddText(p + ImVec2(4, size.y - 16), IM_COL32(150, 170, 200, 255), "0");
-	dl->AddText(p + ImVec2(size.x - 92, size.y - 16), IM_COL32(150, 170, 200, 255), "last 2 minutes");
+	dl->AddText(p + ImVec2(size.x - UiLanguage::room(92, {"last 2 minutes"}, 6), size.y - 16), IM_COL32(150, 170, 200, 255), "last 2 minutes");
 	ImGui::Dummy(size);
 
 	// the legend: click to take one off

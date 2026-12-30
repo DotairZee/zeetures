@@ -264,6 +264,17 @@ void FeelingsPage(const MindView& v) {
 		float am = (a0 + a1) / 2;
 		ImVec2 ts = ImGui::CalcTextSize(NEED_NAMES[i]);
 		ImVec2 lp(c.x + (r1 + 18) * std::cos(am) - ts.x / 2, c.y + (r1 + 12) * std::sin(am) - ts.y / 2);
+		// (a word longer than the English one: moved out until it is clear of
+		// the dial, but not past the window's edge)
+		if (UiLanguage::current() != "en") {
+			for (int k = 0; k < 40; k++) {
+				const float dx = std::max({lp.x - c.x, 0.0f, c.x - (lp.x + ts.x)}), dy = std::max({lp.y - c.y, 0.0f, c.y - (lp.y + ts.y)});
+				if (dx * dx + dy * dy > (r1 + 3) * (r1 + 3))
+					break;
+				lp.x += 2 * std::cos(am), lp.y += 1 * std::sin(am);
+			}
+			lp.x = std::max(lp.x, ImGui::GetWindowPos().x + 4);
+		}
 		dl->AddText(lp, pv > 0.15f ? TEXT : DIM, NEED_NAMES[i]);
 	}
 	dl->AddCircleFilled(c, r0 - 4, IM_COL32(30, 33, 41, 255), 40);
@@ -589,7 +600,10 @@ void LearnedPage(const MindView& v) {
 	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What they expect from each, against their usual result: green better, red worse. Dot size: how often.");
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
-	const float labelW = 120, cw = 58, ch = 26;
+	const float labelW = 120, ch = 26;
+	float cw = 58;
+	for (auto& c : cols)
+		cw = UiLanguage::room(cw, {c.c_str()}, 6);
 	for (size_t j = 0; j < cols.size(); j++) {
 		const char* t = cols[j].c_str();
 		ImVec2 ts = ImGui::CalcTextSize(t);

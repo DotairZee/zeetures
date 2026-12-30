@@ -155,8 +155,15 @@ static void RegistrationPage() {
 	ImGui::TextColored(gold, "%s %s, %s", c->isFemale() ? "female" : "male", KitSpeciesWord(a), stageWord(st));
 	ImGui::Spacing();
 	auto row = [&](const char* k, const std::string& v) {
-		ImGui::TextColored(dim, "%-10s", k);
-		ImGui::SameLine(0, 4);
+		if (UiLanguage::current() == "en") {
+			ImGui::TextColored(dim, "%-10s", k);
+			ImGui::SameLine(0, 4);
+		} else { // (no word there is as long as "Parents   " is)
+			const float x = ImGui::GetCursorPosX();
+			ImGui::TextColored(dim, "%s", k);
+			ImGui::SameLine();
+			ImGui::SetCursorPosX(x + UiLanguage::room(74, {"Born", "First seen", "Died", "Age", "Parent", "Parents", "Children", "Moniker"}));
+		}
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + W - PW - 160);
 		ImGui::TextUnformatted(v.c_str());
 		ImGui::PopTextWrapPos();
@@ -1140,8 +1147,10 @@ static std::pair<std::string, std::string> recordStatus(monikerData* m) {
 	return {"no longer in the world", ""};
 }
 
+// in the player's language (so it is drawn as it is: ImGui::TextAsIs)
 static std::string fitText(std::string t, float w) {
 	t = UiLanguage::shown(t);
+	const ImGui::TextAsIs asIs;
 	if (ImGui::CalcTextSize(t.c_str()).x <= w)
 		return t;
 	while (!t.empty() && ImGui::CalcTextSize((t + "..").c_str()).x > w)
@@ -1362,6 +1371,7 @@ static bool drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 		if (ImGui::CalcTextSize(name.c_str()).x > cw - 4 && name.find(' ') != std::string::npos)
 			name = name.substr(name.rfind(' ') + 1);
 		float y = std::max(1.0f, (end.y - at.y - fs) / 2);
+		const ImGui::TextAsIs asIs;
 		dl->AddText(font, fs, at + ImVec2(2, std::min(y, pad)), m ? (died ? IM_COL32(210, 170, 170, 255) : IM_COL32(235, 235, 235, 255)) : gray,
 			fitText(name, cw - 4).c_str());
 		// and their age (at death, for the dead), in days, if there is room
@@ -1413,6 +1423,7 @@ static bool drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 	bool go = interactive && body && !c.self && !m->died;
 	float tx = pad * 2 + tw;
 	float goW = go ? ImGui::CalcTextSize("Go").x + ImGui::GetStyle().FramePadding.x * 2 + 4 * k : 0;
+	ImGui::g_TextAsIs++; // (all of it is in the player's language already)
 	dl->AddText(font, fs, at + ImVec2(tx, pad), m->died ? IM_COL32(200, 200, 200, 255) : IM_COL32(240, 240, 240, 255),
 		fitText(t.name, cw - tx - pad - goW).c_str());
 	// its life at the card's foot; the relation between, as many lines of
@@ -1443,6 +1454,7 @@ static bool drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 	dl->AddText(font, fs, at + ImVec2(pad + 1, y + line), sub, fitText(t.when, cw - 2 * pad).c_str());
 	if (!t.aged.empty())
 		dl->AddText(font, fs, at + ImVec2(pad + 1, y + 2 * line), sub, fitText(t.aged, cw - 2 * pad).c_str());
+	ImGui::g_TextAsIs--;
 	if (go) {
 		ImGui::SetCursorScreenPos(at + ImVec2(cw - pad - goW + 4 * k, pad - 2 * k));
 		if (ImGui::SmallButton("Go"))
@@ -2888,7 +2900,7 @@ static void TemperamentPage() {
 		// how its temperament shapes its learning (Temperament.h,
 		// learningLine; owner, 2026-11-27)
 		std::string learns = Temperaments::learningLine(t);
-		learns = learns.empty() ? fmt::format("{} learns about as readily as most creatures in every way.", name) : fmt::format("{} {}.", name, learns);
+		learns = learns.empty() ? fmt::format("{} learns about as readily as most creatures in every way.", name) : UiLanguage::current() == "en" ? fmt::format("{} {}.", name, learns) : fmt::format("{}: {}.", name, learns);
 		KitNoteColored(ImGui::GetStyle().Colors[ImGuiCol_Text], "%s", learns.c_str());
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Temperament shapes how a creature learns, from the least to the most of each trait:\n"

@@ -30,6 +30,18 @@ bool isSpace(char c) {
 	return c == ' ' || c == '\n' || c == '\t' || c == '\r';
 }
 
+// "Norn 1152": the name of a creature that was given none
+bool isUnnamed(std::string_view s) {
+	size_t at = s.find(' ');
+	if (at == std::string_view::npos || at + 1 == s.size() || at + 9 < s.size())
+		return false;
+	for (char c : s.substr(at + 1))
+		if (c < '0' || c > '9')
+			return false;
+	const std::string_view kind = s.substr(0, at);
+	return kind == "Norn" || kind == "Grendel" || kind == "Ettin" || kind == "Creature";
+}
+
 bool isNumber(std::string_view s) {
 	bool digit = false;
 	for (char c : s) {
@@ -100,6 +112,7 @@ bool parse(std::string_view s, std::vector<Part>& out) {
 struct Template {
 	std::vector<Part> from, to;
 	int letters = 0; // in its fixed words
+	int free = 0; // places that take any text
 	std::string longest; // the longest of them
 };
 
@@ -161,7 +174,8 @@ struct Catalogue::Impl {
 			if (!p.slot)
 				continue;
 			raw[p.slot] = got[i];
-			if (p.kind || got[i].empty()) {
+			auto name = names.find(got[i]);
+			if (p.kind || got[i].empty() || (name != names.end() && name->second)) {
 				by[p.slot] = std::string(got[i]);
 				known += lettersIn(got[i]);
 			} else {
@@ -219,7 +233,7 @@ struct Catalogue::Impl {
 			best.text = around(*e);
 			return best;
 		}
-		if (names.find(s) != names.end()) {
+		if (names.find(s) != names.end() || isUnnamed(s)) {
 			best.known = best.letters;
 			return best;
 		}
@@ -233,12 +247,16 @@ struct Catalogue::Impl {
 		core.text = key;
 		memo[key] = core; // (while it is looked for: no going round in circles)
 		if (depth < 8) {
-			templated(s, window, memo, depth, core);
+			templated(s, window, memo, depth, core, false);
 			if (auto g = game.find(s); g != game.end() && core.known < core.letters)
 				core.known = core.letters, core.text = g->second;
 			if (core.known < core.letters)
 				bySentences(s, window, memo, depth, core);
-			for (const char* sep : {"   |   ", " ... ", " \xe2\x80\x94 ", "\xe2\x80\x94", ", ", " and ", "/", " + ", "+", "; ", ": ", " ("})
+			if (core.known < core.letters)
+				byPieces(s, "; ", window, memo, depth, core);
+			if (core.known < core.letters)
+				templated(s, window, memo, depth, core, true);
+			for (const char* sep : {"   |   ", " ... ", " \xe2\x80\x94 ", "\xe2\x80\x94", ", and ", ", ", " and ", "/", " + ", "+", ": ", " ("})
 				if (core.known < core.letters)
 					byPieces(s, sep, window, memo, depth, core);
 			if (core.known < core.letters)
@@ -252,7 +270,16 @@ struct Catalogue::Impl {
 		return best;
 	}
 
-	void templated(std::string_view s, std::string_view window, Memo& memo, int depth, Found& best) const {
+	static bool acrossSentences(std::string_view s) {
+		for (size_t i = 0; i + 2 < s.size(); i++)
+			if (s[i + 1] == ' ' && (s[i] == ';' || (std::strchr(".!?", s[i]) && std::isupper((unsigned char)s[i + 2]))))
+				return true;
+		return false;
+	}
+
+	// far: a place may hold the end of one sentence and the start of the next
+	// (tried only when the sentences by themselves are not known)
+	void templated(std::string_view s, std::string_view window, Memo& memo, int depth, Found& best, bool far) const {
 		std::vector<std::string_view> got;
 		for (const Template& t : templates) { // (the most words first)
 			if (s.find(t.longest) == std::string_view::npos)
@@ -264,6 +291,12 @@ struct Catalogue::Impl {
 			got.assign(t.from.size(), {});
 			int tries = 0;
 			if (!match(t, 0, s, got, tries))
+				continue;
+			if (!far && std::any_of(got.begin(), got.end(), [](std::string_view g) { return acrossSentences(g); }))
+				continue;
+			// (a small word between two places, "{1} the {2}", holds them
+			// together only within one part of a sentence)
+			if (t.letters < 6 && t.free > 1 && (t.from.back().slot || t.from.back().text.back() != '.') && std::any_of(got.begin(), got.end(), [](std::string_view g) { return g.find(", ") != g.npos || g.find(": ") != g.npos || g.find("; ") != g.npos; }))
 				continue;
 			int known = t.letters;
 			std::string text = fill(t, got, window, memo, depth, known);
@@ -315,7 +348,7 @@ struct Catalogue::Impl {
 					if (const std::string* x = exactly(piece.substr(0, e), window))
 						whole.known = whole.letters, whole.text = *x;
 					else
-						templated(piece.substr(0, e), window, memo, depth + 1, whole);
+						templated(piece.substr(0, e), window, memo, depth + 1, whole, false);
 					if (whole.known < whole.letters)
 						continue;
 					f = whole;
@@ -338,7 +371,7 @@ struct Catalogue::Impl {
 	void byPieces(std::string_view s, std::string_view sep, std::string_view window, Memo& memo, int depth, Found& best) const {
 		if (s.find(sep) == std::string_view::npos)
 			return;
-		const bool loose = sep == ": " || sep == "; " || sep == " (";
+		const bool loose = sep == ": " || sep == " (";
 		std::string text;
 		int known = 0;
 		for (size_t at = 0;;) {
@@ -351,8 +384,10 @@ struct Catalogue::Impl {
 			known += f.known;
 			if (next == std::string_view::npos)
 				break;
-			if (const std::string* w = lettersIn(sep) ? exactly(sep.substr(1, sep.size() - 2), window) : nullptr)
-				text += " " + *w + " ", known += lettersIn(sep);
+			// (" and " by "and", ", and " by ", and": with a comma or without)
+			const std::string_view word = lettersIn(sep) ? sep.substr(sep[0] == ' ', sep.size() - 1 - (sep[0] == ' ')) : std::string_view();
+			if (const std::string* w = word.empty() ? nullptr : exactly(word, window))
+				text += (std::isalpha((unsigned char)(*w)[0]) ? " " : "") + *w + " ", known += lettersIn(sep);
 			else
 				text += sep;
 			at = next + sep.size();
@@ -474,7 +509,9 @@ bool Catalogue::load(std::string_view file, std::vector<std::string>* errors) {
 		Template x;
 		x.from = f, x.to = t;
 		for (auto& p : f)
-			if (!p.slot) {
+			if (p.slot)
+				x.free += !p.kind;
+			else {
 				x.letters += lettersIn(p.text);
 				if (p.text.size() > x.longest.size())
 					x.longest = p.text;
@@ -547,8 +584,8 @@ void Catalogue::addFromGame(const std::string& english, const std::string& trans
 	m->game.emplace(english, translation);
 }
 
-void Catalogue::addName(const std::string& name) {
-	m->names.emplace(name, 0);
+void Catalogue::addName(const std::string& name, bool first) {
+	m->names[name] |= first ? 1 : 0;
 }
 
 Catalogue::Found Catalogue::find(std::string_view english, std::string_view window) const {

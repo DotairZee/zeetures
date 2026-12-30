@@ -1000,6 +1000,9 @@ namespace ImGui
     // every text drawn, and where (a developer aid that presses buttons by name; may be NULL)
     typedef void (*TextDrawnFn)(const char* text, const char* text_end, const ImVec2& pos, const ImVec4& clip);
     extern IMGUI_API TextDrawnFn g_TextDrawn;
+    // every button, box, and slider, and where (the same aid; may be NULL)
+    typedef void (*ItemPlacedFn)(const ImVec2& min, const ImVec2& max);
+    extern IMGUI_API ItemPlacedFn g_ItemPlaced;
     IMGUI_API ImVec2        CalcTextSize(const char* text, const char* text_end = NULL, bool hide_text_after_double_hash = false, float wrap_width = -1.0f);
 
     // Color Utilities

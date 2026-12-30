@@ -725,6 +725,7 @@ static const NurseryLabel& GetLabel(const std::string& name, bool lit) {
 	auto key = std::make_pair(name, lit);
 	if (auto it = s_labels.find(key); it != s_labels.end())
 		return it->second;
+	UiLanguage::keep(name);
 	NurseryLabel L;
 	const float maxw = 64;
 	for (int size : {11, 10, 9, 8}) {

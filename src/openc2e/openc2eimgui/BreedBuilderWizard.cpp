@@ -1789,11 +1789,11 @@ void NaturePage() {
 			dl->AddRectFilled(a, b, IM_COL32(38, 52, 44, 255));
 			DrawPortrait(dl, a, b, s_viewAdult ? 4 : 0, s_previewFemale, face);
 		};
-		c.more = [&n](ImDrawList* dl, ImVec2 a, ImVec2 b) {
+		c.more = [&n, bars = UiLanguage::room(74, TRAITS, 10)](ImDrawList* dl, ImVec2 a, ImVec2 b) {
 			// (along the bottom, so that a row's bars are level)
 			const float top = b.y - 5 * 14 + 2;
 			for (int t = 0; t < 5; t++) {
-				const float y = top + t * 14, x0 = a.x + 74, x1 = b.x - 4;
+				const float y = top + t * 14, x0 = a.x + bars, x1 = b.x - 4;
 				dl->AddText(ImVec2(a.x, y), DIM, TRAITS[t]);
 				dl->AddRectFilled(ImVec2(x0, y + 5), ImVec2(x1, y + 9), IM_COL32(66, 73, 90, 255));
 				dl->AddCircleFilled(ImVec2(x0 + (x1 - x0) * std::clamp(n.bars[t], 0.f, 1.f), y + 7), 4, GOLD);

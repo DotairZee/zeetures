@@ -1540,7 +1540,7 @@ An axanthic baby hatches: no yellow or red, only slate greys and blues.
 Land of Milk
 	Land, wo Milch fließt
 A baby hatches with two copies of the Rich milk gene, enough milk to raise a baby on.
-	Ein Baby schlüpft mit zwei Kopien des Gens für reichhaltige Milch - genug Milch, um davon ein Baby großzuziehen.
+	Ein Baby schlüpft mit zwei Kopien des Gens für nahrhafte Milch: genug Milch, um davon ein Baby großzuziehen.
 Dyed in the Wool
 	In der Wolle gefärbt
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
@@ -2584,13 +2584,13 @@ Wings on the body
 Wings for arms
 	Flügelarme
 Not set
-	Nicht festgelegt
+	Unbestimmt
 no flight
 	kein Flug
 wingless flight
 	flügelloses Fliegen
 flight by the wings on their body
-	Fliegen mit Flügeln am Rumpf
+	Fliegen mit Flügeln am Körper
 flight by their winged arms
 	Fliegen mit Flügelarmen
 No flight in their genes.
@@ -2762,7 +2762,7 @@ Red tone
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Unsichtbar, außer das Fell ist monochrom. Zwei Kopien machen den Ton wärmer: Schwarz zu Rost, Schokolade zu Rehbraun, Schiefer zu Creme, Asche zu Sandfarben.
 Rich milk
-	Reiche Milch
+	Nahrhafte Milch
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
 	Wie viel Milch es gibt, wenn es ein Baby stillt. Ohne Kopie eine kleine Zugabe neben fester Nahrung; eine Kopie gibt mehr; zwei geben so viel, dass ein Baby davon leben kann. Kai Norns kommen mit zwei zur Welt.
 Milk-seeking
@@ -2848,7 +2848,7 @@ Hot
 Tired
 	Müdigkeit
 Sleepy
-	Schläfrigkeit
+	Schläfrig
 Lonely
 	Einsamkeit
 Crowded
@@ -3191,8 +3191,6 @@ a test
 	ein Test
 a broken heart
 	ein gebrochenes Herz
-{1=} and {2}
-	{1} und {2}
 Frankenstein's creature
 	Frankensteins Geschöpf
 Scorched
@@ -3444,7 +3442,7 @@ its button
 
 # src/openc2e/creatures/MindGenes.cpp
 Decisiveness
-	Entschlussfreude
+	Entschluss
 Patience
 	Geduld
 Wanderlust
@@ -3728,7 +3726,7 @@ Keeps well away from water.
 Since they nearly drowned
 	Weil es fast ertrunken wäre
 Homebody
-	Stubenhocker
+	Häuslich
 Goes back to the same spot every night.
 	Kehrt jede Nacht an denselben Fleck zurück.
 Since a safe, well-fed childhood there
@@ -4354,7 +4352,7 @@ Youth
 Adult
 	Erwachsener
 Old
-	Alter
+	Alt
 Senile
 	Greis
 
@@ -4392,7 +4390,7 @@ Earned
 Not yet
 	Noch offen
 Secrets
-	Geheimnisse
+	Geheime
 Achievement
 	Erfolg
 A secret. {1}
@@ -4706,15 +4704,15 @@ they have no wings on their body
 no drawing has all its joints
 	keine Zeichnung hat alle Gelenke
 no body to go with it
-	kein Rumpf, der dazu passt
+	kein Körper, der dazu passt
 Couldn't read {1=} as a picture (PNG, BMP or the game's own).
 	{1} ließ sich nicht als Bild lesen (PNG, BMP oder das spieleigene Format).
 Couldn't copy the picture into the project: {1}
 	Konnte das Bild nicht ins Projekt kopieren: {1}
 {1=} ({2} x {3}) for Body, wings open, {4}, the females'.
-	{1} ({2} x {3}) für Rumpf, Flügel offen, {4}, der Weibchen.
+	{1} ({2} x {3}) für Körper, Flügel offen, {4}, der Weibchen.
 {1=} ({2} x {3}) for Body, wings open, {4}.
-	{1} ({2} x {3}) für Rumpf, Flügel offen, {4}.
+	{1} ({2} x {3}) für Körper, Flügel offen, {4}.
 {1=} ({2} x {3}) for {4}, {5}, the females'.
 	{1} ({2} x {3}) für {4}, {5}, der Weibchen.
 {1=} ({2} x {3}) for {4}, {5}.
@@ -4910,9 +4908,9 @@ This part
 Joints
 	Gelenke
 the body's place for the head
-	Platz des Kopfes am Rumpf
+	Platz des Kopfes am Körper
 on the body
-	am Rumpf
+	am Körper
 on the part above
 	am Teil darüber
 the next part hangs here
@@ -4964,7 +4962,7 @@ Live preview
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	„Im Spiel testen“ legt dir eines davon zum Ausprobieren in die Hand, nur vorerst. „Im Spiel installieren“ legt die Rasse dauerhaft in deinen Datenordner, für beide Geschlechter und jedes Alter. Beides braucht alle 14 Teile: gezeichnet, jedes mit mindestens einer Seitenansicht und seinen Gelenken, oder aus einer Rasse des Spiels übernommen.
 No body or head to show.
-	Kein Rumpf oder Kopf zu zeigen.
+	Kein Körper oder Kopf zu zeigen.
 Yours (with the reference's parts where none are chosen)
 	Deine (mit Teilen der Vorlage, wo keine gewählt sind)
 The reference breed until you draw a part
@@ -5006,7 +5004,7 @@ Open, in flight
 As they stand
 	Im Stand
 Shown from take-off until they land. One is enough: the other leans are turned from it. Place its joints on the same spots of the body as in the usual picture, and they neither jump nor change size; a joint may be outside the drawing. With none, they fly in their usual pictures.
-	Vom Abheben bis zur Landung gezeigt. Eine reicht: die anderen Neigungen werden aus ihr gedreht. Setze ihre Gelenke an dieselben Stellen des Rumpfs wie beim üblichen Bild, dann springen sie weder noch ändern sie die Größe; ein Gelenk darf außerhalb der Zeichnung liegen. Ohne eine fliegen sie mit ihren üblichen Bildern.
+	Vom Abheben bis zur Landung gezeigt. Eine reicht: die anderen Neigungen werden aus ihr gedreht. Setze ihre Gelenke an dieselben Stellen des Körpers wie beim üblichen Bild, dann springen sie weder noch ändern sie die Größe; ein Gelenk darf außerhalb der Zeichnung liegen. Ohne eine fliegen sie mit ihren üblichen Bildern.
 Beat
 	Schlag
 + Position {1}
@@ -5106,7 +5104,7 @@ left 3
 left 4
 	links 4
 Made as long as their body, tail to neck. A lean not drawn is the nearest one, turned to the lean their body has.
-	So lang wie ihr Rumpf, vom Schwanz bis zum Hals. Eine nicht gezeichnete Neigung ist die nächstliegende, auf die Neigung des Rumpfs gedreht.
+	So lang wie ihr Körper, vom Schwanz bis zum Hals. Eine nicht gezeichnete Neigung ist die nächstliegende, auf die Neigung des Körpers gedreht.
 Each bend is your own drawing, placed at its joint; a missing one is the nearest bend turned to fit.
 	Jede Beugung ist deine eigene Zeichnung, an ihr Gelenk gesetzt; eine fehlende ist die nächstliegende, passend gedreht.
 Turned about the first joint to each of the reference's angles; facing left is mirrored.
@@ -5166,7 +5164,7 @@ Breed Builder   -   {1} (project)
 Head
 	Kopf
 Body
-	Rumpf
+	Körper
 Arms
 	Arme
 Hands
@@ -5279,6 +5277,8 @@ Unseen
 	{1}\nZeigt sich mit einer Kopie.
 Their details
 	Ihre Details
+Tone genes
+	Farbtongene
 their own
 	eigene
 any, as in the game
@@ -5299,8 +5299,6 @@ all cream
 	alle cremefarben
 all sandy
 	alle sandfarben
-Tone genes
-	Farbtongene
 The colour of a monochrome coat. Unseen without one.
 	Die Farbe eines einfarbigen Fells. Ohne ein solches unsichtbar.
 How bold a speckled creature's print is. Unseen without it.
@@ -5624,9 +5622,9 @@ which breeds {1} parts are from, not their pictures: other players' own copies s
 Wings open in flight
 	Flügel im Flug offen
 {1} files: their body at 7 ages, for both sexes, in {2} positions of the wings
-	{1} Dateien: ihr Rumpf in 7 Altersstufen, für beide Geschlechter, in {2} Flügelstellungen
+	{1} Dateien: ihr Körper in 7 Altersstufen, für beide Geschlechter, in {2} Flügelstellungen
 {1} files: their body at 7 ages, for both sexes
-	{1} Dateien: ihr Rumpf in 7 Altersstufen, für beide Geschlechter
+	{1} Dateien: ihr Körper in 7 Altersstufen, für beide Geschlechter
 left out: their joints are not all placed
 	weggelassen: nicht alle Gelenke sind gesetzt
 none: they fly in their usual pictures
@@ -5668,7 +5666,7 @@ as any creature comes by them
 by the game's own chances
 	nach den Chancen des Spiels
 colours by the game's own chances, and no Rich milk
-	Farben nach den Chancen des Spiels, und keine Gehaltvolle Milch
+	Farben nach den Chancen des Spiels, und keine nahrhafte Milch
 how many of the founders carry them
 	wie viele Gründer sie tragen
 {1} ready-made, and
@@ -5744,15 +5742,15 @@ Head: eyes shut not drawn (they never blink)
 Head: eyes shut
 	Kopf: Augen zu
 Body: with the wings open, a side view's joints are not placed
-	Rumpf: mit offenen Flügeln sind Gelenke einer Seitenansicht nicht gesetzt
+	Körper: mit offenen Flügeln sind Gelenke einer Seitenansicht nicht gesetzt
 Body: none with the wings open (they fly in their usual pictures)
-	Rumpf: keiner mit offenen Flügeln (sie fliegen in den üblichen Bildern)
+	Körper: keiner mit offenen Flügeln (sie fliegen in den üblichen Bildern)
 Body: with the wings open, for flight
-	Rumpf: mit offenen Flügeln, für den Flug
+	Körper: mit offenen Flügeln, für den Flug
 Body: the wings open in one position (they are held still in flight)
-	Rumpf: Flügel in einer Stellung offen (im Flug stillgehalten)
+	Körper: Flügel in einer Stellung offen (im Flug stillgehalten)
 Body: the wings beat in flight
-	Rumpf: Flügel schlagen im Flug
+	Körper: Flügel schlagen im Flug
 Looking for gaps between the parts: {1#}%
 	Suche Lücken zwischen den Teilen: {1}%
 No gaps between the parts, in any pose
@@ -5850,7 +5848,7 @@ Version
 Email (optional)
 	E-Mail (optional)
 shown to everyone who has the zip
-	für alle sichtbar, die das Zip haben
+	für alle sichtbar, die die Zip haben
 Website (optional)
 	=
 Caring for them
@@ -5962,7 +5960,7 @@ How soon they want to sleep.
 Loneliness
 	Einsamkeit
 Solitary
-	Eigenbrötler
+	Einsiedler
 Content alone.
 	Allein zufrieden.
 Pines when alone.
@@ -5974,7 +5972,7 @@ Crowdedness
 Likes crowds
 	Mag Trubel
 Needs room
-	Braucht Platz
+	Mag Platz
 Happy in a crowd.
 	Froh in der Menge.
 Hates a crowd.
@@ -6026,7 +6024,7 @@ How strongly grown ones want a mate.
 Tough
 	Robust
 Fragile
-	Zerbrechlich
+	Schwächlich
 Makes light of wounds.
 	Nimmt Wunden leicht.
 Feels every wound.
@@ -6126,7 +6124,7 @@ Your own
 {1#} hours
 	{1} {1?Stunde|Stunden}
 As even-tempered as any {1}.
-	So ausgeglichen wie alle {1}.
+	So ausgeglichen wie ein gewöhnlicher {1}.
 Their {1}s tend to be {2}.
 	Ihre {1}s sind meist {2}.
 They live about {1} of play
@@ -6250,7 +6248,7 @@ Temperament
 Shy
 	Scheu
 Incurious
-	Gleichgültig
+	Unneugierig
 Placid
 	Gemächlich
 Aloof
@@ -6890,9 +6888,9 @@ Upper arm, near
 Tail root
 	Schwanzansatz
 Shin, far
-	Unterschenkel, hinten
+	Schienbein, hinten
 Shin, near
-	Unterschenkel, vorn
+	Schienbein, vorn
 Lower arm, far
 	Unterarm, hinten
 Lower arm, near
@@ -7276,7 +7274,7 @@ Wings open
 {1}, {2} male
 	{1}, {2}-Männchen
 the open wings (choose wings on their body for them first)
-	die offenen Flügel (wähle dafür zuerst Flügel am Rumpf)
+	die offenen Flügel (wähle dafür zuerst Flügel am Körper)
 the {1} females
 	die Weibchen ({1})
 the {1} males
@@ -7359,6 +7357,10 @@ One Step
 	Ein Schritt
 Next Lesson
 	Nächste Lektion
+Next Step
+	Nächster Schritt
+Done
+	Fertig
 Put the lessons away.
 	Lektionen wegräumen.
 Short lessons to follow as you work, from a first breed to one drawn by hand.
@@ -7389,10 +7391,6 @@ Only the step you are at.
 	Nur der aktuelle Schritt.
 All of this lesson, to read through.
 	Die ganze Lektion zum Durchlesen.
-Done
-	Fertig
-Next Step
-	Nächster Schritt
 
 # src/openc2e/openc2eimgui/BreedBuilderWhole.cpp
 In the air
@@ -7486,7 +7484,7 @@ They stay on the ground. (Shown here as they would fly without wings.)
 They hover, then fly arms ahead.
 	Sie schweben und fliegen dann mit den Armen voraus.
 Draw the wings on the body's pictures.
-	Zeichne die Flügel auf die Bilder des Rumpfs.
+	Zeichne die Flügel auf die Bilder des Körpers.
 The arms' pictures are the wings; the game beats them.
 	Die Bilder der Arme sind die Flügel; das Spiel schlägt damit.
 Pictures with the wings open...
@@ -7514,7 +7512,7 @@ Choose this step by chance. Click again for another.
 Arms and legs
 	Arme und Beine
 Body, arms, legs, and tail
-	Rumpf, Arme, Beine und Schwanz
+	Körper, Arme, Beine und Schwanz
 Hands, feet, and tail tip
 	Hände, Füße und Schwanzspitze
 They have drawings made for their kind already. Start another breed for a different kind.
@@ -7680,7 +7678,7 @@ Step by Step, Advanced, Duplicate, or Delete
 Progress
 	Fortschritt
 Last changed
-	Zuletzt geändert
+	Geändert
 Click to turn the order round.
 	Klicken, um die Reihenfolge umzukehren.
 Click to sort by this.
@@ -7780,7 +7778,7 @@ Their pictures
 Mix and colour
 	Mischen und färben
 Choose a head, body, limbs, and tail from any breeds you have, and colour them. No drawing.
-	Wähle Kopf, Rumpf, Gliedmaßen und Schwanz aus beliebigen Rassen, die du hast, und färbe sie. Ohne Zeichnen.
+	Wähle Kopf, Körper, Gliedmaßen und Schwanz aus beliebigen Rassen, die du hast, und färbe sie. Ohne Zeichnen.
 Start from the game's own {1} and colour them. No drawing.
 	Geh von den {1} des Spiels aus und färbe sie. Ohne Zeichnen.
 This copy of the game has no breeds of that kind to start from.
@@ -8407,12 +8405,12 @@ No departed {1}'s genes are kept yet: they are kept for creatures that die from 
 	Noch sind von keinem verstorbenen {1} Gene aufbewahrt: Das geschieht bei Wesen, die ab jetzt sterben.
 No {1} genome files in the Genetics folders.
 	Keine {1}-Genomdateien in den Genetics-Ordnern.
+Female {1}, {2}
+	{1}, weiblich, {2}
 genome file
 	Genomdatei
 no photo
 	kein Foto
-Female {1}, {2}
-	{1}, weiblich, {2}
 mother
 	Mutter
 a genome file
@@ -8784,7 +8782,7 @@ Laid the female egg, but couldn't lay the male: {1}
 Couldn't lay the eggs: {1}
 	Eier konnten nicht gelegt werden: {1}
 This breed has no head or no body.
-	Diese Rasse hat keinen Kopf oder keinen Rumpf.
+	Diese Rasse hat keinen Kopf oder keinen Körper.
 Two new eggs near the incubator from the species' standard genome, wearing this breed's parts.
 	Zwei neue Eier beim Brutkasten aus dem Standardgenom der Art, mit den Körperteilen dieser Rasse.
 Two new eggs near the incubator from {1}, wearing this breed's parts.
@@ -8998,7 +8996,7 @@ under 0.1 days
 {1}.{2} days
 	{1},{2} Tage
 under 1m
-	unter 1 Min.
+	unter 1m
 {1} old / {2}
 	{1} alt / {2}
 {1}, day {2}, year {3#}
@@ -9011,8 +9009,6 @@ high up in the {1}
 	oben, {1}
 low down in the {1}
 	unten, {1}
-in the {1}
-	Bereich: {1}
 far from {1}
 	weit weg von {1}
 Show Old Albia
@@ -9958,7 +9954,7 @@ Movement
 10 per second (world pace)
 	10 pro Sekunde (Welttempo)
 15 per second (default)
-	15 pro Sekunde (Standard)
+	15 pro Sek. (Standard)
 20 per second
 	20 pro Sekunde
 30 per second
@@ -9974,7 +9970,7 @@ How often creatures move on screen: the game's own 5 poses a second, or smoothly
 Every frame
 	Jedes Bild
 30 per second (default)
-	30 pro Sekunde (Standard)
+	30 pro Sek. (Standard)
 15 per second
 	15 pro Sekunde
 12 per second
@@ -10212,7 +10208,7 @@ Living
 Died
 	Gestorben
 Hatched here
-	Hier geschlüpft
+	Geschlüpft
 Longest lives
 	Längste Leben
 Oldest living
@@ -10338,7 +10334,7 @@ your sound device and its speaker setup (stereo, 5.1 ...)
 your sound settings and the size of the view
 	deine Toneinstellungen und die Größe der Ansicht
 the last few hundred sounds the world asked for, and whether each played
-	die letzten paar hundert von der Welt angeforderten Geräusche und ob sie abgespielt wurden
+	die letzten Geräusche der Welt und ob sie zu hören waren
 It names the game's sound files and your sound devices; nothing else, and nothing is sent until you send it.
 	Er nennt die Tondateien des Spiels und deine Tongeräte; sonst nichts, und nichts wird gesendet, bis du es sendest.
 Make the report
@@ -11039,12 +11035,6 @@ They have two copies of the gene, one from each parent, and pass one of them on 
 	Sie haben zwei Kopien des Gens, eine von jedem Elternteil, und geben jedem Jungen eine davon weiter.\nEine Kopie ergibt flachere, kürzere Sprünge, zwei ergeben volle.\nHier gewählt, werden beide Kopien gleich.\nSpätere Junge erben es; schon geborene oder empfangene ändern sich nicht.
 
 # src/openc2e/openc2eimgui/GraveyardKit.cpp
-Grendel {1=}
-	Grendel {1}
-Ettin {1=}
-	Ettin {1}
-Norn {1=}
-	Norn {1}
 No creature has died in this world yet.
 	In dieser Welt ist noch kein Wesen gestorben.
 Show the grendels that have died
@@ -11236,7 +11226,7 @@ Fighting them makes {1} as well, so the creature may run warm.
 Fighting them makes {1} as well.
 	Der Kampf gegen sie erzeugt auch {1}.
 {1}, fought by {2}. It is over when {3} reaches {4}, the full bar above, or after {5} at most.
-	{1}, bekämpft durch {2}. Vorbei ist es, wenn {3} {4} erreicht (der volle Balken oben) oder spätestens nach {5}.
+	{1}, bekämpft durch {2}. Vorbei ist es, wenn {3} auf {4} steigt (der volle Balken oben) oder spätestens nach {5}.
 {1}. This creature's genes make no {2}, so only time ends it: {3} at most.
 	{1}. Die Gene dieses Wesens bilden kein {2}, also hilft nur die Zeit: höchstens {3}.
 Their body makes {1} faster with {2} in their blood.
@@ -11306,7 +11296,7 @@ Carries no germs.
 Not ill.
 	Nicht krank.
 Ill with {1} for {2}.
-	Seit {2} krank: {1}.
+	Krank an {1} seit {2}.
 antibodies {1#}%
 	Antikörper {1}%
 Antibody {1#} against the germs' Antigen {2#}: {3#} of the {4#} the creature needs. At 100% the illness is over.
@@ -11452,11 +11442,11 @@ One copy of a weakness does no harm. A baby with a copy from both parents has it
 Nursing
 	Stillen
 Their genes: no Rich milk, so a modest top-up when they nurse.
-	Seine Gene: keine Reichhaltige Milch, also nur eine kleine Stärkung beim Trinken.
+	Seine Gene: keine nahrhafte Milch, also nur eine kleine Stärkung beim Stillen.
 Their genes: Rich milk (one copy), so more milk when they nurse.
-	Seine Gene: Reichhaltige Milch (eine Kopie), also mehr Milch beim Stillen.
+	Seine Gene: nahrhafte Milch (eine Kopie), also mehr Milch beim Stillen.
 Their genes: Rich milk (two copies), so milk a baby can live on.
-	Seine Gene: Reichhaltige Milch (zwei Kopien), also Milch, von der ein Baby leben kann.
+	Seine Gene: nahrhafte Milch (zwei Kopien), also Milch, von der ein Baby leben kann.
 {1}\nMothers nurse their own babies; fathers nurse babies whose mother is not around.\nA creature has two copies of each gene, one from each parent.
 	{1}\nMütter stillen ihre eigenen Babys; Väter stillen Babys, deren Mutter nicht da ist.\nEin Wesen hat von jedem Gen zwei Kopien, eine von jedem Elternteil.
 Mothers nurse their own babies; fathers nurse babies whose mother is not around.\nA creature has two copies of each gene, one from each parent.
@@ -11674,7 +11664,7 @@ leave a room they dislike ({1})
 explore a room they have not been in
 	einen unbekannten Raum erkunden
 {1#} min
-	{1} Min.
+	=
 matters a great deal to them
 	ist ihm sehr wichtig
 matters to them
@@ -11738,7 +11728,7 @@ What they weighed at their last choice ({1} ago), and how much each should ease 
 to get out of the water
 	um aus dem Wasser zu kommen
 heading for food they remember
-	unterwegs zu Futter, an das es sich erinnert
+	unterwegs zu bekanntem Futter
 looking for food
 	auf Futtersuche
 following a scent
@@ -11752,9 +11742,9 @@ still learning words there
 never tried: curious what it does
 	nie probiert: neugierig, was es bewirkt
 has eased {1} before ({2} time)
-	hat {1} schon einmal gelindert ({2} Mal)
+	hat {1} schon gelindert ({2}-mal)
 has eased {1} before ({2} times)
-	hat {1} schon einmal gelindert ({2} Mal)
+	hat {1} schon gelindert ({2}-mal)
 tried {1} time; little to gain
 	{1} Mal probiert; wenig zu gewinnen
 tried {1} times; little to gain
@@ -12177,10 +12167,12 @@ male {1}, {2}
 	männlich, {1}, {2}
 Born
 	Geboren
-none: they hatched from an egg laid by the Hatchery or the Breeder's Kit
-	keine: aus einem Ei der Brutstätte oder des Züchter-Kits geschlüpft
 Parent
 	Elternteil
+Moniker
+	Kennung
+none: they hatched from an egg laid by the Hatchery or the Breeder's Kit
+	keine: aus einem Ei der Brutstätte oder des Züchter-Kits geschlüpft
 changed in the Metamorph Device from {1}, their former self
 	im Metamorph-Gerät aus {1} verwandelt, seinem früheren Ich
 cloned from {1}
@@ -12193,8 +12185,6 @@ unknown and {1}
 	unbekannt und {1}
 {1} and unknown
 	{1} und unbekannt
-Moniker
-	Kennung
 Registered
 	Registriert
 Register this birth
@@ -12388,9 +12378,9 @@ Former self
 {1} sole parent
 	{1} einziger Elternteil
 {1} (mother's side)
-	{1} (mütterlicherseits)
+	{1} (mütterl.)
 {1} (father's side)
-	{1} (väterlicherseits)
+	{1} (väterl.)
 Later self
 	Späteres Ich
 related in {1} more ways
@@ -12410,9 +12400,9 @@ Half-brother
 Half-sibling
 	Halbgeschwister
 (mother's side)
-	(mütterlicherseits)
+	(mütterl.)
 (father's side)
-	(väterlicherseits)
+	(väterl.)
 Gene-lab partner ({1} child)
 	Genlabor-Partner ({1} Kind)
 Gene-lab partner ({1} children)
@@ -12427,12 +12417,6 @@ Back to the tree
 	Zurück zum Stammbaum
 Photo {1} of {2}, taken {3}
 	Foto {1} von {2}, aufgenommen {3}
-Grendel {1}
-	=
-Ettin {1}
-	=
-Norn {1}
-	=
 The family of {1} (died {2}).
 	Die Familie von {1} (gestorben {2}).
 The family of {1}.
@@ -12516,9 +12500,9 @@ Their temperament is still the one they hatched with
 Since they hatched, life has made them more {1}
 	Seit dem Schlüpfen hat das Leben es eher {1} gemacht
 their genes leave them as their species' usual
-	; seine Gene lassen es so, wie es für seine Art üblich ist
+	seine Gene lassen es so, wie es für seine Art üblich ist
 their genes make them more {1}
-	; seine Gene machen es eher {1}
+	seine Gene machen es eher {1}
 . They have {1}.
 	. Jahresrhythmus: {1}.
 Young creatures are shaped by being hurt or frightened, comforted and played with, fights,\nand how trying new things turns out; from youth on their temperament is settled.\nThe chemistry of this creature's genes (how strongly their body raises fear, boredom, tiredness,\nloneliness, anger, and stress, against their species' usual genome) can make them bolder, calmer,\nlonelier, and so on.
@@ -12714,7 +12698,7 @@ Clock
 Reactions
 	Reaktionen
 Rec / Emit
-	Rez. / Emit.
+	Rez./Em.
 Brain organ {1#}
 	Hirnorgan {1}
 Organ {1#}
@@ -13284,9 +13268,9 @@ age {1}
 {1#} day old
 	{1} Tag alt
 {1#}h {2#}m
-	{1} Std. {2} Min.
+	=
 {1#}m
-	{1} Min.
+	=
 {1#}s
 	{1} s
 {1#}h
@@ -13510,7 +13494,7 @@ pull
 stop
 	anhalten
 drop
-	fallen lassen
+	ablegen
 ask
 	bitten
 rest
@@ -14145,16 +14129,94 @@ honey
 	Honig
 bee
 	Biene
-{1}  (open now)
-	{1}  (jetzt offen)
-{1}  (opens at launch)
-	{1}  (öffnet beim Start)
-{1}  (protected)
-	{1}  (geschützt)
 mind
 	Geist
 curiosity
 	Neugier
+(protected)
+	(geschützt)
+{1=}, shown {2#}x
+	{1}, {2}x vergrößert
+near {1}
+	bei {1}
+in the west
+	im Westen
+in the far west
+	ganz im Westen
+in the middle
+	in der Mitte
+in the east
+	im Osten
+in the far east
+	ganz im Osten
+high up in the west
+	oben im Westen
+high up in the far west
+	oben ganz im Westen
+high up in the middle
+	oben in der Mitte
+high up in the east
+	oben im Osten
+high up in the far east
+	oben ganz im Osten
+low down in the west
+	unten im Westen
+low down in the far west
+	unten ganz im Westen
+low down in the middle
+	unten in der Mitte
+low down in the east
+	unten im Osten
+low down in the far east
+	unten ganz im Osten
+{1}h {2}m
+	=
+{1}m
+	=
+very {1}
+	sehr {1}
+Ill for {1}.
+	Krank seit {1}.
+They live about {1} of play, and can drown.
+	Sie leben etwa {1} Spielzeit und können ertrinken.
+They live about {1} of play, and breathe air and water.
+	Sie leben etwa {1} Spielzeit und atmen Luft und Wasser.
+They live about {1} of play, and breathe only water.
+	Sie leben etwa {1} Spielzeit und atmen nur Wasser.
+Curious and friendly. {1} to start from.
+	Neugierig und freundlich. {1} zur Auswahl.
+Hatched, the child of {1} and {2}.
+	Geschlüpft. Eltern: {1} und {2}.
+Hatched, the child of {1}.
+	Geschlüpft. Elternteil: {1}.
+{1}. {2} in under a minute.
+	{1}. {2} in weniger als 1 Minute.
+{1}. {2} in {3#} minutes.
+	{1}. {2} in {3} {3?Minute|Minuten}.
+{1}. {2} in {3#} minute.
+	{1}. {2} in {3} Minute.
+{1} reaches {2}
+	{1} den Wert {2} erreicht
+, and
+	und
+Grandfather
+	Großvater
+
+@ Breed Builder
+Company
+	Gesellig
+sleepy
+	müde
+Sleepy
+	Müde
+drop
+	ablegen
+bored
+	gelangweilt
+
+@ Hatchery
+Sex
+	Geschlecht
 
 @ Mind Kit
 rest
@@ -14175,3 +14237,7 @@ crowded
 	Gedränge
 bored
 	Langeweile
+
+@ Observation Kit
+Sex
+	Geschlecht

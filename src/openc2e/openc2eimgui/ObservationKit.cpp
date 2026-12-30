@@ -21,6 +21,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Disease.h"
 #include "creatures/Drying.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <cstring>
@@ -487,7 +488,7 @@ static void DetailsPage() {
 	const double now = ImGui::GetTime();
 	float nameNow = ImGui::CalcTextSize("Name").x + arrow, widthNow[NCOLS] = {};
 	for (int i : cols)
-		widthNow[i] = COLS[i].kind == BAR ? 56.0f : ImGui::CalcTextSize(COLS[i].head).x + arrow;
+		widthNow[i] = COLS[i].kind == BAR ? UiLanguage::room(56, {COLS[i].head}, arrow) : ImGui::CalcTextSize(COLS[i].head).x + arrow;
 	for (auto& r : rows) {
 		nameNow = std::max(nameNow, ImGui::CalcTextSize(r.name.c_str()).x);
 		for (int i : cols)
