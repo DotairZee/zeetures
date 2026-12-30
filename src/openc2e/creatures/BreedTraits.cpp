@@ -650,7 +650,7 @@ void hatching(oldCreature* c, const std::string& genome, bool force) {
 bool morphsSet(const Traits& t) {
 	return std::any_of(t.founders.begin(), t.founders.end(), [](auto& f) {
 		const Heredity::Locus* l = Heredity::findLocus(f.first);
-		return f.first != "richmilk" && !(l && std::string(l->group) == "health");
+		return !(l && (std::string(l->group) == "health" || std::string(l->group) == "care"));
 	});
 }
 
@@ -683,7 +683,7 @@ void hatched(Agent* a, oldCreature* c, const std::string& moniker) {
 		Inbreeding::founding(moniker, keyOf(c) + t->name, t->stock);
 	for (auto& [key, share] : t->founders) {
 		Heredity::Pair p{};
-		if (key == "richmilk") { // (the breed's: none, one, or two copies, not a chance)
+		if (key == "richmilk" || key == "milkseeking") { // (the breed's: none, one, or two copies, not a chance)
 			const int n = (int)std::lround(share * 2);
 			p = {(uint8_t)(n > 0), (uint8_t)(n > 1)};
 		} else if (const Heredity::Locus* l = Heredity::findLocus(key); l && std::string(l->group) == "health") // (carried unseen, never two)

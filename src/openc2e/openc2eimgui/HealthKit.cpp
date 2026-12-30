@@ -14,6 +14,7 @@
 #include "creatures/Collective.h"
 #include "creatures/HiveQueen.h"
 #include "creatures/CreatureMind.h"
+#include "creatures/Nursing.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 #include "creatures/Disease.h"
@@ -680,6 +681,17 @@ static void BodyPage() {
 			const Heredity::Locus* l = Heredity::findLocus("richmilk");
 			ImGuiUtils::SetTooltip("%s\nMothers nurse their own babies; fathers nurse babies whose mother is not around.\nA creature has two copies of each gene, one from each parent.", l ? l->description : "");
 		}
+		// Milk-seeking (owner, 2026-12-30), and a baby who needs milk without it
+		auto* ca = dynamic_cast<CreatureAgent*>(a);
+		oldCreature* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+		const int seek = Heredity::copies(mon, "milkseeking");
+		const bool baby = c && (int)c->getStage() == 0;
+		if (seek > 0) {
+			ImGui::TextWrapped("Their genes: Milk-seeking (%s), so %s.", seek == 1 ? "one copy" : "two copies", baby ? "when hungry they look for milk" : "as a baby they looked for milk when hungry");
+			if (const Heredity::Locus* l = Heredity::findLocus("milkseeking"); l && ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s", l->description);
+		} else if (baby && c->getGenome() && Nursing::milkOnly(*c->getGenome(), c->isFemale(), 0))
+			ImGui::TextWrapped("Their genes: no Milk-seeking, though they live on milk, so they need it brought to them.");
 	}
 	CreatureHopSection(a); // (Hopping.h; owner, 2026-12-24)
 	CreatureFlightSection(a); // (Flight.h; owner, 2026-12-22)

@@ -21,8 +21,9 @@
  * The first genes are the colour morphs (Morphs below: SkeletalCreature
  * draws them), print depth, which sets how bold speckled's print is, the
  * three tone genes, which set a monochrome coat's tone, and Rich milk
- * (group "care"), how much milk a nurser gives (Nursing.h); a Kai-type
- * founder (its genome digests Milk) always has two copies of that.
+ * (group "care"), how much milk a nurser gives, and Milk-seeking, by which a
+ * hungry baby goes to find it (Nursing.h); a Kai-type founder (its genome
+ * digests Milk) always has two copies of both.
  * A new gene is one more Locus in loci() and, if it changes the body,
  * something that reads copies() or strength().
  *
@@ -133,7 +134,7 @@ void forgetUnborn(const std::string& genome); // (the odds trials)
 void conceivedTraits(const std::string& child, const std::string& mum, const std::string& dad);
 
 // how a founder's genome is told Kai-type (it digests Milk: GenomeDigests.h)
-// for the Rich milk founder rule; null: the world's genomes (unit tests set
+// for the Rich milk and Milk-seeking founder rule; null: the world's genomes (unit tests set
 // their own)
 void setKaiCheck(bool (*check)(const std::string& moniker));
 

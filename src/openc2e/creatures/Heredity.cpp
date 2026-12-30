@@ -90,6 +90,13 @@ const std::vector<Locus>& loci() {
 		// (founderPair): the Kai Norns' babies live on milk.
 		{"richmilk", "Rich milk", nullptr, PARTIAL, 0.00025f, 0.15f,
 			"How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.", "care"},
+		// Milk-seeking (owner, 2026-12-30: "build into the kai genome that they
+		// seek rich milk as babies--either from kai parents, or from the
+		// dispenser"): a hungry baby with it makes for the nearest milk
+		// (Nursing::seeksMilk). A Kai-type founder always has two copies
+		// (founderPair); no other founder has any.
+		{"milkseeking", "Milk-seeking", nullptr, DOMINANT, 0.00025f, 0.0f,
+			"As a baby, when hungry, they go looking for milk: a parent who can feed them, a bottle, or the Baby's Milk vendor. One copy is enough. Kai Norns are born with two.", "care"},
 		// Hidden weaknesses (late, playtesting, and the owner, 2026-12-29:
 		// close breeding should do harm: Inbreeding.h). Founders carry each
 		// at twice this rate but never show one (founderPair)
@@ -173,10 +180,15 @@ bool kaiFounder(const std::string& moniker) {
 
 // a founder's copies: the same every time for the same moniker, so a
 // creature seen before the world is saved is not rolled differently later.
-// A Kai-type founder always has two copies of Rich milk (owner, 2026-12-19):
-// Hatchery eggs, imported creatures and old worlds' creatures alike.
+// A Kai-type founder always has two copies of Rich milk (owner, 2026-12-19)
+// and of Milk-seeking (2026-12-30): Hatchery eggs, imported creatures and old
+// worlds' creatures alike.
+bool kaiGene(const Locus& l) {
+	return std::string(l.key) == "richmilk" || std::string(l.key) == "milkseeking";
+}
+
 Pair founderPair(const std::string& moniker, const Locus& l) {
-	if (std::string(l.key) == "richmilk" && kaiFounder(moniker))
+	if (kaiGene(l) && kaiFounder(moniker))
 		return Pair{1, 1};
 	Pair p{};
 	if (std::string(l.group) == "health") { // (carried unseen, never two)
@@ -391,7 +403,7 @@ void conceived(const std::string& child, const std::string& mum, const std::stri
 		auto fromParent = [&](const std::string& p) -> uint8_t {
 			uint8_t v;
 			if (p.empty() || !world.history || !world.history->hasMoniker(p))
-				v = (std::string(l.key) == "richmilk" && kaiFounder(child)) || rand_float(0, 1) < l.founder ? 1 : 0; // (no parent known: as a founder's)
+				v = (kaiGene(l) && kaiFounder(child)) || rand_float(0, 1) < l.founder ? 1 : 0; // (no parent known: as a founder's)
 			else
 				v = genotypeOf(p)[l.key][rand_bool() ? 1 : 0];
 			if (v == 0 && rand_float(0, 1) < l.mutation) {

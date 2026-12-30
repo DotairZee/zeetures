@@ -2525,3 +2525,16 @@ void v_DIGE(caosVM* vm) {
 			yes = genomeDigests(*g, chemical, ca->getCreature()->isFemale()) ? 1 : 0;
 	vm->result.setInt(yes);
 }
+
+/**
+ MILK (integer) creature (agent)
+ %status ok
+ %variants c2
+
+ Zeetures: 1 if the creature is a baby whose genes make them look for milk when they are hungry (the Milk-seeking gene, which every Kai norn has), else 0; 0 for anything that is not a creature. The Baby's Milk vendor gives such a baby a bottle without being pressed (additions/milk-vendor.cos).
+*/
+void v_MILK(caosVM* vm) {
+	VM_PARAM_AGENT(creature)
+	auto* ca = dynamic_cast<CreatureAgent*>(creature.get());
+	vm->result.setInt(ca && Nursing::seeksMilk(dynamic_cast<oldCreature*>(ca->getCreature())) ? 1 : 0);
+}

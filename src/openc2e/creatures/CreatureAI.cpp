@@ -2141,14 +2141,21 @@ MindPerception oldCreature::buildPerception() {
 					continue;
 				*side = std::max(*side, n->foodscent);
 			}
-			// A baby that lives on milk alone (Nursing::milkOnly) smells milk
-			// and no other food: the nearest bottle, or else the nearest
-			// Baby's Milk vendor (2 8 480), which drops one for it
-			// (additions/milk-vendor.cos). Its nurser it knows of anyway.
-			if (milkOnly) {
+			// To a baby that lives on milk alone (Nursing::milkOnly) no other
+			// food smells of food.
+			if (milkOnly)
 				p.scentHere = p.scentWest = p.scentEast = p.scentUp = p.scentDown = 0.0f;
+			// One with the Milk-seeking gene (Nursing::seeksMilk; every Kai
+			// norn) smells the nearest milk, over any other food: its nurser
+			// with milk ready, a bottle, or a Baby's Milk vendor (2 8 480),
+			// which drops one for it (additions/milk-vendor.cos) but counts as
+			// 300 px farther off than it is.
+			if (Nursing::seeksMilk(this)) {
 				Agent* best = nullptr;
 				float bestd = 1e9f;
+				if (Nursing::ForBaby fb; Nursing::forBaby(world.history->findMoniker(getGenome()), fb) && fb.feeds && fb.milk > 0 && fb.agent)
+					if (const float d = std::hypot(fb.agent->x - parentagent->x, fb.agent->y - parentagent->y); d < Nursing::MILK_REACH)
+						bestd = d, best = fb.agent.get();
 				for (auto& a : world.agents) {
 					if (!a || a->isDying() || a->family != 2 || a->carriedby)
 						continue;
@@ -2445,8 +2452,16 @@ MindPerception oldCreature::buildPerception() {
 					p.nurse.mother = fb.mother;
 					p.nurse.milk = fb.milk;
 					where(fb.who, p.nurse.seen, p.nurse.x, p.nurse.y);
-					// (out of sight: by their scent, as they look for it)
-					if (!p.nurse.seen && fb.feeds)
+					// (out of sight: a baby with the Milk-seeking gene heads for
+					// them all the same; their own scent, by which any other
+					// looks for them, is too faint to follow from far off, and
+					// one stood about 1,100 px from its father, 2026-12-30)
+					if (Agent* na = fb.agent.get(); na && !p.nurse.seen && fb.feeds && Nursing::seeksMilk(this) &&
+													std::hypot(na->x - parentagent->x, na->y - parentagent->y) < Nursing::MILK_REACH) {
+						p.nurse.sensed = true;
+						p.nurse.x = na->x + na->getWidth() / 2.0f;
+						p.nurse.y = na->y + na->getHeight();
+					} else if (!p.nurse.seen && fb.feeds)
 						smellOut(fb.who);
 				}
 				if (Nursing::nursingNow(p.self, p.nursingBaby.who, p.nursingBaby.agent))

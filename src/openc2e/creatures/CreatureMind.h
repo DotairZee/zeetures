@@ -300,6 +300,7 @@ struct MindPerception {
 		std::string who; // a moniker; "" none
 		AgentRef agent;
 		bool mother = false, feeds = false, seen = false, contact = false, nursing = false;
+		bool sensed = false; // (out of sight, but where they are known: Nursing::seeksMilk)
 		float x = 0, y = 0, milk = 0, hunger = 0;
 	};
 	Nurse nurse, nursingBaby, orphan;

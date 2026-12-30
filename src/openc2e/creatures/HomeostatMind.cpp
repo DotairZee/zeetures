@@ -7078,7 +7078,7 @@ class HomeostatMind : public CreatureMind {
 				const float want = predictedRelief(d, D, milk);
 				if (n.contact)
 					stay(n, want, "nurse:");
-				else if (n.seen) {
+				else if (n.seen || n.sensed) {
 					addGoTo(p, want, n.x, n.y, "nurse:" + n.who, canWest, canEast, out, d[HUNGER]);
 					if (watch && p.tick % 10 == 0)
 						fmt::print("[homeostat] creature {} t{}: NURSE seek {} {:.0f} px want {:.3f}\n", p.creatureId, p.tick, n.who, std::fabs(dxTo(p, n.x)), want);

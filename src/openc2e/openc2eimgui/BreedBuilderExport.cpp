@@ -102,6 +102,8 @@ std::vector<std::string> OwnThings() {
 		out.push_back("Babies who live on milk alone");
 	else if (auto it = t.founders.find("richmilk"); it != t.founders.end() && it->second > 0.4f)
 		out.push_back("Rich milk");
+	if (auto it = t.founders.find("milkseeking"); it != t.founders.end())
+		out.push_back(it->second > 0 ? "Hungry babies look for milk" : "Hungry babies do not look for milk");
 	if (t.egg.kind != BreedTraits::Egg::USUAL)
 		out.push_back("An egg of their own");
 	if (!t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty())

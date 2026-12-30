@@ -1551,6 +1551,26 @@ void AbilitiesPanel() {
 	}
 	ImGui::NewLine();
 	note(s_proj.milkOnly ? "As Kai norns: a baby lives on the milk of its own breed, or the Baby's Milk vendor, until they are a child." : "Babies eat what they find, as most do.");
+	// the Milk-seeking gene (owner, 2026-12-30): two copies or none; not set,
+	// those who digest milk have it (Heredity.cpp, founderPair)
+	label("When hungry");
+	const auto seek = t.founders.find("milkseeking");
+	const int seeks = seek == t.founders.end() ? -1 : seek->second > 0 ? 1 : 0;
+	static const char* seeking[] = {"As their food asks", "Do not look for milk", "Look for milk"};
+	ImGui::SetNextItemWidth(std::min(190.f, ImGui::GetContentRegionAvail().x));
+	if (ImGui::BeginCombo("##seekmilk", seeking[seeks + 1])) {
+		for (int k = -1; k <= 1; k++)
+			if (ImGui::Selectable(seeking[k + 1], k == seeks) && k != seeks) {
+				Change();
+				if (k < 0)
+					t.founders.erase("milkseeking");
+				else
+					t.founders["milkseeking"] = (float)k;
+				ChangedText();
+			}
+		ImGui::EndCombo();
+	}
+	note(seeks == 1 ? "A hungry baby goes to find a parent who can feed them, a bottle, or the Baby's Milk vendor." : seeks == 0 ? "They drink only the milk they come across." : "Babies who live on milk go to find it, as Kai norns' do. Others do not.");
 }
 
 void GiftsPanel() {

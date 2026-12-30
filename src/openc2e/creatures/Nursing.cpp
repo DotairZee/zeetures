@@ -257,6 +257,7 @@ struct Orphan {
 std::map<std::string, Orphan> s_orphans; // by father
 std::map<std::string, float> s_pull; // by mother (motherPull)
 std::set<std::string> s_noMilk; // milk babies with no milk to be had
+std::set<std::string> s_seekers; // babies with the Milk-seeking gene
 std::set<std::string> s_fathers; // every male on record as a father
 unsigned int s_fathersAt = 0;
 std::set<std::string> s_oxytocinGiven; // babies whose hatching gave their mother Oxytocin
@@ -489,6 +490,7 @@ void scan() {
 	s_forBaby.clear();
 	s_orphans.clear();
 	s_pull.clear();
+	s_seekers.clear();
 	if (!world.history)
 		return;
 	refreshFathers();
@@ -511,6 +513,9 @@ void scan() {
 		const std::string& mother = b.d->mother;
 		const bool around = motherAround(mother, live);
 		const Facts& bf = factsOf(bmon, b.c);
+		const bool seeks = Heredity::copies(bmon, "milkseeking") > 0;
+		if (seeks)
+			s_seekers.insert(bmon);
 		// (their kind's nursing switched off in Preferences: only babies
 		// whose genes need milk nurse)
 		if (!bf.kai && !kindNurses(kindOfGenus(b.a->genus)))
@@ -542,7 +547,7 @@ void scan() {
 			if (mf.oxytocin && m.c->getChemical(OXYTOCIN) > OXYTOCIN_LEFT)
 				s_pull[mother] = std::max(s_pull[mother], std::min(1.0f, 0.5f + 0.5f * hungerOf(b.c)));
 		} else {
-			float best = FATHER_REACH;
+			float best = seeks ? MILK_REACH : FATHER_REACH;
 			for (auto& [nmon, n] : live) {
 				// (their own kind only: a norn father does not nurse a grendel
 				// from the mother machine, nor a grendel a norn)
@@ -669,6 +674,12 @@ bool milkOnly(oldCreature* c) {
 	return it->second && !s_noMilk.count(world.history ? world.history->findMoniker(g) : std::string());
 }
 
+bool seeksMilk(oldCreature* c) {
+	if (off() || engine.version != 2 || !c || (int)c->getStage() != 0 || !world.history)
+		return false;
+	return s_seekers.count(world.history->findMoniker(c->getGenome())) > 0;
+}
+
 float motherPull(const std::string& mother) {
 	auto it = s_pull.find(mother);
 	return it == s_pull.end() ? 0.0f : it->second;
@@ -677,6 +688,7 @@ float motherPull(const std::string& mother) {
 void reset() {
 	s_milkOnly.clear();
 	s_noMilk.clear();
+	s_seekers.clear();
 	s_pull.clear();
 	for (auto& [baby, s] : s_sessions) {
 		if (Agent* b = s.babyAgent.get())
@@ -803,6 +815,8 @@ std::string describe(const std::string& mon) {
 		const Facts& f = factsOf(mon, c);
 		out += fmt::format(", kai-type {}, uses oxytocin {} (laying {}), milk route {}", f.kai, f.oxytocin, f.layingOxy, f.milkRoute);
 	}
+	if (const int seek = Heredity::copies(mon, "milkseeking"))
+		out += fmt::format(", milk-seeking {}", seek);
 	if (auto it = s_forBaby.find(mon); it != s_forBaby.end())
 		out += fmt::format("; nurser {} ({}{}{}{})", it->second.who, it->second.mother ? "mother" : "wet nurse", it->second.feeds ? ", feeds" : ", comfort only",
 			it->second.contact ? ", in contact" : "", it->second.nursing ? ", nursing" : "");

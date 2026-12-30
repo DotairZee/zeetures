@@ -692,7 +692,7 @@ To stop it, untick "Creatures hold hands" in File > Preferences > World.
 
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 
-The [[Owner's Kit]]'s Relationships page shows it all as a map and a list.
+The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 
 ## Growing up and growing old
 
@@ -822,7 +822,7 @@ Creatures avoid their own close kin while there is anyone else. In a world with 
 
 ### Eggs
 
-- An egg hatches where it lies after a while, or at once in the incubator. In water too it hatches where it lies, and a baby who cannot breathe water must find their way out. Untick "Eggs grow and hatch in water" in File > Preferences > World, and an egg in water waits until it is on dry land.
+- An egg hatches where it lies after a while, or at once in the incubator, which takes one egg at a time. In water too it hatches where it lies, and a baby who cannot breathe water must find their way out. Untick "Eggs grow and hatch in water" in File > Preferences > World, and an egg in water waits until it is on dry land.
 - A notice on the status bar follows it: click to see it.
 - "Find eggs in world" in the [[Hatchery]] goes from one to the next.
 - Radiation around an egg, or around its mother, adds mutations, which the child can pass on.
@@ -834,7 +834,8 @@ Where nursing is on (see *Switching it on* below, and always for Kai Norns), a m
 
 - **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 - **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
-- **Kai Norns** (genome by Lis Morris, pictures by Wafuru) cannot digest solid food until they are children, and only a Kai Norn's milk feeds them. A Kai baby nursed by anyone else is comforted but not fed, so a Kai orphan needs a Kai father or the Baby's Milk vendor. Kai Norns hatch with two copies of Rich milk. A Kai mother turns broody and stops coming into season when their baby hatches, not when they lay, and nurses for about twenty minutes of play, about as long as the baby stays a baby. While it lasts, they keep close to their baby, and closer the hungrier the baby is. If no milk is to be had anywhere near, a Kai baby eats solid food to quiet their hunger, but gets nothing from it until they are a child, and lives on what they hatched with.
+- **Milk-seeking** is the gene that sends a hungry baby to find milk: a parent who has some to give, a bottle, or the Baby's Milk vendor, whichever is nearest. One copy is enough, and it is inherited like the rest. Every Kai Norn has it. A baby who lives on milk but did not inherit it needs milk brought to them. The Body tab shows it, and the [[Breed Builder]] can give it to a breed or leave it out.
+- **Kai Norns** (genome by Lis Morris, pictures by Wafuru) cannot digest solid food until they are children, and only a Kai Norn's milk feeds them. A Kai baby nursed by anyone else is comforted but not fed, so a Kai orphan needs a Kai father or the Baby's Milk vendor. Kai Norns hatch with two copies of Rich milk, and two of **Milk-seeking**. A Kai mother turns broody and stops coming into season when their baby hatches, not when they lay, and nurses for about twenty minutes of play, about as long as the baby stays a baby. While it lasts, they keep close to their baby, and closer the hungrier the baby is. If no milk is to be had anywhere near, a Kai baby eats solid food to quiet their hunger, but gets nothing from it until they are a child, and lives on what they hatched with.
 - Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 - A nursing baby makes a soft suckling sound, each kind in their own way.
 - **Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
@@ -1109,6 +1110,7 @@ Two seed shooters, like the cactus seed launchers, grow more of them: one in the
 
 ### Plants of the old world
 
+- **Fruit, seeds, and roots left in a lift, a boat, or the incubator** wither away in two or three minutes. They do not sprout in there.
 - **Tomato and nut plants** grow, fruit, and wither, in the caves and the desert. Their fruit is food only while it is fresh; once it shrivels, it cannot be eaten. Where the soil suits them they seed a new plant, and otherwise they rot back into the soil.
 - **Fruit trees** in the gardens and the terrarium flower, and bees and butterflies pollinate them. A push drops ripe fruit. Fruit left lying goes rotten within a few minutes.
 - **Carrots and potatoes** grow in the garden at the bottom of the world, where it is warm and the soil is right. Their raw roots hurt, and bring on a passing sneeze, cough, sleepiness, or fever. A root left lying grows into a new plant.
@@ -1657,6 +1659,16 @@ Every living creature in a row. Click a heading to sort by it. Click a row to se
 - **Life stage and Age** sort differently. Each creature grows up at their own pace, so two creatures the same age in days can be at different stages.
 - The species and columns you choose are kept with the world.
 
+### Popularity
+
+How every creature feels about you (the hand), in two lists side by side: those who like you most first, and those who like you least first. Everyone is in both, so either can be scrolled from one end to the other.
+
+- **The bar** runs from the middle: to the left in red for dislike, to the right in green for liking, with the number beside it. Small feelings are drawn larger than they are, so that they show.
+- **Those who have not met you** are last in both lists.
+- **Point at a creature** to see what you did to make them feel so. **Click** to select them and go to them.
+
+What builds liking and what takes it away: see The hand in [[Relationships]].
+
 ### Alarms
 
 An alarm watches a chemical in one creature, or in any, and tells you when it goes above or below a level.
@@ -1679,7 +1691,7 @@ Adds objects (COBs) to the world: toys, plants, food, machines, and anything els
 - **Into the hand:** tick it and a new object comes to the hand instead of the incubator, unless it has a place of its own (the Stone of Ancient Knowledge goes to its spot).
 - **Doozer:** one of the game's own doozers, the little critters that teach the names of things, added by Zeetures. It always comes to the hand.
 - **Water fountain:** one of the game's own water fountains, for creatures to drink from, added by Zeetures. It always comes to the hand, and the hand can move it afterwards, unlike the fountain the world starts with. Built into every world, either is put in each world once, and then kept where it goes, like one you added.
-- **Baby's Milk:** a nursery machine for babies, after Lis Morris's Baby's Milk vendor from her Kai Norns, with pictures of its own. It stands beside the incubator. Press it, or let a baby press it, and it drops a bottle of milk out of its hatch (up to six lie about at once). A baby drinks from a bottle five times, and an empty bottle vanishes once it lands. Milk is good for every baby: each sip fills them up at once with goodness they need not digest, eases their loneliness and fear a little, as being fed by a parent does, so they learn that the bottle is good, and, like a mother's first milk, gives them a little of every antibody, which helps keep illness away for a while and then fades (it never makes a baby immune, nor cures one who is already ill). Kai babies, who cannot eat solid food until they are children, live on it: their sips are real milk, and a hungry one standing beside the machine is given a bottle without pressing it. Children and grown creatures do not want it: they do not see the bottles as food, and one made to drink finds it unpleasant and gets nothing from it. Any copy of the original vendor in a world is swapped for this one.
+- **Baby's Milk:** a nursery machine for babies, after Lis Morris's Baby's Milk vendor from her Kai Norns, with pictures of its own. It stands beside the incubator, or wherever you first put it down with **Into the hand** ticked, and stays there unless **Make all stationary objects movable** is ticked (File > Preferences > World). Press it, or let a baby press it, and it drops a bottle of milk out of its hatch (up to six lie about at once). A baby drinks from a bottle five times, and an empty bottle vanishes once it lands. Milk is good for every baby: each sip fills them up at once with goodness they need not digest, eases their loneliness and fear a little, as being fed by a parent does, so they learn that the bottle is good, and, like a mother's first milk, gives them a little of every antibody, which helps keep illness away for a while and then fades (it never makes a baby immune, nor cures one who is already ill). Kai babies, who cannot eat solid food until they are children, live on it: their sips are real milk, and a hungry one standing beside the machine is given a bottle without pressing it. Children and grown creatures do not want it: they do not see the bottles as food, and one made to drink finds it unpleasant and gets nothing from it. Any copy of the original vendor in a world is swapped for this one.
 - **Yo-yo:** a toy that hangs from the hand on a string, added by Zeetures. It always comes to the hand. Click where there is nothing to let the string out, and again to wind it in; right-click to put the yo-yo down. Wound in, it goes wherever the hand goes. Let out, it falls, swings, and stops against floors and walls as any object does, so it also finds the ones you cannot see: let it out, carry it about, and where it comes to rest on nothing, with its string gone slack, there is an invisible floor.
 - **Remove from world** runs the object's own removal script, so every one of it goes, not only yours.
 - **Remove one...** takes out a single object: press it, then click the object in the world. The hand outlines what is under it and says whether a click removes it. Only objects added from the injector (or made by one that was) can go this way; right-click or press Esc to stop.

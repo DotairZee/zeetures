@@ -155,6 +155,14 @@ bool milkOnly(const genomeFile& g, bool female, int stage);
 // it lives on its reserves until it is a child, as before.
 bool milkOnly(oldCreature* c);
 const float MILK_REACH = 1500.0f;
+// Whether this baby goes looking for milk when hungry: the Milk-seeking gene
+// (Heredity.h; owner, 2026-12-30), which every Kai norn has. One with it smells
+// the nearest milk within MILK_REACH: its nurser with milk ready, a bottle, or
+// a Baby's Milk vendor (CreatureAI.cpp), and a motherless one looks for a father
+// as far as that (else 800 px). One that lives on milk but lacks the gene nurses
+// when its nurser is close by, and drinks a bottle it comes across, but does
+// not set out to find either. By moniker, from the last look round.
+bool seeksMilk(oldCreature* c);
 // How strongly a mother who uses Oxytocin keeps near her baby while it lasts
 // (0-1; 0: none): half, and more the hungrier the baby is. Her Broodiness is
 // made only while she sees her baby, so one step out of sight and it was gone

@@ -196,6 +196,40 @@ TEST(Nursing, RichMilkIsInherited) {
 	EXPECT_EQ(Heredity::copies("KAIEGG", "richmilk"), 2);
 }
 
+// Milk-seeking (owner, 2026-12-30): every Kai founder has two copies, no other
+// founder any; one copy is enough, and it goes down a cross as other genes do
+TEST(Nursing, MilkSeekingIsEveryKaiNornsGene) {
+	KaiCheck kai;
+	const Heredity::Locus* l = Heredity::findLocus("milkseeking");
+	ASSERT_NE(l, nullptr);
+	EXPECT_EQ(l->dominance, Heredity::DOMINANT);
+	EXPECT_STREQ(l->group, "care");
+	Heredity::reset();
+	for (int i = 0; i < 200; i++) {
+		EXPECT_EQ(Heredity::copies("KAI" + std::to_string(i), "milkseeking"), 2);
+		EXPECT_EQ(Heredity::copies("FOUNDER" + std::to_string(i), "milkseeking"), 0);
+	}
+	// a world saved before it: the Kai norns in it are given it
+	Heredity::reset();
+	readAll("heredity-loci albino,richmilk\n"
+			"heredity KAIOLD richmilk=11\n"
+			"heredity NORNOLD -\n");
+	EXPECT_EQ(Heredity::copies("KAIOLD", "milkseeking"), 2);
+	EXPECT_EQ(Heredity::copies("NORNOLD", "milkseeking"), 0);
+	// a Kai norn's young by another norn, and an egg of no known parents
+	History h({"KAIMUM", "DADR"});
+	for (int i = 0; i < 200; i++) {
+		const std::string child = "CHLD" + std::to_string(i);
+		Heredity::conceived(child, "KAIMUM", "DADR", false);
+		Heredity::hatched(nullptr, child);
+		EXPECT_GE(Heredity::copies(child, "milkseeking"), 1) << child;
+		EXPECT_FLOAT_EQ(Heredity::strength(child, "milkseeking"), 1.0f);
+	}
+	Heredity::conceived("KAIEGG", "", "", false);
+	Heredity::hatched(nullptr, "KAIEGG");
+	EXPECT_EQ(Heredity::copies("KAIEGG", "milkseeking"), 2);
+}
+
 TEST(Nursing, SupplyGrowsWithCopies) {
 	const Nursing::Supply a = Nursing::supplyFor(0), b = Nursing::supplyFor(1), c = Nursing::supplyFor(2);
 	EXPECT_LT(a.store, b.store);
