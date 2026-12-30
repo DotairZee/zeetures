@@ -89,7 +89,7 @@ TEST(Nature, FoundersAreSpreadAsBefore) {
 TEST(Nature, ChildrenTakeAfterTheirParents) {
 	Families w;
 	double child = 0, parents = 0, both = 0, mid = 0;
-	const int N = 2000;
+	const int N = 6000;
 	for (int i = 0; i < N; i++) {
 		const std::string n = std::to_string(i), m = "M" + n, f = "F" + n;
 		Nature::inherit("zz" + n, m, f, false);
@@ -103,16 +103,22 @@ TEST(Nature, ChildrenTakeAfterTheirParents) {
 	readBack(lineOf("H1", 0.8f, {}, 0.5f) + "\n" + lineOf("H2", 0.8f, {}, 0.5f) + "\n");
 	const float was = Nature::geneScore("H1", ENERGY);
 	EXPECT_GT(was, 1.5f);
-	std::string a = "H1", b = "H2";
-	for (int g = 0; g < 10; g++) {
-		const std::string n = std::to_string(g);
-		for (auto* k : {"x", "y"}) {
-			Nature::inherit(k + n, a, b, false);
-			Nature::hatched(k + n, std::string(k) + "H" + n);
+	// (many lines, on average: any one of them wanders by chance)
+	const int LINES = 40;
+	double after = 0;
+	for (int l = 0; l < LINES; l++) {
+		std::string a = "H1", b = "H2";
+		for (int g = 0; g < 10; g++) {
+			const std::string n = std::to_string(l) + "_" + std::to_string(g);
+			for (auto* k : {"x", "y"}) {
+				Nature::inherit(k + n, a, b, false);
+				Nature::hatched(k + n, std::string(k) + "H" + n);
+			}
+			a = "xH" + n, b = "yH" + n;
 		}
-		a = "xH" + n, b = "yH" + n;
+		after += Nature::geneScore(a, ENERGY);
 	}
-	EXPECT_NEAR(Nature::geneScore(a, ENERGY), was, 0.9f);
+	EXPECT_NEAR(after / LINES, was, 0.4);
 }
 
 TEST(Nature, AChildOfTwoKindsHasSomeOfBoths) {
