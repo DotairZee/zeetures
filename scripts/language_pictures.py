@@ -11,7 +11,7 @@ TESTWORLD is a world's folder and SEEDHOME a home folder with the game set up
 build (OPENC2E_DEV_HOOKS). Pictures go to OUT/LANGUAGE-SIZE/NAME.jpg and what
 was found to OUT/LANGUAGE-SIZE/report.txt; text that is cut off in English at
 the same size, too, is left out of it (run it once with --language en).
-About a minute and a half for both sizes. src/openc2e/UiTour.h has the steps.
+About a minute and a half for each size. src/openc2e/UiTour.h has the steps.
 """
 import argparse
 import concurrent.futures
@@ -139,8 +139,12 @@ def run(a, name, steps, world, env, size, out):
         (home / "zeetures-update.txt").write_text("version 99.0.0\n" + "".join(f"file {n} 52428800 {'0' * 64}\n" for n in ("Zeetures-x86_64.AppImage", "Zeetures-Setup.exe", "Zeetures-macOS.dmg")))
         if name == "questions":
             env = dict(env, OPENC2E_UPDATE_URL=f"file://{home}/")
+        if a.texts:  # (what is drawn, and where, and no tips: to compare two builds)
+            env = dict(env, OPENC2E_UI_TOUR_TEXTS="1")
         shots, lines = [], []
         for s in steps:
+            if a.texts and s.startswith("sweep"):
+                continue
             if s.startswith("shot "):
                 shots.append(s[5:])
                 s = f"shot {home}/{s[5:]}.bmp"
@@ -165,6 +169,10 @@ def run(a, name, steps, world, env, size, out):
                 (out / "places" / (pathlib.Path(file).stem + ".txt")).write_text(" ".join(at) + "\n")
         for s in shots:
             bmp = home / (s + ".bmp")
+            words = home / (s + ".bmp.txt")
+            if words.exists():
+                (out / "texts").mkdir(exist_ok=True)
+                shutil.copy(words, out / "texts" / (s + ".txt"))
             if bmp.exists():
                 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(bmp), "-q:v", "2", str(out / (s + ".jpg"))], check=True)
             else:
@@ -188,6 +196,7 @@ def main():
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--timeout", type=int, default=150)
     p.add_argument("--times", action="store_true", help="how long each part took")
+    p.add_argument("--texts", action="store_true", help="write every text drawn and its place too, and look at no tips")
     p.add_argument("--scratch", default=None)
     p.add_argument("--out", type=pathlib.Path, default=pathlib.Path("pictures"))
     a = p.parse_args()

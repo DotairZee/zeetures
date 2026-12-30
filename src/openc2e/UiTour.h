@@ -24,6 +24,8 @@
 //   size W H          the game's window made that size
 //   folder PATH       PATH chosen for the player's files (Preferences > Files)
 //   freeze            the chosen creature in the cryo cabinet, for the Cryolab
+//   (with OPENC2E_UI_TOUR_TEXTS=1, "shot" also writes FILE.txt: each text
+//   drawn, its window, and its place)
 //   wait N            N frames
 //   shot FILE.bmp     a picture
 //   quit

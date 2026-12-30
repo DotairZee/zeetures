@@ -575,9 +575,10 @@ void HearPanel() {
 		x += s_said[i].second;
 		const bool now = !s_say.empty() && i + 1 == spoken;
 		dl->AddRectFilled(ImVec2(x0, p.y + 8), ImVec2(x1 - 2, p.y + 26), now ? GOLD : i < spoken ? IM_COL32(120, 110, 70, 255) : IM_COL32(66, 70, 86, 255));
-		if (x1 - x0 > ImGui::CalcTextSize(s_said[i].first.c_str()).x)
+		if (x1 - x0 > ImGui::CalcTextSize(s_said[i].first.c_str()).x) {
 			const ImGui::TextAsIs asIs; // (their own tongue)
 			dl->AddText(ImVec2(x0 + 1, p.y + 28), IM_COL32(190, 190, 196, 255), s_said[i].first.c_str());
+		}
 	}
 	if (s_said.empty())
 		PaintText(dl, p + ImVec2(8, w < 280 ? 8 : 16), IM_COL32(140, 140, 146, 255), "Press Say it to hear their syllables.", w - 16);

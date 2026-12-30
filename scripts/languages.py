@@ -11,6 +11,7 @@
     languages.py add CODE FILE... put a translator's answers ("NUMBER<tab>
                                   TRANSLATION", with the todo files beside
                                   them) into data/languages/CODE.txt
+    languages.py tidy CODE        take out what the program no longer says
     languages.py report LOG...    what OPENC2E_LANGUAGE_LOG wrote, sorted
                                   (exit 1 if any text was cut off)
 
@@ -24,6 +25,12 @@ time: scripts/languages/not-shown.txt lists such texts, to be left out.
 What the script cannot see (single words in tables, phrases put together
 from pieces) is written by hand in scripts/languages/by-hand.txt; the
 pictures' report (scripts/language_pictures.py) shows what is still missing.
+After merging newer work, for each language:
+    languages.py collect; languages.py todo de; (translate); languages.py add de
+    ANSWERS; languages.py check; then build and run language_pictures.py
+and look at the pictures of the windows that changed. A text whose English was
+reworded counts as new; "tidy" takes the old one out.
+A new language is a new file in data/languages, begun by "todo" and "add".
 Run from the repository's top folder. Nothing here needs more than Python.
 """
 import argparse

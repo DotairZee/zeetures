@@ -286,6 +286,14 @@ void tick() {
 			for (ImGuiWindow* w : ImGui::GetCurrentContext()->Windows)
 				if (w->WasActive && !w->Hidden && w == w->RootWindow && w->Size.x > 20 && w->Size.y > 20 && std::strncmp(w->Name, "##c2", 4) && std::strcmp(w->Name, "MainMenuBar") && std::strcmp(w->Name, "Statusbar"))
 					all.Add(w->Rect());
+			// (OPENC2E_UI_TOUR_TEXTS=1: and what was drawn, and where, beside
+			// it, to compare two builds by)
+			if (devenv("OPENC2E_UI_TOUR_TEXTS")) {
+				std::ofstream out(rest + ".txt");
+				for (auto& t : s_drawn)
+					if (t.window && t.window->WasActive)
+						out << fmt::format("{}\t{:.0f}\t{:.0f}\t{}\n", t.window->Name, t.at.x, t.at.y, t.text);
+			}
 			if (all.Min.x < all.Max.x)
 				fmt::print("* Tour picture: {} {:.0f} {:.0f} {:.0f} {:.0f}\n", rest, all.Min.x, all.Min.y, all.GetWidth(), all.GetHeight());
 			done(2);
