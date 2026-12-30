@@ -98,19 +98,6 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 # src/openc2e/Additions.cpp
 Additions
 
-# src/openc2e/Agent.cpp
-DefaultVoice
-the engine
-script {1} {2} {3} {4} of {5#} {6#} {7} at {8#},{9#}
-script {1} {2} {3} {4} (no owner: CAOS from outside)
-its carrier {1#} {2#} {3}
-
-# src/openc2e/AgentHelpers.cpp
-wrt+
-
-# src/openc2e/AnimatablePart.cpp
-internal animation error: tried looping back to frame {1#} but that is beyond animation size {2#}
-
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 shy: turned away, peeking back
@@ -128,16 +115,7 @@ persistent: reaching on ahead
 flighty: about to dash off
 even-tempered: hello
 
-# src/openc2e/Bubble.cpp
-Return
-Backspace to empty
-
 # src/openc2e/C1Layer.cpp
-Images
-Palettes
-Creatures 1
-c1-waydown (opening)
-c1-waydown (closing)
 back.spr has {1#} pictures, not 464
 a back.spr picture is {1} by {2}, not 144 by 150
 no rock ceiling yet
@@ -224,7 +202,6 @@ organ {1}: {2}
 {1}*[{2}] + {3}*[{4}] -> {5}*[{6}] + {7}*[{8}] rate {9}
 stimulus gene
 stimulus {1} gives {2}
-script {1} {2} {3} {4} ({5})
 script stimulus
 {1} {2} in a pose
 {1} {2} sometimes
@@ -262,7 +239,6 @@ built in by Zeetures
 \# The names in Zeetures's own builtin-cobs.txt already offered to
 \# yours (each once, so one you take out stays out).
 built in by Zeetures in place of {1}
-iscr,{1}
 no COB has it
 {1}'s own removal script failed part way, so the ones you added were taken out.
 {1}'s own removal script failed part way, and some may still be in the world.
@@ -297,9 +273,6 @@ Couldn't copy {1=}: {2}
 The copy of {1=} is not the same as the original, so nothing was removed.
 Couldn't finish the copy in {1}.
 \# The old copies of a move, removed by the next start of Zeetures
-My Games
-Documents/openc2e Data
-Backups
 {1#} GB
 {1#} MB
 {1#} KB
@@ -319,50 +292,13 @@ Back
 
 # src/openc2e/Engine.cpp
 world tick
-engine update after the world tick
 old age
-time,world tick,season,year,creatures,hungry,starving,adults,adults hungry,eggs,food in reach,died starving,died drowning,died old,died other
-time,world tick,season,year,creatures
-director hurt
-{1=} f - w {2} 1 cryolab - {3#},{4#} 0
-{1=} f - w {2} 1 cryolab - - 0
 (not found)
-Genetics
-sprite {1} first {2} plane {3} bhvr {4} {5}
-moniker {1} stage {2#} female
-moniker {1} stage {2#} female dead
-moniker {1} stage {2#} male
-moniker {1} stage {2#} male dead
-Catalogue
-Docking Station.catalogue
-Creatures 3.catalogue
-Creatures Adventures.catalogue
-Sea Monkeys.catalogue
-Couldn't auto-detect game type from data path {{:?}}
 Auxiliary {1}
-Select the backend (options: {1}); default is {2}
-Select the audio backend (options: {1}); default is {2}
-Display help on command-line options
-Display openc2e version
-Disable all sounds
-Select the language; default is '{1}'
-d,data-path
-Sets or adds a path to a data directory
-Sets or adds a path or COS file to bootstrap from
-Set the game name
-Don't run the game, just execute scripts
-Enable autokill
-Enable autostop (or disable it, for CV)
-C1/C2: open the named world from the Worlds folder (skips the world chooser)
-C1/C2: don't save the world automatically on quit or when switching worlds
-C1/C2: don't show the world chooser; load the game's Eden.sfc as before
-The creature mind for C1/C2 creatures (options: {1}, original); default homeostat, Zeetures's own; original is openc2e's unfinished copy of the original brain
-data path {{:?}} not found
 Creatures 3
 Docking Station
 Creatures Village
 Sea-Monkeys
-data path {{:?}} doesn't exist
 {1} - openc2e (development build)
 openc2e (development build)
 {1=} - Creatures
@@ -370,21 +306,6 @@ openc2e (development build)
 
 # src/openc2e/GameFolder.cpp
 \# The Creatures 2 folder Zeetures plays from. Change it with\n# File > Preferences > Files, or write another folder on the next line.
-SteamPath
-InstallPath
-ProgramFiles(x86)
-ProgramFiles
-Steam
-Library/Application Support/Steam
-steamapps/common/Creatures The Albian Years
-Games/Creatures The Albian Years
-Library/Application Support/Steam/Steam.AppBundle/Steam/Contents/MacOS/steamapps/content/app_1818340/depot_1818341
-Games
-C:\\GOG Games
-GOG Galaxy
-.wine/drive_c/GOG Games
-.wine/drive_c/Program Files (x86)
-.wine/drive_c/Program Files
 {1}\n\nis Creatures 1's folder. Zeetures plays Creatures 2: choose the Creatures 2 folder beside it.
 {1}\n\nis not a Creatures 2 folder. Choose the folder that holds Creatures2.exe, Eden.sfc, and the Images folder (or the Creatures The Albian Years folder that holds it).
 Zeetures plays Creatures 2 from your own copy of the game, and could not find one on this computer.\n\nChoose your Creatures 2 folder: the one that holds Creatures2.exe, Eden.sfc, and the Images folder. The Creatures The Albian Years folder that holds it will do, too. Zeetures remembers it.\n\nCreatures 2 comes with Creatures: The Albian Years on Steam, and is also sold on GOG. "How to Get It" opens the instructions, including how to get the files on a Mac.
@@ -396,11 +317,6 @@ This computer has no folder chooser Zeetures can use ({1=}).\n\nWrite the path o
 Zeetures will play from this folder the next time it starts:\n\n{1=}
 (This time it was started with -d, which still comes first.)
 
-# src/openc2e/HandMovable.cpp
-handmoved {1} {2} {3} {4} {5} {6} {7} hp {8} p {9}
-lock for
-gravity for
-
 # src/openc2e/ObjectLocks.cpp
 submarine doors
 flying fox
@@ -411,13 +327,6 @@ back where it stood
 on the floor
 at the nearest place it fits
 in the nearest room, {1}
-
-# src/openc2e/Scriptorium.cpp
-=== scrp
-
-# src/openc2e/SoundManager.cpp
-failed to load audio clip {{:?}}
-Voice cache
 
 # src/openc2e/SoundReport.cpp
 not played: off screen
@@ -448,24 +357,11 @@ Fog
 Snow
 Heatwave
 Wind storm
-zeetures weather clouds
-zeetures weather snow
-zeetures weather hail
-zeetures weather leaves
-zeetures weather warmth
-zeetures weather strike glow
-zeetures weather fog
 the bell's tune of ages: {1=} is the first of their line
 the bell's tune of ages: {1=}'s line goes back {2} generation to {3}
 the bell's tune of ages: {1=}'s line goes back {2} generations to {3}
 no creature near
 {1} at {2#},{3#}
-zeetures weather flood
-zeetures weather rainbow
-zeetures weather puddle
-zeetures weather ice
-zeetures weather frost
-zeetures weather strike light
 
 # src/openc2e/WordLists.cpp
 Zeetures words for every world
@@ -482,16 +378,6 @@ Nornish (the creatures' own tongue)
 Zeetures words: {1}
 
 # src/openc2e/World.cpp
-Pointer Information
-focus taken by {1#} {2#} {3#} part {4}
-focus cleared
-part {1} {2} img {3} z {4} at +{5},+{6} first {7} base {8} pose {9}
-room {1} line {2#} floorvalue {3#}
-lift cabin {1} {2} {3} {4} align {5#} stops
-blackboard text at {1} {2} words
-vehicle cabin {1} {2} {3} {4}
-button {1#} of lift at ({2#},{3#})
-knob {1} spot {2} msg {3#} mask {4#}
 in no room
 {1#} px over room {2}'s floor
 resting on nothing in room {1}
@@ -504,35 +390,24 @@ not expressed
 {{emits {1#} from {2#},{3#},{4#} rate {5#} gain {6#}}}
 under room {1}'s floor line ({2#}, value {3#})
 in room {1}, every doorway shut
-{1#} {2#} {3} plane {4} (own {5}, carried, in a vehicle)
-{1#} {2#} {3} plane {4} (own {5}, carried)
-{1#} {2#} {3} plane {4} (own {5}, in a vehicle)
-{1#} {2#} {3} plane {4} (own {5})
 parts list
-{1} before {2}
-Agent Classifiers
 
 # src/openc2e/WorldSave.cpp
-part {1} {2} {3} {4} {5} {6#} {7} {8} {9#} {10} anim {11#}
-var {1} near {2#} {3#} {4} {5} {6}
 Zeetures is moving your things to another folder; the world was saved just before.
 Couldn't save the world: {1=}
 Couldn't save the world.
 No world folder is open.
 There is nothing in the world to save.
 This world's saved game could not be read or moved, so saving is off to protect it.
-{1} creatures, {2} eggs, {3} injected objects, {4} other objects, {5} records of the dead (the game stopped {6} ms: {7} for the creatures
 Couldn't create the save folder: {1}
 Couldn't write the save's genomes.
 Couldn't write the save file.
 Couldn't put the new save in place: {1}
-new: simp {1} {2} {3} {4} 0
 creatures could not be made
 This world has been saved since, so the old save stays where it was kept.
 Couldn't put the save back: {1}
 an unknown format: {1}
 not a living C1/C2 creature
-ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
 A test creature from the Breed Builder can't be exported.
 There is no living creature to export.
 Couldn't write {1=}: {2}
@@ -545,9 +420,6 @@ A creature came in from {1=}: a female {2} (the hand holds them; drop them somew
 A creature came in from {1=}: a male {2} (the hand holds them; drop them somewhere).
 {1} came in from {2=}: a female {3} (the hand holds them; drop them somewhere).
 {1} came in from {2=}: a male {3} (the hand holds them; drop them somewhere).
-
-# src/openc2e/alloc_count.h
-{1} (heap)
 
 # src/openc2e/caosException.cpp
 {1}Source information unavailable.
@@ -1022,7 +894,6 @@ Long-haul goals
 Needs Lightning has strange effects (Preferences, World)
 Needs Grendel and ettin personalities (Preferences, World)
 Needs Zeetures weather (Preferences, World)
-\# Zeetures achievements: the first time each was earned, in any world.\n# key, date, world (tab-separated). Each world also keeps its own.
 January
 February
 March
@@ -1048,7 +919,6 @@ this world
 
 # src/openc2e/creatures/Assimilation.cpp
 the collective
-scent {1} fade 0.03\nself smell {2} serve emitter follow bring-food guard {3#} when here>0.05
 a test creature from the Breed Builder
 not alive
 no body to turn
@@ -1085,19 +955,10 @@ no such creature
 it carries no germ
 the director
 a blow
-experiment-assim {1=} {2} {3} {4} {5#} turned - {6}
-experiment-assim {1=} {2} {3} {4} {5#} turned {6} {7}
-experiment-assim {1=} {2} {3} {4} {5#} stopped - {6}
-experiment-assim {1=} {2} {3} {4} {5#} stopped {6} {7}
-experiment-assim {1=} {2} {3} {4} {5#} turning - {6}
-experiment-assim {1=} {2} {3} {4} {5#} turning {6} {7}
 
 # src/openc2e/creatures/BodyDataMatch.cpp
 {1}/{2} ({3#} px)
 {1}, in proportion
-
-# src/openc2e/creatures/BorgNorns.cpp
-borg[ -]?norns?[^\\r\\n]{{0,40}}?\\bv(?:ersion|\\.)?[ ]*([0-9]{{1,2}})(?:\\.([0-9]{{1,2}}))?
 
 # src/openc2e/creatures/BrainProfiles.cpp
 {1}, by {2}
@@ -1135,15 +996,10 @@ Ask me before sharing them
 Share them freely, with my name
 Share and change them, with my name
 Do anything you like with them
-babies,ancients
 Breed Traits
 Sounds
-\# A breed made in Zeetures: what they have beside their pictures and genome\n{1}
 
 # src/openc2e/creatures/Breeding.cpp
-female {1}\nseasonal {2#}\ntemperament
-Trash
-[Trash Info]\nPath=
 only in Creatures 2
 they are not alive
 only a female can carry an egg
@@ -1195,47 +1051,21 @@ we are never alone
 it failed
 I am me
 Became their own person, a day after the collective lost them
-collective met
-collective lost {1=} {2} free
-collective lost {1=} {2} cut
-collective knows {1=} {2} {3}
 
 # src/openc2e/creatures/Creature.cpp
 unknown causes
-Action Script To Neuron Mappings
-{1}(group {2})
-{1}(room {2} x {3}-{4} group {5} world)
-{1}(room {2} x {3}-{4} group {5})
-{1}(no room)
-cabin x {1#}-{2#}
-(foot {1#},{2#}, foot room {3})
-(foot {1#},{2#}, foot room none yet)
-in the rock
 drying out
 born too inbred to live
 organ failure
 organ failure: worn out with age
 organ failure: no energy to work on
 organ failure: harmed by {1}
-[emitter {1#} {2#} {3#} makes {4#}, inverted]
-[emitter {1#} {2#} {3#} makes {4#}]
-[nothing reads the air sense]
 no longer breathes water
 breathes water as well as air
 breathes only water now
 
 # src/openc2e/creatures/CreatureAI.cpp
-the hand went
-asleep or out
-out of earshot of the hand
-reachable now
-reachable then
-distance > 10
-FOR THE QUEEN
 the young
-DEFEND MARKED
-[lobe {1} cell {2#}: dropped]
-[lobe {1} cell {2} -> lobe {3}]
 
 # src/openc2e/creatures/CreatureAgent.cpp
 Norn
@@ -1250,9 +1080,6 @@ Embryo
 # src/openc2e/creatures/CreatureSpeech.cpp
 Worlds
 Base Worlds
-\# this world's preferences: only those changed from the defaults
-\# the preferences each new world starts with (Preferences > Use for new worlds)
-\# Zeetures preferences
 No world is open.
 {1=} (File > Preferences > Load from a file)
 {1=} isn't a Zeetures preferences file.
@@ -1261,7 +1088,6 @@ they were slow to learn "{1}".
 waah!
 eee!
 nnngh!
-told to look at something else
 ...um... {1}
 {1}...um... {2}
 then hit {1}
@@ -1273,8 +1099,6 @@ a cough
 sleeping sickness
 a fever
 {1} (strain {2})
-ab{1}={2} given {3#}
-ill:{1}(antigen {2})
 from the room
 from rotten fruit
 
@@ -1289,11 +1113,6 @@ a walk
 a new place
 {1} (bad; night {2})
 {1} (bad)
-dream moment {1} {2#} {3} {4} {5} {6} {7} {8} {9} {10} {11}
-dream last
-
-# src/openc2e/creatures/Drying.cpp
-> lift at {1#} to {2#} > {3}
 
 # src/openc2e/creatures/Experiments.cpp
 The Cryolab
@@ -1303,7 +1122,6 @@ The cryo cabinet in the domed lab has woken.
 The grendel
 The ettin
 The norn
-held by {1#} {2#} {3}
 less than a minute
 {1} minute
 {1} minutes
@@ -1512,16 +1330,12 @@ Walking tires them sooner.
 no variants
 
 # src/openc2e/creatures/HiveQueen.cpp
-scent hive-queen fade 0.03\nscent hive-hunger fade 0.06\nscent hive-desire fade 0.06\nscent hive-anger fade 0.06\nself:female emit hive-queen 1 when {1}>0\nself:female emit hive-hunger 1 when {2}>0 and 3>{3}\nself:female emit hive-desire 1 when {4}>0 and 13>{5}\nself:female emit hive-anger 1 when {6}>0 and 12>{7}\nself smell hive-hunger chem {8} 24\nself@2-6 smell hive-desire chem {9} 6 when 13<150\nself smell hive-anger chem {10} 6 when 12<150\nself:male@1-6 smell hive-queen serve emitter follow bring-food guard 0.25 when here>0.05 and 3<170 and 6<200\nself:male@1-6 smell hive-hunger serve emitter follow bring-food 0.8 when here>0.05 and 3<170 and 6<200
 Hive queen
 A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 Young queen of a hive
 One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 Hive drone
 One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
-
-# src/openc2e/creatures/HiveSign.cpp
-hive sign
 
 # src/openc2e/creatures/HomeostatMind.cpp
 Pain
@@ -1542,20 +1356,15 @@ Suffocate
 Thirst
 Stress
 action{1}
-the boat came (a boat switch)
-no boat came
 dropped off
 did not set off
 water ahead
 swam there
 did not swim there
 object gone
-statever 9\nvalence {1}\nmood {2}\nepisodes {3}\nstimuli {4}
-homeostat: {1} episodes, valence {2#}, {3} stimuli, {4#} expectations, instincts {5} active {6} dormant
 shy of {1}
 away from {1}
 out of the crowd
-leave:Hunger
 by watching
 did not get
 never ate it
@@ -1568,7 +1377,6 @@ when sense {1}
 (a wall is in the way)
 (no drive change)
 here {1#} W {2#} E {3#} U {4#} D {5#}
-none high
 
 # src/openc2e/creatures/Hopping.cpp
 Does not hop
@@ -1613,10 +1421,6 @@ All species
 Norns and grendels
 Norns and ettins
 Ettins and grendels
-
-# src/openc2e/creatures/KindSounds.cpp
-gyl{1}
-ow!{1}
 
 # src/openc2e/creatures/Kinds.cpp
 the game's grendel genome (gren.gen) was not found
@@ -1718,7 +1522,6 @@ repeated everything they heard
 drew the storms to them
 drew things to them
 came away with a gift
-scent glow-{{self}} spread 0.1 fade 0.1\nself emit glow-{{self}} 2 when night\ngrendel smell glow-{{self}} follow 1.5 when night and awake
 a test
 a broken heart
 {1=} and {2}
@@ -1847,7 +1650,6 @@ rose as Frankenstein's creature ({1})
 stage {1#} not expressed
 
 # src/openc2e/creatures/Medicine.cpp
-medicine cabinet
 its button
 
 # src/openc2e/creatures/MindGenes.cpp
@@ -1932,33 +1734,6 @@ Shuns grendels
 Keeps away from grendels.
 Minds machines
 Drawn to machines, and switches them on.
-
-# src/openc2e/creatures/Nursing.cpp
-another nurser now
-asleep or carried
-no milk left
-nothing left to give
-no nurser now
-rich milk {1} copy, store {2#} of {3#} sips
-rich milk {1} copies, store {2#} of {3#} sips
-kai-type {1}, uses oxytocin {2} (laying {3}), milk route {4}
-nurser {1} (mother, feeds, in contact, nursing)
-nurser {1} (mother, feeds, in contact)
-nurser {1} (mother, feeds, nursing)
-nurser {1} (mother, feeds)
-nurser {1} (mother, comfort only, in contact, nursing)
-nurser {1} (mother, comfort only, in contact)
-nurser {1} (mother, comfort only, nursing)
-nurser {1} (mother, comfort only)
-nurser {1} (wet nurse, feeds, in contact, nursing)
-nurser {1} (wet nurse, feeds, in contact)
-nurser {1} (wet nurse, feeds, nursing)
-nurser {1} (wet nurse, feeds)
-nurser {1} (wet nurse, comfort only, in contact, nursing)
-nurser {1} (wet nurse, comfort only, in contact)
-nurser {1} (wet nurse, comfort only, nursing)
-nurser {1} (wet nurse, comfort only)
-suckling {1} (east {2}), {3}
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -2219,19 +1994,6 @@ Partly inherited
 Pure chance
 Learned from life
 
-# src/openc2e/creatures/Recipes.cpp
-line {1}: {2}
-recipe needs one key
-recipe {1} twice
-'{1}' before any recipe
-option needs a key
-choice before any option
-choice needs a key, a value and a label
-unknown word {1}
-rules not ended with 'end'
-recipe {1}: option {2} has no choices
-recipe {1} has no rules
-
 # src/openc2e/creatures/Relationships.cpp
 a need
 warmed up with me
@@ -2307,25 +2069,11 @@ Grown larger by lightning
 Shrunk by lightning
 Greyed by old age
 Extra-vivid colours while a baby (Preferences > Creatures)
-walled (shut door)
-the agent holding it is gone
-held in the air, unmoved by any script, for 1,500 ticks
 a fall hurt them {1#} times as much.
-stage {1#} female
-stage {1#} male
-dir {1} head pose {2} (own {3}) eyes closed approaching {4}
-dir {1} head pose {2} (own {3}) eyes open approaching {4}
 
 # src/openc2e/creatures/SwimPhysics.h
 have never been in
 swim strongly
-
-# src/openc2e/creatures/Swimming.cpp
-hopped out
-climbed out
-swimming is off
-walks the bed
-shallow, or out of the water
 
 # src/openc2e/creatures/Temperament.cpp
 quick to anger
@@ -2366,14 +2114,6 @@ almost no seasonal rhythm: they live the same all year
 
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
-.test creatures
-
-# src/openc2e/creatures/Thoughts.cpp
-thought symbols
-nightmare bubble
-
-# src/openc2e/creatures/c2eBrain.cpp
-tract {1}->{2}, src neurons {3#}-{4#} #cons {5#}, dest neurons {6#}-{7#} #cons {8#}
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -2385,8 +2125,6 @@ Old
 Senile
 
 # src/openc2e/historyManager.cpp
-Moniker Friendly Names {1#}
-Moniker Friendly Names
 {{kind}}  Norn, Grendel or Ettin\n{{breed}}  the breed of their body, as the Breeder's Kit names it (or their kind)\n{{number}}  the next number for their kind, as 0005;  {{n}}  the same without the zeros\n{{name}}  the next of your own names (below), for their sex\n{{sex}}  Female or Male;  {{s}}  F or M\n{{gen}}  their generation: 1 with no parents on record\n{{mother}}  {{father}}  the first word of their mother's or father's name\n{{season}}  {{year}}  when they hatched\n{{moniker}}  their moniker, as 4XLZ\nA name already taken in this world gets II, III and so on after it.
 {{kind}} {{number}}
 Spring
@@ -2395,10 +2133,7 @@ Autumn
 Winter
 
 # src/openc2e/main.cpp
-CONOUT$
 development build
-engine tick
-between frames
 
 # src/openc2e/openc2eimgui/AchievementsKit.cpp
 By kind
@@ -2556,10 +2291,6 @@ Uninstall it
 Cancel
 
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
-zeetures-breed-builder 1
-part {1} drawEach={2#} auto={3#} percent={4#} mirror={5#} from={6}
-part {1} drawEach={2#} auto={3#} percent={4#} mirror={5#}
-females {1} from=drawn
 Emerald Test Norns
 no drawing facing right with its joints
 no side view with its joints
@@ -2584,7 +2315,6 @@ and {1} more
 Every part needs a side view with its joints placed first, or another breed's in its place. Still to do ({1#} of 14): {2}.
 {1} ({2}, female): {3}.
 {1} ({2}, male): {3}.
-Body Data
 Couldn't write the breed's pictures into {1=}.
 Couldn't write the breed's genome into {1=}.
 Couldn't write the breed's own file into {1=}.
@@ -2645,7 +2375,6 @@ their name (Sapphire Norns)
 Make it
 Open
 Projects are kept in {1=}
-to the steps
 This same breed in the seven simple steps.
 Save
 Cmd
@@ -2661,7 +2390,6 @@ saved {1#} min ago
 {1}, slot {2}
 {1}, slot chosen when installed
 {1}   |   {2}   |   undo kept between sessions
-test in game
 Make the game's pictures and body data for every part and age, and add the breed to your data folder.
 An egg of this breed by the incubator, for good (install the breed first). To try them out for now, use Test in Game.
 One file to share: their pictures, genome, rules, egg, voice, and readme. Others import it in the Hatchery's Breeds tab.
@@ -2774,18 +2502,15 @@ left 1
 left 2
 left 3
 left 4
-made{1}
 Made as long as their body, tail to neck. A lean not drawn is the nearest one, turned to the lean their body has.
 Each bend is your own drawing, placed at its joint; a missing one is the nearest bend turned to fit.
 Turned about the first joint to each of the reference's angles; facing left is mirrored.
 Turned about the first joint to each of the reference's angles; facing left is your own drawing.
 Every face
 green: your drawing   dim: shows another face   click one to draw it
-face{1}
 Facing left is mirrored from facing right, face by face.
 Facing left is drawn face by face.
 Every age of this picture
-age{1}
 drawn
 scaled
 reference
@@ -2798,14 +2523,6 @@ Males and females share everything here: this only chooses who you see, hear, an
 What you change now is the females' alone. In all else they follow the males.
 Females follow the males, but for what they have of their own.
 Females are the same, until you change something with Female on.
-KWWWmMWWWWWKWYyK......
-KWWWWWWWWWWKWWK.......
-KWWWWWWWWWKWKK........
-KWWWWWWWWCKKWK........
-KWWGgWWWWWCWSK........
-KWGgGgWWWCWSCK........
-KWgGgGWWCWCCSK........
-KWWgGWWCMCCSSK........
 Make a new breed: Project > New breed, with a name and a species. Each breed is a project of its own, saved as you go.
 Rules
 Colour
@@ -3028,8 +2745,6 @@ Your copy of the game has none of the breeds they are mixed from, so those parts
 Some of their parts are from {1}, which you do not have: {2}'s take their place. To have them as they were made, install that breed first, then import this again.
 Some of their parts are from {1}, which you do not have: {2}'s take their place. To have them as they were made, install those breeds first, then import this again.
 The parts from your own game couldn't be made ready.
-Images/{1}
-Body Data/{1}
 The breed has no genome to start from (Genome tab).
 Exported {1=} ({2#} MB, {3#} files). Others import it in the Hatchery's Breeds tab.
 Zip files
@@ -3278,27 +2993,6 @@ Babies' food
 Colour tab
 Metabolism
 Immunity
-{1#} asked, {2#} (another moved {3#})
-{1#} asked, {2#}
-of old age
-metabolism -100
-metabolism +100
-immunity -100
-immunity +100
-fertility -100
-fertility +100
-lifespan -100
-lifespan +100
-breathes both
-breathes water
-hunger -100
-hunger +100
-air -100
-every drive +100
-every drive -100
-all of the body +100
-all of the body -100
-milk only (no milk given)
 An ordinary {1}
 The game's {1=}
 Ordinary.
@@ -3821,12 +3515,7 @@ while content
 scent name
 The breed's own scents, and the game's.
 {1}  (the breed's)
-emit {1} {2}
-smell {1} chem {2} {3}
-feel {1} {2}
-smell {1} {2} {3}
 Add this rule
-scent {1} spread 0.12 fade 0.03
 name a scent first
 Their own rules
 For the breed itself, as long as a creature has their head. A rule says who does what, and when.
@@ -4375,7 +4064,6 @@ Next: {1}
 # src/openc2e/openc2eimgui/BreedPacks.cpp
 Boney Grendels
 Creature Labs
-Boney Grendels.exe
 Boney
 Frog Norns V3
 Alex (Norns of the Round Table), from Nornenmeister's V2
@@ -4393,7 +4081,6 @@ Angela Allan
 Goat
 Midsummer Norns
 Martina Hilsenbeck (Nimue) and Amanora; genome by Katira
-45de-Midsummer Norns.zip
 Midsummer
 MerNorns
 Mer
@@ -4403,8 +4090,6 @@ Lop Ear
 El Dorado Norns
 Quetzal
 El Dorado
-curl.exe -fsSL --max-time 600 -A Zeetures -e "{1}" -o "{2}" "{3=}"
-curl -fsSL --max-time 600 -A Zeetures -e {1} -o {2=} {3=}
 Couldn't download {1} (from {2}). You can get it from that page and import it in the Breeder's Kit.
 its pictures are not installed
 Moved {1} norn breed into the norn slots.
@@ -4419,9 +4104,7 @@ Part {1}
 The pictures of {{0}}, saved by Zeetures.\n\nEach folder is a sex, then an age, then a body part. "Far" is the arm or leg\non the side away from you when the creature faces right, "near" the one\ntoward you.\n\nright-1 to right-4   facing right, at the four angles the part turns through\nleft-1 to left-4     facing left, the same\nfront                toward you\nback                 away from you\n\nA creature of an age with no folder here wears the pictures of the nearest\nyounger age that has one, and grows into the next when it is old enough.\n\nA head has these ten for each of its six feelings, with the eyes open and shut.\n\nThe background is see-through. Keep it so, and keep a picture's size if you\nmean it to go back where it came from. The Breed Builder takes these\npictures: Advanced, on the Sprites tab.\n\nThe game's own pictures belong to its makers, and a breed pack's to the people\nwho drew it. Ask them before you share pictures made from theirs.
 This breed has no pictures to save.
 Couldn't make a folder there: {1}
-Read me.txt
 Stopped after {1} pictures: {2=}
-Breed pictures
 {1} pictures
 Saving the pictures of {1}: {2} of {3#} files ...
 Saved {1} pictures of {2} in {3=}. ({4} of its files couldn't be read.)
@@ -4429,16 +4112,12 @@ Saved {1} pictures of {2} in {3=}.
 
 # src/openc2e/openc2eimgui/BreedShelf.h
 Medium
-{1} {2} backwards
 
 # src/openc2e/openc2eimgui/BreedersKit.cpp
-FrogNorn
 Alex (Norns of the Round Table): Frog Norn V3, an overhaul of Nornenmeister's V2 Frog Norns
 Wafuru (pictures, and the milk bottle); genome by Lis Morris
-LopEar
 Alex (Norns of the Round Table), after Wafuru's image and with Wafuru's permission
 Creature Labs, an official Creatures 2 release; updated by Lis Morris
-C1inC2Grendel
 RudeDog (pictures and body data, the female's mended here); genome by Zeetures, from the game's own grendel
 Female grendel, {1}
 Female grendel, ?
@@ -4637,7 +4316,6 @@ Point it at {1} (slot {2})
 Install
 Skip This One
 left out: {1}
-first, still
 %s (%d breed%s)
 Pick a breed to see it.
 Installed in your data folder, in place of the game's
@@ -4703,12 +4381,10 @@ Reproductive
 
 # src/openc2e/openc2eimgui/Breeds.cpp
 {1} breed {2}
-\# Breeds imported in openC2e (Breeder's Kit): species|slot|name|source|genome|files|the pack's own slot, if moved
 not an imported breed in another set
 not an imported breed, or not a new slot
 {1} slot {2} is taken
 couldn't copy {1}: {2}
-CGenome
 
 # src/openc2e/openc2eimgui/C2EyeView.cpp
 going to
@@ -4782,7 +4458,6 @@ Changes
 Changes made in the Owner's Kit
 The world
 Something new unlocked
-Openc2eKit
 Help: {1}
 No creature is selected. Pick one from the list above, or click a creature in the world.
 no photo yet
@@ -4873,7 +4548,6 @@ Health: choose a creature to see how they are
 World saved.
 Zeetures preferences (txt)
 Preferences
-{1=} preferences.txt
 Saved to {1=}.
 Load preferences?
 Give {1=} the preferences in "{2=}"?
@@ -5004,13 +4678,6 @@ There is already a place called "{1}": OK moves it here.
 All six places are named: type one's name to move it here, or remove one first.
 To remove a place: Camera > Remove Favourite Place.
 {1} toolbar: drag to move it
-mouse {1#},{2#} hovered {3} system pointer shown; hand at {4#},{5#} on screen (world {6},{7}) covered by {8}; camera {9},{10} => {11}
-mouse {1#},{2#} hovered {3} system pointer hidden; hand at {4#},{5#} on screen (world {6},{7}) covered by {8}; camera {9},{10} => {11}
-following
-carrying
-visible
-NO POINTER
-MainMenuBar
 Next
 Next Creature: select the next creature in the world
 Eye View
@@ -5273,6 +4940,8 @@ Example: {1}
 Creatures already named keep their names.
 A custom mixture holds 255 cc in all
 Ticked, the Syringe's Custom mixtures share 255 cc between their chemicals, so the more\nchemicals in one, the less of each. Saved ones that hold more are scaled down to fit when used.\nUnticked, each chemical can have up to 255 cc. The game's own mixtures are as they always were.
+{1} (Language)
+The language of the menus, kits, and notices, in every world on this computer.\nThe Help is in English for now. The words creatures learn and speak are chosen in the Words tab.
 Letters in the world
 Fusion Pixel, 10 pixels
 Fusion Pixel, 12 pixels
@@ -5652,7 +5321,6 @@ Everything else in the world, by the kinds creatures know (click one to analyse 
 Number
 To eat
 Click to analyse one
-census kind
 {1}: analyse which?
 {1#} in the world
 None left
@@ -5706,9 +5374,6 @@ It would help {1#} of the {2#} creatures now.
 Poisonous
 Very filling
 A little food
-[{1} {2} pose {3} if
-[{1} {2} pose {3}
-[{1} {2} if
 Click to analyse it
 Choose an object
 click an object in the world
@@ -5865,17 +5530,10 @@ Photo {1}
 Made an egg from {1}.
 {1} is not a Creatures 2 genome, egg, or exported creature.
 no genome
-new: simp eggs 8 {1} 2000 0
-pose 0
-new: gene tokn {1} tokn {2} obv0
-tick 2400
-mvto {1} 750
 There is no incubator in this world.
 There is an egg in the incubator already.
 The incubator is closed: the world has as many creatures as it allows.
 The egg has no genome.
-pose 0\nsetv cls2 2 5 2\nsetv attr 195
-mvto var0 var1\nsetv grav 1
 The egg was not made.
 The {1} egg is in the incubator, hatching now.
 Couldn't place the {1} egg: {2}
@@ -5934,8 +5592,6 @@ At the limit
 Breeding off
 Breeding off for {1}
 Set in File > Preferences > World
-new: gene tokn {1} tokn {2} var9 new: crea var9 {3} mvto {4} {5} ages {6}
-{1#},{2#}+{3}x{4} (unid {5})
 Restore the Hatchery
 Breeds
 
@@ -6142,7 +5798,6 @@ Lower 10 layers
 Lower 50 layers
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
-ObjectLockMenu
 Unlock
 Lock
 Enable
@@ -6734,7 +6389,6 @@ A mixture
 One chemical
 Custom
 Make a mixture of any chemicals, in any amounts, and save it to use again
-sort{1}
 Type part of a chemical's name or its number to list the chemicals that match, from every group.\nEnter picks the first one.
 Yours
 Scaled down to fit the syringe's {1#} cc (made with {2#} cc).
@@ -6786,8 +6440,6 @@ Previous
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 
 # src/openc2e/openc2eimgui/Updater.cpp
-curl.exe -fsSL --max-time {1} -A Zeetures -o "{2}" "{3=}"
-curl -fsSL --max-time {1} -A Zeetures -o {2=} {3=}
 Zeetures could not reach GitHub to check for a new version.
 The download did not match what it should be, so it was thrown away.
 Zeetures could not download the new version.
@@ -6816,23 +6468,10 @@ Check for updates
 When Zeetures starts, and every six hours while it runs
 Install updates automatically
 Download new versions without asking, and install them when you quit
-ZeeturesRunning
 Check for Updates...
 Check for updates automatically
 This copy cannot update itself: get new versions from the download page
 Check for updates now
-/SILENT /SUPPRESSMSGBOXES /NORESTART /NOCANCEL
-while kill -0
-2>/dev/null; do sleep 0.5; done
-mnt=$(mktemp -d)
-if hdiutil attach -nobrowse -readonly -mountpoint "$mnt"
-&& rm -rf
-&& ditto "$mnt/Zeetures.app"
-&& mv
-hdiutil detach "$mnt" >/dev/null 2>&1; rmdir "$mnt"; rm -f
-open {1} --args --world {2}
-hdiutil detach "$mnt" >/dev/null 2>&1; open
-/bin/sh {1=} >/dev/null 2>&1 &
 
 # src/openc2e/openc2eimgui/WordEditor.cpp
 As creatures and the computers show it
@@ -6863,7 +6502,6 @@ What to do
 Things
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
-TeachingComputerWords
 Verb computer: choose a word
 Feelings computer: choose a word
 For {1=} ({2})
@@ -6872,13 +6510,8 @@ ticked: knows it; dotted: learning it
 Click a word: the computer turns to it, shows it, and says it.
 
 # src/openc2e/openc2eimgui/WorldChooser.cpp
-zeetures-world-lock 1
-compatdata/1818340/pfx/drive_c/users/steamuser/Documents/Creatures/Creatures 2
-Documents
 Couldn't save the base world: {1}
 There is already a base world with that name.
-.saving {1}
-.old {1}
 Couldn't replace the base world: {1}
 {1=}  (your base world)
 Eden  (a fresh Albia)

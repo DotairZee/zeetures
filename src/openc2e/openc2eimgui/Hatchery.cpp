@@ -53,6 +53,7 @@
 #include "fileformats/c16Image.h"
 #include "fileformats/pngImage.h"
 #include "EmbeddedFiles.h"
+#include "UiLanguage.h"
 #include "common/io/SpanReader.h"
 #include "common/backend/Backend.h"
 #include "creatures/BreedSlots.h"
@@ -688,7 +689,7 @@ struct NurseryLabel {
 static std::map<std::pair<std::string, bool>, NurseryLabel> s_labels;
 
 static float TextWidth(ImFont* f, const std::string& s) {
-	return f->CalcTextSizeA(f->FontSize, FLT_MAX, 0, s.c_str()).x;
+	return f->CalcTextSizeA(f->FontSize, FLT_MAX, 0, UiLanguage::shown(s).c_str()).x;
 }
 
 static std::vector<std::string> WrapWords(const std::string& name, ImFont* f, float maxw) {
@@ -854,7 +855,7 @@ static bool EggMatches(const C2EggInfo& egg) {
 	if (!s_search[0])
 		return true;
 	std::string q = to_ascii_lowercase(std::string(s_search));
-	return to_ascii_lowercase(egg.breed).find(q) != std::string::npos || to_ascii_lowercase(egg.label).find(q) != std::string::npos;
+	return to_ascii_lowercase(UiLanguage::searched(egg.breed)).find(q) != std::string::npos || to_ascii_lowercase(UiLanguage::searched(egg.label)).find(q) != std::string::npos;
 }
 
 // the eggs on a shelf that match the search, in the chosen order

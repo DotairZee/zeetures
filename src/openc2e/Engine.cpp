@@ -102,7 +102,6 @@
 #include "SoundManager.h"
 #include "SpritePart.h"
 #include "MapEdits.h"
-#include "UiLanguage.h"
 #include "World.h"
 #include "Yoyo.h"
 #include "creatures/LookAhead.h"
@@ -5361,8 +5360,6 @@ void Engine::shutdown() {
 	// (1) the audio backend gets shut down and (2) this engine object is
 	// destructed which may happen after audio backend statics get destructed
 	musicmanager.reset();
-
-	UiLanguage::writeLog();
 
 	// backends should be okay to kill now
 	get_audio_backend()->shutdown();

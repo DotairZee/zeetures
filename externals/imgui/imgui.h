@@ -997,6 +997,9 @@ namespace ImGui
     // a text drawn in less room than it needs (the check of the languages; may be NULL)
     typedef void (*TextCutFn)(const char* text, const char* text_end, float needs, float has);
     extern IMGUI_API TextCutFn g_TextCut;
+    // every text drawn, and where (a developer aid that presses buttons by name; may be NULL)
+    typedef void (*TextDrawnFn)(const char* text, const char* text_end, const ImVec2& pos, const ImVec4& clip);
+    extern IMGUI_API TextDrawnFn g_TextDrawn;
     IMGUI_API ImVec2        CalcTextSize(const char* text, const char* text_end = NULL, bool hide_text_after_double_hash = false, float wrap_width = -1.0f);
 
     // Color Utilities

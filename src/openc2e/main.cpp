@@ -24,6 +24,8 @@
 #include "PathResolver.h"
 #include "creatures/TestCreatures.h"
 #include "DataFolder.h"
+#include "UiLanguage.h"
+#include "UiLanguageBoxes.h"
 #include "common/backtrace.h"
 #include "common/Exception.h"
 #include "sdlbackend/SDLBackend.h"
@@ -128,7 +130,7 @@ static void fatalError(const std::string& message) {
 	fflush(stdout);
 	fflush(stderr);
 	if (!hasTerminal())
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures", message.c_str(), nullptr);
+		UiLanguage::simpleBox(SDL_MESSAGEBOX_ERROR, "Zeetures", message.c_str(), nullptr);
 }
 
 static std::filesystem::path s_logPath; // (zeetures-log.txt when the output goes there)
@@ -323,6 +325,7 @@ int main(int argc, char* argv[]) {
 	});
 
 	ClipRecorder::beforeQuit(); // (a clip being recorded: ClipRecorder.h)
+	UiLanguage::writeLog(); // (a developer aid)
 
 	// C1/C2: once the world is saved, end at once. Tearing the world and
 	// the audio down after the save gained nothing and could hang: on

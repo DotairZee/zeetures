@@ -40,7 +40,7 @@ SKIP_DIRS = ("src/tools/", "src/openc2e/tests/", "src/openc2e/caos/", "src/filef
              "src/openc2e/madeart/", "src/common/", "src/sdlbackend/")
 SKIP_FILES = {"SFCFile.cpp", "caosScript.cpp", "caosVM.cpp", "caosparser.cpp", "caosValue.cpp", "dialect.cpp", "Catalogue.cpp",
               "bytecode.cpp", "CreatureGrapher.cpp", "BrainViewer.cpp", "PathResolver.cpp", "MainMenu.cpp", "prayManager.cpp",
-              "UiLanguage.cpp", "UiLanguageCatalogue.cpp", "BreedBuilderRules.inc", "MusicManager.cpp", "PixelText.cpp", "Port.cpp"}
+              "UiLanguage.cpp", "UiLanguageCatalogue.cpp", "UiTour.cpp", "BreedBuilderRules.inc", "MusicManager.cpp", "PixelText.cpp", "Port.cpp"}
 
 # calls whose arguments are never shown
 SKIP_CALLS = set("""fmt::print print printf fprintf sscanf fscanf devenv getenv std::getenv readPlayerSetting writePlayerSetting forgetPlayerSetting
@@ -723,6 +723,7 @@ def cmd_add(args):
     entries, head = read_language(args.code)
     table = {(w, e): t for w, e, t in entries}
     added = 0
+    hidden = read_list(NOT_SHOWN)
     for f in args.file:
         d = pathlib.Path(f)
         numbers = {}
@@ -741,10 +742,16 @@ def cmd_add(args):
             if e is None:
                 print(f"{f}: no text {m.group(1)}")
                 continue
+            if m.group(2) == "-":  # never shown to a player
+                table.pop(("", e), None)
+                hidden.append(e)
+                continue
             table[("", e)] = "=" if m.group(2) == "=" else unesc(m.group(2))
             added += 1
     write_language(args.code, [(w, e, t) for (w, e), t in table.items()], head)
-    print(f"{added} added")
+    if hidden:
+        NOT_SHOWN.write_text("# Text in the source that no player sees (logs, tests, the developer's own aids).\n" + "".join(esc(s) + "\n" for s in sorted(set(hidden))))
+    print(f"{added} added, {len(set(hidden))} never shown")
 
 
 def cmd_tidy(args):

@@ -1,0 +1,336 @@
+# Text in the source that no player sees (logs, tests, the developer's own aids).
+\# A breed made in Zeetures: what they have beside their pictures and genome\n{1}
+\# Breeds imported in openC2e (Breeder's Kit): species|slot|name|source|genome|files|the pack's own slot, if moved
+\# Zeetures achievements: the first time each was earned, in any world.\n# key, date, world (tab-separated). Each world also keeps its own.
+\# Zeetures preferences
+\# the preferences each new world starts with (Preferences > Use for new worlds)
+\# this world's preferences: only those changed from the defaults
+&& ditto "$mnt/Zeetures.app"
+&& mv
+&& rm -rf
+'{1}' before any recipe
+(foot {1#},{2#}, foot room none yet)
+(foot {1#},{2#}, foot room {3})
+.old {1}
+.saving {1}
+.test creatures
+.wine/drive_c/GOG Games
+.wine/drive_c/Program Files
+.wine/drive_c/Program Files (x86)
+/SILENT /SUPPRESSMSGBOXES /NORESTART /NOCANCEL
+/bin/sh {1=} >/dev/null 2>&1 &
+2>/dev/null; do sleep 0.5; done
+45de-Midsummer Norns.zip
+=== scrp
+> lift at {1#} to {2#} > {3}
+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
+Action Script To Neuron Mappings
+Agent Classifiers
+Backspace to empty
+Backups
+Body Data
+Body Data/{1}
+Boney Grendels.exe
+Breed pictures
+C1/C2: don't save the world automatically on quit or when switching worlds
+C1/C2: don't show the world chooser; load the game's Eden.sfc as before
+C1/C2: open the named world from the Worlds folder (skips the world chooser)
+C1inC2Grendel
+C:\\GOG Games
+CGenome
+CONOUT$
+Catalogue
+Couldn't auto-detect game type from data path {{:?}}
+Creatures 1
+Creatures 3.catalogue
+Creatures Adventures.catalogue
+DEFEND MARKED
+DefaultVoice
+Disable all sounds
+Display help on command-line options
+Display openc2e version
+Docking Station.catalogue
+Documents
+Documents/openc2e Data
+Don't run the game, just execute scripts
+Enable autokill
+Enable autostop (or disable it, for CV)
+FOR THE QUEEN
+FrogNorn
+GOG Galaxy
+Games
+Games/Creatures The Albian Years
+Genetics
+Images
+Images/{1}
+InstallPath
+KWGgGgWWWCWSCK........
+KWWGgWWWWWCWSK........
+KWWWWWWWWCKKWK........
+KWWWWWWWWWKWKK........
+KWWWWWWWWWWKWWK.......
+KWWWmMWWWWWKWYyK......
+KWWgGWWCMCCSSK........
+KWgGgGWWCWCCSK........
+Library/Application Support/Steam
+Library/Application Support/Steam/Steam.AppBundle/Steam/Contents/MacOS/steamapps/content/app_1818340/depot_1818341
+LopEar
+MainMenuBar
+Moniker Friendly Names
+Moniker Friendly Names {1#}
+My Games
+NO POINTER
+ObjectLockMenu
+Openc2eKit
+Palettes
+Pointer Information
+ProgramFiles
+ProgramFiles(x86)
+Read me.txt
+Return
+Sea Monkeys.catalogue
+Select the audio backend (options: {1}); default is {2}
+Select the backend (options: {1}); default is {2}
+Select the language; default is '{1}'
+Set the game name
+Sets or adds a path or COS file to bootstrap from
+Sets or adds a path to a data directory
+Steam
+SteamPath
+TeachingComputerWords
+The creature mind for C1/C2 creatures (options: {1}, original); default homeostat, Zeetures's own; original is openc2e's unfinished copy of the original brain
+Trash
+Voice cache
+ZeeturesRunning
+[Trash Info]\nPath=
+[emitter {1#} {2#} {3#} makes {4#}, inverted]
+[emitter {1#} {2#} {3#} makes {4#}]
+[lobe {1} cell {2#}: dropped]
+[lobe {1} cell {2} -> lobe {3}]
+[nothing reads the air sense]
+[{1} {2} if
+[{1} {2} pose {3}
+[{1} {2} pose {3} if
+ab{1}={2} given {3#}
+age{1}
+air -100
+all of the body +100
+all of the body -100
+another nurser now
+asleep or carried
+asleep or out
+babies,ancients
+between frames
+blackboard text at {1} {2} words
+borg[ -]?norns?[^\\r\\n]{{0,40}}?\\bv(?:ersion|\\.)?[ ]*([0-9]{{1,2}})(?:\\.([0-9]{{1,2}}))?
+breathes both
+breathes water
+button {1#} of lift at ({2#},{3#})
+c1-waydown (closing)
+c1-waydown (opening)
+cabin x {1#}-{2#}
+carrying
+census kind
+choice before any option
+choice needs a key, a value and a label
+climbed out
+collective knows {1=} {2} {3}
+collective lost {1=} {2} cut
+collective lost {1=} {2} free
+collective met
+compatdata/1818340/pfx/drive_c/users/steamuser/Documents/Creatures/Creatures 2
+curl -fsSL --max-time 600 -A Zeetures -e {1} -o {2=} {3=}
+curl -fsSL --max-time {1} -A Zeetures -o {2=} {3=}
+curl.exe -fsSL --max-time 600 -A Zeetures -e "{1}" -o "{2}" "{3=}"
+curl.exe -fsSL --max-time {1} -A Zeetures -o "{2}" "{3=}"
+d,data-path
+data path {{:?}} doesn't exist
+data path {{:?}} not found
+dir {1} head pose {2} (own {3}) eyes closed approaching {4}
+dir {1} head pose {2} (own {3}) eyes open approaching {4}
+director hurt
+distance > 10
+dream last
+dream moment {1} {2#} {3} {4} {5} {6} {7} {8} {9} {10} {11}
+emit {1} {2}
+engine tick
+engine update after the world tick
+every drive +100
+every drive -100
+experiment-assim {1=} {2} {3} {4} {5#} stopped - {6}
+experiment-assim {1=} {2} {3} {4} {5#} stopped {6} {7}
+experiment-assim {1=} {2} {3} {4} {5#} turned - {6}
+experiment-assim {1=} {2} {3} {4} {5#} turned {6} {7}
+experiment-assim {1=} {2} {3} {4} {5#} turning - {6}
+experiment-assim {1=} {2} {3} {4} {5#} turning {6} {7}
+face{1}
+failed to load audio clip {{:?}}
+feel {1} {2}
+female {1}\nseasonal {2#}\ntemperament
+females {1} from=drawn
+fertility +100
+fertility -100
+first, still
+focus cleared
+focus taken by {1#} {2#} {3#} part {4}
+following
+gravity for
+gyl{1}
+handmoved {1} {2} {3} {4} {5} {6} {7} hp {8} p {9}
+hdiutil detach "$mnt" >/dev/null 2>&1; open
+hdiutil detach "$mnt" >/dev/null 2>&1; rmdir "$mnt"; rm -f
+held by {1#} {2#} {3}
+held in the air, unmoved by any script, for 1,500 ticks
+hive sign
+homeostat: {1} episodes, valence {2#}, {3} stimuli, {4#} expectations, instincts {5} active {6} dormant
+hopped out
+hunger +100
+hunger -100
+if hdiutil attach -nobrowse -readonly -mountpoint "$mnt"
+ill:{1}(antigen {2})
+immunity +100
+immunity -100
+in the rock
+internal animation error: tried looping back to frame {1#} but that is beyond animation size {2#}
+iscr,{1}
+its carrier {1#} {2#} {3}
+kai-type {1}, uses oxytocin {2} (laying {3}), milk route {4}
+knob {1} spot {2} msg {3#} mask {4#}
+leave:Hunger
+lifespan +100
+lifespan -100
+lift cabin {1} {2} {3} {4} align {5#} stops
+line {1}: {2}
+lock for
+made{1}
+medicine cabinet
+metabolism +100
+metabolism -100
+milk only (no milk given)
+mnt=$(mktemp -d)
+moniker {1} stage {2#} female
+moniker {1} stage {2#} female dead
+moniker {1} stage {2#} male
+moniker {1} stage {2#} male dead
+mouse {1#},{2#} hovered {3} system pointer hidden; hand at {4#},{5#} on screen (world {6},{7}) covered by {8}; camera {9},{10} => {11}
+mouse {1#},{2#} hovered {3} system pointer shown; hand at {4#},{5#} on screen (world {6},{7}) covered by {8}; camera {9},{10} => {11}
+mvto var0 var1\nsetv grav 1
+mvto {1} 750
+new: gene tokn {1} tokn {2} obv0
+new: gene tokn {1} tokn {2} var9 new: crea var9 {3} mvto {4} {5} ages {6}
+new: simp eggs 8 {1} 2000 0
+new: simp {1} {2} {3} {4} 0
+nightmare bubble
+no boat came
+no milk left
+no nurser now
+none high
+nothing left to give
+nurser {1} (mother, comfort only)
+nurser {1} (mother, comfort only, in contact)
+nurser {1} (mother, comfort only, in contact, nursing)
+nurser {1} (mother, comfort only, nursing)
+nurser {1} (mother, feeds)
+nurser {1} (mother, feeds, in contact)
+nurser {1} (mother, feeds, in contact, nursing)
+nurser {1} (mother, feeds, nursing)
+nurser {1} (wet nurse, comfort only)
+nurser {1} (wet nurse, comfort only, in contact)
+nurser {1} (wet nurse, comfort only, in contact, nursing)
+nurser {1} (wet nurse, comfort only, nursing)
+nurser {1} (wet nurse, feeds)
+nurser {1} (wet nurse, feeds, in contact)
+nurser {1} (wet nurse, feeds, in contact, nursing)
+nurser {1} (wet nurse, feeds, nursing)
+of old age
+open {1} --args --world {2}
+option needs a key
+out of earshot of the hand
+ow!{1}
+part {1} drawEach={2#} auto={3#} percent={4#} mirror={5#}
+part {1} drawEach={2#} auto={3#} percent={4#} mirror={5#} from={6}
+part {1} {2} img {3} z {4} at +{5},+{6} first {7} base {8} pose {9}
+part {1} {2} {3} {4} {5} {6#} {7} {8} {9#} {10} anim {11#}
+pose 0
+pose 0\nsetv cls2 2 5 2\nsetv attr 195
+reachable now
+reachable then
+recipe needs one key
+recipe {1} has no rules
+recipe {1} twice
+recipe {1}: option {2} has no choices
+rich milk {1} copies, store {2#} of {3#} sips
+rich milk {1} copy, store {2#} of {3#} sips
+room {1} line {2#} floorvalue {3#}
+rules not ended with 'end'
+scent glow-{{self}} spread 0.1 fade 0.1\nself emit glow-{{self}} 2 when night\ngrendel smell glow-{{self}} follow 1.5 when night and awake
+scent hive-queen fade 0.03\nscent hive-hunger fade 0.06\nscent hive-desire fade 0.06\nscent hive-anger fade 0.06\nself:female emit hive-queen 1 when {1}>0\nself:female emit hive-hunger 1 when {2}>0 and 3>{3}\nself:female emit hive-desire 1 when {4}>0 and 13>{5}\nself:female emit hive-anger 1 when {6}>0 and 12>{7}\nself smell hive-hunger chem {8} 24\nself@2-6 smell hive-desire chem {9} 6 when 13<150\nself smell hive-anger chem {10} 6 when 12<150\nself:male@1-6 smell hive-queen serve emitter follow bring-food guard 0.25 when here>0.05 and 3<170 and 6<200\nself:male@1-6 smell hive-hunger serve emitter follow bring-food 0.8 when here>0.05 and 3<170 and 6<200
+scent {1} fade 0.03\nself smell {2} serve emitter follow bring-food guard {3#} when here>0.05
+scent {1} spread 0.12 fade 0.03
+script {1} {2} {3} {4} (no owner: CAOS from outside)
+script {1} {2} {3} {4} ({5})
+script {1} {2} {3} {4} of {5#} {6#} {7} at {8#},{9#}
+shallow, or out of the water
+smell {1} chem {2} {3}
+smell {1} {2} {3}
+sort{1}
+sprite {1} first {2} plane {3} bhvr {4} {5}
+stage {1#} female
+stage {1#} male
+statever 9\nvalence {1}\nmood {2}\nepisodes {3}\nstimuli {4}
+steamapps/common/Creatures The Albian Years
+suckling {1} (east {2}), {3}
+swimming is off
+test in game
+the agent holding it is gone
+the boat came (a boat switch)
+the engine
+the hand went
+thought symbols
+tick 2400
+time,world tick,season,year,creatures
+time,world tick,season,year,creatures,hungry,starving,adults,adults hungry,eggs,food in reach,died starving,died drowning,died old,died other
+to the steps
+told to look at something else
+tract {1}->{2}, src neurons {3#}-{4#} #cons {5#}, dest neurons {6#}-{7#} #cons {8#}
+unknown word {1}
+var {1} near {2#} {3#} {4} {5} {6}
+vehicle cabin {1} {2} {3} {4}
+visible
+walks the bed
+walled (shut door)
+while kill -0
+wrt+
+zeetures weather clouds
+zeetures weather flood
+zeetures weather fog
+zeetures weather frost
+zeetures weather hail
+zeetures weather ice
+zeetures weather leaves
+zeetures weather puddle
+zeetures weather rainbow
+zeetures weather snow
+zeetures weather strike glow
+zeetures weather strike light
+zeetures weather warmth
+zeetures-breed-builder 1
+zeetures-world-lock 1
+{1#} asked, {2#}
+{1#} asked, {2#} (another moved {3#})
+{1#} {2#} {3} plane {4} (own {5})
+{1#} {2#} {3} plane {4} (own {5}, carried)
+{1#} {2#} {3} plane {4} (own {5}, carried, in a vehicle)
+{1#} {2#} {3} plane {4} (own {5}, in a vehicle)
+{1#},{2#}+{3}x{4} (unid {5})
+{1=} f - w {2} 1 cryolab - - 0
+{1=} f - w {2} 1 cryolab - {3#},{4#} 0
+{1=} preferences.txt
+{1} (heap)
+{1} before {2}
+{1} creatures, {2} eggs, {3} injected objects, {4} other objects, {5} records of the dead (the game stopped {6} ms: {7} for the creatures
+{1} {2} backwards
+{1}(group {2})
+{1}(no room)
+{1}(room {2} x {3}-{4} group {5} world)
+{1}(room {2} x {3}-{4} group {5})

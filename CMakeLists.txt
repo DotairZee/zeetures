@@ -327,7 +327,9 @@ add_library(openc2e_core OBJECT
 	${GEN}/embedded_wordlists.cpp
 	${GEN}/embedded_languages.cpp
 	src/openc2e/UiLanguage.cpp
+	src/openc2e/UiLanguageBoxes.cpp
 	src/openc2e/UiLanguageCatalogue.cpp
+	src/openc2e/UiTour.cpp
 	src/openc2e/Additions.cpp
 	src/openc2e/C1Layer.cpp
 	src/openc2e/HandMovable.cpp

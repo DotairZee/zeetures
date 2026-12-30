@@ -10,6 +10,7 @@
 // Player-visible text: British spelling.
 
 #include "C2Kits.h"
+#include "UiLanguage.h"
 #include "C2KitsInternal.h"
 #include "Engine.h"
 #include "World.h"
@@ -234,7 +235,7 @@ void drawList(bool dead, int genus) {
 	auto found = [&](const std::string& name, const std::string& says) {
 		if (want.empty())
 			return true;
-		std::string s = name + "\n" + says;
+		std::string s = UiLanguage::searched(name) + "\n" + UiLanguage::searched(says);
 		std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
 		return s.find(want) != std::string::npos;
 	};

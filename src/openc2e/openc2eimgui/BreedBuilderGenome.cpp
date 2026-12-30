@@ -28,6 +28,7 @@
 #include "C2KitsInternal.h"
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
+#include "UiLanguage.h"
 #include "World.h"
 #include "common/devenv.h"
 #include "creatures/CreatureAgent.h"
@@ -1917,7 +1918,7 @@ void QuirksPage() {
 	for (int o = 0; o < 4; o++) {
 		std::vector<int> of;
 		for (int q = 0; q < Quirks::QUIRKS; q++)
-			if (Quirks::origin(q) == o && Quirks::fits(q, s_proj.species + 1) && (!onlySet || t.quirks.count(Quirks::key(q))) && (want.empty() || lower(std::string(Quirks::name(q)) + " " + Quirks::says(q)).find(want) != std::string::npos))
+			if (Quirks::origin(q) == o && Quirks::fits(q, s_proj.species + 1) && (!onlySet || t.quirks.count(Quirks::key(q))) && (want.empty() || lower(UiLanguage::searched(Quirks::name(q)) + " " + UiLanguage::searched(Quirks::says(q))).find(want) != std::string::npos))
 				of.push_back(q);
 		if (of.empty())
 			continue;
@@ -2098,7 +2099,7 @@ void EveryGene() {
 		if ((kind && g.b[0] != kind - 1) || (changedOnly && !g.byHand && g.why.empty()))
 			continue;
 		if (!want.empty()) {
-			std::string text = std::string(KindOf(g)) + " " + says[i];
+			std::string text = UiLanguage::searched(KindOf(g)) + " " + UiLanguage::searched(says[i]);
 			std::transform(text.begin(), text.end(), text.begin(), ::tolower);
 			if (text.find(want) == std::string::npos)
 				continue;

@@ -80,6 +80,7 @@
 #include "Openc2eImGui.h"
 #include "common/UiPointer.h"
 #include "Scriptorium.h"
+#include "UiLanguage.h"
 #include "caosVM.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/peFile.h"
@@ -149,7 +150,7 @@ static bool ToolButton(TextureRect icon, bool enabled, const char* label) {
 	const ImGuiStyle& st = ImGui::GetStyle();
 	ImFont* font = ImGui::GetFont();
 	float fs = ImGui::GetFontSize(); // (the pixel font does not scale cleanly)
-	ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0, label);
+	ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0, UiLanguage::shown(label).c_str());
 	ImVec2 p = ImGui::GetCursorScreenPos();
 	float bw = icon.w + st.FramePadding.x * 2, bh = icon.h + st.FramePadding.y * 2;
 	float w = std::max(bw, ts.x + 6);
@@ -2662,7 +2663,7 @@ static void DrawKeysPreferences() {
 				if (ImGui::BeginChild("actions", ImVec2(300, ImGui::GetTextLineHeightWithSpacing() * 8.5f))) {
 					const char* group = "";
 					for (int a = 0; a < (int)acts.size(); a++) {
-						std::string ln = acts[a].name;
+						std::string ln = UiLanguage::searched(acts[a].name);
 						for (auto& c : ln)
 							c = (char)std::tolower((unsigned char)c);
 						if (!q.empty() && ln.find(q) == std::string::npos)
@@ -3400,6 +3401,31 @@ static void DrawPreferences() {
 		}
 		if (tab("Display")) {
 			scroll("Display");
+			// the program's own text (owner, 2026-12-30; UiLanguage.h). Named
+			// in English too, for whoever cannot read the language chosen.
+			ImGui::SeparatorText("Language##ui");
+			{
+				const std::string now = UiLanguage::current();
+				std::string name = now;
+				for (auto& c : UiLanguage::choices())
+					if (c.code == now)
+						name = c.name;
+				const std::string head = UiLanguage::shown("Language");
+				ImGui::SetNextItemWidth(250);
+				bool open;
+				{
+					const ImGui::TextAsIs asIs; // (each language's name in itself)
+					open = ImGui::BeginCombo((head == "Language" ? head + "###uilanguage" : head + " (Language)###uilanguage").c_str(), name.c_str());
+					if (open) {
+						for (auto& c : UiLanguage::choices())
+							if (ImGui::Selectable(c.name.c_str(), c.code == now))
+								UiLanguage::choose(c.code);
+						ImGui::EndCombo();
+					}
+				}
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("The language of the menus, kits, and notices, in every world on this computer.\nThe Help is in English for now. The words creatures learn and speak are chosen in the Words tab.");
+			}
 			ImGui::SeparatorText("Letters in the world");
 			{
 				// speech bubbles, the teaching computers, notices (PixelText)

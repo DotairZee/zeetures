@@ -22,6 +22,7 @@
 #include "GameFolder.h"
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
+#include "UiLanguageBoxes.h"
 #include "World.h"
 #include "WorldChooser.h"
 #include "WorldSave.h"
@@ -561,7 +562,7 @@ void PollFilesPreferences() {
 		if (!chooserAnswer(what, folder, chooserFailed))
 			continue;
 		if (chooserFailed)
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures", fmt::format("This computer has no folder chooser Zeetures can use ({}).", SDL_GetError()).c_str(), ImGuiUtils::DialogParent());
+			UiLanguage::simpleBox(SDL_MESSAGEBOX_ERROR, "Zeetures", fmt::format("This computer has no folder chooser Zeetures can use ({}).", SDL_GetError()).c_str(), ImGuiUtils::DialogParent());
 		else if (!folder.empty())
 			openAsk(what == ASK_BACKUPS, folder, false);
 	}

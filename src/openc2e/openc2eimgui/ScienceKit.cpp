@@ -11,6 +11,7 @@
 #include "creatures/BreedSlots.h"
 #include "creatures/CreatureSpeech.h"
 #include "PathResolver.h"
+#include "UiLanguage.h"
 #include "common/backend/Backend.h"
 #include "World.h"
 #include "creatures/oldCreature.h"
@@ -465,7 +466,7 @@ static void BiochemistryPage() {
 			every.insert(members.begin(), members.end());
 		std::vector<int> found;
 		for (int ch : every)
-			if (ch != 0 && (lowerCase(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
+			if (ch != 0 && (lowerCase(UiLanguage::searched(chemName(ch))).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
 				found.push_back(ch);
 		listed = groupChemicals(found);
 	}
@@ -881,7 +882,7 @@ static void SyringePage() {
 				every.insert(members.begin(), members.end());
 			std::vector<int> found;
 			for (int ch : every)
-				if (ch != 0 && (lowerCase(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
+				if (ch != 0 && (lowerCase(UiLanguage::searched(chemName(ch))).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
 					found.push_back(ch);
 			listed = groupChemicals(found);
 		}

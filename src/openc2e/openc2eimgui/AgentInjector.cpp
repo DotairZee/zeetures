@@ -23,6 +23,7 @@
 #include "Engine.h"
 #include "FileDialogs.h"
 #include "ImGuiUtils.h"
+#include "UiLanguage.h"
 #include "World.h"
 #include "common/backend/Backend.h"
 #include "common/backend/BackendTexture.h"
@@ -887,8 +888,8 @@ void DrawAgentInjector() {
 			auto& o = objs[i];
 			if (setOf(o.name) != s_set)
 				continue;
-			if (!q.empty() && to_ascii_lowercase(o.name).find(q) == std::string::npos && to_ascii_lowercase(o.description).find(q) == std::string::npos &&
-				to_ascii_lowercase(kindWord(o.category, false)).find(q) == std::string::npos)
+			if (!q.empty() && to_ascii_lowercase(UiLanguage::searched(o.name)).find(q) == std::string::npos && to_ascii_lowercase(UiLanguage::searched(o.description)).find(q) == std::string::npos &&
+				to_ascii_lowercase(UiLanguage::searched(kindWord(o.category, false))).find(q) == std::string::npos)
 				continue;
 			shown.push_back(i);
 		}

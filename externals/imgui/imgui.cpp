@@ -3625,6 +3625,7 @@ const char* ImGui::GetStyleColorName(ImGuiCol idx)
 ImGui::TextShownFn ImGui::g_TextShown = NULL; // [ZEETURES]
 int ImGui::g_TextAsIs = 0;
 ImGui::TextCutFn ImGui::g_TextCut = NULL;
+ImGui::TextDrawnFn ImGui::g_TextDrawn = NULL;
 
 const char* ImGui::FindRenderedTextEnd(const char* text, const char* text_end)
 {

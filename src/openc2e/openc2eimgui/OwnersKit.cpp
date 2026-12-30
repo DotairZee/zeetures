@@ -34,6 +34,7 @@
 #include "creatures/Comfort.h"
 #include "creatures/CreatureMind.h"
 #include "Bubble.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <array>
@@ -702,7 +703,7 @@ void WorldHistoryPage() {
 		hits.assign(log.size(), 1);
 		for (size_t i = 0; i < log.size(); i++) {
 			const lifeLogEntry& e = log[i];
-			const std::string text = lower(KitDateText(e.tick) + " " + kindWord(e.kind) + " " + entryName(e) + " " + entryDetail(e));
+			const std::string text = lower(UiLanguage::searched(KitDateText(e.tick)) + " " + UiLanguage::searched(kindWord(e.kind)) + " " + entryName(e) + " " + UiLanguage::searched(entryDetail(e)));
 			for (auto& w : words)
 				if (text.find(w) == std::string::npos)
 					hits[i] = 0;

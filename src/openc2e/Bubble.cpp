@@ -36,6 +36,7 @@
 #include "common/creaturesImage.h"
 #include "imageManager.h"
 #include "PathResolver.h"
+#include "UiLanguage.h"
 
 #include <cassert>
 #include <filesystem>
@@ -372,6 +373,14 @@ AnnouncementBubble::AnnouncementBubble(std::string spritefile, unsigned int firs
 	: CompoundAgent(spritefile, firstimage, imagecount), stringid(sid) {
 }
 
+// a notice in the player's language ("|" is its line break)
+static std::string noticeShown(std::string s) {
+	std::replace(s.begin(), s.end(), '|', '\n');
+	s = UiLanguage::shown(s);
+	std::replace(s.begin(), s.end(), '\n', '|');
+	return s;
+}
+
 std::string AnnouncementBubble::announcementText(int stringid, int index) {
 	// "<number> <text>" lines; later files (the world's own Additions) win
 	static std::map<int, std::string> texts;
@@ -406,7 +415,7 @@ std::string AnnouncementBubble::announcementText(int stringid, int index) {
 	}
 	(void)index; // C2's windows show their first string (BBTX 0 0)
 	auto it = texts.find(stringid);
-	std::string text = it == texts.end() ? std::string() : it->second;
+	std::string text = it == texts.end() ? std::string() : noticeShown(it->second);
 	// the memorial stone (memorial.cos): the latest group that grew old
 	// together in this world, after its own story ("{names}" and "{date}" in
 	// the file's line 41)
@@ -415,8 +424,8 @@ std::string AnnouncementBubble::announcementText(int stringid, int index) {
 		std::string names = world.history->latestTogether(&tick);
 		auto later = texts.find(41);
 		if (!names.empty() && later != texts.end()) {
-			std::string add = later->second;
-			for (auto [key, value] : {std::pair<std::string, std::string>{"{names}", names}, {"{date}", Openc2eImgui::KitDateText(tick)}})
+			std::string add = noticeShown(later->second);
+			for (auto [key, value] : {std::pair<std::string, std::string>{"{names}", names}, {"{date}", UiLanguage::shown(Openc2eImgui::KitDateText(tick))}})
 				for (size_t at; (at = add.find(key)) != std::string::npos;)
 					add.replace(at, key.size(), value);
 			text += "||" + add;
@@ -424,8 +433,8 @@ std::string AnnouncementBubble::announcementText(int stringid, int index) {
 		// two of Frankenstein's creatures who died together (Lightning.h)
 		if (auto line42 = texts.find(42); line42 != texts.end())
 			for (auto& [names, when] : Lightning::couplesOnStone()) {
-				std::string add = line42->second;
-				for (auto [key, value] : {std::pair<std::string, std::string>{"{names}", names}, {"{date}", Openc2eImgui::KitDateText(when)}})
+				std::string add = noticeShown(line42->second);
+				for (auto [key, value] : {std::pair<std::string, std::string>{"{names}", names}, {"{date}", UiLanguage::shown(Openc2eImgui::KitDateText(when))}})
 					for (size_t at; (at = add.find(key)) != std::string::npos;)
 						add.replace(at, key.size(), value);
 				text += "||" + add;

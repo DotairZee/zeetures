@@ -17,6 +17,8 @@
 #include "GameFolder.h"
 
 #include "PathResolver.h"
+#include "UiLanguage.h"
+#include "UiLanguageBoxes.h"
 #include "common/case_insensitive_filesystem.h"
 
 #include <SDL3/SDL_dialog.h>
@@ -384,6 +386,7 @@ fs::path find() {
 }
 
 fs::path ask() {
+	UiLanguage::startEarly(storageBaseDirectory() / "Creatures 2" / "settings.txt");
 	bool started = SDL_InitSubSystem(SDL_INIT_VIDEO);
 	fs::path answer;
 	std::string message =
@@ -405,7 +408,7 @@ fs::path ask() {
 			message.c_str(),
 			3, buttons, nullptr};
 		int pressed = 0;
-		if (!SDL_ShowMessageBox(&box, &pressed)) {
+		if (!UiLanguage::box(&box, &pressed)) {
 			fmt::print(stderr, "Couldn't show the Creatures 2 folder window: {}\n", SDL_GetError());
 			break;
 		}
@@ -433,7 +436,7 @@ fs::path ask() {
 				"This computer has no folder chooser Zeetures can use ({}).\n\n"
 				"Write the path of your Creatures 2 folder on a line of its own in\n{}\nand start Zeetures again.",
 				SDL_GetError(), utf8(rememberedFile()));
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures", text.c_str(), nullptr);
+			UiLanguage::simpleBox(SDL_MESSAGEBOX_ERROR, "Zeetures", text.c_str(), nullptr);
 			break;
 		}
 		if (choice.folder.empty())
@@ -443,7 +446,7 @@ fs::path ask() {
 			remember(answer);
 			break;
 		}
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Zeetures", notCreatures2Message(choice.folder).c_str(), nullptr);
+		UiLanguage::simpleBox(SDL_MESSAGEBOX_WARNING, "Zeetures", notCreatures2Message(choice.folder).c_str(), nullptr);
 	}
 	if (started)
 		SDL_QuitSubSystem(SDL_INIT_VIDEO);
@@ -482,21 +485,21 @@ void pollChooseAnother(SDL_Window* window) {
 		std::string text = fmt::format("This computer has no folder chooser Zeetures can use ({}).\n\n"
 									   "Write the path of your Creatures 2 folder on a line of its own in\n{}",
 			SDL_GetError(), utf8(rememberedFile()));
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures", text.c_str(), window);
+		UiLanguage::simpleBox(SDL_MESSAGEBOX_ERROR, "Zeetures", text.c_str(), window);
 		return;
 	}
 	if (chosen.empty())
 		return; // cancelled
 	fs::path folder = normalize(chosen);
 	if (folder.empty()) {
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Zeetures", notCreatures2Message(chosen).c_str(), window);
+		UiLanguage::simpleBox(SDL_MESSAGEBOX_WARNING, "Zeetures", notCreatures2Message(chosen).c_str(), window);
 		return;
 	}
 	remember(folder);
 	std::string text = fmt::format("Zeetures will play from this folder the next time it starts:\n\n{}", utf8(folder));
 	if (s_currentFromCommandLine)
 		text += "\n\n(This time it was started with -d, which still comes first.)";
-	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Zeetures", text.c_str(), window);
+	UiLanguage::simpleBox(SDL_MESSAGEBOX_INFORMATION, "Zeetures", text.c_str(), window);
 }
 
 void setCurrent(const fs::path& folder, bool fromCommandLine) {

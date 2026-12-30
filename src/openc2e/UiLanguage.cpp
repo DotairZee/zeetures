@@ -11,8 +11,10 @@
 #include <fstream>
 #include <imgui.h>
 #include <imgui_internal.h>
+#include <iterator>
 #include <map>
 #include <span>
+#include <sstream>
 
 // the languages (data/languages), built in (scripts/embed_files.py)
 std::span<const uint8_t> EmbeddedLanguage(const std::string& name);
@@ -117,6 +119,12 @@ void use(const std::string& code) {
 	s_current = "en";
 	if (code != "en" && !code.empty()) {
 		auto bytes = EmbeddedLanguage(code + ".txt");
+		std::string file; // (a translator's, or a check's: not built in)
+		if (code.size() > 4 && code.ends_with(".txt")) {
+			std::ifstream in(code, std::ios::binary);
+			file.assign(std::istreambuf_iterator<char>(in), {});
+			bytes = std::span((const uint8_t*)file.data(), file.size());
+		}
 		if (!bytes.empty()) {
 			s_catalogue = std::make_unique<Catalogue>();
 			std::vector<std::string> errors;
@@ -169,7 +177,18 @@ void start() {
 	s_log = devenv("OPENC2E_LANGUAGE_LOG");
 	if (s_log)
 		ImGui::g_TextCut = textCut;
-	std::string code = readPlayerSetting("language");
+	std::string code = readPlayerSetting("language"); // (OPENC2E_LANGUAGE: a code, or a language file)
+	if (const char* e = devenv("OPENC2E_LANGUAGE"))
+		code = e;
+	use(code);
+}
+
+void startEarly(const std::filesystem::path& settings) {
+	std::ifstream in(settings);
+	std::string code;
+	for (std::string key, line; in >> key && std::getline(in, line);)
+		if (key == "language")
+			std::istringstream(line) >> code;
 	if (const char* e = devenv("OPENC2E_LANGUAGE"))
 		code = e;
 	use(code);
@@ -186,6 +205,13 @@ void tick() {
 
 std::string shown(const std::string& english) {
 	return s_catalogue ? lookUp(english, {}) : english;
+}
+
+std::string searched(const std::string& english) {
+	if (!s_catalogue)
+		return english;
+	const std::string& s = lookUp(english, {});
+	return s == english ? english : s + "\n" + english;
 }
 
 void writeLog() {

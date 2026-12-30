@@ -45,6 +45,7 @@
 #include "C1Layer.h"
 #include "common/creaturesImage.h"
 #include "SpritePart.h"
+#include "UiLanguage.h"
 #include "caosValue.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/genomeFile.h"
@@ -718,7 +719,7 @@ void KitStatTile(const char* id, const char* head, const std::string& big, const
 	ImFont* f = ImGui::GetFont();
 	float fs = ImGui::GetFontSize() * 2;
 	dl->AddText(f, fs, p + ImVec2(9, 22), IM_COL32(235, 238, 242, 255), big.c_str());
-	float bw = f->CalcTextSizeA(fs, FLT_MAX, 0, big.c_str()).x;
+	float bw = f->CalcTextSizeA(fs, FLT_MAX, 0, UiLanguage::shown(big).c_str()).x;
 	if (unit && *unit)
 		dl->AddText(p + ImVec2(13 + bw, 22 + fs - ImGui::GetFontSize() - 2), ImGui::GetColorU32(ImGuiCol_TextDisabled), unit);
 	if (sub && *sub)
@@ -1443,7 +1444,7 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added, boo
 			dl->AddImage(m.picture.as<ImTextureID>(), ip, ip + sz);
 		}
 		// the name, cut to fit
-		std::string name = m.name;
+		std::string name = UiLanguage::shown(m.name);
 		while (name.size() > 3 && ImGui::CalcTextSize(name.c_str()).x > TW - 10)
 			name = name.substr(0, name.size() - 4) + "...";
 		ImVec2 ts = ImGui::CalcTextSize(name.c_str());

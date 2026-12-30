@@ -10,6 +10,7 @@
 #include "BreedShelf.h"
 #include "Breeds.h"
 #include "ImGuiUtils.h"
+#include "UiLanguage.h"
 #include "creatures/Achievements.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/CreatureSpeech.h"
@@ -1003,7 +1004,9 @@ void Tiles(float room, Wanted& want) {
 				dl->AddRect(a, b, focused ? WHITE : over ? IM_COL32(74, 110, 166, 255) : PANEL_EDGE);
 				PaintYours(dl, a + ImVec2(pad, pad), ImVec2(b.x - pad, a.y + pad + picture), y, most);
 				float down = a.y + pad + picture + 4;
-				auto write = [&](const std::string& s, ImU32 colour) { // (each line in the middle)
+				auto write = [&](const std::string& english, ImU32 colour) { // (each line in the middle)
+					const ImGui::TextAsIs asIs;
+					const std::string s = UiLanguage::shown(english);
 					const char *from = s.c_str(), *const end = from + s.size();
 					while (from < end) {
 						const char* to = std::max(ImGui::GetFont()->CalcWordWrapPositionA(ImGui::GetFontSize() / ImGui::GetFont()->FontSize, from, end, in), from + 1);

@@ -41,6 +41,7 @@
 // scripts/languages.py collects the English from the source, and checks each
 // language against it.
 
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <memory>
@@ -93,6 +94,9 @@ void choose(const std::string& code);
 // reads the player's choice and has ImGui show text in it (once, at startup;
 // OPENC2E_LANGUAGE=de, a developer aid, has the last word)
 void start();
+// the same before the game is known, for a box that asks for its folder:
+// settings is the file the player's choice is in
+void startEarly(const std::filesystem::path& settings);
 // before each frame
 void tick();
 
@@ -100,6 +104,9 @@ void tick();
 // own boxes, notices drawn in the world), and for text measured or cut up
 // by the program itself before it is drawn. In English, the text itself.
 std::string shown(const std::string& english);
+// for a search box to look in: the text as the player sees it, and the
+// English after it if that is another
+std::string searched(const std::string& english);
 
 // OPENC2E_LANGUAGE_LOG=FILE (developer aid; scripts/languages.py reads it):
 // at the end of the run, every text shown that is not (all) translated, and
