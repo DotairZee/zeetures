@@ -2,9 +2,10 @@
 * looks for floors that are not there: "make him a yo-yo that will assist his
 * process"). 2 13 460, sprite zyoy (art/yoyo.py: eight pictures of a turn).
 * The Agent Injector makes one (scripts/make_yoyo_cob.py). In the hand it
-* hangs on its string, falls, and is caught by whatever would catch a dropped
-* object: that is the engine's (Yoyo.cpp). Here is what is left: a toy for
-* creatures, and a knock as it lands. Run after every world load.
+* hangs on its string: wound in, it goes wherever the hand does; let out, it
+* is caught by whatever would catch a dropped object. That is the engine's
+* (Yoyo.cpp). Here is what is left: a toy for creatures, and a knock as it
+* lands. Run after every world load.
 
 * pushed, or played with: it spins on the spot
 scrp 2 13 460 1

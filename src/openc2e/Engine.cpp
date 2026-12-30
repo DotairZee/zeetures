@@ -102,6 +102,7 @@
 #include "SpritePart.h"
 #include "MapEdits.h"
 #include "World.h"
+#include "Yoyo.h"
 #include "creatures/LookAhead.h"
 #include "caosScript.h" // for executeNetwork()
 #include "caosVM.h"
@@ -611,6 +612,9 @@ void Engine::drawWorld() {
 				main->blitRenderTarget(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
 			PointerAgent* hand = world.hand();
 			if (hand && hand->visible && !overWindow) {
+				// (what hangs from it, the yo-yo's string, too: it showed at
+				// no zoom but 100%; owner, 2026-12-29)
+				Yoyo::drawStringZoomed(main, (float)handViewX(camera.get(), hand), (float)(hand->pointerY() - (int)camera->getY()), zoom, 1.0f - tickFraction());
 				int mx = (int)std::lround(handViewX(camera.get(), hand) * zoom);
 				int my = (int)std::lround((hand->pointerY() - (int)camera->getY()) * zoom);
 				if (CompoundPart* p = hand->part(0))

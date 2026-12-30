@@ -9,8 +9,8 @@
  *  the dangling object would collide with floors").
  *
  *  Held by the hand, it is not carried at the fingertips as other things
- *  are: it hangs from them on a string, falls, swings, and is stopped by the
- *  very floors, ceilings and walls that stop a dropped object
+ *  are: it hangs from them on a string and swings. Wound in, it goes where
+ *  the hand goes; let out, it falls, and is stopped by the very floors, ceilings and walls that stop a dropped object
  *  (Agent::findCollisionInDirection, one step across and one down, as
  *  Agent::physicsTickC2). Whatever holds it up leaves the string slack.
  *  A left click on nothing lets the string out, or winds it in; a right
@@ -45,6 +45,9 @@ bool click();
 // the drawing's shift for it, gliding between ticks (g: 1 at a tick, to 0)
 void glide(const Agent* a, float g, int& gx, int& gy);
 void drawString(RenderTarget* surface, int adjustx, int adjusty, int worldwidth, float g);
+// ... at a zoom, where the hand is drawn over the world at its usual size:
+// handx, handy are its pointing finger's place in the view, in world pixels
+void drawStringZoomed(RenderTarget* surface, float handx, float handy, float zoom, float g);
 float stringLength(); // (now; 0 with none in the hand)
 
 } // namespace Yoyo

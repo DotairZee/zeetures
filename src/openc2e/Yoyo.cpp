@@ -34,6 +34,7 @@ struct Held {
 	float fromx = 0, fromy = 0; // where it was a tick ago (the glide)
 	float turn = 0; // of its picture
 	bool resting = false;
+	bool stopped = false; // floors and walls stop it now
 } s_held;
 
 // where the string leaves the hand: under its fingertips (the carrying hand)
@@ -167,6 +168,30 @@ void tick(Agent* a) {
 	h.fromy = a->y;
 	Vec rel = fromHand(a);
 
+	// Wound in, or on its way, it goes where the hand does, as anything
+	// carried does, through whatever is there: only let out is it stopped
+	// (owner, 2026-12-29: "it should only struggle against barriers if it is
+	// released--not if it is retracted"). Let out from inside rock, it falls
+	// through that until it is somewhere it can be.
+	if (h.wanted == SHORT_STRING)
+		h.stopped = false;
+	else if (!h.stopped)
+		h.stopped = fits(a, a->x, a->y);
+	if (!h.stopped) {
+		h.v.x *= AIR;
+		h.v.y = h.v.y * AIR + GRAVITY;
+		const Vec to = swing(rel, h.v, h.length), f = fingertip();
+		h.v = {std::clamp(to.x - rel.x, -FASTEST, FASTEST), std::clamp(to.y - rel.y, -FASTEST, FASTEST)};
+		a->moveTo(std::round(f.x + to.x - a->getWidth() / 2.0f), std::round(f.y + to.y - a->getHeight() / 2.0f), true);
+		h.resting = false;
+		h.turn += h.length != h.wanted ? 2.5f : 0;
+		if (auto* p = dynamic_cast<SpritePart*>(a->part(0)))
+			p->setPose((unsigned int)(((int)std::floor(h.turn) % 8 + 8) % 8));
+		if (watch)
+			fmt::print("* YOYO t{} at {:.0f},{:.0f} from the hand {:.0f},{:.0f} string {:.0f} free\n", world.tickcount, a->x, a->y, to.x, to.y, h.length);
+		return;
+	}
+
 	// caught on something, and the hand gone on without it (or come from far
 	// off, just made or fetched): back to the hand, once there is room there
 	if (std::hypot(rel.x, rel.y) > h.length + REEL) {
@@ -190,6 +215,9 @@ void tick(Agent* a) {
 	std::shared_ptr<Room> in = world.map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f);
 	const float drag = in && in->type == 2 ? WATER : AIR;
 	h.v.x *= drag;
+	// (and a little more: it goes by whole pixels, so that a slow one, rounded
+	// up again each tick, rolled along a floor for ever)
+	h.v.x -= std::copysign(std::min(std::fabs(h.v.x), h.resting ? 1.5f : 0.5f), h.v.x);
 	h.v.y = h.v.y * drag + GRAVITY;
 	const float fallen = h.v.y;
 	const Vec to = swing(rel, h.v, h.length);
@@ -261,42 +289,70 @@ void glide(const Agent* a, float g, int& gx, int& gy) {
 	gy = -(int)std::lround(dy * g);
 }
 
-void drawString(RenderTarget* surface, int adjustx, int adjusty, int worldwidth, float g) {
-	Agent* a = s_held.agent ? s_held.agent.get() : nullptr;
-	if (!a || !dangling(a) || !a->visible)
-		return;
-	int gx, gy;
-	glide(a, g, gx, gy);
-	const Vec f = fingertip();
-	Vec end = fromHand(a);
-	end.x += (float)gx;
-	end.y += (float)gy;
+namespace {
+
+// the string from the hand to the yo-yo's middle, end away from it, both in
+// the pixels it is drawn in, of which zoom go to one of the world's
+void drawFrom(RenderTarget* surface, Vec from, Vec end, float zoom) {
 	// (tied at the middle, and lost behind its rim: drawn to the edge nearest
 	// the hand)
-	const float d = std::hypot(end.x, end.y), rim = a->getWidth() / 2.0f - 1;
+	const float d = std::hypot(end.x, end.y), rim = (s_held.agent->getWidth() / 2.0f - 1) * zoom;
 	if (d <= rim)
 		return;
 	const Vec tip{end.x * (d - rim) / d, end.y * (d - rim) / d};
-	const float hang = sag(s_held.length, d);
+	if (from.x + std::max(0.0f, tip.x) < -40 || from.x + std::min(0.0f, tip.x) > (float)surface->getWidth() + 40)
+		return;
+	const float hang = sag(s_held.length, d / zoom) * zoom;
 	const int parts = hang > 0 ? 12 : 1;
-	for (int pass = -1; pass <= 1; pass++) {
-		if (pass != 0 && worldwidth == 0)
-			continue;
-		const float ox = f.x - adjustx + pass * worldwidth, oy = f.y - adjusty;
-		if (ox + std::max(0.0f, tip.x) < -40 || ox + std::min(0.0f, tip.x) > (float)surface->getWidth() + 40)
-			continue;
-		auto at = [&](int i) {
-			const float t = (float)i / parts;
-			// (it hangs below a line across, and curls about one straight down)
-			const float across = std::fabs(tip.x) / d;
-			return Vec{ox + tip.x * t + hang * 0.35f * (1 - across) * std::sin(6.2832f * t), oy + tip.y * t + hang * across * 4 * t * (1 - t)};
-		};
-		for (int i = 0; i < parts; i++) {
-			const Vec p = at(i), q = at(i + 1);
-			surface->renderLine((int)p.x + 1, (int)p.y, (int)q.x + 1, (int)q.y, Color{40, 32, 26, 0xff});
-			surface->renderLine((int)p.x, (int)p.y, (int)q.x, (int)q.y, Color{236, 226, 198, 0xff});
-		}
+	auto at = [&](int i) {
+		const float t = (float)i / parts;
+		// (it hangs below a line across, and curls about one straight down)
+		const float across = std::fabs(tip.x) / d;
+		return Vec{from.x + tip.x * t + hang * 0.35f * (1 - across) * std::sin(6.2832f * t), from.y + tip.y * t + hang * across * 4 * t * (1 - t)};
+	};
+	for (int i = 0; i < parts; i++) {
+		const Vec p = at(i), q = at(i + 1);
+		surface->renderLine((int)p.x + 1, (int)p.y, (int)q.x + 1, (int)q.y, Color{40, 32, 26, 0xff});
+		surface->renderLine((int)p.x, (int)p.y, (int)q.x, (int)q.y, Color{236, 226, 198, 0xff});
 	}
+}
+
+// from the hand to where the yo-yo is drawn now; false if there is none to draw
+bool drawnEnd(float g, Vec& end) {
+	Agent* a = s_held.agent ? s_held.agent.get() : nullptr;
+	if (!a || !dangling(a) || !a->visible)
+		return false;
+	int gx, gy;
+	glide(a, g, gx, gy);
+	end = fromHand(a);
+	end.x += (float)gx;
+	end.y += (float)gy;
+	return true;
+}
+
+} // namespace
+
+void drawString(RenderTarget* surface, int adjustx, int adjusty, int worldwidth, float g) {
+	Vec end;
+	if (!drawnEnd(g, end))
+		return;
+	const Vec f = fingertip();
+	for (int pass = -1; pass <= 1; pass++)
+		if (pass == 0 || worldwidth != 0)
+			drawFrom(surface, {f.x - adjustx + pass * worldwidth, f.y - adjusty}, end, 1);
+}
+
+void drawStringZoomed(RenderTarget* surface, float handx, float handy, float zoom, float g) {
+	Vec end;
+	if (!drawnEnd(g, end))
+		return;
+	// (the hand is drawn at its usual size about its pointing finger, so the
+	// fingertip the string hangs from is not where the zoom would have it)
+	PointerAgent* hand = world.hand();
+	const Vec f = fingertip(), off{f.x - hand->pointerX(), f.y - hand->pointerY()};
+	const Vec from{handx * zoom + off.x, handy * zoom + off.y};
+	const Vec to{(handx + off.x + end.x) * zoom, (handy + off.y + end.y) * zoom};
+	drawFrom(surface, from, {to.x - from.x, to.y - from.y}, zoom);
 }
 
 } // namespace Yoyo

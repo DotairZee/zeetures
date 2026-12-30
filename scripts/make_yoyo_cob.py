@@ -9,12 +9,12 @@ import struct
 
 NAME = "Yo-yo"
 DESCRIPTION = (
-    "A yo-yo on a string. In the hand it hangs down, swings, and stops on "
-    "anything that would stop a dropped object, so it finds floors and walls "
-    "you cannot see: the string goes slack where something holds it up. "
-    "Click on nothing to let the string all the way out, and again to wind it "
-    "in; right-click to let go of the yo-yo. Creatures like to play with "
-    "it, too.")
+    "A yo-yo on a string. Click on nothing to let the string all the way out, "
+    "and again to wind it in. Let out, it swings, and stops on anything that "
+    "would stop a dropped object, so it finds floors and walls you cannot "
+    "see: the string goes slack where something holds it up. Wound in, it "
+    "goes where the hand goes. Right-click to let go of the yo-yo. Creatures "
+    "like to play with it, too.")
 # (it comes to the hand, like the Doozer: attr 2; attr 1, creatures carry it)
 INSTALL = ("inst,new: simp zyoy 8 0 1000 0,setv cls2 2 13 460,setv attr 199,"
            "bhvr 1 33,setv accg 4,setv rest 60,setv aero 3,rndv var0 4990 5060,mvto var0 735,"
