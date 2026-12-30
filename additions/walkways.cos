@@ -276,6 +276,14 @@ setv door 0 233 143 255
 setv door 3 199 233 255
 setv door 3 232 233 255
 
+* The same by the great tree over the west of the island: the sky rooms 239
+* (x 2100-2800, down to y 150) and 193 (x 1553-2146, from there to the
+* treehouse's landing, 340) meet from x 2100 to 2146, and the game's map has no
+* doorway between them there, though it has one between every other two of the
+* sky's rooms: a floor of air (late, a playtester, 2026-12-30, whose yo-yo lay
+* down on it).
+setv door 3 239 193 255
+
 * The west sea's dock (room 133, x 300-410, its floor the planks, 682
 * rising to 630 at its east end)
 * stood on an open door into the strip of waves under it (room 131): in the
