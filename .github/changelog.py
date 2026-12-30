@@ -1017,6 +1017,12 @@ VERSIONS = [
      "genes: inbreeding, temperament, and every grendel's and ettin's ways; "
      "the Health Kit says when inherited trouble hurts; and the Breed "
      "Builder has a control for all of it."),
+    ("0.108.0", "cfe5f5cb",
+     "The Breed Builder saves sprite sheets and brings them back in, and "
+     "starts from any breed you have installed; a yo-yo that finds hidden "
+     "floors; a bar for how two creatures feel about each other; lightning "
+     "that lights up what is around it; air that shimmers over the "
+     "volcano's lava; and many fixes."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
