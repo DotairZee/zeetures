@@ -3604,7 +3604,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Colour-blind colours and marks", &marks))
 					Cues::setOn(marks);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes,\n"
+					ImGuiUtils::SetTooltip("Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, "
 										   "broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\n"
 										   "For every world. See Help > Colour-blind colours and marks.");
 			}
