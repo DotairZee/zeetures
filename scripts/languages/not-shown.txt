@@ -147,10 +147,12 @@ collective lost {1=} {2} cut
 collective lost {1=} {2} free
 collective met
 compatdata/1818340/pfx/drive_c/users/steamuser/Documents/Creatures/Creatures 2
-curl -fsSL --max-time 600 -A Zeetures -e {1} -o {2=} {3=}
-curl -fsSL --max-time {1} -A Zeetures -o {2=} {3=}
-curl.exe -fsSL --max-time 600 -A Zeetures -e "{1}" -o "{2}" "{3=}"
-curl.exe -fsSL --max-time {1} -A Zeetures -o "{2}" "{3=}"
+curl -fsSL --proto =https --max-filesize 209715200 --max-time 600 -A Zeetures -e {1} -o {2=} {3=}
+{1} -fsSL --proto =https --max-filesize 209715200 --max-time 600 -A Zeetures -e "{2}" -o "{3}" "{4=}"
+curl -fsSL --max-filesize 1073741824 --max-time {1} -A Zeetures -o {2=} {3=}
+curl -fsSL --proto =https --max-filesize 1073741824 --max-time {1} -A Zeetures -o {2=} {3=}
+{1} -fsSL --max-filesize 1073741824 --max-time {2} -A Zeetures -o "{3}" "{4=}"
+{1} --proto =https -fsSL --max-filesize 1073741824 --max-time {2} -A Zeetures -o "{3}" "{4=}"
 d,data-path
 data path {{:?}} doesn't exist
 data path {{:?}} not found
