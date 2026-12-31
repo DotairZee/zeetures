@@ -768,7 +768,7 @@ struct WorldActions {
 		OPEN,
 		PROTECT,
 		UNPROTECT,
-		DELETE,
+		REMOVE,
 		COPY };
 	int asking = NONE;
 	char old[128] = "", pw[128] = "", pw2[128] = "", name[64] = "";
@@ -806,7 +806,7 @@ struct WorldActions {
 	void deleteButton(bool current) {
 		ImGui::BeginDisabled(current);
 		if (ImGui::Button("Delete..."))
-			ask(DELETE);
+			ask(REMOVE);
 		ImGui::EndDisabled();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 			ImGuiUtils::SetTooltip(current ? "Open another world first to delete this one." : "Puts the world in the Trash, with its save, photos, and settings.");
@@ -824,7 +824,7 @@ struct WorldActions {
 		if (asking != NONE) {
 			ImGui::Separator();
 			const bool needOld = locked && asking != COPY; // (its copy has the password too)
-			if (asking == DELETE) {
+			if (asking == REMOVE) {
 				const float top = ImGui::GetCursorPosY();
 				warningSign(ImGui::GetFontSize() * 2.6f);
 				ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + ImGui::GetFontSize() * 3.6f, top));
@@ -854,7 +854,7 @@ struct WorldActions {
 					enter = true;
 			};
 			if (needOld)
-				box("Its password##pickerold", old, sizeof(old), asking != PROTECT && asking != DELETE, ImGuiInputTextFlags_Password);
+				box("Its password##pickerold", old, sizeof(old), asking != PROTECT && asking != REMOVE, ImGuiInputTextFlags_Password);
 			if (asking == PROTECT) {
 				box("New password", pw, sizeof(pw), false, ImGuiInputTextFlags_Password);
 				box("Again", pw2, sizeof(pw2), true, ImGuiInputTextFlags_Password);
@@ -863,11 +863,11 @@ struct WorldActions {
 				box("##copyname", name, sizeof(name), true, 0);
 			const char* go = asking == OPEN ? "Open it" : asking == PROTECT ? "Protect" : asking == UNPROTECT ? "Unprotect" : asking == COPY ? "Copy" : "Delete";
 			ImGui::PushID("go"); // (the Copy that asks is there too)
-			const bool pressed = asking == DELETE ? warningButton(w.name) : ImGui::Button(go);
+			const bool pressed = asking == REMOVE ? warningButton(w.name) : ImGui::Button(go);
 			ImGui::PopID();
-			if (asking != DELETE)
+			if (asking != REMOVE)
 				ImGui::SameLine();
-			const bool cancel = ImGui::Button("Cancel", asking == DELETE ? ImVec2(WIDTH, 0) : ImVec2(0, 0));
+			const bool cancel = ImGui::Button("Cancel", asking == REMOVE ? ImVec2(WIDTH, 0) : ImVec2(0, 0));
 			if (pressed || enter)
 				open = act(w, current, needOld);
 			else if (cancel)
@@ -1003,7 +1003,7 @@ void DrawWorldPicker() {
 	if (s_test_ask) {
 		s_test_ask = false;
 		if (const char* t = devenv("OPENC2E_TEST_PICKER_ASK"))
-			s_act.ask(std::string(t) == "protect" ? WorldActions::PROTECT : WorldActions::DELETE);
+			s_act.ask(std::string(t) == "protect" ? WorldActions::PROTECT : WorldActions::REMOVE);
 	}
 	if (!s_picker_select.empty()) {
 		for (int i = 0; i < (int)worlds.size(); i++)
@@ -1206,7 +1206,7 @@ std::string RunWorldChooser() {
 			// (developer aid: OPENC2E_TEST_CHOOSER_ASK=protect, copy or
 			// delete opens it asking that, for snapshots)
 			if (const char* t = devenv("OPENC2E_TEST_CHOOSER_ASK"))
-				s_act.ask(std::string(t) == "protect" ? WorldActions::PROTECT : std::string(t) == "copy" ? WorldActions::COPY : WorldActions::DELETE);
+				s_act.ask(std::string(t) == "protect" ? WorldActions::PROTECT : std::string(t) == "copy" ? WorldActions::COPY : WorldActions::REMOVE);
 		}
 		if (!s_act.select.empty()) { // (the copy just made)
 			for (int i = 0; i < (int)worlds.size(); i++)
