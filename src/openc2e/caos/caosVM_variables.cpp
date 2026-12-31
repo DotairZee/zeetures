@@ -228,7 +228,9 @@ void c_MODV(caosVM* vm) {
 	VM_PARAM_VARIABLE(v) // integer
 	if (!v->hasInt())
 		throw badParamException();
-	v->setInt(v->getInt() % mod);
+	if (mod == 0)
+		throw caosException("attempt to divide by zero");
+	v->setInt(mod == -1 ? 0 : v->getInt() % mod); // (the lowest number by -1 stops the program)
 }
 
 /**
@@ -339,7 +341,12 @@ void c_DIVV(caosVM* vm) {
 
 	if ((engine.version < 3 && v->hasDecimal() && div.hasDecimal()) || (v->hasInt() && div.hasInt())) {
 		// integer division
-		v->setInt(v->getInt() / div.getInt());
+		// (0.3 is no zero, but as a whole number it is; and the lowest
+		// number by -1 does not fit)
+		const int by = div.getInt();
+		if (by == 0)
+			throw caosException("attempt to divide by zero");
+		v->setInt(by == -1 ? (int)(0u - (unsigned int)v->getInt()) : v->getInt() / by);
 	} else if (v->hasInt() || v->hasFloat()) {
 		// floating point division
 		v->setFloat(v->getFloat() / div.getFloat());

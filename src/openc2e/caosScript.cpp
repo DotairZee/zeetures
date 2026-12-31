@@ -436,7 +436,14 @@ void caosScript::emitExpr(std::shared_ptr<CAOSExpression> ce) {
 	ce->eval(this, false);
 }
 
+caosScript::Level::Level(int& depth) : d(depth) {
+	if (depth >= 1000)
+		throw parseException("Nested too deeply");
+	d++;
+}
+
 std::shared_ptr<CAOSExpression> caosScript::readExpr(const enum ci_type xtype) {
+	Level level(depth);
 	caostoken* t = getToken();
 	traceindex = errindex = curindex;
 	if (xtype == CI_BAREWORD) {
@@ -569,6 +576,7 @@ void caosScript::parseCondition() {
 }
 
 void caosScript::parseloop(int state, void* info) {
+	Level level(depth);
 	caostoken* t;
 	bool oneDone = false;
 	while ((t = getToken(ANYTOKEN))) {

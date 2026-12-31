@@ -23,6 +23,13 @@ static void run_script(const std::string& dialect, const std::string& s) {
 	}
 }
 
+static void run_script_throwing(const std::string& dialect, const std::string& s) {
+	caosScript script(dialect, "");
+	script.parse(s);
+	caosVM vm(nullptr);
+	vm.runEntirely(script.installer);
+}
+
 TEST(caos, unknown_dialect) {
 	ASSERT_ANY_THROW(run_script("unknown dialect", ""));
 }
@@ -693,4 +700,32 @@ TEST(caos, vector) {
 
 		DBG: ASRT VA03 EQ 1    
 	)");
+}
+
+// a script's own numbers, and shapes no script needs: an error or nothing at
+// all, never the game's end (the security review of 2026-12-31)
+TEST(caos, hostile_scripts) {
+	{
+		auto sprite = Openc2eTestHelper::addBlnkSprite();
+		run_script("c2", "new: comp blnk 2 0 0 new: part 0 0 0 0 0 spot 100000000 1 2 3 4 spot -1 1 2 3 4 spot 6 1 2 3 4 "
+						 "knob 100000000 1 knob -1 1 kmsg 100000000 1 1 kill targ endm");
+		// a vehicle aboard itself
+		run_script("c2", "new: vhcl blnk 2 0 new: part 0 0 0 0 0 spas targ targ setv va00 plne kill targ endm");
+		EXPECT_ANY_THROW(run_script_throwing("c3", "new: simp 1 1 1000 \"blnk\" 1 0 0 part -1 alph 1 1"));
+		run_script("c3", "enum 1 1 1000 kill targ next");
+	}
+	EXPECT_ANY_THROW(run_script_throwing("c2", "setv va00 5 modv va00 0 endm"));
+	run_script("c2", "setv va00 -2147483647 subv va00 1 modv va00 -1 dbg: asrt va00 eq 0 setv va00 -2147483647 subv va00 1 divv va00 -1 endm");
+	EXPECT_ANY_THROW(run_script_throwing("c3", "setv va00 5 modv va00 0"));
+	EXPECT_ANY_THROW(run_script_throwing("c3", "setv va00 5 divv va00 0"));
+	// thousands of expressions, or blocks, within each other
+	std::string deep = "setv va00 ", blocks;
+	for (int i = 0; i < 200000; i++) {
+		deep += "chem ";
+		blocks += "doif 1 eq 1 ";
+	}
+	for (auto& s : {deep, blocks}) {
+		caosScript script("c2", "");
+		EXPECT_ANY_THROW(script.parse(s));
+	}
 }

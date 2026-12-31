@@ -1,5 +1,6 @@
 #include "CrashReport.h"
 
+#include "ClipRecorder.h"
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
 #include "ReportFiles.h"
@@ -147,7 +148,12 @@ bool makeReport() {
 		std::error_code ec;
 		if (!fs::exists(p, ec))
 			continue;
-		files.emplace_back(part.file, readAll(p));
+		std::vector<uint8_t> data = readAll(p);
+		if (p.extension() == ".txt") { // (the logs name folders, and so the player's account)
+			const std::string text = ClipRecorder::withoutNames(std::string(data.begin(), data.end()));
+			data.assign(text.begin(), text.end());
+		}
+		files.emplace_back(part.file, std::move(data));
 		about += fmt::format("{}: {}\n", part.file, whenText(p));
 	}
 	if (files.empty()) {

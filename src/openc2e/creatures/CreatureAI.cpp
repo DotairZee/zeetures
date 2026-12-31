@@ -2625,6 +2625,8 @@ MindPerception oldCreature::buildPerception() {
 			// walking, not being in water: the pond's bed is the way to the
 			// cave behind its waterfall)
 			p.breath = breathLeft();
+			p.spokenAway = spokenAway;
+			spokenAway = 0;
 			p.breathesWater = breathesWater();
 			p.dryness = p.breathesWater ? dryness : 0.0f;
 			// one that breathes only water (an adult MerNorn), out of it, is
@@ -3285,6 +3287,7 @@ void oldCreature::tickMind() {
 	}
 
 	resistsleep = out.resistSleep;
+	holdTongue = out.holdTongue;
 	// Asleep with no sleep going on (2026-11-22): a sleep script cut short
 	// by another script (a shiver, a walk) never gets to its ASLP 0, and the
 	// creature slept on with no sleep stimuli, its Sleepiness never falling,

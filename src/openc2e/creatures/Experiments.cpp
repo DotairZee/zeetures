@@ -27,6 +27,7 @@
 #include "creatures/Assimilation.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/CreatureSpeech.h"
 #include "creatures/Disease.h"
 #include "creatures/Lightning.h"
 #include "creatures/Pheromones.h"
@@ -59,7 +60,9 @@ namespace {
 int s_splices = 0;
 bool s_haveRecord = false; // this world's save had our lines (else the count is seeded from its records)
 bool s_unlocked = false;
-std::string s_reason; // frankenstein, splices or test
+std::string s_reason; // frankenstein, splices, test, or PREFERENCE
+const char* const PREFERENCE = "preference"; // (woken by Preferences, not in this world's own right)
+int s_everEarned = -1, s_everywhere = -1; // the player's settings (-1: not read yet)
 unsigned int s_unlockedAt = 0; // world tick
 std::string s_pending; // a reason: unlock at the next tick (not inside a script)
 bool s_counterDirty = false;
@@ -216,7 +219,7 @@ bool riseEvidence() {
 bool cabMiddleNow(float& x, float& y); // (below)
 
 void doUnlock(const std::string& reason) {
-	if (s_unlocked)
+	if (s_unlocked && !(s_reason == PREFERENCE && reason != PREFERENCE)) // (woken by Preferences, and now earned here as well)
 		return;
 	s_unlocked = true;
 	s_reason = reason;
@@ -230,6 +233,10 @@ void doUnlock(const std::string& reason) {
 	}
 	wakeCabinet();
 	showCount();
+	if (reason == PREFERENCE) { // (nothing has happened here to swing the view to, or to tell of)
+		fmt::print("* EXPERIMENTS: the Cryolab is active here by the player's preference{}\n", powered ? "; the lab's power turned on" : "");
+		return;
+	}
 	// the view swings to the cabinet, wherever it stands now (owner,
 	// 2026-12-15: a moved cabinet is followed, not its usual place)
 	float cx, cy;
@@ -255,6 +262,32 @@ void doUnlock(const std::string& reason) {
 	if (watching())
 		s_checkAt = world.tickcount + 300;
 	fmt::print("* EXPERIMENTS: the Cryolab unlocked ({}, {} splices){}\n", reason, s_splices, powered ? "; the lab's power turned on" : "");
+}
+
+// Preferences > World > "Cryolab active in every world" (owner, 2026-12-31),
+// offered once any world has earned the Cryolab: ticked, a world that has
+// not earned it has it all the same; unticked, such a world's cabinet goes
+// back to sleep, once nobody is in it. A world that earned it keeps it.
+void followPreference() {
+	if (s_unlocked && s_reason != PREFERENCE && s_reason != "test" && !everEarned()) {
+		s_everEarned = 1;
+		writePlayerSetting("cryolab-earned", "1");
+	}
+	bool want = everEarned() && activeEverywhere();
+	if (!s_unlocked && want && s_pending.empty()) {
+		s_pending = PREFERENCE;
+	} else if (s_unlocked && s_reason == PREFERENCE && !want && s_pod == Pod::EMPTY) {
+		auto cab = find(CABINET);
+		if (cab && cab->var[0].hasInt() && cab->var[0].getInt() != 0 && cab->var[0].getInt() != 2)
+			return; // (its door is moving: once it stands open)
+		s_unlocked = false;
+		s_reason.clear();
+		s_highlight = false;
+		// (open, its door shuts, and it is dormant again)
+		world.executeInitScriptText("experiments", "enum 2 8 210 doif ov00 eq 2 mesg writ targ 2 endi next");
+		showCount();
+		fmt::print("* EXPERIMENTS: the Cryolab sleeps here again, by the player's preference\n");
+	}
 }
 
 std::shared_ptr<Agent> cached(AgentRef& ref, const int c[3]) {
@@ -1050,6 +1083,7 @@ bool cabinetMiddle(float& x, float& y) {
 void reset() {
 	s_splices = 0;
 	s_haveRecord = false;
+	s_everEarned = s_everywhere = -1;
 	s_unlocked = false;
 	s_reason.clear();
 	s_unlockedAt = 0;
@@ -1089,7 +1123,7 @@ void afterLoad() {
 		s_splices = std::max(0, atoi(t + 8));
 		fmt::print("* TEST EXPERIMENT: splices set to {}\n", s_splices);
 	}
-	if (!s_unlocked) {
+	if (!earned()) {
 		if (riseEvidence())
 			s_pending = "frankenstein";
 		else if (s_splices >= SPLICES_TO_UNLOCK)
@@ -1179,6 +1213,8 @@ void tick() {
 		s_pending.clear();
 		doUnlock(r);
 	}
+	if (world.tickcount % 10 == 0)
+		followPreference();
 	podTick();
 	afterTick();
 	if (world.tickcount % RECIPE_STEP == 0) {
@@ -1208,7 +1244,7 @@ void spliced(Agent* by, const std::string& mum, const std::string& dad) {
 	s_splices++;
 	s_counterDirty = true;
 	fmt::print("* EXPERIMENTS: splice {} ({} and {})\n", s_splices, mum, dad);
-	if (!s_unlocked && s_splices >= SPLICES_TO_UNLOCK && s_pending.empty())
+	if (!earned() && s_splices >= SPLICES_TO_UNLOCK && (s_pending.empty() || s_pending == PREFERENCE))
 		s_pending = "splices";
 }
 
@@ -1240,7 +1276,7 @@ void risen(const std::string& moniker, const std::string& was) {
 		}
 	}
 	Assimilation::risen(moniker, was); // (its turning, or those it turned)
-	if (s_unlocked || TestCreatures::is(moniker)) // (a test creature unlocks nothing)
+	if (earned() || TestCreatures::is(moniker)) // (a test creature unlocks nothing)
 		return;
 	if (watching())
 		fmt::print("* EXPERIMENTS: {} rose as Frankenstein's creature\n", moniker);
@@ -1259,13 +1295,34 @@ void setSplices(int n) {
 	s_splices = std::max(0, n);
 	s_counterDirty = true;
 	fmt::print("* EXPERIMENTS: splices set to {}\n", s_splices);
-	if (!s_unlocked && s_splices >= SPLICES_TO_UNLOCK && s_pending.empty())
+	if (!earned() && s_splices >= SPLICES_TO_UNLOCK && (s_pending.empty() || s_pending == PREFERENCE))
 		s_pending = "splices";
 }
 
 void unlock(const std::string& reason) {
-	if (!s_unlocked)
+	if (!earned())
 		s_pending = reason;
+}
+
+bool earned() {
+	return s_unlocked && s_reason != PREFERENCE;
+}
+
+bool everEarned() {
+	if (s_everEarned < 0)
+		s_everEarned = readPlayerSetting("cryolab-earned") == "1";
+	return s_everEarned == 1;
+}
+
+bool activeEverywhere() {
+	if (s_everywhere < 0)
+		s_everywhere = readPlayerSetting("cryolab-everywhere") != "0"; // (on unless unticked)
+	return s_everywhere == 1;
+}
+
+void setActiveEverywhere(bool on) {
+	s_everywhere = on ? 1 : 0;
+	writePlayerSetting("cryolab-everywhere", on ? "1" : "0");
 }
 
 bool takeHighlightRequest() {

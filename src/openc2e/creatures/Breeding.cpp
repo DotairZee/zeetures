@@ -21,6 +21,7 @@
 #include "Achievements.h"
 #include "CreatureSpeech.h"
 #include "Lightning.h"
+#include "common/PlainFileName.h"
 #include "common/devenv.h"
 #include "Exposure.h"
 #include "Temperament.h"
@@ -597,7 +598,7 @@ static fs::path departedDir() {
 }
 
 void keepDepartedGenes(const std::string& moniker, genomeFile& g, const Temperament& t, float seasonal, bool female) {
-	if (moniker.empty() || engine.currentworlddir.empty())
+	if (!isPlainFileName(moniker) || engine.currentworlddir.empty())
 		return;
 	std::error_code ec;
 	fs::create_directories(departedDir(), ec);
@@ -615,7 +616,7 @@ void keepDepartedGenes(const std::string& moniker, genomeFile& g, const Temperam
 }
 
 int departedSex(const std::string& moniker) {
-	if (moniker.empty() || engine.currentworlddir.empty())
+	if (!isPlainFileName(moniker) || engine.currentworlddir.empty())
 		return -1;
 	std::ifstream tf(departedDir() / (moniker + ".traits"));
 	std::string key;
@@ -628,7 +629,7 @@ int departedSex(const std::string& moniker) {
 
 bool departedGenesKept(const std::string& moniker) {
 	std::error_code ec;
-	return !moniker.empty() && !engine.currentworlddir.empty() && fs::exists(departedDir() / (moniker + ".gen"), ec);
+	return isPlainFileName(moniker) && !engine.currentworlddir.empty() && fs::exists(departedDir() / (moniker + ".gen"), ec);
 }
 
 bool loadDepartedGenes(const std::string& moniker, std::shared_ptr<genomeFile>& g, Temperament& t, bool& hasTraits, float& seasonal) {

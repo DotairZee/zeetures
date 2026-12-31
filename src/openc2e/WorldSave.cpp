@@ -28,6 +28,7 @@
 #include "HandMovable.h"
 #include "ObjectLocks.h"
 #include <chrono>
+#include "common/PlainFileName.h"
 #include "common/devenv.h"
 #include "creatures/BrainProfiles.h"
 #include "creatures/Collective.h"
@@ -445,8 +446,9 @@ static void readInjectedLine(SavedInjected& o, const std::string& key, std::istr
 		if (l >> p.id >> p.sprite >> p.firstimg >> p.x >> p.y >> p.z >> p.base >> p.pose >> p.framerate >> p.frameno >> animkey >> n) {
 			for (size_t i = 0; i < n; i++) {
 				int f;
-				if (l >> f)
-					p.anim.push_back((unsigned char)f);
+				if (!(l >> f))
+					break; // (a count larger than what follows it)
+				p.anim.push_back((unsigned char)f);
 			}
 			o.parts.push_back(p);
 		}
@@ -1860,7 +1862,11 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		}
 	}
 	else if (key == "moniker")
+	{
 		l >> c->moniker;
+		if (!isPlainFileName(c->moniker)) // (it names files of theirs)
+			c->moniker.clear();
+	}
 	else if (key == "parents") {
 		l >> c->mother >> c->father;
 		std::string how;
@@ -1885,7 +1891,12 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		l >> c->born >> c->bornknown;
 		c->hasborn = true;
 	} else if (key == "photo")
-		c->photos.push_back(unescapeLine(restOfLine(l)));
+	{
+		// (only a photo in the world's own folder: a world or creature from
+		// somebody else could name any file here, to be exported or deleted)
+		if (std::string photo = unescapeLine(restOfLine(l)); isPhotoName(photo))
+			c->photos.push_back(photo);
+	}
 	else if (key == "story") {
 		storyEntry e;
 		l >> e.tick >> e.kind >> e.other;
@@ -1899,7 +1910,10 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 	else if (key == "epitaph")
 		c->epitaph = unescapeLine(restOfLine(l));
 	else if (key == "gravephoto")
-		c->gravephoto = unescapeLine(restOfLine(l));
+	{
+		if (std::string photo = unescapeLine(restOfLine(l)); isPhotoName(photo))
+			c->gravephoto = photo;
+	}
 	else if (key == "chemicals") {
 		int v;
 		while (l >> v)
@@ -2721,8 +2735,10 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 		std::error_code ec;
 		fs::path dir = engine.currentworlddir / "photos";
 		fs::create_directories(dir, ec);
-		std::string stem = fs::path(path).stem().string(), ext = fs::path(path).extension().string();
-		std::string name = stem + ext;
+		std::string name = plainFileName(path);
+		if (name.empty())
+			continue;
+		const std::string stem = fs::path(name).stem().string(), ext = fs::path(name).extension().string();
 		for (int n = 1; fs::exists(dir / name, ec) && n < 1000; n++)
 			name = fmt::format("{}_{}{}", stem, n, ext);
 		std::ofstream f(dir / name, std::ios::binary);
@@ -2734,7 +2750,7 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 	if (!s.gravephoto.empty())
 		s.gravephoto.clear();
 	// a baby she carries: its genome back in the user Genetics folder
-	if (!babyName.empty() && !babyData.empty()) {
+	if (isPlainFileName(babyName) && !babyData.empty()) {
 		std::error_code ec;
 		fs::path dir = getUserDataDir() / "Genetics";
 		fs::create_directories(dir, ec);

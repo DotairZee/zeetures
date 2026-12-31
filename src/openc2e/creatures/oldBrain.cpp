@@ -732,7 +732,7 @@ void oldLobe::neuronTryAllLooseMigration(unsigned int type, oldNeuron& neu) {
 
 	// shuffle source active neurons
 	for (unsigned int t = type; t <= type_limit; t++) {
-		for (unsigned int i = 0; i < src[t]->active_neurons[i]; i++) {
+		for (unsigned int i = 0; i < src[t]->active_neurons.size(); i++) {
 			std::swap(src[t]->active_neurons[i], rand_choice(src[t]->active_neurons));
 		}
 	}

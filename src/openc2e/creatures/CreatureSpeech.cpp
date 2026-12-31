@@ -307,7 +307,7 @@ static const char* const kKeysOwn = "keys-own";
 
 bool machineSetting(const std::string& key) {
 	return key == "language" || key == "default-world" || key == "default-world-opening" || key == "update-auto" || key == "update-check" || key == "words-all-worlds" || key == "tips-at-launch" ||
-		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key == "clip-keep" || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
+		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key == "clip-keep" || key == "cryolab-earned" || key == "cryolab-everywhere" || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
 }
 
 std::filesystem::path settingsFile() {
@@ -2213,6 +2213,16 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 	// a creature is asleep or unconscious ... it cannot speak")
 	if (oldCreature* sc = creatureOf(creature); sc && (!sc->isAlive() || sc->isAsleep() || sc->isUnconscious()))
 		return;
+	// Under water, one holding its breath may have learned to keep quiet
+	// (oldCreature::spokeUnder)
+	oldCreature* diver = creatureOf(creature);
+	if (diver && diver->holdsTongue()) {
+		if (world.history)
+			Achievements::note("mums_the_word", world.history->findMoniker(diver->getGenome()));
+		if (watching())
+			fmt::print("* SAYS nothing, unid {}: holding their tongue under water (\"{}\")\n", creature->getUNID(), said.shown);
+		return;
+	}
 	if (oldCreature* sc = creatureOf(creature))
 		BrainOrgan::spoke(sc); // (an answer makes a turn: BrainOrgan.h)
 	Utterance u = said;
@@ -2344,6 +2354,11 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 			Achievements::note("tinkers_tongue", self && world.history ? world.history->findMoniker(self->getGenome()) : "");
 	} catch (std::exception&) {
 		// no voice for this creature: the bubble alone
+	}
+	if (self && self->mouthUnder()) {
+		self->spokeUnder(u.shown.size());
+		if (agentOnCamera(creature))
+			Achievements::note("blub_blub", world.history ? world.history->findMoniker(self->getGenome()) : "");
 	}
 	if (watching())
 		fmt::print("* SAYS {} {} {} {} (stage {}): \"{}\" ({}){}\n", (int)creature->family, (int)creature->genus, creature->getUNID(),

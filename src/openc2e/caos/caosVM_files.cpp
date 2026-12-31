@@ -21,6 +21,7 @@
 #include "PathResolver.h"
 #include "World.h"
 #include "caosVM.h"
+#include "common/PlainFileName.h"
 #include "common/io/FileReader.h"
 #include "common/io/FileWriter.h"
 #include "common/io/IOException.h"
@@ -37,10 +38,11 @@ namespace fs = std::filesystem;
 
 static fs::path calculateJournalFilename(int directory, std::string filename) {
 	// sanitise string: remove leading dots, replace slashes with underscores
-	// todo: check DS behaviour for backslashes (a problem on Windows)
-	std::string::size_type r;
-	while ((r = filename.find("/", 0)) != std::string::npos)
-		filename.replace(r, 1, "_");
+	// (and backslashes, drive letters' colons and control characters, which
+	// lead out of the journal folder on Windows, or end the name early)
+	for (char& c : filename)
+		if (c == '/' || c == '\\' || c == ':' || (unsigned char)c < 32)
+			c = '_';
 
 	for (unsigned int i = 0; i < filename.size(); i++) {
 		if (filename[i] == '.') {
@@ -49,6 +51,8 @@ static fs::path calculateJournalFilename(int directory, std::string filename) {
 		} else
 			break;
 	}
+	if (!isPlainFileName(filename))
+		throw caosException("not a file name for a journal");
 
 	switch (directory) {
 		case 0: return getCurrentWorldJournalPath(filename);

@@ -17,6 +17,7 @@
  */
 
 #include "Exposure.h"
+#include "common/PlainFileName.h"
 #include "common/devenv.h"
 
 #include "Agent.h"
@@ -206,7 +207,7 @@ std::shared_ptr<genomeFile> atHatching(const std::string& name, std::shared_ptr<
 	float shares = dose / std::max(perMutation, 1.0f);
 	int count = (int)shares + (rand_float(0, 1) < shares - std::floor(shares) ? 1 : 0);
 	count = std::min(count, mostMutations);
-	if (count <= 0)
+	if (count <= 0 || !isPlainFileName(name))
 		return g;
 	int made = 0;
 	auto mutated = mutatedCopy(*g, count, &made);

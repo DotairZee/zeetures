@@ -55,6 +55,8 @@ c1cobfile read_c1cobfile(Reader& in) {
 	THROW_IFNOT(unknown_always_picture_width == 0 || unknown_always_picture_width == cob.picture.width);
 
 	if (cob.picture.width > 0 && cob.picture.height > 0) {
+		// (before they are multiplied: a damaged size wraps round to a small one)
+		THROW_IFNOT(cob.picture.width <= 4096 && cob.picture.height <= 4096);
 		cob.picture.data = shared_array<uint8_t>(cob.picture.width * cob.picture.height);
 		for (int32_t i = 0; i < cob.picture.height; ++i) {
 			in.read((char*)cob.picture.data.data() + cob.picture.width * (cob.picture.height - 1 - i), cob.picture.width);

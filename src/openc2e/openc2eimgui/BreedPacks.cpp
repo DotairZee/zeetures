@@ -48,6 +48,8 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+
+#include "WindowsCurl.h"
 #endif
 
 namespace fs = std::filesystem;
@@ -164,7 +166,7 @@ void download(int i) {
 	// each download. The part file's path as wide text, for a user folder
 	// whose name is not plain ASCII; the page and address are ASCII.
 	auto wide = [](const std::string& s) { return std::wstring(s.begin(), s.end()); };
-	std::wstring cmd = L"curl.exe -fsSL --max-time 600 -A Zeetures -e \"" + wide(p.page) + L"\" -o \"" + part.wstring() + L"\" \"" + wide(p.url) + L"\"";
+	std::wstring cmd = windowsCurl() + L" -fsSL --proto =https --max-filesize 209715200 --max-time 600 -A Zeetures -e \"" + wide(p.page) + L"\" -o \"" + part.wstring() + L"\" \"" + wide(p.url) + L"\"";
 	int rc = -1;
 	STARTUPINFOW si{};
 	si.cb = sizeof(si);
@@ -178,7 +180,7 @@ void download(int i) {
 		CloseHandle(pi.hProcess);
 	}
 #else
-	std::string cmd = fmt::format("curl -fsSL --max-time 600 -A Zeetures -e {} -o {} {}",
+	std::string cmd = fmt::format("curl -fsSL --proto =https --max-filesize 209715200 --max-time 600 -A Zeetures -e {} -o {} {}",
 		quoted(p.page), quoted(part.string()), quoted(p.url));
 	int rc = std::system(cmd.c_str());
 #endif

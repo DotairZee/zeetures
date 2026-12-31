@@ -20,6 +20,7 @@
 #include "PixelText.h"
 #include "WordLists.h"
 #include "SFCFile.h"
+#include "common/PlainFileName.h"
 #include "common/devenv.h"
 #include "common/io/FileReader.h"
 #include "fileformats/genomeFile.h"
@@ -286,7 +287,7 @@ bool validSFCType(unsigned int type, unsigned int reqtype) {
 		return true;
 	if (type == reqtype)
 		return true;
-	if ((reqtype == TYPE_OBJECT) && ((type >= TYPE_COMPOUNDOBJECT && type <= TYPE_MACRO) || type == TYPE_CREATURE || type == TYPE_BUBBLE))
+	if ((reqtype == TYPE_OBJECT) && ((type >= TYPE_COMPOUNDOBJECT && type <= TYPE_SCENERY) || type == TYPE_CREATURE || type == TYPE_BUBBLE))
 		return true;
 	if ((reqtype == TYPE_COMPOUNDOBJECT) && (type >= TYPE_COMPOUNDOBJECT) && (type <= TYPE_LIFT))
 		return true;
@@ -311,6 +312,14 @@ SFCClass* SFCFile::slurpMFC(unsigned int reqtype) {
 }
 
 SFCClass* SFCFile::slurpMFC(unsigned int reqtype, uint16_t pid) {
+	// (records within records, thousands deep in a damaged file, would use up
+	// the stack; and the numbering holds 65,535 of them)
+	struct Level {
+		int& d;
+		~Level() { d--; }
+	} level{depth};
+	sfccheck(++depth <= 2000);
+	sfccheck(storage.size() < 0xfffe);
 	if (pid == 0) {
 		// null object
 		return 0;
@@ -922,6 +931,7 @@ void SFCLift::read() {
 	SFCVehicle::read();
 
 	nobuttons = read32();
+	sfccheck(nobuttons <= 8);
 	currentbutton = read32();
 
 	// discard unknown bytes
@@ -1237,6 +1247,8 @@ void SFCCreature::copyToWorld() {
 	std::string what = fmt::format("{} {} ({}, {})", genus == 2 ? "grendel" : genus == 3 ? "ettin" : "norn", moniker, sex == 2 ? "female" : "male", stages[std::min<int>(stage, 6)]);
 	if (engine.version != 2 || family != 4)
 		return;
+	if (!isPlainFileName(moniker)) // (it names their genome's file)
+		return;
 	if (dead) {
 		fmt::print("* World file: {} was dead; not brought in\n", what);
 		return;
@@ -1461,7 +1473,9 @@ void MapData::copyToWorld() {
 		fmt::print("* World file: background {} by {}{}\n", mw, w, parent->mapWidth ? " (its tile grid)" : " (no tile grid found: the usual size)");
 	MetaRoom* m = world.map->addMetaRoom(0, 0, mw, w, background->filename, true);
 
+	sfccheck(background);
 	for (auto src : rooms) {
+		sfccheck(src);
 		// retrieve our room data
 		// create a new room, set the type
 		std::shared_ptr<Room> r(new Room(src->left, src->right, src->top, src->top, src->bottom, src->bottom));
@@ -1509,11 +1523,14 @@ void MapData::copyToWorld() {
 	}
 
 	for (auto src : rooms) {
+		sfccheck(src);
 		for (auto& j : src->doors) {
 			for (std::vector<CDoor*>::iterator k = j.begin(); k < j.end(); k++) {
 				CDoor* door = *k;
+				sfccheck(door);
 				std::shared_ptr<Room> r1 = world.map->getRoom(src->id);
 				std::shared_ptr<Room> r2 = world.map->getRoom(door->otherroom);
+				sfccheck(r1 && r2);
 
 				if (!world.map->hasDoor(r1, r2)) {
 					// create a new door between rooms!
@@ -1560,8 +1577,12 @@ void copyEntityData(SFCEntity* entity, DullPart* p) {
 		return;
 }
 
+void SFCCompoundObject::checkParts() {
+	sfccheck(!parts.empty() && parts[0] && parts[0]->sprite);
+}
+
 void SFCCompoundObject::copyToWorld() {
-	sfccheck(parts.size() > 0);
+	checkParts();
 
 	// construct our equivalent object, if necessary
 	if (!ourAgent)
@@ -1636,6 +1657,7 @@ void SFCCompoundObject::copyToWorld() {
 }
 
 void SFCSimpleObject::copyToWorld() {
+	sfccheck(entity && sprite);
 	// construct our equivalent object
 	if (!ourAgent) {
 		ourAgent = new SimpleAgent(family, genus, species, entity->zorder, sprite->filename, sprite->firstimg, sprite->noframes);
@@ -1710,6 +1732,7 @@ void SFCSimpleObject::copyToWorld() {
 }
 
 void SFCPointerTool::copyToWorld() {
+	sfccheck(entity);
 	world.hand()->setClassifier(family, genus, species);
 	world.hand()->setZOrder(entity->zorder);
 	// TODO: we should really copy this out of the SFC file (the first two
@@ -1726,6 +1749,7 @@ void SFCPointerTool::copyToWorld() {
 }
 
 void SFCBlackboard::copyToWorld() {
+	checkParts();
 	ourAgent = new Blackboard(parts[0]->sprite->filename, parts[0]->sprite->firstimg, parts[0]->sprite->noframes, textx, texty, backgroundcolour, chalkcolour, aliascolour);
 	Blackboard* a = dynamic_cast<Blackboard*>(ourAgent);
 
@@ -1744,6 +1768,7 @@ void SFCBlackboard::copyToWorld() {
 }
 
 void SFCVehicle::copyToWorld() {
+	checkParts();
 	if (!ourAgent) {
 		ourAgent = new Vehicle(parts[0]->sprite->filename, parts[0]->sprite->firstimg, parts[0]->sprite->noframes);
 	}
@@ -1762,6 +1787,7 @@ void SFCVehicle::copyToWorld() {
 }
 
 void SFCLift::copyToWorld() {
+	checkParts();
 	Lift* a = new Lift(parts[0]->sprite->filename, parts[0]->sprite->firstimg, parts[0]->sprite->noframes);
 	ourAgent = a;
 
@@ -1781,6 +1807,7 @@ void SFCLift::copyToWorld() {
 }
 
 void SFCCallButton::copyToWorld() {
+	sfccheck(entity && sprite && ourLift);
 	CallButton* a = new CallButton(family, genus, species, entity->zorder, sprite->filename, sprite->firstimg, sprite->noframes);
 	ourAgent = a;
 
@@ -1788,7 +1815,7 @@ void SFCCallButton::copyToWorld() {
 
 	// set lift
 	sfccheck(ourLift->ourAgent);
-	assert(dynamic_cast<Lift*>(ourLift->ourAgent));
+	sfccheck(dynamic_cast<Lift*>(ourLift->ourAgent));
 	a->lift = ourLift->ourAgent;
 
 	a->buttonid = liftid;
@@ -1800,6 +1827,7 @@ void SFCScenery::read() {
 }
 
 void SFCScenery::copyToWorld() {
+	sfccheck(entity && sprite);
 	// construct our equivalent object
 	if (!ourAgent) {
 		ourAgent = new SimpleAgent(family, genus, species, entity->zorder, sprite->filename, sprite->firstimg, sprite->noframes);

@@ -45,6 +45,18 @@ void spliced(Agent* by, const std::string& mum, const std::string& dad);
 void risen(const std::string& moniker, const std::string& was = "");
 
 bool unlocked();
+// The Cryolab in worlds that have not earned it (owner, 2026-12-31: "after
+// unlocking the Cryolab, make it so it becomes an option in Preferences that
+// is default checked on to have it activated (so that new worlds can have
+// it)"). Once any world has earned it, that is kept with the player's own
+// settings (cryolab-earned), and Preferences > World offers
+// "Cryolab active in every world" (cryolab-everywhere, on unless unticked):
+// it is then active in every world, without the notice, the view's swing, or
+// the achievement, which stay a world's own to earn.
+bool earned(); // unlocked in this world's own right
+bool everEarned(); // in any world of this player's
+bool activeEverywhere();
+void setActiveEverywhere(bool on);
 // where the cryo cabinet's middle is now (true), or its usual place (false:
 // not in the world): the view and the Cryolab's notice go there, wherever
 // the cabinet has been put

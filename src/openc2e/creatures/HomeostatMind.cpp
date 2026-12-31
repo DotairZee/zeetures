@@ -379,6 +379,15 @@ struct Params {
 	int swimTicks = 60;
 	float toldPull = 1.0f, swimDread = -0.4f;
 	int praiseTicks = 30;
+	// A tickle or a slap this soon after it did something to a thing or a
+	// creature is for that, not for what it has only just begun (mind ticks,
+	// 0.4 s each; the shorter when it has begun on another thing). A hit is
+	// over in 0.8 s, before any hand can answer it, and the slap was learned
+	// as part of the walk that followed: 51 hits, and none remembered as
+	// painful (late, 2026-12-31: "i'm trying to teach this grendel to not
+	// hit norns"). Swift praise and blame, credited to the act before them:
+	// as praiseTicks is for obeying.
+	int touchLateTicks = 8, touchLateBusyTicks = 4;
 	// Answers (a stream, 2026-11-30: a creature says "hungry", the player
 	// "then eat food"): a line from the hand that answers a need it has just
 	// spoken of is advice about that need. It is learned as something seen
@@ -985,6 +994,7 @@ static int callSpan(const Params& prm, const MindPerception& p, const Drives& d)
 struct Expectation {
 	std::array<float, NUM_DRIVES> delta{}; // expected change in each drive
 	int count = 0; // times experienced
+	int pats = 0, slaps = 0; // the hand's, while it did this (for the Mind Kit: what they taught is in delta)
 	float prior = 0; // innate weight, in remembered experiences (from instincts)
 	// how wrong the expectation has been lately (the summed size of its
 	// errors over the drives): a fast and a slow running average. Their
@@ -1411,7 +1421,9 @@ class HomeostatMind : public CreatureMind {
 		noteWordHearings(p);
 		learnWater(p);
 		learnFlights(p);
+		learnTongue(p);
 		MindOutput out = tickChoose(p);
+		out.holdTongue = holdTongue;
 		out.intoWater = goingIn(p) || stayingIn(p);
 		out.swimToX = swimTrip >= 0 && swimTrip < (int)swimLinks.size() && p.inWater ? swimLinks[swimTrip].toX : -1.0f;
 		// (one that breathes water: to a place under water, or up to the
@@ -1483,6 +1495,7 @@ class HomeostatMind : public CreatureMind {
 		v.x = viewX;
 		v.y = viewY;
 		v.waterFeel = waterFeel;
+		v.holdTongue = holdTongue;
 		v.waterEase = viewWaterEase;
 		v.swimsByChoice = viewSwimsByChoice;
 		v.swims = swims;
@@ -1494,6 +1507,7 @@ class HomeostatMind : public CreatureMind {
 		v.toldNoun = viewToldNoun;
 		v.toldAt = viewToldAt;
 		v.toldHow = viewToldHow;
+		v.touch = viewTouch;
 		v.busy = inEpisode;
 		for (size_t k = 0; k < viewCandidates.size(); k++) {
 			const Candidate& c = viewCandidates[k];
@@ -1508,7 +1522,7 @@ class HomeostatMind : public CreatureMind {
 			for (int i = 0; i < NUM_DRIVES && i < 17; i++)
 				o.ease[i] = viewEase[k][i];
 			if (auto it = expectations.find((c.category + 1) * 64 + c.decision); it != expectations.end())
-				o.tried = it->second.count;
+				o.tried = it->second.count, o.pats = it->second.pats, o.slaps = it->second.slaps;
 			o.chosen = k == 0;
 			o.food = c.food;
 			o.forage = c.forage;
@@ -1530,6 +1544,8 @@ class HomeostatMind : public CreatureMind {
 			l.decision = decision;
 			l.who = who;
 			l.count = e.count;
+			l.pats = e.pats;
+			l.slaps = e.slaps;
 			float good = 0;
 			for (int i = 0; i < NUM_DRIVES && i < 17; i++) {
 				l.delta[i] = e.delta[i];
@@ -1917,12 +1933,20 @@ class HomeostatMind : public CreatureMind {
 			lastFace = face;
 		}
 
+		const bool late = (p.handPat || p.handSlap) && touchIsLate(p.tick);
+		std::array<float, NUM_DRIVES> touchDid{};
 		for (auto& s : p.stimuli) {
 			stimuliSeen++;
+			const bool lateTouch = late && s.numbered && (s.id == 1 || s.id == 3);
 			for (int k = 0; k < 4; k++) {
 				int c = s.feltChem[k];
 				float amt = s.feltAmount[k] / 255.0f;
-				if (c >= prm.driveIncreaseChem && c < prm.driveIncreaseChem + NUM_DRIVES) {
+				if (lateTouch) {
+					if (c >= prm.driveIncreaseChem && c < prm.driveIncreaseChem + NUM_DRIVES)
+						touchDid[c - prm.driveIncreaseChem] += amt;
+					else if (c >= prm.driveDecreaseChem && c < prm.driveDecreaseChem + NUM_DRIVES)
+						touchDid[c - prm.driveDecreaseChem] -= amt;
+				} else if (c >= prm.driveIncreaseChem && c < prm.driveIncreaseChem + NUM_DRIVES) {
 					felt[c - prm.driveIncreaseChem] += amt;
 					feltAny[c - prm.driveIncreaseChem] = true;
 				} else if (c >= prm.driveDecreaseChem && c < prm.driveDecreaseChem + NUM_DRIVES) {
@@ -1941,6 +1965,30 @@ class HomeostatMind : public CreatureMind {
 			else
 				MIND_LOG("[homeostat] creature {} stimulus {} chems {}:{} {}:{} {}:{} {}:{}\n", p.creatureId, s.command,
 					s.chem[0], s.amount[0], s.chem[1], s.amount[1], s.chem[2], s.amount[2], s.chem[3], s.amount[3]);
+		}
+
+		if (p.handPat || p.handSlap) {
+			viewTouch = MindView::Touch();
+			viewTouch.tick = p.tick;
+			viewTouch.pat = p.handPat;
+			viewTouch.slap = !p.handPat;
+			if (late) {
+				learnLateTouch(p.handPat, touchDid);
+				viewTouch.category = lastDone.category;
+				viewTouch.decision = lastDone.decision;
+				viewTouch.who = lastDone.who;
+				viewTouch.doing = true;
+				MIND_LOG("[homeostat] creature {} t{}: {} for {}@{} {}, {} ticks after it\n", p.creatureId, p.tick, p.handPat ? "TICKLED" : "SLAPPED", actionName(lastDone.decision), lastDone.category,
+					lastDone.who, p.tick - lastDone.tick);
+			} else if (inEpisode) {
+				(p.handPat ? touchPats : touchSlaps)++;
+				viewTouch.category = current.seekCategory >= 0 ? current.seekCategory : current.category;
+				viewTouch.decision = current.decision;
+				viewTouch.who = current.who;
+				viewTouch.travel = current.seekCategory >= 0;
+				viewTouch.doing = true;
+				MIND_LOG("[homeostat] creature {} t{}: {} during {}@{} {}\n", p.creatureId, p.tick, p.handPat ? "TICKLED" : "SLAPPED", actionName(current.decision), current.category, current.who);
+			}
 		}
 
 		if (!p.actions || p.actions->empty())
@@ -1990,6 +2038,7 @@ class HomeostatMind : public CreatureMind {
 			startD = D;
 			felt.fill(0.0f);
 			feltAny.fill(false);
+			touchPats = touchSlaps = 0;
 			MIND_LOG("[homeostat] creature {} t{}: dropped off to sleep\n", p.creatureId, p.tick);
 			thinkAbout(p, current, out);
 			return out;
@@ -2475,6 +2524,7 @@ class HomeostatMind : public CreatureMind {
 		startY = p.y;
 		felt.fill(0.0f);
 		feltAny.fill(false);
+		touchPats = touchSlaps = 0;
 		if (chooseSleep)
 			sleepStartDrives = d;
 			bedHunger = bodyHunger;
@@ -2545,6 +2595,8 @@ class HomeostatMind : public CreatureMind {
 		std::string s = fmt::format("statever 9\nvalence {}\nmood {}\nepisodes {}\nstimuli {}\n", valence, mood, episodes, stimuliSeen);
 		if (swims > 0 || waterFeel != 0.0f)
 			s += fmt::format("waterfeel {:.4g} {}\n", waterFeel, swims);
+		if (holdTongue > 0)
+			s += fmt::format("holdtongue {:.4g}\n", holdTongue);
 		for (auto& sl : swimLinks)
 			s += fmt::format("swimlink {:.0f} {:.0f} {:.0f} {:.0f} {} {}\n", sl.fromX, sl.fromY, sl.toX, sl.toY, sl.uses, sl.fails);
 		if (flightsMade > 0)
@@ -2570,6 +2622,8 @@ class HomeostatMind : public CreatureMind {
 			for (float f : e.delta)
 				s += fmt::format(" {:.4g}", f);
 			s += "\n";
+			if (e.pats || e.slaps)
+				s += fmt::format("touches {} {} {} {}\n", key / 64 - 1, key % 64, e.pats, e.slaps);
 			if (e.prior > 0)
 				s += fmt::format("prior {} {} {}\n", key / 64 - 1, key % 64, e.prior);
 			if (e.errFast > 0 || e.errSlow > 0)
@@ -2585,6 +2639,8 @@ class HomeostatMind : public CreatureMind {
 				for (float f : e.delta)
 					s += fmt::format(" {:.4g}", f);
 				s += "\n";
+				if (e.pats || e.slaps)
+					s += fmt::format("touchesby {} {} {} {}\n", who, decision, e.pats, e.slaps);
 			}
 		for (auto& [decision, e] : innateDefaults) {
 			s += fmt::format("innate {} {}", decision, e.prior);
@@ -2668,6 +2724,12 @@ class HomeostatMind : public CreatureMind {
 					waterFeel = std::clamp(f, -1.0f, 1.0f);
 					swims = std::max(0, n);
 				}
+			}
+			else if (what == "holdtongue") {
+				float f;
+				l >> f;
+				if (!l.fail() && std::isfinite(f))
+					holdTongue = std::clamp(f, 0.0f, 1.0f);
 			}
 			else if (what == "swimlink") {
 				SwimLink sl;
@@ -2870,6 +2932,21 @@ class HomeostatMind : public CreatureMind {
 					l >> f;
 				if (l)
 					individuals[who][decision] = e;
+			} else if (what == "touches") {
+				// (after its "expect" line, as "lp")
+				int category, decision, pats, slaps;
+				l >> category >> decision >> pats >> slaps;
+				if (l)
+					if (auto it = expectations.find((category + 1) * 64 + decision); it != expectations.end())
+						it->second.pats = pats, it->second.slaps = slaps;
+			} else if (what == "touchesby") {
+				std::string who;
+				int decision, pats, slaps;
+				l >> who >> decision >> pats >> slaps;
+				if (l)
+					if (auto w = individuals.find(who); w != individuals.end())
+						if (auto it = w->second.find(decision); it != w->second.end())
+							it->second.pats = pats, it->second.slaps = slaps;
 			} else if (what == "lp") {
 				// learning progress of an expectation (after its "expect" line)
 				int category, decision;
@@ -3561,6 +3638,58 @@ class HomeostatMind : public CreatureMind {
 	bool drivesSeen = false;
 	std::array<float, NUM_DRIVES> felt{}; // drive changes this episode's stimuli delivered
 	std::array<bool, NUM_DRIVES> feltAny{};
+	// Talking under water costs breath (idea from late, 2026-12-31: "make it so
+	// air-breathers do learn to avoid it if possible"): each line that does
+	// makes it surer to keep quiet there, by how much breath went and how
+	// little was left (a few lines said with the lungs nearly empty teach what
+	// a dozen said on the way down do). Never quite sure: a word still slips.
+	float holdTongue = 0;
+	void learnTongue(const MindPerception& p) {
+		if (p.spokenAway <= 0 || p.breathesWater)
+			return;
+		const float alarm = 1.0f + 2.0f * (1.0f - std::clamp(p.breath, 0.0f, 1.0f));
+		const float learned = std::min(0.5f, 1.5f * p.spokenAway * alarm * dazedLearning());
+		holdTongue += (0.95f - holdTongue) * std::max(0.0f, learned);
+		MIND_LOG("[homeostat] creature {} t{}: talked {:.2f} of a breath away under water, {:.2f} left; holds its tongue there {:.2f}\n", p.creatureId, p.tick, p.spokenAway, p.breath, holdTongue);
+	}
+	// the hand's tickles and slaps during it, and the last one: when, and
+	// what it was doing (MindView::Touch)
+	int touchPats = 0, touchSlaps = 0;
+	// what it last did to a thing or a creature, and how fast it learned from
+	// it, for a tickle or a slap that comes just after (Params::touchLateTicks)
+	struct LastDone {
+		bool any = false;
+		unsigned int tick = 0; // when it ended
+		int category = -1, decision = 0;
+		std::string who;
+		float rate = 0, ownRate = 0; // (ownRate: of what it knows of that one creature)
+		unsigned int outcome = 0; // its place in the outcomes (outcomesMade)
+	} lastDone;
+	unsigned int outcomesMade = 0;
+	bool touchIsLate(unsigned int tick) const {
+		static const bool off = devenv("OPENC2E_NO_LATE_TOUCH") != nullptr; // developer aid: as before (to compare)
+		const bool busy = inEpisode && current.category >= 0 && current.seekCategory < 0 && !current.chain;
+		return !off && lastDone.any && tick <= lastDone.tick + (busy ? prm.touchLateBusyTicks : prm.touchLateTicks);
+	}
+	// the tickle or slap, learned as if it had come during that (what an
+	// action does is learned in proportion: its share is added)
+	void learnLateTouch(bool pat, const std::array<float, NUM_DRIVES>& did) {
+		auto learn = [&](Expectation& e, float rate) {
+			for (int i = 0; i < NUM_DRIVES; i++)
+				if (did[i] != 0.0f)
+					e.delta[i] = std::clamp(e.delta[i] + std::min(1.0f, rate * prm.driveLearning[i] * (did[i] > 0 ? prm.worseLearning : prm.betterLearning)) * did[i], -1.0f, 1.0f);
+			(pat ? e.pats : e.slaps)++;
+		};
+		learn(expectation(lastDone.category, lastDone.decision), lastDone.rate);
+		if (!lastDone.who.empty())
+			if (auto w = individuals.find(lastDone.who); w != individuals.end())
+				if (auto it = w->second.find(lastDone.decision); it != w->second.end())
+					learn(it->second, lastDone.ownRate);
+		const unsigned int back = outcomesMade - lastDone.outcome;
+		if (back < outcomeLog.size())
+			(pat ? outcomeLog[outcomeLog.size() - 1 - back].pats : outcomeLog[outcomeLog.size() - 1 - back].slaps)++;
+	}
+	MindView::Touch viewTouch;
 	float startX = 0;
 	float startY = 0; // where the episode began (height)
 	struct Blocked {
@@ -8114,6 +8243,11 @@ class HomeostatMind : public CreatureMind {
 				}
 			}
 			e.count++;
+			e.pats += touchPats;
+			e.slaps += touchSlaps;
+			if (current.category >= 0 || !current.who.empty()) {
+				lastDone = {true, p.tick, current.category, current.decision, current.target ? current.who : std::string(), rate, 0, outcomesMade + 1};
+			}
 			// others in sight see what it got from the thing
 			if (current.category >= 0 && !p.self.empty() && !watchingOff()) {
 				Demo dm;
@@ -8155,7 +8289,10 @@ class HomeostatMind : public CreatureMind {
 					own.delta[i] += r * share * prm.driveLearning[i] * (target > own.delta[i] ? prm.worseLearning : prm.betterLearning) * fearFade(i, target, own.delta[i]) *
 									(target - own.delta[i]);
 				}
+				lastDone.ownRate = r;
 				own.count++;
+				own.pats += touchPats;
+				own.slaps += touchSlaps;
 			}
 		}
 
@@ -8258,9 +8395,12 @@ class HomeostatMind : public CreatureMind {
 			oc.ticks = (unsigned int)std::max(episodeTicks, 0);
 			oc.why = why;
 			oc.reward = reward;
+			oc.pats = touchPats;
+			oc.slaps = touchSlaps;
 			for (int i = 0; i < NUM_DRIVES && i < 17; i++)
 				oc.change[i] = change[i];
 			outcomeLog.push_back(std::move(oc));
+			outcomesMade++;
 			while (outcomeLog.size() > 8)
 				outcomeLog.pop_front();
 		}

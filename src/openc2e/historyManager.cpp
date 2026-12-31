@@ -19,6 +19,7 @@
 
 #include "historyManager.h"
 
+#include "common/PlainFileName.h"
 #include "creatures/Achievements.h"
 #include "creatures/CreatureSpeech.h" // (readPlayerSetting)
 #include <functional>
@@ -606,7 +607,7 @@ std::string historyManager::nextDefaultName(const std::string& moniker) {
 }
 
 bool historyManager::renameMoniker(const std::string& from, const std::string& to) {
-	if (from == to || to.empty() || hasMoniker(to) || !hasMoniker(from))
+	if (from == to || !isPlainFileName(to) || hasMoniker(to) || !hasMoniker(from))
 		return false;
 	genomeMonikers.clear();
 	lineageGeneration++;

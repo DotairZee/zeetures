@@ -682,6 +682,10 @@ Full Fathom Five
 An amphibian dives from the surface to 500 pixels below it.
 In at the Deep End
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
+Blub, Blub
+Hear a creature talk under water.
+Mum's the Word
+A creature holding their breath thinks better of talking.
 Saved by the Rain
 The rain brings round an amphibian who dried out and fainted.
 Something to do with storms, and a frog left high and dry.
@@ -4335,6 +4339,7 @@ head extras
 too small to be a zip
 no zip directory found
 damaged zip directory
+too large, or damaged
 not a Windows program
 not an installer this can read
 damaged installer
@@ -4969,7 +4974,9 @@ Ticked, creatures swim in deep water, and learn to do it well, and the verb comp
 Creatures hold hands
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 Creatures have quirks
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+Cryolab active in every world
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
 Creatures can fly
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
 Creatures can hop
@@ -6037,6 +6044,8 @@ a little worse
 {1}\n  {2}\n  overall: {3#} (their needs grew)
 {1} eased ({2#})
 {1} grew ({2#})
+you slapped them while they did it
+you tickled them while they did it
 (under the bar: green eased, red grew)
 They have not weighed it up yet.
 Nothing in their genes makes them heed that word.
@@ -6060,6 +6069,14 @@ has eased {1} before ({2} time)
 has eased {1} before ({2} times)
 tried {1} time; little to gain
 tried {1} times; little to gain
+{1}; slapped for it {2} time
+{1}; slapped for it {2} times
+{1}; tickled for it {2} time
+{1}; tickled for it {2} times
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+You slapped them {1} ago. They take it to be for this: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
 They have not chosen anything yet.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 eases {1}: {2#}
@@ -6074,8 +6091,13 @@ Doing: {1} (done; about to choose again)
 They have not learned anything from experience yet.
 (by themselves)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
+A ring: you have tickled (green) or slapped (red) them for it.
 {1} {2}: done {3} time
 {1} {2}: done {3} times
+you slapped them for it {1} time
+you slapped them for it {1} times
+you tickled them for it {1} time
+you tickled them for it {1} times
 eases {1} by {2#}%
 raises {1} by {2#}%
 changes nothing they can tell
@@ -6491,6 +6513,10 @@ They {1} deep water ({2} swims so far). They go in by choice.{3}
 They {1} deep water ({2} swims so far). They go in only by accident.{3}
 They {1} deep water. They go in by choice.{2}
 They {1} deep water. They go in only by accident.{2}
+They have begun to learn not to talk under water.
+They often keep quiet under water, to save their breath.
+They keep quiet under water, to save their breath.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
 no records
 Registration
 Photos

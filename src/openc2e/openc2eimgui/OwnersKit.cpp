@@ -3076,6 +3076,12 @@ void MindGenesPage() {
 			KitNote("They %s deep water%s. %s%s", feel,
 				v.swims ? fmt::format(" ({} swim{} so far)", v.swims, v.swims == 1 ? "" : "s").c_str() : "",
 				v.swimsByChoice ? "They go in by choice." : "They go in only by accident.", across.c_str());
+			// (talking under water: oldCreature::spokeUnder)
+			if (!c->breathesWater() && v.holdTongue >= 0.05f) {
+				KitNote("%s", v.holdTongue < 0.35f ? "They have begun to learn not to talk under water." : v.holdTongue < 0.7f ? "They often keep quiet under water, to save their breath." : "They keep quiet under water, to save their breath.");
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.");
+			}
 		}
 	}
 }

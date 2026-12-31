@@ -174,6 +174,9 @@ cobAgentBlock::cobAgentBlock(cobBlock* p) {
 	thumbnail.width = read16le(file);
 	thumbnail.height = read16le(file);
 	thumbnail.format = if_rgb565;
+	// (a damaged size: more than the file could hold, or wrapped round)
+	if (thumbnail.width > 4096 || thumbnail.height > 4096)
+		throw Exception("Damaged COB picture.");
 	thumbnail.data = shared_array<uint8_t>(2 * thumbnail.width * thumbnail.height);
 	thumbnail.colorkey = Color{0, 0, 0, 255};
 	file.read((char*)thumbnail.data.data(), 2 * thumbnail.width * thumbnail.height);
@@ -198,6 +201,10 @@ cobFileBlock::cobFileBlock(cobBlock* p) {
 	// filenames should be read as lower-case to ease comparison
 	filename = readstring(file);
 	std::transform(filename.begin(), filename.end(), filename.begin(), (int (*)(int))tolower);
+
+	// (the file inside ends where its block does: what follows is not it)
+	if (uint64_t(10) + filename.size() + 1 + filesize > p->getSize())
+		throw Exception("Damaged COB: a file in it is longer than its block.");
 }
 
 cobFileBlock::~cobFileBlock() {

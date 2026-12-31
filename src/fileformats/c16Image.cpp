@@ -56,7 +56,8 @@ MultiImage ReadC16File(Reader& in) {
 
 	// then, read the image data.
 	for (size_t i = 0; i < numframes; i++) {
-		images[i].data = shared_array<uint8_t>(images[i].width * images[i].height * 2);
+		size_t pixelsleft = size_t(images[i].width) * images[i].height;
+		images[i].data = shared_array<uint8_t>(pixelsleft * 2);
 		uint16_t* bufferpos = (uint16_t*)images[i].data.data();
 		for (int j = 0; j < images[i].height; j++) {
 			if (lineoffsets[i][j] != in.tell()) {
@@ -73,6 +74,8 @@ MultiImage ReadC16File(Reader& in) {
 					break;
 				bool transparentrun = ((tag & 0x0001) == 0);
 				uint16_t runlength = (tag & 0xFFFE) >> 1;
+				THROW_IFNOT(runlength <= pixelsleft); // (a damaged file: never past the picture)
+				pixelsleft -= runlength;
 				if (transparentrun) {
 					memset((char*)bufferpos, 0, (runlength * 2));
 				} else {

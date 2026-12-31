@@ -192,7 +192,8 @@ bool CompoundAgent::fireScript(unsigned short event, Agent* from, caosValue one,
 }
 
 void CompoundAgent::setHotspotLoc(unsigned int id, int l, int t, int r, int b) {
-	assert(id < 6);
+	if (id >= 6) // (a script's own number: there are six)
+		return;
 
 	hotspots[id].left = l;
 	hotspots[id].top = t;
@@ -201,7 +202,8 @@ void CompoundAgent::setHotspotLoc(unsigned int id, int l, int t, int r, int b) {
 }
 
 void CompoundAgent::setHotspotFunc(unsigned int id, unsigned int f) {
-	assert(id < 6);
+	if (id >= 6) // (a script's own number: there are six)
+		return;
 
 	hotspotfunctions[id].hotspot = f;
 
@@ -216,7 +218,8 @@ void CompoundAgent::setHotspotFunc(unsigned int id, unsigned int f) {
 }
 
 void CompoundAgent::setHotspotFuncDetails(unsigned int id, uint16_t m, uint8_t f) {
-	assert(id < 6);
+	if (id >= 6) // (a script's own number: there are six)
+		return;
 
 	hotspotfunctions[id].message = m;
 	hotspotfunctions[id].mask = f;

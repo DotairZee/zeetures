@@ -662,6 +662,7 @@ void c2Creature::updateUnderwater() {
 	// carried under the sea blew bubbles (owner, 2026-11-10)
 	if (underwater && parentagent->invehicle)
 		underwater = false;
+	mouthInWater = underwater;
 	// a creature that breathes water (owner, 2026-11-11: frog norns are
 	// amphibious) holds no breath and blows no bubbles. One whose genome
 	// breathes water has an empty air sense with its body in the water,
@@ -721,6 +722,29 @@ void c2Creature::updateUnderwater() {
 	std::string result = engine.executeNetwork(caos);
 	if (!result.empty())
 		fmt::print("* Couldn't make a bubble: {}\n", result);
+}
+
+// Talking spends the air it is holding: a line of one word about 5 seconds of
+// it, a long one up to 12, of the 80 a full breath lasts; more for one born
+// short of breath. Never the last tenth, so a word alone drowns nobody. Those
+// who breathe water lose none.
+void c2Creature::spokeUnder(size_t letters) {
+	if (!mouthInWater || breathesWater())
+		return;
+	const float cost = std::min(120.0f, 30.0f + 4.0f * (float)letters) * std::max(1.0f, inborn.breath);
+	const unsigned int most = breathTicks - breathTicks / 10, was = breathHeld;
+	breathHeld = std::max(breathHeld, std::min(most, breathHeld + (unsigned int)std::lround(cost)));
+	// (with nothing left to spend, it is no less of a lesson)
+	spokenAway += std::max(0.05f, (float)(breathHeld - was) / (float)breathTicks);
+	bubbletimer = 0; // (out it goes, in a bubble)
+	static const bool watch = devenv("OPENC2E_WATCH_TONGUE") != nullptr; // developer aid
+	if (watch)
+		fmt::print("* TONGUE t{} unid {} talks under water ({} letters): breath {:.2f} to {:.2f}, holds their tongue {:.2f}\n", world.tickcount, parentagent->getUNID(), letters,
+			1.0f - std::min(was, breathTicks) / (float)breathTicks, breathLeft(), holdTongue);
+}
+
+bool oldCreature::holdsTongue() {
+	return mouthUnder() && !breathesWater() && holdTongue > 0 && rand_float(0, 1) < holdTongue;
 }
 
 // C2: a dead creature's body. The death script (event 72) lets it lie for

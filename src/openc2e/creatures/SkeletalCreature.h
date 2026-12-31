@@ -38,6 +38,9 @@
 class creaturesImage;
 
 class SkeletalCreature : public Agent, public CreatureAgent {
+  public:
+	bool mouthUnderWater() const override;
+
   protected:
 	class SkeletonPart* skeleton;
 
@@ -221,6 +224,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		float surface = 0, bed = 0;
 		float gap = 0; // how far the surface painted lies under the water room's top (PaintedWater.h): the banks and ledges are looked for from the top
 		bool open = false; // air above the surface (not a ceiling): only there does it float and paddle (under a ceiling it dives: diveTick)
+		std::shared_ptr<Room> room; // the water room at (x, y)
 	};
 	static bool waterColumn(float x, float y, WaterColumn& c);
 	bool swimPassable(float fromX, float toX, float y, float surface) const;

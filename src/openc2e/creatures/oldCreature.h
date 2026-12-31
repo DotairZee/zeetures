@@ -151,6 +151,14 @@ class oldCreature : public Creature {
 	unsigned char getChemical(unsigned char id) { return chemicals[id]; }
 	void setChemicalLevel(unsigned char id, unsigned char v) { chemicals[id] = v; } // world loading
 	virtual float breathLeft() const { return 1.0f; } // 1 = full breath, 0 = none left (under water)
+	virtual bool mouthUnder() const { return false; } // its mouth is under water, whatever it breathes
+	// It said a line this long there (idea from late, 2026-12-31): that costs
+	// breath, if it was holding it, and the mind learns from what it cost
+	// (HomeostatMind: holdTongue)
+	virtual void spokeUnder(size_t /*letters*/) {}
+	// under water, holding its breath, it has learned to keep its mouth shut,
+	// and does so this time
+	bool holdsTongue();
 	virtual bool breathesWater() { return false; } // can breathe under water (C2: see c2Creature)
 	virtual bool breathesAir() { return true; } // can breathe out of it
 	// a genome that breathes only water (an adult MerNorn) gets a land form:
@@ -177,6 +185,8 @@ class oldCreature : public Creature {
 
 	// TODO: is it really worth having drives outside oldCreature?
 	virtual unsigned char getDrive(unsigned int id) = 0;
+	float holdTongue = 0; // how surely it keeps quiet when holding its breath, 0-1 (MindOutput)
+	float spokenAway = 0; // breath talked away under water since the mind last looked (MindPerception)
 	bool resistsleep = false; // the mind fights off the falling-asleep reflex (MindOutput)
 	bool sleepseen = false; // (OPENC2E_WATCH_SLEEP)
 	unsigned int strayAsleepTicks = 0; // asleep with no sleep script running (CreatureAI.cpp)
@@ -461,8 +471,8 @@ class oldCreature : public Creature {
 	unsigned char* getLocusPointer(bool receptor, unsigned char o, unsigned char t, unsigned char l);
 
 	void setInvolActionLatency(unsigned int id, unsigned int n) {
-		assert(id < 8);
-		involactionlatency[id] = n;
+		if (id < 8) // (a script's own number)
+			involactionlatency[id] = n;
 	}
 };
 
@@ -654,6 +664,7 @@ class c2Creature : public oldCreature {
 	// with the minute and a half its oxygen then lasts, a norn held under
 	// falls unconscious about 3 minutes in.)
 	unsigned int breathHeld = 0;
+	bool mouthInWater = false; // (updateUnderwater)
 	static constexpr unsigned int breathTicks = 800;
 	// how long it has been under water without a break (c2Creature::tick:
 	// its suffocation rises with it)
@@ -761,6 +772,8 @@ class c2Creature : public oldCreature {
 		assert(id < 17);
 		return drives[id];
 	}
+	bool mouthUnder() const override { return mouthInWater; }
+	void spokeUnder(size_t letters) override;
 	float breathLeft() const override { return 1.0f - std::min(breathHeld, breathTicks) / (float)breathTicks; }
 
 	unsigned char* getLocusPointer(bool receptor, unsigned char o, unsigned char t, unsigned char l);

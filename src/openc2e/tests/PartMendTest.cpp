@@ -111,3 +111,26 @@ TEST(PartMend, FeetAreLevelled) {
 	}
 	EXPECT_EQ(PartMend::levelled(70, 60), (std::array<int, 2>{0, 0})); // (drawn so)
 }
+
+TEST(PartMend, AnotherBreedsHeadIsSeatedOnTheBody) {
+	auto block = [](int w, int h, int x0, int y0, int x1, int y1) {
+		std::vector<bool> on((size_t)w * h);
+		for (int y = y0; y < y1; y++)
+			for (int x = x0; x < x1; x++)
+				on[(size_t)y * w + x] = true;
+		return PartMend::maskOf(w, h, on);
+	};
+	const Mask body = block(50, 40, 5, 5, 38, 38), head = block(40, 40, 2, 2, 38, 38);
+	// (a neck on the body is left alone, however shallow the head's joint)
+	EXPECT_EQ(PartMend::neckMove(body, 37, 20, head, 2, 20), (std::array<int, 2>{0, 0}));
+	// off the body, under a head that reaches it: as its breed drew it
+	EXPECT_EQ(PartMend::neckMove(body, 44, 20, head, 20, 20), (std::array<int, 2>{0, 0}));
+	// off the body, with the joint at the head's edge: brought onto it
+	const auto by = PartMend::neckMove(body, 44, 20, head, 3, 20);
+	EXPECT_TRUE(body.at(44 + by[0], 20 + by[1]));
+	EXPECT_LT(by[0], 0);
+	EXPECT_GE(by[0], -10);
+	EXPECT_EQ(by[1], 0);
+	// nothing drawn: nothing to seat
+	EXPECT_EQ(PartMend::neckMove(block(10, 10, 0, 0, 0, 0), 5, 5, head, 3, 20), (std::array<int, 2>{0, 0}));
+}

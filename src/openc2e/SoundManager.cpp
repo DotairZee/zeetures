@@ -7,6 +7,7 @@
 #include "Engine.h"
 #include "Map.h"
 #include "PathResolver.h"
+#include "UnderwaterSound.h"
 #include "World.h"
 #include "caosValue.h"
 #include "common/Ascii.h"
@@ -201,9 +202,9 @@ void SoundManager::updateVolumes() {
 	}
 }
 
-static std::filesystem::path pitchedClip(const std::filesystem::path& clip, const std::string& name, float pitch);
+static std::filesystem::path pitchedClip(const std::filesystem::path& clip, const std::string& name, float pitch, bool underWater = false);
 
-Sound SoundManager::playSound(std::string name, bool loop, float pitch) {
+Sound SoundManager::playSound(std::string name, bool loop, float pitch, bool underWater) {
 	if (name.size() == 0)
 		return {};
 
@@ -213,8 +214,8 @@ Sound SoundManager::playSound(std::string name, bool loop, float pitch) {
 			return {}; // creatures 1 and 2 ignore non-existent audio clips
 		throw Exception(fmt::format("No such clip '{}.wav'", name));
 	}
-	if (pitch != 1.0f)
-		filename = pitchedClip(filename, name, pitch);
+	if (pitch != 1.0f || underWater)
+		filename = pitchedClip(filename, name, pitch, underWater);
 
 	// Looping clips with a start of their own (owner, 2026-12-05: a lift
 	// "should play the beginning of the lift sound when it starts, the middle
@@ -254,12 +255,13 @@ Sound SoundManager::playSound(std::string name, bool loop, float pitch) {
 // cache" and reused; the clip itself if it can't be made. For voices by a
 // creature's age (CreatureSpeech), and coughs varied (caosVM_sounds.cpp):
 // made on the player's machine from their own game's clips.
-static std::filesystem::path pitchedClip(const std::filesystem::path& clip, const std::string& name, float pitch) {
+// Under water it is muffled as well (UnderwaterSound.h), in a copy of its own.
+static std::filesystem::path pitchedClip(const std::filesystem::path& clip, const std::string& name, float pitch, bool underWater) {
 	int pct = (int)std::lround(pitch * 100.0f);
-	if (pct == 100)
+	if (pct == 100 && !underWater)
 		return clip;
 	std::filesystem::path dir = getUserDataDir() / "Voice cache";
-	std::filesystem::path out = dir / fmt::format("{}_p{}.wav", name, pct);
+	std::filesystem::path out = dir / fmt::format("{}_p{}{}.wav", name, pct, underWater ? "_water" : "");
 	if (std::filesystem::exists(out))
 		return out;
 	std::ifstream in(clip, std::ios::binary);
@@ -279,13 +281,15 @@ static std::filesystem::path pitchedClip(const std::filesystem::path& clip, cons
 		}
 		o += 8 + len + (len & 1);
 	}
-	if (!fmtAt || !dataAt || u16(fmtAt) != 1)
+	if (!fmtAt || !dataAt || fmtAt + 16 > d.size() || u16(fmtAt) != 1)
 		return clip; // PCM only
 	unsigned channels = u16(fmtAt + 2), bits = u16(fmtAt + 14);
 	if ((bits != 8 && bits != 16) || channels < 1)
 		return clip;
 	unsigned frame = channels * bits / 8;
 	size_t frames = dataLen / frame;
+	if (!frames)
+		return clip;
 	size_t outFrames = std::max<size_t>(1, (size_t)(frames / pitch));
 	std::vector<uint8_t> pcm(outFrames * frame);
 	for (size_t i = 0; i < outFrames; i++) {
@@ -304,6 +308,31 @@ static std::filesystem::path pitchedClip(const std::filesystem::path& clip, cons
 			}
 		}
 	}
+	std::vector<uint8_t> format(d.begin() + fmtAt, d.begin() + fmtAt + 16);
+	if (underWater) {
+		const unsigned rate = u32(fmtAt + 4);
+		std::vector<std::vector<float>> heard;
+		for (unsigned c = 0; c < channels; c++) {
+			std::vector<float> one(outFrames);
+			for (size_t i = 0; i < outFrames; i++) {
+				const uint8_t* s = &pcm[i * frame + c * bits / 8];
+				one[i] = bits == 8 ? ((float)*s - 128) / 128 : (float)(int16_t)(s[0] | (s[1] << 8)) / 32768;
+			}
+			heard.push_back(UnderwaterSound(one, (float)rate));
+		}
+		// (in 16 bits: what is left is quiet before it is made as loud)
+		pcm.clear();
+		for (size_t i = 0; i < heard[0].size(); i++)
+			for (auto& one : heard) {
+				const int v = std::clamp((int)std::lround(one[i] * 32767), -32768, 32767);
+				pcm.push_back(v & 0xff), pcm.push_back((v >> 8) & 0xff);
+			}
+		auto put = [&](size_t at, unsigned v, int bytes) {
+			for (int b = 0; b < bytes; b++)
+				format[at + b] = (uint8_t)(v >> (8 * b));
+		};
+		put(8, rate * channels * 2, 4), put(12, channels * 2, 2), put(14, 16, 2);
+	}
 	std::error_code ec;
 	std::filesystem::create_directories(dir, ec);
 	std::ofstream o(out, std::ios::binary);
@@ -315,22 +344,22 @@ static std::filesystem::path pitchedClip(const std::filesystem::path& clip, cons
 	o.write("WAVE", 4);
 	o.write("fmt ", 4);
 	w32(16);
-	o.write(reinterpret_cast<const char*>(d.data() + fmtAt), 16);
+	o.write(reinterpret_cast<const char*>(format.data()), 16);
 	o.write("data", 4);
 	w32((unsigned)pcm.size());
 	o.write(reinterpret_cast<const char*>(pcm.data()), pcm.size());
 	return o ? out : clip;
 }
 
-Sound SoundManager::playVoice(std::string name, float pitch) {
-	return startVoice(name, pitch, false);
+Sound SoundManager::playVoice(std::string name, float pitch, bool underWater) {
+	return startVoice(name, pitch, false, underWater);
 }
 
 Sound SoundManager::playVoiceAsked(std::string name, float pitch) {
-	return startVoice(name, pitch, true);
+	return startVoice(name, pitch, true, false);
 }
 
-Sound SoundManager::startVoice(const std::string& name, float pitch, bool asked) {
+Sound SoundManager::startVoice(const std::string& name, float pitch, bool asked, bool underWater) {
 	if (name.size() == 0)
 		return {};
 
@@ -340,7 +369,7 @@ Sound SoundManager::startVoice(const std::string& name, float pitch, bool asked)
 			return {}; // creatures 1 and 2 ignore non-existent audio clips
 		throw Exception(fmt::format("No such clip '{}.wav'", name));
 	}
-	filename = pitchedClip(filename, name, pitch);
+	filename = pitchedClip(filename, name, pitch, underWater);
 
 	auto handle = get_audio_backend()->play_clip(filename, false, true); // getNewSound sets its volume
 	if (!handle) {

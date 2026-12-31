@@ -3,6 +3,7 @@
 #include "common/Exception.h"
 #include "common/endianlove.h"
 
+#include <algorithm>
 #include <string.h>
 #include <stdint.h>
 #include <string>
@@ -76,7 +77,7 @@ MultiImage ReadCharsetDtaFile(Reader& in) {
 
 	MultiImage images(num_characters);
 	for (unsigned int i = 0; i < num_characters; i++) {
-		const unsigned int actual_width = read16le(filedata.data() + num_characters * char_length + i * 2);
+		const unsigned int actual_width = std::min<unsigned int>(char_width, read16le(filedata.data() + num_characters * char_length + i * 2));
 
 		images[i].width = actual_width;
 		images[i].height = char_height;

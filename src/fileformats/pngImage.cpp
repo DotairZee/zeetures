@@ -128,6 +128,8 @@ MultiImage ReadPngFile(Reader& in) {
 		if (data + len > file.size())
 			throw Exception("truncated PNG file");
 		if (type == "IHDR") {
+			if (len < 13)
+				throw Exception("bad PNG header");
 			width = be32(data);
 			height = be32(data + 4);
 			bitdepth = file[data + 8];
@@ -147,7 +149,13 @@ MultiImage ReadPngFile(Reader& in) {
 	}
 	if (bitdepth != 8 || (colortype != 6 && colortype != 2) || interlace != 0)
 		throw Exception("PNG sprites must be 8-bit RGB or RGBA, not interlaced");
+	// (sizes no sprite sheet comes near, and whose products fit)
+	if (width == 0 || height == 0 || width > 65535 || height > 1000000 || uint64_t(width) * height > 256u << 20)
+		throw Exception("PNG picture too large");
 	const unsigned int channels = colortype == 6 ? 4 : 3;
+	// (deflate packs at most about 1032 to 1: less data than that is damaged)
+	if ((size_t(width) * channels + 1) * height / 1032 > idat.size() + 64)
+		throw Exception("bad PNG image data");
 	const size_t stride = size_t(width) * channels;
 
 	std::vector<uint8_t> raw((stride + 1) * height);
