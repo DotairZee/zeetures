@@ -231,13 +231,11 @@ void drawList(bool dead, int genus) {
 	// the hundred quirks, 2026-12-30)
 	ImGui::SetNextItemWidth(-1);
 	ImGui::InputTextWithHint("##find", "Find", s_find, sizeof s_find);
-	const std::string want = [] { std::string s = s_find; std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); }); return s; }();
+	const std::string want = UiLanguage::forSearch(s_find);
 	auto found = [&](const std::string& name, const std::string& says) {
 		if (want.empty())
 			return true;
-		std::string s = UiLanguage::searched(name) + "\n" + UiLanguage::searched(says);
-		std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
-		return s.find(want) != std::string::npos;
+		return (UiLanguage::searched(name) + "\n" + UiLanguage::searched(says)).find(want) != std::string::npos;
 	};
 	auto item = [&](const Lightning::EffectInfo& e) {
 		placed.insert(e.key);

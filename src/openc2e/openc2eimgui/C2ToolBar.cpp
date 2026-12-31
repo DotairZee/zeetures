@@ -2663,15 +2663,11 @@ static void DrawKeysPreferences() {
 				if (ImGui::IsWindowAppearing())
 					ImGui::SetKeyboardFocusHere();
 				ImGui::InputTextWithHint("##search", "Search the actions...", search, sizeof(search));
-				std::string q = search;
-				for (auto& c : q)
-					c = (char)std::tolower((unsigned char)c);
+				const std::string q = UiLanguage::forSearch(search);
 				if (ImGui::BeginChild("actions", ImVec2(300, ImGui::GetTextLineHeightWithSpacing() * 8.5f))) {
 					const char* group = "";
 					for (int a = 0; a < (int)acts.size(); a++) {
-						std::string ln = UiLanguage::searched(acts[a].name);
-						for (auto& c : ln)
-							c = (char)std::tolower((unsigned char)c);
+						const std::string ln = UiLanguage::searched(acts[a].name);
 						if (!q.empty() && ln.find(q) == std::string::npos)
 							continue;
 						if (strcmp(group, acts[a].group) != 0) {

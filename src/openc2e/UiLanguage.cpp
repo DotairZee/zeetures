@@ -319,9 +319,17 @@ void keep(const std::string& name, bool first) {
 
 std::string searched(const std::string& english) {
 	if (!s_catalogue)
-		return english;
+		return forSearch(english);
 	const std::string& s = lookUp(english, {});
-	return s == english ? english : unmarked(s) + "\n" + english;
+	return forSearch(s == english ? english : unmarked(s) + "\n" + english);
+}
+
+std::string forSearch(const std::string& text) {
+	std::string s = PixelText::lower(text);
+	static const std::string DOTLESS = "\xC4\xB1"; // (Turkish: the capital of both that and i becomes i)
+	for (size_t at = s.find(DOTLESS); at != std::string::npos; at = s.find(DOTLESS, at))
+		s.replace(at, DOTLESS.size(), "i");
+	return s;
 }
 
 std::string unmarked(std::string s) {

@@ -427,7 +427,7 @@ static void BiochemistryPage() {
 	// set aside; cleared, the group's list is back. Enter adds the first.
 	const auto& groups = KitChemicalGroups();
 	static std::array<char, 48> search{};
-	std::string q = lowerCase(search.data());
+	std::string q = UiLanguage::forSearch(search.data());
 	q.erase(0, q.find_first_not_of(' '));
 	q.erase(q.find_last_not_of(' ') + 1);
 	ImGui::Separator();
@@ -466,7 +466,7 @@ static void BiochemistryPage() {
 			every.insert(members.begin(), members.end());
 		std::vector<int> found;
 		for (int ch : every)
-			if (ch != 0 && (lowerCase(UiLanguage::searched(chemName(ch))).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
+			if (ch != 0 && (UiLanguage::searched(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
 				found.push_back(ch);
 		listed = groupChemicals(found);
 	}
@@ -841,7 +841,7 @@ static void SyringePage() {
 		if (inPopup && ImGui::IsWindowAppearing())
 			search[0] = 0;
 		auto query = [&] {
-			std::string q = lowerCase(search.data());
+			std::string q = UiLanguage::forSearch(search.data());
 			q.erase(0, q.find_first_not_of(' '));
 			q.erase(q.find_last_not_of(' ') + 1);
 			return q;
@@ -882,7 +882,7 @@ static void SyringePage() {
 				every.insert(members.begin(), members.end());
 			std::vector<int> found;
 			for (int ch : every)
-				if (ch != 0 && (lowerCase(UiLanguage::searched(chemName(ch))).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
+				if (ch != 0 && (UiLanguage::searched(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
 					found.push_back(ch);
 			listed = groupChemicals(found);
 		}

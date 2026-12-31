@@ -687,11 +687,7 @@ void WorldHistoryPage() {
 	// a word search (Caitlin, 2026-12-16): the entries with every word typed
 	// somewhere in their when, what, who, or details, in any case and order
 	static char search[64] = "";
-	auto lower = [](std::string t) {
-		for (auto& ch : t)
-			ch = (char)std::tolower((unsigned char)ch);
-		return t;
-	};
+	auto lower = [](const std::string& t) { return UiLanguage::forSearch(t); };
 	std::vector<std::string> words;
 	{
 		std::istringstream in(lower(search));

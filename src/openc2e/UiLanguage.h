@@ -133,8 +133,10 @@ inline float room(float base, std::initializer_list<const char*> texts, float ga
 // first: within a sentence, a name before a word (a world called "Home")
 void keep(const std::string& name, bool first = false);
 // for a search box to look in: the text as the player sees it, and the
-// English after it if that is another
+// English after it if that is another, both as forSearch has them
 std::string searched(const std::string& english);
+// text to be compared in a search: in lower case, in any alphabet
+std::string forSearch(const std::string& text);
 
 // the text without the marks that show where a line may break (Thai has them
 // between its words, scripts/languages.py): for finding what somebody types

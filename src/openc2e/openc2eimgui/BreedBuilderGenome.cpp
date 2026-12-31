@@ -1910,7 +1910,7 @@ void QuirksPage() {
 		}
 	}
 	ImGui::Spacing();
-	auto lower = [](std::string s) { std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); }); return s; };
+	auto lower = [](const std::string& s) { return UiLanguage::forSearch(s); };
 	const std::string want = lower(find);
 	BeginPanel("quirks", ImVec2(0, 0));
 	static const char* const how[] = {"Runs in families: a parent with it gives it to about half their young.", "Partly inherited: likelier with a parent who has it.", "Pure chance: a baby has it or not, whatever their parents. Set here, it is passed on.", "Learned: something they live through teaches it. Set to From birth, they need no lesson."};
@@ -2090,8 +2090,7 @@ void EveryGene() {
 				says[i] = s;
 	}
 	std::vector<int> show;
-	std::string want = filter;
-	std::transform(want.begin(), want.end(), want.begin(), ::tolower);
+	const std::string want = UiLanguage::forSearch(filter);
 	int inForce = 0;
 	for (size_t i = 0; i < s_genes.size(); i++) {
 		const RawGene& g = s_genes[i];
@@ -2099,8 +2098,7 @@ void EveryGene() {
 		if ((kind && g.b[0] != kind - 1) || (changedOnly && !g.byHand && g.why.empty()))
 			continue;
 		if (!want.empty()) {
-			std::string text = UiLanguage::searched(KindOf(g)) + " " + UiLanguage::searched(says[i]);
-			std::transform(text.begin(), text.end(), text.begin(), ::tolower);
+			const std::string text = UiLanguage::searched(KindOf(g)) + " " + UiLanguage::searched(says[i]);
 			if (text.find(want) == std::string::npos)
 				continue;
 		}

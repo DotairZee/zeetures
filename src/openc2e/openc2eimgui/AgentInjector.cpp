@@ -883,15 +883,15 @@ void DrawAgentInjector() {
 			ImGuiUtils::SetTooltip("Add COB files, or zips of them, to this list (copied into your own data folder)");
 
 		// the shown objects: matching the search, in the chosen order
-		std::string q = to_ascii_lowercase(std::string(s_search));
+		std::string q = UiLanguage::forSearch(s_search);
 		std::vector<size_t> shown;
 		for (size_t i = 0; i < objs.size(); i++) {
 			auto& o = objs[i];
 			UiLanguage::keep(o.name), UiLanguage::keep(o.description);
 			if (setOf(o.name) != s_set)
 				continue;
-			if (!q.empty() && to_ascii_lowercase(UiLanguage::searched(o.name)).find(q) == std::string::npos && to_ascii_lowercase(UiLanguage::searched(o.description)).find(q) == std::string::npos &&
-				to_ascii_lowercase(UiLanguage::searched(kindWord(o.category, false))).find(q) == std::string::npos)
+			if (!q.empty() && UiLanguage::searched(o.name).find(q) == std::string::npos && UiLanguage::searched(o.description).find(q) == std::string::npos &&
+				UiLanguage::searched(kindWord(o.category, false)).find(q) == std::string::npos)
 				continue;
 			shown.push_back(i);
 		}

@@ -860,8 +860,8 @@ static bool EggMatches(const C2EggInfo& egg) {
 		return false;
 	if (!s_search[0])
 		return true;
-	std::string q = to_ascii_lowercase(std::string(s_search));
-	return to_ascii_lowercase(UiLanguage::searched(egg.breed)).find(q) != std::string::npos || to_ascii_lowercase(UiLanguage::searched(egg.label)).find(q) != std::string::npos;
+	std::string q = UiLanguage::forSearch(s_search);
+	return UiLanguage::searched(egg.breed).find(q) != std::string::npos || UiLanguage::searched(egg.label).find(q) != std::string::npos;
 }
 
 // the eggs on a shelf that match the search, in the chosen order

@@ -270,3 +270,9 @@ TEST(UiLanguage, LinesWithoutBlanks) {
 	EXPECT_TRUE(may(0x200B, 0x0E02));
 	EXPECT_FALSE(may(0x0E02, 0x200B));
 }
+
+TEST(UiLanguage, SearchesInAnyAlphabet) {
+	EXPECT_EQ(UiLanguage::forSearch("Весна, Ärger"), "весна, ärger");
+	EXPECT_EQ(UiLanguage::forSearch("IŞIK"), UiLanguage::forSearch("ışık"));
+	EXPECT_EQ(UiLanguage::searched("Spring"), "spring");
+}
