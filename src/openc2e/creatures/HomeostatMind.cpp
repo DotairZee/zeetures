@@ -379,6 +379,15 @@ struct Params {
 	int swimTicks = 60;
 	float toldPull = 1.0f, swimDread = -0.4f;
 	int praiseTicks = 30;
+	// A tickle or a slap this soon after it did something to a thing or a
+	// creature is for that, not for what it has only just begun (mind ticks,
+	// 0.4 s each; the shorter when it has begun on another thing). A hit is
+	// over in 0.8 s, before any hand can answer it, and the slap was learned
+	// as part of the walk that followed: 51 hits, and none remembered as
+	// painful (late, 2026-12-31: "i'm trying to teach this grendel to not
+	// hit norns"). Swift praise and blame, credited to the act before them:
+	// as praiseTicks is for obeying.
+	int touchLateTicks = 8, touchLateBusyTicks = 4;
 	// Answers (a stream, 2026-11-30: a creature says "hungry", the player
 	// "then eat food"): a line from the hand that answers a need it has just
 	// spoken of is advice about that need. It is learned as something seen
@@ -1921,12 +1930,20 @@ class HomeostatMind : public CreatureMind {
 			lastFace = face;
 		}
 
+		const bool late = (p.handPat || p.handSlap) && touchIsLate(p.tick);
+		std::array<float, NUM_DRIVES> touchDid{};
 		for (auto& s : p.stimuli) {
 			stimuliSeen++;
+			const bool lateTouch = late && s.numbered && (s.id == 1 || s.id == 3);
 			for (int k = 0; k < 4; k++) {
 				int c = s.feltChem[k];
 				float amt = s.feltAmount[k] / 255.0f;
-				if (c >= prm.driveIncreaseChem && c < prm.driveIncreaseChem + NUM_DRIVES) {
+				if (lateTouch) {
+					if (c >= prm.driveIncreaseChem && c < prm.driveIncreaseChem + NUM_DRIVES)
+						touchDid[c - prm.driveIncreaseChem] += amt;
+					else if (c >= prm.driveDecreaseChem && c < prm.driveDecreaseChem + NUM_DRIVES)
+						touchDid[c - prm.driveDecreaseChem] -= amt;
+				} else if (c >= prm.driveIncreaseChem && c < prm.driveIncreaseChem + NUM_DRIVES) {
 					felt[c - prm.driveIncreaseChem] += amt;
 					feltAny[c - prm.driveIncreaseChem] = true;
 				} else if (c >= prm.driveDecreaseChem && c < prm.driveDecreaseChem + NUM_DRIVES) {
@@ -1948,17 +1965,26 @@ class HomeostatMind : public CreatureMind {
 		}
 
 		if (p.handPat || p.handSlap) {
-			(p.handPat ? touchPats : touchSlaps)++;
 			viewTouch = MindView::Touch();
 			viewTouch.tick = p.tick;
 			viewTouch.pat = p.handPat;
 			viewTouch.slap = !p.handPat;
-			if (inEpisode) {
+			if (late) {
+				learnLateTouch(p.handPat, touchDid);
+				viewTouch.category = lastDone.category;
+				viewTouch.decision = lastDone.decision;
+				viewTouch.who = lastDone.who;
+				viewTouch.doing = true;
+				MIND_LOG("[homeostat] creature {} t{}: {} for {}@{} {}, {} ticks after it\n", p.creatureId, p.tick, p.handPat ? "TICKLED" : "SLAPPED", actionName(lastDone.decision), lastDone.category,
+					lastDone.who, p.tick - lastDone.tick);
+			} else if (inEpisode) {
+				(p.handPat ? touchPats : touchSlaps)++;
 				viewTouch.category = current.seekCategory >= 0 ? current.seekCategory : current.category;
 				viewTouch.decision = current.decision;
 				viewTouch.who = current.who;
 				viewTouch.travel = current.seekCategory >= 0;
 				viewTouch.doing = true;
+				MIND_LOG("[homeostat] creature {} t{}: {} during {}@{} {}\n", p.creatureId, p.tick, p.handPat ? "TICKLED" : "SLAPPED", actionName(current.decision), current.category, current.who);
 			}
 		}
 
@@ -3604,6 +3630,40 @@ class HomeostatMind : public CreatureMind {
 	// the hand's tickles and slaps during it, and the last one: when, and
 	// what it was doing (MindView::Touch)
 	int touchPats = 0, touchSlaps = 0;
+	// what it last did to a thing or a creature, and how fast it learned from
+	// it, for a tickle or a slap that comes just after (Params::touchLateTicks)
+	struct LastDone {
+		bool any = false;
+		unsigned int tick = 0; // when it ended
+		int category = -1, decision = 0;
+		std::string who;
+		float rate = 0, ownRate = 0; // (ownRate: of what it knows of that one creature)
+		unsigned int outcome = 0; // its place in the outcomes (outcomesMade)
+	} lastDone;
+	unsigned int outcomesMade = 0;
+	bool touchIsLate(unsigned int tick) const {
+		static const bool off = devenv("OPENC2E_NO_LATE_TOUCH") != nullptr; // developer aid: as before (to compare)
+		const bool busy = inEpisode && current.category >= 0 && current.seekCategory < 0 && !current.chain;
+		return !off && lastDone.any && tick <= lastDone.tick + (busy ? prm.touchLateBusyTicks : prm.touchLateTicks);
+	}
+	// the tickle or slap, learned as if it had come during that (what an
+	// action does is learned in proportion: its share is added)
+	void learnLateTouch(bool pat, const std::array<float, NUM_DRIVES>& did) {
+		auto learn = [&](Expectation& e, float rate) {
+			for (int i = 0; i < NUM_DRIVES; i++)
+				if (did[i] != 0.0f)
+					e.delta[i] = std::clamp(e.delta[i] + std::min(1.0f, rate * prm.driveLearning[i] * (did[i] > 0 ? prm.worseLearning : prm.betterLearning)) * did[i], -1.0f, 1.0f);
+			(pat ? e.pats : e.slaps)++;
+		};
+		learn(expectation(lastDone.category, lastDone.decision), lastDone.rate);
+		if (!lastDone.who.empty())
+			if (auto w = individuals.find(lastDone.who); w != individuals.end())
+				if (auto it = w->second.find(lastDone.decision); it != w->second.end())
+					learn(it->second, lastDone.ownRate);
+		const unsigned int back = outcomesMade - lastDone.outcome;
+		if (back < outcomeLog.size())
+			(pat ? outcomeLog[outcomeLog.size() - 1 - back].pats : outcomeLog[outcomeLog.size() - 1 - back].slaps)++;
+	}
 	MindView::Touch viewTouch;
 	float startX = 0;
 	float startY = 0; // where the episode began (height)
@@ -8160,6 +8220,9 @@ class HomeostatMind : public CreatureMind {
 			e.count++;
 			e.pats += touchPats;
 			e.slaps += touchSlaps;
+			if (current.category >= 0 || !current.who.empty()) {
+				lastDone = {true, p.tick, current.category, current.decision, current.target ? current.who : std::string(), rate, 0, outcomesMade + 1};
+			}
 			// others in sight see what it got from the thing
 			if (current.category >= 0 && !p.self.empty() && !watchingOff()) {
 				Demo dm;
@@ -8201,6 +8264,7 @@ class HomeostatMind : public CreatureMind {
 					own.delta[i] += r * share * prm.driveLearning[i] * (target > own.delta[i] ? prm.worseLearning : prm.betterLearning) * fearFade(i, target, own.delta[i]) *
 									(target - own.delta[i]);
 				}
+				lastDone.ownRate = r;
 				own.count++;
 				own.pats += touchPats;
 				own.slaps += touchSlaps;
@@ -8311,6 +8375,7 @@ class HomeostatMind : public CreatureMind {
 			for (int i = 0; i < NUM_DRIVES && i < 17; i++)
 				oc.change[i] = change[i];
 			outcomeLog.push_back(std::move(oc));
+			outcomesMade++;
 			while (outcomeLog.size() > 8)
 				outcomeLog.pop_front();
 		}

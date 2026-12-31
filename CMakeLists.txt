@@ -592,6 +592,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/LightningTest.cpp
 	src/openc2e/tests/RecipesTest.cpp
 	src/openc2e/tests/HiveTest.cpp
+	src/openc2e/tests/TouchLearningTest.cpp
 	src/openc2e/tests/AssimilationTest.cpp
 	src/openc2e/tests/FoodSmellTest.cpp
 	src/openc2e/tests/ComfortTest.cpp
