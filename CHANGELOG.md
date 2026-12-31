@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1616 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1621 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.109.3](#version-01093): 5 commits, 30 December 2026
 - [0.109.2](#version-01092): 4 commits, 30 December 2026
 - [0.109.1](#version-01091): 2 commits, 30 December 2026
 - [0.109.0](#version-01090): 7 commits, 30 December 2026
@@ -239,6 +240,64 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.109.3
+
+The Mind Kit's Choosing page says which scent a creature is following, and no longer says "following a scent" of creatures who are caring, sharing, or keeping away from one. Mistakes corrected in the windows, the tips, and the Help.
+
+### 30 December 2026
+
+#### Version 0.109.3
+
+[`319b33a4`](https://github.com/DotairZee/zeetures/commit/319b33a45a8d66990bcbf1b8a04af4703b20481f)
+
+#### Fix mistakes in the English
+
+[`c1e53fad`](https://github.com/DotairZee/zeetures/commit/c1e53fad98d71d32e73e5c74ec81c7d3ca3715e3)
+
+- Mind Kit: six reasons a choice ended had no words of their own, and read
+  "arrived grew too strong".
+- Preferences: the nursing and swimming tips named Help topics that do not
+  exist. The Speech History tip named the wrong key; it now shows the
+  player's own.
+- Breed Builder: "Steady" stood for the low end of Reactivity and the high
+  end of Steadiness; the first is now "Composed".
+- The names of Hebrew and Arabic in the list of word lists have their
+  brackets the right way round.
+- Help: each Cryolab recipe starts with its name again, not its cost; the
+  Cryolab is in the Tools menu; the sources are in About Zeetures; clearer
+  lines on airlocks and the Hatchery's shelves; no raw asterisks, as the
+  Help window draws no italics.
+
+#### The Mind Kit says which scent a creature follows
+
+[`9ba3c16f`](https://github.com/DotairZee/zeetures/commit/9ba3c16ff9c2c8fc16359310c43c559fc0adabb9)
+
+- On the Choosing page, "following a scent" now names it: "following the scent of a male norn", "of a norn in need", "of the grendel lair", or "the smell of food". A scent with no words of its own (a breed's, or a player's) goes by its name, and the tooltip gives the name the Ecology Kit lists it under.
+- "Following a scent" was also shown for things that were not that: avoiding a scent, caring for someone, bringing or sharing food, nursing, standing up for a friend, and quirks. Each now says what it is.
+- Trips led by one creature's own scent name the creature, and a few trips no longer show the mind's own codes.
+- A step towards a remembered or favourite place no longer reads "going to where they last saw one".
+- Suggested by a playtester.
+
+#### Download links lead to the releases page, without the tag
+
+[`3ff0ff9e`](https://github.com/DotairZee/zeetures/commit/3ff0ff9eada3d3f7ce28427f7517cab6c31c4468)
+
+The README, the updater's "open the page" buttons, the Windows installer's
+updates link, and the Discord announcement now use /releases, which shows
+the newest version. The updater still downloads from the "nightly" tag's
+address, which every installed copy knows.
+
+#### Releases announce themselves in the Discord server
+
+[`d99c5d49`](https://github.com/DotairZee/zeetures/commit/d99c5d4911a74b935c751879cc994c9128e4cd45)
+
+Discord's own GitHub message shows a release's tag, which is always
+"nightly" because every installed copy's updater looks there. The release
+workflow now posts a message of its own once the downloads are public: the
+version, its summary from changelog.py, and the download page. It needs the
+repository secret DISCORD_WEBHOOK and posts nothing without it; a failure to
+post does not fail the release, and the same version is not announced twice.
 
 ## Version 0.109.2
 

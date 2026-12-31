@@ -1037,6 +1037,11 @@ VERSIONS = [
      "Creatures heed the hand again: they weigh an order at once, and it "
      "counts for more. The Mind Kit's Choosing page shows what they were told "
      "and what came of it. Outdated statements in the Help corrected."),
+    ("0.109.3", "319b33a4",
+     "The Mind Kit's Choosing page says which scent a creature is following, "
+     "and no longer says \"following a scent\" of creatures who are caring, "
+     "sharing, or keeping away from one. Mistakes corrected in the windows, "
+     "the tips, and the Help."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
