@@ -416,6 +416,7 @@ jobs:
           fi
         } > notes.md
     - name: Replace the nightly release
+      id: replace
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
@@ -449,10 +450,26 @@ jobs:
           fi
           code=$(curl -sL -o /dev/null -w '%{http_code}' "$url" || true)
           echo "Public download: $code"
-          if [ "$code" = 200 ] && [ "$i" -ge 3 ]; then exit 0; fi
+          if [ "$code" = 200 ] && [ "$i" -ge 3 ]; then
+            echo "published=yes" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
         done
         echo "The release is not public."
         exit 1
+    # In the Discord server's #announcements, by a message of our own:
+    # Discord's GitHub message shows the tag ("nightly"), not the title. Only
+    # once players can download it, and a failure here never fails the release.
+    - name: Announce it on Discord
+      if: steps.replace.outputs.published == 'yes'
+      continue-on-error: true
+      env:
+        DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+      run: |
+        version=$(sed -n 's/^version //p' files/zeetures-update.txt)
+        mac=
+        if grep -qx Zeetures-macOS.dmg carried.txt || [ ! -f files/Zeetures-macOS.dmg ]; then mac=--mac-pending; fi
+        python3 .github/announce_discord.py "$version" --previous "$(cat previous-title.txt 2>/dev/null)" $mac
 
   # The Mac's disk image, added to the release once it is built (on the
   # MacBook, or GitHub's Apple Silicon or Intel Macs), with its line in the
