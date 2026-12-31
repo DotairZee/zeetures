@@ -2617,7 +2617,12 @@ static void DrawKeysPreferences() {
 	// (all of it: the tab itself scrolls, 2026-12-30)
 	if (ImGui::BeginTable("keys", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit)) {
 		ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 120);
-		ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, 270);
+		// (as wide as the longest action, if there is room for it)
+		float action = 270;
+		const float most = ImGui::GetContentRegionAvail().x - 120 - 22 - ImGui::GetStyle().CellPadding.x * 6 - 2;
+		for (const auto& a : acts)
+			action = std::max(action, ImGui::CalcTextSize(fmt::format("{}: {}", a.group, a.name).c_str()).x + ImGui::GetStyle().FramePadding.x * 2);
+		ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, std::floor(std::max(270.0f, std::min(action, most))));
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 22);
 		ImGui::TableHeadersRow();
 		int remove = -1;

@@ -539,34 +539,31 @@ static void DetailsPage() {
 	}
 	// When the list is wider than the kit can be, its last columns are past
 	// the edge, out of sight. So its long texts wrap then, no more of them
-	// than need to: in the other languages only, as the English is to stay
-	// as it was.
+	// than need to (owner, 2026-12-31).
 	std::vector<float> width;
 	for (int i : cols)
 		width.push_back(s_width[i].width);
 	std::vector<bool> wraps(cols.size(), false);
-	if (UiLanguage::current() != "en") {
-		const float around = ImGui::GetStyle().CellPadding.x * 2 + 1; // (each column's, and its line)
-		const float room = widestList() - around * (2 + cols.size()) - s_nameW.width - ImGui::CalcTextSize("Go").x - ImGui::GetStyle().FramePadding.x * 2;
-		float all = 0;
-		for (float w : width)
-			all += w;
-		if (all > room) {
-			std::vector<float> least;
-			for (size_t n = 0; n < cols.size(); n++) {
-				const int i = cols[n];
-				float word = COLS[i].kind == BAR ? width[n] : ImGui::CalcTextSize(COLS[i].head).x + arrow;
-				if (COLS[i].kind != BAR)
-					for (auto& r : rows)
-						word = std::max(word, longestWord(r.text[i]));
-				s_least[i].fit(word, now, WIDTH_HELD);
-				least.push_back(s_least[i].width);
-			}
-			narrowTo(room, width, least);
-			for (size_t n = 0; n < cols.size(); n++) {
-				wraps[n] = width[n] < s_width[cols[n]].width;
-				width[n] = std::floor(width[n]);
-			}
+	const float around = ImGui::GetStyle().CellPadding.x * 2 + 1; // (each column's, and its line)
+	const float room = widestList() - around * (2 + cols.size()) - s_nameW.width - ImGui::CalcTextSize("Go").x - ImGui::GetStyle().FramePadding.x * 2;
+	float wanted = 0;
+	for (float w : width)
+		wanted += w;
+	if (wanted > room) {
+		std::vector<float> least;
+		for (size_t n = 0; n < cols.size(); n++) {
+			const int i = cols[n];
+			float word = COLS[i].kind == BAR ? width[n] : ImGui::CalcTextSize(COLS[i].head).x + arrow;
+			if (COLS[i].kind != BAR)
+				for (auto& r : rows)
+					word = std::max(word, longestWord(r.text[i]));
+			s_least[i].fit(word, now, WIDTH_HELD);
+			least.push_back(s_least[i].width);
+		}
+		narrowTo(room, width, least);
+		for (size_t n = 0; n < cols.size(); n++) {
+			wraps[n] = width[n] < s_width[cols[n]].width;
+			width[n] = std::floor(width[n]);
 		}
 	}
 	if (!ImGui::BeginTable("creatures", 2 + (int)cols.size(), flags)) {

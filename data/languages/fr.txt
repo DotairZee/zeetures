@@ -9544,7 +9544,7 @@ Slower
 Record a clip, and stop
 	Filmer un clip, et arrêter
 Save the last 30 seconds as a clip
-	Enregistrer les 30 dernières secondes en clip
+	Garder les 30 dernières secondes en clip
 Zoom in
 	Zoom avant
 Zoom out

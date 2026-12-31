@@ -1844,8 +1844,10 @@ void DrawC2Kits() {
 		else
 			ImGui::SetNextWindowPos(ImGuiUtils::GameWindowPos() + ImVec2(120, 120), ImGuiCond_FirstUseEver);
 		std::string title = fmt::format("{}###kit_{}", k.title, k.id);
-		if (!k.resizable)
+		if (!k.resizable) {
 			ImGuiUtils::KeepRightEdge(title.c_str());
+			ImGuiUtils::KeepFirstPlaceInView(title.c_str());
+		}
 		if (auto mv = s_move_to.find(k.id); mv != s_move_to.end()) {
 			ImGui::SetNextWindowPos(mv->second, ImGuiCond_Always);
 			s_move_to.erase(mv);

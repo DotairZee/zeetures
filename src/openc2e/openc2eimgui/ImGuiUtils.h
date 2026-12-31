@@ -75,6 +75,10 @@ void KeepInGameWindow();
 // page when a baby first heard a name) kept its left edge, and ImGui left
 // only a sliver of it in view, as if it had closed (Caitlin, 0.63.3).
 void KeepRightEdge(const char* name);
+// before Begin, for a window that sizes itself: until the player has moved
+// it, it is moved left as it needs, so that none of it is past the right edge
+// of a small game window (owner, 2026-12-31: the Hatchery's last buttons)
+void KeepFirstPlaceInView(const char* name);
 // the places saved for windows outside the game window are forgotten: they
 // open in the game window, one below another from near its top-left corner
 void ForgetOutsidePlaces();

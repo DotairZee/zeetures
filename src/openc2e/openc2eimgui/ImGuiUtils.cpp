@@ -218,6 +218,25 @@ void KeepRightEdge(const char* name) {
 	was = now;
 }
 
+void KeepFirstPlaceInView(const char* name) {
+	static std::map<ImGuiID, bool> s_first; // (still where it opened by itself)
+	const ImGuiContext& g = *ImGui::GetCurrentContext();
+	const ImGuiWindow* w = ImGui::FindWindowByName(name);
+	if (!w) {
+		const ImGuiID id = ImHashStr(name);
+		s_first[id] = !ImGui::FindWindowSettingsByID(id);
+		return;
+	}
+	bool& first = s_first[w->ID];
+	if (g.MovingWindow && g.MovingWindow->RootWindow == w)
+		first = false;
+	if (!first || !w->Viewport || w->ViewportOwned)
+		return;
+	const float left = w->Viewport->Pos.x, right = left + w->Viewport->Size.x;
+	if (w->Pos.x + w->Size.x > right && w->Pos.x > left)
+		ImGui::SetNextWindowPos(ImVec2(std::max(left, right - w->Size.x), w->Pos.y), ImGuiCond_Always);
+}
+
 void ForgetOutsidePlaces() {
 	ImGuiContext& g = *ImGui::GetCurrentContext();
 	short next = 120;

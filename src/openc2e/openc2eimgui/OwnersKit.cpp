@@ -716,7 +716,8 @@ void WorldHistoryPage() {
 	auto matches = [&](size_t i) { return words.empty() || (i < hits.size() && hits[i]); };
 	ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit;
 	// fixed columns, the kit fitting them (owner, 2026-11-20: the Details
-	// column half as wide, its full text on hovering; before, 2026-11-13, the
+	// column half as wide; its texts wrap, 2026-12-31, and before showed whole
+	// only on hovering; before, 2026-11-13, the
 	// list filled a window the player sized, which made the Statistics page
 	// as wide)
 	// (in a longer language, a date of each season, and the buttons, need more)
@@ -763,31 +764,41 @@ void WorldHistoryPage() {
 		ImGui::TableSetupColumn("Details", 0, colW[3]);
 		ImGui::TableSetupColumn("", 0, colW[4]);
 		ImGui::TableHeadersRow();
+		// a row out of view is only as much empty room as it was tall when it
+		// was last drawn: a world's history runs to thousands of them, most of
+		// more than one line
+		static std::vector<float> tall;
+		static std::string tallFor;
+		if (const std::string now = fmt::format("{} {} {} {}", UiLanguage::current(), ImGui::GetFontSize(), colW[2], engine.currentworlddir.string()); now != tallFor || log.size() < tall.size())
+			tall.clear(), tallFor = now;
+		tall.resize(log.size(), 0);
+		const ImGuiTable* table = ImGui::GetCurrentTable();
+		int last = -1; // (a row's height is known when the next begins)
+		float lastTop = 0;
 		for (int i = (int)log.size() - 1; i >= 0; i--) {
 			auto& e = log[i];
 			if (!matches((size_t)i))
 				continue;
+			ImGui::TableNextRow(0, tall[i]);
+			const float top = table->RowPosY1;
+			if (last >= 0)
+				tall[last] = top - lastTop;
+			last = i, lastTop = top;
+			if (tall[i] > 0 && (top + tall[i] < table->InnerClipRect.Min.y || top > table->InnerClipRect.Max.y))
+				continue;
 			ImGui::PushID(i);
-			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
 			ImGui::TextUnformatted(KitDateText(e.tick).c_str());
 			ImGui::TableNextColumn();
 			ImGui::TextUnformatted(kindWord(e.kind));
 			ImGui::TableNextColumn();
+			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + colW[2]);
 			ImGui::TextUnformatted(entryName(e).c_str());
+			ImGui::PopTextWrapPos();
 			ImGui::TableNextColumn();
-			{
-				std::string detail = entryDetail(e);
-				ImGui::TextUnformatted(detail.c_str());
-				// the whole of it, when it does not fit the column
-				if (ImGui::IsItemHovered() && ImGui::CalcTextSize(detail.c_str()).x > ImGui::GetColumnWidth()) {
-					ImGui::BeginTooltip();
-					ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
-					ImGui::TextUnformatted(detail.c_str());
-					ImGui::PopTextWrapPos();
-					ImGui::EndTooltip();
-				}
-			}
+			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + colW[3]);
+			ImGui::TextUnformatted(entryDetail(e).c_str());
+			ImGui::PopTextWrapPos();
 			ImGui::TableNextColumn();
 			// (no grave while one brought back to life lives)
 			if (e.kind == lifeLogEntry::death && world.history->hasMoniker(e.moniker) && world.history->getMoniker(e.moniker).died) {

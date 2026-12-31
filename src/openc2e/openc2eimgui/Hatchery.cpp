@@ -1710,8 +1710,10 @@ void DrawHatchery() {
 		ImGui::SetNextWindowFocus();
 		s_hatchery_focus = false;
 	}
-	if (s_hatchery_open && !s_hatchery_minimized)
+	if (s_hatchery_open && !s_hatchery_minimized) {
 		ImGuiUtils::KeepRightEdge("Hatchery");
+		ImGuiUtils::KeepFirstPlaceInView("Hatchery");
+	}
 	if (s_hatchery_open && !s_hatchery_minimized && ImGui::Begin("Hatchery", &s_hatchery_open,
 								   ImGuiWindowFlags_NoScrollbar |
 								   ImGuiWindowFlags_NoScrollWithMouse |
