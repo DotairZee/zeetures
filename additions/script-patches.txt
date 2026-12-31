@@ -119,6 +119,21 @@ scrp 3 10 6 2
 find doif ov00 eq 1 sndl trap endi
 replace doif ov00 eq 1 sndl trap part 3 pose 5 anim [56789R] part 0 endi
 
+* A creature taken out of a pod in time is not spliced (a playtester,
+* 2026-12-31: "if you grab a creature out before they get spliced, that should
+* rescue them"). A pod's part in a splice (activate 2) chose its creature,
+* played the machine's warm-up, and then ended that creature wherever it had
+* got to. It now looks again, once warm, at who is still inside: nobody, and
+* the console finds the pod empty (as with one creature: a copy of the other;
+* with none: no egg).
+scrp 3 10 5 2
+find anim [01234567] over doif var2 ne 0
+replace anim [01234567] over setv var1 0 setv var2 0 etch 4 0 0 doif movs eq 3 setv var1 monk setv var2 targ endi next targ ownr setv ov01 var1 doif var2 ne 0
+
+scrp 3 10 6 2
+find anim [01234567] over doif var2 ne 0
+replace anim [01234567] over setv var1 0 setv var2 0 etch 4 0 0 doif movs eq 3 setv var1 monk setv var2 targ endi next targ ownr setv ov01 var1 doif var2 ne 0
+
 * Butterfly eggs that cannot hatch fade after 5 minutes (owner,
 * 2026-11-14: eggs near plants, kept by the patch above, still spread along
 * the floor south of the dome and did not go; first "a one-day lifetime",
