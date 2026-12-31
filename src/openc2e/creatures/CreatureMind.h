@@ -543,8 +543,16 @@ struct MindView {
 		bool chosen = false;
 		bool food = false, forage = false, route = false, escape = false, scent = false, travel = false;
 		std::string place; // a trip from the sense of place ("mate:<moniker>", "favourite:<need>", "leave:<need>", "explore")
+		float told = 0; // the pull of the hand's word
+		bool toldTo = false; // the hand told it to do this
 	};
 	std::vector<Option> options;
+	// the hand's last order: the verb and the kind of thing named (-1: none),
+	// the mind tick it was heard, and what came of it
+	enum Told { TOLD_WAITING, TOLD_NO_INSTINCT, TOLD_CANNOT, TOLD_OUTWEIGHED, TOLD_OBEYED };
+	int toldVerb = -1, toldNoun = -1;
+	unsigned int toldAt = 0;
+	Told toldHow = TOLD_WAITING;
 	unsigned int choseAt = 0; // when it last chose
 	bool busy = false; // still doing what it chose
 

@@ -218,6 +218,87 @@ TEST(ThenAnswers, ItShowsItUnderstoodAndListeningIsPraised) {
 	EXPECT_GE(approval, 0.45f);
 }
 
+// Told to do something in the middle of something else, a creature weighs it
+// at once (a playtester, 2026-12-30: "I haven't gotten any to follow my
+// directions"), "food" is anything it can eat, and the Mind Kit's view says
+// what came of it. `kind`: what lies there; `told`: the noun said.
+MindView::Told toldTo(int kind, int told, bool instinct, float edible, int& did) {
+	std::array<unsigned char, 256> chems{};
+	std::vector<MindAction> actions = {{0, true}, {4, true}, {12, true}, {10, false}, {11, false}};
+	auto mind = createCreatureMind("homeostat");
+	auto perceive = [&](unsigned int tick) {
+		MindPerception p;
+		p.creatureId = 1;
+		p.self = "TEST";
+		p.tick = tick;
+		p.stage = adult;
+		p.genus = 1;
+		p.drives[2] = 60;
+		p.chemicals = chems.data();
+		p.actions = &actions;
+		p.actionFinished = false; // (in the middle of something all along)
+		SeenAgent thing;
+		thing.category = kind;
+		thing.distance = 20;
+		thing.x = 20;
+		thing.edible = edible;
+		p.visible.push_back(thing);
+		return p;
+	};
+	MindPerception first = perceive(0);
+	if (instinct) {
+		InnateInstinct obey;
+		obey.conditions = {{InnateCondition::HeardVerb, 12}};
+		obey.decision = 12;
+		obey.strength = 1.0f;
+		obey.signature = "told-test";
+		first.newInstincts = {obey};
+	}
+	mind->born(first);
+	mind->tick(first);
+	for (unsigned int t = 1; t <= 3; t++)
+		mind->tick(perceive(t));
+	MindView v;
+	did = -1;
+	for (unsigned int t = 4; t <= 6; t++) {
+		MindPerception p = perceive(t);
+		p.heardVerb = 12;
+		p.heardNoun = told;
+		p.heardAge = (int)(t - 4);
+		mind->tick(p);
+		mind->view(v);
+		if (did < 0 && v.choseAt >= 4 && !v.options.empty())
+			did = v.options[0].decision;
+	}
+	EXPECT_EQ(v.toldVerb, 12);
+	EXPECT_EQ(v.toldNoun, told);
+	return v.toldHow;
+}
+
+TEST(Told, AnOrderIsWeighedAtOnce) {
+	int obeyed = 0;
+	for (int i = 0; i < 20; i++) {
+		int did;
+		if (toldTo(6, 6, true, 0.6f, did) == MindView::TOLD_OBEYED && did == 12)
+			obeyed++;
+	}
+	EXPECT_GE(obeyed, 14);
+}
+
+TEST(Told, FoodIsWhateverCanBeEaten) {
+	int obeyed = 0, did;
+	for (int i = 0; i < 20; i++)
+		obeyed += toldTo(21, 6, true, 0.6f, did) == MindView::TOLD_OBEYED; // a fruit
+	EXPECT_GE(obeyed, 14);
+	EXPECT_EQ(toldTo(21, 6, true, 0.0f, did), MindView::TOLD_CANNOT); // nothing to eat there
+	EXPECT_EQ(toldTo(21, 13, true, 0.6f, did), MindView::TOLD_CANNOT); // told of a toy, there is only fruit
+}
+
+TEST(Told, NoInstinctNoObeying) {
+	int did;
+	EXPECT_EQ(toldTo(6, 6, false, 0.6f, did), MindView::TOLD_NO_INSTINCT);
+}
+
 // A creature's instincts after its world is saved and loaded: the engine
 // gives the mind the genome's instincts again (stage by stage) after its
 // saved state. Inborn nudges (here, obeying "hit") are built again; an

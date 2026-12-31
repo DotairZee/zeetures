@@ -54,6 +54,9 @@ const Kind NEED_KIND[17] = {BODY, MIND, BODY, BODY, BODY, REST, REST, COMPANY, C
 const ImU32 KIND_COLOR[4] = {IM_COL32(232, 104, 74, 255), IM_COL32(96, 150, 230, 255), IM_COL32(226, 118, 190, 255), IM_COL32(160, 128, 230, 255)};
 const char* const KIND_NAME[4] = {"body", "rest", "company", "mind"};
 
+const ImU32 TOLD_COLOR = IM_COL32(92, 190, 120, 255); // the hand's word
+const ImVec4 TOLD_TEXT(0.55f, 0.85f, 0.62f, 1);
+
 const ImU32 TEXT = IM_COL32(225, 228, 235, 255), DIM = IM_COL32(150, 156, 170, 255), TRACK = IM_COL32(44, 48, 60, 255);
 
 // what each decision does, in plain words (from the world's creature
@@ -151,6 +154,8 @@ std::string placeTrip(const std::string& place) {
 	}
 	if (place == "explore")
 		return "explore a room they have not been in";
+	if (place == "told")
+		return "do as they were told";
 	return place;
 }
 std::string nameOf(const std::string& moniker) {
@@ -336,6 +341,8 @@ std::string outcomeWhy(const MindView::Outcome& oc) {
 		return "dozed off";
 	if (oc.why == "called")
 		return "was called";
+	if (oc.why == "told")
+		return "heard your word";
 	if (oc.why == "looked")
 		return "looked when called";
 	return oc.why + " grew too strong";
@@ -424,18 +431,48 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 	ImGui::Dummy(ImVec2(barX + barW + 24, bt.y + 2));
 }
 
+// the hand's last order, and what came of it (a playtester, 2026-12-30:
+// "Doesn't show up in their 'choosing' list at all as a consideration")
+void ToldNote(const MindView& v) {
+	const unsigned int SHOWN = 300; // mind ticks, 2 minutes
+	if (v.toldVerb < 0 || v.tick < v.toldAt || v.tick - v.toldAt > SHOWN)
+		return;
+	auto word = [](size_t w) {
+		std::string s = w < engine.wordlist.size() ? engine.wordlist[w] : std::string();
+		s.erase(0, std::min(s.size(), s.find_first_not_of(" \r\n")));
+		while (!s.empty() && (s.back() == ' ' || s.back() == '\r' || s.back() == '\n'))
+			s.pop_back();
+		for (auto& ch : s)
+			ch = (char)tolower((unsigned char)ch);
+		return s;
+	};
+	std::string order = word((size_t)v.toldVerb);
+	if (v.toldNoun >= 0)
+		order += " " + thing(v.toldNoun);
+	const char* how = "They have not weighed it up yet.";
+	switch (v.toldHow) {
+		case MindView::TOLD_WAITING: break;
+		case MindView::TOLD_NO_INSTINCT: how = "Nothing in their genes makes them heed that word."; break;
+		case MindView::TOLD_CANNOT: how = v.toldNoun >= 0 ? "They can't: there is none here they can do that with." : "They can't do that here just now."; break;
+		case MindView::TOLD_OUTWEIGHED: how = "They thought about it, but wanted something else more."; break;
+		case MindView::TOLD_OBEYED: how = "They did as they were told."; break;
+	}
+	KitNoteColored(TOLD_TEXT, "You told them \"%s\" %s ago. %s", order.c_str(), secondsText(secondsOf(v.tick - v.toldAt)).c_str(), how);
+}
+
 void ChoosingPage(const MindView& v) {
 	if (v.options.empty()) {
 		ImGui::TextWrapped("They have not chosen anything yet.");
 		return;
 	}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
+	ToldNote(v);
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What they weighed at their last choice (%s ago), and how much each should ease their needs:",
 		secondsText(secondsOf(v.tick - v.choseAt)).c_str());
 	float most = 0.01f;
 	for (auto& op : v.options)
-		most = std::max(most, std::max(0.0f, op.want) + std::max(0.0f, op.novelty));
+		most = std::max(most, std::max(0.0f, op.want) + std::max(0.0f, op.novelty) + op.told);
 	// (360 and 260 until 2026-12-05; a box that scrolls, five rows high:
 	// owner, "put scroll bars on the two sections, then make the bars in each
 	// less wide")
@@ -456,7 +493,9 @@ void ChoosingPage(const MindView& v) {
 		for (int i = 0; i < 17; i++)
 			if (op.ease[i] > topv)
 				topv = op.ease[i], top = i;
-		if (op.escape)
+		if (op.toldTo)
+			why = "you told them to";
+		else if (op.escape)
 			why = "to get out of the water";
 		else if (op.food)
 			why = "heading for food they remember";
@@ -495,7 +534,11 @@ void ChoosingPage(const MindView& v) {
 			dl->AddRectFilled(ImVec2(bx, y + 2), ImVec2(bx + nw, y + 18), IM_COL32(120, 124, 136, 255));
 			bx += nw;
 		}
-		dl->AddText(ImVec2(bx + 6, y + 2), DIM, fmt::format("{:.2f}", std::max(0.0f, op.want) + std::max(0.0f, op.novelty)).c_str());
+		if (float tw = op.told / most * barW; tw > 0.5f) { // the hand's word
+			dl->AddRectFilled(ImVec2(bx, y + 2), ImVec2(bx + tw, y + 18), TOLD_COLOR);
+			bx += tw;
+		}
+		dl->AddText(ImVec2(bx + 6, y + 2), DIM, fmt::format("{:.2f}", std::max(0.0f, op.want) + std::max(0.0f, op.novelty) + op.told).c_str());
 		if (ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(ImVec2(o.x, y), ImVec2(o.x + barX + barW + 60, y + rowH - 4))) {
 			std::string tip = optionLabel(op) + "\n";
 			for (int i = 0; i < 17; i++)
@@ -503,6 +546,8 @@ void ChoosingPage(const MindView& v) {
 					tip += fmt::format("  eases {}: {:.2f}\n", NEED_NAMES[i], op.ease[i]);
 			if (op.novelty > 0.005f)
 				tip += fmt::format("  curiosity: {:.2f}\n", op.novelty);
+			if (op.told > 0.005f)
+				tip += fmt::format("  your word: {:.2f}\n", op.told);
 			tip += fmt::format("  done {} time{} to this kind of thing\n  {}", op.tried, op.tried == 1 ? "" : "s", why);
 			ImGuiUtils::SetTooltip("%s", tip.c_str());
 		}
@@ -521,6 +566,7 @@ void ChoosingPage(const MindView& v) {
 	for (int kk = 0; kk < 4; kk++)
 		key(KIND_COLOR[kk], KIND_NAME[kk]);
 	key(IM_COL32(120, 124, 136, 255), "curiosity");
+	key(TOLD_COLOR, "your word");
 	ImGui::Dummy(ImVec2(barX + barW + 64, 20));
 	ImGui::Text("Doing: %s%s", optionLabel(v.options[0]).c_str(), v.busy ? "" : " (done; about to choose again)");
 	// (its bars reach almost to the box's scroll bar; owner, 2026-12-05: "the
