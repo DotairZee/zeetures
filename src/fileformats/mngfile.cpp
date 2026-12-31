@@ -66,6 +66,10 @@ MNGFile::MNGFile(const std::filesystem::path& n) {
 		uint32_t position;
 		uint32_t size;
 	};
+	// (no more than the file can hold, before room is made for them)
+	const size_t filesize = m.size();
+	if (numsamples > filesize / 8 || scriptlength > filesize)
+		throw MNGFileException("damaged MNG file");
 	std::vector<MNGSampleHeader> sample_headers(numsamples);
 
 	// read the samples
@@ -93,7 +97,9 @@ MNGFile::MNGFile(const std::filesystem::path& n) {
 	for (uint32_t i = 0; i < numsamples; i++) {
 		// TODO: warning if sample isn't in expected place?
 		stream.seek_absolute(sample_headers[i].position);
-		shared_array<uint8_t> data(sample_headers[i].size + 16);
+		if (sample_headers[i].size > filesize)
+			throw MNGFileException("damaged MNG file");
+		shared_array<uint8_t> data(size_t(sample_headers[i].size) + 16);
 		memcpy(&data[0], "RIFF", 4);
 		write32le(&data[4], sample_headers[i].size + 4);
 		memcpy(&data[8], "WAVEfmt ", 8);

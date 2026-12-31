@@ -185,6 +185,7 @@ add_executable(test_common
 	src/common/DemangleTest.cpp
 	src/common/EncodingTest.cpp
 	src/common/EndsWithTest.cpp
+	src/common/PlainFileNameTest.cpp
 	src/common/NumericCastTest.cpp
 	src/common/RandomTest.cpp
 	src/common/WildcardMatchTest.cpp
@@ -238,6 +239,7 @@ add_executable(test_fileformats
 	src/fileformats/tests/CaosLexerTest.cpp
 	src/fileformats/tests/CatalogueFileTest.cpp
 	src/fileformats/tests/CfgFileTest.cpp
+	src/fileformats/tests/DamagedFilesTest.cpp
 	src/fileformats/tests/GenomeFileTest.cpp
 	src/fileformats/tests/GifImageTest.cpp
 	src/fileformats/tests/MngTest.cpp

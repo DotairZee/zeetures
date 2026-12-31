@@ -31,8 +31,9 @@ Image ReadBlkFile(Reader& in) {
 
 	uint16_t width_blocks = read16le(in);
 	uint16_t height_blocks = read16le(in);
-	uint16_t totalwidth = width_blocks * 128;
-	uint16_t totalheight = height_blocks * 128;
+	THROW_IFNOT(width_blocks <= 500 && height_blocks <= 500); // (in 16 bits, as Image keeps them, 512 is 0)
+	size_t totalwidth = width_blocks * 128;
+	size_t totalheight = height_blocks * 128;
 
 	uint16_t numsprites = read16le(in);
 	THROW_IFNOT(numsprites == (unsigned int)(width_blocks * height_blocks));

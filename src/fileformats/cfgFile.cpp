@@ -100,11 +100,12 @@ start:
 
 str:
 	if (p[0] == '\0' || p[0] == '\r' || p[0] == '\n') {
-		p++;
+		if (p[0] != '\0') // (the end of the text: never past it)
+			p++;
 		push_value(CFG_ERROR);
 	}
 	if (p[0] == '\\') {
-		p += 2;
+		p += p[1] == '\0' ? 1 : 2;
 		goto str;
 	}
 	if (p[0] == '"') {

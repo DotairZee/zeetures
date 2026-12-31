@@ -8,6 +8,7 @@
 
 #include "FileDialogs.h"
 #include "ImGuiUtils.h"
+#include "common/PlainFileName.h"
 #include "creatures/Inbreeding.h"
 #include "creatures/Heredity.h"
 #include "creatures/Achievements.h"
@@ -1023,6 +1024,10 @@ static uint16_t le16(const std::vector<uint8_t>& d, size_t p) {
 	return (uint16_t)(d[p] | (d[p + 1] << 8));
 }
 
+// the most a zip or an installer may unpack to, for one file and in all: a
+// few hundred bytes can claim to be, or unpack to, gigabytes
+static constexpr size_t MOST_IN_ONE = 256u << 20, MOST_IN_ALL = 1024u << 20;
+
 // the files in a zip (stored or deflated), names without folders
 static bool readZip(const std::vector<uint8_t>& z, std::vector<ImportFile>& out, std::string& err) {
 	if (z.size() < 22) {
@@ -1039,7 +1044,7 @@ static bool readZip(const std::vector<uint8_t>& z, std::vector<ImportFile>& out,
 		err = "no zip directory found";
 		return false;
 	}
-	size_t count = le16(z, eocd + 10);
+	size_t count = le16(z, eocd + 10), total = 0;
 	size_t p = le32(z, eocd + 16);
 	for (size_t n = 0; n < count; n++) {
 		if (p + 46 > z.size() || le32(z, p) != 0x02014b50) {
@@ -1049,7 +1054,11 @@ static bool readZip(const std::vector<uint8_t>& z, std::vector<ImportFile>& out,
 		int method = le16(z, p + 10);
 		uint32_t csize = le32(z, p + 20), usize = le32(z, p + 24);
 		size_t nlen = le16(z, p + 28), elen = le16(z, p + 30), clen = le16(z, p + 32);
-		uint32_t local = le32(z, p + 42);
+		const size_t local = le32(z, p + 42);
+		if (p + 46 + nlen > z.size()) {
+			err = "damaged zip directory";
+			return false;
+		}
 		std::string name(z.begin() + p + 46, z.begin() + p + 46 + nlen);
 		p += 46 + nlen + elen + clen;
 		if (name.empty() || name.back() == '/')
@@ -1059,8 +1068,16 @@ static bool readZip(const std::vector<uint8_t>& z, std::vector<ImportFile>& out,
 		size_t data = local + 30 + le16(z, local + 26) + le16(z, local + 28);
 		if (data + csize > z.size())
 			continue;
+		// (a size no deflated data of this length can have, or more than any
+		// breed needs: not made room for)
+		if (usize > MOST_IN_ONE || (method == 8 && usize / 1032 > (size_t)csize + 64) || (total += method == 0 ? csize : usize) > MOST_IN_ALL) {
+			err = "too large, or damaged";
+			return false;
+		}
 		ImportFile f;
-		f.name = fs::path(name).filename().string();
+		f.name = plainFileName(name);
+		if (f.name.empty())
+			continue;
 		if (method == 0) {
 			f.data.assign(z.begin() + data, z.begin() + data + csize);
 		} else if (method == 8) {
@@ -1172,6 +1189,11 @@ static bool readInstaller(const std::vector<uint8_t>& exe, std::vector<ImportFil
 		if (r != Z_OK && r != Z_STREAM_END)
 			break;
 		raw.insert(raw.end(), buf, buf + (sizeof(buf) - zs.avail_out));
+		if (raw.size() > MOST_IN_ALL) {
+			inflateEnd(&zs);
+			err = "too large, or damaged";
+			return false;
+		}
 	} while (r != Z_STREAM_END);
 	inflateEnd(&zs);
 	if (r != Z_STREAM_END) {
@@ -1188,7 +1210,7 @@ static bool readInstaller(const std::vector<uint8_t>& exe, std::vector<ImportFil
 	};
 	auto str = [&](std::string& s) {
 		uint32_t n;
-		if (!u32(n) || p + n > raw.size())
+		if (!u32(n) || n > raw.size() - p)
 			return false;
 		s.assign((const char*)&raw[p], n);
 		p += n;
@@ -1203,13 +1225,17 @@ static bool readInstaller(const std::vector<uint8_t>& exe, std::vector<ImportFil
 	for (uint32_t i = 0; i < count; i++) {
 		ImportFile f;
 		uint32_t size;
-		if (!str(f.name) || !u32(size) || p + size > raw.size()) {
+		if (!str(f.name) || !u32(size) || size > raw.size() - p) {
 			err = "damaged installer contents";
 			return false;
 		}
 		f.data.assign(raw.begin() + p, raw.begin() + p + size);
 		p += size;
-		out.push_back(std::move(f));
+		// (a plain file name, whatever folder it gives: it goes where a file
+		// of its kind belongs, never elsewhere)
+		f.name = plainFileName(f.name);
+		if (!f.name.empty())
+			out.push_back(std::move(f));
 	}
 	return true;
 }
@@ -1280,8 +1306,11 @@ static void gather(const fs::path& path, ImportPlan& plan) {
 				cobFileBlock f(b);
 				if (f.filetype != 0)
 					continue; // sounds: not part of a breed
+				const std::string name = plainFileName(f.filename);
+				if (name.empty())
+					continue;
 				unsigned char* d = f.getFileContents();
-				plan.files.push_back({f.filename, std::vector<uint8_t>(d, d + f.filesize)});
+				plan.files.push_back({name, std::vector<uint8_t>(d, d + f.filesize)});
 				n++;
 			}
 			if (n == 0)
@@ -2144,6 +2173,8 @@ static void installPlan(ImportPlan& plan) {
 		return GenomeWithBreedsMoved(g, moves);
 	};
 	auto write = [&](const fs::path& dir, std::string name, const std::vector<uint8_t>& data, std::vector<std::string>& files) {
+		if (!isPlainFileName(name)) // (never out of its folder)
+			return std::string();
 		fs::path dest = dir / name;
 		// never overwrite: genomes and eggs of the same name get a number;
 		// an identical file already there is used as it is (and stays the

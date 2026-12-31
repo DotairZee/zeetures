@@ -116,6 +116,10 @@ std::vector<uint8_t> readPrayBlockRawData(Reader& stream, const PrayBlockMetadat
 	if (!compressed && size != compressedsize)
 		throw Exception("Size doesn't match compressed size for uncompressed block.");
 
+	// (deflate packs at most about 1032 to 1, so more than that is a damaged
+	// size: not made room for)
+	if (size > 1u << 30 || (compressed && size / 1032 > size_t(compressedsize) + 64))
+		throw Exception("Damaged PRAY block size.");
 	std::vector<uint8_t> buffer(size);
 
 	if (compressed) {
@@ -127,7 +131,7 @@ std::vector<uint8_t> readPrayBlockRawData(Reader& stream, const PrayBlockMetadat
 			throw Exception("Failed to read all of compressed block.");
 		}
 		uLongf usize = size;
-		int r = uncompress((Bytef*)buffer.data(), (uLongf*)&usize, (Bytef*)src.data(), compressedsize);
+		int r = uncompress((Bytef*)buffer.data(), &usize, (Bytef*)src.data(), compressedsize);
 		if (r != Z_OK) {
 			std::string o = "Unknown error";
 			switch (r) {
@@ -156,8 +160,10 @@ std::vector<uint8_t> PrayFileReader::getBlockRawData(size_t i) {
 	return readPrayBlockRawData(stream, blocks[i]);
 }
 
-static std::string tagStringRead(Reader& in) {
+static std::string tagStringRead(Reader& in, size_t most) {
 	unsigned int len = read32le(in);
+	if (len > most)
+		throw IOException("Tag longer than its block.");
 
 	std::string data(len, '0');
 	in.read(&data[0], len);
@@ -174,7 +180,7 @@ PrayTagBlock readPrayBlockTags(Reader& r, const PrayBlockMetadata& block) {
 	try {
 		unsigned int nointvalues = read32le(s);
 		for (unsigned int i = 0; i < nointvalues; i++) {
-			std::string n = ensure_utf8(tagStringRead(s));
+			std::string n = ensure_utf8(tagStringRead(s, buffer.size()));
 			unsigned int v = read32le(s);
 			if (integerValues.find(n) == integerValues.end()) {
 				integerValues[n] = v;
@@ -185,8 +191,8 @@ PrayTagBlock readPrayBlockTags(Reader& r, const PrayBlockMetadata& block) {
 
 		unsigned int nostrvalues = read32le(s);
 		for (unsigned int i = 0; i < nostrvalues; i++) {
-			std::string n = ensure_utf8(tagStringRead(s));
-			std::string v = ensure_utf8(tagStringRead(s));
+			std::string n = ensure_utf8(tagStringRead(s, buffer.size()));
+			std::string v = ensure_utf8(tagStringRead(s, buffer.size()));
 			if (stringValues.find(n) == stringValues.end()) {
 				stringValues[n] = v;
 			} else if (stringValues[n] != v) {

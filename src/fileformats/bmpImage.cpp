@@ -27,6 +27,7 @@
 
 #include <memory>
 #include <stdint.h>
+#include <algorithm>
 #include <string.h>
 
 #define BI_RGB 0
@@ -62,7 +63,8 @@ Image ReadDibFile(Reader& in) {
 
 	biWidth = read32le(in);
 	biHeight = read32le(in);
-	THROW_IFNOT((int)biHeight > 0);
+	// (sizes no picture of the games comes near, and whose products fit)
+	THROW_IFNOT(biHeight > 0 && biHeight <= 16384 && biWidth > 0 && biWidth <= 16384);
 
 	uint16_t biPlanes = read16le(in);
 	if (biPlanes != 1) // single image plane
@@ -102,9 +104,11 @@ Image ReadDibFile(Reader& in) {
 		case 8: {
 			imgformat = if_index8;
 			unsigned int num_palette_entries = biColorsUsed != 0 ? biColorsUsed : (biBitCount == 4 ? 16 : 256);
+			THROW_IFNOT(num_palette_entries <= 256);
 			std::vector<uint8_t> filepalette(num_palette_entries * 4);
 			in.read((char*)filepalette.data(), filepalette.size());
-			palette = shared_array<Color>(num_palette_entries);
+			palette = shared_array<Color>(256); // (always whole: a pixel may name any)
+			std::fill(palette.begin(), palette.end(), Color{0, 0, 0, 0xff});
 			for (unsigned int i = 0; i < num_palette_entries; i++) {
 				palette[i].r = filepalette[(i * 4) + 2];
 				palette[i].g = filepalette[(i * 4) + 1];
@@ -126,7 +130,7 @@ Image ReadDibFile(Reader& in) {
 	}
 
 	if (biCompression == BI_RGB) {
-		size_t rowsize = biWidth * biBitCount / 8;
+		size_t rowsize = (biWidth * biBitCount + 7) / 8;
 		size_t stride = (biWidth * biBitCount + 31) / 32 * 4; // ceil(biWidth * biBitCount / 32) * 4
 
 		bmpdata = shared_array<uint8_t>(rowsize * biHeight);
@@ -135,6 +139,7 @@ Image ReadDibFile(Reader& in) {
 			in.seek_relative(stride - rowsize);
 		}
 	} else {
+		THROW_IFNOT(biSizeImage <= 256u << 20);
 		bmpdata = shared_array<uint8_t>(biSizeImage);
 		in.read((char*)bmpdata.data(), biSizeImage);
 	}
@@ -143,10 +148,12 @@ Image ReadDibFile(Reader& in) {
 		auto srcdata = bmpdata;
 		bmpdata = shared_array<uint8_t>(biWidth * biHeight);
 
-		for (size_t i = 0; i < srcdata.size(); ++i) {
-			bmpdata[i * 2] = (srcdata[i] >> 4) & 0xf;
-			bmpdata[i * 2 + 1] = srcdata[i] & 0xf;
-		}
+		const size_t rowsize = (biWidth + 1) / 2; // (an odd width's last byte holds one pixel)
+		for (size_t y = 0; y < biHeight; ++y)
+			for (size_t x = 0; x < biWidth; ++x) {
+				const uint8_t two = srcdata[y * rowsize + x / 2];
+				bmpdata[y * biWidth + x] = x % 2 ? two & 0xf : two >> 4;
+			}
 	}
 
 	if (biCompression == BI_RLE4) {
@@ -160,7 +167,7 @@ Image ReadDibFile(Reader& in) {
 		unsigned int x = 0;
 		unsigned int y = 0;
 		while (true) {
-			assert(srcdata.size() - p >= 2);
+			THROW_IFNOT(srcdata.size() - p >= 2);
 			const unsigned char nopixels = srcdata[p++];
 			const unsigned char val = srcdata[p++];
 			if (nopixels == 0) { // special
@@ -170,7 +177,7 @@ Image ReadDibFile(Reader& in) {
 				} else if (val == 1) { // end of bitmap
 					break;
 				} else if (val == 2) { // delta
-					assert(srcdata.size() - p >= 2);
+					THROW_IFNOT(srcdata.size() - p >= 2);
 					const unsigned char horz = srcdata[p++];
 					const unsigned char vert = srcdata[p++];
 					x += horz;
@@ -178,40 +185,38 @@ Image ReadDibFile(Reader& in) {
 				} else { // absolute mode
 					uint8_t remaining = val;
 					while (remaining) {
-						assert(srcdata.size() - p >= 1);
+						THROW_IFNOT(srcdata.size() - p >= 1);
 						const unsigned char raw = srcdata[p++];
 						const unsigned char upper = (raw >> 4) & 0xf;
 						const unsigned char lower = raw & 0xf;
-						if (x < biWidth) {
+						if (x < biWidth && y < biHeight) {
 							bmpdata[x + (biHeight - 1 - y) * biWidth] = upper;
 							x++;
 						}
 						remaining--;
 						if (remaining) {
-							if (x < biWidth) {
+							if (x < biWidth && y < biHeight) {
 								bmpdata[x + (biHeight - 1 - y) * biWidth] = lower;
 								x++;
 							}
 							remaining--;
 						}
 					}
-					if (p % 2 == 1) {
-						assert(srcdata[p] == 0);
+					if (p % 2 == 1 && p < srcdata.size())
 						p++; // skip padding byte
-					}
 				}
 			} else { // encoded mode
 				const unsigned char upper = (val >> 4) & 0xf;
 				const unsigned char lower = val & 0xf;
 				uint8_t remaining = nopixels;
 				while (remaining) {
-					if (x < biWidth) {
+					if (x < biWidth && y < biHeight) {
 						bmpdata[x + (biHeight - 1 - y) * biWidth] = upper;
 						x++;
 					}
 					remaining--;
 					if (remaining) {
-						if (x < biWidth) {
+						if (x < biWidth && y < biHeight) {
 							bmpdata[x + (biHeight - 1 - y) * biWidth] = lower;
 							x++;
 						}
@@ -229,7 +234,9 @@ Image ReadDibFile(Reader& in) {
 		bmpdata = shared_array<uint8_t>(biWidth * biHeight); // TODO
 
 		unsigned int x = 0, y = 0;
+		memset(bmpdata.data(), 0, bmpdata.size());
 		for (unsigned int i = 0; i < biSizeImage;) {
+			THROW_IFNOT(biSizeImage - i >= 2);
 			unsigned char nopixels = srcdata[i];
 			i++;
 			unsigned char val = srcdata[i];
@@ -241,6 +248,7 @@ Image ReadDibFile(Reader& in) {
 				} else if (val == 1) { // end of bitmap
 					break;
 				} else if (val == 2) { // delta
+					THROW_IFNOT(biSizeImage - i >= 2);
 					unsigned char horz = srcdata[i];
 					i++;
 					unsigned char vert = srcdata[i];
@@ -248,10 +256,12 @@ Image ReadDibFile(Reader& in) {
 					x += horz;
 					y += vert;
 				} else { // absolute mode
+					THROW_IFNOT(biSizeImage - i >= val);
 					for (unsigned int j = 0; j < val; j++) {
-						if (x + (y * biWidth) >= biHeight * biWidth)
+						if (y >= biHeight || x + (y * biWidth) >= biHeight * biWidth)
 							break;
-						bmpdata[x + ((biHeight - 1 - y) * biWidth)] = srcdata[i];
+						if (x < biWidth) // (never past the row's end)
+							bmpdata[x + ((biHeight - 1 - y) * biWidth)] = srcdata[i];
 						i++;
 						x++;
 					}
@@ -260,9 +270,10 @@ Image ReadDibFile(Reader& in) {
 				}
 			} else { // run of pixels
 				for (unsigned int j = 0; j < nopixels; j++) {
-					if (x + (y * biWidth) >= biHeight * biWidth)
+					if (y >= biHeight || x + (y * biWidth) >= biHeight * biWidth)
 						break;
-					bmpdata[x + ((biHeight - 1 - y) * biWidth)] = val;
+					if (x < biWidth)
+						bmpdata[x + ((biHeight - 1 - y) * biWidth)] = val;
 					x++;
 				}
 			}

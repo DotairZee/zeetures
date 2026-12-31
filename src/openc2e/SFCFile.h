@@ -56,6 +56,7 @@ class SFCFile {
 	unsigned int ver;
 
 	std::vector<SFCClass*> storage;
+	int depth = 0; // of records within records (slurpMFC)
 	std::map<unsigned int, unsigned int> types;
 
 	Reader* ourStream;
@@ -255,6 +256,7 @@ struct SFCHotspot {
 class SFCCompoundObject : public SFCObject {
   protected:
 	class CompoundAgent* ourAgent;
+	void checkParts(); // (throws if a damaged file gave it none)
 
   public:
 	std::vector<SFCEntity*> parts;

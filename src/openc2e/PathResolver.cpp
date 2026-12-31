@@ -21,6 +21,7 @@
 
 #include "C1Layer.h"
 #include "Engine.h"
+#include "common/PlainFileName.h"
 #include "madeart/MadeArt.h"
 #include "World.h"
 #include "caosValue.h"
@@ -324,46 +325,55 @@ fs::path getOtherWorldJournalPath(fs::path) {
 	throw Exception("getOtherWorldJournalPath not implemented");
 }
 
+// (the names come from COBs, agents and breeds made by strangers: only a file
+// in the folder itself, never a path out of it)
+static FileWriter createPlainFile(const fs::path& dir, const fs::path& name) {
+	const auto u = name.u8string();
+	if (!isPlainFileName(std::string(u.begin(), u.end())))
+		throw Exception("A file in it has a name that isn't a plain file name, so it was not written.");
+	return case_insensitive_filesystem::create_file(dir / name);
+}
+
 FileWriter createUserBackgroundFile(fs::path name) {
 	fs::path dir = getUserDataDir() / "Backgrounds";
 	fs::create_directory(dir);
-	return case_insensitive_filesystem::create_file(dir / name);
+	return createPlainFile(dir, name);
 }
 
 FileWriter createUserBodyDataFile(fs::path name) {
 	fs::path dir = getUserDataDir() / "Body Data";
 	fs::create_directory(dir);
-	return case_insensitive_filesystem::create_file(dir / name);
+	return createPlainFile(dir, name);
 }
 
 FileWriter createUserCatalogueFile(fs::path name) {
 	fs::path dir = getUserDataDir() / "Catalogue";
 	fs::create_directory(dir);
-	return case_insensitive_filesystem::create_file(dir / name);
+	return createPlainFile(dir, name);
 }
 
 FileWriter createUserGeneticsFile(fs::path name) {
 	fs::path dir = getUserDataDir() / "Genetics";
 	fs::create_directory(dir);
-	return case_insensitive_filesystem::create_file(dir / name);
+	return createPlainFile(dir, name);
 }
 
 FileWriter createUserImageFile(fs::path name) {
 	fs::path dir = getUserDataDir() / "Images";
 	fs::create_directory(dir);
-	return case_insensitive_filesystem::create_file(dir / name);
+	return createPlainFile(dir, name);
 }
 
 FileWriter createUserOverlayDataFile(fs::path name) {
 	fs::path dir = getUserDataDir() / "Overlay Data";
 	fs::create_directory(dir);
-	return case_insensitive_filesystem::create_file(dir / name);
+	return createPlainFile(dir, name);
 }
 
 FileWriter createUserSoundFile(fs::path name) {
 	fs::path dir = getUserDataDir() / "Sounds";
 	fs::create_directory(dir);
-	return case_insensitive_filesystem::create_file(dir / name);
+	return createPlainFile(dir, name);
 }
 
 std::vector<fs::path> findAgentFiles(fs::path wild) {

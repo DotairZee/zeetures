@@ -30,6 +30,7 @@ struct MNGParserState {
 	MNGLoopLayer parse_loop_layer();
 	std::vector<MNGUpdate> parse_update_block();
 	MNGExpression parse_expression();
+	int depth = 0; // of expressions within expressions
 
 	float parse_constant_holder(toktype type);
 	std::string parse_ident_holder(toktype type);
@@ -76,6 +77,13 @@ std::pair<std::string, float> MNGParserState::parse_variable_declaration() {
 }
 
 MNGExpression MNGParserState::parse_expression() {
+	// (thousands within each other, in a damaged file, would use up the stack)
+	struct Level {
+		int& d;
+		~Level() { d--; }
+	} level{depth};
+	if (++depth > 200)
+		throw Exception("MNG expression nested too deeply");
 #define BINARY_OP(type) \
 	if (peektype() == type) { \
 		consume(type); \

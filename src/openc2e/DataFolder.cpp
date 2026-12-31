@@ -667,7 +667,9 @@ bool readLeftovers(const fs::path& base, Plan& plan) {
 		// (the path is after the last tab: "file SIZE PATH", "dir PATH")
 		if (kind != "from") {
 			const fs::path rel = fromUtf8(rest.substr(rest.rfind('\t') + 1));
-			if (rel.empty() || !isOurs(*rel.begin()))
+			// (never up and out of the folder: the list may have come with
+			// somebody else's)
+			if (rel.empty() || rel.is_absolute() || rel.has_root_path() || !isOurs(*rel.begin()) || std::find(rel.begin(), rel.end(), fs::path("..")) != rel.end())
 				continue;
 		}
 		if (kind == "from")
