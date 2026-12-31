@@ -858,6 +858,10 @@ Amphibians whose breed is born to the water, such as Frog Norns and MerNorns, li
 	**Čluny a ponorka je míjejí,** když plavou, ledaže k nim míří nebo plavou ke břehu.
 A MerNorn baby breathes only air, so one who hatches on the seabed swims for land at once. Most have breath enough to reach it, even from the deepest water in Albia, but you can always lift them out with the hand.
 	Miminko plemene MerNorns dýchá jen vzduch, takže to, které se vylíhne na mořském dně, hned plave k souši. Většině vystačí dech, aby tam doplavala, i z nejhlubší vody v Albii, ale vždycky je můžeš vytáhnout rukou.
+Talking under water
+	Mluvení pod vodou
+Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Owner's Kit]]'s Temperament page says how far they have learned it. (Thanks to late for the idea.)
+	Hlasy jsou pod vodou tlumené. Tvor, který dýchá jen vzduch, spotřebuje na každé slovo část zadrženého dechu: na krátkou poznámku za pět sekund a na dlouhou až za dvanáct, z osmdesáti, na které vystačí plný nádech. Učí se z toho mlčet, dokud zase nevyplave, a nejrychleji, když mu zbývá málo dechu. Jak dalece se to naučil, ukazuje stránka Temperament v [[Owner's Kit]]. (Nápad: late. Děkujeme!)
 Swimming, or not
 	Plavání, nebo ne
 **File > Preferences > World > Creatures can swim** is ticked unless you change it, for each world. Unticked, deep water is as it was in Creatures 2: creatures sink and walk along the bottom for as long as their breath lasts, nobody chooses to go in, and the verb computer does not teach "swim." Breeds born to the water, which breathe it or have a fish's tail, swim all the same. What a creature has learned of swimming is kept for when you tick it again.
@@ -2498,10 +2502,12 @@ Feelings
 	**Co zvažoval** při posledním rozhodování a jak moc měla každá možnost zmírnit jeho potřeby. Po najetí kurzorem zjistíš, odkud to očekávání pochází: která potřeba, jak často to zkusil a kolik v tom bylo zvědavosti.
 **How their last choices turned out:** finished, ran out of time, got nowhere, the thing went away, or another need grew too strong.
 	**Jak dopadla poslední rozhodnutí:** dokončeno, došel čas, nikam to nevedlo, věc zmizela, nebo příliš zesílila jiná potřeba.
+**Your tickles and slaps.** They take one to be for what they are doing at that moment, or did to something or someone just before, so be quick: three seconds later is too late. The page says what your last one was for, and marks it in the lists.
+	**Tvoje polechtání a plácnutí.** Tvor si myslí, že patří tomu, co právě dělá nebo co těsně předtím něčemu či někomu udělal, takže si pospěš: za tři sekundy už je pozdě. Stránka říká, za co bylo to poslední, a označí to v seznamech.
 Learned
 	Naučené
-Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one.
-	Všechno, co tvor zkusil, po druzích věcí: co od každé činnosti čeká ve srovnání s jejím obvyklým výsledkem. Zelená je lepší a červená horší; čím větší tečka, tím častěji to dělal. Nejdřív jídlo, ovoce a pití, potom druhy, se kterými má nejvíc do činění; na zbytek sjeď dolů. Jména růžově na konci jsou tvorové, které zná jednotlivě.
+Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
+	Všechno, co tvor zkusil, po druzích věcí: co od každé činnosti čeká ve srovnání s jejím obvyklým výsledkem. Zelená je lepší a červená horší; čím větší tečka, tím častěji to dělal. Nejdřív jídlo, ovoce a pití, potom druhy, se kterými má nejvíc do činění; na zbytek sjeď dolů. Jména růžově na konci jsou tvorové, které zná jednotlivě. Kroužek kolem tečky je tvůj podíl: zelený, když za to dostal polechtání, červený, když dostal plácnutí.
 Genes
 	Geny
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2708,6 +2714,8 @@ Waking the cabinet
 	Probuzení kryokomory
 The cabinet sleeps until the Cryolab wakes in a world: after twenty-five splices in the gene lab with two creatures each (a copy of one creature does not count), or once lightning has raised the dead. Until then its little screen counts the splices. When it wakes, the lab's power comes on if it was off, the view swings to the cabinet, its door opens and shows a snowflake, and the snowflake on the toolbar glows for a while. It stays awake in that world for good.
 	Kryokomora spí, dokud se Kryolaboratoř v daném světě neprobudí: po dvaceti pěti sloučeních v genové laboratoři, vždy se dvěma tvory (kopie jediného tvora se nepočítá), nebo jakmile blesk vzkřísí mrtvého. Do té doby její malá obrazovka sloučení počítá. Když se probudí, zapne se v laboratoři proud, pokud byl vypnutý, pohled se přesune ke komoře, její dveře se otevřou a ukážou sněhovou vločku a vločka na panelu nástrojů chvíli svítí. V tomto světě už zůstane vzhůru navždy.
+From then on it is active in your other worlds too, new ones included, without the splices or the lightning. To have each world wake it for itself, untick **File > Preferences > World > Cryolab active in every world**, which is there once you have unlocked the Cryolab. A world that has woken it for itself keeps it either way.
+	Od té chvíle je aktivní i ve tvých ostatních světech, včetně nových, bez křížení a bez blesku. Má-li si ji každý svět probudit sám, zruš zaškrtnutí **Soubor > Nastavení > Svět > Kryolaboratoř aktivní v každém světě**; tahle volba se objeví, jakmile máš Kryolaboratoř odemčenou. Svět, který si ji probudil sám, si ji nechá tak jako tak.
 Freezing a creature
 	Zmrazení tvora
 **Put a grown creature in** with the hand: let go of them over the open cabinet. Adults, the old, and the senile go in; living babies, children, adolescents, and youths are set down beside it. A body of any age may go in too, to be raised from the dead.

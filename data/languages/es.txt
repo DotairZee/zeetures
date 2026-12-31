@@ -1321,6 +1321,14 @@ In at the Deep End
 	De cabeza al agua
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Un bebé que no respira bajo el agua nace en ella y llega con vida a tierra firme.
+Blub, Blub
+	Glu, glu
+Hear a creature talk under water.
+	Oye hablar a una criatura bajo el agua.
+Mum's the Word
+	En boca cerrada no entran moscas
+A creature holding their breath thinks better of talking.
+	Una criatura que contiene la respiración se lo piensa mejor y no habla.
 Saved by the Rain
 	Salvado por la lluvia
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	no se encontró el directorio del zip
 damaged zip directory
 	directorio del zip dañado
+too large, or damaged
+	demasiado grande o dañado
 not a Windows program
 	no es un programa de Windows
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Si está marcada, las criaturas que van a algún sitio pueden tomar a otra de la mano y llevarla: los padres a sus crías, y los amigos y las parejas entre sí.\nPara este mundo. Mira Ayuda > Relaciones.
 Creatures have quirks
 	Las criaturas tienen manías
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Si está marcada, las criaturas tienen sus pequeñas costumbres: una adora las pelotas, otra odia mojarse, otra recoge los juguetes.\nAlgunas nacen con ellas, otras las tienen por azar y otras las aprenden de lo que viven.\nSi no está marcada, nadie actúa según las suyas, pero siguen en los genes y se transmiten. Para todos los mundos. Mira Ayuda > Manías.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Si está marcada, las criaturas tienen sus pequeñas costumbres: una adora las pelotas, otra odia mojarse, otra recoge los juguetes.\nAlgunas nacen con ellas, otras las tienen por azar y otras las aprenden de lo que viven.\nSi no está marcada, nadie actúa según las suyas, pero siguen en los genes y se transmiten. Para este mundo. Mira Ayuda > Manías.
+Cryolab active in every world
+	Criolaboratorio activo en todos los mundos
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Has desbloqueado el Criolaboratorio. Marcado, está activo en todos los mundos, también en los nuevos.\nSin marcar, cada mundo tiene que despertarlo por sí mismo, como hizo el primero. El que ya lo hizo lo conserva.
 Creatures can fly
 	Las criaturas pueden volar
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} bajó ({2})
 {1} grew ({2#})
 	{1} subió ({2})
+you slapped them while they did it
+	le diste un manotazo mientras lo hacía
+you tickled them while they did it
+	le hiciste cosquillas mientras lo hacía
 (under the bar: green eased, red grew)
 	(bajo la barra: verde bajó, rojo subió)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	probado {1} vez; poco que ganar
 tried {1} times; little to gain
 	probado {1} veces; poco que ganar
+{1}; slapped for it {2} time
+	{1}; manotazos por ello: {2}
+{1}; slapped for it {2} times
+	{1}; manotazos por ello: {2}
+{1}; tickled for it {2} time
+	{1}; cosquillas por ello: {2}
+{1}; tickled for it {2} times
+	{1}; cosquillas por ello: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Le diste un manotazo hace {1}, pero estaba entre dos cosas, así que no le enseñó nada.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Le hiciste cosquillas hace {1}, pero estaba entre dos cosas, así que no le enseñó nada.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Le diste un manotazo hace {1}. Cree que fue por esto: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Le hiciste cosquillas hace {1}. Cree que fue por esto: {2}.
 They have not chosen anything yet.
 	Aún no ha elegido nada.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(por sí sola)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Lo que espera de cada uno, frente a su resultado habitual: verde mejor, rojo peor. Tamaño del punto: frecuencia.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Un anillo: le has hecho cosquillas (verde) o dado un manotazo (rojo) por ello.
 {1} {2}: done {3} time
 	{1} {2}: hecho {3} vez
 {1} {2}: done {3} times
 	{1} {2}: hecho {3} veces
+you slapped them for it {1} time
+	manotazos tuyos por ello: {1}
+you slapped them for it {1} times
+	manotazos tuyos por ello: {1}
+you tickled them for it {1} time
+	cosquillas tuyas por ello: {1}
+you tickled them for it {1} times
+	cosquillas tuyas por ello: {1}
 eases {1} by {2#}%
 	alivia {1} un {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Por ahora {1} las aguas profundas. Se mete porque quiere.{2}
 They {1} deep water. They go in only by accident.{2}
 	Por ahora {1} las aguas profundas. Solo se mete por accidente.{2}
+They have begun to learn not to talk under water.
+	Ha empezado a aprender a no hablar bajo el agua.
+They often keep quiet under water, to save their breath.
+	A menudo se calla bajo el agua para ahorrar aire.
+They keep quiet under water, to save their breath.
+	Se calla bajo el agua para ahorrar aire.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Hablar gasta el aire que contiene. Lo aprende por el aire que\npierde, y antes cuando le queda poco.
 no records
 	sin registros
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	amamanta a {1}
 nursing
 	amamanta
+slapped
+	manotazo
+tickled
+	cosquillas
+A file in it has a name that isn't a plain file name, so it was not written.
+	Un archivo que contiene no tiene un nombre de archivo normal, así que no se ha escrito.
 Upper arm, your left
 	Brazo, a tu izquierda
 Upper arm, your right

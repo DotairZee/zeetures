@@ -1321,6 +1321,14 @@ In at the Deep End
 	Rakt ner på djupet
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	En bebis som inte kan andas under vatten kläcks där och tar sig levande upp på land.
+Blub, Blub
+	Blubb, blubb
+Hear a creature talk under water.
+	Hör en varelse prata under vattnet.
+Mum's the Word
+	Sluten som en mussla
+A creature holding their breath thinks better of talking.
+	En varelse som håller andan ångrar sig och tiger.
 Saved by the Rain
 	Räddad av regnet
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	ingen zipkatalog hittades
 damaged zip directory
 	skadad zipkatalog
+too large, or damaged
+	för stor, eller skadad
 not a Windows program
 	inte ett Windowsprogram
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Ikryssat: varelser på väg någonstans kan ta en annan i handen och ta den med sig: föräldrar sina ungar, och vänner och partner varandra.\nFör den här världen. Se Hjälp > Relationer.
 Creatures have quirks
 	Varelser har egenheter
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Ikryssat: varelser har sina egna små sätt: en är tokig i bollar, en avskyr att bli blöt, en städar undan leksakerna.\nVissa föds med dem, vissa får dem av en slump och vissa lär sig dem av det de är med om.\nEj ikryssat: ingen handlar efter sina, men de finns kvar i generna och förs vidare. För alla världar. Se Hjälp > Egenheter.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Ikryssat: varelser har sina egna små sätt: en är tokig i bollar, en avskyr att bli blöt, en städar undan leksakerna.\nVissa föds med dem, vissa får dem av en slump och vissa lär sig dem av det de är med om.\nEj ikryssat: ingen handlar efter sina, men de finns kvar i generna och förs vidare. För den här världen. Se Hjälp > Egenheter.
+Cryolab active in every world
+	Kryolabbet aktivt i alla världar
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Du har låst upp Kryolabbet. Ikryssat är det aktivt i alla världar, även nya.\nUtan kryss måste varje värld väcka det själv, som din första gjorde. En värld som redan har gjort det behåller det.
 Creatures can fly
 	Varelser kan flyga
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} lindrades ({2})
 {1} grew ({2#})
 	{1} ökade ({2})
+you slapped them while they did it
+	du daskade till den medan den gjorde det
+you tickled them while they did it
+	du kittlade den medan den gjorde det
 (under the bar: green eased, red grew)
 	(under stapeln: grönt lindrades, rött ökade)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	provat {1} gång; lite att vinna
 tried {1} times; little to gain
 	provat {1} gånger; lite att vinna
+{1}; slapped for it {2} time
+	{1}; dask för det: {2}
+{1}; slapped for it {2} times
+	{1}; dask för det: {2}
+{1}; tickled for it {2} time
+	{1}; kittlad för det: {2}
+{1}; tickled for it {2} times
+	{1}; kittlad för det: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Du daskade till den för {1} sedan, men den var mellan två saker, så den lärde sig inget av det.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Du kittlade den för {1} sedan, men den var mellan två saker, så den lärde sig inget av det.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Du daskade till den för {1} sedan. Den tror att det var för det här: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Du kittlade den för {1} sedan. Den tror att det var för det här: {2}.
 They have not chosen anything yet.
 	Varelsen har inte valt något än.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(av sig själv)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Vad den väntar sig av vart och ett, jämfört med sitt vanliga resultat: grönt bättre, rött sämre. Prickens storlek: hur ofta.
+A ring: you have tickled (green) or slapped (red) them for it.
+	En ring: du har kittlat (grön) eller daskat till den (röd) för det.
 {1} {2}: done {3} time
 	{1} {2}: gjort {3} gång
 {1} {2}: done {3} times
 	{1} {2}: gjort {3} gånger
+you slapped them for it {1} time
+	dask från dig för det här: {1}
+you slapped them for it {1} times
+	dask från dig för det här: {1}
+you tickled them for it {1} time
+	kittlad av dig för det här: {1}
+you tickled them for it {1} times
+	kittlad av dig för det här: {1}
 eases {1} by {2#}%
 	lindrar {1} med {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Den {1} djupt vatten. Den går i självmant.{2}
 They {1} deep water. They go in only by accident.{2}
 	Den {1} djupt vatten. Den går bara i av misstag.{2}
+They have begun to learn not to talk under water.
+	Den har börjat lära sig att inte prata under vattnet.
+They often keep quiet under water, to save their breath.
+	Den är ofta tyst under vattnet, för att spara på luften.
+They keep quiet under water, to save their breath.
+	Den är tyst under vattnet, för att spara på luften.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Att prata förbrukar luften den håller inne. Den lär sig av luften den\nförlorar, och snabbast när det är lite kvar.
 no records
 	inga uppgifter
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	ammar {1}
 nursing
 	ammar
+slapped
+	dask
+tickled
+	kittlad
+A file in it has a name that isn't a plain file name, so it was not written.
+	En fil i den har inget vanligt filnamn, så den skrevs inte.
 Upper arm, your left
 	Överarm, till vänster för dig
 Upper arm, your right

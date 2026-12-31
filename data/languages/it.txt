@@ -1321,6 +1321,14 @@ In at the Deep End
 	Dove non si tocca
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Un cucciolo che non sa respirare in acqua ci nasce, e raggiunge vivo la terraferma.
+Blub, Blub
+	Glu, glu
+Hear a creature talk under water.
+	Senti una creatura parlare sott'acqua.
+Mum's the Word
+	Acqua in bocca
+A creature holding their breath thinks better of talking.
+	Una creatura che trattiene il respiro ci ripensa e non parla.
 Saved by the Rain
 	Salvati dalla pioggia
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	nessun indice zip trovato
 damaged zip directory
 	indice zip danneggiato
+too large, or damaged
+	troppo grande, o danneggiato
 not a Windows program
 	non è un programma per Windows
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Con la spunta, una creatura diretta da qualche parte può prenderne per mano un'altra e portarla con sé: i genitori i piccoli, e amici e partner tra loro.\nPer questo mondo. Vedi Aiuto > Relazioni.
 Creatures have quirks
 	Le creature hanno dei vezzi
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Con la spunta, le creature hanno piccoli modi di fare tutti loro: una va matta per le palle, una odia bagnarsi, una riordina i giocattoli.\nAlcune ci nascono, altre li hanno per caso, altre li imparano da ciò che vivono.\nSenza la spunta, nessuna li mette in pratica, ma restano nei geni e si tramandano. Per tutti i mondi. Vedi Aiuto > Vezzi.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Con la spunta, le creature hanno piccoli modi di fare tutti loro: una va matta per le palle, una odia bagnarsi, una riordina i giocattoli.\nAlcune ci nascono, altre li hanno per caso, altre li imparano da ciò che vivono.\nSenza la spunta, nessuna li mette in pratica, ma restano nei geni e si tramandano. Per questo mondo. Vedi Aiuto > Vezzi.
+Cryolab active in every world
+	Criolab attivo in tutti i mondi
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Hai sbloccato il Criolab. Con la spunta è attivo in tutti i mondi, anche in quelli nuovi.\nSenza, ogni mondo deve risvegliarlo da sé, come ha fatto il primo. Un mondo che l'ha già fatto lo conserva.
 Creatures can fly
 	Le creature possono volare
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} in calo ({2})
 {1} grew ({2#})
 	{1} in aumento ({2})
+you slapped them while they did it
+	le hai dato uno schiaffo mentre lo faceva
+you tickled them while they did it
+	le hai fatto il solletico mentre lo faceva
 (under the bar: green eased, red grew)
 	(sotto la barra: verde calo, rosso aumento)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	provato {1} volta; poco da guadagnare
 tried {1} times; little to gain
 	provato {1} volte; poco da guadagnare
+{1}; slapped for it {2} time
+	{1}; schiaffi per questo: {2}
+{1}; slapped for it {2} times
+	{1}; schiaffi per questo: {2}
+{1}; tickled for it {2} time
+	{1}; solletico per questo: {2}
+{1}; tickled for it {2} times
+	{1}; solletico per questo: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Le hai dato uno schiaffo {1} fa, ma era fra due cose, quindi non le ha insegnato nulla.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Le hai fatto il solletico {1} fa, ma era fra due cose, quindi non le ha insegnato nulla.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Le hai dato uno schiaffo {1} fa. Crede che fosse per questo: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Le hai fatto il solletico {1} fa. Crede che fosse per questo: {2}.
 They have not chosen anything yet.
 	Non ha ancora scelto niente.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(da sé)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Cosa si aspetta da ognuna, rispetto al suo risultato solito: verde meglio, rosso peggio. Grandezza del punto: quanto spesso.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Un anello: per questo le hai fatto il solletico (verde) o dato uno schiaffo (rosso).
 {1} {2}: done {3} time
 	{1} {2}: fatto {3} volta
 {1} {2}: done {3} times
 	{1} {2}: fatto {3} volte
+you slapped them for it {1} time
+	schiaffi da te per questo: {1}
+you slapped them for it {1} times
+	schiaffi da te per questo: {1}
+you tickled them for it {1} time
+	solletico da te per questo: {1}
+you tickled them for it {1} times
+	solletico da te per questo: {1}
 eases {1} by {2#}%
 	calma {1} ({2}%)
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Acqua profonda: {1}. Entra per scelta.{2}
 They {1} deep water. They go in only by accident.{2}
 	Acqua profonda: {1}. Entra solo per sbaglio.{2}
+They have begun to learn not to talk under water.
+	Ha cominciato a imparare a non parlare sott'acqua.
+They often keep quiet under water, to save their breath.
+	Spesso tace sott'acqua, per risparmiare il fiato.
+They keep quiet under water, to save their breath.
+	Tace sott'acqua, per risparmiare il fiato.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Parlare consuma il fiato che trattiene. Lo impara dal fiato che\nperde, e prima quando gliene resta poco.
 no records
 	nessun dato
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	allatta {1}
 nursing
 	allatta
+slapped
+	schiaffo
+tickled
+	solletico
+A file in it has a name that isn't a plain file name, so it was not written.
+	Un file al suo interno non ha un normale nome di file, quindi non è stato scritto.
 Upper arm, your left
 	Braccio, alla tua sinistra
 Upper arm, your right

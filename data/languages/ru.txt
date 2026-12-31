@@ -1321,6 +1321,14 @@ In at the Deep End
 	С головой в омут
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Малыш, не умеющий дышать под водой, вылупляется в ней и добирается до суши живым.
+Blub, Blub
+	Буль-буль
+Hear a creature talk under water.
+	Услышать, как существо говорит под водой.
+Mum's the Word
+	Нем как рыба
+A creature holding their breath thinks better of talking.
+	Существо, задержавшее дыхание, передумало говорить.
 Saved by the Rain
 	Спасительный дождь
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	не найдено оглавление zip
 damaged zip directory
 	повреждено оглавление zip
+too large, or damaged
+	слишком большой или повреждён
 not a Windows program
 	это не программа Windows
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	С флажком: существа по дороге куда-нибудь могут взять другое за руку и повести с собой: родители — детёнышей, а друзья и партнёры — друг друга.\nДля этого мира. См. «Справка > Отношения».
 Creatures have quirks
 	У существ есть причуды
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	С флажком: у существ есть свои маленькие странности: одно без ума от мячей, другое терпеть не может мокнуть, третье убирает игрушки.\nС одними рождаются, другие достаются случайно, а некоторые приобретаются из пережитого.\nБез флажка никто им не следует, но они остаются в генах и передаются дальше. Для всех миров. См. «Справка > Причуды».
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	С флажком: у существ есть свои маленькие странности: одно без ума от мячей, другое терпеть не может мокнуть, третье убирает игрушки.\nС одними рождаются, другие достаются случайно, а некоторые приобретаются из пережитого.\nБез флажка никто им не следует, но они остаются в генах и передаются дальше. Для этого мира. См. «Справка > Причуды».
+Cryolab active in every world
+	Криолаборатория работает во всех мирах
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Криолаборатория открыта. С флажком она работает в каждом мире, и в новых тоже.\nБез флажка каждый мир должен разбудить её сам, как это сделал ваш первый. Мир, который уже это сделал, её сохраняет.
 Creatures can fly
 	Существа умеют летать
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1}: спад ({2})
 {1} grew ({2#})
 	{1}: рост ({2})
+you slapped them while they did it
+	вы шлёпнули его за этим делом
+you tickled them while they did it
+	вы пощекотали его за этим делом
 (under the bar: green eased, red grew)
 	(под полоской: зелёное — спад, красное — рост)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	пробовало {1} {1?раз|раза|раз}; толку мало
 tried {1} times; little to gain
 	пробовало {1} {1?раз|раза|раз}; толку мало
+{1}; slapped for it {2} time
+	{1}; шлепков за это: {2}
+{1}; slapped for it {2} times
+	{1}; шлепков за это: {2}
+{1}; tickled for it {2} time
+	{1}; щекотали за это: {2}
+{1}; tickled for it {2} times
+	{1}; щекотали за это: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Вы шлёпнули его {1} назад, но оно было между двумя делами и ничему не научилось.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Вы пощекотали его {1} назад, но оно было между двумя делами и ничему не научилось.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Вы шлёпнули его {1} назад. Оно считает, что вот за что: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Вы пощекотали его {1} назад. Оно считает, что вот за что: {2}.
 They have not chosen anything yet.
 	Пока ничего не выбрано.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(само по себе)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Чего существо ждёт от каждого по сравнению с обычным: зелёное — лучше, красное — хуже. Размер точки: как часто.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Кольцо: за это вы щекотали (зелёное) или шлёпали его (красное).
 {1} {2}: done {3} time
 	{1} {2}: {3} {3?раз|раза|раз}
 {1} {2}: done {3} times
 	{1} {2}: {3} {3?раз|раза|раз}
+you slapped them for it {1} time
+	ваших шлепков за это: {1}
+you slapped them for it {1} times
+	ваших шлепков за это: {1}
+you tickled them for it {1} time
+	щекотали за это, раз: {1}
+you tickled them for it {1} times
+	щекотали за это, раз: {1}
 eases {1} by {2#}%
 	ослабляет {1} на {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Отношение к глубокой воде: {1}. Заходит туда по своей воле.{2}
 They {1} deep water. They go in only by accident.{2}
 	Отношение к глубокой воде: {1}. Попадает туда только случайно.{2}
+They have begun to learn not to talk under water.
+	Начинает учиться не говорить под водой.
+They often keep quiet under water, to save their breath.
+	Часто молчит под водой, чтобы беречь воздух.
+They keep quiet under water, to save their breath.
+	Молчит под водой, чтобы беречь воздух.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Разговор тратит задержанное дыхание. Существо учится на потерянном\nвоздухе, и быстрее всего, когда его осталось мало.
 no records
 	нет записей
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	кормит молоком существо {1}
 nursing
 	кормит молоком
+slapped
+	шлепок
+tickled
+	щекотка
+A file in it has a name that isn't a plain file name, so it was not written.
+	У одного из файлов внутри необычное имя, поэтому он не был записан.
 Upper arm, your left
 	Плечо, слева от вас
 Upper arm, your right

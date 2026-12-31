@@ -260,6 +260,10 @@ void tick() {
 			((Agent*)world.hand())->moveTo(who->x, who->y, true);
 		handSays(rest);
 		done(5);
+	} else if (cmd == "slap" || cmd == "tickle") { // (as the hand's click on them does)
+		if (std::shared_ptr<Agent> who = world.selectedcreature.lock(); who && world.hand())
+			who->queueScript(cmd == "slap" ? 0 : 1, world.hand());
+		done(5);
 	} else if (cmd == "size") {
 		int w = 0, h = 0;
 		if (std::istringstream(rest) >> w >> h && w > 0 && h > 0)

@@ -1322,6 +1322,14 @@ In at the Deep End
 	في المياه العميقة
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	يفقس في الماء رضيع لا يستطيع التنفس فيه، ويبلغ اليابسة حيا.
+Blub, Blub
+	بقبقة
+Hear a creature talk under water.
+	اسمع مخلوقا يتكلم تحت الماء.
+Mum's the Word
+	السكوت من ذهب
+A creature holding their breath thinks better of talking.
+	مخلوق يحبس أنفاسه يعدل عن الكلام.
 Saved by the Rain
 	أنقذه المطر
 The rain brings round an amphibian who dried out and fainted.
@@ -8496,6 +8504,8 @@ no zip directory found
 	لم يعثر على فهرس zip
 damaged zip directory
 	فهرس zip تالف
+too large, or damaged
+	كبير جدا أو تالف
 not a Windows program
 	ليس برنامج Windows
 not an installer this can read
@@ -9754,8 +9764,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	عند التحديد: قد يمسك المخلوق المتجه إلى مكان ما بيد آخر ويأخذه معه: الوالدان مع صغارهما، والأصدقاء والشركاء بعضهم مع بعض.\nيخص هذا العالم. انظر المساعدة > العلاقات.
 Creatures have quirks
 	للمخلوقات خصال
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	عند التحديد: للمخلوقات طباعها الصغيرة: هذا مهووس بالكرات، وذاك يكره البلل، وآخر يرتب الألعاب.\nبعضها يولد بها، وبعضها يكتسبها بالصدفة، وبعضها يتعلمها مما يعيشه.\nبدون تحديد: لا أحد يتصرف حسب خصاله، لكنها تبقى في الجينات وتورث. يخص كل العوالم. انظر المساعدة > الخصال.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	عند التحديد: للمخلوقات طباعها الصغيرة: هذا مهووس بالكرات، وذاك يكره البلل، وآخر يرتب الألعاب.\nبعضها يولد بها، وبعضها يكتسبها بالصدفة، وبعضها يتعلمها مما يعيشه.\nبدون تحديد: لا أحد يتصرف حسب خصاله، لكنها تبقى في الجينات وتورث. يخص هذا العالم. انظر المساعدة > الخصال.
+Cryolab active in every world
+	مختبر التجميد نشط في كل العوالم
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	لقد فتحت مختبر التجميد. عند التحديد يكون نشطا في كل عالم، والعوالم الجديدة أيضا.\nبدون تحديد: على كل عالم أن يوقظه بنفسه كما فعل عالمك الأول. والعالم الذي فعل ذلك يحتفظ به.
 Creatures can fly
 	يمكن للمخلوقات الطيران
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11858,6 +11872,10 @@ a little worse
 	خف {1} ({2})
 {1} grew ({2#})
 	زاد {1} ({2})
+you slapped them while they did it
+	صفعته وهو يفعل ذلك
+you tickled them while they did it
+	دغدغته وهو يفعل ذلك
 (under the bar: green eased, red grew)
 	(تحت الشريط: الأخضر خف، والأحمر زاد)
 They have not weighed it up yet.
@@ -11904,6 +11922,22 @@ tried {1} time; little to gain
 	جربه {1} مرة؛ لا فائدة تذكر
 tried {1} times; little to gain
 	جربه (المرات: {1})؛ لا فائدة تذكر
+{1}; slapped for it {2} time
+	{1}؛ صفعات عليه: {2}
+{1}; slapped for it {2} times
+	{1}؛ صفعات عليه: {2}
+{1}; tickled for it {2} time
+	{1}؛ دغدغات عليه: {2}
+{1}; tickled for it {2} times
+	{1}؛ دغدغات عليه: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	صفعته منذ {1}، لكنه كان بين أمرين، فلم يتعلم من ذلك شيئا.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	دغدغته منذ {1}، لكنه كان بين أمرين، فلم يتعلم من ذلك شيئا.
+You slapped them {1} ago. They take it to be for this: {2}.
+	صفعته منذ {1}. يظن أن السبب هو: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	دغدغته منذ {1}. يظن أن السبب هو: {2}.
 They have not chosen anything yet.
 	لم يختر شيئا بعد.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11932,10 +11966,20 @@ They have not learned anything from experience yet.
 	(من تلقاء نفسه)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	ما يتوقعه من كل منها مقارنة بنتيجته المعتادة: الأخضر أفضل، والأحمر أسوأ. حجم النقطة: التكرار.
+A ring: you have tickled (green) or slapped (red) them for it.
+	الحلقة: دغدغته (أخضر) أو صفعته (أحمر) على ذلك.
 {1} {2}: done {3} time
 	{1} {2}: مرة الفعل {3}
 {1} {2}: done {3} times
 	{1} {2}: مرات الفعل {3}
+you slapped them for it {1} time
+	صفعته على ذلك، عدد المرات: {1}
+you slapped them for it {1} times
+	صفعته على ذلك، عدد المرات: {1}
+you tickled them for it {1} time
+	دغدغته على ذلك، عدد المرات: {1}
+you tickled them for it {1} times
+	دغدغته على ذلك، عدد المرات: {1}
 eases {1} by {2#}%
 	يخفف {1} بنسبة {2}%
 raises {1} by {2#}%
@@ -12760,6 +12804,14 @@ They {1} deep water. They go in by choice.{2}
 	{1} الماء العميق. ينزل إليه باختياره.{2}
 They {1} deep water. They go in only by accident.{2}
 	{1} الماء العميق. لا ينزل إليه إلا صدفة.{2}
+They have begun to learn not to talk under water.
+	بدأ يتعلم ألا يتكلم تحت الماء.
+They often keep quiet under water, to save their breath.
+	كثيرا ما يسكت تحت الماء ليوفر أنفاسه.
+They keep quiet under water, to save their breath.
+	يسكت تحت الماء ليوفر أنفاسه.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	الكلام يستهلك النفس الذي يحبسه. يتعلم ذلك من النفس الذي\nيخسره، وأسرع ما يكون حين لا يبقى له إلا القليل.
 no records
 	لا سجلات
 Registration
@@ -14460,6 +14512,12 @@ nursing {1}
 	منشغل بإرضاع {1}
 nursing
 	منشغل بالإرضاع
+slapped
+	صفعة
+tickled
+	دغدغة
+A file in it has a name that isn't a plain file name, so it was not written.
+	فيه ملف اسمه ليس اسم ملف عاديا، فلم يكتب.
 Upper arm, your left
 	العضد، يسارك
 Upper arm, your right

@@ -858,6 +858,10 @@ Amphibians whose breed is born to the water, such as Frog Norns and MerNorns, li
 	**הסירות והצוללת עוברות לידם בלי לאסוף אותם** כשהם שוחים, אלא אם הם בדרכם אל אחת מהן, או בדרכם לחוף.
 A MerNorn baby breathes only air, so one who hatches on the seabed swims for land at once. Most have breath enough to reach it, even from the deepest water in Albia, but you can always lift them out with the hand.
 	תינוק MerNorn נושם רק אוויר, ולכן מי שבוקע על קרקעית הים שוחה מיד אל היבשה. לרובם יש מספיק אוויר כדי להגיע אליה, אפילו מהמים העמוקים ביותר באלביה, אבל תמיד אפשר להוציא אותם עם היד.
+Talking under water
+	דיבור מתחת למים
+Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Owner's Kit]]'s Temperament page says how far they have learned it. (Thanks to late for the idea.)
+	מתחת למים הקולות עמומים. יצור שנושם רק אוויר מבזבז על כל מילה מהאוויר שהוא עוצר: שווה ערך לחמש שניות על הערה קצרה, ועד שתים עשרה על ארוכה, מתוך השמונים שנשימה מלאה מספיקה להן. מכך הוא לומד לשתוק עד שהוא שוב למעלה, ומהר יותר כשנשאר לו מעט אוויר. העמוד מזג ב-[[Owner's Kit]] מראה עד כמה הוא למד זאת. (תודה ל-late על הרעיון.)
 Swimming, or not
 	לשחות או לא
 **File > Preferences > World > Creatures can swim** is ticked unless you change it, for each world. Unticked, deep water is as it was in Creatures 2: creatures sink and walk along the bottom for as long as their breath lasts, nobody chooses to go in, and the verb computer does not teach "swim." Breeds born to the water, which breathe it or have a fish's tail, swim all the same. What a creature has learned of swimming is kept for when you tick it again.
@@ -2498,10 +2502,12 @@ Feelings
 	**מה שקל** בהחלטה האחרונה, וכמה כל אפשרות הייתה אמורה להקל על הצרכים שלו. כשהמצביע נח על אחת, רואים מאיפה באה הציפייה: איזה צורך, כמה פעמים ניסה, וכמה זה היה מסקרנות.
 **How their last choices turned out:** finished, ran out of time, got nowhere, the thing went away, or another need grew too strong.
 	**מה יצא מההחלטות האחרונות:** הושלמו, נגמר הזמן, לא הגיעו לשום מקום, הדבר נעלם, או שצורך אחר התחזק מדי.
+**Your tickles and slaps.** They take one to be for what they are doing at that moment, or did to something or someone just before, so be quick: three seconds later is too late. The page says what your last one was for, and marks it in the lists.
+	**הדגדוגים והסטירות שלך.** היצור חושב שהם על מה שהוא עושה באותו רגע, או על מה שעשה ממש לפני כן למשהו או למישהו, לכן כדאי להזדרז: אחרי שלוש שניות כבר מאוחר מדי. העמוד אומר על מה היה האחרון, ומסמן אותו ברשימות.
 Learned
 	נלמד
-Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one.
-	כל מה שהיצור ניסה, סוג אחר סוג: מה הוא מצפה מכל פעולה, בהשוואה לתוצאה הרגילה שלה. ירוק טוב יותר ואדום גרוע יותר; ככל שהנקודה גדולה יותר, כך היצור עשה את זה יותר פעמים. אוכל, פירות ושתייה באים ראשונים, אחריהם הסוגים שהיה לו הכי הרבה קשר איתם; אפשר לגלול למטה לשאר. שמות בוורוד, בסוף, הם יצורים שהוא מכיר אחד אחד.
+Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
+	כל מה שהיצור ניסה, סוג אחר סוג: מה הוא מצפה מכל פעולה, בהשוואה לתוצאה הרגילה שלה. ירוק טוב יותר ואדום גרוע יותר; ככל שהנקודה גדולה יותר, כך היצור עשה את זה יותר פעמים. אוכל, פירות ושתייה באים ראשונים, אחריהם הסוגים שהיה לו הכי הרבה קשר איתם; אפשר לגלול למטה לשאר. שמות בוורוד, בסוף, הם יצורים שהוא מכיר אחד אחד. טבעת סביב נקודה היא החלק שלך בזה: ירוקה אם הוא קיבל על כך דגדוג, אדומה אם קיבל סטירה.
 Genes
 	גנים
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2708,6 +2714,8 @@ Waking the cabinet
 	הערת התא
 The cabinet sleeps until the Cryolab wakes in a world: after twenty-five splices in the gene lab with two creatures each (a copy of one creature does not count), or once lightning has raised the dead. Until then its little screen counts the splices. When it wakes, the lab's power comes on if it was off, the view swings to the cabinet, its door opens and shows a snowflake, and the snowflake on the toolbar glows for a while. It stays awake in that world for good.
 	התא ישן עד שמעבדת ההקפאה מתעוררת בעולם: אחרי עשרים וחמישה שילובים במעבדת הגנים עם שני יצורים כל אחד (עותק של יצור אחד לא נחשב), או אחרי שברק הקים את המתים. עד אז המסך הקטן שלו סופר את השילובים. כשהוא מתעורר, החשמל במעבדה נדלק אם היה כבוי, התצוגה עוברת אל התא, הדלת שלו נפתחת ומראה פתית שלג, ופתית השלג בסרגל הכלים זוהר לזמן מה. הוא נשאר ער באותו עולם לתמיד.
+From then on it is active in your other worlds too, new ones included, without the splices or the lightning. To have each world wake it for itself, untick **File > Preferences > World > Cryolab active in every world**, which is there once you have unlocked the Cryolab. A world that has woken it for itself keeps it either way.
+	מאז היא פעילה גם בעולמות האחרים שלך, כולל חדשים, בלי ההכלאות ובלי הברק. כדי שכל עולם יעיר אותה בעצמו, מבטלים את הסימון של **קובץ > העדפות > עולם > מעבדת ההקפאה פעילה בכל עולם**, שמופיע אחרי שמעבדת ההקפאה נפתחה. עולם שהעיר אותה בעצמו שומר עליה בכל מקרה.
 Freezing a creature
 	הקפאת יצור
 **Put a grown creature in** with the hand: let go of them over the open cabinet. Adults, the old, and the senile go in; living babies, children, adolescents, and youths are set down beside it. A body of any age may go in too, to be raised from the dead.

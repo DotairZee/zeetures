@@ -1321,6 +1321,14 @@ In at the Deep End
 	Derin suya balıklama
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Suda nefes alamayan bir bebek suda yumurtadan çıkar ve karaya sağ ulaşır.
+Blub, Blub
+	Blup, blup
+Hear a creature talk under water.
+	Su altında konuşan bir yaratık duy.
+Mum's the Word
+	Ağzı var, dili yok
+A creature holding their breath thinks better of talking.
+	Nefesini tutan bir yaratık konuşmaktan vazgeçer.
 Saved by the Rain
 	Yağmur kurtardı
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	zip dizini bulunamadı
 damaged zip directory
 	zip dizini hasarlı
+too large, or damaged
+	çok büyük ya da hasarlı
 not a Windows program
 	Windows programı değil
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	İşaretliyse bir yere giden yaratıklar bir başkasını elinden tutup yanında götürebilir: anne babalar yavrularını, arkadaşlar ve eşler de birbirini.\nBu dünya için. Bkz. Yardım > İlişkiler.
 Creatures have quirks
 	Yaratıkların huyları var
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	İşaretliyse yaratıkların kendilerine has küçük huyları olur: biri top delisidir, biri ıslanmaktan nefret eder, biri oyuncakları toplar.\nKimisi bunlarla doğar, kimisinde rastlantıyla çıkar, kimisi de yaşadıklarından öğrenir.\nİşaretli değilse kimse huyuna göre davranmaz, ama huylar genlerde kalır ve aktarılır. Tüm dünyalar için. Bkz. Yardım > Huylar.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	İşaretliyse yaratıkların kendilerine has küçük huyları olur: biri top delisidir, biri ıslanmaktan nefret eder, biri oyuncakları toplar.\nKimisi bunlarla doğar, kimisinde rastlantıyla çıkar, kimisi de yaşadıklarından öğrenir.\nİşaretli değilse kimse huyuna göre davranmaz, ama huylar genlerde kalır ve aktarılır. Bu dünya için. Bkz. Yardım > Huylar.
+Cryolab active in every world
+	Kriyolab her dünyada etkin
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Kriyolab'ın kilidini açtın. İşaretliyse yeniler dahil her dünyada etkindir.\nİşaretli değilse her dünyanın onu, ilk dünyan gibi, kendisinin uyandırması gerekir. Bunu yapmış bir dünya onu korur.
 Creatures can fly
 	Yaratıklar uçabilir
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} azaldı ({2})
 {1} grew ({2#})
 	{1} arttı ({2})
+you slapped them while they did it
+	bunu yaparken ona şaplak attın
+you tickled them while they did it
+	bunu yaparken onu gıdıkladın
 (under the bar: green eased, red grew)
 	(çubuğun altında: yeşil azaldı, kırmızı arttı)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	{1} kez denedi; kazanç az
 tried {1} times; little to gain
 	{1} kez denedi; kazanç az
+{1}; slapped for it {2} time
+	{1}; bunun için şaplak: {2}
+{1}; slapped for it {2} times
+	{1}; bunun için şaplak: {2}
+{1}; tickled for it {2} time
+	{1}; bunun için gıdıklama: {2}
+{1}; tickled for it {2} times
+	{1}; bunun için gıdıklama: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	{1} önce ona şaplak attın, ama iki iş arasındaydı, bu yüzden ona bir şey öğretmedi.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	{1} önce onu gıdıkladın, ama iki iş arasındaydı, bu yüzden ona bir şey öğretmedi.
+You slapped them {1} ago. They take it to be for this: {2}.
+	{1} önce ona şaplak attın. Bunun için olduğunu sanıyor: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	{1} önce onu gıdıkladın. Bunun için olduğunu sanıyor: {2}.
 They have not chosen anything yet.
 	Henüz hiçbir şey seçmedi.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(kendi başına)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Her birinden, olağan sonucuna göre ne beklediği: yeşil daha iyi, kırmızı daha kötü. Nokta boyutu: ne sıklıkla.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Halka: bunun için onu gıdıkladın (yeşil) ya da ona şaplak attın (kırmızı).
 {1} {2}: done {3} time
 	{1} {2}: {3} kez yapıldı
 {1} {2}: done {3} times
 	{1} {2}: {3} kez yapıldı
+you slapped them for it {1} time
+	bunun için attığın şaplak: {1}
+you slapped them for it {1} times
+	bunun için attığın şaplak: {1}
+you tickled them for it {1} time
+	bunun için gıdıklaman: {1}
+you tickled them for it {1} times
+	bunun için gıdıklaman: {1}
 eases {1} by {2#}%
 	{1}: %{2} azaltır
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Derin suya karşı tavrı: {1}. Suya isteyerek girer.{2}
 They {1} deep water. They go in only by accident.{2}
 	Derin suya karşı tavrı: {1}. Suya yalnızca kazayla girer.{2}
+They have begun to learn not to talk under water.
+	Su altında konuşmamayı öğrenmeye başladı.
+They often keep quiet under water, to save their breath.
+	Nefesini korumak için su altında çoğu zaman susuyor.
+They keep quiet under water, to save their breath.
+	Nefesini korumak için su altında susuyor.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Konuşmak tuttuğu nefesi harcar. Bunu kaybettiği nefesten öğrenir,\nen çabuk da az nefesi kaldığında.
 no records
 	kayıt yok
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	{1} adlı bebeği emziriyor
 nursing
 	emziriyor
+slapped
+	şaplak
+tickled
+	gıdıklama
+A file in it has a name that isn't a plain file name, so it was not written.
+	İçindeki bir dosyanın adı sıradan bir dosya adı değil, bu yüzden yazılmadı.
 Upper arm, your left
 	Üst kol, solunda
 Upper arm, your right

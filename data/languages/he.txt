@@ -1322,6 +1322,14 @@ In at the Deep End
 	ישר למים העמוקים
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	תינוק שלא יכול לנשום מים בוקע בתוכם ומגיע חי ליבשה.
+Blub, Blub
+	בלופ, בלופ
+Hear a creature talk under water.
+	לשמוע יצור מדבר מתחת למים.
+Mum's the Word
+	מילא פיו מים
+A creature holding their breath thinks better of talking.
+	יצור שעוצר את הנשימה מתחרט ולא מדבר.
 Saved by the Rain
 	הגשם הציל
 The rain brings round an amphibian who dried out and fainted.
@@ -8496,6 +8504,8 @@ no zip directory found
 	לא נמצאה ספריית zip
 damaged zip directory
 	ספריית zip פגומה
+too large, or damaged
+	גדול מדי או פגום
 not a Windows program
 	לא תוכנית Windows
 not an installer this can read
@@ -9754,8 +9764,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	כשמסומן, יצורים בדרך לאנשהו עשויים לקחת אחר ביד ולהביא אותו איתם: הורים את הצאצאים שלהם, וחברים ובני זוג זה את זה.\nלעולם הזה. ראו ”עזרה > יחסים”.
 Creatures have quirks
 	ליצורים יש שיגיונות
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	כשמסומן, ליצורים יש הרגלים קטנים משלהם: אחד משוגע על כדורים, אחד שונא להירטב, אחד מסדר את הצעצועים.\nיש כאלה שנולדים איתם, יש כאלה שקיבלו אותם במקרה, ויש שלומדים אותם ממה שעובר עליהם.\nכשלא מסומן, אף אחד לא פועל לפיהם, אבל הם נשארים בגנים ועוברים הלאה. לכל העולמות. ראו ”עזרה > שיגיונות”.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	כשמסומן, ליצורים יש הרגלים קטנים משלהם: אחד משוגע על כדורים, אחד שונא להירטב, אחד מסדר את הצעצועים.\nיש כאלה שנולדים איתם, יש כאלה שקיבלו אותם במקרה, ויש שלומדים אותם ממה שעובר עליהם.\nכשלא מסומן, אף אחד לא פועל לפיהם, אבל הם נשארים בגנים ועוברים הלאה. לעולם הזה. ראו ”עזרה > שיגיונות”.
+Cryolab active in every world
+	מעבדת ההקפאה פעילה בכל עולם
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	פתחת את מעבדת ההקפאה. כשמסומן, היא פעילה בכל עולם, גם בחדשים.\nכשלא מסומן, כל עולם צריך להעיר אותה בעצמו, כמו העולם הראשון שלך. עולם שכבר עשה זאת שומר עליה.
 Creatures can fly
 	יצורים יכולים לעוף
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11858,6 +11872,10 @@ a little worse
 	{1}: הקלה ({2})
 {1} grew ({2#})
 	{1}: עלייה ({2})
+you slapped them while they did it
+	קיבל ממך סטירה בזמן שעשה את זה
+you tickled them while they did it
+	קיבל ממך דגדוג בזמן שעשה את זה
 (under the bar: green eased, red grew)
 	(מתחת לפס: ירוק הוקל, אדום גבר)
 They have not weighed it up yet.
@@ -11904,6 +11922,22 @@ tried {1} time; little to gain
 	נוסה פעם {1}; אין מה להרוויח
 tried {1} times; little to gain
 	נוסה {1} פעמים; אין מה להרוויח
+{1}; slapped for it {2} time
+	{1}; סטירות על כך: {2}
+{1}; slapped for it {2} times
+	{1}; סטירות על כך: {2}
+{1}; tickled for it {2} time
+	{1}; דגדוגים על כך: {2}
+{1}; tickled for it {2} times
+	{1}; דגדוגים על כך: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	קיבל ממך סטירה לפני {1}, אבל הוא היה בין שני דברים, ולכן לא למד ממנה כלום.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	קיבל ממך דגדוג לפני {1}, אבל הוא היה בין שני דברים, ולכן לא למד ממנו כלום.
+You slapped them {1} ago. They take it to be for this: {2}.
+	קיבל ממך סטירה לפני {1}. לדעתו היא הייתה על זה: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	קיבל ממך דגדוג לפני {1}. לדעתו הוא היה על זה: {2}.
 They have not chosen anything yet.
 	עדיין לא בחר כלום.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11932,10 +11966,20 @@ They have not learned anything from experience yet.
 	(מעצמו)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	מה הוא מצפה מכל אחד, לעומת התוצאה הרגילה שלו: ירוק טוב יותר, אדום גרוע יותר. גודל הנקודה: כמה פעמים.
+A ring: you have tickled (green) or slapped (red) them for it.
+	טבעת: קיבל ממך על כך דגדוג (ירוק) או סטירה (אדום).
 {1} {2}: done {3} time
 	{1} {2}: נעשה פעם {3}
 {1} {2}: done {3} times
 	{1} {2}: נעשה {3} פעמים
+you slapped them for it {1} time
+	סטירות ממך על כך: {1}
+you slapped them for it {1} times
+	סטירות ממך על כך: {1}
+you tickled them for it {1} time
+	דגדוגים ממך על כך: {1}
+you tickled them for it {1} times
+	דגדוגים ממך על כך: {1}
 eases {1} by {2#}%
 	מקל על {1} ב-{2}%
 raises {1} by {2#}%
@@ -12760,6 +12804,14 @@ They {1} deep water. They go in by choice.{2}
 	היחס למים עמוקים: {1}. כניסה למים מבחירה.{2}
 They {1} deep water. They go in only by accident.{2}
 	היחס למים עמוקים: {1}. כניסה למים רק בטעות.{2}
+They have begun to learn not to talk under water.
+	הוא התחיל ללמוד לא לדבר מתחת למים.
+They often keep quiet under water, to save their breath.
+	לעתים קרובות הוא שותק מתחת למים, כדי לחסוך באוויר.
+They keep quiet under water, to save their breath.
+	הוא שותק מתחת למים, כדי לחסוך באוויר.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	דיבור מבזבז את האוויר שהוא עוצר. הוא לומד זאת מהאוויר שהוא\nמאבד, ומהר יותר כשנשאר לו מעט.
 no records
 	אין רשומות
 Registration
@@ -14460,6 +14512,12 @@ nursing {1}
 	מיניק את {1}
 nursing
 	מיניק
+slapped
+	סטירה
+tickled
+	דגדוג
+A file in it has a name that isn't a plain file name, so it was not written.
+	לאחד הקבצים שבו אין שם קובץ רגיל, ולכן הוא לא נכתב.
 Upper arm, your left
 	זרוע, משמאלך
 Upper arm, your right

@@ -1321,6 +1321,14 @@ In at the Deep End
 	깊은 쪽에서 시작
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	물에서 숨을 못 쉬는 아기가 물속에서 부화해 살아서 마른 땅에 닿아요.
+Blub, Blub
+	보글보글
+Hear a creature talk under water.
+	생물이 물속에서 말하는 것을 들어요.
+Mum's the Word
+	침묵은 금
+A creature holding their breath thinks better of talking.
+	숨을 참는 생물이 말하려다 그만둬요.
 Saved by the Rain
 	비가 살렸다
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	zip 목록을 찾지 못함
 damaged zip directory
 	손상된 zip 목록
+too large, or damaged
+	너무 크거나 손상됨
 not a Windows program
 	Windows 프로그램이 아님
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	선택하면 어딘가로 가는 생물이 다른 생물의 손을 잡고 데려갈 수 있어요. 부모는 자식을, 친구와 짝은 서로를요.\n이 월드에만 적용돼요. 도움말 > 관계를 보세요.
 Creatures have quirks
 	생물에게 버릇이 있음
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	선택하면 생물마다 작은 버릇이 생겨요. 공에 푹 빠진 아이, 젖는 걸 싫어하는 아이, 장난감을 치우는 아이처럼요.\n타고나기도 하고, 우연히 생기기도 하고, 살면서 겪은 일로 배우기도 해요.\n선택을 해제하면 아무도 버릇대로 행동하지 않지만, 유전자에는 남아 대물림돼요. 모든 월드에 적용돼요. 도움말 > 버릇을 보세요.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	선택하면 생물마다 작은 버릇이 생겨요. 공에 푹 빠진 아이, 젖는 걸 싫어하는 아이, 장난감을 치우는 아이처럼요.\n타고나기도 하고, 우연히 생기기도 하고, 살면서 겪은 일로 배우기도 해요.\n선택을 해제하면 아무도 버릇대로 행동하지 않지만, 유전자에는 남아 대물림돼요. 이 월드의 설정이에요. 도움말 > 버릇을 보세요.
+Cryolab active in every world
+	모든 월드에서 냉동 연구소 사용
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	냉동 연구소를 잠금 해제했어요. 선택하면 새 월드를 포함한 모든 월드에서 작동해요.\n선택을 해제하면 첫 월드처럼 월드마다 직접 깨워야 해요. 이미 깨운 월드에서는 그대로 유지돼요.
 Creatures can fly
 	생물이 날 수 있음
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} 완화({2})
 {1} grew ({2#})
 	{1} 증가({2})
+you slapped them while they did it
+	그러는 동안 내가 때림
+you tickled them while they did it
+	그러는 동안 내가 간지럽힘
 (under the bar: green eased, red grew)
 	(막대 아래: 초록 완화, 빨강 증가)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	{1}번 해 봄, 얻을 게 적음
 tried {1} times; little to gain
 	{1}번 해 봄, 얻을 게 적음
+{1}; slapped for it {2} time
+	{1}; 이 일로 때린 횟수: {2}
+{1}; slapped for it {2} times
+	{1}; 이 일로 때린 횟수: {2}
+{1}; tickled for it {2} time
+	{1}; 이 일로 간지럽힌 횟수: {2}
+{1}; tickled for it {2} times
+	{1}; 이 일로 간지럽힌 횟수: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	{1} 전에 때렸지만, 두 가지 일 사이였기 때문에 아무것도 배우지 못했어요.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	{1} 전에 간지럽혔지만, 두 가지 일 사이였기 때문에 아무것도 배우지 못했어요.
+You slapped them {1} ago. They take it to be for this: {2}.
+	{1} 전에 때렸어요. 이 일 때문이라고 생각해요: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	{1} 전에 간지럽혔어요. 이 일 때문이라고 생각해요: {2}.
 They have not chosen anything yet.
 	아직 아무것도 선택하지 않았어요.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(스스로)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	평소 결과에 견준 각각의 기대: 초록은 더 좋음, 빨강은 더 나쁨. 점 크기: 빈도.
+A ring: you have tickled (green) or slapped (red) them for it.
+	고리: 이 일로 간지럽혔거나(초록) 때렸다는(빨강) 표시예요.
 {1} {2}: done {3} time
 	{2} {1}: {3}번 함
 {1} {2}: done {3} times
 	{2} {1}: {3}번 함
+you slapped them for it {1} time
+	이 일로 내가 때린 횟수: {1}
+you slapped them for it {1} times
+	이 일로 내가 때린 횟수: {1}
+you tickled them for it {1} time
+	이 일로 내가 간지럽힌 횟수: {1}
+you tickled them for it {1} times
+	이 일로 내가 간지럽힌 횟수: {1}
 eases {1} by {2#}%
 	{1} {2}% 완화
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	깊은 물을 향한 마음: {1}. 스스로 들어가요.{2}
 They {1} deep water. They go in only by accident.{2}
 	깊은 물을 향한 마음: {1}. 실수로만 들어가요.{2}
+They have begun to learn not to talk under water.
+	물속에서 말하지 않는 법을 배우기 시작했어요.
+They often keep quiet under water, to save their breath.
+	숨을 아끼려고 물속에서는 자주 조용히 있어요.
+They keep quiet under water, to save their breath.
+	숨을 아끼려고 물속에서는 조용히 있어요.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	말을 하면 참고 있는 숨을 써요. 잃은 숨에서 배우고,\n남은 숨이 적을 때 가장 빨리 배워요.
 no records
 	기록 없음
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	{1}에게 젖 먹이는 중
 nursing
 	젖 먹이는 중
+slapped
+	때림
+tickled
+	간지럽힘
+A file in it has a name that isn't a plain file name, so it was not written.
+	안에 일반 파일 이름이 아닌 파일이 있어서 기록하지 않았어요.
 Upper arm, your left
 	위팔, 보는 사람의 왼쪽
 Upper arm, your right

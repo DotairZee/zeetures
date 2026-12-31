@@ -1321,6 +1321,14 @@ In at the Deep End
 	Na głęboką wodę
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Niemowlę, które nie oddycha w wodzie, wykluwa się w niej i żywe dociera na ląd.
+Blub, Blub
+	Bul, bul
+Hear a creature talk under water.
+	Usłysz, jak stworzenie mówi pod wodą.
+Mum's the Word
+	Ani mru-mru
+A creature holding their breath thinks better of talking.
+	Stworzenie, które wstrzymuje oddech, rozmyśla się i milczy.
 Saved by the Rain
 	Ocalone przez deszcz
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	nie znaleziono spisu pliku zip
 damaged zip directory
 	uszkodzony spis pliku zip
+too large, or damaged
+	za duże albo uszkodzone
 not a Windows program
 	to nie program dla Windows
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Zaznaczone: stworzenia, które dokądś idą, mogą wziąć inne za rękę i zabrać ze sobą: rodzice swoje młode, a przyjaciele i partnerzy siebie nawzajem.\nDotyczy tego świata. Zobacz Pomoc > Relacje.
 Creatures have quirks
 	Stworzenia mają dziwactwa
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Zaznaczone: stworzenia mają swoje małe zwyczaje: jedno szaleje za piłkami, inne nie znosi moknąć, jeszcze inne sprząta zabawki.\nNiektóre się z nimi rodzą, niektórym trafiają się przypadkiem, a niektóre nabywają je z tego, co przeżyją.\nNiezaznaczone: nikt nie działa według swoich, ale zostają w genach i są przekazywane potomstwu. Dla wszystkich światów. Zobacz Pomoc > Dziwactwa.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Zaznaczone: stworzenia mają swoje małe zwyczaje: jedno szaleje za piłkami, inne nie znosi moknąć, jeszcze inne sprząta zabawki.\nNiektóre się z nimi rodzą, niektórym trafiają się przypadkiem, a niektóre nabywają je z tego, co przeżyją.\nNiezaznaczone: nikt nie działa według swoich, ale zostają w genach i są przekazywane potomstwu. Dla tego świata. Zobacz Pomoc > Dziwactwa.
+Cryolab active in every world
+	Kriolab aktywny w każdym świecie
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Kriolab jest już odblokowany. Zaznaczone: jest aktywny w każdym świecie, także w nowych.\nNiezaznaczone: każdy świat musi obudzić go sam, tak jak twój pierwszy. Świat, który już to zrobił, zachowuje go.
 Creatures can fly
 	Stworzenia potrafią latać
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1}: spadek ({2})
 {1} grew ({2#})
 	{1}: wzrost ({2})
+you slapped them while they did it
+	dostało od ciebie klapsa, gdy to robiło
+you tickled them while they did it
+	dostało od ciebie łaskotki, gdy to robiło
 (under the bar: green eased, red grew)
 	(pod paskiem: zielone to spadek, czerwone wzrost)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	próbowano {1} raz; niewiele do zyskania
 tried {1} times; little to gain
 	próbowano (razy: {1}); niewiele do zyskania
+{1}; slapped for it {2} time
+	{1}; klapsy za to: {2}
+{1}; slapped for it {2} times
+	{1}; klapsy za to: {2}
+{1}; tickled for it {2} time
+	{1}; łaskotki za to: {2}
+{1}; tickled for it {2} times
+	{1}; łaskotki za to: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Klaps {1} temu trafił między dwie rzeczy, więc niczego nie nauczył.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Łaskotki {1} temu trafiły między dwie rzeczy, więc niczego nie nauczyły.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Klaps {1} temu. Stworzenie myśli, że był za to: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Łaskotki {1} temu. Stworzenie myśli, że były za to: {2}.
 They have not chosen anything yet.
 	Jeszcze niczego nie wybrało.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(samodzielnie)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Czego oczekuje po każdym w porównaniu ze zwykłym skutkiem: zielone lepiej, czerwone gorzej. Wielkość kropki: jak często.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Obwódka: stworzenie dostało za to od ciebie łaskotki (zielona) albo klapsa (czerwona).
 {1} {2}: done {3} time
 	{1} {2}: zrobiono {3} raz
 {1} {2}: done {3} times
 	{1} {2}: zrobiono razy: {3}
+you slapped them for it {1} time
+	klapsy od ciebie za to: {1}
+you slapped them for it {1} times
+	klapsy od ciebie za to: {1}
+you tickled them for it {1} time
+	łaskotki od ciebie za to: {1}
+you tickled them for it {1} times
+	łaskotki od ciebie za to: {1}
 eases {1} by {2#}%
 	zmniejsza {1} o {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Głęboka woda: {1}. Wchodzi z własnej woli.{2}
 They {1} deep water. They go in only by accident.{2}
 	Głęboka woda: {1}. Wchodzi tylko przypadkiem.{2}
+They have begun to learn not to talk under water.
+	Zaczyna się uczyć, żeby nie mówić pod wodą.
+They often keep quiet under water, to save their breath.
+	Pod wodą często milczy, żeby oszczędzać oddech.
+They keep quiet under water, to save their breath.
+	Pod wodą milczy, żeby oszczędzać oddech.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Mówienie zużywa wstrzymywany oddech. Stworzenie uczy się tego, gdy go\ntraci, a najszybciej, gdy zostało mu go mało.
 no records
 	brak zapisów
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	karmi mlekiem stworzenie {1}
 nursing
 	karmi mlekiem
+slapped
+	klaps
+tickled
+	łaskotki
+A file in it has a name that isn't a plain file name, so it was not written.
+	Jeden z plików w środku nie ma zwykłej nazwy pliku, więc nie został zapisany.
 Upper arm, your left
 	Ramię, po twojej lewej
 Upper arm, your right

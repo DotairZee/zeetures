@@ -1321,6 +1321,14 @@ In at the Deep End
 	Κατευθείαν στα βαθιά
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Ένα μωρό που δεν αναπνέει στο νερό βγαίνει από το αυγό μέσα σε αυτό και φτάνει ζωντανό στη στεριά.
+Blub, Blub
+	Μπλουμ, μπλουμ
+Hear a creature talk under water.
+	Άκουσε ένα πλάσμα να μιλάει κάτω από το νερό.
+Mum's the Word
+	Τσιμουδιά
+A creature holding their breath thinks better of talking.
+	Ένα πλάσμα που κρατάει την αναπνοή του το ξανασκέφτεται και δεν μιλάει.
 Saved by the Rain
 	Σωτήρια βροχή
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	δεν βρέθηκε κατάλογος zip
 damaged zip directory
 	κατεστραμμένος κατάλογος zip
+too large, or damaged
+	πολύ μεγάλο ή κατεστραμμένο
 not a Windows program
 	δεν είναι πρόγραμμα των Windows
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Αν είναι επιλεγμένο, τα πλάσματα που πάνε κάπου μπορούν να πιάσουν άλλο από το χέρι και να το πάρουν μαζί: οι γονείς τα μικρά τους, και φίλοι και ταίρια το ένα το άλλο.\nΓια αυτόν τον κόσμο. Δες Βοήθεια > Σχέσεις.
 Creatures have quirks
 	Τα πλάσματα έχουν παραξενιές
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Αν είναι επιλεγμένο, τα πλάσματα έχουν τις δικές τους μικροσυνήθειες: ένα τρελαίνεται για μπάλες, ένα σιχαίνεται να βρέχεται, ένα μαζεύει τα παιχνίδια.\nΆλλα γεννιούνται με αυτές, άλλα τις έχουν τυχαία και άλλα τις μαθαίνουν από όσα ζουν.\nΑν δεν είναι επιλεγμένο, κανένα δεν τις ακολουθεί, αλλά μένουν στα γονίδια και κληροδοτούνται. Για κάθε κόσμο. Δες Βοήθεια > Παραξενιές.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Αν είναι επιλεγμένο, τα πλάσματα έχουν τις δικές τους μικροσυνήθειες: ένα τρελαίνεται για μπάλες, ένα σιχαίνεται να βρέχεται, ένα μαζεύει τα παιχνίδια.\nΆλλα γεννιούνται με αυτές, άλλα τις έχουν τυχαία και άλλα τις μαθαίνουν από όσα ζουν.\nΑν δεν είναι επιλεγμένο, κανένα δεν τις ακολουθεί, αλλά μένουν στα γονίδια και κληροδοτούνται. Για αυτόν τον κόσμο. Δες Βοήθεια > Παραξενιές.
+Cryolab active in every world
+	Κρυοεργαστήριο ενεργό σε κάθε κόσμο
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Ξεκλείδωσες το Κρυοεργαστήριο. Επιλεγμένο: είναι ενεργό σε κάθε κόσμο, και στους νέους.\nΜη επιλεγμένο: κάθε κόσμος πρέπει να το ξυπνήσει μόνος του, όπως ο πρώτος σου. Όποιος το έχει κάνει το κρατάει.
 Creatures can fly
 	Τα πλάσματα μπορούν να πετούν
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1}: μειώθηκε ({2})
 {1} grew ({2#})
 	{1}: αυξήθηκε ({2})
+you slapped them while they did it
+	το χαστούκισες ενώ το έκανε
+you tickled them while they did it
+	το γαργάλησες ενώ το έκανε
 (under the bar: green eased, red grew)
 	(κάτω από την μπάρα: πράσινο μειώθηκε, κόκκινο αυξήθηκε)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	δοκιμάστηκε {1} φορά. Λίγο το κέρδος
 tried {1} times; little to gain
 	δοκιμάστηκε {1} φορές. Λίγο το κέρδος
+{1}; slapped for it {2} time
+	{1}· χαστούκια γι' αυτό: {2}
+{1}; slapped for it {2} times
+	{1}· χαστούκια γι' αυτό: {2}
+{1}; tickled for it {2} time
+	{1}· γαργαλητά γι' αυτό: {2}
+{1}; tickled for it {2} times
+	{1}· γαργαλητά γι' αυτό: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Το χαστούκισες πριν από {1}, αλλά ήταν ανάμεσα σε δύο πράγματα, οπότε δεν του έμαθε τίποτα.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Το γαργάλησες πριν από {1}, αλλά ήταν ανάμεσα σε δύο πράγματα, οπότε δεν του έμαθε τίποτα.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Το χαστούκισες πριν από {1}. Νομίζει ότι ήταν γι' αυτό: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Το γαργάλησες πριν από {1}. Νομίζει ότι ήταν γι' αυτό: {2}.
 They have not chosen anything yet.
 	Δεν έχει διαλέξει τίποτα ακόμα.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(από μόνο του)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Τι περιμένει από το καθένα, σε σχέση με το συνηθισμένο αποτέλεσμα: πράσινο καλύτερα, κόκκινο χειρότερα. Μέγεθος τελείας: πόσο συχνά.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Ο κύκλος: το έχεις γαργαλήσει (πράσινος) ή χαστουκίσει (κόκκινος) γι' αυτό.
 {1} {2}: done {3} time
 	{1} {2}: έγινε {3} φορά
 {1} {2}: done {3} times
 	{1} {2}: έγινε {3} φορές
+you slapped them for it {1} time
+	χαστούκια σου γι' αυτό: {1}
+you slapped them for it {1} times
+	χαστούκια σου γι' αυτό: {1}
+you tickled them for it {1} time
+	γαργαλητά σου γι' αυτό: {1}
+you tickled them for it {1} times
+	γαργαλητά σου γι' αυτό: {1}
 eases {1} by {2#}%
 	μειώνει {1} κατά {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Αυτό το πλάσμα {1} τα βαθιά νερά. Μπαίνει με τη θέλησή του.{2}
 They {1} deep water. They go in only by accident.{2}
 	Αυτό το πλάσμα {1} τα βαθιά νερά. Μπαίνει μόνο κατά λάθος.{2}
+They have begun to learn not to talk under water.
+	Άρχισε να μαθαίνει να μη μιλάει κάτω από το νερό.
+They often keep quiet under water, to save their breath.
+	Συχνά σωπαίνει κάτω από το νερό, για να μη χάνει αέρα.
+They keep quiet under water, to save their breath.
+	Σωπαίνει κάτω από το νερό, για να μη χάνει αέρα.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Η ομιλία ξοδεύει την ανάσα που κρατάει. Το μαθαίνει από τον αέρα που\nχάνει, και πιο γρήγορα όταν του μένει λίγος.
 no records
 	καμία καταγραφή
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	θηλάζει το πλάσμα {1}
 nursing
 	θηλάζει τα μικρά του
+slapped
+	χαστούκι
+tickled
+	γαργαλητό
+A file in it has a name that isn't a plain file name, so it was not written.
+	Ένα αρχείο μέσα του δεν έχει απλό όνομα αρχείου, οπότε δεν γράφτηκε.
 Upper arm, your left
 	Μπράτσο, αριστερά σου
 Upper arm, your right

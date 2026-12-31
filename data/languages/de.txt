@@ -1321,6 +1321,14 @@ In at the Deep End
 	Sprung ins kalte Wasser
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Ein Baby, das unter Wasser nicht atmen kann, schlüpft dort und erreicht lebend trockenes Land.
+Blub, Blub
+	Blubb, blubb
+Hear a creature talk under water.
+	Höre ein Wesen unter Wasser sprechen.
+Mum's the Word
+	Schweigen ist Gold
+A creature holding their breath thinks better of talking.
+	Ein Wesen, das die Luft anhält, überlegt es sich mit dem Reden anders.
 Saved by the Rain
 	Vom Regen gerettet
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	kein ZIP-Verzeichnis gefunden
 damaged zip directory
 	beschädigtes ZIP-Verzeichnis
+too large, or damaged
+	zu groß oder beschädigt
 not a Windows program
 	kein Windows-Programm
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Mit Haken nehmen Wesen unterwegs manchmal ein anderes an die Hand und bringen es mit: Eltern ihre Jungen, Freunde und Partner einander.\nFür diese Welt. Siehe Hilfe > Beziehungen.
 Creatures have quirks
 	Wesen haben Marotten
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Mit Haken haben Wesen kleine Eigenheiten: Eines ist verrückt nach Bällen, eines hasst es, nass zu werden, eines räumt das Spielzeug weg.\nManche sind angeboren, manche zufällig, und manche entstehen aus dem, was sie erleben.\nOhne Haken lebt niemand seine aus, aber sie bleiben in den Genen und werden vererbt. Für alle Welten. Siehe Hilfe > Marotten.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Mit Haken haben Wesen kleine Eigenheiten: Eines ist verrückt nach Bällen, eines hasst es, nass zu werden, eines räumt das Spielzeug weg.\nManche sind angeboren, manche zufällig, und manche entstehen aus dem, was sie erleben.\nOhne Haken lebt niemand seine aus, aber sie bleiben in den Genen und werden vererbt. Für diese Welt. Siehe Hilfe > Marotten.
+Cryolab active in every world
+	Kryolabor in jeder Welt aktiv
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Du hast das Kryolabor freigeschaltet. Mit Haken ist es in jeder Welt aktiv, auch in neuen.\nOhne Haken muss jede Welt es selbst wecken, wie deine erste. Eine Welt, die das getan hat, behält es.
 Creatures can fly
 	Wesen können fliegen
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} gelindert ({2})
 {1} grew ({2#})
 	{1} gewachsen ({2})
+you slapped them while they did it
+	dabei gab es von dir einen Klaps
+you tickled them while they did it
+	dabei hast du es gekitzelt
 (under the bar: green eased, red grew)
 	(unter dem Balken: grün gelindert, rot gewachsen)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	{1} Mal probiert; wenig zu gewinnen
 tried {1} times; little to gain
 	{1} Mal probiert; wenig zu gewinnen
+{1}; slapped for it {2} time
+	{1}; Klapse dafür: {2}
+{1}; slapped for it {2} times
+	{1}; Klapse dafür: {2}
+{1}; tickled for it {2} time
+	{1}; dafür gekitzelt: {2}
+{1}; tickled for it {2} times
+	{1}; dafür gekitzelt: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Du hast ihm vor {1} einen Klaps gegeben, aber es war zwischen zwei Dingen, also hat es nichts daraus gelernt.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Du hast es vor {1} gekitzelt, aber es war zwischen zwei Dingen, also hat es nichts daraus gelernt.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Du hast ihm vor {1} einen Klaps gegeben. Es bezieht ihn darauf: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Du hast es vor {1} gekitzelt. Es bezieht das darauf: {2}.
 They have not chosen anything yet.
 	Es hat noch nichts gewählt.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(von selbst)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Was es von jedem erwartet, verglichen mit seinem üblichen Ergebnis: grün besser, rot schlechter. Punktgröße: wie oft.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Ein Ring: Dafür hast du es gekitzelt (grün) oder ihm einen Klaps gegeben (rot).
 {1} {2}: done {3} time
 	{2} {1}: {3} Mal gemacht
 {1} {2}: done {3} times
 	{2} {1}: {3} Mal gemacht
+you slapped them for it {1} time
+	Klapse von dir dafür: {1}
+you slapped them for it {1} times
+	Klapse von dir dafür: {1}
+you tickled them for it {1} time
+	dafür von dir gekitzelt: {1}-mal
+you tickled them for it {1} times
+	dafür von dir gekitzelt: {1}-mal
 eases {1} by {2#}%
 	lindert {1} um {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Tiefes Wasser: Es {1}. Es geht freiwillig hinein.{2}
 They {1} deep water. They go in only by accident.{2}
 	Tiefes Wasser: Es {1}. Es gerät nur aus Versehen hinein.{2}
+They have begun to learn not to talk under water.
+	Es lernt allmählich, unter Wasser nicht zu sprechen.
+They often keep quiet under water, to save their breath.
+	Es schweigt unter Wasser oft, um Luft zu sparen.
+They keep quiet under water, to save their breath.
+	Es schweigt unter Wasser, um Luft zu sparen.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Sprechen verbraucht die angehaltene Luft. Es lernt das an der Luft, die es\nverliert, und am schnellsten, wenn nur noch wenig da ist.
 no records
 	keine Einträge
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	stillt {1}
 nursing
 	stillt
+slapped
+	Klaps
+tickled
+	gekitzelt
+A file in it has a name that isn't a plain file name, so it was not written.
+	Eine Datei darin hat keinen einfachen Dateinamen und wurde deshalb nicht geschrieben.
 Upper arm, your left
 	Oberarm, von dir aus links
 Upper arm, your right

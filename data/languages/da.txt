@@ -1321,6 +1321,14 @@ In at the Deep End
 	På dybt vand
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	En baby, der ikke kan trække vejret i vand, klækkes i det og når tørt land i live.
+Blub, Blub
+	Blub, blub
+Hear a creature talk under water.
+	Hør et væsen tale under vand.
+Mum's the Word
+	Lukket som en østers
+A creature holding their breath thinks better of talking.
+	Et væsen, der holder vejret, tænker sig om og tier.
 Saved by the Rain
 	Reddet af regnen
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	intet zipindeks fundet
 damaged zip directory
 	beskadiget zipindeks
+too large, or damaged
+	for stor eller beskadiget
 not a Windows program
 	ikke et Windows-program
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Med flueben: væsner på vej et sted hen kan tage et andet i hånden og få det med: forældre deres unger, og venner og mager hinanden.\nFor denne verden. Se Hjælp > Relationer.
 Creatures have quirks
 	Væsner har særheder
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Med flueben: væsner har deres egne små vaner: ét er vild med bolde, ét hader at blive vådt, ét rydder legetøjet væk.\nNogle er født til dem, nogle har dem ved et tilfælde, og nogle lærer dem af det, de oplever.\nUden flueben: ingen handler på sine, men de bliver i generne og gives videre. For alle verdener. Se Hjælp > Særheder.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Med flueben: væsner har deres egne små vaner: ét er vild med bolde, ét hader at blive vådt, ét rydder legetøjet væk.\nNogle er født til dem, nogle har dem ved et tilfælde, og nogle lærer dem af det, de oplever.\nUden flueben: ingen handler på sine, men de bliver i generne og gives videre. For denne verden. Se Hjælp > Særheder.
+Cryolab active in every world
+	Kryolab aktivt i alle verdener
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Du har låst op for Kryolab. Med flueben er det aktivt i alle verdener, også nye.\nUden flueben skal hver verden selv vække det, som din første gjorde. En verden, der har gjort det, beholder det.
 Creatures can fly
 	Væsner kan flyve
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} lindret ({2})
 {1} grew ({2#})
 	{1} vokset ({2})
+you slapped them while they did it
+	du daskede til det, mens det gjorde det
+you tickled them while they did it
+	du kildede det, mens det gjorde det
 (under the bar: green eased, red grew)
 	(under søjlen: grøn lindret, rød vokset)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	prøvet {1} gang; lidt at vinde
 tried {1} times; little to gain
 	prøvet {1} gange; lidt at vinde
+{1}; slapped for it {2} time
+	{1}; dask for det: {2}
+{1}; slapped for it {2} times
+	{1}; dask for det: {2}
+{1}; tickled for it {2} time
+	{1}; kildet for det: {2}
+{1}; tickled for it {2} times
+	{1}; kildet for det: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Du daskede til det for {1} siden, men det var mellem to ting, så det lærte intet af det.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Du kildede det for {1} siden, men det var mellem to ting, så det lærte intet af det.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Du daskede til det for {1} siden. Det tror, det var for dette: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Du kildede det for {1} siden. Det tror, det var for dette: {2}.
 They have not chosen anything yet.
 	Væsnet har ikke valgt noget endnu.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(af sig selv)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Hvad væsnet forventer af hver, mod dets sædvanlige udbytte: grøn bedre, rød værre. Prikkens størrelse: hvor tit.
+A ring: you have tickled (green) or slapped (red) them for it.
+	En ring: du har kildet det (grøn) eller givet det et dask (rød) for det.
 {1} {2}: done {3} time
 	{1} {2}: gjort {3} gang
 {1} {2}: done {3} times
 	{1} {2}: gjort {3} gange
+you slapped them for it {1} time
+	dask fra dig for dette: {1}
+you slapped them for it {1} times
+	dask fra dig for dette: {1}
+you tickled them for it {1} time
+	kildet af dig for dette: {1}
+you tickled them for it {1} times
+	kildet af dig for dette: {1}
 eases {1} by {2#}%
 	lindrer {1} med {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Væsnet {1} dybt vand. Det går i af egen vilje.{2}
 They {1} deep water. They go in only by accident.{2}
 	Væsnet {1} dybt vand. Det kommer kun i ved uheld.{2}
+They have begun to learn not to talk under water.
+	Det er begyndt at lære ikke at tale under vand.
+They often keep quiet under water, to save their breath.
+	Det tier ofte under vand for at spare på luften.
+They keep quiet under water, to save their breath.
+	Det tier under vand for at spare på luften.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	At tale bruger af den luft, det holder på. Det lærer det af den luft,\ndet mister, og hurtigst når der er lidt tilbage.
 no records
 	ingen optegnelser
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	ammer {1}
 nursing
 	ammer
+slapped
+	dask
+tickled
+	kildet
+A file in it has a name that isn't a plain file name, so it was not written.
+	En fil i den har et navn, der ikke er et almindeligt filnavn, så den blev ikke skrevet.
 Upper arm, your left
 	Overarm, til venstre for dig
 Upper arm, your right
