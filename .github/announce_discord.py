@@ -6,7 +6,7 @@
 Discord's own GitHub message shows a release's tag, not its title, and the tag
 is always "nightly" (every installed copy's updater looks there). So the
 release workflow posts this instead: the version, its summary from VERSIONS in
-changelog.py, and the download page.
+changelog.py, and how to get it (in the game, or from the download page).
 
 --previous is the title of the release this one replaced. The summaries of any
 versions in between are included, and nothing is posted when it is the same
@@ -46,9 +46,12 @@ def message(version, previous, mac_pending, repository):
         summaries = [(v, s) for v, _, s in VERSIONS[first:last + 1]]
 
     start = f"**Zeetures update {version} is out!**"
-    end = f"Download: <https://github.com/{repository}/releases>"
+    # (both ways to get it: owner, 2026-12-30)
+    end = ("**Two ways to get it:**\n"
+           "- In the game: Help > Check for Updates\n"
+           f"- From the site: <https://github.com/{repository}/releases>")
     if mac_pending:
-        end += "\nThe Mac download is still being built and will follow."
+        end += "\nThe Mac version is still being built and will follow."
 
     # The newest first; the older ones are left out if they do not all fit
     middle = ""
