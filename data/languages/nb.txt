@@ -2742,7 +2742,7 @@ Speckled
 A jaguar print on the body, never the face: thick dark rings round a rust-brown middle. Shows with one copy; how bold it is comes from its copies and the print depth gene's, faint to full.
 	Et jaguarmønster på kroppen, aldri i ansiktet: tykke mørke ringer rundt en rustbrun midte. Vises med én kopi; hvor kraftig det er, kommer av antall kopier og genet for mønsterdybde, fra svakt til fullt.
 Starfreckle
-	Stjernefregner
+	Stjernefregne
 Tiny rings of light along the head, spine and tail and down the arms and legs, as on a firefly or a lanternfish: faint pale marks by day, a soft glow after dark, and a bright surge with a soft light about them when they are frightened or excited. One copy glows softly, two brighter. Shows through every other colour.
 	Bitte små ringer av lys langs hodet, ryggraden og halen og nedover armer og ben, som på en ildflue eller en prikkfisk: svake, bleke merker om dagen, et mykt skjær etter mørkets frembrudd og et sterkt blaff med et mildt lys rundt vesenet når det er redd eller opprømt. Én kopi gløder svakt, to sterkere. Vises gjennom alle andre farger.
 Print depth
@@ -5360,7 +5360,7 @@ About {1} as drawn{2}.
 About {1} as drawn; {2}.
 	Omtrent {1} som tegnet; {2}.
 Starfreckle's lights show only in the game, after dark.
-	Lysene fra Stjernefregner vises bare i spillet, etter mørkets frembrudd.
+	Lysene fra Stjernefregne vises bare i spillet, etter mørkets frembrudd.
 
 # src/openc2e/openc2eimgui/BreedBuilderEgg.cpp
 Robin

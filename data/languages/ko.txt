@@ -6888,27 +6888,27 @@ far arm
 near arm
 	가까운 팔
 Thigh, far
-	허벅지(먼)
+	허벅지 (먼)
 Thigh, near
-	허벅지(가까운)
+	허벅지 (가까운)
 Upper arm, far
-	위팔(먼)
+	위팔 (먼)
 Upper arm, near
-	위팔(가까운)
+	위팔 (가까운)
 Tail root
 	꼬리 밑동
 Shin, far
-	정강이(먼)
+	정강이 (먼)
 Shin, near
-	정강이(가까운)
+	정강이 (가까운)
 Lower arm, far
-	아래팔(먼)
+	아래팔 (먼)
 Lower arm, near
-	아래팔(가까운)
+	아래팔 (가까운)
 Foot, far
-	발(먼)
+	발 (먼)
 Foot, near
-	발(가까운)
+	발 (가까운)
 Neutral
 	무표정
 Happy
@@ -12806,11 +12806,11 @@ Everyone is in both lists. Click a creature to select them and go to them.
 Reset view
 	보기 초기화
 {1} and the hand (close kin)
-	{1}과(와) 손 (가까운 친족)
+	{1}과(와) 손(가까운 친족)
 {1} and the hand
 	{1}과(와) 손
 {1} and {2} (close kin)
-	{1}, {2} (가까운 친족)
+	{1}, {2}(가까운 친족)
 has not met it
 	만난 적 없음
 has not met them

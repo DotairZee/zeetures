@@ -9544,7 +9544,7 @@ Slower
 Record a clip, and stop
 	Spela in ett klipp, och stoppa
 Save the last 30 seconds as a clip
-	Spara de senaste 30 sekunderna som klipp
+	Spara senaste 30 sekunderna som klipp
 Zoom in
 	Zooma in
 Zoom out
