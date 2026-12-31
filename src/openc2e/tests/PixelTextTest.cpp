@@ -42,6 +42,21 @@ TEST(PixelText, RightToLeft) {
 	EXPECT_EQ(PixelText::visualOrder(U"با"), U"ﺎﺑ");
 }
 
+TEST(PixelText, LineOrder) {
+	// a right-to-left line of a window, as it is drawn from left to right
+	EXPECT_EQ(PixelText::lineOrder(U"אב 12.5%", true), U"12.5% בא");
+	EXPECT_EQ(PixelText::lineOrder(U"אב (Norn 3)", true), U"(Norn 3) בא");
+	EXPECT_EQ(PixelText::lineOrder(U"Learning 96%", true), U"Learning 96%");
+	EXPECT_EQ(PixelText::lineOrder(U"21°C", true), U"21°C");
+	EXPECT_EQ(PixelText::lineOrder(U"אב °C", true), U"°C בא");
+	EXPECT_EQ(PixelText::lineOrder(U"אב.", true), U".בא");
+	EXPECT_EQ(PixelText::lettersRun("אב Norn"), 1);
+	EXPECT_EQ(PixelText::lettersRun("Norn 3"), -1);
+	EXPECT_EQ(PixelText::lettersRun("12.5%"), 0);
+	// and a left-to-right one stays as it is
+	EXPECT_EQ(PixelText::lineOrder(U"Norns: 12 (96%).", false), U"Norns: 12 (96%).");
+}
+
 TEST(PixelText, VoiceSpelling) {
 	EXPECT_EQ(PixelText::voiceSpelling("Drück"), "druck");
 	EXPECT_EQ(PixelText::voiceSpelling("толкни"), "tolkni");

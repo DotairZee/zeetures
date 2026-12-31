@@ -92,7 +92,7 @@ TEST(JaguarPrint, StrengthStepsWithEachCopy) {
 	EXPECT_EQ(set(1, 2), 0.6f);
 	EXPECT_EQ(set(2, 1), 0.6f);
 	EXPECT_EQ(set(2, 2), 0.75f);
-	EXPECT_STREQ(Heredity::Morphs::printWord(0.3f), "faint");
-	EXPECT_STREQ(Heredity::Morphs::printWord(0.75f), "full");
+	EXPECT_STREQ(Heredity::Morphs::printNote(0.3f), " (faint print)");
+	EXPECT_STREQ(Heredity::Morphs::printIs(0.75f), "so the print is full");
 	Heredity::reset();
 }

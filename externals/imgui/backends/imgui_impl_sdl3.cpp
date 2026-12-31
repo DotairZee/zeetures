@@ -212,6 +212,12 @@ static void ImGui_ImplSDL3_SetClipboardText(ImGuiContext*, const char* text)
     SDL_SetClipboardText(text);
 }
 
+// [ZEETURES] right-to-left windows are laid out from left to right and turned round when drawn (imgui.h): so is the mouse
+static float MouseX(float x)
+{
+    return ImGui::g_Mirrored ? ImGui::GetIO().DisplaySize.x - 1.0f - x : x;
+}
+
 static void ImGui_ImplSDL3_PlatformSetImeData(ImGuiContext*, ImGuiViewport* viewport, ImGuiPlatformImeData* data)
 {
     ImGui_ImplSDL3_Data* bd = ImGui_ImplSDL3_GetBackendData();
@@ -227,7 +233,7 @@ static void ImGui_ImplSDL3_PlatformSetImeData(ImGuiContext*, ImGuiViewport* view
         // (openc2e: from render coordinates to the window's own; with
         // multi-viewports on, ImGui's coordinates are the desktop's already)
         const float us = ImGui_ImplSDL3_UiScale();
-        float x0 = (data->InputPos.x - viewport->Pos.x) * us, y0 = (data->InputPos.y - viewport->Pos.y) * us;
+        float x0 = (MouseX(data->InputPos.x) - viewport->Pos.x) * us, y0 = (data->InputPos.y - viewport->Pos.y) * us;
         float x1 = x0 + 1, y1 = y0 + data->InputLineHeight * us;
         if (bd->Renderer && !(ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable))
         {
@@ -419,7 +425,7 @@ bool ImGui_ImplSDL3_ProcessEvent(const SDL_Event* event)
                 mouse_pos.y = (mouse_pos.y + window_y) / g_openc2e_ui_scale;
             }
             io.AddMouseSourceEvent(event->motion.which == SDL_TOUCH_MOUSEID ? ImGuiMouseSource_TouchScreen : ImGuiMouseSource_Mouse);
-            io.AddMousePosEvent(mouse_pos.x, mouse_pos.y);
+            io.AddMousePosEvent(MouseX(mouse_pos.x), mouse_pos.y);
             return true;
         }
         case SDL_EVENT_MOUSE_WHEEL:
@@ -427,7 +433,7 @@ bool ImGui_ImplSDL3_ProcessEvent(const SDL_Event* event)
             if (ImGui_ImplSDL3_GetViewportForWindowID(event->wheel.windowID) == nullptr)
                 return false;
             //IMGUI_DEBUG_LOG("wheel %.2f %.2f, precise %.2f %.2f\n", (float)event->wheel.x, (float)event->wheel.y, event->wheel.preciseX, event->wheel.preciseY);
-            float wheel_x = -event->wheel.x;
+            float wheel_x = ImGui::g_Mirrored ? event->wheel.x : -event->wheel.x; // [ZEETURES]
             float wheel_y = event->wheel.y;
             io.AddMouseSourceEvent(event->wheel.which == SDL_TOUCH_MOUSEID ? ImGuiMouseSource_TouchScreen : ImGuiMouseSource_Mouse);
             io.AddMouseWheelEvent(wheel_x, wheel_y);
@@ -790,7 +796,7 @@ static void ImGui_ImplSDL3_UpdateMouseData()
                 mouse_x /= g_openc2e_ui_scale;
                 mouse_y /= g_openc2e_ui_scale;
             }
-            io.AddMousePosEvent((float)mouse_x, (float)mouse_y);
+            io.AddMousePosEvent(MouseX((float)mouse_x), (float)mouse_y);
         }
     }
 
@@ -818,6 +824,8 @@ static void ImGui_ImplSDL3_UpdateMouseCursor()
     ImGui_ImplSDL3_Data* bd = ImGui_ImplSDL3_GetBackendData();
 
     ImGuiMouseCursor imgui_cursor = ImGui::GetMouseCursor();
+    if (ImGui::g_Mirrored) // [ZEETURES]
+        imgui_cursor = imgui_cursor == ImGuiMouseCursor_ResizeNESW ? ImGuiMouseCursor_ResizeNWSE : imgui_cursor == ImGuiMouseCursor_ResizeNWSE ? ImGuiMouseCursor_ResizeNESW : imgui_cursor;
     if (io.MouseDrawCursor || imgui_cursor == ImGuiMouseCursor_None)
     {
         // Hide OS mouse cursor if imgui is drawing it or if it wants no cursor

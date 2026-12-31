@@ -5,6 +5,7 @@
 
 #include "DataFolder.h"
 #include "ImGuiUtils.h"
+#include "UiLanguageBoxes.h"
 #include "common/devenv.h"
 #include "creatures/CreatureSpeech.h" // readPlayerSetting
 
@@ -89,7 +90,7 @@ void remember(const std::string& kind, const fs::path& folder) {
 void open(const std::string& kind, SDL_DialogFileCallback callback, void* data, const SDL_DialogFileFilter* filters, int count, bool many, const fs::path& first) {
 	auto* a = new Asked{kind, DataFolder::utf8(startIn(kind, first)), callback, data};
 	if (!testAnswer(a))
-		SDL_ShowOpenFileDialog(Answered, a, ImGuiUtils::DialogParent(), filters, count, a->start.empty() ? nullptr : a->start.c_str(), many);
+		SDL_ShowOpenFileDialog(Answered, a, ImGuiUtils::DialogParent(), UiLanguage::filters(filters, count), count, a->start.empty() ? nullptr : a->start.c_str(), many);
 }
 
 void openFolder(const std::string& kind, SDL_DialogFileCallback callback, void* data) {
@@ -105,7 +106,7 @@ void save(const std::string& kind, SDL_DialogFileCallback callback, void* data, 
 			folder = DataFolder::fromUtf8(documents);
 	auto* a = new Asked{kind, DataFolder::utf8(folder / DataFolder::fromUtf8(name)), callback, data};
 	if (!testAnswer(a))
-		SDL_ShowSaveFileDialog(Answered, a, ImGuiUtils::DialogParent(), filters, count, a->start.c_str());
+		SDL_ShowSaveFileDialog(Answered, a, ImGuiUtils::DialogParent(), UiLanguage::filters(filters, count), count, a->start.c_str());
 }
 
 } // namespace FileDialogs

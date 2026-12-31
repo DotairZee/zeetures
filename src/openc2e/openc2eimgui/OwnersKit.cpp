@@ -34,6 +34,8 @@
 #include "creatures/Comfort.h"
 #include "creatures/CreatureMind.h"
 #include "Bubble.h"
+#include "PixelText.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <array>
@@ -154,8 +156,15 @@ static void RegistrationPage() {
 	ImGui::TextColored(gold, "%s %s, %s", c->isFemale() ? "female" : "male", KitSpeciesWord(a), stageWord(st));
 	ImGui::Spacing();
 	auto row = [&](const char* k, const std::string& v) {
-		ImGui::TextColored(dim, "%-10s", k);
-		ImGui::SameLine(0, 4);
+		if (UiLanguage::current() == "en") {
+			ImGui::TextColored(dim, "%-10s", k);
+			ImGui::SameLine(0, 4);
+		} else { // (no word there is as long as "Parents   " is)
+			const float x = ImGui::GetCursorPosX();
+			ImGui::TextColored(dim, "%s", k);
+			ImGui::SameLine();
+			ImGui::SetCursorPosX(x + UiLanguage::room(74, {"Born", "First seen", "Died", "Age", "Parent", "Parents", "Children", "Moniker"}));
+		}
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + W - PW - 160);
 		ImGui::TextUnformatted(v.c_str());
 		ImGui::PopTextWrapPos();
@@ -684,11 +693,7 @@ void WorldHistoryPage() {
 	// a word search (Caitlin, 2026-12-16): the entries with every word typed
 	// somewhere in their when, what, who, or details, in any case and order
 	static char search[64] = "";
-	auto lower = [](std::string t) {
-		for (auto& ch : t)
-			ch = (char)std::tolower((unsigned char)ch);
-		return t;
-	};
+	auto lower = [](const std::string& t) { return UiLanguage::forSearch(t); };
 	std::vector<std::string> words;
 	{
 		std::istringstream in(lower(search));
@@ -707,7 +712,7 @@ void WorldHistoryPage() {
 		hits.assign(log.size(), 1);
 		for (size_t i = 0; i < log.size(); i++) {
 			const lifeLogEntry& e = log[i];
-			const std::string text = lower(KitDateText(e.tick) + " " + kindWord(e.kind) + " " + entryName(e) + " " + entryDetail(e));
+			const std::string text = lower(UiLanguage::searched(KitDateText(e.tick)) + " " + UiLanguage::searched(kindWord(e.kind)) + " " + entryName(e) + " " + UiLanguage::searched(entryDetail(e)));
 			for (auto& w : words)
 				if (text.find(w) == std::string::npos)
 					hits[i] = 0;
@@ -716,10 +721,18 @@ void WorldHistoryPage() {
 	auto matches = [&](size_t i) { return words.empty() || (i < hits.size() && hits[i]); };
 	ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit;
 	// fixed columns, the kit fitting them (owner, 2026-11-20: the Details
-	// column half as wide, its full text on hovering; before, 2026-11-13, the
+	// column half as wide; its texts wrap, 2026-12-31, and before showed whole
+	// only on hovering; before, 2026-11-13, the
 	// list filled a window the player sized, which made the Statistics page
 	// as wide)
-	const float colW[5] = {180, 96, 120, 230, 44};
+	// (in a longer language, a date of each season, and the buttons, need more)
+	float date = 180;
+	if (UiLanguage::current() != "en")
+		for (const char* season : {"Spring", "Summer", "Autumn", "Winter"})
+			date = std::max(date, ImGui::CalcTextSize(fmt::format("{}, day {}, year {:03d}", season, 4, world.year).c_str()).x + 6);
+	const float colW[5] = {date,
+		UiLanguage::room(96, {"Unconscious", "Came round", "Recovered", "Achievement"}, 4), UiLanguage::room(120, {"Follow My Leader", "Well Travelled", "Hot Foot"}, 4), 230,
+		UiLanguage::room(44, {"Grave", "Go"}, 2 * ImGui::GetStyle().FramePadding.x)};
 	const ImGuiStyle& st = ImGui::GetStyle();
 	float tableW = st.ScrollbarSize + 6;
 	for (float w : colW)
@@ -756,31 +769,41 @@ void WorldHistoryPage() {
 		ImGui::TableSetupColumn("Details", 0, colW[3]);
 		ImGui::TableSetupColumn("", 0, colW[4]);
 		ImGui::TableHeadersRow();
+		// a row out of view is only as much empty room as it was tall when it
+		// was last drawn: a world's history runs to thousands of them, most of
+		// more than one line
+		static std::vector<float> tall;
+		static std::string tallFor;
+		if (const std::string now = fmt::format("{} {} {} {}", UiLanguage::current(), ImGui::GetFontSize(), colW[2], engine.currentworlddir.string()); now != tallFor || log.size() < tall.size())
+			tall.clear(), tallFor = now;
+		tall.resize(log.size(), 0);
+		const ImGuiTable* table = ImGui::GetCurrentTable();
+		int last = -1; // (a row's height is known when the next begins)
+		float lastTop = 0;
 		for (int i = (int)log.size() - 1; i >= 0; i--) {
 			auto& e = log[i];
 			if (!matches((size_t)i))
 				continue;
+			ImGui::TableNextRow(0, tall[i]);
+			const float top = table->RowPosY1;
+			if (last >= 0)
+				tall[last] = top - lastTop;
+			last = i, lastTop = top;
+			if (tall[i] > 0 && (top + tall[i] < table->InnerClipRect.Min.y || top > table->InnerClipRect.Max.y))
+				continue;
 			ImGui::PushID(i);
-			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
 			ImGui::TextUnformatted(KitDateText(e.tick).c_str());
 			ImGui::TableNextColumn();
 			ImGui::TextUnformatted(kindWord(e.kind));
 			ImGui::TableNextColumn();
+			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + colW[2]);
 			ImGui::TextUnformatted(entryName(e).c_str());
+			ImGui::PopTextWrapPos();
 			ImGui::TableNextColumn();
-			{
-				std::string detail = entryDetail(e);
-				ImGui::TextUnformatted(detail.c_str());
-				// the whole of it, when it does not fit the column
-				if (ImGui::IsItemHovered() && ImGui::CalcTextSize(detail.c_str()).x > ImGui::GetColumnWidth()) {
-					ImGui::BeginTooltip();
-					ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
-					ImGui::TextUnformatted(detail.c_str());
-					ImGui::PopTextWrapPos();
-					ImGui::EndTooltip();
-				}
-			}
+			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + colW[3]);
+			ImGui::TextUnformatted(entryDetail(e).c_str());
+			ImGui::PopTextWrapPos();
 			ImGui::TableNextColumn();
 			// (no grave while one brought back to life lives)
 			if (e.kind == lifeLogEntry::death && world.history->hasMoniker(e.moniker) && world.history->getMoniker(e.moniker).died) {
@@ -1115,6 +1138,7 @@ static std::shared_ptr<Agent> bodyOf(monikerData* m) {
 }
 
 static std::string recordName(monikerData* m) {
+	UiLanguage::keep(m->name);
 	return m->name.empty() ? fmt::format("Unnamed {}", genusWord(m->genus)) : m->name;
 }
 
@@ -1143,11 +1167,24 @@ static std::pair<std::string, std::string> recordStatus(monikerData* m) {
 	return {"no longer in the world", ""};
 }
 
+// in the player's language (so it is drawn as it is: ImGui::TextAsIs)
 static std::string fitText(std::string t, float w) {
-	if (ImGui::CalcTextSize(t.c_str()).x <= w)
+	t = UiLanguage::shown(t);
+	const ImGui::TextAsIs asIs;
+	// (Arabic letters are as wide as they are where they join)
+	auto wideness = [](const std::string& text) {
+		return ImGui::CalcTextSize(ImGui::g_Mirrored ? PixelText::encode(PixelText::joined(PixelText::decode(text))).c_str() : text.c_str()).x;
+	};
+	if (wideness(t) <= w)
 		return t;
-	while (!t.empty() && ImGui::CalcTextSize((t + "..").c_str()).x > w)
+	// (in a longer language, only the first half of "33.8 days / 16 h 5 min")
+	if (size_t half = t.find(" / "); UiLanguage::current() != "en" && half != std::string::npos && wideness(t.substr(0, half)) <= w)
+		return t.substr(0, half);
+	while (!t.empty() && wideness(t + "..") > w) {
+		while (t.size() > 1 && (t.back() & 0xC0) == 0x80) // (a letter such as "ü" is two bytes)
+			t.pop_back();
 		t.pop_back();
+	}
 	return t + "..";
 }
 
@@ -1242,12 +1279,14 @@ static std::string wrapWords(const std::string& text, float width) {
 	for (char ch : text) {
 		cur += ch;
 		if (ch == ' ' || ch == '-') {
-			words.push_back(cur);
+			for (auto& part : ImGuiUtils::BreakableParts(cur))
+				words.push_back(part);
 			cur.clear();
 		}
 	}
 	if (!cur.empty())
-		words.push_back(cur);
+		for (auto& part : ImGuiUtils::BreakableParts(cur))
+			words.push_back(part);
 	auto trimmed = [](std::string t) {
 		while (!t.empty() && t.back() == ' ')
 			t.pop_back();
@@ -1268,7 +1307,7 @@ static std::string wrapWords(const std::string& text, float width) {
 // (measured at the tree's zoom k, with the font scaled to match)
 static CardText cardText(const FamilyCard& c, float k = 1) {
 	CardText t;
-	t.role = wrapWords(roleText(c.roles), (recordOf(c.mon) ? CARD_W - THUMB_W - 3 * PAD : CARD_W - 2 * PAD) * k);
+	t.role = wrapWords(UiLanguage::shown(roleText(c.roles)), (recordOf(c.mon) ? CARD_W - THUMB_W - 3 * PAD : CARD_W - 2 * PAD) * k);
 	t.roleH = std::max(LINE_H * k, ImGui::CalcTextSize(t.role.c_str()).y);
 	if (monikerData* m = recordOf(c.mon)) {
 		t.name = recordName(m);
@@ -1364,6 +1403,7 @@ static bool drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 		if (ImGui::CalcTextSize(name.c_str()).x > cw - 4 && name.find(' ') != std::string::npos)
 			name = name.substr(name.rfind(' ') + 1);
 		float y = std::max(1.0f, (end.y - at.y - fs) / 2);
+		const ImGui::TextAsIs asIs;
 		dl->AddText(font, fs, at + ImVec2(2, std::min(y, pad)), m ? (died ? IM_COL32(210, 170, 170, 255) : IM_COL32(235, 235, 235, 255)) : gray,
 			fitText(name, cw - 4).c_str());
 		// and their age (at death, for the dead), in days, if there is room
@@ -1415,6 +1455,7 @@ static bool drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 	bool go = interactive && body && !c.self && !m->died;
 	float tx = pad * 2 + tw;
 	float goW = go ? ImGui::CalcTextSize("Go").x + ImGui::GetStyle().FramePadding.x * 2 + 4 * k : 0;
+	ImGui::g_TextAsIs++; // (all of it is in the player's language already)
 	dl->AddText(font, fs, at + ImVec2(tx, pad), m->died ? IM_COL32(200, 200, 200, 255) : IM_COL32(240, 240, 240, 255),
 		fitText(t.name, cw - tx - pad - goW).c_str());
 	// its life at the card's foot; the relation between, as many lines of
@@ -1441,10 +1482,12 @@ static bool drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 		}
 	}
 	ImU32 sub = m->died ? IM_COL32(210, 120, 120, 255) : gray;
-	dl->AddText(font, fs, at + ImVec2(pad + 1, y), sub, fitText(t.status, cw - 2 * pad).c_str());
-	dl->AddText(font, fs, at + ImVec2(pad + 1, y + line), sub, fitText(t.when, cw - 2 * pad).c_str());
+	const float wide = cw - (UiLanguage::current() == "en" ? 2 : 1.5f) * pad; // ("Alter 81,5 Tage / 40h 46m" just fits)
+	dl->AddText(font, fs, at + ImVec2(pad + 1, y), sub, fitText(t.status, wide).c_str());
+	dl->AddText(font, fs, at + ImVec2(pad + 1, y + line), sub, fitText(t.when, wide).c_str());
 	if (!t.aged.empty())
-		dl->AddText(font, fs, at + ImVec2(pad + 1, y + 2 * line), sub, fitText(t.aged, cw - 2 * pad).c_str());
+		dl->AddText(font, fs, at + ImVec2(pad + 1, y + 2 * line), sub, fitText(t.aged, wide).c_str());
+	ImGui::g_TextAsIs--;
 	if (go) {
 		ImGui::SetCursorScreenPos(at + ImVec2(cw - pad - goW + 4 * k, pad - 2 * k));
 		if (ImGui::SmallButton("Go"))
@@ -2890,7 +2933,7 @@ static void TemperamentPage() {
 		// how its temperament shapes its learning (Temperament.h,
 		// learningLine; owner, 2026-11-27)
 		std::string learns = Temperaments::learningLine(t);
-		learns = learns.empty() ? fmt::format("{} learns about as readily as most creatures in every way.", name) : fmt::format("{} {}.", name, learns);
+		learns = learns.empty() ? fmt::format("{} learns about as readily as most creatures in every way.", name) : UiLanguage::current() == "en" ? fmt::format("{} {}.", name, learns) : fmt::format("{}: {}.", name, learns);
 		KitNoteColored(ImGui::GetStyle().Colors[ImGuiCol_Text], "%s", learns.c_str());
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Temperament shapes how a creature learns, from the least to the most of each trait:\n"

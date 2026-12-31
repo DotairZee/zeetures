@@ -267,6 +267,12 @@ Creatures learn 81 words: what to do (push, eat, come...), things (food, toy, No
 
 The teaching computers show the words in use, and creatures say them in speech bubbles.
 
+### The program's language
+
+Zeetures asks for a language the first time it starts. File > Preferences > Display, under Language, changes it at any time: the menus, kits, notices, and this Help, in every world on this computer. The words creatures learn are chosen apart from it, as above.
+
+The translations were made by AI and have not yet been checked by native speakers, so some wording may be wrong. Corrections are welcome.
+
 ### Letters
 
 Speech bubbles, the teaching computers, and the world's notices are drawn with Fusion Pixel, a pixel font with the Latin alphabets, Greek, Cyrillic, Japanese, Chinese, and Korean; small public-domain fonts and GNU Unifont add Hebrew, Thai, and Arabic. File > Preferences > Display chooses 10 pixels (the size of the game's own letters), 12, or 8, or the game's own font, which has only plain English letters. Hebrew and Arabic read right to left, and Arabic letters join.
@@ -775,7 +781,7 @@ A fear is learned from a fright, and wears off if nothing comes of it for long e
 
 ### Quirks learned from life
 
-What teaches each one is in italics.
+The end of each line says what teaches it.
 
 - **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 - **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

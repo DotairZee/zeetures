@@ -184,6 +184,9 @@ const std::filesystem::path& missingFolder();
 // whether the first-start question should be shown (no data anywhere, a
 // player's start: no -d, no --world)
 bool welcomeWanted();
+// whether the player is to be asked for a language (LanguageWindow.h): the
+// same, or with an empty zeetures-data beside the program
+bool languageWanted();
 // this run's base becomes newBase (the first-start question's answer)
 void switchBase(const std::filesystem::path& newBase, Where where);
 // whether the usual base was made by this run (nothing was there before)

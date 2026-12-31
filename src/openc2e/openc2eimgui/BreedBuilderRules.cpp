@@ -131,7 +131,8 @@ std::string Felt(int chem, float amount) {
 
 std::string Sentence(const RuleText::Rule& r) {
 	using R = RuleText::Rule;
-	const std::string scent = r.ownTrail ? "their own trail" : "the scent \"" + r.scent + "\"";
+	const std::string& typed = r.scent;
+	const std::string scent = r.ownTrail ? "their own trail" : "the scent \"" + typed + "\"";
 	std::string s = WhoWords(r.who) + " ";
 	switch (r.kind) {
 		case R::Emit: s += fmt::format("{} {}", r.strength >= 0.7f ? "give off a lot of" : r.strength >= 0.35f ? "give off" : "give off a little of", scent); break;
@@ -238,15 +239,15 @@ void Assimilated(const Recipes::Chosen& chosen) {
 	const float w = std::floor((ImGui::GetContentRegionAvail().x - (across - 1) * 4) / across), tall = 96 + 17 + 2 * ImGui::GetTextLineHeight() + 6;
 	const ImVec2 p = ImGui::GetCursorScreenPos();
 	ImDrawList* dl = ImGui::GetWindowDrawList();
-	const char* unit = is("pace", "quick") ? "min" : is("pace", "season") ? "season" : "day";
 	for (int i = 0; i < 6; i++) {
+		const std::string when = is("pace", "quick") ? "a few min on" : is("pace", "season") ? fmt::format("season {}", i) : fmt::format("day {}", i);
 		const ImVec2 a = p + ImVec2(i % across * (w + 4), i / across * tall), b = a + ImVec2(w, 96);
 		ImVec2 corner;
 		Checker(dl, a, b);
 		FitPic(dl, TexOf(fmt::format("rules/turn{}", i), pics[i], gen), a, b, 2, corner);
 		dl->AddText(ImVec2(a.x + 2, b.y + 2), GOLD, steps[i]);
 		if (i)
-			PaintText(dl, ImVec2(a.x + 2, b.y + 17), IM_COL32(150, 150, 156, 255), (is("pace", "quick") ? fmt::format("a few {} on", unit) : fmt::format("{} {}", unit, i)).c_str(), w - 2);
+			PaintText(dl, ImVec2(a.x + 2, b.y + 17), IM_COL32(150, 150, 156, 255), when.c_str(), w - 2);
 	}
 	ImGui::Dummy(ImVec2(0, tall * (6 / across)));
 	Hint(is("antibodies", "yes") ? "A healthy one can fight it off before it is done; one who has is safe from it." : "Nothing in their body can fight it off: only the Cryolab can.");

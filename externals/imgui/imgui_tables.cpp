@@ -1110,6 +1110,9 @@ void ImGui::TableUpdateLayout(ImGuiTable* table)
         column->IsVisibleX = (column->ClipRect.Max.x > column->ClipRect.Min.x);
         column->IsVisibleY = true; // (column->ClipRect.Max.y > column->ClipRect.Min.y);
         const bool is_visible = column->IsVisibleX; //&& column->IsVisibleY;
+        if (g_TextCut && !is_visible && !(table->Flags & ImGuiTableFlags_ScrollX) && !table->HostSkipItems) // [ZEETURES] (all of it is past the edge)
+            if (const char* name = TableGetColumnName(table, column_n); name && name[0])
+                g_TextCut(name, NULL, column->WidthRequest, 0.0f);
         if (is_visible)
             ImBitArraySetBit(table->VisibleMaskByIndex, column_n);
 

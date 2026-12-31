@@ -16,6 +16,7 @@
 #include "AgentInjector.h"
 #include "ChemicalNamesManager.h"
 #include "Engine.h"
+#include "PixelText.h"
 #include "PathResolver.h"
 #include "World.h"
 #include "Camera.h"
@@ -45,6 +46,7 @@
 #include "C1Layer.h"
 #include "common/creaturesImage.h"
 #include "SpritePart.h"
+#include "UiLanguage.h"
 #include "caosValue.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/genomeFile.h"
@@ -619,8 +621,11 @@ void KitHelpSign(const char* topic) {
 	}
 	if (open)
 		OpenHelpTopic(topic);
-	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("Help: %s", topic);
+	if (ImGui::IsItemHovered()) {
+		const std::string title = HelpTopicTitle(topic);
+		UiLanguage::keep(title); // (in the player's language already)
+		ImGuiUtils::SetTooltip("Help: %s", title.c_str());
+	}
 	ImGui::PopID();
 }
 
@@ -718,11 +723,17 @@ void KitStatTile(const char* id, const char* head, const std::string& big, const
 	ImFont* f = ImGui::GetFont();
 	float fs = ImGui::GetFontSize() * 2;
 	dl->AddText(f, fs, p + ImVec2(9, 22), IM_COL32(235, 238, 242, 255), big.c_str());
-	float bw = f->CalcTextSizeA(fs, FLT_MAX, 0, big.c_str()).x;
+	float bw = f->CalcTextSizeA(fs, FLT_MAX, 0, UiLanguage::shown(big).c_str()).x;
 	if (unit && *unit)
 		dl->AddText(p + ImVec2(13 + bw, 22 + fs - ImGui::GetFontSize() - 2), ImGui::GetColorU32(ImGuiCol_TextDisabled), unit);
-	if (sub && *sub)
-		dl->AddText(p + ImVec2(9, h - ImGui::GetFontSize() - 6), subColor, sub);
+	if (sub && *sub) {
+		// (in a longer language, only the first half of "33.8 days / 16 h 5 min")
+		std::string shown = UiLanguage::shown(sub);
+		if (size_t half = shown.find(" / "); UiLanguage::current() != "en" && half != std::string::npos && ImGui::CalcTextSize(sub).x > width - 14)
+			shown.resize(half);
+		const ImGui::TextAsIs asIs;
+		dl->AddText(p + ImVec2(9, h - ImGui::GetFontSize() - 6), subColor, shown.c_str());
+	}
 	// a trend line at the right, newest last
 	if (trend && trend->size() >= 2) {
 		float lo = *std::min_element(trend->begin(), trend->end()), hi = *std::max_element(trend->begin(), trend->end());
@@ -820,8 +831,10 @@ const char* KitSpeciesWord(Agent* a) {
 
 std::string KitCreatureName(Agent* a) {
 	monikerData* m = KitRecordsOf(a);
-	if (m && !m->name.empty())
+	if (m && !m->name.empty()) {
+		UiLanguage::keep(m->name);
 		return m->name;
+	}
 	return fmt::format("Unnamed {}", KitSpeciesWord(a));
 }
 
@@ -914,6 +927,8 @@ std::string KitWhereAt(float cx, float cy) {
 			best = &f;
 		}
 	}
+	if (best)
+		UiLanguage::keep(best->name);
 	if (best && bestd < 900.0f * 900.0f)
 		return fmt::format("near {}", best->name);
 	// otherwise its part of the metaroom: fifths across, thirds down
@@ -1336,6 +1351,8 @@ static std::vector<ShelfItem>& shelfItems(const std::string& sub) {
 			list.push_back(m);
 		}
 	}
+	for (auto& m : list) // (as their files name them, but for ours)
+		UiLanguage::keep(m.name), UiLanguage::keep(m.description);
 	return list;
 }
 
@@ -1443,9 +1460,12 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added, boo
 			dl->AddImage(m.picture.as<ImTextureID>(), ip, ip + sz);
 		}
 		// the name, cut to fit
-		std::string name = m.name;
-		while (name.size() > 3 && ImGui::CalcTextSize(name.c_str()).x > TW - 10)
-			name = name.substr(0, name.size() - 4) + "...";
+		std::string name = UiLanguage::shown(m.name);
+		if (ImGui::CalcTextSize(name.c_str()).x > TW - 10) {
+			while (!name.empty() && ImGui::CalcTextSize((name + "...").c_str()).x > TW - 10)
+				name = PixelText::dropLast(name); // (a whole letter, however many bytes)
+			name += "...";
+		}
 		ImVec2 ts = ImGui::CalcTextSize(name.c_str());
 		dl->AddText(at + ImVec2((TW - ts.x) / 2, TH - ts.y - 6), IM_COL32(222, 224, 228, 255), name.c_str());
 		if (hov)
@@ -1659,6 +1679,7 @@ static const std::map<NoteKey, KitGeneNote>& notesFile(const std::string& name) 
 		std::string comment(d.begin() + p, d.begin() + p + len);
 		p += len;
 		notes[{type, sub, which}] = {tidyCaption(caption), rtfToText(comment)};
+		UiLanguage::keep(tidyCaption(caption));
 	}
 	return notes;
 }
@@ -1823,8 +1844,10 @@ void DrawC2Kits() {
 		else
 			ImGui::SetNextWindowPos(ImGuiUtils::GameWindowPos() + ImVec2(120, 120), ImGuiCond_FirstUseEver);
 		std::string title = fmt::format("{}###kit_{}", k.title, k.id);
-		if (!k.resizable)
+		if (!k.resizable) {
 			ImGuiUtils::KeepRightEdge(title.c_str());
+			ImGuiUtils::KeepFirstPlaceInView(title.c_str());
+		}
 		if (auto mv = s_move_to.find(k.id); mv != s_move_to.end()) {
 			ImGui::SetNextWindowPos(mv->second, ImGuiCond_Always);
 			s_move_to.erase(mv);

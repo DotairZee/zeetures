@@ -10,6 +10,7 @@
 #include "BreedShelf.h"
 #include "Breeds.h"
 #include "ImGuiUtils.h"
+#include "UiLanguage.h"
 #include "creatures/Achievements.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/CreatureSpeech.h"
@@ -112,6 +113,7 @@ struct Card {
 	bool centred = false;
 	std::string why; // why it can't be chosen, or ""
 	const char* point = nullptr; // (what a lesson calls it, if not its title)
+	bool named = false; // its title is a breed's name: the same in every language
 };
 
 float TextHeight(const std::string& s, float width) {
@@ -123,7 +125,9 @@ float HeightOf(const Card& c, float w) {
 	float h = PAD * 2 + c.room + c.extra;
 	if (c.room > 0)
 		h += 5;
+	ImGui::g_TextAsIs += c.named;
 	h += TextHeight(c.title, in);
+	ImGui::g_TextAsIs -= c.named;
 	if (!c.text.empty())
 		h += 3 + TextHeight(c.text, in);
 	if (!c.cost.empty())
@@ -160,7 +164,9 @@ bool DrawCard(const Card& c, ImVec2 size) {
 		PaintText(dl, ImVec2(c.centred ? std::floor(a.x + (size.x - room.x) / 2) : a.x + PAD, y), can ? colour : IM_COL32(110, 113, 122, 255), s.c_str(), in);
 		y += room.y;
 	};
+	ImGui::g_TextAsIs += c.named;
 	write(c.title, c.on ? GOLD : WHITE);
+	ImGui::g_TextAsIs -= c.named;
 	if (!c.text.empty())
 		y += 3;
 	write(c.text, DIM);
@@ -177,9 +183,12 @@ bool DrawCard(const Card& c, ImVec2 size) {
 int Cards(const char* id, std::vector<Card> cards, int across, float least, float grow = 0, float from = 0) {
 	const float room = ImGui::GetContentRegionAvail().x;
 	for (auto& c : cards) { // (no word of a name is broken in two)
-		std::istringstream words(c.title);
+		std::istringstream words(c.named ? c.title : UiLanguage::shown(c.title));
 		for (std::string word; words >> word;)
+		{
+			const ImGui::TextAsIs asIs;
 			least = std::max(least, ImGui::CalcTextSize(word.c_str()).x + 2 * PAD + 1);
+		}
 	}
 	while (across > 1 && (room - SPACE * (across - 1)) / across < least)
 		across--;
@@ -948,7 +957,7 @@ void LargeOnes(float room, Wanted& want) {
 			Along(ButtonWidth("Advanced"));
 			if (Choice("Advanced", false))
 				want.open = y.folder, want.to = -1;
-			const float under[2] = {ButtonWidth("Step by Step"), ButtonWidth("Advanced")}; // (as wide as those above them)
+			const float under[2] = {std::max(ButtonWidth("Step by Step"), UiLanguage::current() == "en" ? 0 : ButtonWidth("Duplicate")), std::max(ButtonWidth("Advanced"), UiLanguage::current() == "en" ? 0 : ButtonWidth("Delete"))}; // (as wide as those above them)
 			if (ImGui::Button("Duplicate", ImVec2(under[0], 0)))
 				want.copy = &y;
 			Along(under[1]);
@@ -1003,7 +1012,9 @@ void Tiles(float room, Wanted& want) {
 				dl->AddRect(a, b, focused ? WHITE : over ? IM_COL32(74, 110, 166, 255) : PANEL_EDGE);
 				PaintYours(dl, a + ImVec2(pad, pad), ImVec2(b.x - pad, a.y + pad + picture), y, most);
 				float down = a.y + pad + picture + 4;
-				auto write = [&](const std::string& s, ImU32 colour) { // (each line in the middle)
+				auto write = [&](const std::string& english, ImU32 colour) { // (each line in the middle)
+					const ImGui::TextAsIs asIs;
+					const std::string s = UiLanguage::shown(english);
 					const char *from = s.c_str(), *const end = from + s.size();
 					while (from < end) {
 						const char* to = std::max(ImGui::GetFont()->CalcWordWrapPositionA(ImGui::GetFontSize() / ImGui::GetFont()->FontSize, from, end, in), from + 1);
@@ -1226,8 +1237,21 @@ void Opening() {
 			const ImVec2 p(a.x + 10 + (i % 4) * (w + 5), top + (i / 4) * (h + 5));
 			dl->AddRectFilled(p, p + ImVec2(w, h), IM_COL32(27, 38, 56, 255));
 			dl->PushClipRect(p, p + ImVec2(w, h), true);
-			const ImVec2 t = ImGui::CalcTextSize(names[i]);
-			dl->AddText(ImVec2(std::floor(p.x + std::max(2.f, (w - t.x) / 2)), std::floor(p.y + (h - t.y) / 2)), DIM, names[i]);
+			// (on more lines where one is too short for it, in some languages)
+			const ImGui::TextAsIs asIs;
+			const std::string s = UiLanguage::shown(names[i]);
+			std::vector<std::pair<const char*, const char*>> lines;
+			for (const char *from = s.c_str(), *const end = from + s.size(); from < end;) {
+				const char* to = std::max(ImGui::GetFont()->CalcWordWrapPositionA(ImGui::GetFontSize() / ImGui::GetFont()->FontSize, from, end, w - 4), from + 1);
+				lines.push_back({from, to});
+				for (from = to; from < end && *from == ' ';)
+					from++;
+			}
+			float down = std::floor(p.y + (h - ImGui::GetTextLineHeight() * lines.size()) / 2);
+			for (auto& [from, to] : lines) {
+				dl->AddText(ImVec2(std::floor(p.x + std::max(2.f, (w - ImGui::CalcTextSize(from, to).x) / 2)), down), DIM, from, to);
+				down += ImGui::GetTextLineHeight();
+			}
 			dl->PopClipRect();
 		}
 	};
@@ -1318,6 +1342,7 @@ void StartPage() {
 				std::vector<Pt> joints;
 				if (const Pic* pic = PartShape(some[i], key, joints)) {
 					ImVec2 corner;
+					const ImGui::KeepLeftToRight kept(dl, a.x + w * i, a.x + w * (i + 1), false);
 					const float z = FitPic(dl, TexOf(key, *pic, 0), ImVec2(a.x + w * i + 4, a.y), ImVec2(a.x + w * (i + 1) - 4, b.y), 2, corner);
 					PaintDots(dl, some[i], joints, corner, z);
 				}
@@ -1345,7 +1370,7 @@ void MixPage() {
 	std::vector<Card> cards;
 	for (auto& b : breeds) {
 		Card c;
-		c.title = b.name, c.on = IsWhole(b.slot), c.centred = true, c.room = 92;
+		c.title = b.name, c.named = true, c.on = IsWhole(b.slot), c.centred = true, c.room = 92;
 		c.picture = [slot = b.slot](ImDrawList* dl, ImVec2 a, ImVec2 to) { PaintBreed(dl, a, to, s_proj.species, slot, s_previewFemale, std::max(1.f, (to.y - a.y) / 92)); };
 		cards.push_back(std::move(c));
 	}
@@ -1387,8 +1412,13 @@ void SwapPieces() {
 		const std::string name = now == LEFT_OUT ? "No tail" : now == OTHERWISE ? "Mixed in Advanced" : now == NOT_TAKEN ? "Your drawing" : TakenName(s_proj.species, now);
 		const float room = w - button * 2 - ImGui::GetStyle().ItemSpacing.x * 2;
 		ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(29, 42, 64, 255));
-		if (ImGui::Button((name + "##which").c_str(), ImVec2(room, 0)))
-			ImGui::OpenPopup("which");
+		{
+			const bool named = now != LEFT_OUT && now != OTHERWISE && now != NOT_TAKEN;
+			ImGui::g_TextAsIs += named;
+			if (ImGui::Button((name + "##which").c_str(), ImVec2(room, 0)))
+				ImGui::OpenPopup("which");
+			ImGui::g_TextAsIs -= named;
+		}
 		ImGui::PopStyleColor();
 		ImGui::SameLine();
 		if (ImGui::ArrowButton("on", ImGuiDir_Right))
@@ -1398,9 +1428,12 @@ void SwapPieces() {
 		if (go)
 			take = from[at >= n ? 0 : (at + go + n) % n];
 		if (ImGui::BeginPopup("which")) {
-			for (int f : from)
+			for (int f : from) {
+				ImGui::g_TextAsIs += f != LEFT_OUT;
 				if (ImGui::Selectable(fmt::format("{}##{}", f == LEFT_OUT ? "No tail" : TakenName(s_proj.species, f), f).c_str(), f == now))
 					take = f;
+				ImGui::g_TextAsIs -= f != LEFT_OUT;
+			}
 			ImGui::EndPopup();
 		}
 		if (take != OTHERWISE && take != now) {
@@ -1439,7 +1472,8 @@ void SheetToggle() {
 	for (int i = 0; i < 3; i++) {
 		if (i)
 			ImGui::SameLine(0, 2);
-		if (Choice(names[i], s_drawView == SHEET_VIEWS[i]))
+		// (the view from behind, not the way back: two words in most languages)
+		if (Choice(i == 2 && UiLanguage::current() != "en" ? "Back view" : names[i], s_drawView == SHEET_VIEWS[i]))
 			WorkOn(SHEET_VIEWS[i]);
 		PointTo(names[i], s_drawView == SHEET_VIEWS[i]);
 	}
@@ -1637,6 +1671,7 @@ void DrawPage() {
 		if (pic && !pic->empty()) {
 			const Tex& t = TexOf(key, *pic, gen);
 			ImVec2 corner;
+			const ImGui::KeepLeftToRight kept(dl, a.x, b.x, false);
 			const float z = FitPic(dl, t, a, ImVec2(b.x, under), 2, corner);
 			PaintDots(dl, part, joints, corner, z);
 		} else
@@ -1783,11 +1818,11 @@ void NaturePage() {
 			dl->AddRectFilled(a, b, IM_COL32(38, 52, 44, 255));
 			DrawPortrait(dl, a, b, s_viewAdult ? 4 : 0, s_previewFemale, face);
 		};
-		c.more = [&n](ImDrawList* dl, ImVec2 a, ImVec2 b) {
+		c.more = [&n, bars = UiLanguage::room(74, TRAITS, 10)](ImDrawList* dl, ImVec2 a, ImVec2 b) {
 			// (along the bottom, so that a row's bars are level)
 			const float top = b.y - 5 * 14 + 2;
 			for (int t = 0; t < 5; t++) {
-				const float y = top + t * 14, x0 = a.x + 74, x1 = b.x - 4;
+				const float y = top + t * 14, x0 = a.x + bars, x1 = b.x - 4;
 				dl->AddText(ImVec2(a.x, y), DIM, TRAITS[t]);
 				dl->AddRectFilled(ImVec2(x0, y + 5), ImVec2(x1, y + 9), IM_COL32(66, 73, 90, 255));
 				dl->AddCircleFilled(ImVec2(x0 + (x1 - x0) * std::clamp(n.bars[t], 0.f, 1.f), y + 7), 4, GOLD);

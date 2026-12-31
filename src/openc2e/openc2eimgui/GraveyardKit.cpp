@@ -16,6 +16,7 @@
 #include "World.h"
 #include "historyManager.h"
 #include "UiFont.h"
+#include "UiLanguage.h"
 #include "creatures/CreatureSpeech.h"
 
 #include <algorithm>
@@ -182,25 +183,28 @@ void DrawGraveyardKit() {
 	ImGui::BeginGroup();
 	ImGui::TextColored(ImVec4(1.0f, 0.88f, 0.55f, 1), "%s", nameOf(r, s_selected).c_str());
 	const ImVec4 dim = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
+	const float apart = UiLanguage::room(90, {r.bornknown ? "Hatched" : "First seen", "Died", "Aged", "Cause"}, 8);
+	ImGui::PushTextWrapPos(W - 8); // (a cause may be longer than the card is wide)
 	ImGui::TextColored(dim, "%s", r.bornknown ? "Hatched" : "First seen");
-	ImGui::SameLine(90);
+	ImGui::SameLine(apart);
 	ImGui::TextUnformatted(KitDateText(r.borntick).c_str());
 	ImGui::TextColored(dim, "Died");
-	ImGui::SameLine(90);
+	ImGui::SameLine(apart);
 	ImGui::TextUnformatted(KitDateText(r.diedtick).c_str());
 	if (r.diedtick > r.borntick) {
 		std::string age = KitAgeText(r.diedtick - r.borntick);
 		age = age.substr(0, age.find(" ("));
 		ImGui::TextColored(dim, "Aged");
-		ImGui::SameLine(90);
+		ImGui::SameLine(apart);
 		ImGui::Text("%s%s", r.bornknown ? "" : "at least ", age.c_str());
 	}
 	std::string cause = causeOf(s_selected);
 	if (!cause.empty()) {
 		ImGui::TextColored(dim, "Cause");
-		ImGui::SameLine(90);
+		ImGui::SameLine(apart);
 		ImGui::TextColored(ImVec4(0.95f, 0.6f, 0.55f, 1), "%s", cause.c_str());
 	}
+	ImGui::PopTextWrapPos();
 	ImGui::Spacing();
 	ImGui::BeginDisabled(!IsC2KitAvailable("owners"));
 	if (ImGui::SmallButton("Family"))

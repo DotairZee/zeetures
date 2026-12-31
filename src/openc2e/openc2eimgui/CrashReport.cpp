@@ -42,6 +42,14 @@ const Part kParts[] = {
 	{"zeetures-log.txt", "this session's log"},
 };
 
+// a line with a dot before it, wrapped at the widest the window can be
+void Bullet(const char* text) {
+	ImGui::Bullet();
+	ImGui::PushTextWrapPos(606);
+	ImGui::TextUnformatted(text);
+	ImGui::PopTextWrapPos();
+}
+
 std::string whenText(const fs::path& p) {
 	std::error_code ec;
 	auto t = fs::last_write_time(p, ec);
@@ -234,9 +242,9 @@ void DrawSoundReport() {
 	ImGui::TextUnformatted("2. Open the report page (on GitHub, which needs a free account), say which sounds you don't hear, and drag the file into the box.");
 	ImGui::Spacing();
 	ImGui::SeparatorText("What goes in it");
-	ImGui::BulletText("your sound device and its speaker setup (stereo, 5.1 ...)");
-	ImGui::BulletText("your sound settings and the size of the view");
-	ImGui::BulletText("the last few hundred sounds the world asked for, and whether each played");
+	Bullet("your sound device and its speaker setup (stereo, 5.1 ...)");
+	Bullet("your sound settings and the size of the view");
+	Bullet("the last few hundred sounds the world asked for, and whether each played");
 	ImGui::TextDisabled("It names the game's sound files and your sound devices; nothing else, and nothing is sent until you send it.");
 	ImGui::PopTextWrapPos();
 	ImGui::Spacing();
@@ -292,7 +300,7 @@ void DrawCrashReport() {
 		if (!fs::exists(p, ec))
 			continue;
 		any = true;
-		ImGui::BulletText("%s (%s)", part.what, whenText(p).c_str());
+		Bullet(fmt::format("{} ({})", part.what, whenText(p)).c_str());
 	}
 	if (!any)
 		ImGui::TextDisabled("Nothing yet: no crash file or log has been written.");

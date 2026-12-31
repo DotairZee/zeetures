@@ -17,6 +17,7 @@
 #include "ImGuiUtils.h"
 #include "C2Kits.h"
 #include "C2KitsInternal.h"
+#include "KeptWidth.h"
 #include "Engine.h"
 #include "Map.h"
 #include "MetaRoom.h"
@@ -32,6 +33,7 @@
 #include "creatures/oldCreature.h"
 #include "fileformats/ImageUtils.h"
 #include "historyManager.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <functional>
@@ -154,15 +156,15 @@ std::string placeTrip(const std::string& place) {
 	// someone it goes to: "KIND:MONIKER", with ":scent" after it when it is
 	// led there by that creature's own scent
 	if (const std::string who = scentOwner(place); !who.empty())
-		return "look for " + nameOf(who);
+		return fmt::format("look for {}", nameOf(who));
 	if (place.rfind("mate:", 0) == 0)
-		return "go where they last met " + nameOf(place.substr(5));
+		return fmt::format("go where they last met {}", nameOf(place.substr(5)));
 	if (place.rfind("imprint:", 0) == 0 || place.rfind("serve:", 0) == 0) {
 		const std::string who = place.substr(place.find(':') + 1);
-		return who == "hand" ? "stay near your hand" : "stay near " + nameOf(who);
+		return who == "hand" ? "stay near your hand" : fmt::format("stay near {}", nameOf(who));
 	}
 	if (place.rfind("nurse:", 0) == 0)
-		return "go to nurse from " + nameOf(place.substr(6));
+		return fmt::format("go to nurse from {}", nameOf(place.substr(6)));
 	if (place.rfind("wetnurse:", 0) == 0)
 		return fmt::format("go to nurse {}", nameOf(place.substr(9)));
 	if (place.rfind("quirk:", 0) == 0)
@@ -191,8 +193,10 @@ std::string nameOf(const std::string& moniker) {
 		return "towards " + nameOf(moniker.substr(7));
 	if (world.history && world.history->hasMoniker(moniker)) {
 		auto& m = world.history->getMoniker(moniker);
-		if (!m.name.empty())
+		if (!m.name.empty()) {
+			UiLanguage::keep(m.name);
 			return m.name;
+		}
 	}
 	return moniker;
 }
@@ -200,33 +204,45 @@ std::string nameOf(const std::string& moniker) {
 // A scent of pheromones.txt in plain words: "the scent of a female norn" (a
 // playtester, 2026-12-30: "When a creature is following a scent, it would be
 // nice if it said which one"). One with no words here (a breed's own, or one
-// a player wrote) goes by its name.
+// a player wrote) goes by its name. Each is a whole text, as other languages
+// bend the words after "of".
 std::string scentWords(const std::string& scent) {
 	static const std::map<std::string, const char*> words = {
-		{"boney-kind", "Boney Grendels"}, {"grouchy-kind", "Grouchy Grendels"},
-		{"grendel-lair", "the grendel lair"}, {"ettin-den", "the ettin den"}, {"ettin-hoard", "the ettin hoard"},
-		{"incubator", "the incubator"}, {"hungry", "someone hungry"}, {"egg", "eggs"}, {"carrion", "the dead"},
-		{"rain", "rain"}, {"water", "water"}, {"own-trail", "their own trail"}};
-	const std::string of = "the scent of ";
+		{"norn-female", "the scent of a female norn"}, {"norn-male", "the scent of a male norn"},
+		{"grendel-female", "the scent of a female grendel"}, {"grendel-male", "the scent of a male grendel"},
+		{"ettin-female", "the scent of a female ettin"}, {"ettin-male", "the scent of a male ettin"},
+		{"norn-care", "the scent of a norn in need"}, {"grendel-care", "the scent of a grendel in need"}, {"ettin-care", "the scent of an ettin in need"},
+		{"norn-kind", "the scent of norns"}, {"grendel-kind", "the scent of grendels"}, {"ettin-kind", "the scent of ettins"},
+		{"boney-kind", "the scent of Boney Grendels"}, {"grouchy-kind", "the scent of Grouchy Grendels"},
+		{"grendel-lair", "the scent of the grendel lair"}, {"ettin-den", "the scent of the ettin den"}, {"ettin-hoard", "the scent of the ettin hoard"},
+		{"incubator", "the scent of the incubator"}, {"hungry", "the scent of someone hungry"}, {"egg", "the scent of eggs"}, {"carrion", "the scent of the dead"},
+		{"rain", "the scent of rain"}, {"water", "the scent of water"}, {"own-trail", "the scent of their own trail"}};
 	if (auto it = words.find(scent); it != words.end())
-		return of + it->second;
-	const size_t dash = scent.find('-');
-	if (dash != std::string::npos) {
-		const std::string first = scent.substr(0, dash), rest = scent.substr(dash + 1);
-		if (first == "norn" || first == "grendel" || first == "ettin") {
-			const std::string a = of + (first == "ettin" ? "an " : "a ") + first;
-			if (rest == "female" || rest == "male")
-				return of + "a " + rest + " " + first;
-			if (rest == "care")
-				return a + " in need";
-			if (rest == "kind")
-				return of + first + "s";
-		}
-		// a Cryolab recipe's: "dread-<moniker>"
-		if (world.history && world.history->hasMoniker(rest))
-			return of + nameOf(rest) + " (" + first + ")";
-	}
-	return "the scent \"" + scent + "\"";
+		return it->second;
+	// a Cryolab recipe's: "dread-<moniker>"
+	if (const size_t dash = scent.find('-'); dash != std::string::npos)
+		if (const std::string rest = scent.substr(dash + 1), typed = scent.substr(0, dash); world.history && world.history->hasMoniker(rest))
+			return fmt::format("the scent of {} ({})", nameOf(rest), typed);
+	const std::string& typed = scent; // (a name, the same in every language: scripts/languages.py)
+	return fmt::format("the scent \"{}\"", typed);
+}
+
+// where a thing is taken up a scent: on the way, and once there
+std::string bringWords(const std::string& scent, bool there) {
+	if (scent == "grendel-lair")
+		return there ? "bringing it to the grendel lair" : "to take it to the grendel lair";
+	if (scent == "ettin-hoard")
+		return there ? "bringing it to the ettin hoard" : "to take it to the ettin hoard";
+	if (scent == "ettin-den")
+		return there ? "bringing it to the ettin den" : "to take it to the ettin den";
+	if (scent == "incubator")
+		return there ? "bringing it to the incubator" : "to take it to the incubator";
+	if (scent == "hungry")
+		return there ? "bringing it to someone hungry" : "to take it to someone hungry";
+	std::string to = scentWords(scent);
+	if (const std::string smell = "the scent of "; to.rfind(smell, 0) == 0)
+		to.erase(0, smell.size());
+	return there ? fmt::format("bringing it to {}", to) : fmt::format("to take it to {}", to);
 }
 
 // what an urge is for, in a few words (the mind's own labels: see
@@ -248,34 +264,31 @@ std::string urgeWords(const std::string& urge) {
 			return "drawn by the sound of the bell";
 		if (of == "kindred")
 			return "drawn to another of their kind";
-		return "following " + scentWords(of);
+		return fmt::format("following {}", scentWords(of));
 	}
 	if (kind == "avoid")
-		return of == "rain" ? "getting out of the rain" : "avoiding " + scentWords(of);
+		return of == "rain" ? "getting out of the rain" : fmt::format("avoiding {}", scentWords(of));
 	if (kind == "bring") {
 		// (to a creature, or up a scent)
 		if (world.history && world.history->hasMoniker(of))
-			return "to bring to " + nameOf(of);
+			return fmt::format("to bring to {}", nameOf(of));
 		const bool there = without(":drop");
-		std::string to = scentWords(of);
-		if (const std::string smell = "the scent of "; to.rfind(smell, 0) == 0)
-			to.erase(0, smell.size());
-		return (there ? "bringing it to " : "to take it to ") + to;
+		return bringWords(of, there);
 	}
 	if (kind == "share")
-		return "sharing food with " + nameOf(of);
+		return fmt::format("sharing food with {}", nameOf(of));
 	if (kind == "serve")
-		return "serving " + nameOf(of);
+		return fmt::format("serving {}", nameOf(of));
 	if (kind == "tend")
-		return "caring for " + nameOf(of);
+		return fmt::format("caring for {}", nameOf(of));
 	if (kind == "defend")
-		return of == "the young" ? "standing up for the young" : "standing up for " + nameOf(of);
+		return of == "the young" ? "standing up for the young" : fmt::format("standing up for {}", nameOf(of));
 	if (kind == "nurse")
 		return "to nurse";
 	if (kind == "nursing")
 		return "nursing";
 	if (kind == "nursed")
-		return "nursing " + nameOf(of);
+		return fmt::format("nursing {}", nameOf(of));
 	if (kind == "quirk")
 		if (const int q = Quirks::fromKey(of); q >= 0)
 			return fmt::format("a quirk of theirs: {}", Quirks::name(q));
@@ -378,6 +391,14 @@ void FeelingsPage(const MindView& v) {
 		float am = (a0 + a1) / 2;
 		ImVec2 ts = ImGui::CalcTextSize(NEED_NAMES[i]);
 		ImVec2 lp(c.x + (r1 + 18) * std::cos(am) - ts.x / 2, c.y + (r1 + 12) * std::sin(am) - ts.y / 2);
+		// (words of any length: each begins, or at the left ends, at the dial;
+		// those at the top and the bottom stand over it, apart)
+		if (UiLanguage::current() != "en") {
+			lp.x = c.x + (r1 + 8) * std::cos(am) + (std::clamp(3 * std::cos(am), -1.0f, 1.0f) - 1) * ts.x / 2;
+			lp.x = std::max(lp.x, ImGui::GetWindowPos().x + 4);
+			if (i == 8 && ts.x > 68) // (the lowest, between two others)
+				lp.y += 7;
+		}
 		dl->AddText(lp, pv > 0.15f ? TEXT : DIM, NEED_NAMES[i]);
 	}
 	dl->AddCircleFilled(c, r0 - 4, IM_COL32(30, 33, 41, 255), 40);
@@ -412,7 +433,7 @@ void FeelingsPage(const MindView& v) {
 		dl->AddText(kp + ImVec2(18, -2), DIM, KIND_NAME[k]);
 		kp.x += 18 + ImGui::CalcTextSize(KIND_NAME[k]).x + 22;
 	}
-	ImGui::Dummy(ImVec2(W, 20));
+	ImGui::Dummy(ImVec2(std::max(W, kp.x - 22 - ImGui::GetCursorScreenPos().x), 20)); // (longer words, in some languages)
 	std::vector<std::pair<float, int>> order;
 	for (int i = 0; i < 17; i++)
 		order.push_back({pull[i], i});
@@ -476,6 +497,11 @@ std::string outcomeWhy(const MindView::Outcome& oc) {
 // for how long, why it stopped, and a bar for how much its needs eased
 // (green, to the right) or grew (red, to the left) on the whole, with the
 // needs that changed most. This is what it learns from.
+// when it was, how long it took, and why it ended
+std::string outcomeWhen(const MindView& v, const MindView::Outcome& oc) {
+	return fmt::format("{} ago, for {}; {}", secondsText(secondsOf(v.tick > oc.tick ? v.tick - oc.tick : 0)), secondsText(secondsOf(oc.ticks)), outcomeWhy(oc));
+}
+
 void OutcomesList(const MindView& v, float barX, float barW) {
 	ImGui::Spacing();
 	KitHeading("How their last choices turned out");
@@ -494,8 +520,7 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 	for (size_t k = 0; k < n; k++) {
 		const auto& oc = v.outcomes[n - 1 - k];
 		float y = o.y + k * rowH + 4;
-		std::string when = fmt::format("{} ago, for {}; {}", secondsText(secondsOf(v.tick > oc.tick ? v.tick - oc.tick : 0)),
-			secondsText(secondsOf(oc.ticks)), outcomeWhy(oc));
+		const std::string when = outcomeWhen(v, oc);
 		// (the words stop short of the bar; all of them are in the tooltip:
 		// a long reason ran under the bar's own words, owner's screenshot)
 		dl->PushClipRect(ImVec2(o.x, y - 2), ImVec2(mid - half - 8, y + rowH), true);
@@ -570,9 +595,9 @@ void ToldNote(const MindView& v) {
 			ch = (char)tolower((unsigned char)ch);
 		return s;
 	};
-	std::string order = word((size_t)v.toldVerb);
+	std::string typed = word((size_t)v.toldVerb); // (the creatures' own words: never translated)
 	if (v.toldNoun >= 0)
-		order += " " + thing(v.toldNoun);
+		typed += " " + thing(v.toldNoun);
 	const char* how = "They have not weighed it up yet.";
 	switch (v.toldHow) {
 		case MindView::TOLD_WAITING: break;
@@ -581,7 +606,69 @@ void ToldNote(const MindView& v) {
 		case MindView::TOLD_OUTWEIGHED: how = "They thought about it, but wanted something else more."; break;
 		case MindView::TOLD_OBEYED: how = "They did as they were told."; break;
 	}
-	KitNoteColored(TOLD_TEXT, "You told them \"%s\" %s ago. %s", order.c_str(), secondsText(secondsOf(v.tick - v.toldAt)).c_str(), how);
+	KitNoteColored(TOLD_TEXT, "You told them \"%s\" %s ago. %s", typed.c_str(), secondsText(secondsOf(v.tick - v.toldAt)).c_str(), how);
+}
+
+// why a choice was weighed as it was, in a few words
+std::string optionWhy(const MindView::Option& op) {
+	std::string why;
+	int top = -1;
+	float topv = 0;
+	for (int i = 0; i < 17; i++)
+		if (op.ease[i] > topv)
+			topv = op.ease[i], top = i;
+	if (op.toldTo)
+		why = "you told them to";
+	else if (!op.urge.empty())
+		why = urgeWords(op.urge);
+	else if (op.place.rfind("quirk:", 0) == 0 || op.place.rfind("serve:", 0) == 0)
+		why = urgeWords(op.place);
+	else if (const std::string who = scentOwner(op.place); !who.empty())
+		why = fmt::format("following the scent of {}", nameOf(who));
+	else if (op.escape)
+		why = "to get out of the water";
+	else if (op.food)
+		why = "heading for food they remember";
+	else if (op.forage)
+		why = "looking for food";
+	else if (op.scent)
+		why = "following the smell of food";
+	else if (op.route)
+		why = "a step on their way somewhere";
+	else if (!op.place.empty()) // (these read "going to where they last saw one")
+		why = "a step on their way there";
+	else if (op.travel)
+		why = "going to where they last saw one";
+	else if (op.words > 0.0f && op.words >= 0.5f * op.novelty && op.words >= 0.5f * std::max(0.0f, op.want))
+		why = "still learning words there";
+	else if (op.tried == 0)
+		why = "never tried: curious what it does";
+	else if (top >= 0)
+		why = fmt::format("has eased {} before ({} time{})", NEED_NAMES[top], op.tried, op.tried == 1 ? "" : "s");
+	else
+		why = fmt::format("tried {} time{}; little to gain", op.tried, op.tried == 1 ? "" : "s");
+	return why;
+}
+
+// how wide the words left of both lists' bars are to be: 320, more where a
+// text would be cut off (other languages, long names), up to what makes the
+// page as wide as the Places tab
+float wordsWidth(const MindView& v) {
+	static KeptWidth s_words;
+	static std::string s_who, s_language;
+	if (s_who != KitCreatureName(KitCreatureAgent()) || s_language != UiLanguage::current()) {
+		s_who = KitCreatureName(KitCreatureAgent());
+		s_language = UiLanguage::current();
+		s_words = KeptWidth();
+	}
+	float most = 0;
+	const float two = ImGui::CalcTextSize("> ").x;
+	for (auto& op : v.options)
+		most = std::max({most, 6 + two + ImGui::CalcTextSize(optionLabel(op).c_str()).x, 26 + ImGui::CalcTextSize(optionWhy(op).c_str()).x});
+	for (auto& oc : v.outcomes)
+		most = std::max({most, 6 + ImGui::CalcTextSize(outcomeLabel(oc).c_str()).x, 26 + ImGui::CalcTextSize(outcomeWhen(v, oc).c_str()).x});
+	s_words.fit(most + 8, ImGui::GetTime(), 20);
+	return std::clamp(std::ceil(s_words.width), 320.0f, 446.0f);
 }
 
 void ChoosingPage(const MindView& v) {
@@ -600,53 +687,19 @@ void ChoosingPage(const MindView& v) {
 	// (360 and 260 until 2026-12-05; a box that scrolls, five rows high:
 	// owner, "put scroll bars on the two sections, then make the bars in each
 	// less wide")
-	const float barX = 320, barW = 150, rowH = 38; // no blank line between options (54 until 2026-12-01)
+	const float barX = wordsWidth(v), barW = 150, rowH = 38; // no blank line between options (54 until 2026-12-01)
 	ImGui::BeginChild("options", ImVec2(barX + barW + 64, std::min((float)v.options.size() * rowH + 10, 5 * rowH + 8)), ImGuiChildFlags_None);
 	dl = ImGui::GetWindowDrawList();
 	o = ImGui::GetCursorScreenPos();
 	for (size_t k = 0; k < v.options.size(); k++) {
 		const auto& op = v.options[k];
 		float y = o.y + k * rowH + 6;
-		std::string label = (op.chosen ? "> " : "  ") + optionLabel(op);
+		std::string label = (op.chosen ? "> " : "  ") + UiLanguage::shown(optionLabel(op));
+		ImGui::g_TextAsIs++;
 		dl->PushClipRect(ImVec2(o.x, y - 2), ImVec2(o.x + barX - 8, y + rowH), true);
 		dl->AddText(ImVec2(o.x + 6, y), op.chosen ? IM_COL32(255, 220, 120, 255) : TEXT, label.c_str());
-		// why, in a few words
-		std::string why;
-		int top = -1;
-		float topv = 0;
-		for (int i = 0; i < 17; i++)
-			if (op.ease[i] > topv)
-				topv = op.ease[i], top = i;
-		if (op.toldTo)
-			why = "you told them to";
-		else if (!op.urge.empty())
-			why = urgeWords(op.urge);
-		else if (op.place.rfind("quirk:", 0) == 0 || op.place.rfind("serve:", 0) == 0)
-			why = urgeWords(op.place);
-		else if (const std::string who = scentOwner(op.place); !who.empty())
-			why = "following the scent of " + nameOf(who);
-		else if (op.escape)
-			why = "to get out of the water";
-		else if (op.food)
-			why = "heading for food they remember";
-		else if (op.forage)
-			why = "looking for food";
-		else if (op.scent)
-			why = "following the smell of food";
-		else if (op.route)
-			why = "a step on their way somewhere";
-		else if (!op.place.empty()) // (these read "going to where they last saw one")
-			why = "a step on their way there";
-		else if (op.travel)
-			why = "going to where they last saw one";
-		else if (op.words > 0.0f && op.words >= 0.5f * op.novelty && op.words >= 0.5f * std::max(0.0f, op.want))
-			why = "still learning words there";
-		else if (op.tried == 0)
-			why = "never tried: curious what it does";
-		else if (top >= 0)
-			why = fmt::format("has eased {} before ({} time{})", NEED_NAMES[top], op.tried, op.tried == 1 ? "" : "s");
-		else
-			why = fmt::format("tried {} time{}; little to gain", op.tried, op.tried == 1 ? "" : "s");
+		ImGui::g_TextAsIs--;
+		const std::string why = optionWhy(op);
 		dl->AddText(ImVec2(o.x + 26, y + 16), DIM, why.c_str());
 		dl->PopClipRect();
 		// the bar: the ease split by kind of need, then curiosity in gray
@@ -682,11 +735,11 @@ void ChoosingPage(const MindView& v) {
 				tip += fmt::format("  your word: {:.2f}\n", op.told);
 			tip += fmt::format("  done {} time{} to this kind of thing\n  {}", op.tried, op.tried == 1 ? "" : "s", why);
 			// (the scent's name, as the Ecology Kit's list has it)
-			if (std::string sc = op.urge; sc.rfind("follow:", 0) == 0 || sc.rfind("avoid:", 0) == 0) {
-				sc.erase(0, sc.find(':') + 1);
-				sc.erase(std::min(sc.size(), sc.find(':')));
-				if (sc != "own-trail" && sc != "kindred")
-					tip += fmt::format("\n  (\"{}\" among the Ecology Kit's scents)", sc);
+			if (std::string typed = op.urge; typed.rfind("follow:", 0) == 0 || typed.rfind("avoid:", 0) == 0) {
+				typed.erase(0, typed.find(':') + 1);
+				typed.erase(std::min(typed.size(), typed.find(':')));
+				if (typed != "own-trail" && typed != "kindred")
+					tip += fmt::format("\n  (\"{}\" among the Ecology Kit's scents)", typed);
 			}
 			ImGuiUtils::SetTooltip("%s", tip.c_str());
 		}
@@ -697,16 +750,21 @@ void ChoosingPage(const MindView& v) {
 	// the key under the box, from the left (it no longer fits under the bars)
 	dl = ImGui::GetWindowDrawList();
 	ImVec2 kp = ImGui::GetCursorScreenPos() + ImVec2(6, 5);
+	const float left = kp.x, right = kp.x + barX + barW + 50;
+	int rows = 1;
 	auto key = [&](ImU32 col, const char* name) {
+		const float w = 14 + ImGui::CalcTextSize(name).x;
+		if (kp.x > left && kp.x + w > right) // (longer words, in some languages)
+			kp = ImVec2(left, kp.y + 16), rows++;
 		dl->AddRectFilled(kp, kp + ImVec2(10, 10), col);
 		dl->AddText(kp + ImVec2(14, -3), DIM, name);
-		kp.x += 14 + ImGui::CalcTextSize(name).x + 16;
+		kp.x += w + 16;
 	};
 	for (int kk = 0; kk < 4; kk++)
 		key(KIND_COLOR[kk], KIND_NAME[kk]);
 	key(IM_COL32(120, 124, 136, 255), "curiosity");
 	key(TOLD_COLOR, "your word");
-	ImGui::Dummy(ImVec2(barX + barW + 64, 20));
+	ImGui::Dummy(ImVec2(barX + barW + 64, 4 + 16.0f * rows));
 	ImGui::Text("Doing: %s%s", optionLabel(v.options[0]).c_str(), v.busy ? "" : " (done; about to choose again)");
 	// (its bars reach almost to the box's scroll bar; owner, 2026-12-05: "the
 	// last choices bars might as well extend closer to the scrollbar")
@@ -771,14 +829,23 @@ void LearnedPage(const MindView& v) {
 	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What they expect from each, against their usual result: green better, red worse. Dot size: how often.");
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
-	const float labelW = 120, cw = 58, ch = 26;
+	const float labelW = 120, ch = 26;
+	float cw = 58;
+	for (auto& c : cols)
+		cw = UiLanguage::room(cw, {c.c_str()}, 6);
+	// (no wider than the game's window: then every other heading stands lower,
+	// so that each has the room of two)
+	const float widest = cw, across = ImGui::GetIO().DisplaySize.x - 60 - labelW - ImGui::GetStyle().ScrollbarSize;
+	if (cw > 58)
+		cw = std::max(58.f, std::min(cw, std::floor(across / cols.size())));
+	const float lower = cw < widest ? 14 : 0;
 	for (size_t j = 0; j < cols.size(); j++) {
 		const char* t = cols[j].c_str();
 		ImVec2 ts = ImGui::CalcTextSize(t);
-		dl->AddText(ImVec2(o.x + labelW + j * cw + cw / 2 - ts.x / 2, o.y), DIM, t);
+		dl->AddText(ImVec2(std::min(o.x + labelW + j * cw + cw / 2 - ts.x / 2, o.x + labelW + cols.size() * cw + ImGui::GetStyle().ScrollbarSize - ts.x), o.y + (j % 2 ? lower : 0)), DIM, t);
 	}
 	// the rows scroll beneath the headings, which stay
-	ImGui::Dummy(ImVec2(labelW + cols.size() * cw, 16));
+	ImGui::Dummy(ImVec2(labelW + cols.size() * cw, 16 + lower));
 	bool anyone = false;
 	for (auto& r : rows)
 		anyone |= !r.who.empty();
@@ -842,6 +909,7 @@ void MapPage(const MindView& v) {
 	ImGui::TextColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "The world as they remember it:");
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
+	ImGui::KeepLeftToRight kept(o.x, o.x + w); // (a map, with its marks and the mouse on it)
 	ImGui::Image(pic.as<ImTextureID>(), ImVec2((float)w, (float)h));
 	float sx = (float)w / m->width(), sy = (float)h / KitMapHeight(m, below); // (Old Albia too, if shown)
 	// (marks in Old Albia, while it is not shown, are kept, only not drawn:
@@ -906,6 +974,7 @@ void MapPage(const MindView& v) {
 		ImGuiUtils::SetTooltip("%s", tip.c_str());
 	if (ImGui::IsMouseHoveringRect(here - ImVec2(8, 10), here + ImVec2(8, 5)))
 		ImGuiUtils::SetTooltip("Where they are now");
+	kept.End();
 	// key, each mark drawn as it is on the map
 	ImVec2 k = ImGui::GetCursorScreenPos() + ImVec2(4, 4);
 	const char* labels[6] = {"been there (brighter: lately)", "food they remember", "lift rides they know", "where they are now", "a favourite place", "a room they keep away from"};
@@ -995,6 +1064,7 @@ void PlacesPage(const MindView& v) {
 	// places section")
 	ImGui::BeginChild("places", ImVec2(pageW, 96), false);
 	const ImVec4 green(0.55f, 0.85f, 0.55f, 1), red(0.92f, 0.5f, 0.45f, 1), pink(0.89f, 0.67f, 0.82f, 1);
+	ImGui::PushTextWrapPos(0);
 	for (auto* pm : been) {
 		float dx = pm->x - v.x, dy = pm->floor - v.y;
 		std::string where = pm->here ? "here"
@@ -1060,6 +1130,7 @@ void PlacesPage(const MindView& v) {
 		ImGui::Unindent(14);
 		ImGui::Spacing();
 	}
+	ImGui::PopTextWrapPos();
 	ImGui::EndChild();
 	ImGui::TextDisabled("%zu room%s been in; %d more seen next door", been.size(), been.size() == 1 ? "" : "s", heardOf);
 }
@@ -1190,6 +1261,11 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 	ImGui::Spacing();
 	ImGui::SeparatorText("Learning to talk");
 	std::string mixed, unsure, settled, fading, sound;
+	// (the creature's words are its own: the same in every language)
+	auto ownWords = [](const std::string& words) {
+		const ImGui::TextAsIs asIs;
+		ImGui::TextDisabled("%s", words.c_str());
+	};
 	int nSettled = 0;
 	for (size_t i = 0; i < c->vocab.size() && i < engine.wordlist.size(); i++) {
 		if (word(i).empty() || c->vocab[i] == 0)
@@ -1200,7 +1276,7 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 			if (m.guess < 0)
 				sound += (sound.empty() ? "" : ", ") + word(i);
 			else if (m.guess != Language::kindOfWord((int)i))
-				mixed += fmt::format("{}\"{}\" (takes it for {})", mixed.empty() ? "" : ", ", word(i), word(Language::wordOfKind(m.guess)));
+				mixed += fmt::format("{}\"{}\" ({} {})", mixed.empty() ? "" : ", ", word(i), UiLanguage::shown("takes it for"), word(Language::wordOfKind(m.guess)));
 			else if (m.sure < 120)
 				unsure += (unsure.empty() ? "" : ", ") + word(i);
 		}
@@ -1212,21 +1288,24 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 	ImGui::Text("Phrases of up to %d word%s", Language::phraseLimit((int)c->getStage(), wordsKnown(c)), Language::phraseLimit((int)c->getStage(), wordsKnown(c)) == 1 ? "" : "s");
 	if (!mixed.empty()) {
 		ImGui::TextUnformatted("Mixed up");
-		ImGui::TextDisabled("%s", mixed.c_str());
+		ownWords(mixed);
 	}
 	if (!unsure.empty()) {
 		ImGui::TextUnformatted("Not sure yet (they say these with a \"?\")");
-		ImGui::TextDisabled("%s", unsure.c_str());
+		ownWords(unsure);
 	}
 	if (!sound.empty()) {
 		ImGui::TextUnformatted("Knows the sound, not what it means");
-		ImGui::TextDisabled("%s", sound.c_str());
+		ownWords(sound);
 	}
 	ImGui::Text("Kept for life (%d)", nSettled);
-	ImGui::TextDisabled("%s", settled.empty() ? "None yet: words settle when heard again after a while, and over sleep." : nSettled == wordsKnown(c) ? "Every word they know." : settled.c_str());
+	if (settled.empty() || nSettled == wordsKnown(c))
+		ImGui::TextDisabled("%s", settled.empty() ? "None yet: words settle when heard again after a while, and over sleep." : "Every word they know.");
+	else
+		ownWords(settled);
 	if (!fading.empty()) {
 		ImGui::TextUnformatted("Forgotten, but quick to come back");
-		ImGui::TextDisabled("%s", fading.c_str());
+		ownWords(fading);
 	}
 
 	// the colony's own names for things, and where each is said most
@@ -1351,11 +1430,21 @@ void WordsPage(oldCreature* c) {
 		ImGui::Text("Nouns (%d)", nNouns);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Words for kinds of things: food, toys, the hand, other creatures, and \"me.\"");
-		ImGui::TextDisabled("%s", nouns.empty() ? "None yet." : nouns.c_str());
+		if (nouns.empty())
+			ImGui::TextDisabled("None yet.");
+		else {
+			const ImGui::TextAsIs asIs; // (the creatures' words, not the program's)
+			ImGui::TextDisabled("%s", nouns.c_str());
+		}
 		ImGui::Text("Verbs and other words (%d)", nOthers);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Words for doing things, such as \"push,\" \"eat,\" and \"come,\" and the rest: feelings, \"yes,\" \"no,\" and questions.");
-		ImGui::TextDisabled("%s", others.empty() ? "None yet." : others.c_str());
+		if (others.empty())
+			ImGui::TextDisabled("None yet.");
+		else {
+			const ImGui::TextAsIs asIs;
+			ImGui::TextDisabled("%s", others.c_str());
+		}
 		ImGui::Unindent();
 	}
 	ImGui::Spacing();
@@ -1364,7 +1453,12 @@ void WordsPage(oldCreature* c) {
 	std::string some;
 	for (size_t i = 0; i < learning.size() && i < 12; i++)
 		some += fmt::format("{}{} ({:.0f}%)", i ? ", " : "", learning[i].second, 100.0f * learning[i].first / WORD_KNOWN);
-	ImGui::TextDisabled("%s", some.empty() ? "None." : some.c_str());
+	if (some.empty())
+		ImGui::TextDisabled("None.");
+	else {
+		const ImGui::TextAsIs asIs;
+		ImGui::TextDisabled("%s", some.c_str());
+	}
 	ImGui::Spacing();
 	ImGui::TextUnformatted("Names of their own for things");
 	ColumnList("ownnames", own, 3);

@@ -940,7 +940,7 @@ void DrawEyeView() {
 		std::string full = fmt::format("Creature's View: {}", name);
 		const ImGuiStyle& st = ImGui::GetStyle();
 		ImGuiWindow* was = ImGui::FindWindowByName("###Creature's View");
-		float room = (was ? was->Size.x : savedW + padW) - 2 * (ImGui::GetFontSize() + st.FramePadding.x) - 2 * st.FramePadding.x - st.ItemInnerSpacing.x;
+		float room = (was ? was->Size.x : savedW + padW) - 2 * (ImGui::GetFontSize() + st.FramePadding.x) - 2 * st.FramePadding.x - 2 * st.ItemInnerSpacing.x;
 		title = (ImGui::CalcTextSize(full.c_str()).x <= room ? full : name) + "###Creature's View";
 	}
 	if (ImGui::Begin(title.c_str(), &s_eye_view_open, ImGuiWindowFlags_NoScrollbar)) {

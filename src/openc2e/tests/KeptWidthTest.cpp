@@ -18,6 +18,21 @@ TEST(KeptWidth, GrowsAtOnceAndComesBackLater) {
 	EXPECT_EQ(w.width, 80); // the next longest
 }
 
+TEST(KeptWidth, NarrowsTheWidestFirst) {
+	std::vector<float> w{40, 200, 120, 60};
+	const std::vector<float> least{40, 50, 90, 60};
+	narrowTo(420, w, least); // (they fit)
+	EXPECT_EQ(w, (std::vector<float>{40, 200, 120, 60}));
+	narrowTo(380, w, least); // only the widest gives way
+	EXPECT_NEAR(w[1], 160, 0.5);
+	EXPECT_EQ(w[2], 120);
+	narrowTo(300, w, least);
+	EXPECT_NEAR(w[1], 100, 0.5);
+	EXPECT_NEAR(w[2], 100, 0.5);
+	narrowTo(100, w, least); // never below what they need
+	EXPECT_EQ(w, least);
+}
+
 TEST(KeptWidth, StaysPutWhileTextsComeAndGo) {
 	KeptWidth w;
 	int changes = 0;

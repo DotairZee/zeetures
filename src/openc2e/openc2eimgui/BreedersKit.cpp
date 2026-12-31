@@ -53,6 +53,7 @@
 #include "fileformats/genomeFile.h"
 #include "fileformats/attFile.h"
 #include "openc2e/creatures/Interbreeding.h"
+#include "UiLanguage.h"
 
 #include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_misc.h>
@@ -573,7 +574,9 @@ static void InseminationPage() {
 	}
 
 	// the two, side by side
-	const float colW = 270, PW = 120, PH = 90;
+	const float PW = 120, PH = 90;
+	const std::string herKind = fmt::format("Female {}, {}", kind, stages[std::clamp((int)c->getStage(), 0, 6)]);
+	const float colW = UiLanguage::room(270 - PW - 8, {herKind.c_str()}, 0) + PW + 8;
 	auto photoBox = [&](const std::string& photo) {
 		ImDrawList* dl = ImGui::GetWindowDrawList();
 		ImVec2 p0 = ImGui::GetCursorScreenPos();
@@ -596,7 +599,7 @@ static void InseminationPage() {
 	ImGui::BeginGroup();
 	ImGui::TextUnformatted(KitCreatureName(a).c_str());
 	ImGui::TextDisabled("%s", mumMon.c_str());
-	ImGui::Text("Female %s, %s", kind, stages[std::clamp((int)c->getStage(), 0, 6)]);
+	ImGui::TextUnformatted(herKind.c_str());
 	ImGui::TextColored(gold, "mother");
 	ImGui::EndGroup();
 	ImGui::EndGroup();
@@ -908,6 +911,7 @@ static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at
 			hy = std::max(hy, py[i] + (int)tex[i].height);
 		}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
+	const ImGui::KeepLeftToRight kept(at.x, at.x + (hx - lx) * scale);
 	for (int i : FULL_FRONT_ORDER)
 		if (have[i]) {
 			ImVec2 p0 = at + ImVec2((px[i] - lx) * scale, (py[i] - ly) * scale);
@@ -2972,7 +2976,7 @@ void BreedsPage() {
 			n += b.group() == sp;
 		if (n == 0)
 			continue;
-		if (!ImGui::TreeNodeEx(BreedSpeciesName(sp), ImGuiTreeNodeFlags_DefaultOpen, "%s (%d breed%s)", BreedSpeciesName(sp), n, n == 1 ? "" : "s"))
+		if (!ImGui::TreeNodeEx(BreedSpeciesName(sp), ImGuiTreeNodeFlags_DefaultOpen, "%s", fmt::format("{} ({} breed{})", BreedSpeciesName(sp), (int)n, n == 1 ? "" : "s").c_str()))
 			continue;
 		// in order of slot letter (breeds filed in other picture sets among
 		// them; two may share a letter from different sets)
@@ -2988,7 +2992,10 @@ void BreedsPage() {
 			std::string label = b.name.empty() ? fmt::format("Breed {}", breedSlotName(b.slot)) : fmt::format("{}  ({})", b.name, breedSlotName(b.slot));
 			if (b.inUser && (!b.inGame || b.inOverrides))
 				label += "  *";
-			if (ImGui::Selectable(fmt::format("{}##{}_{}", label, b.species, b.slot).c_str(), sel_species == b.species && sel_slot == b.slot)) {
+			ImGui::g_TextAsIs += !b.name.empty(); // (the breed's own)
+			const bool picked = ImGui::Selectable(fmt::format("{}##{}_{}", label, b.species, b.slot).c_str(), sel_species == b.species && sel_slot == b.slot);
+			ImGui::g_TextAsIs -= !b.name.empty();
+			if (picked) {
 				sel_species = b.species; // its picture set and slot identify it
 				sel_slot = b.slot;
 			}
@@ -3087,7 +3094,7 @@ void BreedsPage() {
 		ImGui::PushTextWrapPos(0);
 		ImGui::Text("Parts: %s", ps.c_str());
 		ImGui::Text("Ages: %s", ss.c_str());
-		ImGui::Text("%s%s%s", b->male ? "male" : "", b->male && b->female ? " and " : "", b->female ? "female" : "");
+		ImGui::TextUnformatted(b->male && b->female ? "male and female" : b->male ? "male" : b->female ? "female" : "");
 		if (!b->bodyData)
 			KitNoteColored(ImVec4(1, 0.7f, 0.4f, 1), "No body data (.att) in this slot: creatures fall back to another breed's.");
 		if (b->imported && !b->source.empty())
@@ -3214,7 +3221,10 @@ void BreedsPage() {
 		ImGui::RadioButton("Male##eggsex", &s_eggSex, 1);
 		if (!b->male)
 			ImGui::EndDisabled();
-		ImGui::SameLine();
+		if (UiLanguage::current() == "en" || ImGui::GetItemRectMax().x + 40 + ImGui::CalcTextSize("Pair").x < ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x)
+			ImGui::SameLine();
+		else // (on a line of its own, below the others)
+			ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::CalcTextSize("Egg:").x + ImGui::GetStyle().ItemSpacing.x);
 		ImGui::BeginDisabled(!bothSexes);
 		ImGui::RadioButton("Pair##eggsex", &s_eggSex, 3);
 		ImGui::EndDisabled();

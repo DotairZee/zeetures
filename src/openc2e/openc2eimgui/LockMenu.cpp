@@ -1,6 +1,7 @@
 // Lock/Unlock and Disable/Enable (LockMenu.h).
 
 #include "LockMenu.h"
+#include "ImGuiUtils.h"
 
 #include "AgentRef.h"
 #include "Camera.h"
@@ -44,7 +45,7 @@ void DrawLockMenu() {
 		}
 	}
 	if (engine.camera)
-		ImGui::SetNextWindowPos(ImVec2((s_atX - engine.camera->getX()) * engine.zoom + 8, (s_atY - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop() + 8),
+		ImGui::SetNextWindowPos(ImVec2(ImGuiUtils::WindowX((s_atX - engine.camera->getX()) * engine.zoom) + 8, (s_atY - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop() + 8),
 			ImGuiCond_Appearing);
 	if (!ImGui::BeginPopup("ObjectLockMenu"))
 		return;

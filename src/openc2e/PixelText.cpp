@@ -418,6 +418,162 @@ std::u32string visualOrder(const std::u32string& in) {
 	return out;
 }
 
+std::u32string joined(const std::u32string& s) {
+	return shapeArabic(s);
+}
+
+std::u32string turnedRound(const std::u32string& s) {
+	std::u32string out;
+	for (size_t end = s.size(); end > 0;) {
+		size_t start = end - 1;
+		while (start > 0 && isMark(s[start]))
+			start--;
+		out.append(s, start, end - start);
+		end = start;
+	}
+	return out;
+}
+
+namespace {
+char32_t mirrored(char32_t c) {
+	static const char32_t pairs[][2] = {{'(', ')'}, {'[', ']'}, {'{', '}'}, {'<', '>'}, {0xAB, 0xBB}, {0x2039, 0x203A}, {0x2190, 0x2192}, {0x25C4, 0x25BA}, {0x25C0, 0x25B6}, {0x2264, 0x2265}};
+	for (auto& p : pairs)
+		if (p[0] == c || p[1] == c)
+			return p[0] == c ? p[1] : p[0];
+	return c;
+}
+bool isDigit(char32_t c) {
+	return (c >= '0' && c <= '9') || (c >= 0x0660 && c <= 0x0669) || (c >= 0x06F0 && c <= 0x06F9);
+}
+} // namespace
+
+int lettersRun(std::string_view s) {
+	int run = 0;
+	for (char32_t c : decode(s)) {
+		if (isRtl(c))
+			return 1;
+		if (isStrongLtr(c) && !isDigit(c))
+			run = -1;
+	}
+	return run;
+}
+
+std::u32string lineOrder(const std::u32string& in, bool rtl) {
+	enum Kind : char { L, R, N, O }; // left-to-right, right-to-left, a number, other
+	std::vector<std::u32string> parts; // a letter and the marks after it stay together
+	for (char32_t c : shapeArabic(in)) {
+		if (isMark(c) && !parts.empty())
+			parts.back() += c;
+		else
+			parts.push_back(std::u32string(1, c));
+	}
+	const int n = (int)parts.size();
+	auto at = [&](int i) { return i >= 0 && i < n ? parts[i][0] : U' '; };
+	auto blank = [](char32_t c) { return c == ' ' || c == 0xA0 || c == '\t' || c == 0x200B; };
+	std::vector<Kind> kind(n);
+	Kind last = O;
+	for (int i = 0; i < n; i++) {
+		char32_t c = at(i);
+		kind[i] = isDigit(c) ? N : isRtl(c) ? R : isStrongLtr(c) ? L : O;
+		if (kind[i] == N && last == L) // (a number after Latin letters belongs with them: "Norn 12")
+			kind[i] = L;
+		if (kind[i] == L || kind[i] == R)
+			last = kind[i];
+	}
+	for (int i = 0; i < n; i++) {
+		if (kind[i] != O)
+			continue;
+		const char32_t c = at(i);
+		// 1.5, 10:30, 1/2; and -5, 100%, $5, before or after the number
+		if ((c == '.' || c == ',' || c == ':' || c == '/' || c == 0xA0) && i > 0 && i + 1 < n && kind[i - 1] == N && isDigit(at(i + 1)))
+			kind[i] = N;
+		else if ((c == '-' || c == '+' || c == '$' || c == '#' || c == 0x2212) && i + 1 < n && kind[i + 1] == N && (i == 0 || blank(at(i - 1)) || at(i - 1) == '('))
+			kind[i] = N;
+		else if ((c == '%' || c == 0xB0) && i > 0 && isDigit(at(i - 1)))
+			kind[i] = kind[i - 1];
+		else if (c == 0xB0 && i + 1 < n && kind[i + 1] == L) // (°C, with no number)
+			kind[i] = L;
+		// a path or file name's first sign: /home, ~/x, .cob, *.gen
+		else if ((c == '/' || c == '\\' || c == '~' || c == '.' || c == '*' || c == '@') && (i == 0 || blank(at(i - 1)) || at(i - 1) == '(' || kind[i - 1] == L) && i + 1 < n) {
+			int j = i + 1;
+			while (j < n && kind[j] == O && !blank(at(j)) && at(j) != '(' && at(j) != ')')
+				j++;
+			if (j < n && kind[j] == L)
+				kind[i] = L;
+		}
+	}
+	// brackets round Latin letters only, after Latin letters: with them
+	std::vector<int> open;
+	for (int i = 0; i < n; i++) {
+		const char32_t c = at(i);
+		if (kind[i] != O)
+			continue;
+		if (c == '(' || c == '[')
+			open.push_back(i);
+		else if ((c == ')' || c == ']') && !open.empty()) {
+			const int o = open.back();
+			open.pop_back();
+			bool l = false, r = false;
+			for (int j = o + 1; j < i; j++)
+				l |= kind[j] == L, r |= kind[j] == R || kind[j] == N;
+			int b = o - 1;
+			while (b >= 0 && kind[b] == O)
+				b--;
+			const Kind before = b >= 0 ? kind[b] : rtl ? R : L;
+			if (rtl ? (l && !r && before == L) : (r && !l && before == R))
+				kind[o] = kind[i] = before == L ? L : R;
+		}
+	}
+	// the rest: as the letters on both sides if they agree (a number counts as
+	// right-to-left here), else as the line
+	const Kind base = rtl ? R : L;
+	std::vector<int> level(n);
+	for (int i = 0; i < n;) {
+		if (kind[i] != O) {
+			level[i] = rtl ? (kind[i] == R ? 1 : 2) : (kind[i] == R ? 1 : kind[i] == L ? 0 : -1);
+			i++;
+			continue;
+		}
+		int j = i;
+		while (j < n && kind[j] == O)
+			j++;
+		Kind before = i > 0 ? (kind[i - 1] == N ? R : kind[i - 1]) : base, after = j < n ? (kind[j] == N ? R : kind[j]) : base;
+		if (!rtl) // (a number in a left-to-right line, with no right-to-left letters round it, is plain text)
+			before = i > 0 ? (kind[i - 1] == N ? (level[i - 1] == 2 ? R : L) : kind[i - 1]) : base, after = j < n && kind[j] == R ? R : L;
+		const Kind k = before == after ? before : base;
+		for (; i < j; i++)
+			level[i] = k == R ? 1 : rtl ? 2 : 0;
+	}
+	if (!rtl)
+		for (int i = 0; i < n; i++)
+			if (level[i] == -1) {
+				int b = i - 1;
+				while (b >= 0 && kind[b] != R && kind[b] != L)
+					b--;
+				level[i] = b >= 0 && kind[b] == R ? 2 : 0;
+			}
+	for (int i = 0; i < n; i++)
+		if (level[i] == 1)
+			parts[i][0] = mirrored(parts[i][0]);
+	for (int l = 2; l >= 1; l--)
+		for (int i = 0; i < n;) {
+			if (level[i] < l) {
+				i++;
+				continue;
+			}
+			int j = i;
+			while (j < n && level[j] >= l)
+				j++;
+			std::reverse(parts.begin() + i, parts.begin() + j);
+			std::reverse(level.begin() + i, level.begin() + j);
+			i = j;
+		}
+	std::u32string out;
+	for (auto& p : parts)
+		out += p;
+	return out;
+}
+
 namespace {
 char32_t lowerOne(char32_t c) {
 	if (c < 0x80)
@@ -457,6 +613,13 @@ std::string lower(std::string_view s) {
 	for (auto& c : u)
 		c = lowerOne(c);
 	return encode(u);
+}
+
+char32_t upper(char32_t c) {
+	for (char32_t u = 'A'; u < 0x530; u++)
+		if (u != c && lowerOne(u) == c)
+			return u;
+	return c;
 }
 
 std::string dropLast(const std::string& s) {
@@ -695,7 +858,10 @@ bool uiGlyph(char32_t c, Glyph& out) {
 		return false;
 	out.advance = e->advance;
 	out.xoff = e->xoff;
-	out.top = e->top;
+	// (Unifont's Arabic stands two pixels above the line, its digits too: at
+	// that height a window's row cut the tall letters' tops off)
+	const bool arabic = (c >= 0x0600 && c <= 0x06FF) || (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF);
+	out.top = e->top + (arabic ? 2 : 0);
 	out.width = e->width;
 	out.height = e->height;
 	out.mark = e->flags & 1;

@@ -13,6 +13,7 @@
 #include "C2Kits.h"
 #include "C2KitsInternal.h"
 #include "ImGuiUtils.h"
+#include "UiLanguage.h"
 #include "World.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
@@ -176,11 +177,12 @@ void PopularityPage() {
 				return least ? x.b->affinity < y.b->affinity : x.b->affinity > y.b->affinity;
 			return x.name != y.name ? x.name < y.name : x.agent->getUNID() < y.agent->getUNID();
 		});
-		const float wide = em * 21 + ImGui::GetStyle().CellPadding.x * 6 + ImGui::GetStyle().ScrollbarSize;
+		const float name = UiLanguage::room(em * 11, {"Like you most", "Like you least"}, 4);
+		const float wide = name + em * 10 + ImGui::GetStyle().CellPadding.x * 6 + ImGui::GetStyle().ScrollbarSize;
 		if (!ImGui::BeginTable(id, 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_ScrollY, ImVec2(wide, listH)))
 			return;
 		ImGui::TableSetupScrollFreeze(0, 1);
-		ImGui::TableSetupColumn(head, ImGuiTableColumnFlags_WidthFixed, em * 11);
+		ImGui::TableSetupColumn(head, ImGuiTableColumnFlags_WidthFixed, name);
 		ImGui::TableSetupColumn("##bar", ImGuiTableColumnFlags_WidthFixed, em * 7);
 		ImGui::TableSetupColumn("##number", ImGuiTableColumnFlags_WidthFixed, em * 3);
 		ImGui::TableHeadersRow();

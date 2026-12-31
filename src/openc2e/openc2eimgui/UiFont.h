@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 struct ImFont;
 
@@ -14,12 +15,18 @@ namespace Openc2eImgui {
 // alphabets (Latin, Greek, Cyrillic, Hebrew, kana) and punctuation (dashes,
 // curly quotes, the ellipsis) are there from the start.
 void UiFontNeed(const std::string& utf8);
+// the same for every letter of a language (UiLanguage.h), and for text that
+// zooms as well
+void UiFontNeedAll(std::string_view utf8);
 // the text as such a window shows it: right-to-left runs turned around,
 // Arabic letters joined (PixelText::visualOrder), with its letters added
 std::string UiShown(const std::string& utf8);
 // before each frame (g_beforeUiFrame, set in Openc2eImGui::Init): true when
 // the font gained letters
 bool UiFontUpdate();
+// another window's font from now on, begun afresh (after the language
+// question's own: LanguageWindow.h)
+void UiFontRestart();
 // for text that zooms (the family tree): the pixel font nearest px in size,
 // each drawn at its own size or at twice it, pixel for pixel: 8, 10, 13
 // (the windows' own font), 16, 20 or 24

@@ -129,6 +129,8 @@
 #include "openc2eimgui/C2ToolBar.h"
 #include "openc2eimgui/ClipWindow.h"
 #include "openc2eimgui/HelpWindow.h"
+#include "openc2eimgui/LanguageWindow.h"
+#include "UiLanguage.h"
 #include "Scriptorium.h"
 #include "WorldSave.h"
 #include "creatures/CreatureSpeech.h"
@@ -597,7 +599,9 @@ void Engine::drawWorld() {
 		const bool overWindow = UiPointer::overInterface();
 		const int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 		const bool hotAir = Weather::shimmering((int)camera->getX(), (int)camera->getY(), zw, zh);
-		if (zoom == 1.0f && !hotAir) {
+		if (g_unseenFrames)
+			; // (a test run's: Backend.h)
+		else if (zoom == 1.0f && !hotAir) {
 			world.drawWorld(camera.get(), main, overWindow);
 		} else {
 			// draw the world at 1:1 into a texture the size of the view in
@@ -1020,7 +1024,7 @@ void Engine::update() {
 				// (it closes open popups: the word list must survive it)
 				if (e.button == buttonright && camera) {
 					ImGuiIO& io = ImGui::GetIO();
-					io.AddMousePosEvent((cx - camera->getX()) * zoom, (cy - camera->getY()) * zoom + Openc2eImGui::GetViewportOffsetTop());
+					io.AddMousePosEvent(ImGuiUtils::WindowX((cx - camera->getX()) * zoom), (cy - camera->getY()) * zoom + Openc2eImGui::GetViewportOffsetTop());
 					io.AddMouseButtonEvent(1, true);
 					io.AddMouseButtonEvent(1, false);
 				}
@@ -3323,7 +3327,7 @@ static void runDirector() {
 				auto* hand = dynamic_cast<PointerAgent*>(world.hand());
 				hand->moveTo(hx - (hand->pointerX() - hand->x), hy - (hand->pointerY() - hand->y));
 				float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
-				ImGui::GetIO().AddMousePosEvent((hx - engine.camera->getX()) * engine.zoom / fb, ((hy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop()) / fb);
+				ImGui::GetIO().AddMousePosEvent(ImGuiUtils::WindowX((hx - engine.camera->getX()) * engine.zoom / fb), ((hy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop()) / fb);
 			}
 		} else if (cmd == "clickmap") { // "clickmap X0 Y0 X1 Y1": what a left click hits over that much of the world, a character for each 2 px (C a creature, a digit an object's part, . nothing)
 			int x0, y0, x1, y1;
@@ -3393,7 +3397,7 @@ static void runDirector() {
 				// (with kits in their own windows the pointer is in desktop
 				// coordinates: the game window's own corner is added)
 				const ImVec2 corner = (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable) ? ImGui::GetMainViewport()->Pos : ImVec2(0, 0);
-				ImGui::GetIO().AddMousePosEvent(corner.x + ux / fb, corner.y + uy / fb);
+				ImGui::GetIO().AddMousePosEvent(ImGuiUtils::WindowX(corner.x + ux / fb), corner.y + uy / fb);
 				const int button = cmd == "uirclick" ? 1 : 0;
 				ImGui::GetIO().AddMouseButtonEvent(button, true);
 				ImGui::GetIO().AddMouseButtonEvent(button, false);
@@ -4513,6 +4517,11 @@ bool Engine::parseCommandLine(int argc, char* argv[]) {
 	// if it holds a game; then a window asks the player
 	bool data_from_cmdline = !data_vec.empty();
 	if (data_vec.empty()) {
+		// (the very first question, in whose answer the others are asked)
+		if (preferred_backend != "null" && !Openc2eImgui::AskLanguage()) {
+			fmt::print("* Quit at the first start's question\n");
+			return false;
+		}
 		fs::path found = GameFolder::find();
 		if (found.empty()) {
 			fs::path d = data_default;
@@ -4841,6 +4850,7 @@ bool Engine::initialSetup() {
 		}
 		data_directories.push_back(storageDirectory());
 	}
+	UiLanguage::settled(); // (the first start's answer, now that there is a place to write it)
 
 	// -s (silent): no audio device at all. Only muting at the start was not
 	// enough: the player's own sound choices in settings.txt are loaded

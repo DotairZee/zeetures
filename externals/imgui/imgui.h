@@ -983,6 +983,61 @@ namespace ImGui
     IMGUI_API ImGuiStorage* GetStateStorage();
 
     // Text Utilities
+    // [ZEETURES] the program in other languages (src/openc2e/UiLanguage.h): with a function here,
+    // every text is passed to it where it is measured and drawn, and shown as it says. Labels keep
+    // their English for ids, so windows, tabs and popups are the same ones in every language. What
+    // it returns must stay valid for the frame and end with a zero. While g_TextAsIs is over 0 (what the player types,
+    // text already passed), text is shown as it is.
+    typedef void (*TextShownFn)(const char** text, const char** text_end);
+    extern IMGUI_API TextShownFn g_TextShown;
+    extern IMGUI_API int    g_TextAsIs;
+    struct TextAsIs { TextAsIs() { g_TextAsIs++; } ~TextAsIs() { g_TextAsIs--; } TextAsIs(const TextAsIs&) = delete; };
+    // text_end may be NULL (to the end); left alone when there is nothing to do
+    inline void PassText(const char** text, const char** text_end) { if (g_TextShown && g_TextAsIs == 0 && *text) g_TextShown(text, text_end); }
+    // a text drawn in less room than it needs (the check of the languages; may be NULL)
+    typedef void (*TextCutFn)(const char* text, const char* text_end, float needs, float has);
+    extern IMGUI_API TextCutFn g_TextCut;
+    // a line of a wrapped text, not its last, with only one or two letters on it (the same check): the
+    // text from there on, how wide the line is, and how wide it may be
+    extern IMGUI_API TextCutFn g_TextNarrow;
+    // every text drawn, and where (a developer aid that presses buttons by name; may be NULL)
+    typedef void (*TextDrawnFn)(const char* text, const char* text_end, const ImVec2& pos, const ImVec4& clip);
+    extern IMGUI_API TextDrawnFn g_TextDrawn;
+    // every button, box, and slider, and where (the same aid; may be NULL)
+    typedef void (*ItemPlacedFn)(const ImVec2& min, const ImVec2& max);
+    extern IMGUI_API ItemPlacedFn g_ItemPlaced;
+    // whether a line may end between two letters without a blank between them, as in Chinese and
+    // Japanese (not before a full stop or a small kana, nor after an opening bracket), or at a
+    // zero-width space (U+200B: between words in Thai). 'before' is 0 at the start.
+    IMGUI_API bool          MayBreakBetween(unsigned int before, unsigned int after);
+
+    // [ZEETURES] right-to-left windows (Arabic, Hebrew): windows are laid out from left to right as ever, and with
+    // g_Mirrored the finished picture is turned round (Render()) and the mouse comes in turned the same way (the
+    // backend), so menus, tables, trees, and scroll bars all run from the right with no change of theirs. Letters and
+    // pictures are turned back where they are drawn. Changed between frames only.
+    extern IMGUI_API bool   g_Mirrored;
+    // the letters of one line in the order they are laid: from right to left with 'kept' false (a run of Latin letters
+    // or digits in it reversed), from left to right with it true
+    typedef void (*TextLineFn)(const char** text, const char** text_end, bool kept);
+    extern IMGUI_API TextLineFn g_TextLine;
+    // while one lives, what the current window draws between two sides stays from left to right, and the mouse with
+    // it: a map, a drawing, a text box with Latin letters. (Tooltips and popups opened meanwhile are as ever.)
+    struct IMGUI_API KeepLeftToRight
+    {
+        KeepLeftToRight() {}
+        KeepLeftToRight(float x0, float x1, bool on = true);
+        KeepLeftToRight(ImDrawList* list, float x0, float x1, bool with_mouse);
+        ~KeepLeftToRight() { End(); }
+        KeepLeftToRight(const KeepLeftToRight&) = delete;
+        void Begin(ImDrawList* list, float x0, float x1, bool with_mouse);
+        void End();
+        ImDrawList* List = NULL;
+        int Start = 0;
+        float Sum = 0.0f;
+        bool Mouse = false;
+    };
+    IMGUI_API bool          IsMirroredHere(const ImDrawList* list); // letters and pictures are to be turned back in it now
+    IMGUI_API ImVec2        ScreenMousePos(); // the mouse as windows have it, inside a KeepLeftToRight too
     IMGUI_API ImVec2        CalcTextSize(const char* text, const char* text_end = NULL, bool hide_text_after_double_hash = false, float wrap_width = -1.0f);
 
     // Color Utilities

@@ -31,6 +31,7 @@
 #include "Map.h"
 #include "MetaRoom.h"
 #include "PathResolver.h"
+#include "UiLanguage.h"
 #include "Room.h"
 #include "Scriptorium.h"
 #include "World.h"
@@ -374,6 +375,7 @@ std::pair<float, float> rangeOf(MetaRoom* m, int measure) {
 void legend(int m, float width, float lo, float hi) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
+	const ImGui::KeepLeftToRight kept(o.x, o.x + width); // (low to high, as on the picture)
 	auto& a = art();
 	if (a.scaleTex)
 		dl->AddImage(a.scaleTex.as<ImTextureID>(), o, ImVec2(o.x + width, o.y + 14));
@@ -508,6 +510,7 @@ void MapPage() {
 	ImGui::BeginGroup();
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
+	ImGui::KeepLeftToRight kept(o.x, o.x + w); // (a map, with its marks and the mouse on it)
 	ImGui::InvisibleButton("##map", ImVec2((float)w, (float)h), ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight);
 	bool hovered = ImGui::IsItemHovered();
 	bool leftClick = ImGui::IsItemClicked(ImGuiMouseButton_Left), rightClick = ImGui::IsItemClicked(ImGuiMouseButton_Right);
@@ -580,6 +583,7 @@ void MapPage() {
 		}
 	}
 	dl->PopClipRect();
+	kept.End();
 
 	if (creatureUnder) {
 		ImGuiUtils::SetTooltip("%s (%s)\nClick to go to them", KitCreatureName(creatureUnder.get()).c_str(), KitSpeciesWord(creatureUnder.get()));
@@ -817,15 +821,16 @@ void CensusPage() {
 	std::sort(order.rbegin(), order.rend());
 	ImGui::TextDisabled("Everything else in the world, by the kinds creatures know (click one to analyse it):");
 	bool openMenu = false;
-	const float W = 600;
+	const float eatW = UiLanguage::room(60, {"To eat "});
+	const float W = 600 + 2 * (eatW - 60);
 	if (ImGui::BeginTable("census", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingStretchProp,
 			ImVec2(W, std::min(420.0f, ((order.size() + 1) / 2 + 1) * (ImGui::GetTextLineHeight() + 4) + 6)))) {
 		ImGui::TableSetupColumn("Kind");
 		ImGui::TableSetupColumn("Number", ImGuiTableColumnFlags_WidthFixed, 60);
-		ImGui::TableSetupColumn("To eat", ImGuiTableColumnFlags_WidthFixed, 60);
+		ImGui::TableSetupColumn("To eat", ImGuiTableColumnFlags_WidthFixed, eatW);
 		ImGui::TableSetupColumn("Kind ");
 		ImGui::TableSetupColumn("Number ", ImGuiTableColumnFlags_WidthFixed, 60);
-		ImGui::TableSetupColumn("To eat ", ImGuiTableColumnFlags_WidthFixed, 60);
+		ImGui::TableSetupColumn("To eat ", ImGuiTableColumnFlags_WidthFixed, eatW);
 		ImGui::TableSetupScrollFreeze(0, 1);
 		ImGui::TableHeadersRow();
 		size_t rows = (order.size() + 1) / 2;
@@ -909,6 +914,7 @@ void CensusPage() {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	const float stripH = 60, barsH = 70, MW = W;
+	ImGui::KeepLeftToRight kept(o.x, o.x + MW); // (west to east)
 	// a strip of the map for where is where, then the bars below it
 	dl->AddImage(pic.as<ImTextureID>(), o, ImVec2(o.x + MW, o.y + stripH));
 	float bw = MW / BANDS;
@@ -928,6 +934,7 @@ void CensusPage() {
 			tip = fmt::format("{} thing{} to eat here ({})", per[b], per[b] == 1 ? "" : "s", KitWhereAt(midx, m->y() + m->height() / 2.0f));
 		}
 	}
+	kept.End();
 	ImGui::Dummy(ImVec2(MW, stripH + 4 + barsH + 4));
 	if (!tip.empty())
 		ImGuiUtils::SetTooltip("%s", tip.c_str());
@@ -1517,7 +1524,7 @@ static void AnalysePage() {
 			if (under && under != hand && !dynamic_cast<CreatureAgent*>(under)) {
 				ImVec2 m = ImGui::GetMousePos();
 				float sc = engine.zoom / std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
-				ImVec2 a0(m.x + (under->x - px) * sc, m.y + (under->y - py) * sc);
+				ImVec2 a0(m.x + (ImGui::g_Mirrored ? px - under->x - (float)under->getWidth() : under->x - px) * sc, m.y + (under->y - py) * sc);
 				ImVec2 a1(a0.x + under->getWidth() * sc, a0.y + under->getHeight() * sc);
 				ImDrawList* fg = ImGui::GetForegroundDrawList();
 				fg->AddRect(a0 - ImVec2(3, 3), a1 + ImVec2(3, 3), IM_COL32(0, 0, 0, 160), 4, 0, 4);

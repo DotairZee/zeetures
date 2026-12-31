@@ -204,7 +204,8 @@ std::string piebaldParts(const std::string& moniker);
 // 0.45, 0.6 or 0.75, a step for each copy of speckled and of print depth; and
 // the word for it ("faint", "soft", "bold", "full")
 float printStrength(const std::string& moniker);
-const char* printWord(float strength);
+const char* printNote(float strength); // " (bold print)"
+const char* printIs(float strength); // "so the print is bold"
 // any morph shows (the kits' Body tab, the achievements)
 bool anyShown(const std::string& moniker);
 } // namespace Morphs

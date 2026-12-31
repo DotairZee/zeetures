@@ -40,8 +40,22 @@ std::string encode(char32_t c);
 // the text as drawn: Arabic letters in their joined forms, right-to-left
 // runs (Hebrew, Arabic) turned around
 std::u32string visualOrder(const std::u32string& s);
+// Arabic letters in the forms that join (visualOrder does it too)
+std::u32string joined(const std::u32string& s);
+// one line in the order it is seen from left to right, in a line that runs
+// from right to left (rtl) or not: numbers, the signs with them, brackets,
+// and paths as the Unicode rules have them, more nearly than visualOrder,
+// which keeps to the first letter's direction (for the program's windows)
+std::u32string lineOrder(const std::u32string& s, bool rtl);
+// which way its letters run: 1 if any are right-to-left, -1 if there are only
+// others, 0 with no letters (numbers and signs alone)
+int lettersRun(std::string_view s);
+// from its end to its start (each letter with its marks)
+std::u32string turnedRound(const std::u32string& s);
 // lower case, for comparing words (Latin, Greek, Cyrillic)
 std::string lower(std::string_view s);
+// one letter's capital (the same alphabets)
+char32_t upper(char32_t c);
 // the word in plain a-z letters for the creatures' voice, which speaks only
 // those (Latin letters without their accents, Greek and Cyrillic spelled
 // out, other alphabets as made-up syllables, always the same)

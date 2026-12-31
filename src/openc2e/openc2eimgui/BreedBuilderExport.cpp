@@ -403,7 +403,7 @@ void ExportWindow() {
 		row("Gifts", gifts > 0, gifts ? fmt::format("{}, inherited", gifts) : "none");
 		row("Quirks", !t.quirks.empty(), t.quirks.empty() ? "as any creature comes by them" : fmt::format("{} set, inherited", t.quirks.size()));
 		row("Colour morphs and milk", BreedTraits::foundersSet(t), t.founders.empty() ? "by the game's own chances" : !BreedTraits::foundersSet(t) ? "colours by the game's own chances, and no Rich milk" : "how many of the founders carry them");
-		row("Rules", recipes || !t.rules.empty(), recipes || !t.rules.empty() ? fmt::format("{}{}{}", recipes ? fmt::format("{} ready-made", recipes) : "", recipes && !t.rules.empty() ? ", and " : "", t.rules.empty() ? "" : "their own") : "none");
+		row("Rules", recipes || !t.rules.empty(), recipes && !t.rules.empty() ? fmt::format("{} ready-made, and their own", recipes) : recipes ? fmt::format("{} ready-made", recipes) : t.rules.empty() ? "none" : "their own");
 		row("Egg", t.egg.kind != BreedTraits::Egg::USUAL, t.egg.kind == BreedTraits::Egg::USUAL ? "any of the game's" : t.egg.kind == BreedTraits::Egg::STOCK ? "always the same one of the game's" : t.egg.picture.empty() ? "their own design" : "their own design and picture");
 		const bool voice = !t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty();
 		row("Voice", voice, voice ? fmt::format("their own{}", t.voice.sounds.empty() ? "" : fmt::format(", with {} sound{}", t.voice.sounds.size(), t.voice.sounds.size() == 1 ? "" : "s")) : "as any of their kind");
@@ -755,7 +755,9 @@ void DescriptionTab() {
 	BeginPanel("readme", ImVec2(0, -190), ImGuiChildFlags_Borders);
 	Heading("The readme, as the export will write it");
 	ImGui::PushTextWrapPos(0);
+	ImGui::g_TextAsIs++; // (as the file has it)
 	ImGui::TextUnformatted(Readme().c_str());
+	ImGui::g_TextAsIs--;
 	ImGui::PopTextWrapPos();
 	ImGui::EndChild();
 	BeginPanel("exportside", ImVec2(0, 0), ImGuiChildFlags_Borders);

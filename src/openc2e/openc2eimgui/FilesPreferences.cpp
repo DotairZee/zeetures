@@ -16,12 +16,14 @@
  */
 
 #include "FilesPreferences.h"
+#include "UiLanguage.h"
 
 #include "DataFolder.h"
 #include "Engine.h"
 #include "GameFolder.h"
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
+#include "UiLanguageBoxes.h"
 #include "World.h"
 #include "WorldChooser.h"
 #include "WorldSave.h"
@@ -561,7 +563,7 @@ void PollFilesPreferences() {
 		if (!chooserAnswer(what, folder, chooserFailed))
 			continue;
 		if (chooserFailed)
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures", fmt::format("This computer has no folder chooser Zeetures can use ({}).", SDL_GetError()).c_str(), ImGuiUtils::DialogParent());
+			UiLanguage::simpleBox(SDL_MESSAGEBOX_ERROR, "Zeetures", fmt::format("This computer has no folder chooser Zeetures can use ({}).", SDL_GetError()).c_str(), ImGuiUtils::DialogParent());
 		else if (!folder.empty())
 			openAsk(what == ASK_BACKUPS, folder, false);
 	}
@@ -684,7 +686,7 @@ void DrawFilesPreferences() {
 
 	ImGui::SeparatorText("World backups");
 	const fs::path chosenB = DataFolder::chosenBackupsFolder();
-	std::string bshown = chosenB.empty() ? "In the folder above" : u8(chosenB);
+	std::string bshown = chosenB.empty() ? UiLanguage::shown("In the folder above") : u8(chosenB);
 	ImGui::SetNextItemWidth(field);
 	ImGui::InputText("##backupsfolder", bshown.data(), bshown.size() + 1, ImGuiInputTextFlags_ReadOnly);
 	if (ImGui::IsItemHovered())
@@ -787,8 +789,10 @@ bool RunWelcome() {
 	} catch (std::exception&) {
 	}
 	// developer aids: OPENC2E_TEST_WELCOME="usual", "portable" or a folder
-	// answers it (after OPENC2E_TEST_WELCOME_SHOT=FILE.bmp, a picture of it)
+	// answers it, or "ask", which leaves it there (after OPENC2E_TEST_WELCOME_SHOT=FILE.bmp, a picture of it)
 	const char* testAnswer = devenv("OPENC2E_TEST_WELCOME");
+	if (testAnswer && std::string(testAnswer) == "ask")
+		testAnswer = nullptr; // (it stays, to be looked at: UiTour.h)
 	const char* testShot = devenv("OPENC2E_TEST_WELCOME_SHOT");
 	int frames = 0;
 	auto apply = [&]() {

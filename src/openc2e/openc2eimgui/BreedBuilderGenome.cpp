@@ -28,6 +28,7 @@
 #include "C2KitsInternal.h"
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
+#include "UiLanguage.h"
 #include "World.h"
 #include "common/devenv.h"
 #include "creatures/CreatureAgent.h"
@@ -1909,7 +1910,7 @@ void QuirksPage() {
 		}
 	}
 	ImGui::Spacing();
-	auto lower = [](std::string s) { std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); }); return s; };
+	auto lower = [](const std::string& s) { return UiLanguage::forSearch(s); };
 	const std::string want = lower(find);
 	BeginPanel("quirks", ImVec2(0, 0));
 	static const char* const how[] = {"Runs in families: a parent with it gives it to about half their young.", "Partly inherited: likelier with a parent who has it.", "Pure chance: a baby has it or not, whatever their parents. Set here, it is passed on.", "Learned: something they live through teaches it. Set to From birth, they need no lesson."};
@@ -1917,7 +1918,7 @@ void QuirksPage() {
 	for (int o = 0; o < 4; o++) {
 		std::vector<int> of;
 		for (int q = 0; q < Quirks::QUIRKS; q++)
-			if (Quirks::origin(q) == o && Quirks::fits(q, s_proj.species + 1) && (!onlySet || t.quirks.count(Quirks::key(q))) && (want.empty() || lower(std::string(Quirks::name(q)) + " " + Quirks::says(q)).find(want) != std::string::npos))
+			if (Quirks::origin(q) == o && Quirks::fits(q, s_proj.species + 1) && (!onlySet || t.quirks.count(Quirks::key(q))) && (want.empty() || lower(UiLanguage::searched(Quirks::name(q)) + " " + UiLanguage::searched(Quirks::says(q))).find(want) != std::string::npos))
 				of.push_back(q);
 		if (of.empty())
 			continue;
@@ -2089,8 +2090,7 @@ void EveryGene() {
 				says[i] = s;
 	}
 	std::vector<int> show;
-	std::string want = filter;
-	std::transform(want.begin(), want.end(), want.begin(), ::tolower);
+	const std::string want = UiLanguage::forSearch(filter);
 	int inForce = 0;
 	for (size_t i = 0; i < s_genes.size(); i++) {
 		const RawGene& g = s_genes[i];
@@ -2098,8 +2098,7 @@ void EveryGene() {
 		if ((kind && g.b[0] != kind - 1) || (changedOnly && !g.byHand && g.why.empty()))
 			continue;
 		if (!want.empty()) {
-			std::string text = std::string(KindOf(g)) + " " + says[i];
-			std::transform(text.begin(), text.end(), text.begin(), ::tolower);
+			const std::string text = UiLanguage::searched(KindOf(g)) + " " + UiLanguage::searched(says[i]);
 			if (text.find(want) == std::string::npos)
 				continue;
 		}
@@ -2115,7 +2114,7 @@ void EveryGene() {
 		ImGui::TableSetupColumn("No.", ImGuiTableColumnFlags_WidthFixed, 40);
 		ImGui::TableSetupColumn("Kind", ImGuiTableColumnFlags_WidthFixed, 100);
 		ImGui::TableSetupColumn("What it does", ImGuiTableColumnFlags_WidthStretch);
-		ImGui::TableSetupColumn("From", ImGuiTableColumnFlags_WidthFixed, 74);
+		ImGui::TableSetupColumn("From", ImGuiTableColumnFlags_WidthFixed, UiLanguage::room(74, AGES, 4));
 		ImGui::TableSetupColumn("In", ImGuiTableColumnFlags_WidthFixed, 56);
 		ImGui::TableSetupColumn("Changed by", ImGuiTableColumnFlags_WidthFixed, 92);
 		ImGui::TableHeadersRow();

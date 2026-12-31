@@ -122,11 +122,11 @@ void filters() {
 	}
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Newest and oldest go by when each was earned. Those not earned yet come after.");
-	ImGui::SameLine(0, 14);
+	ImGuiUtils::SameLineIfRoom(ImGuiUtils::CheckboxWidth("Earned"), 14);
 	ImGui::Checkbox("Earned", &s_showEarned);
-	ImGui::SameLine(0, 10);
+	ImGuiUtils::SameLineIfRoom(ImGuiUtils::CheckboxWidth("Not yet"), 10);
 	ImGui::Checkbox("Not yet", &s_showNotYet);
-	ImGui::SameLine(0, 10);
+	ImGuiUtils::SameLineIfRoom(ImGuiUtils::CheckboxWidth("Secrets"), 10);
 	ImGui::Checkbox("Secrets", &s_showSecrets);
 }
 

@@ -79,12 +79,19 @@ void DrawTexture(Texture texture, ImVec2 p, float transparency) {
 		IM_COL32(255, 255, 255, transparency * 255));
 }
 
-ImFont* NurseryFont(int size) {
+ImFont* NurseryFont(int size, std::string_view text) {
 	char want[40];
 	snprintf(want, sizeof(want), "nursery %d", size);
 	for (ImFont* f : ImGui::GetIO().Fonts->Fonts)
-		if (f->ConfigData && strcmp(f->ConfigData->Name, want) == 0)
+		if (f->ConfigData && strcmp(f->ConfigData->Name, want) == 0) {
+			for (const char *p = text.data(), *end = p + text.size(); p < end;) {
+				unsigned int c = 0;
+				p += ImTextCharFromUtf8(&c, p, end);
+				if (c > ' ' && !f->FindGlyphNoFallback((ImWchar)c))
+					return nullptr;
+			}
 			return f;
+		}
 	return nullptr;
 }
 
@@ -150,6 +157,49 @@ void EndWindow() {
 	return ImGui::End();
 }
 
+std::vector<std::string> BreakableParts(const std::string& word) {
+	std::vector<std::string> parts(1);
+	unsigned int before = 0;
+	const char* const end = word.data() + word.size();
+	for (const char* p = word.data(); p < end;) {
+		unsigned int c = 0;
+		const int n = std::max(1, ImTextCharFromUtf8(&c, p, end));
+		if (before && ImGui::MayBreakBetween(before, c))
+			parts.emplace_back();
+		parts.back().append(p, n);
+		before = c, p += n;
+	}
+	return parts;
+}
+
+bool MayBreakBetween(const std::string& before, const std::string& after) {
+	if (before.empty() || after.empty())
+		return false;
+	size_t at = before.size() - 1;
+	while (at > 0 && (before[at] & 0xC0) == 0x80)
+		at--;
+	unsigned int a = 0, b = 0;
+	ImTextCharFromUtf8(&a, before.data() + at, before.data() + before.size());
+	ImTextCharFromUtf8(&b, after.data(), after.data() + after.size());
+	return ImGui::MayBreakBetween(a, b);
+}
+
+void SameLineIfRoom(float width, float gap) {
+	const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
+	if (gap < 0)
+		gap = ImGui::GetStyle().ItemSpacing.x;
+	if (ImGui::GetItemRectMax().x + gap + width <= right + 0.5f)
+		ImGui::SameLine(0, gap);
+}
+
+float CheckboxWidth(const char* label) {
+	return ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + ImGui::CalcTextSize(label, nullptr, true).x;
+}
+
+float WindowX(float x) {
+	return ImGui::g_Mirrored ? ImGui::GetIO().DisplaySize.x - x : x;
+}
+
 ImVec2 GameWindowPos() {
 	return ImGui::GetMainViewport()->Pos;
 }
@@ -178,6 +228,25 @@ void KeepRightEdge(const char* name) {
 		return;
 	}
 	was = now;
+}
+
+void KeepFirstPlaceInView(const char* name) {
+	static std::map<ImGuiID, bool> s_first; // (still where it opened by itself)
+	const ImGuiContext& g = *ImGui::GetCurrentContext();
+	const ImGuiWindow* w = ImGui::FindWindowByName(name);
+	if (!w) {
+		const ImGuiID id = ImHashStr(name);
+		s_first[id] = !ImGui::FindWindowSettingsByID(id);
+		return;
+	}
+	bool& first = s_first[w->ID];
+	if (g.MovingWindow && g.MovingWindow->RootWindow == w)
+		first = false;
+	if (!first || !w->Viewport || w->ViewportOwned)
+		return;
+	const float left = w->Viewport->Pos.x, right = left + w->Viewport->Size.x;
+	if (w->Pos.x + w->Size.x > right && w->Pos.x > left)
+		ImGui::SetNextWindowPos(ImVec2(std::max(left, right - w->Size.x), w->Pos.y), ImGuiCond_Always);
 }
 
 void ForgetOutsidePlaces() {

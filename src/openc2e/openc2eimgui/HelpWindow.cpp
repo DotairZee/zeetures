@@ -15,11 +15,21 @@
 //   **words** in gold; [[A topic]] or [[A topic|words]] links to it
 //
 // Player-visible: British spelling.
+//
+// In another language each text (a title, a paragraph) is looked up in
+// data/help/help-CODE.txt, whose form is that of the program's own languages
+// (UiLanguage.h), without {places}; what it lacks is shown in English. A
+// link names its topic in English there too: [[The hand|der Hand]], or
+// [[The hand]] for the topic's own title. Topics are asked for by their
+// English titles everywhere (OpenHelpTopic("Health Kit")).
 
 #include "HelpWindow.h"
 #include "creatures/Experiments.h"
 #include "Engine.h"
 #include "ImGuiUtils.h"
+#include "PixelText.h"
+#include "UiFont.h"
+#include "UiLanguage.h"
 
 #include "EmbeddedFiles.h"
 #include "common/Ascii.h"
@@ -30,6 +40,7 @@
 #include <fmt/core.h>
 #include <imgui.h>
 #include <imgui_internal.h>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -50,10 +61,11 @@ struct Line {
 	std::string show; // (what the step has the player press: HelpWindow.h)
 };
 struct Topic {
-	std::string title;
+	std::string title; // in English: what it is asked for by
 	std::string group;
 	std::vector<Line> lines;
 	std::string plain; // its whole text, lower case, for the search
+	std::string shownTitle, shownGroup; // in the player's language
 	// "@hidden-until cryolab" under its title: not shown (in the list, the
 	// search, links, or the arrows) until the Cryolab is unlocked in the
 	// world open (Experiments.h)
@@ -94,12 +106,14 @@ std::vector<Run> runsOf(const std::string& line) {
 				break;
 			}
 			flush();
-			std::string to = line.substr(k + 2, end - k - 2), shown = to;
+			std::string to = line.substr(k + 2, end - k - 2), shown;
 			if (size_t bar = to.find('|'); bar != std::string::npos) {
 				shown = to.substr(bar + 1);
 				to = to.substr(0, bar);
 			}
 			int topic = findTopic(to);
+			if (shown.empty())
+				shown = topic < 0 ? to : s_topics[topic].shownTitle;
 			if (topic < 0)
 				fmt::print(stderr, "Help: no topic called {}\n", to);
 			out.push_back({shown, strong, topic});
@@ -111,11 +125,57 @@ std::vector<Run> runsOf(const std::string& line) {
 	return out;
 }
 
+// the Help's texts in the language, by their English
+std::map<std::string, std::string> translations(const std::string& code) {
+	std::map<std::string, std::string> out;
+	const auto bytes = EmbeddedFile("help-" + code + ".txt");
+	const std::string text(bytes.begin(), bytes.end());
+	UiFontNeed(text);
+	auto plain = [](const std::string& s) { // (a line that starts with "#" or "@" has a "\\" before it, and a "\\" is doubled)
+		std::string p;
+		for (size_t i = 0; i < s.size(); i++)
+			p += s[i] == '\\' && i + 1 < s.size() ? s[++i] : s[i];
+		return p;
+	};
+	std::string english;
+	for (size_t at = 0; at < text.size();) {
+		const size_t nl = std::min(text.find('\n', at), text.size());
+		std::string line = text.substr(at, nl - at);
+		at = nl + 1;
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		if (line.empty() || line[0] == '#')
+			continue;
+		if (line[0] != '\t')
+			english = plain(line);
+		else if (!english.empty() && line.size() > 1)
+			out[english] = plain(line.substr(1)), english.clear();
+	}
+	return out;
+}
+
+// lower case, for the search (each letter as long as it was: the marks on
+// what was found are measured by it)
+std::string lower(std::string s) {
+	std::string out;
+	for (char32_t c : PixelText::decode(s)) {
+		const std::string was = PixelText::encode(c), low = PixelText::lower(was);
+		out += low.size() == was.size() ? low : was;
+	}
+	return out.size() == s.size() ? out : to_ascii_lowercase(s);
+}
+
 void load() {
-	static bool done = false;
-	if (done)
+	static std::string done; // the language it was read in
+	if (done == UiLanguage::current())
 		return;
-	done = true;
+	done = UiLanguage::current();
+	s_topics.clear();
+	const std::map<std::string, std::string> theirs = done == "en" ? std::map<std::string, std::string>() : translations(done);
+	auto in = [&](const std::string& english) {
+		const auto it = theirs.find(english);
+		return it == theirs.end() ? english : it->second;
+	};
 	auto bytes = EmbeddedFile("help-topics.md");
 	std::string text(bytes.begin(), bytes.end());
 	std::vector<std::pair<int, std::string>> raw; // topic, line
@@ -127,7 +187,7 @@ void load() {
 		if (!line.empty() && line.back() == '\r')
 			line.pop_back();
 		if (line.rfind("## ", 0) == 0) {
-			s_topics.push_back({line.substr(3), group, {}, {}});
+			s_topics.push_back({line.substr(3), group, {}, {}, in(line.substr(3)), in(group)});
 		} else if (line.rfind("@hidden-until ", 0) == 0 && !s_topics.empty()) {
 			s_topics.back().hiddenUntil = line.substr(14);
 		} else if (line.rfind("# ", 0) == 0)
@@ -155,14 +215,14 @@ void load() {
 			l.number = line.substr(0, dot + 1);
 			rest = line.substr(dot + 2);
 		}
-		l.runs = runsOf(rest);
+		l.runs = runsOf(in(rest));
 		for (auto& r : l.runs)
 			s_topics[t].plain += r.text;
 		s_topics[t].plain += "\n";
 		s_topics[t].lines.push_back(std::move(l));
 	}
 	for (auto& t : s_topics)
-		t.plain = to_ascii_lowercase(t.title + "\n" + t.plain);
+		t.plain = lower(UiLanguage::unmarked(t.title + "\n" + t.shownTitle + "\n" + t.plain));
 }
 
 bool s_open = false;
@@ -189,7 +249,7 @@ std::vector<std::string> searchWords() {
 			word += *p;
 		else {
 			if (!word.empty())
-				out.push_back(to_ascii_lowercase(word));
+				out.push_back(lower(word));
 			word.clear();
 		}
 		if (!*p)
@@ -212,17 +272,19 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 	struct Piece {
 		std::string text;
 		const Run* run;
-		bool space; // a space before it
+		bool space;  // a space before it
+		bool breaks; // a line may start with it
 	};
 	std::vector<Piece> pieces;
 	bool space = false;
 	for (auto& r : runs) {
 		std::string word;
 		auto flush = [&] {
-			if (!word.empty()) {
-				pieces.push_back({word, &r, space});
-				space = false;
-			}
+			if (!word.empty())
+				for (auto& part : ImGuiUtils::BreakableParts(word)) {
+					pieces.push_back({part, &r, space, space || (!pieces.empty() && ImGuiUtils::MayBreakBetween(pieces.back().text, part))});
+					space = false;
+				}
 			word.clear();
 		};
 		for (char ch : r.text) {
@@ -234,64 +296,131 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 		}
 		flush();
 	}
+	// In a right-to-left language, words in Latin letters that follow one
+	// another ("Creatures 2") are still read from left to right. The signs
+	// before and after them belong to the line, and become pieces of their own.
+	std::vector<char> latin(pieces.size()); // (such words, and what is between them)
+	if (ImGui::g_Mirrored) {
+		std::vector<Piece> cut;
+		for (auto& p : pieces) {
+			if (PixelText::lettersRun(p.text) >= 0) {
+				cut.push_back(p);
+				continue;
+			}
+			auto sign = [](char c) { return std::string_view(".,;:!?()[]\"'").find(c) != std::string_view::npos; };
+			size_t from = 0, to = p.text.size();
+			if (p.text.size() > 1 && p.text[0] != '.') // (.cob)
+				while (from < to && sign(p.text[from]))
+					from++;
+			while (to > from && sign(p.text[to - 1]))
+				to--;
+			if (from)
+				cut.push_back({p.text.substr(0, from), p.run, p.space, p.breaks});
+			cut.push_back({p.text.substr(from, to - from), p.run, from ? false : p.space, from ? false : p.breaks});
+			if (to < p.text.size())
+				cut.push_back({p.text.substr(to), p.run, false, false});
+		}
+		pieces = std::move(cut);
+		latin.assign(pieces.size(), 0);
+		for (size_t i = 0; i < pieces.size(); i++) {
+			if (PixelText::lettersRun(pieces[i].text) >= 0)
+				continue;
+			latin[i] = 1;
+			for (size_t j = i + 1; j < pieces.size(); j++) {
+				const int run = PixelText::lettersRun(pieces[j].text);
+				const bool number = run == 0 && pieces[j].text.find_first_of("0123456789") != std::string::npos;
+				if (run > 0)
+					break;
+				if (run < 0 || (number && latin[j - 1])) {
+					std::fill(latin.begin() + i, latin.begin() + j + 1, 1);
+					i = j;
+				}
+			}
+		}
+	}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const float width = std::max(80.0f, wide > 0 ? wide : ImGui::GetContentRegionAvail().x);
 	const float row = ImGui::GetTextLineHeight() + 3.0f;
 	const float gap = ImGui::CalcTextSize(" ").x;
+	// (Arabic letters are as wide as they are where they join)
+	auto wideness = [](const std::string& text) {
+		return ImGui::CalcTextSize(ImGui::g_Mirrored ? PixelText::encode(PixelText::joined(PixelText::decode(text))).c_str() : text.c_str()).x;
+	};
 	const ImVec2 origin = ImGui::GetCursorScreenPos();
-	const ImVec2 mouse = ImGui::GetMousePos();
 	const bool here = ImGui::IsWindowHovered();
 	int clicked = -1;
+	// where each goes
+	struct Place {
+		float x, y, w;
+		bool joined; // (the gap inside a link is underlined with it)
+	};
+	std::vector<Place> places(pieces.size());
 	float x = 0, y = 0;
 	for (size_t i = 0; i < pieces.size();) {
 		// this piece and those joined to it
 		size_t end = i + 1;
-		float w = ImGui::CalcTextSize(pieces[i].text.c_str()).x;
-		for (; end < pieces.size() && !pieces[end].space; end++)
-			w += ImGui::CalcTextSize(pieces[end].text.c_str()).x;
+		float w = wideness(pieces[i].text);
+		for (; end < pieces.size() && !pieces[end].breaks; end++)
+			w += wideness(pieces[end].text);
 		float before = x > 0 && pieces[i].space ? gap : 0;
 		if (x > 0 && x + before + w > width) {
+			if (ImGui::g_TextNarrow) { // (the check of the languages)
+				std::string line;
+				for (size_t k = i; k-- > 0 && places[k].y == y;)
+					line = pieces[k].text + line;
+				if (const size_t n = PixelText::decode(line).size(); n < 3)
+					ImGui::g_TextNarrow(line.data(), line.data() + line.size(), (float)n, width);
+			}
 			x = 0;
 			y += row;
 			before = 0;
 		}
-		// (the gap inside a link is underlined with it)
 		bool joined = before > 0 && i > 0 && pieces[i].run == pieces[i - 1].run && pieces[i].run->link >= 0;
 		x += before;
 		for (; i < end; i++) {
-			const Piece& p = pieces[i];
-			ImVec2 size = ImGui::CalcTextSize(p.text.c_str());
-			ImVec2 at(origin.x + x, origin.y + y);
-			if (measure) {
-				x += size.x;
-				continue;
-			}
-			std::string low = marks.empty() ? std::string() : to_ascii_lowercase(p.text);
+			const float size = wideness(pieces[i].text);
+			places[i] = {x, y, size, joined};
+			joined = false;
+			x += size;
+		}
+	}
+	if (measure) {
+		*measure = y + row;
+		return clicked;
+	}
+	for (size_t from = 0; from < pieces.size();) {
+		// one piece, or the Latin words of a row
+		size_t to = from + 1;
+		while (latin[from] && to < pieces.size() && latin[to] && places[to].y == places[from].y)
+			to++;
+		const ImGui::KeepLeftToRight kept(origin.x + places[from].x, origin.x + places[to - 1].x + places[to - 1].w, latin[from]);
+		const ImVec2 mouse = ImGui::GetMousePos();
+		for (; from < to; from++) {
+			const Piece& p = pieces[from];
+			const Place& place = places[from];
+			const ImVec2 at(origin.x + place.x, origin.y + place.y);
+			const float high = ImGui::GetTextLineHeight(), before = place.joined ? gap : 0;
+			std::string low = marks.empty() ? std::string() : lower(p.text);
 			for (auto& m : marks)
 				for (size_t f = low.find(m); f != std::string::npos; f = low.find(m, f + m.size())) {
-					float x0 = ImGui::CalcTextSize(p.text.substr(0, f).c_str()).x, x1 = ImGui::CalcTextSize(p.text.substr(0, f + m.size()).c_str()).x;
-					dl->AddRectFilled(ImVec2(at.x + x0 - 1, at.y), ImVec2(at.x + x1 + 1, at.y + size.y + 1), IM_COL32(120, 96, 20, 255), 2);
+					float x0 = wideness(p.text.substr(0, f)), x1 = wideness(p.text.substr(0, f + m.size()));
+					dl->AddRectFilled(ImVec2(at.x + x0 - 1, at.y), ImVec2(at.x + x1 + 1, at.y + high + 1), IM_COL32(120, 96, 20, 255), 2);
 				}
 			ImU32 colour = p.run->link >= 0 ? LINK : p.run->strong ? GOLD : plainColour;
 			if (p.run->link >= 0) {
-				float under = at.y + size.y;
-				dl->AddLine(ImVec2(at.x - (joined ? gap : 0), under), ImVec2(at.x + size.x, under), IM_COL32(240, 190, 90, 140));
-				if (here && mouse.x >= at.x - (joined ? gap : 0) && mouse.x < at.x + size.x && mouse.y >= at.y && mouse.y < at.y + row) {
+				float under = at.y + high;
+				dl->AddLine(ImVec2(at.x - before, under), ImVec2(at.x + place.w, under), IM_COL32(240, 190, 90, 140));
+				if (here && mouse.x >= at.x - before && mouse.x < at.x + place.w && mouse.y >= at.y && mouse.y < at.y + row) {
 					ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 					colour = IM_COL32(255, 255, 255, 255);
 					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 						clicked = p.run->link;
 				}
 			}
-			joined = false;
 			dl->AddText(at, colour, p.text.c_str());
-			x += size.x;
 		}
 	}
-	if (measure)
-		*measure = y + row;
-	else
-		ImGui::Dummy(ImVec2(width, y + row));
+	ImGui::Dummy(ImVec2(width, y + row));
 	return clicked;
 }
 
@@ -324,11 +453,13 @@ int drawLine(const Line& l, const std::vector<std::string>& marks) {
 	return clicked;
 }
 
+// (its text is in the player's language already: ImGui::TextAsIs)
 void drawTopic(const Topic& t, const std::vector<std::string>& marks) {
+	const ImGui::TextAsIs asIs;
 	ImGui::SetWindowFontScale(1.45f);
-	ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(GOLD), "%s", t.title.c_str());
+	ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(GOLD), "%s", t.shownTitle.c_str());
 	ImGui::SetWindowFontScale(1.0f);
-	ImGui::TextDisabled("%s", t.group.c_str());
+	ImGui::TextDisabled("%s", t.shownGroup.c_str());
 	ImGui::Separator();
 	ImGui::Spacing();
 	int to = -1;
@@ -390,6 +521,7 @@ void DrawHelpSection(const std::string& topic, int section) {
 	if (t < 0)
 		return;
 	int go = -1;
+	const ImGui::TextAsIs asIs;
 	const auto [from, to] = sectionOf(s_topics[t], section);
 	for (size_t i = from + 1; i < to; i++)
 		if (const int clicked = drawLine(s_topics[t].lines[i], {}); clicked >= 0)
@@ -443,14 +575,27 @@ float HelpStepWords(const std::string& topic, int section, int step, float width
 	if (!runs.empty() && runs[0].strong)
 		runs.erase(runs.begin());
 	if (!runs.empty()) // (a sentence of its own: "Layers: draw on ...")
-		if (const size_t first = runs[0].text.find_first_not_of(' '); first != std::string::npos)
-			runs[0].text[first] = (char)std::toupper((unsigned char)runs[0].text[first]);
+		if (const size_t first = runs[0].text.find_first_not_of(' '); first != std::string::npos) {
+			std::string& s = runs[0].text;
+			std::u32string letters = PixelText::decode(s.substr(first));
+			letters[0] = PixelText::upper(letters[0]);
+			if (UiLanguage::current() == "tr" && letters[0] == 'I' && s[first] == 'i')
+				letters[0] = 0x130; // (dotted)
+			s = s.substr(0, first) + PixelText::encode(letters);
+		}
 	float high = 0;
+	const ImGui::TextAsIs asIs;
 	drawRuns(runs, {}, 0, width, &high);
 	if (draw)
 		if (const int clicked = drawRuns(runs, {}, ImGui::GetColorU32(ImGuiCol_Text), width); clicked >= 0)
 			OpenHelpTopic(s_topics[clicked].title);
 	return high;
+}
+
+std::string HelpTopicTitle(const std::string& topic) {
+	load();
+	const int t = findTopic(topic);
+	return t < 0 ? topic : s_topics[t].shownTitle;
 }
 
 void SetHelpOpen(bool open) {
@@ -535,7 +680,7 @@ void DrawHelpWindow() {
 	};
 
 	// the topics, by group
-	ImGui::BeginChild("topics", ImVec2(256, 0), ImGuiChildFlags_None);
+	ImGui::BeginChild("topics", ImVec2(UiLanguage::current() == "en" ? 256 : 264, 0), ImGuiChildFlags_None);
 	ImGui::SetNextItemWidth(-ImGui::GetFrameHeight() - 4);
 	bool typed = ImGui::InputTextWithHint("##search", "Search the Help...", s_search, sizeof(s_search));
 	ImGui::SameLine(0, 4);
@@ -553,21 +698,22 @@ void DrawHelpWindow() {
 		if (!matches(t))
 			continue;
 		// (a title with the words in it is the likeliest one meant)
-		std::string title = to_ascii_lowercase(t.title);
+		std::string title = lower(UiLanguage::unmarked(t.shownTitle));
 		bool inTitle = !words.empty() && std::all_of(words.begin(), words.end(), [&](const std::string& w) { return title.find(w) != std::string::npos; });
-		if (first < 0 || (inTitle && to_ascii_lowercase(s_topics[first].title).find(words[0]) == std::string::npos))
+		if (first < 0 || (inTitle && lower(UiLanguage::unmarked(s_topics[first].shownTitle)).find(words[0]) == std::string::npos))
 			first = (int)i;
 		shown++;
+		const ImGui::TextAsIs asIs;
 		if (t.group != group) {
 			if (!group.empty())
 				ImGui::Spacing();
 			group = t.group;
-			ImGui::TextDisabled("%s", group.c_str());
+			ImGui::TextDisabled("%s", t.shownGroup.c_str());
 		}
 		ImGui::Indent(8);
 		if (inTitle)
 			ImGui::PushStyleColor(ImGuiCol_Text, GOLD);
-		if (ImGui::Selectable(t.title.c_str(), (int)i == s_topic))
+		if (ImGui::Selectable(fmt::format("{}##{}", t.shownTitle, t.title).c_str(), (int)i == s_topic))
 			goTo((int)i);
 		// (reached by a link or F1: brought into sight in the list)
 		if ((int)i == s_topic && s_in_list != s_topic) {
@@ -584,7 +730,7 @@ void DrawHelpWindow() {
 	ImGui::EndChild();
 	ImGui::EndChild();
 	// typing goes to the first topic found, unless this one has the words too
-	if (typed && !words.empty() && first >= 0 && (!matches(s_topics[s_topic]) || to_ascii_lowercase(s_topics[first].title).find(words[0]) != std::string::npos)) {
+	if (typed && !words.empty() && first >= 0 && (!matches(s_topics[s_topic]) || lower(UiLanguage::unmarked(s_topics[first].shownTitle)).find(words[0]) != std::string::npos)) {
 		s_topic = first; // (not a step for Back: it would be one for each letter)
 		s_to_top = true;
 	}

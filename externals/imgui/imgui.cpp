@@ -3622,6 +3622,76 @@ const char* ImGui::GetStyleColorName(ImGuiCol idx)
 // Also see imgui_draw.cpp for some more which have been reworked to not rely on ImGui:: context.
 //-----------------------------------------------------------------------------
 
+ImGui::TextShownFn ImGui::g_TextShown = NULL; // [ZEETURES]
+int ImGui::g_TextAsIs = 0;
+ImGui::TextCutFn ImGui::g_TextCut = NULL;
+ImGui::TextCutFn ImGui::g_TextNarrow = NULL;
+ImGui::TextDrawnFn ImGui::g_TextDrawn = NULL;
+ImGui::ItemPlacedFn ImGui::g_ItemPlaced = NULL;
+bool ImGui::g_Mirrored = false;
+ImGui::TextLineFn ImGui::g_TextLine = NULL;
+static ImGui::KeepLeftToRight* g_Kept = NULL;
+
+static void TurnMouse(float sum)
+{
+    ImGuiIO& io = ImGui::GetIO();
+    if (ImGui::IsMousePosValid(&io.MousePos))
+        io.MousePos.x = sum - io.MousePos.x;
+    if (ImGui::IsMousePosValid(&io.MousePosPrev))
+        io.MousePosPrev.x = sum - io.MousePosPrev.x;
+    io.MouseDelta.x = -io.MouseDelta.x;
+    for (ImVec2& p : io.MouseClickedPos)
+        p.x = sum - p.x;
+}
+
+void ImGui::KeepLeftToRight::Begin(ImDrawList* list, float x0, float x1, bool with_mouse)
+{
+    if (!g_Mirrored || g_Kept)
+        return;
+    g_Kept = this;
+    List = list;
+    Start = list->VtxBuffer.Size;
+    Sum = x0 + x1;
+    Mouse = with_mouse;
+    if (Mouse)
+        TurnMouse(Sum);
+}
+
+ImGui::KeepLeftToRight::KeepLeftToRight(float x0, float x1, bool on)
+{
+    if (on && g_Mirrored)
+        Begin(GetWindowDrawList(), x0, x1, true);
+}
+
+ImGui::KeepLeftToRight::KeepLeftToRight(ImDrawList* list, float x0, float x1, bool with_mouse)
+{
+    Begin(list, x0, x1, with_mouse);
+}
+
+void ImGui::KeepLeftToRight::End()
+{
+    if (g_Kept != this)
+        return;
+    g_Kept = NULL;
+    for (int i = Start; i < List->VtxBuffer.Size; i++)
+        List->VtxBuffer[i].pos.x = Sum - List->VtxBuffer[i].pos.x;
+    if (Mouse)
+        TurnMouse(Sum);
+}
+
+bool ImGui::IsMirroredHere(const ImDrawList* list)
+{
+    return g_Mirrored && !(g_Kept && g_Kept->List == list);
+}
+
+ImVec2 ImGui::ScreenMousePos()
+{
+    ImVec2 p = GetIO().MousePos;
+    if (g_Kept && g_Kept->Mouse && IsMousePosValid(&p))
+        p.x = g_Kept->Sum - p.x;
+    return p;
+}
+
 const char* ImGui::FindRenderedTextEnd(const char* text, const char* text_end)
 {
     const char* text_display_end = text;
@@ -3655,6 +3725,17 @@ void ImGui::RenderText(ImVec2 pos, const char* text, const char* text_end, bool 
 
     if (text != text_display_end)
     {
+        if (g_TextCut && !(window->Flags & ImGuiWindowFlags_HorizontalScrollbar)) // [ZEETURES] (past the edge of its window)
+        {
+            const float text_w = CalcTextSize(text, text_display_end, false, 0.0f).x;
+            if (pos.x + text_w > window->ClipRect.Max.x + 1.0f)
+            {
+                const char* shown = text;
+                const char* shown_end = text_display_end;
+                PassText(&shown, &shown_end);
+                g_TextCut(shown, shown_end, text_w, window->ClipRect.Max.x - pos.x);
+            }
+        }
         window->DrawList->AddText(g.Font, g.FontSize, pos, GetColorU32(ImGuiCol_Text), text, text_display_end);
         if (g.LogEnabled)
             LogRenderedText(&pos, text, text_display_end);
@@ -3686,6 +3767,8 @@ void ImGui::RenderTextClippedEx(ImDrawList* draw_list, const ImVec2& pos_min, co
 {
     // Perform CPU side clipping for single clipped element to avoid using scissor state
     ImVec2 pos = pos_min;
+    PassText(&text, &text_display_end); // [ZEETURES]
+    TextAsIs as_is;
     const ImVec2 text_size = text_size_if_known ? *text_size_if_known : CalcTextSize(text, text_display_end, false, 0.0f);
 
     const ImVec2* clip_min = clip_rect ? &clip_rect->Min : &pos_min;
@@ -3697,6 +3780,9 @@ void ImGui::RenderTextClippedEx(ImDrawList* draw_list, const ImVec2& pos_min, co
     // Align whole block. We should defer that to the better rendering function when we'll have support for individual line alignment.
     if (align.x > 0.0f) pos.x = ImMax(pos.x, pos.x + (pos_max.x - pos.x - text_size.x) * align.x);
     if (align.y > 0.0f) pos.y = ImMax(pos.y, pos.y + (pos_max.y - pos.y - text_size.y) * align.y);
+
+    if (g_TextCut && pos.x + text_size.x > clip_max->x + 1.0f) // [ZEETURES]
+        g_TextCut(text, text_display_end, text_size.x, clip_max->x - pos.x);
 
     // Render
     if (need_clipping)
@@ -3720,6 +3806,18 @@ void ImGui::RenderTextClipped(const ImVec2& pos_min, const ImVec2& pos_max, cons
 
     ImGuiContext& g = *GImGui;
     ImGuiWindow* window = g.CurrentWindow;
+    if (g_TextCut && !(window->Flags & ImGuiWindowFlags_HorizontalScrollbar)) // [ZEETURES] (its box is past the edge of its window)
+    {
+        const float text_w = text_size_if_known ? text_size_if_known->x : CalcTextSize(text, text_display_end, false, 0.0f).x;
+        const float text_x = pos_min.x + ImMax(0.0f, (pos_max.x - pos_min.x - text_w) * align.x);
+        if (text_x + text_w > window->ClipRect.Max.x + 1.0f && text_x + text_w <= pos_max.x + 1.0f)
+        {
+            const char* shown = text;
+            const char* shown_end = text_display_end;
+            PassText(&shown, &shown_end);
+            g_TextCut(shown, shown_end, text_w, window->ClipRect.Max.x - text_x);
+        }
+    }
     RenderTextClippedEx(window->DrawList, pos_min, pos_max, text, text_display_end, text_size_if_known, align, clip_rect);
     if (g.LogEnabled)
         LogRenderedText(&pos_min, text, text_display_end);
@@ -3733,6 +3831,8 @@ void ImGui::RenderTextEllipsis(ImDrawList* draw_list, const ImVec2& pos_min, con
     ImGuiContext& g = *GImGui;
     if (text_end_full == NULL)
         text_end_full = FindRenderedTextEnd(text);
+    PassText(&text, &text_end_full); // [ZEETURES]
+    TextAsIs as_is;
     const ImVec2 text_size = text_size_if_known ? *text_size_if_known : CalcTextSize(text, text_end_full, false, 0.0f);
 
     //draw_list->AddLine(ImVec2(pos_max.x, pos_min.y - 4), ImVec2(pos_max.x, pos_max.y + 4), IM_COL32(0, 0, 255, 255));
@@ -3741,6 +3841,8 @@ void ImGui::RenderTextEllipsis(ImDrawList* draw_list, const ImVec2& pos_min, con
     // FIXME: We could technically remove (last_glyph->AdvanceX - last_glyph->X1) from text_size.x here and save a few pixels.
     if (text_size.x > pos_max.x - pos_min.x)
     {
+        if (g_TextCut) // [ZEETURES]
+            g_TextCut(text, text_end_full, text_size.x, pos_max.x - pos_min.x);
         // Hello wo...
         // |       |   |
         // min   max   ellipsis_max
@@ -5975,6 +6077,21 @@ void ImGui::Render()
         for (ImDrawList* draw_list : draw_data->CmdLists)
             draw_list->_PopUnusedDrawCmd();
 
+        if (g_Mirrored) // [ZEETURES]
+        {
+            const float sum = draw_data->DisplayPos.x * 2.0f + draw_data->DisplaySize.x;
+            for (ImDrawList* draw_list : draw_data->CmdLists)
+            {
+                for (ImDrawVert& v : draw_list->VtxBuffer)
+                    v.pos.x = sum - v.pos.x;
+                for (ImDrawCmd& cmd : draw_list->CmdBuffer)
+                {
+                    const float x0 = cmd.ClipRect.x;
+                    cmd.ClipRect.x = sum - cmd.ClipRect.z;
+                    cmd.ClipRect.z = sum - x0;
+                }
+            }
+        }
         g.IO.MetricsRenderVertices += draw_data->TotalVtxCount;
         g.IO.MetricsRenderIndices += draw_data->TotalIdxCount;
     }
@@ -5998,6 +6115,7 @@ ImVec2 ImGui::CalcTextSize(const char* text, const char* text_end, bool hide_tex
     const float font_size = g.FontSize;
     if (text == text_display_end)
         return ImVec2(0.0f, font_size);
+    PassText(&text, &text_display_end); // [ZEETURES]
     ImVec2 text_size = font->CalcTextSizeA(font_size, FLT_MAX, wrap_width, text, text_display_end, NULL);
 
     // Round
@@ -11147,6 +11265,8 @@ bool ImGui::ItemAdd(const ImRect& bb, ImGuiID id, const ImRect* nav_bb_arg, ImGu
     if (id != 0)
     {
         KeepAliveID(id);
+        if (g_ItemPlaced) // [ZEETURES]
+            g_ItemPlaced(bb.Min, bb.Max);
 
         // Directional navigation processing
         // Runs prior to clipping early-out
@@ -11307,6 +11427,10 @@ void ImGui::SameLine(float offset_from_start_x, float spacing_w)
         if (spacing_w < 0.0f)
             spacing_w = 0.0f;
         window->DC.CursorPos.x = window->Pos.x - window->Scroll.x + offset_from_start_x + spacing_w + window->DC.GroupOffset.x + window->DC.ColumnsOffset.x;
+        // [ZEETURES] a translated text may be longer than the gap left for it: what follows never starts on it (but may
+        // on an item as wide as the window, which it is meant to lie on)
+        if (g_TextShown && window->DC.CursorPosPrevLine.x < window->WorkRect.Max.x - 1.0f)
+            window->DC.CursorPos.x = ImMax(window->DC.CursorPos.x, window->DC.CursorPosPrevLine.x + 5.0f);
         window->DC.CursorPos.y = window->DC.CursorPosPrevLine.y;
     }
     else
@@ -12129,7 +12253,7 @@ void ImGui::OpenPopupEx(ImGuiID id, ImGuiPopupFlags popup_flags)
     popup_ref.OpenFrameCount = g.FrameCount;
     popup_ref.OpenParentId = parent_window->IDStack.back();
     popup_ref.OpenPopupPos = NavCalcPreferredRefPos();
-    popup_ref.OpenMousePos = IsMousePosValid(&g.IO.MousePos) ? g.IO.MousePos : popup_ref.OpenPopupPos;
+    popup_ref.OpenMousePos = IsMousePosValid(&g.IO.MousePos) ? ScreenMousePos() : popup_ref.OpenPopupPos;
 
     IMGUI_DEBUG_LOG_POPUP("[popup] OpenPopupEx(0x%08X)\n", id);
     if (g.OpenPopupStack.Size < current_stack_size + 1)
@@ -13519,7 +13643,7 @@ static ImVec2 ImGui::NavCalcPreferredRefPos()
         // Mouse (we need a fallback in case the mouse becomes invalid after being used)
         // The +1.0f offset when stored by OpenPopupEx() allows reopening this or another popup (same or another mouse button) while not moving the mouse, it is pretty standard.
         // In theory we could move that +1.0f offset in OpenPopupEx()
-        ImVec2 p = IsMousePosValid(&g.IO.MousePos) ? g.IO.MousePos : g.MouseLastValidPos;
+        ImVec2 p = IsMousePosValid(&g.IO.MousePos) ? ScreenMousePos() : g.MouseLastValidPos; // [ZEETURES]
         return ImVec2(p.x + 1.0f, p.y);
     }
     else
@@ -16461,7 +16585,10 @@ void ImGui::UpdatePlatformWindows()
             {
                 char title_end_backup_c = *title_end;
                 *title_end = 0; // Cut existing buffer short instead of doing an alloc/free, no small gain.
-                g.PlatformIO.Platform_SetWindowTitle(viewport, title_begin);
+                const char* title_shown = title_begin; // [ZEETURES]
+                const char* title_shown_end = NULL;
+                PassText(&title_shown, &title_shown_end);
+                g.PlatformIO.Platform_SetWindowTitle(viewport, title_shown); // (what a TextShownFn returns ends with a zero)
                 *title_end = title_end_backup_c;
                 viewport->LastNameHash = title_hash;
             }

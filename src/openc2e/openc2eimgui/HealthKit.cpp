@@ -46,6 +46,7 @@
 #include "fileformats/ImageUtils.h"
 #include "fileformats/c2cobfile.h"
 #include "common/backend/Backend.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <cmath>
@@ -182,8 +183,9 @@ static void IllnessCard(c2Creature* c, const Disease::Strain& s, const Disease::
 	ImGui::PushID(ill.strain);
 	KitBeginCard("illness card", ImVec2(W, 0));
 	if (ImGui::BeginTable("card", 2, ImGuiTableFlags_SizingFixedFit)) {
-		ImGui::TableSetupColumn("what", ImGuiTableColumnFlags_WidthFixed, 74);
-		ImGui::TableSetupColumn("text", ImGuiTableColumnFlags_WidthFixed, W - 74 - 40);
+		const float whatW = UiLanguage::room(74, {"Symptom", "Germ", "Recovery"}, 2);
+		ImGui::TableSetupColumn("what", ImGuiTableColumnFlags_WidthFixed, whatW);
+		ImGui::TableSetupColumn("text", ImGuiTableColumnFlags_WidthFixed, W - whatW - 40);
 		auto row = [](const char* label, const std::string& text) {
 			if (text.empty())
 				return;
@@ -563,7 +565,8 @@ static void BodyPage() {
 			tip += fmt::format("{}{}: {} cop{}. {}", tip.empty() ? "" : "\n", l.name, n, n == 1 ? "y" : "ies", l.description);
 			if (std::string(l.key) == "speckled") { // (its boldness, from print depth too)
 				const int d = Heredity::copies(mon, "printdepth");
-				tip += fmt::format("\nPrint depth: {} cop{}, so the print is {}.", d, d == 1 ? "y" : "ies", Heredity::Morphs::printWord(Heredity::Morphs::printStrength(mon)));
+				const char* const look = Heredity::Morphs::printIs(Heredity::Morphs::printStrength(mon));
+				tip += fmt::format("\nPrint depth: {} cop{}, {}.", d, d == 1 ? "y" : "ies", look);
 			}
 			if (std::string(l.key) == "monochrome") // (its tone, from the tone genes)
 				tip += fmt::format("\nTone genes (two copies of one show): brown {}, dilute {}, red {}, so the tone is {}.", Heredity::copies(mon, "tonebrown"),

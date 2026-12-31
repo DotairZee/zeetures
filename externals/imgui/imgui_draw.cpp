@@ -1667,6 +1667,8 @@ void ImDrawList::AddBezierQuadratic(const ImVec2& p1, const ImVec2& p2, const Im
     PathStroke(col, 0, thickness);
 }
 
+static bool s_TextDrawnDirectly = false; // [ZEETURES] (by a page itself, not by one of ImGui's own widgets, which say so themselves when cut)
+
 void ImDrawList::AddText(ImFont* font, float font_size, const ImVec2& pos, ImU32 col, const char* text_begin, const char* text_end, float wrap_width, const ImVec4* cpu_fine_clip_rect)
 {
     if ((col & IM_COL32_A_MASK) == 0)
@@ -1675,6 +1677,7 @@ void ImDrawList::AddText(ImFont* font, float font_size, const ImVec2& pos, ImU32
     // Accept null ranges
     if (text_begin == text_end || text_begin[0] == 0)
         return;
+    ImGui::PassText(&text_begin, &text_end); // [ZEETURES]
     if (text_end == NULL)
         text_end = text_begin + strlen(text_begin);
 
@@ -1694,12 +1697,24 @@ void ImDrawList::AddText(ImFont* font, float font_size, const ImVec2& pos, ImU32
         clip_rect.z = ImMin(clip_rect.z, cpu_fine_clip_rect->z);
         clip_rect.w = ImMin(clip_rect.w, cpu_fine_clip_rect->w);
     }
+    if (ImGui::g_TextDrawn) // [ZEETURES]
+        ImGui::g_TextDrawn(text_begin, text_end, pos, clip_rect);
+    if (s_TextDrawnDirectly && ImGui::g_TextCut && pos.x < clip_rect.z && pos.y < clip_rect.w && pos.y + font_size > clip_rect.y) // [ZEETURES] (past the edge of what it is drawn on)
+        if (const ImGuiWindow* window = ImGui::GetCurrentWindowRead(); window && !(window->Flags & ImGuiWindowFlags_HorizontalScrollbar))
+        {
+            s_TextDrawnDirectly = false;
+            const float text_w = ImGui::CalcTextSize(text_begin, text_end).x;
+            if (pos.x + text_w > clip_rect.z + 1.0f)
+                ImGui::g_TextCut(text_begin, text_end, text_w, clip_rect.z - pos.x);
+        }
     font->RenderText(this, font_size, pos, col, clip_rect, text_begin, text_end, wrap_width, cpu_fine_clip_rect != NULL);
 }
 
 void ImDrawList::AddText(const ImVec2& pos, ImU32 col, const char* text_begin, const char* text_end)
 {
+    s_TextDrawnDirectly = true; // [ZEETURES]
     AddText(NULL, 0.0f, pos, col, text_begin, text_end);
+    s_TextDrawnDirectly = false; // [ZEETURES]
 }
 
 void ImDrawList::AddImage(ImTextureID user_texture_id, const ImVec2& p_min, const ImVec2& p_max, const ImVec2& uv_min, const ImVec2& uv_max, ImU32 col)
@@ -1712,7 +1727,10 @@ void ImDrawList::AddImage(ImTextureID user_texture_id, const ImVec2& p_min, cons
         PushTextureID(user_texture_id);
 
     PrimReserve(6, 4);
-    PrimRectUV(p_min, p_max, uv_min, uv_max, col);
+    if (ImGui::IsMirroredHere(this)) // [ZEETURES]
+        PrimRectUV(p_min, p_max, ImVec2(uv_max.x, uv_min.y), ImVec2(uv_min.x, uv_max.y), col);
+    else
+        PrimRectUV(p_min, p_max, uv_min, uv_max, col);
 
     if (push_texture_id)
         PopTextureID();
@@ -1754,7 +1772,10 @@ void ImDrawList::AddImageRounded(ImTextureID user_texture_id, const ImVec2& p_mi
     PathRect(p_min, p_max, rounding, flags);
     PathFillConvex(col);
     int vert_end_idx = VtxBuffer.Size;
-    ImGui::ShadeVertsLinearUV(this, vert_start_idx, vert_end_idx, p_min, p_max, uv_min, uv_max, true);
+    if (ImGui::IsMirroredHere(this)) // [ZEETURES]
+        ImGui::ShadeVertsLinearUV(this, vert_start_idx, vert_end_idx, p_min, p_max, ImVec2(uv_max.x, uv_min.y), ImVec2(uv_min.x, uv_max.y), true);
+    else
+        ImGui::ShadeVertsLinearUV(this, vert_start_idx, vert_end_idx, p_min, p_max, uv_min, uv_max, true);
 
     if (push_texture_id)
         PopTextureID();
@@ -3937,6 +3958,48 @@ static inline const char* CalcWordWrapNextLineStartA(const char* text, const cha
 // Simple word-wrapping for English, not full-featured. Please submit failing cases!
 // This will return the next location to wrap from. If no wrapping if necessary, this will fast-forward to e.g. text_end.
 // FIXME: Much possible improvements (don't cut things like "word !", "word!!!" but cut within "word,,,,", more sensible support for punctuations, support for Unicode punctuations, etc.)
+// [ZEETURES] (imgui.h)
+bool ImGui::MayBreakBetween(unsigned int before, unsigned int after)
+{
+    if (before == 0x200B)
+        return true;
+    if (before < 0x2018 && after < 0x2018)
+        return false;
+    auto wide = [](unsigned int c) { return (c >= 0x2E80 && c < 0xA000) || (c >= 0xF900 && c < 0xFB00) || (c >= 0xFF01 && c < 0xFFE7); }; // (Hangul has blanks between words)
+    if (!wide(before) && !wide(after))
+        return false;
+    static const ImWchar not_first[] = { '.', ',', ';', ':', '!', '?', ')', ']', '}', '%', '"', '\'', 0xBB, 0x2019, 0x201D, 0x2026, 0x3001, 0x3002, 0x3005, 0x3009, 0x300B, 0x300D, 0x300F, 0x3011, 0x3015, 0x3017, 0x3041, 0x3043, 0x3045, 0x3047, 0x3049, 0x3063, 0x3083, 0x3085, 0x3087, 0x308E, 0x30A1, 0x30A3, 0x30A5, 0x30A7, 0x30A9, 0x30C3, 0x30E3, 0x30E5, 0x30E7, 0x30EE, 0x30FB, 0x30FC, 0xFF01, 0xFF05, 0xFF09, 0xFF0C, 0xFF0E, 0xFF1A, 0xFF1B, 0xFF1F, 0xFF3D, 0xFF5D };
+    static const ImWchar not_last[] = { '(', '[', '{', '"', '\'', 0xAB, 0x2018, 0x201C, 0x3008, 0x300A, 0x300C, 0x300E, 0x3010, 0x3014, 0x3016, 0xFF08, 0xFF3B, 0xFF5B };
+    for (ImWchar c : not_first)
+        if (c == after)
+            return false;
+    for (ImWchar c : not_last)
+        if (c == before)
+            return false;
+    return true;
+}
+
+// [ZEETURES] tells the check of a line ending at 's' that has only one or two letters
+static void TellIfNarrow(const char* text, const char* s, const char* text_end, float wrap_width)
+{
+    for (const char* p = s; p > text; p--)
+        if (p[-1] == '\n') // (the last of several lines)
+        {
+            text = p;
+            break;
+        }
+    int letters = 0;
+    for (const char* p = text; p < s && letters < 3; )
+    {
+        unsigned int c = 0;
+        p += ImMax(1, ImTextCharFromUtf8(&c, p, text_end));
+        if (c > ' ' && c != 0x200B && !(c >= 0x300 && c < 0x370) && !(c == 0x0E31 || (c >= 0x0E34 && c <= 0x0E3A) || (c >= 0x0E47 && c <= 0x0E4E))) // (marks over and under a letter)
+            letters++;
+    }
+    if (letters == 1 || letters == 2)
+        ImGui::g_TextNarrow(text, text_end, (float)letters, wrap_width);
+}
+
 const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const char* text_end, float wrap_width)
 {
     // For references, possible wrap point marked with ^
@@ -3958,6 +4021,7 @@ const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const c
     const char* word_end = text;
     const char* prev_word_end = NULL;
     bool inside_word = true;
+    unsigned int prev_c = 0; // [ZEETURES]
 
     const char* s = text;
     IM_ASSERT(text_end != NULL);
@@ -4000,6 +4064,8 @@ const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const c
         }
         else
         {
+            if (inside_word && s > text && ImGui::MayBreakBetween(prev_c, c)) // [ZEETURES]
+                inside_word = false, word_end = s; // (a line may end here: the last such place, if the next letter does not fit)
             word_width += char_width;
             if (inside_word)
             {
@@ -4022,9 +4088,12 @@ const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const c
             // Words that cannot possibly fit within an entire line will be cut anywhere.
             if (word_width < wrap_width)
                 s = prev_word_end ? prev_word_end : word_end;
+            if (ImGui::g_TextNarrow) // [ZEETURES]
+                TellIfNarrow(text, s == text ? s + 1 : s, text_end, wrap_width);
             break;
         }
 
+        prev_c = c; // [ZEETURES]
         s = next_s;
     }
 
@@ -4125,7 +4194,8 @@ void ImFont::RenderChar(ImDrawList* draw_list, float size, const ImVec2& pos, Im
     float x = IM_TRUNC(pos.x);
     float y = IM_TRUNC(pos.y);
     draw_list->PrimReserve(6, 4);
-    draw_list->PrimRectUV(ImVec2(x + glyph->X0 * scale, y + glyph->Y0 * scale), ImVec2(x + glyph->X1 * scale, y + glyph->Y1 * scale), ImVec2(glyph->U0, glyph->V0), ImVec2(glyph->U1, glyph->V1), col);
+    const bool turned = ImGui::IsMirroredHere(draw_list); // [ZEETURES]
+    draw_list->PrimRectUV(ImVec2(x + glyph->X0 * scale, y + glyph->Y0 * scale), ImVec2(x + glyph->X1 * scale, y + glyph->Y1 * scale), ImVec2(turned ? glyph->U1 : glyph->U0, glyph->V0), ImVec2(turned ? glyph->U0 : glyph->U1, glyph->V1), col);
 }
 
 // Note: as with every ImDrawList drawing function, this expects that the font atlas texture is bound.
@@ -4142,6 +4212,39 @@ void ImFont::RenderText(ImDrawList* draw_list, float size, const ImVec2& pos, Im
 
     const float scale = size / FontSize;
     const float line_height = FontSize * scale;
+
+    // [ZEETURES] each line in the order its letters are laid
+    const bool turned = ImGui::IsMirroredHere(draw_list);
+    static bool in_line = false;
+    if (ImGui::g_Mirrored && ImGui::g_TextLine && !in_line)
+    {
+        in_line = true;
+        for (const char* s = text_begin; s < text_end && y <= clip_rect.w; y += line_height)
+        {
+            const char* line_end = (const char*)memchr(s, '\n', text_end - s);
+            if (line_end == NULL)
+                line_end = text_end;
+            const char* eol = line_end;
+            if (wrap_width > 0.0f)
+                eol = CalcWordWrapPositionA(scale, s, line_end, wrap_width);
+            if (eol == s && eol < line_end)
+            {
+                unsigned int c;
+                eol = ImMin(line_end, s + ImMax(1, ImTextCharFromUtf8(&c, s, line_end)));
+            }
+            if (y + line_height >= clip_rect.y && eol > s)
+            {
+                const char* line = s;
+                const char* laid_end = eol;
+                ImGui::g_TextLine(&line, &laid_end, !turned);
+                RenderText(draw_list, size, ImVec2(x, y), col, clip_rect, line, laid_end, 0.0f, cpu_fine_clip);
+            }
+            s = eol < line_end ? CalcWordWrapNextLineStartA(eol, text_end) : ImMin(line_end + 1, text_end);
+        }
+        in_line = false;
+        return;
+    }
+
     const float origin_x = x;
     const bool word_wrap_enabled = (wrap_width > 0.0f);
 
@@ -4286,6 +4389,9 @@ void ImFont::RenderText(ImDrawList* draw_list, float size, const ImVec2& pos, Im
                     }
                 }
 
+                if (turned) // [ZEETURES]
+                    ImSwap(u1, u2);
+
                 // Support for untinted glyphs
                 ImU32 glyph_col = glyph->Colored ? col_untinted : col;
 
@@ -4371,6 +4477,7 @@ void ImGui::RenderBullet(ImDrawList* draw_list, ImVec2 pos, ImU32 col)
 
 void ImGui::RenderCheckMark(ImDrawList* draw_list, ImVec2 pos, ImU32 col, float sz)
 {
+    KeepLeftToRight kept(draw_list, pos.x, pos.x + sz, false); // [ZEETURES]
     float thickness = ImMax(sz / 5.0f, 1.0f);
     sz -= thickness * 0.5f;
     pos += ImVec2(thickness * 0.25f, thickness * 0.25f);

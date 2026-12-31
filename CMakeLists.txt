@@ -327,6 +327,12 @@ add_library(openc2e_core OBJECT
 	${GEN}/embedded_files.cpp
 	${GEN}/embedded_additions.cpp
 	${GEN}/embedded_wordlists.cpp
+	${GEN}/embedded_languages.cpp
+	src/openc2e/UiLanguage.cpp
+	src/openc2e/UiLanguageBoxes.cpp
+	src/openc2e/UiLanguageCatalogue.cpp
+	src/openc2e/UiLanguageGame.cpp
+	src/openc2e/UiTour.cpp
 	src/openc2e/Additions.cpp
 	src/openc2e/C1Layer.cpp
 	src/openc2e/HandMovable.cpp
@@ -524,6 +530,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/AchievementsKit.cpp
 	src/openc2e/openc2eimgui/CryolabKit.cpp
 	src/openc2e/openc2eimgui/HelpWindow.cpp
+	src/openc2e/openc2eimgui/LanguageWindow.cpp
 	src/openc2e/openc2eimgui/TipOfTheDay.cpp
 	src/openc2e/openc2eimgui/Updater.cpp
 	src/openc2e/openc2eimgui/ScienceKit.cpp
@@ -597,6 +604,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/SlotBoxTest.cpp
 	src/openc2e/tests/ClipFramesTest.cpp
 	src/openc2e/tests/WordWrapTest.cpp
+	src/openc2e/tests/UiLanguageTest.cpp
 	src/openc2e/tests/TextMenuTest.cpp
 	src/openc2e/tests/KeptWidthTest.cpp
 	src/openc2e/tests/RenderOrderTest.cpp
@@ -735,11 +743,21 @@ set(EMBEDDED_FILES
 	${SRC}/data/fonts/fixed-6x13.zpf
 	${SRC}/data/fonts/unifont-part.zpf
 	${SRC}/CITATIONS.md)
+# (the Help in other languages: help-de.txt; each in a source of its own, as
+# all of them in one are too much for some compilers)
+file(GLOB HELP_LANGUAGE_FILES CONFIGURE_DEPENDS ${SRC}/data/help/help-*.txt)
+list(SORT HELP_LANGUAGE_FILES)
+set(HELP_LANGUAGE_SOURCES)
+foreach(f ${HELP_LANGUAGE_FILES})
+	get_filename_component(name ${f} NAME_WE)
+	list(APPEND HELP_LANGUAGE_SOURCES ${GEN}/embedded_files_${name}.cpp)
+endforeach()
 add_custom_command(
-	OUTPUT ${GEN}/embedded_files.cpp
-	COMMAND ${Python_EXECUTABLE} scripts/embed_files.py ${GEN}/embedded_files.cpp ${EMBEDDED_FILES}
-	DEPENDS scripts/embed_files.py ${EMBEDDED_FILES}
+	OUTPUT ${GEN}/embedded_files.cpp ${HELP_LANGUAGE_SOURCES}
+	COMMAND ${Python_EXECUTABLE} scripts/embed_files.py ${GEN}/embedded_files.cpp ${EMBEDDED_FILES} --apart ${HELP_LANGUAGE_FILES}
+	DEPENDS scripts/embed_files.py ${EMBEDDED_FILES} ${HELP_LANGUAGE_FILES}
 	WORKING_DIRECTORY ${SRC})
+target_sources(openc2e_core PRIVATE ${HELP_LANGUAGE_SOURCES})
 
 # Zeetures's world additions (additions/: the scripts run after a C2 world
 # loads, and the text files read with them), built into the program
@@ -759,6 +777,22 @@ add_custom_command(
 	COMMAND ${Python_EXECUTABLE} scripts/embed_files.py ${GEN}/embedded_wordlists.cpp --func EmbeddedWordList ${WORDLIST_FILES}
 	DEPENDS scripts/embed_files.py ${WORDLIST_FILES}
 	WORKING_DIRECTORY ${SRC})
+
+# the program's own text in other languages (data/languages; UiLanguage.h),
+# built in, a source for each
+file(GLOB LANGUAGE_FILES CONFIGURE_DEPENDS ${SRC}/data/languages/*.txt)
+list(SORT LANGUAGE_FILES)
+set(LANGUAGE_SOURCES)
+foreach(f ${LANGUAGE_FILES})
+	get_filename_component(name ${f} NAME_WE)
+	list(APPEND LANGUAGE_SOURCES ${GEN}/embedded_languages_${name}.cpp)
+endforeach()
+add_custom_command(
+	OUTPUT ${GEN}/embedded_languages.cpp ${LANGUAGE_SOURCES}
+	COMMAND ${Python_EXECUTABLE} scripts/embed_files.py ${GEN}/embedded_languages.cpp --func EmbeddedLanguage --apart ${LANGUAGE_FILES}
+	DEPENDS scripts/embed_files.py ${LANGUAGE_FILES}
+	WORKING_DIRECTORY ${SRC})
+target_sources(openc2e_core PRIVATE ${LANGUAGE_SOURCES})
 
 # Zeetures's own sprites for the world additions (art/sprites, drawn from
 # scratch; and in art/sprites/eemfoo, Creatures 1 community objects' own

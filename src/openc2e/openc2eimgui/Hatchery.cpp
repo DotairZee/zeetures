@@ -53,6 +53,7 @@
 #include "fileformats/c16Image.h"
 #include "fileformats/pngImage.h"
 #include "EmbeddedFiles.h"
+#include "UiLanguage.h"
 #include "common/io/SpanReader.h"
 #include "common/backend/Backend.h"
 #include "creatures/BreedSlots.h"
@@ -687,6 +688,7 @@ struct NurseryLabel {
 };
 static std::map<std::pair<std::string, bool>, NurseryLabel> s_labels;
 
+// (of a breed's name, which is no text of the program's)
 static float TextWidth(ImFont* f, const std::string& s) {
 	return f->CalcTextSizeA(f->FontSize, FLT_MAX, 0, s.c_str()).x;
 }
@@ -694,8 +696,8 @@ static float TextWidth(ImFont* f, const std::string& s) {
 static std::vector<std::string> WrapWords(const std::string& name, ImFont* f, float maxw) {
 	std::vector<std::string> lines;
 	std::string cur, word;
-	auto flush = [&](const std::string& w) {
-		std::string t = cur.empty() ? w : cur + " " + w;
+	auto flush = [&](const std::string& w, bool space) {
+		std::string t = cur.empty() ? w : cur + (space ? " " : "") + w;
 		if (cur.empty() || TextWidth(f, t) <= maxw)
 			cur = t;
 		else {
@@ -705,8 +707,11 @@ static std::vector<std::string> WrapWords(const std::string& name, ImFont* f, fl
 	};
 	for (char c : name + " ") {
 		if (c == ' ') {
-			if (!word.empty())
-				flush(word);
+			if (!word.empty()) {
+				bool space = true;
+				for (auto& part : ImGuiUtils::BreakableParts(word))
+					flush(part, space), space = false;
+			}
 			word.clear();
 		} else
 			word += c;
@@ -724,10 +729,11 @@ static const NurseryLabel& GetLabel(const std::string& name, bool lit) {
 	auto key = std::make_pair(name, lit);
 	if (auto it = s_labels.find(key); it != s_labels.end())
 		return it->second;
+	UiLanguage::keep(name);
 	NurseryLabel L;
 	const float maxw = 64;
 	for (int size : {11, 10, 9, 8}) {
-		ImFont* f = NurseryFont(size);
+		ImFont* f = NurseryFont(size, name);
 		L.font = f ? f : ImGui::GetFont();
 		L.lines = WrapWords(name, L.font, f ? maxw : 80);
 		bool fits = L.lines.size() <= 2;
@@ -780,6 +786,7 @@ static void DrawLabel(ImDrawList* dl, const std::string& name, bool lit, float c
 	ImVec2 p(std::floor(cx - L.w / 2.f), std::floor(top));
 	dl->AddImage(L.tex.as<ImTextureID>(), p + ImVec2(2, 2), p + ImVec2(L.w + 2, L.h + 2), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(0, 0, 0, 115));
 	dl->AddImage(L.tex.as<ImTextureID>(), p, p + ImVec2(L.w, L.h));
+	const ImGui::TextAsIs asIs;
 	for (size_t i = 0; i < L.lines.size(); i++) {
 		float lw = TextWidth(L.font, L.lines[i]);
 		dl->AddText(L.font, L.font->FontSize, ImVec2(std::floor(p.x + (L.w - lw) / 2), p.y + 5 + i * L.lineh), IM_COL32(78, 54, 32, 225), L.lines[i].c_str());
@@ -853,8 +860,8 @@ static bool EggMatches(const C2EggInfo& egg) {
 		return false;
 	if (!s_search[0])
 		return true;
-	std::string q = to_ascii_lowercase(std::string(s_search));
-	return to_ascii_lowercase(egg.breed).find(q) != std::string::npos || to_ascii_lowercase(egg.label).find(q) != std::string::npos;
+	std::string q = UiLanguage::forSearch(s_search);
+	return UiLanguage::searched(egg.breed).find(q) != std::string::npos || UiLanguage::searched(egg.label).find(q) != std::string::npos;
 }
 
 // the eggs on a shelf that match the search, in the chosen order
@@ -914,13 +921,20 @@ static float DrawShelves(float NW, float NH) {
 		if (items.empty())
 			continue;
 		// the heading
-		ImFont* hf = NurseryFont(15);
-		const char* title = ShelfTitle(g);
-		if (hf)
-			dl->AddText(hf, hf->FontSize, ImVec2(x0 + 14, y), kGold, title);
-		else
-			dl->AddText(ImVec2(x0 + 14, y), kGold, title);
-		float tw = hf ? TextWidth(hf, title) : ImGui::CalcTextSize(title).x;
+		std::string titles;
+		for (int k = 0; k <= 3; k++)
+			titles += UiLanguage::shown(ShelfTitle(k));
+		ImFont* hf = NurseryFont(15, titles); // (all of them in the same)
+		const std::string title = UiLanguage::shown(ShelfTitle(g));
+		float tw = 0;
+		{
+			const ImGui::TextAsIs asIs;
+			if (hf)
+				dl->AddText(hf, hf->FontSize, ImVec2(x0 + 14, y), kGold, title.c_str());
+			else
+				dl->AddText(ImVec2(x0 + 14, y + 2), kGold, title.c_str());
+			tw = hf ? TextWidth(hf, title) : ImGui::CalcTextSize(title.c_str()).x;
+		}
 		std::string count = fmt::format("{} breed{}", items.size(), items.size() == 1 ? "" : "s");
 		dl->AddText(ImVec2(x0 + 22 + tw, y + 3), kDim, count.c_str());
 		y += 18;
@@ -1111,7 +1125,7 @@ static void CardRow(const char* key, const std::string& value, float CW) {
 	ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(kDim));
 	ImGui::TextUnformatted(key);
 	ImGui::PopStyleColor();
-	ImGui::SameLine(90);
+	ImGui::SameLine(UiLanguage::room(74, {"Sex", "Genome", "By", "Sprites"}) + 16);
 	ImGui::PushTextWrapPos(CW - 16);
 	ImGui::TextUnformatted(value.c_str());
 	ImGui::PopTextWrapPos();
@@ -1180,7 +1194,8 @@ static void DrawCard(float CW, float NH) {
 	ImGui::SetCursorPos(ImVec2(0, 134));
 	ImGui::BeginChild("details", ImVec2(CW - 2, std::max(60.0f, footY - 134 - 4)), ImGuiChildFlags_None, ImGuiWindowFlags_None);
 	ImGui::SetCursorPos(ImVec2(16, 0));
-	if (ImFont* f = NurseryFont(17)) {
+	ImGui::g_TextAsIs++;
+	if (ImFont* f = NurseryFont(17, egg.breed)) {
 		ImGui::PushFont(f);
 		ImGui::PushTextWrapPos(CW - 16);
 		ImGui::TextUnformatted(egg.breed.c_str());
@@ -1188,6 +1203,7 @@ static void DrawCard(float CW, float NH) {
 		ImGui::PopFont();
 	} else
 		ImGui::TextUnformatted(egg.breed.c_str());
+	ImGui::g_TextAsIs--;
 	ImGui::SetCursorPosX(16);
 	std::string sub;
 	if (b)
@@ -1311,7 +1327,18 @@ static void DrawNursery() {
 		ImGui::SameLine();
 	}
 	ImGui::PopStyleVar();
-	ImGui::SetNextItemWidth(150);
+	auto eggs = KitUnhatchedEggs();
+	std::string find = eggs.empty() ? "No eggs in the world" : fmt::format("Find eggs in world ({})", eggs.size());
+	const char* import = "Import Genome...";
+	float bw = ImGui::CalcTextSize(find.c_str()).x + ImGui::CalcTextSize(import).x + 4 * ImGui::GetStyle().FramePadding.x + ImGui::GetStyle().ItemSpacing.x;
+	float searchW = 150, sortW = 140;
+	if (UiLanguage::current() != "en") { // (what the longer words leave before the two buttons, the sort order's first)
+		const float gap = ImGui::GetStyle().ItemSpacing.x;
+		const float left = NW + 12 + CW - bw - ImGui::GetCursorPosX() - 12 - ImGui::CalcTextSize("Sort:").x - 2 * gap;
+		sortW = std::max(std::min(UiLanguage::room(140, HSORT_NAMES, 34), left - 90), 90.0f);
+		searchW = std::clamp(left - sortW, 90.0f, 150.0f);
+	}
+	ImGui::SetNextItemWidth(searchW);
 	ImGui::InputTextWithHint("##search", "Search breeds...", s_search, sizeof(s_search));
 	if (s_hsort < 0) {
 		std::string v = readPlayerSetting("hatchery-sort");
@@ -1324,7 +1351,7 @@ static void DrawNursery() {
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted("Sort:");
 	ImGui::SameLine();
-	ImGui::SetNextItemWidth(140);
+	ImGui::SetNextItemWidth(sortW);
 	if (ImGui::BeginCombo("##hsort", HSORT_NAMES[s_hsort])) {
 		for (int k = 0; k < HSORT_COUNT; k++)
 			if (ImGui::Selectable(HSORT_NAMES[k], k == s_hsort)) {
@@ -1335,10 +1362,6 @@ static void DrawNursery() {
 		ImGui::EndCombo();
 	}
 	{
-		auto eggs = KitUnhatchedEggs();
-		std::string find = eggs.empty() ? "No eggs in the world" : fmt::format("Find eggs in world ({})", eggs.size());
-		const char* import = "Import Genome...";
-		float bw = ImGui::CalcTextSize(find.c_str()).x + ImGui::CalcTextSize(import).x + 4 * ImGui::GetStyle().FramePadding.x + ImGui::GetStyle().ItemSpacing.x;
 		ImGui::SameLine(NW + 12 + CW - bw);
 		static size_t s_egg_next = 0;
 		ImGui::BeginDisabled(eggs.empty());
@@ -1687,8 +1710,10 @@ void DrawHatchery() {
 		ImGui::SetNextWindowFocus();
 		s_hatchery_focus = false;
 	}
-	if (s_hatchery_open && !s_hatchery_minimized)
+	if (s_hatchery_open && !s_hatchery_minimized) {
 		ImGuiUtils::KeepRightEdge("Hatchery");
+		ImGuiUtils::KeepFirstPlaceInView("Hatchery");
+	}
 	if (s_hatchery_open && !s_hatchery_minimized && ImGui::Begin("Hatchery", &s_hatchery_open,
 								   ImGuiWindowFlags_NoScrollbar |
 								   ImGuiWindowFlags_NoScrollWithMouse |

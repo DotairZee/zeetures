@@ -58,6 +58,7 @@
 #include "VoiceData.h"
 #include "PathResolver.h"
 #include "PointerAgent.h"
+#include "UiLanguage.h"
 #include "World.h"
 #include "common/Random.h"
 #include "common/backend/Backend.h"
@@ -2639,6 +2640,7 @@ void PartsColumn() {
 	ImGui::EndDisabled();
 	ImGui::TextColored(ImColor(GOLD), "Its pictures");
 	ImGui::Text("  %d made from your %d", s_part == 1 ? 120 : 10, AllDrawn(s_part, SourceAge(pt, s_age) < 0 ? s_age : SourceAge(pt, s_age)));
+	const ImGui::TextAsIs asIs; // (their files)
 	ImGui::TextDisabled("  %s.s16, .att", Stem(s_part, s_proj.species, s_previewFemale, s_age, s_proj.slot >= 0 ? s_proj.slot : 0).c_str());
 
 }
@@ -2647,6 +2649,7 @@ void PartsColumn() {
 void ReferenceBox(ImVec2 size, int slot) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
+	const ImGui::KeepLeftToRight kept(a.x, b.x);
 	Checker(dl, a, b);
 	ImGui::Dummy(size);
 	const PartSet& ref = PartsOf(slot, s_part, s_age, s_previewFemale);
@@ -2682,6 +2685,7 @@ void DrawingBox(ImVec2 size) {
 		v = &(InFlight() ? pt.flight : pt.ages)[s_age][CurKey()];
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
+	const ImGui::KeepLeftToRight kept(a.x, b.x); // (the joints and the mouse with the drawing)
 	Checker(dl, a, b);
 	ImGui::InvisibleButton("drawing", size);
 	if (!v && s_part == 1) {
@@ -2835,6 +2839,7 @@ void LivePreview(bool small) {
 					mid = p.x + p.pic->w / 2.0f;
 			const float z = std::clamp(std::floor(std::min((size.x - 20) / (1.25f * t.h), (size.y - 60) / (1.1f * t.h)) * 4) / 4, 0.5f, 3.f);
 			const ImVec2 p0(std::floor(a.x + size.x / 2 + (ox - mid) * z), a.y + size.y - 42 - t.h * z);
+			const ImGui::KeepLeftToRight kept(dl, a.x, a.x + size.x, false);
 			dl->PushClipRect(a, a + size, true);
 			dl->AddImage(t.t.as<ImTextureID>(), p0, p0 + ImVec2(t.w * z, t.h * z));
 			dl->PopClipRect();
@@ -3216,7 +3221,7 @@ void SpritesTab() {
 	// every age
 	ImGui::Spacing();
 	ImGui::TextColored(ImColor(GOLD), "Every age of this picture");
-	const float seven = std::floor((room - 6 * gap) / 7), wide = seven < 71 ? 78 : std::min(90.f, seven);
+	const float seven = std::floor((room - 6 * gap) / 7), wide = std::max(seven < 71 ? 78 : std::min(90.f, seven), UiLanguage::room(0, AGES, 2)); // (0 in English)
 	for (int age = 0; age < 7; age++) {
 		if (age)
 			Along(wide);

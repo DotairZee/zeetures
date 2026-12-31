@@ -21,8 +21,10 @@
 #include "Room.h"
 #include "common/Ascii.h"
 #include "Engine.h"
+#include "PixelText.h"
 #include "FileDialogs.h"
 #include "ImGuiUtils.h"
+#include "UiLanguage.h"
 #include "World.h"
 #include "common/backend/Backend.h"
 #include "common/backend/BackendTexture.h"
@@ -274,7 +276,7 @@ static void removeOneOverlay() {
 	const bool ok = removable(under);
 	ImVec2 m = ImGui::GetMousePos();
 	float sc = engine.zoom / std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
-	ImVec2 a0(m.x + (under->x - px) * sc, m.y + (under->y - py) * sc);
+	ImVec2 a0(m.x + (ImGui::g_Mirrored ? px - under->x - (float)under->getWidth() : under->x - px) * sc, m.y + (under->y - py) * sc);
 	ImVec2 a1(a0.x + under->getWidth() * sc, a0.y + under->getHeight() * sc);
 	ImDrawList* fg = ImGui::GetForegroundDrawList();
 	fg->AddRect(a0 - ImVec2(3, 3), a1 + ImVec2(3, 3), IM_COL32(0, 0, 0, 160), 4, 0, 4);
@@ -790,6 +792,7 @@ void DrawAgentInjector() {
 	// fits what it holds (a remembered or default size cut off the lines
 	// under the buttons; owner, 2026-11-12)
 	ImGuiUtils::KeepRightEdge("Agent Injector");
+	ImGuiUtils::KeepFirstPlaceInView("Agent Injector");
 	if (ImGuiUtils::BeginWindow("Agent Injector", &s_agent_injector_open, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar)) {
 		if (engine.version == 2 && KitTitleMinimizeButton())
 			s_agent_injector_minimized = true;
@@ -881,14 +884,15 @@ void DrawAgentInjector() {
 			ImGuiUtils::SetTooltip("Add COB files, or zips of them, to this list (copied into your own data folder)");
 
 		// the shown objects: matching the search, in the chosen order
-		std::string q = to_ascii_lowercase(std::string(s_search));
+		std::string q = UiLanguage::forSearch(s_search);
 		std::vector<size_t> shown;
 		for (size_t i = 0; i < objs.size(); i++) {
 			auto& o = objs[i];
+			UiLanguage::keep(o.name), UiLanguage::keep(o.description);
 			if (setOf(o.name) != s_set)
 				continue;
-			if (!q.empty() && to_ascii_lowercase(o.name).find(q) == std::string::npos && to_ascii_lowercase(o.description).find(q) == std::string::npos &&
-				to_ascii_lowercase(kindWord(o.category, false)).find(q) == std::string::npos)
+			if (!q.empty() && UiLanguage::searched(o.name).find(q) == std::string::npos && UiLanguage::searched(o.description).find(q) == std::string::npos &&
+				UiLanguage::searched(kindWord(o.category, false)).find(q) == std::string::npos)
 				continue;
 			shown.push_back(i);
 		}
@@ -1060,7 +1064,7 @@ void DrawAgentInjector() {
 				std::string name = o.name;
 				if (ImGui::CalcTextSize(name.c_str()).x > TW - 6) {
 					while (name.size() > 2 && ImGui::CalcTextSize((name + ".").c_str()).x > TW - 6)
-						name.pop_back();
+						name = PixelText::dropLast(name); // (a whole letter, however many bytes)
 					name += ".";
 				}
 				ImVec2 ns = ImGui::CalcTextSize(name.c_str());
@@ -1092,10 +1096,12 @@ void DrawAgentInjector() {
 			kind[0] = (char)std::toupper((unsigned char)kind[0]);
 			ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(GOLD), "%s", kind.c_str());
 			ImGui::Spacing();
-			auto row = [](const char* k, const std::string& v) {
+			auto row = [&](const char* k, const std::string& v) {
 				ImGui::TextDisabled("%s", k);
-				ImGui::SameLine(110);
+				ImGui::SameLine(UiLanguage::room(110, {"From", "Added", "In this world", "Makes"}, 12));
+				ImGui::PushTextWrapPos(detailW - 6);
 				ImGui::TextUnformatted(v.c_str());
+				ImGui::PopTextWrapPos();
 			};
 			row("From", o.imported ? "you (imported)" : o.zeetures ? "Zeetures" : "Creatures 2");
 			row("Added", dateText(o.added));

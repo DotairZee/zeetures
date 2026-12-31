@@ -1,6 +1,7 @@
 #include "Additions.h"
 #include "Breeds.h"
 #include "creatures/BreedTraits.h"
+#include "UiLanguage.h"
 
 #include "creatures/BorgNorns.h"
 #include "creatures/Flight.h"
@@ -56,6 +57,7 @@ const char* BreedSpeciesName(int species) {
 }
 
 std::string BreedLabel(const BreedInfo& b) {
+	UiLanguage::keep(b.name);
 	if (!b.name.empty())
 		return fmt::format("{} ({} {})", b.name, BreedSpeciesName(b.species), breedSlotName(b.slot));
 	return fmt::format("{} breed {}", BreedSpeciesName(b.species), breedSlotName(b.slot));
@@ -213,6 +215,7 @@ std::vector<BreedInfo>& KnownBreeds(bool rescan) {
 		b.slot = slot;
 		b.imported = true;
 		b.name = f[2];
+		UiLanguage::keep(b.name);
 		b.source = f[3];
 		b.genome = f[4];
 		b.files.clear();
@@ -248,7 +251,7 @@ std::vector<BreedInfo>& KnownBreeds(bool rescan) {
 			int slot = breedSlotFromName(f[1]);
 			auto it = found.find({std::atoi(f[0].c_str()), slot});
 			if (slot >= 0 && it != found.end() && !it->second.imported && it->second.name.empty())
-				it->second.name = f[2];
+				it->second.name = f[2], UiLanguage::keep(f[2]);
 		}
 	}
 	s_breeds.clear();

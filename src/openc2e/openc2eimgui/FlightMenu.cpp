@@ -11,6 +11,7 @@
 #include "C2KitsInternal.h"
 #include "EmbeddedFiles.h"
 #include "ImGuiUtils.h"
+#include "UiLanguage.h"
 #include "World.h"
 #include "common/backend/Backend.h"
 #include "common/io/SpanReader.h"
@@ -156,7 +157,7 @@ static bool turnOnButton(const char* what) {
 
 // a breed's row: its name, then the list, lined up with the other's
 static float rowLabel(const char* label) {
-	const float x = ImGui::GetCursorPosX(), column = ImGui::CalcTextSize("Hopping:").x + ImGui::GetStyle().ItemSpacing.x;
+	const float x = ImGui::GetCursorPosX(), column = UiLanguage::room(ImGui::CalcTextSize("Hopping:").x, {"Flight:"}, 0) + ImGui::GetStyle().ItemSpacing.x;
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted(label);
 	ImGui::SameLine();

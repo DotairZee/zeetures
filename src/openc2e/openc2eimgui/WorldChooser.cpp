@@ -2,6 +2,7 @@
 #include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "common/devenv.h"
+#include "UiLanguage.h"
 
 #include "ClipRecorder.h"
 #include "Engine.h"
@@ -59,6 +60,8 @@ std::vector<WorldEntry> ListWorlds() {
 	std::sort(result.begin(), result.end(), [](const WorldEntry& a, const WorldEntry& b) {
 		return to_ascii_lowercase(a.name) < to_ascii_lowercase(b.name);
 	});
+	for (auto& w : result)
+		UiLanguage::keep(w.name, true);
 	return result;
 }
 
@@ -828,6 +831,8 @@ struct WorldActions {
 				ImGui::BeginGroup();
 				ImGui::TextWrapped("Delete %s? It goes to the Trash with its save, photos, and settings, and can be put back from there.", w.name.c_str());
 				ImGui::EndGroup();
+				// (in few words it is less high than the sign: Japanese)
+				ImGui::SetCursorPosY(std::max(ImGui::GetCursorPosY(), top + ImGui::GetFontSize() * 2.6f + ImGui::GetStyle().ItemSpacing.y));
 			} else if (asking == PROTECT)
 				ImGui::TextWrapped(locked ? "A new password for %s:" : "A password for %s, asked before it opens, is deleted, or is unprotected:", w.name.c_str());
 			else if (asking == UNPROTECT)
@@ -1030,11 +1035,12 @@ void DrawWorldPicker() {
 			const auto& w = worlds[i];
 			std::string label = w.name;
 			if (w.name == engine.currentworld)
-				label += "  (open now)";
+				label += "  " + UiLanguage::shown("(open now)");
 			if (WorldProtected(w.dir))
-				label += "  (protected)";
+				label += "  " + UiLanguage::shown("(protected)");
 			if (w.name == DefaultWorld())
-				label += "  (opens at launch)";
+				label += "  " + UiLanguage::shown("(opens at launch)");
+			const ImGui::TextAsIs asIs;
 			if (ImGui::Selectable((label + "##" + w.name).c_str(), i == s_selected, ImGuiSelectableFlags_AllowDoubleClick)) {
 				if (i != s_selected)
 					s_act.ask(WorldActions::NONE);
@@ -1226,7 +1232,8 @@ std::string RunWorldChooser() {
 				for (int i = 0; i < (int)worlds.size(); i++) {
 					std::string label = worlds[i].name;
 					if (WorldProtected(worlds[i].dir))
-						label += "  (protected)";
+						label += "  " + UiLanguage::shown("(protected)");
+					const ImGui::TextAsIs asIs; // (a world's name)
 					if (ImGui::Selectable((label + "##" + worlds[i].name).c_str(), i == s_selected, ImGuiSelectableFlags_AllowDoubleClick)) {
 						if (i != s_selected)
 							s_act.ask(WorldActions::NONE);

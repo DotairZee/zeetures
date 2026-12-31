@@ -9,6 +9,7 @@
 
 #include "Engine.h"
 #include "UiFont.h"
+#include "UiLanguage.h"
 #include "WordLists.h"
 
 #include <algorithm>
@@ -60,7 +61,10 @@ void row(size_t slot) {
 	std::string shown = UiShown(word);
 	if (shown != word) {
 		ImGui::AlignTextToFramePadding();
-		ImGui::TextUnformatted(shown.c_str());
+		{
+			const ImGui::TextAsIs asIs;
+			ImGui::TextUnformatted(shown.c_str());
+		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("As creatures and the computers show it");
 		ImGui::SameLine();
@@ -121,15 +125,17 @@ void DrawWordEditor() {
 					choose(p);
 			}
 		ImGui::SeparatorText("Draft translations");
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
+		ImGui::TextDisabled("Translated for Zeetures, not yet checked by a native speaker: corrections welcome");
+		ImGui::PopTextWrapPos();
 		for (auto& p : presets)
 			if (p.draft) {
 				// (only the language's own name may run from right to left)
-				const size_t rest = std::min(p.name.find(" ("), p.name.size());
-				const std::string shown = UiShown(p.name.substr(0, rest)) + p.name.substr(rest);
+				std::string shown = UiLanguage::shown(p.name);
+				const size_t rest = std::min(shown.find(" ("), shown.size());
+				shown = UiShown(shown.substr(0, rest)) + shown.substr(rest);
 				if (ImGui::Selectable(shown.c_str()))
 					choose(p);
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Translated for Zeetures, not yet checked by a native speaker: corrections welcome");
 			}
 		auto worlds = WordLists::worldPresets();
 		if (!worlds.empty()) {

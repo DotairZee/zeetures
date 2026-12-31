@@ -11,6 +11,7 @@
 #include "creatures/BreedSlots.h"
 #include "creatures/CreatureSpeech.h"
 #include "PathResolver.h"
+#include "UiLanguage.h"
 #include "common/backend/Backend.h"
 #include "World.h"
 #include "creatures/oldCreature.h"
@@ -133,7 +134,7 @@ static void PhysicalPage() {
 	ImGui::Text("%d organs. Hover a row for more.", (int)organs.size() + (brainOrgan ? 1 : 0));
 	ImGui::SameLine();
 	ImGui::TextDisabled("(names from the species' gene notes)");
-	if (ImGui::BeginTable("organs", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(660, 300))) {
+	if (ImGui::BeginTable("organs", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(460 + UiLanguage::room(35, {"Clock"}, 0) + UiLanguage::room(42, {"Energy"}, 0) + UiLanguage::room(63, {"Reactions"}, 0) + UiLanguage::room(60, {"Rec / Emit"}, 10), 300))) {
 		ImGui::TableSetupScrollFreeze(0, 1);
 		ImGui::TableSetupColumn("Organ", ImGuiTableColumnFlags_WidthFixed, 250);
 		ImGui::TableSetupColumn("Health", ImGuiTableColumnFlags_WidthFixed, 130);
@@ -399,7 +400,7 @@ static void BiochemistryPage() {
 	dl->AddRect(p, p + size, IM_COL32(90, 110, 150, 255));
 	dl->AddText(p + ImVec2(4, 2), IM_COL32(150, 170, 200, 255), "255");
 	dl->AddText(p + ImVec2(4, size.y - 16), IM_COL32(150, 170, 200, 255), "0");
-	dl->AddText(p + ImVec2(size.x - 92, size.y - 16), IM_COL32(150, 170, 200, 255), "last 2 minutes");
+	dl->AddText(p + ImVec2(size.x - UiLanguage::room(92, {"last 2 minutes"}, 6), size.y - 16), IM_COL32(150, 170, 200, 255), "last 2 minutes");
 	ImGui::Dummy(size);
 
 	// the legend: click to take one off
@@ -426,7 +427,7 @@ static void BiochemistryPage() {
 	// set aside; cleared, the group's list is back. Enter adds the first.
 	const auto& groups = KitChemicalGroups();
 	static std::array<char, 48> search{};
-	std::string q = lowerCase(search.data());
+	std::string q = UiLanguage::forSearch(search.data());
 	q.erase(0, q.find_first_not_of(' '));
 	q.erase(q.find_last_not_of(' ') + 1);
 	ImGui::Separator();
@@ -465,7 +466,7 @@ static void BiochemistryPage() {
 			every.insert(members.begin(), members.end());
 		std::vector<int> found;
 		for (int ch : every)
-			if (ch != 0 && (lowerCase(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
+			if (ch != 0 && (UiLanguage::searched(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
 				found.push_back(ch);
 		listed = groupChemicals(found);
 	}
@@ -840,7 +841,7 @@ static void SyringePage() {
 		if (inPopup && ImGui::IsWindowAppearing())
 			search[0] = 0;
 		auto query = [&] {
-			std::string q = lowerCase(search.data());
+			std::string q = UiLanguage::forSearch(search.data());
 			q.erase(0, q.find_first_not_of(' '));
 			q.erase(q.find_last_not_of(' ') + 1);
 			return q;
@@ -881,7 +882,7 @@ static void SyringePage() {
 				every.insert(members.begin(), members.end());
 			std::vector<int> found;
 			for (int ch : every)
-				if (ch != 0 && (lowerCase(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
+				if (ch != 0 && (UiLanguage::searched(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
 					found.push_back(ch);
 			listed = groupChemicals(found);
 		}

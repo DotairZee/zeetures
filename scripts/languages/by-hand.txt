@@ -1,0 +1,613 @@
+# Text the program shows that scripts/languages.py cannot see in the source:
+# single words it keeps in tables, and phrases it puts together from pieces.
+# (Written by hand; each language translates these with the rest.)
+
+# species, sexes, and life stages
+norn
+norns
+grendel
+grendels
+ettin
+ettins
+geat
+geats
+Shee
+male
+female
+and
+a {1}
+female {1}
+male {1}
+female norn
+male norn
+female grendel
+male grendel
+female ettin
+male ettin
+female geat
+male geat
+a female {1}
+a male {1}
+baby
+child
+adolescent
+youth
+adult
+old
+senile
+female baby
+female child
+female adolescent
+female youth
+female adult
+female old
+female senile
+male baby
+male child
+male adolescent
+male youth
+male adult
+male old
+male senile
+Became a child.
+Became an adolescent.
+Became a youth.
+Became an adult.
+Became old.
+Became senile.
+{1} bigger than the average {2} {3} ({4#} others).
+{1} smaller than the average {2} {3} ({4#} others).
+
+# ages and times
+aged {1}
+age {1}
+{1#} days
+{1#} day
+{1#} days old
+{1#} day old
+{1#}h {2#}m
+{1#}m
+{1#}s
+{1#}h
+{1#} s
+now
+died {1}, yr {2=}
+
+# deaths and illnesses
+starvation
+drowning
+illness
+poison
+sneezing cold
+cough
+fever
+a cough (strain {1=})
+a fever (strain {1=})
+a sneezing cold (strain {1=})
+sleeping sickness (strain {1=})
+carries {1}
+well
+unconscious
+asleep
+awake
+content
+uneasy
+unhappy
+above
+below
+yes
+no
+normal
+warm
+chilled
+resting
+quickened
+racing
+calm
+faint
+bpm
+forever
+
+# family
+father
+parent
+sole parent
+daughter
+son
+Mother's mother
+Mother's father
+Father's mother
+Father's father
+Mother's sole parent
+Father's sole parent
+grandmother
+grandfather
+grandparent
+granddaughter
+grandson
+grandchild
+great-grandmother
+great-grandfather
+great-grandparent
+great-granddaughter
+great-grandson
+great-grandchild
+great-great-grandmother
+great-great-grandfather
+great-great-grandparent
+great-great-granddaughter
+great-great-grandson
+great-great-grandchild
+{1#}x great-grandmother
+{1#}x great-grandfather
+{1#}x great-grandparent
+{1#}x great-granddaughter
+{1#}x great-grandson
+{1#}x great-grandchild
+{1}, also {2}
+unknown
+missing
+(missing)
+
+# how creatures get on
+mate
+enemy
+feared
+friend
+fond
+wary
+known
+kin
+imprinted
+
+# traits, both ends
+shy
+bold
+incurious
+curious
+placid
+energetic
+aloof
+sociable
+easygoing
+steady-nerved
+flighty
+persistent
+hesitant
+decisive
+impatient
+patient
+homebody
+wanderer
+Curiosity
+Reactivity
+Steadiness
+
+# what creatures do
+watch
+push
+pull
+stop
+drop
+ask
+rest
+eat
+hit
+fidget
+sleep
+watch the {1}
+push the {1}
+pull the {1}
+stop the {1}
+go to the {1}
+back away from the {1}
+pick up the {1}
+drop the {1}
+ask for help with the {1}
+eat the {1}
+hit the {1}
+watch {1=}
+push {1=}
+pull {1=}
+stop {1=}
+go to {1=}
+back away from {1=}
+ask for help with {1=}
+hit {1=}
+walk west {1}
+walk east {1}
+towards {1=}
+finished
+arrived {1}
+overall: {1#} ({2})
+breathless
+better
+worse
+company
+it matters a great deal to them
+it matters to them
+it matters a little
+it hardly matters to them
+here
+{1#} visits, {2} there, last {3}
+{1#} visit, {2} there, last {3}
+({1}): {2#} visits, {3} there, last {4}
+({1}): {2#} visit, {3} there, last {4}
+
+# kinds of thing
+hand
+button
+nature
+plant
+egg
+food
+drink
+dispensor
+dispenser
+implement
+detritus
+medicine
+toy
+weather
+badplant
+nest
+badbug
+bug
+badcritter
+critter
+seed
+leaf
+root
+flower
+fruit
+mover
+lift
+computer
+mediabox
+message
+leftright
+incubator
+teleporter
+machine
+kind {1#}
+thing {1#}
+
+# locks
+airlock
+hatch
+door
+vehicle
+submarine
+cart
+raft
+boat
+
+# parts of the body
+head
+body
+arms
+legs
+tail
+neck
+chin
+hip
+knee
+shoulder
+elbow
+base
+joint
+ankle
+wrist
+toe
+end
+front
+back
+Skin
+Spleen
+Heart
+Liver
+Lung
+Lungs
+Kidney
+Kidneys
+Bones
+Muscle
+Muscles
+Gonad
+Stomach
+Tummy
+Womb
+Pancreas
+
+# colours
+redder
+greener
+bluer
+yellower
+pinker
+no tint to see
+Tint: {1} than a plain norn.
+red to blue to green
+red to green to blue
+
+# moving about
+flounder
+paddle
+swim
+flutter
+fly
+
+# the breed builder's words
+always
+never
+somewhat
+strongly
+lonelier
+angrier
+calmer
+bored
+sleepier
+hungrier
+stressed
+rewarded
+punished
+early
+late
+fragile
+hardy
+less
+more
+neither
+added
+you
+sometimes
+nourishment
+
+# breeding
+ok {1}
+fertile
+({1#} days)
+laid by a {1}, {2}; the egg is at {3#}, counting down to hatching
+laid by a {1}, {2}; the egg is at {3#}, not counting down yet
+
+# chemicals: the needs, and what is joined to them (the rest of the names
+# are read from the player's own game, where it has them in the language)
+Need for Pleasure
+Sex Drive
+{1} Increase
+{1} Decrease
+{1} Echo
+Antigen {1#}
+Antibody {1#}
+{1} Pheromone
+Mating Pheromone
+Species Pheromone
+Parent Pheromone
+Child Pheromone
+Sibling Pheromone
+Opposite Sex Pheromone
+
+# other
+Zeetures on GitHub
+Research behind Zeetures
+Debug
+Test
+high up
+low down
+
+come
+run
+get
+why
+left
+right
+look
+what
+very
+really
+extremely
+seriously
+intensely
+pain
+sad
+hungry
+cold
+hot
+tired
+sleepy
+lonely
+crowded
+scared
+angry
+friendly
+hurt
+choking
+thirsty
+me
+stay
+{1}, and {2}
+Default
+Let creatures hop in this world.\nThe same as ticking "Creatures can hop" in File > Preferences > World.
+Let creatures fly in this world.\nThe same as ticking "Creatures can fly" in File > Preferences > World.
+o {1}
+an {1}
+pushing {1}
+pulling {1}
+stopping {1}
+going to {1}
+backing away from {1}
+picking up {1}
+dropping {1}
+asking about {1}
+walking west past {1}
+walking east past {1}
+eating {1}
+hitting {1}
+sleeping by {1}
+themselves
+something
+sneezing
+coughing
+sleepiness
+east
+west
+middle
+done {1#} times to this kind of thing
+done {1#} time to this kind of thing
+Pushing them most: {1}
+fear
+hunger
+boredom
+anger
+sex
+suffocate
+thirst
+stress
+pleasure
+{1} {2#} MB
+Images
+Genetics
+Zeetures made
+They have {1}.
+; their genes leave them as their species' usual
+saved
+chosen when installed
+air
+water
+{1} One breed to start from.
+{1} Two breeds to start from.
+{1} Three breeds to start from.
+myoglobin
+oxymyoglobin
+Phosphoglycerokinase
+Protease
+dDNA
+Alt+{1}
+Based on openC2e commit {1=}, {2} ({3#} commits after its v0.2 release).
+{1#} January {2#}
+{1#} February {2#}
+{1#} March {2#}
+{1#} April {2#}
+{1#} May {2#}
+{1#} June {2#}
+{1#} July {2#}
+{1#} August {2#}
+{1#} September {2#}
+{1#} October {2#}
+{1#} November {2#}
+{1#} December {2#}
+Jan {1#} {2#}
+Feb {1#} {2#}
+Mar {1#} {2#}
+Apr {1#} {2#}
+May {1#} {2#}
+Jun {1#} {2#}
+Jul {1#} {2#}
+Aug {1#} {2#}
+Sep {1#} {2#}
+Oct {1#} {2#}
+Nov {1#} {2#}
+Dec {1#} {2#}
+could
+should
+go
+hello
+good
+bad
+happy
+home
+play
+kiss
+music
+ball
+fish
+carrot
+cheese
+honey
+bee
+mind
+curiosity
+(protected)
+{1=}, shown {2#}x
+near {1}
+in the west
+in the far west
+in the middle
+in the east
+in the far east
+high up in the west
+high up in the far west
+high up in the middle
+high up in the east
+high up in the far east
+low down in the west
+low down in the far west
+low down in the middle
+low down in the east
+low down in the far east
+{1}h {2}m
+{1}m
+very {1}
+Ill for {1}.
+They live about {1} of play, and can drown.
+They live about {1} of play, and breathe air and water.
+They live about {1} of play, and breathe only water.
+Curious and friendly. {1} to start from.
+Hatched, the child of {1} and {2}.
+Hatched, the child of {1}.
+{1}. {2} in under a minute.
+{1}. {2} in {3#} minutes.
+{1}. {2} in {3#} minute.
+{1} reaches {2}
+, and
+Grandfather
+illness: {1}
+low
+medium
+high
+and {1#} more
+{1#} copy
+{1#} copies
+takes it for
+day {1#}
+season {1#}
+dread
+love
+far
+near
+Thigh
+Shin
+Foot
+Upper arm
+Lower arm
+Back view
+
+# the languages of the draft word lists (data/words)
+العربية (Arabic)
+Čeština (Czech)
+Dansk (Danish)
+Ελληνικά (Greek)
+Suomi (Finnish)
+עברית (Hebrew)
+Bahasa Indonesia (Indonesian)
+日本語 (Japanese)
+한국어 (Korean)
+Norsk bokmål (Norwegian Bokmål)
+Polski (Polish)
+Português (Portuguese)
+Русский (Russian)
+Svenska (Swedish)
+ไทย (Thai)
+Türkçe (Turkish)
+Українська (Ukrainian)
+Tiếng Việt (Vietnamese)
+简体中文 (Simplified Chinese)
+landed
+
+# what an urge is for, in the Mind Kit (a scent, or a creature's name)
+following {1}
+following the scent of {1} ({2=})
+avoiding {1}
+serving {1}
+nursing {1}
+nursing

@@ -80,6 +80,8 @@
 #include "Openc2eImGui.h"
 #include "common/UiPointer.h"
 #include "Scriptorium.h"
+#include "LanguageWindow.h"
+#include "UiLanguage.h"
 #include "caosVM.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/peFile.h"
@@ -149,7 +151,7 @@ static bool ToolButton(TextureRect icon, bool enabled, const char* label) {
 	const ImGuiStyle& st = ImGui::GetStyle();
 	ImFont* font = ImGui::GetFont();
 	float fs = ImGui::GetFontSize(); // (the pixel font does not scale cleanly)
-	ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0, label);
+	ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0, UiLanguage::shown(label).c_str());
 	ImVec2 p = ImGui::GetCursorScreenPos();
 	float bw = icon.w + st.FramePadding.x * 2, bh = icon.h + st.FramePadding.y * 2;
 	float w = std::max(bw, ts.x + 6);
@@ -305,6 +307,7 @@ static void GoToFavoritePlace(int i) {
 	if (i < 0 || i >= (int)world.favoriteplaces.size())
 		return;
 	auto& f = world.favoriteplaces[i];
+	UiLanguage::keep(f.name);
 	engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
 	engine.camera->moveToGlobal(f.x, f.y, UiPanStyle());
 }
@@ -612,7 +615,7 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::BeginMenu("Open World", worlds.size() > 1 || (worlds.size() == 1 && worlds[0].name != engine.currentworld))) {
 			for (auto& w : worlds) {
 				bool current = w.name == engine.currentworld;
-				if (ImGui::MenuItem(w.name.c_str(), nullptr, current, !current)) {
+				if (const ImGui::TextAsIs asIs; ImGui::MenuItem(w.name.c_str(), nullptr, current, !current)) {
 					if (WorldProtected(w.dir))
 						OpenWorldPicker(w.name); // (its password first)
 					else
@@ -754,7 +757,7 @@ static bool s_set_aside_was_paused = false;
 			for (size_t i = 0; i < world.favoriteplaces.size(); i++) {
 				auto& f = world.favoriteplaces[i];
 				ImGui::PushID((int)i);
-				if (!f.name.empty() && ImGui::MenuItem(f.name.c_str())) {
+				if (const ImGui::TextAsIs asIs; !f.name.empty() && ImGui::MenuItem(f.name.c_str())) {
 					f.name.clear();
 					f.x = f.y = 0;
 				}
@@ -1967,9 +1970,13 @@ void DrawC2Toolbar() {
 		std::string toSay = hist.empty() ? std::string() : hist.front().text;
 		std::string picked;
 		ToolbarListRows();
-		if (ImGui::BeginCombo("##Speech History:", toSay.c_str())) {
+		ImGui::g_TextAsIs++; // (what was said, as it was said)
+		const bool speechOpen = ImGui::BeginCombo("##Speech History:", toSay.c_str());
+		ImGui::g_TextAsIs--;
+		if (speechOpen) {
 			if (hist.empty())
 				ImGui::TextDisabled("Nothing said yet");
+			const ImGui::TextAsIs asIs;
 			for (size_t i = 0; i < hist.size(); i++)
 				if (ImGui::Selectable(fmt::format("{}##{}", hist[i].text, i).c_str(), i == 0))
 					picked = hist[i].text;
@@ -1996,7 +2003,7 @@ void DrawC2Toolbar() {
 		std::vector<int> places; // indexes of named slots
 		for (size_t i = 0; i < world.favoriteplaces.size(); i++)
 			if (!world.favoriteplaces[i].name.empty())
-				places.push_back((int)i);
+				places.push_back((int)i), UiLanguage::keep(world.favoriteplaces[i].name);
 		if (s_place >= (int)world.favoriteplaces.size() || (s_place < (int)world.favoriteplaces.size() && world.favoriteplaces[s_place].name.empty()))
 			s_place = places.empty() ? 0 : places[0];
 		const char* preview = places.empty() ? "" : world.favoriteplaces[s_place].name.c_str();
@@ -2646,7 +2653,12 @@ static void DrawKeysPreferences() {
 	// (all of it: the tab itself scrolls, 2026-12-30)
 	if (ImGui::BeginTable("keys", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit)) {
 		ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 120);
-		ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, 270);
+		// (as wide as the longest action, if there is room for it)
+		float action = 270;
+		const float most = ImGui::GetContentRegionAvail().x - 120 - 22 - ImGui::GetStyle().CellPadding.x * 6 - 2;
+		for (const auto& a : acts)
+			action = std::max(action, ImGui::CalcTextSize(fmt::format("{}: {}", a.group, a.name).c_str()).x + ImGui::GetStyle().FramePadding.x * 2);
+		ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, std::floor(std::max(270.0f, std::min(action, most))));
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 22);
 		ImGui::TableHeadersRow();
 		int remove = -1;
@@ -2696,15 +2708,11 @@ static void DrawKeysPreferences() {
 				if (ImGui::IsWindowAppearing())
 					ImGui::SetKeyboardFocusHere();
 				ImGui::InputTextWithHint("##search", "Search the actions...", search, sizeof(search));
-				std::string q = search;
-				for (auto& c : q)
-					c = (char)std::tolower((unsigned char)c);
+				const std::string q = UiLanguage::forSearch(search);
 				if (ImGui::BeginChild("actions", ImVec2(300, ImGui::GetTextLineHeightWithSpacing() * 8.5f))) {
 					const char* group = "";
 					for (int a = 0; a < (int)acts.size(); a++) {
-						std::string ln = acts[a].name;
-						for (auto& c : ln)
-							c = (char)std::tolower((unsigned char)c);
+						const std::string ln = UiLanguage::searched(acts[a].name);
 						if (!q.empty() && ln.find(q) == std::string::npos)
 							continue;
 						if (strcmp(group, acts[a].group) != 0) {
@@ -3456,6 +3464,34 @@ static void DrawPreferences() {
 		}
 		if (tab("Display")) {
 			scroll("Display");
+			// the program's own text (owner, 2026-12-30; UiLanguage.h). Named
+			// in English too, for whoever cannot read the language chosen.
+			ImGui::SeparatorText("Language##ui");
+			{
+				const std::string now = UiLanguage::current();
+				std::string name = now;
+				for (auto& c : UiLanguage::choices())
+					if (c.code == now)
+						name = c.name;
+				const std::string head = UiLanguage::shown("Language");
+				ImGui::SetNextItemWidth(250);
+				bool open;
+				{
+					const ImGui::TextAsIs asIs; // (each language's name in itself)
+					open = ImGui::BeginCombo((head == "Language" ? head + "###uilanguage" : head + " (Language)###uilanguage").c_str(), name.c_str());
+					if (open) {
+						for (auto& c : UiLanguage::choices())
+							if (ImGui::Selectable(c.name.c_str(), c.code == now))
+								UiLanguage::choose(c.code);
+						ImGui::EndCombo();
+					}
+				}
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("The language of the menus, kits, notices, and Help, in every world on this computer.\nThe words creatures learn and speak are chosen in the Words tab.");
+				ImGui::PushTextWrapPos(0);
+				ImGui::TextDisabled("%s", LanguageNote());
+				ImGui::PopTextWrapPos();
+			}
 			ImGui::SeparatorText("Letters in the world");
 			{
 				// speech bubbles, the teaching computers, notices (PixelText)
@@ -3485,7 +3521,8 @@ static void DrawPreferences() {
 				for (auto& [r, n] : rates)
 					if (r == now)
 						shown = n;
-				ImGui::SetNextItemWidth(190);
+				const float ratesW = UiLanguage::room(190, {"10 per second (world pace)", "15 per second (default)"}, 34);
+				ImGui::SetNextItemWidth(ratesW);
 				if (ImGui::BeginCombo("Creature frame rate", shown.c_str())) {
 					for (auto& [r, n] : rates)
 						if (ImGui::Selectable(n, r == now))
@@ -3502,7 +3539,7 @@ static void DrawPreferences() {
 				for (auto& [r, n] : wrates)
 					if (r == wnow)
 						wshown = n;
-				ImGui::SetNextItemWidth(190);
+				ImGui::SetNextItemWidth(ratesW);
 				if (ImGui::BeginCombo("Weather frame rate", wshown.c_str())) {
 					for (auto& [r, n] : wrates)
 						if (ImGui::Selectable(n, r == wnow))
@@ -3732,7 +3769,7 @@ static void DrawPreferences() {
 			else {
 				ImGui::TextDisabled("Give these preferences to:");
 				for (auto& w : s_copyWorlds)
-					if (ImGui::Selectable(w.name.c_str()))
+					if (const ImGui::TextAsIs asIs; ImGui::Selectable(w.name.c_str()))
 						s_copyTo = w.name;
 				if (s_copyWorlds.size() > 1) {
 					ImGui::Separator();

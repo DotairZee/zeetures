@@ -13,6 +13,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <cctype>
@@ -240,12 +241,13 @@ void StatisticsPage() {
 	ImGui::TextUnformatted("Every creature this world has had");
 	// (at their own widths, the kit fitting the page; owner, 2026-11-20: the
 	// page was far wider than it needed)
-	const float countsW = 90 + 70 + 70 + 100 + ImGui::GetStyle().CellPadding.x * 8 + 4;
+	const float hereW = UiLanguage::room(100, {"Hatched here"}, 6);
+	const float countsW = 90 + 70 + 70 + hereW + ImGui::GetStyle().CellPadding.x * 8 + 4;
 	if (ImGui::BeginTable("counts", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit, ImVec2(countsW, 0))) {
 		ImGui::TableSetupColumn("", 0, 90);
 		ImGui::TableSetupColumn("Living", 0, 70);
 		ImGui::TableSetupColumn("Died", 0, 70);
-		ImGui::TableSetupColumn("Hatched here", 0, 100);
+		ImGui::TableSetupColumn("Hatched here", 0, hereW);
 		ImGui::TableHeadersRow();
 		const char* kinds[4] = {"", "Norns", "Grendels", "Ettins"};
 		for (int g = 1; g <= 3; g++) {

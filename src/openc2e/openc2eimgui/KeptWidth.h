@@ -1,6 +1,8 @@
 #pragma once
 
 #include <algorithm>
+#include <cstddef>
+#include <vector>
 
 // A column's width that grows at once with its text and comes back only once
 // nothing as wide has been shown for a while, so a kit neither jumps as its
@@ -22,3 +24,28 @@ struct KeptWidth {
 		width = std::max(recent, before);
 	}
 };
+
+// Columns made narrower until together they fit in `room`: the widest gives
+// way first, down to the next widest, and so on, and none goes below its
+// least width (its heading, and its longest word). Nothing changes when they
+// fit as they are.
+inline void narrowTo(float room, std::vector<float>& width, const std::vector<float>& least) {
+	auto at = [&](size_t i, float cap) { return std::min(width[i], std::max(cap, least[i])); };
+	auto sum = [&](float cap) {
+		float s = 0;
+		for (size_t i = 0; i < width.size(); i++)
+			s += at(i, cap);
+		return s;
+	};
+	float low = 0, high = 0;
+	for (float w : width)
+		high = std::max(high, w);
+	if (sum(high) <= room)
+		return;
+	for (int n = 0; n < 24; n++) {
+		const float cap = (low + high) / 2;
+		(sum(cap) <= room ? low : high) = cap;
+	}
+	for (size_t i = 0; i < width.size(); i++)
+		width[i] = at(i, low);
+}

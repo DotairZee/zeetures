@@ -14,6 +14,7 @@
 #include "common/Ascii.h"
 #include "creatures/Achievements.h"
 #include "creatures/CreatureSpeech.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -107,7 +108,7 @@ const float DOT = 21;
 const char* const ALL = "All Steps";
 const char* const ONE = "One Step";
 float ButtonsWidth() {
-	return ButtonWidth(ALL) + ButtonWidth("Back") + ButtonWidth("Next Lesson") + 2 * ImGui::GetStyle().ItemSpacing.x;
+	return ButtonWidth(ALL) + ButtonWidth("Back") + std::max({ButtonWidth("Next Lesson"), ButtonWidth("Next Step"), ButtonWidth("Done")}) + 2 * ImGui::GetStyle().ItemSpacing.x;
 }
 bool Wide(float width) { // the buttons at the right of the words, not below them
 	return width >= 760;
@@ -187,7 +188,10 @@ void TutorialStrip(ImVec2 room) {
 	// which lesson: any of them, by name
 	const std::string title = HelpSectionTitle(TOPIC, now);
 	ImGui::SetCursorPos(ImVec2(left, PAD_Y));
-	const ImVec2 menu(ImGui::CalcTextSize(title.c_str()).x + 24, ImGui::GetFrameHeight());
+	// (the lessons are the Help's: in the player's language already)
+	const float titleW = (ImGui::g_TextAsIs++, ImGui::CalcTextSize(title.c_str()).x);
+	ImGui::g_TextAsIs--;
+	const ImVec2 menu(titleW + 24, ImGui::GetFrameHeight());
 	ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(24, 36, 58, 255));
 	if (ImGui::Button("##lesson", menu))
 		ImGui::OpenPopup("lessons");
@@ -195,10 +199,14 @@ void TutorialStrip(ImVec2 room) {
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Another lesson");
 	const ImVec2 m = ImGui::GetItemRectMin();
-	dl->AddText(m + ImVec2(4, ImGui::GetStyle().FramePadding.y), WHITE, title.c_str());
+	{
+		const ImGui::TextAsIs asIs;
+		dl->AddText(m + ImVec2(4, ImGui::GetStyle().FramePadding.y), WHITE, title.c_str());
+	}
 	ImGui::RenderArrow(dl, ImVec2(m.x + menu.x - 17, m.y + 4), WHITE, ImGuiDir_Down, 0.75f);
 	int go = -1;
 	if (ImGui::BeginPopup("lessons")) {
+		const ImGui::TextAsIs asIs;
 		for (int i = 0; i < lessons; i++)
 			if (ImGui::Selectable(HelpSectionTitle(TOPIC, i).c_str(), i == now))
 				go = i;
@@ -215,7 +223,7 @@ void TutorialStrip(ImVec2 room) {
 			if (ImGui::InvisibleButton("dot", ImVec2(DOT, close)))
 				press = i;
 			if (ImGui::IsItemHovered() && !steps[i].name.empty())
-				ImGuiUtils::SetTooltip("%s", steps[i].name.c_str());
+				UiLanguage::keep(steps[i].name), ImGuiUtils::SetTooltip("%s", steps[i].name.c_str());
 			Badge(dl, ImVec2(corner.x + dots + i * DOT + DOT / 2, corner.y + PAD_Y + close / 2), 8.5f, steps[i].number, i < s_step, i == s_step);
 			ImGui::PopID();
 		}
@@ -224,8 +232,11 @@ void TutorialStrip(ImVec2 room) {
 		s_lessons = false;
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Put the lessons away. Tutorial brings them back, at this step.");
-	if (const std::string intro = HelpSectionIntro(TOPIC, now); !s_all && left + menu.x + 14 + ImGui::CalcTextSize(intro.c_str()).x < dots - 10)
-		dl->AddText(corner + ImVec2(left + menu.x + 14, PAD_Y + ImGui::GetStyle().FramePadding.y), DIM, intro.c_str());
+	if (const std::string intro = HelpSectionIntro(TOPIC, now); !s_all) {
+		const ImGui::TextAsIs asIs;
+		if (left + menu.x + 14 + ImGui::CalcTextSize(intro.c_str()).x < dots - 10)
+			dl->AddText(corner + ImVec2(left + menu.x + 14, PAD_Y + ImGui::GetStyle().FramePadding.y), DIM, intro.c_str());
+	}
 
 	const float foot = high - PAD_Y - ImGui::GetFrameHeight();
 	if (s_all) {
@@ -239,9 +250,13 @@ void TutorialStrip(ImVec2 room) {
 		const HelpStep& s = steps[s_step];
 		Badge(dl, corner + ImVec2(31, wide ? high / 2 : PAD_Y + 26), 18, s.number, false, true);
 		const float line = PAD_Y + Row() + 1;
-		dl->AddText(corner + ImVec2(left, line), GOLD, s.name.c_str());
+		{
+			const ImGui::TextAsIs asIs;
+			dl->AddText(corner + ImVec2(left, line), GOLD, s.name.c_str());
+		}
 		if (!s_before.empty()) {
-			const float at = left + ImGui::CalcTextSize(s.name.c_str()).x + 14;
+			const float at = left + (ImGui::g_TextAsIs++, ImGui::CalcTextSize(s.name.c_str()).x) + 14;
+			ImGui::g_TextAsIs--;
 			static const std::map<std::string, const char*> places = {{"your breeds", "(First, open your breed.)"}, {"to the steps", "(First, press Step by Step.)"}, {"a new breed", "(First, press Step by step.)"}, {"a drawing", "(First, choose a picture.)"}, {"a breed to draw", "(First, press Start, and choose Draw them yourself.)"}};
 			const auto it = places.find(NameOf(s_before));
 			const std::string first = it != places.end() ? it->second : fmt::format("(First, press {}.)", s_before);
@@ -267,7 +282,7 @@ void TutorialStrip(ImVec2 room) {
 	ImGui::SameLine();
 	const bool on = s_all || last, end = on && now >= lessons - 1;
 	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.26f, 0.43f, 0.67f, 1));
-	if (ImGui::Button(end ? "Done###next" : on ? "Next Lesson###next" : "Next Step###next", ImVec2(ButtonWidth("Next Lesson"), 0))) {
+	if (ImGui::Button(end ? "Done###next" : on ? "Next Lesson###next" : "Next Step###next", ImVec2(std::max({ButtonWidth("Next Lesson"), ButtonWidth("Next Step"), ButtonWidth("Done")}), 0))) {
 		if (end)
 			s_lessons = false;
 		else if (on)

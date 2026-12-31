@@ -16,6 +16,7 @@
 #include "creatures/SkeletalCreature.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/genomeFile.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <cmath>
@@ -158,7 +159,10 @@ void PaintRow(const char* name, const std::vector<int>& parts) {
 	ImGui::BeginDisabled(!drawn);
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted(name);
-	ImGui::SameLine(s_eachPart ? 124 : 78);
+	static float column[2] = {124, 78}; // (each part's, each area's)
+	float& at = column[!s_eachPart];
+	at = UiLanguage::room(at, {name}, 16);
+	ImGui::SameLine(at);
 	float c[3] = {now.rgb[0] / 255.f, now.rgb[1] / 255.f, now.rgb[2] / 255.f};
 	auto put = [&](bool save) {
 		for (int p : parts)
@@ -232,7 +236,7 @@ void PaintPanel() {
 			PaintRow(a.name, a.parts);
 	if (ImGui::Checkbox("Each of the 14 parts", &s_eachPart) && !s_eachPart)
 		s_eachPart = false;
-	ImGui::SameLine();
+	Along(ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + TextWidth("Eyes too"));
 	bool eyes = s_proj.paintEyes;
 	if (ImGui::Checkbox("Eyes too", &eyes)) {
 		Change();
@@ -291,14 +295,16 @@ void TintPanel() {
 	std::array<int, 5> now = TintWanted(*base, female);
 	static const char* names[5] = {"Red", "Green", "Blue", "Hue turn", "Red-blue swap"};
 	static const char* about[5] = {"More red, or less.", "More green, or less.", "More blue, or less.", "How far the colours turn into one another: red to green, green to blue, blue to red.", "How far red and blue change places."};
+	const float labels = UiLanguage::room(100, names, 16);
 	for (int i = 0; i < 5; i++) {
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextUnformatted(names[i]);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s", about[i]);
-		ImGui::SameLine(100);
+		ImGui::SameLine(labels);
 		float v = (float)now[i];
-		if (Dial(names[i], 150, v, 0, 255, (float)marks[i])) {
+		const float dial = std::max(60.f, std::min(150.f, ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x - TextWidth("255"))); // (its number beside it, whatever the name's length)
+		if (Dial(names[i], dial, v, 0, 255, (float)marks[i])) {
 			now[i] = (int)std::lround(v);
 			if (female || s_proj.tint[MALES].on)
 				s_proj.tint[female ? FEMALES : MALES] = TintGenes{true, now};
@@ -364,10 +370,11 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 	BeginPanel("morphs", ImVec2(0, 0), alone ? 0 : ImGuiChildFlags_AutoResizeY);
 	if (ImGui::BeginTable("m", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH)) {
 		const float w = ImGui::GetContentRegionAvail().x;
+		const float seeW = UiLanguage::room(56, {"Show it", "Unseen"}, 2), other = 2 * seeW + 16;
 		ImGui::TableSetupColumn("Gene", ImGuiTableColumnFlags_WidthFixed, 96);
-		ImGui::TableSetupColumn(w < 96 + 128 + 40 + 130 ? "In 100" : "Each copy, in 100", ImGuiTableColumnFlags_WidthFixed, std::max(80.f, w - 96 - 128 - 40));
-		ImGui::TableSetupColumn("Show it", ImGuiTableColumnFlags_WidthFixed, 56);
-		ImGui::TableSetupColumn("Unseen", ImGuiTableColumnFlags_WidthFixed, 56);
+		ImGui::TableSetupColumn(w < 96 + other + 40 + 130 ? "In 100" : "Each copy, in 100", ImGuiTableColumnFlags_WidthFixed, std::max(80.f, w - 96 - other - 40));
+		ImGui::TableSetupColumn("Show it", ImGuiTableColumnFlags_WidthFixed, seeW);
+		ImGui::TableSetupColumn("Unseen", ImGuiTableColumnFlags_WidthFixed, seeW);
 		ImGui::TableHeadersRow();
 		for (auto& l : Heredity::loci()) {
 			if (std::string(l.group) != "colour")
@@ -404,7 +411,7 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 		ImGui::TextUnformatted(label);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s", about);
-		ImGui::SameLine(100);
+		ImGui::SameLine(UiLanguage::room(100, {"Tone genes", "Print depth"}, 16));
 		int now = -1;
 		for (size_t i = 0; i < ways.size(); i++) {
 			bool is = true;
@@ -447,7 +454,7 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 		ImGui::TextUnformatted(places[i]);
 		if (*needs[i] && ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s", needs[i]);
-		ImGui::SameLine(100);
+		ImGui::SameLine(UiLanguage::room(100, places, 16));
 		for (int k = -1; k <= 1; k++) {
 			if (k > -1)
 				ImGui::SameLine(0, 4);
@@ -490,10 +497,11 @@ void PreviewPanel() {
 	static std::string shown; // a morph to look at ("" none)
 	Heading("What they look like");
 	Along(100, 20);
-	ImGui::SetNextItemWidth(100);
+	ImGui::SetNextItemWidth(UiLanguage::room(100, AGES, 34));
 	ImGui::Combo("##age", &age, AGES, 7);
-	Along(150);
-	ImGui::SetNextItemWidth(150);
+	const float morphW = UiLanguage::room(150, {"no colour morph"}, 34);
+	Along(morphW);
+	ImGui::SetNextItemWidth(morphW);
 	const Heredity::Locus* look = Heredity::findLocus(shown);
 	if (ImGui::BeginCombo("##morph", look ? look->name : "no colour morph")) {
 		if (ImGui::Selectable("no colour morph", !look))
@@ -545,7 +553,10 @@ void PreviewPanel() {
 	if (ImGui::SmallButton("Another six"))
 		clutch++;
 	p = ImGui::GetCursorScreenPos();
-	const int across = (w - 5 * 6) / 6 < 70 ? 3 : 6;
+	float least = 70; // (what each needs, for the longest of the names that may be under it)
+	for (auto& h : hundred)
+		least = std::max(least, ImGui::CalcTextSize(h.shows.empty() ? "as drawn" : h.shows.c_str()).x - 6);
+	const int across = (w - 5 * 6) / 6 < least ? 3 : 6;
 	const float each = std::floor((w - (across - 1) * 6) / across);
 	for (int i = 0; i < 6 && i < (int)hundred.size(); i++) {
 		const ImVec2 a = p + ImVec2(i % across * (each + 6), i / across * 126), b = a + ImVec2(each, 104);
