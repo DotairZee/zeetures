@@ -6249,8 +6249,8 @@ Aloof
 	Απόμακρο
 Easygoing
 	Χαλαρό
-Steady
-	Σταθερό
+Composed
+	Ψύχραιμο
 Flighty
 	Άστατο
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Οξύθυμο
 Reactive
 	Αντιδραστικό
+Steady
+	Σταθερό
 Less fear, and more drawn to the new and to strangers.
 	Λιγότερος φόβος και μεγαλύτερη έλξη προς το καινούριο και τους ξένους.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Ιστορικό ομιλίας:
 Nothing said yet
 	Δεν ειπώθηκε τίποτα ακόμα
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Ιστορικό ομιλίας: όσα είπες πρόσφατα. Η γραμμή που φαίνεται είναι αυτή που ξαναλένε το «Πες το» και το Ctrl+S.\nΔιάλεξε παλιότερη γραμμή για να ειπωθεί μετά.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Ιστορικό ομιλίας: όσα είπες πρόσφατα. Η γραμμή που φαίνεται είναι αυτή που ξαναλέει το «Πες το».\nΔιάλεξε παλιότερη γραμμή για να ειπωθεί μετά.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Ιστορικό ομιλίας: όσα είπες πρόσφατα. Η γραμμή που φαίνεται είναι αυτή που ξαναλένε το «Πες το» και το {1}.\nΔιάλεξε παλιότερη γραμμή για να ειπωθεί μετά.
 Say
 	Πες το
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Αν είναι επιλεγμένο, αυγό νορν μέσα στο νερό μεγαλώνει και σκάει εκεί, και το μωρό πρέπει να βρει τον δρόμο έξω από το νερό.\nΑν δεν είναι επιλεγμένο, περιμένει στεριά πριν μεγαλώσει, όπως στο Creatures 2. Για αυτόν τον κόσμο.
 Nursing:
 	Θηλασμός:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Αν είναι επιλεγμένο, οι μητέρες νορν θηλάζουν τα μωρά τους, και οι πατέρες νορν όσα μωρά δεν έχουν μητέρα κοντά.\nΑν δεν είναι επιλεγμένο, θηλάζονται μόνο τα μωρά νορν που τα γονίδιά τους χρειάζονται γάλα, όπως τα Kai Norns. Τα άλλα ζουν με στερεή τροφή\nκαι τον διανομέα βρεφικού γάλακτος, όπως στο Creatures 2. Για αυτόν τον κόσμο. Δες Βοήθεια > Θηλασμός.\n(Τα γκεάτ, ένα τέταρτο είδος σε λίγα πακέτα, ακολουθούν τα νορν.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Αν είναι επιλεγμένο, οι μητέρες γκρέντελ θηλάζουν τα μωρά τους, και οι πατέρες γκρέντελ όσα μωρά δεν έχουν μητέρα κοντά.\nΑν δεν είναι επιλεγμένο, θηλάζονται μόνο τα μωρά γκρέντελ που τα γονίδιά τους χρειάζονται γάλα, όπως τα Kai Norns. Τα άλλα ζουν με στερεή τροφή\nκαι τον διανομέα βρεφικού γάλακτος, όπως στο Creatures 2. Για αυτόν τον κόσμο. Δες Βοήθεια > Θηλασμός.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Αν είναι επιλεγμένο, οι μητέρες έτιν θηλάζουν τα μωρά τους, και οι πατέρες έτιν όσα μωρά δεν έχουν μητέρα κοντά.\nΑν δεν είναι επιλεγμένο, θηλάζονται μόνο τα μωρά έτιν που τα γονίδιά τους χρειάζονται γάλα, όπως τα Kai Norns. Τα άλλα ζουν με στερεή τροφή\nκαι τον διανομέα βρεφικού γάλακτος, όπως στο Creatures 2. Για αυτόν τον κόσμο. Δες Βοήθεια > Θηλασμός.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Αν είναι επιλεγμένο, οι μητέρες νορν θηλάζουν τα μωρά τους, και οι πατέρες νορν όσα μωρά δεν έχουν μητέρα κοντά.\nΑν δεν είναι επιλεγμένο, θηλάζονται μόνο τα μωρά νορν που τα γονίδιά τους χρειάζονται γάλα, όπως τα Kai Norns. Τα άλλα ζουν με στερεή τροφή\nκαι τον διανομέα βρεφικού γάλακτος, όπως στο Creatures 2. Για αυτόν τον κόσμο. Δες Βοήθεια > Αναπαραγωγή και αυγά.\n(Τα γκεάτ, ένα τέταρτο είδος σε λίγα πακέτα, ακολουθούν τα νορν.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Αν είναι επιλεγμένο, οι μητέρες γκρέντελ θηλάζουν τα μωρά τους, και οι πατέρες γκρέντελ όσα μωρά δεν έχουν μητέρα κοντά.\nΑν δεν είναι επιλεγμένο, θηλάζονται μόνο τα μωρά γκρέντελ που τα γονίδιά τους χρειάζονται γάλα, όπως τα Kai Norns. Τα άλλα ζουν με στερεή τροφή\nκαι τον διανομέα βρεφικού γάλακτος, όπως στο Creatures 2. Για αυτόν τον κόσμο. Δες Βοήθεια > Αναπαραγωγή και αυγά.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Αν είναι επιλεγμένο, οι μητέρες έτιν θηλάζουν τα μωρά τους, και οι πατέρες έτιν όσα μωρά δεν έχουν μητέρα κοντά.\nΑν δεν είναι επιλεγμένο, θηλάζονται μόνο τα μωρά έτιν που τα γονίδιά τους χρειάζονται γάλα, όπως τα Kai Norns. Τα άλλα ζουν με στερεή τροφή\nκαι τον διανομέα βρεφικού γάλακτος, όπως στο Creatures 2. Για αυτόν τον κόσμο. Δες Βοήθεια > Αναπαραγωγή και αυγά.
 The collective assimilates:
 	Η συλλογικότητα αφομοιώνει:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Αν είναι επιλεγμένο, ένα χτύπημα από μέλος της συλλογικότητας (Borg Norns και κάθε πλάσμα με τα γονίδιά τους) κάνει ένα έτιν μέλος της.\nΑν δεν είναι επιλεγμένο, είναι απλώς ένα χτύπημα. Για αυτόν τον κόσμο. Δες Βοήθεια > Φυλές, αντικείμενα και γονιδιώματα.
 Creatures can swim
 	Τα πλάσματα μπορούν να κολυμπούν
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Αν είναι επιλεγμένο, τα πλάσματα κολυμπούν σε βαθιά νερά και μαθαίνουν να το κάνουν καλά, και ο υπολογιστής ρημάτων διδάσκει το «swim» (κολυμπάω).\nΑν δεν είναι επιλεγμένο, βουλιάζουν και περπατούν στον βυθό όσο κρατάει η ανάσα τους, όπως στο Creatures 2. Οι φυλές του νερού κολυμπούν έτσι κι αλλιώς.\nΓια αυτόν τον κόσμο. Δες Βοήθεια > Νερό και κολύμπι.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Αν είναι επιλεγμένο, τα πλάσματα κολυμπούν σε βαθιά νερά και μαθαίνουν να το κάνουν καλά, και ο υπολογιστής ρημάτων διδάσκει το «swim» (κολυμπάω).\nΑν δεν είναι επιλεγμένο, βουλιάζουν και περπατούν στον βυθό όσο κρατάει η ανάσα τους, όπως στο Creatures 2. Οι φυλές του νερού κολυμπούν έτσι κι αλλιώς.\nΓια αυτόν τον κόσμο. Δες Βοήθεια > Τι χρειάζονται τα πλάσματα.
 Creatures hold hands
 	Τα πλάσματα πιάνονται χέρι χέρι
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	το φώναξαν
 looked when called
 	κοίταξε όταν το φώναξαν
+got there
+	έφτασε
+did not take off
+	δεν απογειώθηκε
+stopped at the water
+	σταμάτησε στο νερό
+did not get there
+	δεν έφτασε ως εκεί
 {1} grew too strong
 	{1}: δυνάμωσε πολύ
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	δύση
 middle
 	μέση
-arrived grew too strong
-	έφτασε
 done {1#} times to this kind of thing
 	το έκανε {1} φορές με τέτοιο πράγμα
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (Βιετναμικά)
 简体中文 (Simplified Chinese)
 	简体中文 (Απλοποιημένα κινεζικά)
+landed
+	προσγειώθηκε
 
 @ Breed Builder
 Nature

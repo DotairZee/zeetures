@@ -3200,7 +3200,7 @@ Incurious
 Placid
 Aloof
 Easygoing
-Steady
+Composed
 Flighty
 Bold
 Curious
@@ -3208,6 +3208,7 @@ Energetic
 Sociable
 Hot-tempered
 Reactive
+Steady
 Less fear, and more drawn to the new and to strangers.
 The new is worth more to them, and boredom bites harder.
 Walks faster, and grows restless sooner.
@@ -4829,7 +4830,8 @@ Cryolab: opens once the creature in the cryo cabinet is frozen (click the cabine
 Cryolab: put a grown creature in the cryo cabinet in the domed lab with the hand, then click the cabinet to freeze them
 Speech History:
 Nothing said yet
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
 Say
 Say: the hand says the line shown again (creatures nearby hear it)
 Places:
@@ -4946,15 +4948,15 @@ Which species may have young together. None, as in Creatures 2: each species onl
 Eggs grow and hatch in water
 Ticked, a norn egg lying in water grows and hatches where it lies, and the baby must find their way out of the water.\nUnticked, it waits for dry land before it grows, as in Creatures 2. For this world.
 Nursing:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
 The collective assimilates:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a grendel into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns an ettin into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
 Creatures can swim
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
 Creatures hold hands
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 Creatures have quirks
@@ -5953,6 +5955,10 @@ walked into a wall
 dozed off
 was called
 looked when called
+got there
+did not take off
+stopped at the water
+did not get there
 {1} grew too strong
 How their last choices turned out
 Nothing has finished yet.

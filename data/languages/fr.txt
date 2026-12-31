@@ -6249,8 +6249,8 @@ Aloof
 	Distante
 Easygoing
 	Accommodante
-Steady
-	Constante
+Composed
+	Solide
 Flighty
 	Volage
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Soupe au lait
 Reactive
 	Réactive
+Steady
+	Constante
 Less fear, and more drawn to the new and to strangers.
 	Moins de peur, et plus attirée par le neuf et les inconnus.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Historique des paroles :
 Nothing said yet
 	Rien de dit pour l'instant
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Historique des paroles : ce que tu as dit récemment ; la ligne affichée est celle que Dire et Ctrl+S redisent.\nChoisis une ligne plus ancienne pour qu'elle soit dite ensuite.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Historique des paroles : ce que tu as dit récemment ; la ligne affichée est celle que Dire redit.\nChoisis une ligne plus ancienne pour qu'elle soit dite ensuite.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Historique des paroles : ce que tu as dit récemment ; la ligne affichée est celle que Dire et {1} redisent.\nChoisis une ligne plus ancienne pour qu'elle soit dite ensuite.
 Say
 	Dire
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Case cochée : un œuf de norn dans l'eau grandit et éclot sur place, et le bébé doit trouver comment sortir de l'eau.\nCase décochée : il attend la terre ferme avant de grandir, comme dans Creatures 2. Pour ce monde.
 Nursing:
 	Allaitement :
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Case cochée : les mères norns allaitent leurs bébés, et les pères norns ceux dont la mère n'est pas là.\nCase décochée : seuls les bébés norns dont les gènes exigent du lait, comme les Kai Norns, sont allaités ;\nles autres vivent de nourriture solide et du distributeur de lait pour bébés, comme dans Creatures 2.\nPour ce monde. Voir Aide > Allaitement.\n(Les geats, une quatrième espèce que peu de packs utilisent, suivent les norns.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Case cochée : les mères grendels allaitent leurs bébés, et les pères grendels ceux dont la mère n'est pas là.\nCase décochée : seuls les bébés grendels dont les gènes exigent du lait, comme les Kai Norns, sont allaités ;\nles autres vivent de nourriture solide et du distributeur de lait pour bébés, comme dans Creatures 2.\nPour ce monde. Voir Aide > Allaitement.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Case cochée : les mères ettins allaitent leurs bébés, et les pères ettins ceux dont la mère n'est pas là.\nCase décochée : seuls les bébés ettins dont les gènes exigent du lait, comme les Kai Norns, sont allaités ;\nles autres vivent de nourriture solide et du distributeur de lait pour bébés, comme dans Creatures 2.\nPour ce monde. Voir Aide > Allaitement.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Case cochée : les mères norns allaitent leurs bébés, et les pères norns ceux dont la mère n'est pas là.\nCase décochée : seuls les bébés norns dont les gènes exigent du lait, comme les Kai Norns, sont allaités ;\nles autres vivent de nourriture solide et du distributeur de lait pour bébés, comme dans Creatures 2.\nPour ce monde. Voir Aide > Reproduction et œufs.\n(Les geats, une quatrième espèce que peu de packs utilisent, suivent les norns.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Case cochée : les mères grendels allaitent leurs bébés, et les pères grendels ceux dont la mère n'est pas là.\nCase décochée : seuls les bébés grendels dont les gènes exigent du lait, comme les Kai Norns, sont allaités ;\nles autres vivent de nourriture solide et du distributeur de lait pour bébés, comme dans Creatures 2.\nPour ce monde. Voir Aide > Reproduction et œufs.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Case cochée : les mères ettins allaitent leurs bébés, et les pères ettins ceux dont la mère n'est pas là.\nCase décochée : seuls les bébés ettins dont les gènes exigent du lait, comme les Kai Norns, sont allaités ;\nles autres vivent de nourriture solide et du distributeur de lait pour bébés, comme dans Creatures 2.\nPour ce monde. Voir Aide > Reproduction et œufs.
 The collective assimilates:
 	Le collectif assimile :
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Case cochée : un coup d'un membre du collectif (les Borg Norns et toute créature portant leurs gènes) fait d'un ettin\nl'un des leurs. Case décochée : ce n'est qu'un coup. Pour ce monde. Voir Aide > Races, objets et génomes.
 Creatures can swim
 	Les créatures peuvent nager
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Case cochée : les créatures nagent en eau profonde, apprennent à bien le faire, et l'ordinateur des verbes enseigne « swim » (nager).\nCase décochée : elles coulent et marchent au fond tant que leur souffle dure, comme dans Creatures 2.\nLes races nées pour l'eau nagent quand même. Pour ce monde. Voir Aide > Eau et nage.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Case cochée : les créatures nagent en eau profonde, apprennent à bien le faire, et l'ordinateur des verbes enseigne « swim » (nager).\nCase décochée : elles coulent et marchent au fond tant que leur souffle dure, comme dans Creatures 2.\nLes races nées pour l'eau nagent quand même. Pour ce monde. Voir Aide > Les besoins des créatures.
 Creatures hold hands
 	Les créatures se tiennent la main
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	a été appelée
 looked when called
 	a regardé à l'appel
+got there
+	est arrivée
+did not take off
+	n'a pas décollé
+stopped at the water
+	s'est arrêtée au bord de l'eau
+did not get there
+	n'y est pas arrivée
 {1} grew too strong
 	{1} a trop monté
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	ouest
 middle
 	milieu
-arrived grew too strong
-	arrivée
 done {1#} times to this kind of thing
 	fait {1} fois avec ce genre de chose
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (vietnamien)
 简体中文 (Simplified Chinese)
 	简体中文 (chinois simplifié)
+landed
+	s'est posée
 
 @ Breed Builder
 View

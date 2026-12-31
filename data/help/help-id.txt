@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Mengunci pintu, dan mematikan lift
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Klik kanan pintu, lift, perahu, kapal selam, atau teleporter untuk membuka menu dengan satu pilihan.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Pintu: Kunci.** Pintu yang dikunci tetap tertutup bagi semua, termasuk bagi klikmu sendiri, sampai kamu membuka kuncinya. Pintu yang terbuka menutup dulu. Kedua pintu pada satu ruang kedap terkunci bersama: di dermaga kapal selam, di pintu kedap laut barat, dan di kedua pintu gunung berapi. Mengunci pintu kapal selam membuat sisi grendel terpisah dari laut.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Pintu: Kunci.** Pintu yang dikunci tetap tertutup bagi semua, termasuk bagi klikmu sendiri, sampai kamu membuka kuncinya. Pintu yang terbuka menutup dulu. Kedua pintu pada satu ruang kedap terkunci bersama: ada satu ruang kedap di dermaga kapal selam, satu di laut barat, dan dua di gunung berapi. Mengunci pintu kapal selam membuat sisi grendel terpisah dari laut.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Lift, kendaraan, dan teleporter: Nonaktifkan.** Semuanya diam di tempatnya, dan tombol pemanggilnya tidak berfungsi, sampai kamu mengaktifkannya lagi. Yang sedang dalam perjalanan akan tiba dulu.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,7 +654,7 @@ Learning to talk
 	Belajar bicara
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Makhluk belajar bicara seperti cara anak-anak dan kelompok orang sungguhan melakukannya. Halaman ini menjelaskan caranya, lebih dari yang dibahas [[Talking to creatures]]. Satu bagiannya bisa dinonaktifkan: **Kata bisa terlupakan**, di File > Preferensi > Makhluk, di bawah Bahasa (lihat di bawah).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 	Semua ini bersandar pada riset tentang cara anak belajar bicara dan cara kelompok sampai memakai kata yang sama; sumbernya ada di Bantuan > Tentang Zeetures, di bawah Riset di balik Zeetures.
 Words mean what was there
 	Kata berarti apa yang ada saat itu
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Keunikan yang dipelajari dari hidup
 What teaches each one is in italics.
 	Apa yang mengajarkan masing-masing ditulis dengan huruf miring.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Takut ketinggian:** menjaga jarak dari tepian, dan menghindari tempat tinggi. *Karena pernah jatuh parah.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Takut lift:** sebisa mungkin tidak mau menjalankan lift. *Karena pernah terluka atau ketakutan di dalamnya.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Takut gelap:** ingin cahaya dan teman di malam hari. *Karena pernah terluka atau ketakutan di malam hari.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Takut guntur:** bersembunyi di bawah naungan saat ada badai petir. *Karena petir pernah menyambar di dekatnya.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Takut lebah:** lari dari lebah dan apa pun yang menyengat. *Karena pernah disengat.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Pengawal:** tetap di dekat seorang teman, dan membelanya. *Karena pernah melihat temannya disakiti.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Petinju:** melampiaskan marah pada samsak. *Karena samsak berulang kali menenangkannya.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**Lengket:** tidak pernah mau sendirian. *Karena masa kecil yang kesepian.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Makan saat galau:** makan saat kesepian, bosan, atau takut. *Karena makanan meringankan masa sulit.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Tukang kebun:** membawa biji ke tanah terbuka. *Karena banyak makanan enak dari tanaman.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Raksasa lembut:** tidak pernah memukul norn, dan selalu dekat dengan norn yang disukainya. *Karena ada norn yang baik kepadanya waktu kecil.* (Hanya grendel.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Takut tangan:** menjauhi tangan. *Karena tangan terlalu sering menamparnya.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Anti basah:** menjauh sejauh mungkin dari air. *Karena pernah hampir tenggelam.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Pendendam:** tidak pernah memaafkan yang menyakitinya, dan menjauh darinya. *Karena satu makhluk menyakitinya lebih dari sekali.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Anak rumahan:** kembali ke tempat yang sama setiap malam. *Karena masa kecil yang aman dan kenyang di sana.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Mak comblang:** menggandeng satu makhluk yang kesepian untuk menemui yang lain. *Karena dulu lama kesepian, lalu tidak lagi.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**Masih berduka:** kembali ke tempat meninggalnya seseorang yang disayanginya. *Karena seseorang yang disayanginya meninggal di sana.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Mainan kesayangan:** punya mainan favorit, dan selalu kembali kepadanya. *Karena sangat sering memainkannya waktu anak-anak.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Juru damai:** menengahi dua yang sedang berkelahi. *Karena tumbuh besar di tengah perkelahian.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Anak emas tangan:** mendatangi tangan setiap kali tangan itu dekat dan diam. *Karena tangan sering menggelitiknya waktu kecil.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Punya peliharaan:** punya satu hewan kecil yang dirawatnya. *Karena hewan itu pernah menemaninya.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Pelaut:** sangat suka perahu, balon udara, dan kapal selam. *Karena beberapa perjalanan yang menyenangkan.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Bayangan:** mengikuti satu teman ke mana-mana. *Karena teman itu berulang kali menghiburnya.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Percaya takhayul:** terus melakukan apa yang dilakukannya tepat sebelum sesuatu yang baik terjadi. *Karena sejak hari itu tampaknya membawa keberuntungan.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Takut ketinggian:** menjaga jarak dari tepian, dan menghindari tempat tinggi. Karena pernah jatuh parah.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Takut lift:** sebisa mungkin tidak mau menjalankan lift. Karena pernah terluka atau ketakutan di dalamnya.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Takut gelap:** ingin cahaya dan teman di malam hari. Karena pernah terluka atau ketakutan di malam hari.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Takut guntur:** bersembunyi di bawah naungan saat ada badai petir. Karena petir pernah menyambar di dekatnya.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Takut lebah:** lari dari lebah dan apa pun yang menyengat. Karena pernah disengat.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Pengawal:** tetap di dekat seorang teman, dan membelanya. Karena pernah melihat temannya disakiti.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Petinju:** melampiaskan marah pada samsak. Karena samsak berulang kali menenangkannya.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**Lengket:** tidak pernah mau sendirian. Karena masa kecil yang kesepian.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Makan saat galau:** makan saat kesepian, bosan, atau takut. Karena makanan meringankan masa sulit.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Tukang kebun:** membawa biji ke tanah terbuka. Karena banyak makanan enak dari tanaman.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Raksasa lembut:** tidak pernah memukul norn, dan selalu dekat dengan norn yang disukainya. Karena ada norn yang baik kepadanya waktu kecil. (Hanya grendel.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Takut tangan:** menjauhi tangan. Karena tangan terlalu sering menamparnya.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Anti basah:** menjauh sejauh mungkin dari air. Karena pernah hampir tenggelam.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Pendendam:** tidak pernah memaafkan yang menyakitinya, dan menjauh darinya. Karena satu makhluk menyakitinya lebih dari sekali.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Anak rumahan:** kembali ke tempat yang sama setiap malam. Karena masa kecil yang aman dan kenyang di sana.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Mak comblang:** menggandeng satu makhluk yang kesepian untuk menemui yang lain. Karena dulu lama kesepian, lalu tidak lagi.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**Masih berduka:** kembali ke tempat meninggalnya seseorang yang disayanginya. Karena seseorang yang disayanginya meninggal di sana.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Mainan kesayangan:** punya mainan favorit, dan selalu kembali kepadanya. Karena sangat sering memainkannya waktu anak-anak.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Juru damai:** menengahi dua yang sedang berkelahi. Karena tumbuh besar di tengah perkelahian.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Anak emas tangan:** mendatangi tangan setiap kali tangan itu dekat dan diam. Karena tangan sering menggelitiknya waktu kecil.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Punya peliharaan:** punya satu hewan kecil yang dirawatnya. Karena hewan itu pernah menemaninya.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Pelaut:** sangat suka perahu, balon udara, dan kapal selam. Karena beberapa perjalanan yang menyenangkan.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Bayangan:** mengikuti satu teman ke mana-mana. Karena teman itu berulang kali menghiburnya.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Percaya takhayul:** terus melakukan apa yang dilakukannya tepat sebelum sesuatu yang baik terjadi. Karena sejak hari itu tampaknya membawa keberuntungan.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	Otak setiap makhluk paling banyak tumbuh selagi muda, dan apa yang tumbuh akan bertahan. Yang cemerlang mempelajari kata dan kegunaan benda lebih cepat seumur hidupnya; yang terabaikan belajar lebih lambat, walaupun tetap belajar.
 What helps it grow
 	Apa yang membantunya tumbuh
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Percakapan.** Bicaralah *dengan* makhluk muda: katakan sesuatu kepadanya, dari dekat atau dengan menyebut namanya, dan beri waktu untuk menjawab, atau jawab saat ia bicara. Percakapan bernilai tiga kali lipat dari ucapan yang tidak dijawabnya, dan ucapan yang hanya terdengar sambil lalu tidak bernilai apa pun. Makhluk lain yang mengobrol dengannya juga dihitung.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Percakapan.** Bicaralah dengan makhluk muda: katakan sesuatu kepadanya, dari dekat atau dengan menyebut namanya, dan beri waktu untuk menjawab, atau jawab saat ia bicara. Percakapan bernilai tiga kali lipat dari ucapan yang tidak dijawabnya, dan ucapan yang hanya terdengar sambil lalu tidak bernilai apa pun. Makhluk lain yang mengobrol dengannya juga dihitung.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Perawatan.** Gelitikan, darimu atau dari orang dewasa yang mengasuh yang muda, sama pentingnya dengan bicara bagi bayi, setengahnya bagi anak-anak, dan setelah itu sedikit saja.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	Saat jumlah makhluk mencapai batas, telur menunggu tempat; telur grendel dan ettin didahulukan hanya selagi yang hidup sedikit.
 Nursing
 	Menyusui
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Jika penyusuan aktif (lihat *Mengaktifkannya* di bawah, dan selalu untuk Kai Norns), ibu menyusui bayinya sendiri sejak hari bayi itu menetas sampai tumbuh menjadi anak-anak. Saat lapar, bayi pergi ke ibunya, merapat di sampingnya, menghadapnya, lalu menyusu, dan ibu diam selagi bayi makan. Susu berasal dari tubuh ibu sendiri: ibu yang menyusui jadi lebih cepat lapar, dan yang tidak punya apa-apa lagi di tubuhnya tidak punya susu untuk diberikan. Setiap kali menyusu, bayi juga merasa sedikit lebih terhibur.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Jika penyusuan aktif (lihat Mengaktifkannya di bawah, dan selalu untuk Kai Norns), ibu menyusui bayinya sendiri sejak hari bayi itu menetas sampai tumbuh menjadi anak-anak. Saat lapar, bayi pergi ke ibunya, merapat di sampingnya, menghadapnya, lalu menyusu, dan ibu diam selagi bayi makan. Susu berasal dari tubuh ibu sendiri: ibu yang menyusui jadi lebih cepat lapar, dan yang tidak punya apa-apa lagi di tubuhnya tidak punya susu untuk diberikan. Setiap kali menyusu, bayi juga merasa sedikit lebih terhibur.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Susu bergizi** adalah gen yang menentukan seberapa banyak susu yang diberikan makhluk. Tanpa salinan (kebanyakan makhluk), susunya hanya tambahan sedikit di samping makanan padat; satu salinan memberi lebih banyak; dua salinan memberi susu yang cukup untuk hidup bayi. Gen ini diwariskan seperti gen warna, satu salinan dari tiap orang tua, dan tab Tubuh di [[Health Kit]] menampilkannya.
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	Bayi mana pun tetap bisa diberi makan dari dispenser Susu Bayi di samping inkubator.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	Bayi yang menyusu mengeluarkan bunyi mengisap yang lembut, tiap jenis dengan caranya sendiri.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Mengaktifkannya:** Preferensi punya kotak *Menyusui* masing-masing untuk norn, grendel, dan ettin (untuk dunia ini), dan pada awalnya semuanya tidak dicentang. Bayi yang gennya butuh susu, seperti Kai Norns, selalu disusui. Centang suatu jenis, maka semua ibu dan ayah dari jenis itu menyusui seperti dijelaskan di sini; jika tidak dicentang, bayi lain dari jenis itu hidup dari makanan padat dan dispenser Susu Bayi, seperti di Creatures 2.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Mengaktifkannya:** Preferensi punya kotak Menyusui masing-masing untuk norn, grendel, dan ettin (untuk dunia ini), dan pada awalnya semuanya tidak dicentang. Bayi yang gennya butuh susu, seperti Kai Norns, selalu disusui. Centang suatu jenis, maka semua ibu dan ayah dari jenis itu menyusui seperti dijelaskan di sini; jika tidak dicentang, bayi lain dari jenis itu hidup dari makanan padat dan dispenser Susu Bayi, seperti di Creatures 2.
 Helping
 	Membantu
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Ettin** juga punya pikiran sejenis, dan dialek sendiri. Saat tidak ada yang hidup, mesin telur di dekat gunung berapi mengeluarkan salah satu telur mereka (atau saat yang hidup kurang dari **Ettin yang ditetaskan game sekaligus**, di tempat yang sama).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	Grendel dan ettin dari game datang berpasangan: tiap tetasan berkelamin yang jumlahnya lebih sedikit pada jenisnya, bergantian jika seimbang, dan tidak ada yang menetas selagi yang hidup sudah sebanyak yang kamu atur.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Grendel dan ettin tumbuh dari bayi seperti norn, dan sedikit menyusut saat renta. Saat jumlah makhluk mencapai batas, telur mereka didahulukan selagi anggota spesiesnya yang hidup sedikit; setelah itu telurnya menunggu tempat, seperti telur norn (lihat [[Breeding and eggs]]). Di [[Hatchery]], ketiga jenis punya raknya masing-masing. Apa yang dilakukan tiap jenis dijelaskan di [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Grendel dan ettin tumbuh dari bayi seperti norn, dan sedikit menyusut saat renta. Saat jumlah makhluk mencapai batas, telur mereka didahulukan selagi anggota spesiesnya yang hidup sedikit; setelah itu telurnya menunggu tempat, seperti telur norn (lihat [[Breeding and eggs]]). Di [[Hatchery]], norn, grendel, dan ettin punya raknya masing-masing. Apa yang dilakukan tiap jenis dijelaskan di [[Grendel and ettin personalities]].
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,8 +2718,8 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Hidupnya berjalan dengan sepersepuluh kecepatan: ia menua dan tubuhnya bekerja sepuluh kali lebih lambat, begitu pula sisa waktu dari apa yang sudah dibawanya. Ia tumbuh ke tahap hidup berikutnya di dalam lemari saat waktunya tiba, dan yang sangat tua bisa mati karena usia di sana, meninggalkan jasad yang bisa dibangkitkan Lab Krio. Pikirannya menunggu, penyakitnya menunggu, dan telur yang dikandungnya ikut menunggu. Makhluk lain tidak bisa melihat, mendengar, atau menciumnya.
 Opening the Cryolab
 	Membuka Lab Krio
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
-	Klik lemari krio yang beku, atau kepingan salju di bilah alat (diamkan penunjuk di atasnya untuk melihat mengapa ia tidak mau terbuka), atau pilih dari menu Kit. Lab Krio hanya terbuka selagi ada makhluk yang beku, dan tertutup begitu makhluk itu dikeluarkan.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
+	Klik lemari krio yang beku, atau kepingan salju di bilah alat (diamkan penunjuk di atasnya untuk melihat mengapa ia tidak mau terbuka), atau pilih dari menu Alat. Lab Krio hanya terbuka selagi ada makhluk yang beku, dan tertutup begitu makhluk itu dikeluarkan.
 Choosing a change
 	Memilih perubahan
 **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes, in groups of their own (below). Rest the pointer on one to read what it does. Chosen, it shows whether it happens once, lasts a while, or is a gift, and how much it strains the frozen body.
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	Resep mengubah aroma makhluk itu bagi yang lain, dan cara mereka menanggapi apa yang mereka cium. Masing-masing punya beberapa pilihan, yang ditulis di sini setelah efeknya; **Tampilkan aturan** menampilkan baris aturan yang akan diberikan. Resep berlangsung, diwariskan, dan bisa diurungkan seperti perubahan lain.
 Presence:
 	Kehadiran:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Semua menjauh, dan ia jadi kesepian. **Aura pemangsa.** Makhluk lain mencium bahaya pada makhluk ini: mereka menyingkir dari jalannya, dan jadi takut saat ia mendekat. *Kekuatan:* kuat atau lemah. *Siapa yang kabur:* semua makhluk, sejenisnya, atau jenis lain.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	Menenangkan makhluk lain ada harganya: ia menanggung sebagian stres yang diredakannya. **Aura penenang.** Aroma yang menenteramkan menyelimutinya selagi ia terjaga, dan yang berada di dekatnya jadi kurang takut dan kurang merasa nyeri. *Kekuatan:* kuat atau lembut. *Yang ketakutan:* mendatanginya, atau tetap di tempat.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	Ini berlaku dua arah: ia juga tertular suasana hati makhluk di dekatnya. **Perasaan menular.** Saat ia takut atau murka, yang di dekatnya ikut merasakannya; saat ia tenang dan puas, keceriaannya menenteramkan sekitarnya. *Suasana hati apa:* takut, marah, dan ceria; takut saja; takut dan marah; atau ceria saja.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Sejenisnya mencium ada yang tidak beres padanya, dan sesekali menolaknya. **Mimikri.** Ia mengeluarkan aroma jenis lain, bukan aromanya sendiri, dan makhluk lain menanggapinya lewat aroma seolah-olah ia termasuk jenis itu: ettin menghindari norn yang beraroma grendel. *Beraroma seperti:* grendel, ettin, atau norn.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	Yang melayaninya melalaikan diri sendiri, dan yang dilayani jadi pemalas. **Aroma pemikat.** Yang mencium makhluk ini mengikutinya ke mana-mana, membawakannya makanan, dan membelanya saat ia disakiti. *Siapa yang melayani:* semua makhluk, atau sejenisnya. *Kekuatan:* kuat atau lemah. *Daya pikat:* memudar setelah sekitar satu jam bersamanya (berpisah beberapa lama memperbaruinya), atau tidak pernah memudar.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Aura pemangsa.** Makhluk lain mencium bahaya pada makhluk ini: mereka menyingkir dari jalannya, dan jadi takut saat ia mendekat. Semua menjauh, dan ia jadi kesepian. Kekuatan: kuat atau lemah. Siapa yang kabur: semua makhluk, sejenisnya, atau jenis lain.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Aura penenang.** Aroma yang menenteramkan menyelimutinya selagi ia terjaga, dan yang berada di dekatnya jadi kurang takut dan kurang merasa nyeri. Menenangkan makhluk lain ada harganya: ia menanggung sebagian stres yang diredakannya. Kekuatan: kuat atau lembut. Yang ketakutan: mendatanginya, atau tetap di tempat.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Perasaan menular.** Saat ia takut atau murka, yang di dekatnya ikut merasakannya; saat ia tenang dan puas, keceriaannya menenteramkan sekitarnya. Ini berlaku dua arah: ia juga tertular suasana hati makhluk di dekatnya. Suasana hati apa: takut, marah, dan ceria; takut saja; takut dan marah; atau ceria saja.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Mimikri.** Ia mengeluarkan aroma jenis lain, bukan aromanya sendiri, dan makhluk lain menanggapinya lewat aroma seolah-olah ia termasuk jenis itu: ettin menghindari norn yang beraroma grendel. Sejenisnya mencium ada yang tidak beres padanya, dan sesekali menolaknya. Beraroma seperti: grendel, ettin, atau norn.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Aroma pemikat.** Yang mencium makhluk ini mengikutinya ke mana-mana, membawakannya makanan, dan membelanya saat ia disakiti. Yang melayaninya melalaikan diri sendiri, dan yang dilayani jadi pemalas. Siapa yang melayani: semua makhluk, atau sejenisnya. Kekuatan: kuat atau lemah. Daya pikat: memudar setelah sekitar satu jam bersamanya (berpisah beberapa lama memperbaruinya), atau tidak pernah memudar.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Asimilasi.** Kuman yang mengubah makhluk lain menjadi ras si pembawa: lihat di bawah.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	Belajar melindungi diri butuh tenaga: ia lebih cepat lelah dan lapar. **Perisai.** Setiap kali makhluk yang sama memukulnya, rasa nyerinya berkurang, sampai hampir tidak terasa; setelah sehari tanpa pukulan, ia harus mempelajari pemukul itu lagi. Jatuh, sengatan, dan lapar tetap menyakitkan seperti biasa. *Seberapa cepat:* tiap pukulan terasa separuhnya saja, atau berkurang seperempat.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Perisai.** Setiap kali makhluk yang sama memukulnya, rasa nyerinya berkurang, sampai hampir tidak terasa; setelah sehari tanpa pukulan, ia harus mempelajari pemukul itu lagi. Jatuh, sengatan, dan lapar tetap menyakitkan seperti biasa. Belajar melindungi diri butuh tenaga: ia lebih cepat lelah dan lapar. Seberapa cepat: tiap pukulan terasa separuhnya saja, atau berkurang seperempat.
 Habits:
 	Kebiasaan:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Ia keluar dari musim dingin dalam keadaan kurus dan sangat lapar. **Kebiasaan musiman.** Musim lebih berpengaruh padanya: ia menggemuk di musim gugur, tidur lama di malam musim dingin, dan berdempetan dengan sejenisnya mencari kehangatan saat dingin. *Irama:* kuat atau ringan. *Di musim dingin:* tidur lama dan berdempetan, tidur lama, atau berdempetan.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Karena selalu berpindah, ia butuh waktu lebih lama untuk menganggap makhluk lain teman. **Pengembara.** Ia pergi dari tempat yang belakangan ini ditinggalinya, dan jadi gelisah jika diam saja. *Seberapa gelisah:* gelisah, atau tidak pernah diam.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Kebiasaan musiman.** Musim lebih berpengaruh padanya: ia menggemuk di musim gugur, tidur lama di malam musim dingin, dan berdempetan dengan sejenisnya mencari kehangatan saat dingin. Ia keluar dari musim dingin dalam keadaan kurus dan sangat lapar. Irama: kuat atau ringan. Di musim dingin: tidur lama dan berdempetan, tidur lama, atau berdempetan.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Pengembara.** Ia pergi dari tempat yang belakangan ini ditinggalinya, dan jadi gelisah jika diam saja. Karena selalu berpindah, ia butuh waktu lebih lama untuk menganggap makhluk lain teman. Seberapa gelisah: gelisah, atau tidak pernah diam.
 Bonds and care:
 	Ikatan dan kepedulian:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**Imprinting.** Saat bangun, ia terikat pada yang pertama dilihatnya, mengikutinya ke mana-mana, dan kesepian jika berpisah; jika terikat pada tangan, ia makin menurut pada apa yang dikatakan tangan. Jika diwariskan, tiap bayi terikat pada yang pertama dilihatnya saat menetas. *Terikat pada:* yang pertama dilihatnya, makhluk pertama, atau tangan. *Seberapa kuat:* kuat atau ringan.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Saat merawat yang sakit, sesekali ia tertular penyakit yang dirawatnya. **Penyembuh.** Si penyembuh mendatangi yang sakit, terluka, muda, dan tua, menghibur mereka, dan membawakan makanan, atau buah penyembuh setelah ia tahu khasiatnya. Sentuhannya meredakan nyeri, dan sesekali menyembuhkan penyakit. (Ini bukan anugerah petir Sentuhan penyembuh, yang menyembuhkan yang sakit di dekatnya.) *Siapa yang dirawat:* semua jenis, atau sejenisnya. *Sentuhannya:* menyembuhkan, atau hanya menghibur.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	Menjaga itu melelahkan: ia lebih cepat lelah dan lapar, dan perkelahian lebih menyakitinya. **Penjaga.** Siapa pun yang menyakiti bayi atau anak-anak membawa aroma selama setengah menit; si penjaga mengejar dan memukulnya, sebesar apa pun ia. *Anak siapa:* anak dari sejenisnya, atau dari semua jenis. *Di sela-selanya:* si penjaga tetap di dekat anak-anak itu, atau pergi sesukanya.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	Rasa nyeri juga dibagi bersama: saat salah satu anggota kawanan terluka, yang di dekatnya ikut merasakannya sedikit. **Pikiran kawanan.** Ia memulai sebuah kawanan, dan makhluk dalam satu kawanan belajar dari pengalaman satu sama lain tanpa melihatnya: saat satu anggota menemukan bahwa suatu makanan meredakan laparnya, yang lain jadi mengharapkan hal yang sama, dan saat satu disakiti sesuatu, yang lain jadi waspada terhadapnya. Ciuman antara anggota kawanan dan makhluk tanpa kawanan memasukkan makhluk itu, dengan sisa waktu pikiran kawanan itu; jika diwariskan, satu keluarga menjadi satu kawanan. Dua kawanan tidak pernah bergabung. Daftar Sedang berlaku menyebutkan itu kawanan siapa, dan satu sel sarang lebah tampak di atas kepala tiap anggotanya, dengan warna khas kawanan itu. *Jangkauan:* sejauh aroma para anggotanya, atau seluruh dunia. *Ciuman mengajak masuk:* sejenisnya, atau jenis apa pun.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**Imprinting.** Saat bangun, ia terikat pada yang pertama dilihatnya, mengikutinya ke mana-mana, dan kesepian jika berpisah; jika terikat pada tangan, ia makin menurut pada apa yang dikatakan tangan. Jika diwariskan, tiap bayi terikat pada yang pertama dilihatnya saat menetas. Terikat pada: yang pertama dilihatnya, makhluk pertama, atau tangan. Seberapa kuat: kuat atau ringan.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Penyembuh.** Si penyembuh mendatangi yang sakit, terluka, muda, dan tua, menghibur mereka, dan membawakan makanan, atau buah penyembuh setelah ia tahu khasiatnya. Sentuhannya meredakan nyeri, dan sesekali menyembuhkan penyakit. (Ini bukan anugerah petir Sentuhan penyembuh, yang menyembuhkan yang sakit di dekatnya.) Saat merawat yang sakit, sesekali ia tertular penyakit yang dirawatnya. Siapa yang dirawat: semua jenis, atau sejenisnya. Sentuhannya: menyembuhkan, atau hanya menghibur.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Penjaga.** Siapa pun yang menyakiti bayi atau anak-anak membawa aroma selama setengah menit; si penjaga mengejar dan memukulnya, sebesar apa pun ia. Menjaga itu melelahkan: ia lebih cepat lelah dan lapar, dan perkelahian lebih menyakitinya. Anak siapa: anak dari sejenisnya, atau dari semua jenis. Di sela-selanya: si penjaga tetap di dekat anak-anak itu, atau pergi sesukanya.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Pikiran kawanan.** Ia memulai sebuah kawanan, dan makhluk dalam satu kawanan belajar dari pengalaman satu sama lain tanpa melihatnya: saat satu anggota menemukan bahwa suatu makanan meredakan laparnya, yang lain jadi mengharapkan hal yang sama, dan saat satu disakiti sesuatu, yang lain jadi waspada terhadapnya. Ciuman antara anggota kawanan dan makhluk tanpa kawanan memasukkan makhluk itu, dengan sisa waktu pikiran kawanan itu; jika diwariskan, satu keluarga menjadi satu kawanan. Dua kawanan tidak pernah bergabung. Daftar Sedang berlaku menyebutkan itu kawanan siapa, dan satu sel sarang lebah tampak di atas kepala tiap anggotanya, dengan warna khas kawanan itu. Rasa nyeri juga dibagi bersama: saat salah satu anggota kawanan terluka, yang di dekatnya ikut merasakannya sedikit. Jangkauan: sejauh aroma para anggotanya, atau seluruh dunia. Ciuman mengajak masuk: sejenisnya, atau jenis apa pun.
 Assimilation
 	Asimilasi
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	Makhluk yang diberi Asimilasi membawa kuman yang mengubah makhluk lain menjadi rasnya sendiri. Kuman ini menular lewat sentuhan, dan lewat bersin, ke makhluk jenis apa pun: kuman dari grendel mengubah norn menjadi ras grendel itu. Makhluk yang sudah termasuk ras itu tidak bisa tertular. Makhluk yang tertular berubah satu bagian tubuh demi satu: ekor, lengan, kaki, badan, dan terakhir kepala. Selama berubah, ia bersin-bersin. Setelah semua bagian berubah, gennya ikut berubah: nama dan ingatannya tetap, tetapi anaknya terlahir dengan ras hasil perubahan itu (diturunkan seperti gen lainnya, jadi pasangan dari ras lain ikut menentukan). Sejak bagian pertamanya berubah, pikirannya terkena pengaruh: ia mengikuti yang mengubahnya, membawakannya makanan, dan membelanya saat disakiti, makin kuat seiring tiap bagian yang berubah.
-*How fast:* a part each game day, every few minutes, or each season.
-	*Seberapa cepat:* satu bagian setiap hari game, setiap beberapa menit, atau setiap musim.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Cara menular:* lewat sentuhan dan bersin, lewat sentuhan saja, atau lewat pukulan (pada separuh pukulan si pembawa ke seseorang; tidak ada yang bersin).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Siapa yang menularkan:* yang diberi kuman itu dan semua makhluk yang diubahnya, atau hanya yang diberi.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Antibodi:* kuman tidak bisa dilawan, atau tubuh makhluk melawannya seperti melawan penyakit; begitu antibodinya naik, perubahan berhenti di tempatnya, dan antibodi itu menangkal kuman selama masih ada.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Pikiran mereka:* yang diubah melayani si pembawa, atau tetap dengan pikirannya sendiri.
+How fast: a part each game day, every few minutes, or each season.
+	Seberapa cepat: satu bagian setiap hari game, setiap beberapa menit, atau setiap musim.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Cara menular: lewat sentuhan dan bersin, lewat sentuhan saja, atau lewat pukulan (pada separuh pukulan si pembawa ke seseorang; tidak ada yang bersin).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Siapa yang menularkan: yang diberi kuman itu dan semua makhluk yang diubahnya, atau hanya yang diberi.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Antibodi: kuman tidak bisa dilawan, atau tubuh makhluk melawannya seperti melawan penyakit; begitu antibodinya naik, perubahan berhenti di tempatnya, dan antibodi itu menangkal kuman selama masih ada.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Pikiran mereka: yang diubah melayani si pembawa, atau tetap dengan pikirannya sendiri.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Selama berlaku:** kuman hidup selama resepnya. Saat resep habis, atau pembawanya mati, perubahan tertunda dan pikiran kembali menjadi milik sendiri, tetapi apa yang sudah berubah tetap berubah. Makhluk yang beku tidak berubah dan tidak menularkannya.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

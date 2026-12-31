@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	ドアのロックと、エレベーターの停止
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	ドア、エレベーター、船、潜水艦、テレポーターを右クリックすると、選択肢が1つのメニューが出ます。
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**ドア：ロック。**ロックしたドアは、ロックを解除するまで、誰が操作しても、あなたのクリックでも閉じたままです。開いているドアはまず閉まります。エアロックの2つのドアは一緒にロックされます。潜水艦のドック、西の海のエアロック、火山の2組です。潜水艦のドアをロックすると、グレンデル側と海が隔てられたままになります。
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**ドア：ロック。**ロックしたドアは、ロックを解除するまで、誰が操作しても、あなたのクリックでも閉じたままです。開いているドアはまず閉まります。エアロックの2つのドアは一緒にロックされます。エアロックは潜水艦のドックに1つ、西の海に1つ、火山に2つあります。潜水艦のドアをロックすると、グレンデル側と海が隔てられたままになります。
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**エレベーター、乗り物、テレポーター：無効化。**その場に止まり、呼び出しボタンも効かなくなります。もう一度有効化するまで続きます。すでに向かっている途中のものは、到着してから止まります。
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,7 +654,7 @@ Learning to talk
 	言葉を覚える
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	生き物は、現実の子どもや人の集団と同じようにして話すことを覚えます。このページでは、[[Talking to creatures]]で説明していること以外の仕組みを紹介します。一部はオフにできます。ファイル > 環境設定 > 生き物の「言語」にある**言葉を忘れることがある**です（下記参照）。
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 	これは、子どもが話すことを覚える過程と、集団が言葉を共有するようになる過程についての研究をもとにしています。出典は「ヘルプ > Zeeturesについて」の「Zeeturesを支える研究」にあります。
 Words mean what was there
 	言葉の意味はその場にあったもの
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	経験から身につくくせ
 What teaches each one is in italics.
 	それぞれのくせが身につくきっかけは、斜体で示しています。
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**高い所が苦手：**崖のふちや高い場所に近づきません。*ひどく落ちたことがあるから。*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**エレベーターが苦手：**できるだけエレベーターを動かしません。*中でけがをしたり、こわい思いをしたから。*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**暗い所が苦手：**夜は明かりと仲間を欲しがります。*夜にけがをしたり、こわい思いをしたから。*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**雷が苦手：**雷雨のときは物陰に隠れます。*近くに雷が落ちたから。*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**ハチが苦手：**ハチなど、刺すものから逃げます。*刺されたことがあるから。*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**ボディーガード：**友だちのそばにいて、味方になります。*友だちが傷つくのを見たから。*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**ボクサー：**怒りをパンチバッグにぶつけます。*パンチバッグで何度も気持ちが落ち着いたから。*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**甘えん坊：**ひとりになりたがりません。*寂しい子ども時代を過ごしたから。*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**やけ食い：**寂しい、退屈、こわいときに食べます。*つらいときは食べ物で楽になったから。*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**庭師：**開けた土地へ種を運びます。*植物でおいしい食事を何度もしたから。*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**心やさしい巨人：**ノルンを決してたたかず、好きなノルンのそばにいます。*小さいころ、ノルンに親切にされたから。*（グレンデルのみ）
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**手が苦手：**手に近づきません。*手に何度もたたかれたから。*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**ぬれるのが苦手：**水には絶対に近づきません。*おぼれかけたことがあるから。*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**根に持つ：**傷つけた相手を決して許さず、避けます。*同じ相手に何度も傷つけられたから。*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**家が好き：**毎晩同じ場所へ帰ります。*そこで安全に、おなかいっぱいの子ども時代を過ごしたから。*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**縁結び：**寂しい子の手を取って、別の子に会わせます。*長く寂しい思いをして、それが終わったから。*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**喪に服す：**大切な相手が死んだ場所へ戻ります。*大好きだった相手がそこで死んだから。*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**運命のおもちゃ：**お気に入りのおもちゃがあり、何度もそこへ戻ります。*子どものころによく遊んだから。*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**仲裁役：**けんかしている2匹の間に入ります。*けんかを見ながら育ったから。*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**手になつく：**手が近くでじっとしていると、いつも寄ってきます。*小さいころ、手によくくすぐられたから。*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**ペットを飼う：**世話をする小さな動物が1匹います。*そばにいてくれたから。*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**船乗り：**船、気球、潜水艦が大好きです。*何度か楽しい旅をしたから。*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**影のよう：**1匹の友だちについて回ります。*その友だちに何度もなぐさめられたから。*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**迷信深い：**よいことが起こる直前にしたことを繰り返します。*それで運が向いたように思えた日から。*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**高い所が苦手：**崖のふちや高い場所に近づきません。ひどく落ちたことがあるから。
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**エレベーターが苦手：**できるだけエレベーターを動かしません。中でけがをしたり、こわい思いをしたから。
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**暗い所が苦手：**夜は明かりと仲間を欲しがります。夜にけがをしたり、こわい思いをしたから。
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**雷が苦手：**雷雨のときは物陰に隠れます。近くに雷が落ちたから。
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**ハチが苦手：**ハチなど、刺すものから逃げます。刺されたことがあるから。
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**ボディーガード：**友だちのそばにいて、味方になります。友だちが傷つくのを見たから。
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**ボクサー：**怒りをパンチバッグにぶつけます。パンチバッグで何度も気持ちが落ち着いたから。
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**甘えん坊：**ひとりになりたがりません。寂しい子ども時代を過ごしたから。
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**やけ食い：**寂しい、退屈、こわいときに食べます。つらいときは食べ物で楽になったから。
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**庭師：**開けた土地へ種を運びます。植物でおいしい食事を何度もしたから。
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**心やさしい巨人：**ノルンを決してたたかず、好きなノルンのそばにいます。小さいころ、ノルンに親切にされたから。（グレンデルのみ）
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**手が苦手：**手に近づきません。手に何度もたたかれたから。
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**ぬれるのが苦手：**水には絶対に近づきません。おぼれかけたことがあるから。
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**根に持つ：**傷つけた相手を決して許さず、避けます。同じ相手に何度も傷つけられたから。
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**家が好き：**毎晩同じ場所へ帰ります。そこで安全に、おなかいっぱいの子ども時代を過ごしたから。
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**縁結び：**寂しい子の手を取って、別の子に会わせます。長く寂しい思いをして、それが終わったから。
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**喪に服す：**大切な相手が死んだ場所へ戻ります。大好きだった相手がそこで死んだから。
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**運命のおもちゃ：**お気に入りのおもちゃがあり、何度もそこへ戻ります。子どものころによく遊んだから。
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**仲裁役：**けんかしている2匹の間に入ります。けんかを見ながら育ったから。
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**手になつく：**手が近くでじっとしていると、いつも寄ってきます。小さいころ、手によくくすぐられたから。
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**ペットを飼う：**世話をする小さな動物が1匹います。そばにいてくれたから。
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**船乗り：**船、気球、潜水艦が大好きです。何度か楽しい旅をしたから。
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**影のよう：**1匹の友だちについて回ります。その友だちに何度もなぐさめられたから。
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**迷信深い：**よいことが起こる直前にしたことを繰り返します。それで運が向いたように思えた日から。
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	生き物の脳は幼いうちにいちばん育ち、育った分は一生残ります。脳がよく育った子は、言葉や物の働きを一生早く覚えます。放っておかれた子は学ぶのが遅くなりますが、それでも学びます。
 What helps it grow
 	脳の成長を助けるもの
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**会話。**幼い生き物*と*話しましょう。そばで、または名前を呼んで話しかけ、返事をする時間をあげるか、相手が話したら答えます。会話は、返事のない話しかけの3倍の効果があり、漏れ聞くだけの話は効果がありません。ほかの生き物が一緒に話すのも効果があります。
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**会話。**幼い生き物と話しましょう。そばで、または名前を呼んで話しかけ、返事をする時間をあげるか、相手が話したら答えます。会話は、返事のない話しかけの3倍の効果があり、漏れ聞くだけの話は効果がありません。ほかの生き物が一緒に話すのも効果があります。
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**世話。**あなたや、幼い子の世話をする大人からのくすぐりは、赤ちゃんには話しかけと同じくらい、子どもにはその半分ほど大切で、それ以降はあまり影響しません。
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	生き物の数が上限のときは、卵は空きができるまで待ちます。グレンデルとエティンの卵が優先されるのは、その数が少ない間だけです。
 Nursing
 	授乳
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	授乳がオンの場合（下の*オンにする方法*を参照。Kai Nornsは常にオンです）、母親は赤ちゃんがかえった日から子どもに育つまで、自分の赤ちゃんに乳をあげます。赤ちゃんはおなかがすくと母親のところへ行き、すぐそばに落ち着いて向き合い、乳を飲みます。その間母親はじっとしています。ミルクは母親自身の体から出るので、授乳中の母親はいつもよりおなかがすき、体に何も残っていなければあげるミルクはありません。授乳のたびに、赤ちゃんは少し安心もします。
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	授乳がオンの場合（下のオンにする方法を参照。Kai Nornsは常にオンです）、母親は赤ちゃんがかえった日から子どもに育つまで、自分の赤ちゃんに乳をあげます。赤ちゃんはおなかがすくと母親のところへ行き、すぐそばに落ち着いて向き合い、乳を飲みます。その間母親はじっとしています。ミルクは母親自身の体から出るので、授乳中の母親はいつもよりおなかがすき、体に何も残っていなければあげるミルクはありません。授乳のたびに、赤ちゃんは少し安心もします。
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**濃いミルク**は、生き物が出すミルクの量を決める遺伝子です。コピーがない場合（ほとんどの生き物）は、固形の食べ物を少し補う程度の量です。コピー1つで多くなり、2つなら赤ちゃんがミルクだけで生きられます。色の遺伝子と同じように両親から1つずつコピーを受け継ぎ、[[Health Kit]]の「全身」タブに表示されます。
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	どの赤ちゃんも、ふ化器のそばにある赤ちゃん用ミルクの自販機からも飲ませられます。
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	乳を飲んでいる赤ちゃんは、種族ごとに違う小さな吸う音を立てます。
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**オンにする方法：**環境設定には、ノルン、グレンデル、エティンそれぞれの*授乳*のチェックボックスがあり（このワールドの設定）、最初はすべてオフです。Kai Nornsのように遺伝子がミルクを必要とする赤ちゃんには、常に乳をあげます。ある種族をオンにすると、その種族の母親と父親はすべて、ここで説明したとおりに授乳します。オフの場合、その種族のほかの赤ちゃんは、Creatures 2と同じように固形の食べ物と赤ちゃん用ミルクの自販機で育ちます。
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**オンにする方法：**環境設定には、ノルン、グレンデル、エティンそれぞれの授乳のチェックボックスがあり（このワールドの設定）、最初はすべてオフです。Kai Nornsのように遺伝子がミルクを必要とする赤ちゃんには、常に乳をあげます。ある種族をオンにすると、その種族の母親と父親はすべて、ここで説明したとおりに授乳します。オフの場合、その種族のほかの赤ちゃんは、Creatures 2と同じように固形の食べ物と赤ちゃん用ミルクの自販機で育ちます。
 Helping
 	手助けする
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**エティン**も同じ種類の心と独自の方言を持っています。生きているエティンがいなくなると、火山のそばの卵の機械が卵を1個産みます（または、同じ場所で、生きている数が**ゲームが一度にかえすエティン**より少ない間）。
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	ゲーム本来のグレンデルとエティンは、オスとメスがそろうようにかえります。その種族で少ないほうの性別がかえり、同じ数のときは交互になります。生きている数が設定した数に達すると、もうかえりません。
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	グレンデルとエティンはノルンと同じように赤ちゃんから育ち、最晩年には少し縮みます。生き物の数が上限のときは、その種族の数が少ない間は卵が優先され、それ以降はノルンの卵と同じように空きを待ちます（[[Breeding and eggs]]を参照）。[[Hatchery]]には3つの種族それぞれの棚があります。各種族のふるまいは[[Grendel and ettin personalities]]で説明しています。
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	グレンデルとエティンはノルンと同じように赤ちゃんから育ち、最晩年には少し縮みます。生き物の数が上限のときは、その種族の数が少ない間は卵が優先され、それ以降はノルンの卵と同じように空きを待ちます（[[Breeding and eggs]]を参照）。[[Hatchery]]には、ノルン、グレンデル、エティンそれぞれの棚があります。各種族のふるまいは[[Grendel and ettin personalities]]で説明しています。
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,7 +2718,7 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	生き物の時間は10分の1の速さで進みます。年をとるのも体の働きも10倍ゆっくりになり、すでに持っている効果の残り時間も同じです。時が来れば冷凍庫の中で次の成長段階へ進み、とても年をとった生き物はそこで老衰で死ぬこともあります。その場合は亡きがらが残り、冷凍ラボでよみがえらせることができます。心も病気も、おなかの卵も、解凍まで待ちます。ほかの生き物は、この子を見ることも、聞くことも、かぐこともできません。
 Opening the Cryolab
 	冷凍ラボを開く
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
 	生き物が入った冷凍庫か、ツールバーの雪の結晶をクリックするか（開けない理由はポインターを合わせるとわかります）、「ツール」メニューから選びます。開けるのは生き物を冷凍している間だけで、外に出すと閉じます。
 Choosing a change
 	変更を選ぶ
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	レシピは、ほかの生き物にどんなにおいがするか、かいだにおいにどう応じるかを変えます。それぞれにいくつかの選択肢があり、ここでは働きの説明の後に挙げます。**ルールを表示**で、生き物に与えるルールの内容が見られます。レシピは長く続き、子に受け継がせることができ、ほかの変更と同じように元に戻せます。
 Presence:
 	気配：
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	みんなが避けるようになり、本人は寂しくなります。**捕食者のオーラ。**ほかの生き物はこの生き物に危険のにおいを感じて道を避け、近づかれるとこわがります。*強さ：*強いか弱いか。*逃げる生き物：*すべての生き物、同じ種族、またはほかの種族。
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	相手を楽にすると、自分に代償があります。和らげたストレスの一部を引き受けます。**なごみの気配。**起きている間、心を落ち着かせるにおいが漂い、近くの生き物は恐怖と痛みが和らぎます。*強さ：*強いか穏やかか。*こわがる生き物：*寄ってくるか、その場にとどまるか。
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	影響は両方向で、本人も近くの生き物の気分をもらいます。**気分の伝染。**この子がこわがったり激怒したりすると近くの生き物にも伝わり、満ち足りていると、そのごきげんな気分で周りが落ち着きます。*うつる気分：*恐怖、怒り、ごきげんのすべて、恐怖だけ、恐怖と怒り、またはごきげんだけ。
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	同じ種族の仲間は何か違和感をかぎ取り、ときどき追い払います。**擬態。**自分のにおいの代わりに別の種族のにおいを出し、ほかの生き物はにおいで判断して、その種族の一員のように接します。グレンデルのにおいがするノルンは、エティンに避けられます。*まとうにおい：*グレンデル、エティン、ノルン。
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	仕える側は自分のことをおろそかにし、仕えられる側は怠けるようになります。**とりこのにおい。**このにおいをかいだ生き物は、この子の後をついて回り、食べ物を持ってきて、傷つけられると守ろうとします。*仕える生き物：*すべての生き物、または同じ種族。*強さ：*強いか弱いか。*魔力：*一緒にいると約1時間で薄れる（離れていると元に戻る）か、薄れない。
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**捕食者のオーラ。**ほかの生き物はこの生き物に危険のにおいを感じて道を避け、近づかれるとこわがります。みんなが避けるようになり、本人は寂しくなります。強さ：強いか弱いか。逃げる生き物：すべての生き物、同じ種族、またはほかの種族。
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**なごみの気配。**起きている間、心を落ち着かせるにおいが漂い、近くの生き物は恐怖と痛みが和らぎます。相手を楽にすると、自分に代償があります。和らげたストレスの一部を引き受けます。強さ：強いか穏やかか。こわがる生き物：寄ってくるか、その場にとどまるか。
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**気分の伝染。**この子がこわがったり激怒したりすると近くの生き物にも伝わり、満ち足りていると、そのごきげんな気分で周りが落ち着きます。影響は両方向で、本人も近くの生き物の気分をもらいます。うつる気分：恐怖、怒り、ごきげんのすべて、恐怖だけ、恐怖と怒り、またはごきげんだけ。
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**擬態。**自分のにおいの代わりに別の種族のにおいを出し、ほかの生き物はにおいで判断して、その種族の一員のように接します。グレンデルのにおいがするノルンは、エティンに避けられます。同じ種族の仲間は何か違和感をかぎ取り、ときどき追い払います。まとうにおい：グレンデル、エティン、ノルン。
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**とりこのにおい。**このにおいをかいだ生き物は、この子の後をついて回り、食べ物を持ってきて、傷つけられると守ろうとします。仕える側は自分のことをおろそかにし、仕えられる側は怠けるようになります。仕える生き物：すべての生き物、または同じ種族。強さ：強いか弱いか。魔力：一緒にいると約1時間で薄れる（離れていると元に戻る）か、薄れない。
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**同化。**ほかの生き物を、持ち主の品種に変える病原体です。下をご覧ください。
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	身を守ることを覚えるには力がいるため、早く疲れておなかがすきます。**シールド。**同じ生き物にたたかれるたびに痛みが減り、ついにはほとんど痛くなくなります。1日たたかれないと、また覚え直しです。落下、虫刺され、空腹の痛みは変わりません。*覚える速さ：*1回ごとに痛みが半分になる、または4分の1減る。
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**シールド。**同じ生き物にたたかれるたびに痛みが減り、ついにはほとんど痛くなくなります。1日たたかれないと、また覚え直しです。落下、虫刺され、空腹の痛みは変わりません。身を守ることを覚えるには力がいるため、早く疲れておなかがすきます。覚える速さ：1回ごとに痛みが半分になる、または4分の1減る。
 Habits:
 	習慣：
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	冬が明けると、やせて、ひどく空腹になります。**季節の習慣。**季節の影響が強くなります。秋には太り、冬の夜は長く眠り、寒いときは同じ種族で身を寄せ合って暖まります。*季節の影響：*強いか穏やかか。*冬の過ごし方：*長く眠り、身を寄せ合う。または長く眠るだけか、身を寄せ合うだけ。
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	いつも移動しているので、友だちになるまでに時間がかかります。**さすらい。**最近いた場所から離れていき、じっとしていると落ち着かなくなります。*落ち着きのなさ：*落ち着かない、または決して止まらない。
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**季節の習慣。**季節の影響が強くなります。秋には太り、冬の夜は長く眠り、寒いときは同じ種族で身を寄せ合って暖まります。冬が明けると、やせて、ひどく空腹になります。季節の影響：強いか穏やかか。冬の過ごし方：長く眠り、身を寄せ合う。または長く眠るだけか、身を寄せ合うだけ。
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**さすらい。**最近いた場所から離れていき、じっとしていると落ち着かなくなります。いつも移動しているので、友だちになるまでに時間がかかります。落ち着きのなさ：落ち着かない、または決して止まらない。
 Bonds and care:
 	きずなと世話：
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**刷り込み。**目覚めて最初に見た相手ときずなを結び、後をついて回り、離れると寂しがります。手ときずなを結んだ場合は、手の言うことをいっそうよく聞きます。受け継がせた場合、赤ちゃんはかえって最初に見た相手ときずなを結びます。*なつく相手：*最初に見た相手、最初の生き物、または手。*きずなの強さ：*強いか穏やかか。
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	病気の生き物の世話をするので、ときどき病気をうつされます。**癒やし手。**病気やけがの生き物、幼い子、年寄りのもとへ行ってなぐさめ、食べ物を運びます。癒やしの実の効き目を知れば、それを運びます。触れると痛みが和らぎ、ときには病気も治ります（近くの病気を治す、落雷の贈り物「癒やしの手」とは別のものです）。*看病する相手：*すべての種族、または同じ種族。*触れる効果：*治す、またはなぐさめるだけ。
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	守るのは消耗するので、早く疲れておなかがすき、けんかで受ける痛みも大きくなります。**守護者。**赤ちゃんや子どもを傷つけた生き物には30秒間においが付き、守護者は相手の大きさに関係なく追いかけてたたきます。*守る子：*同じ種族の子、またはすべての種族の子。*ふだんの行動：*幼い子のそばにいる、または好きに過ごす。
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	痛みも分かち合います。仲間の1匹が傷つくと、近くの仲間も少し痛みを感じます。**集合意識。**この子から集合意識が始まり、同じ集合意識の生き物は、実際に見なくても互いの経験から学びます。1匹がある食べ物で空腹がおさまると知れば、ほかの仲間もそう期待し、1匹が何かで傷つけば、ほかの仲間もそれを警戒します。集合意識の仲間と、どの集合意識にも属さない生き物がキスすると、相手も加わり、残り時間もその集合意識に合わせられます。受け継がせた場合は、家族が1つの集合意識になります。2つの集合意識が1つになることはありません。「今有効なもの」の一覧には誰の集合意識かが表示され、仲間の頭の上には、その集合意識の色をしたハチの巣の小部屋が現れます。*届く範囲：*仲間のにおいが届く範囲、またはワールド全体。*キスで仲間になる相手：*同じ種族、またはすべての種族。
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**刷り込み。**目覚めて最初に見た相手ときずなを結び、後をついて回り、離れると寂しがります。手ときずなを結んだ場合は、手の言うことをいっそうよく聞きます。受け継がせた場合、赤ちゃんはかえって最初に見た相手ときずなを結びます。なつく相手：最初に見た相手、最初の生き物、または手。きずなの強さ：強いか穏やかか。
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**癒やし手。**病気やけがの生き物、幼い子、年寄りのもとへ行ってなぐさめ、食べ物を運びます。癒やしの実の効き目を知れば、それを運びます。触れると痛みが和らぎ、ときには病気も治ります（近くの病気を治す、落雷の贈り物「癒やしの手」とは別のものです）。病気の生き物の世話をするので、ときどき病気をうつされます。看病する相手：すべての種族、または同じ種族。触れる効果：治す、またはなぐさめるだけ。
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**守護者。**赤ちゃんや子どもを傷つけた生き物には30秒間においが付き、守護者は相手の大きさに関係なく追いかけてたたきます。守るのは消耗するので、早く疲れておなかがすき、けんかで受ける痛みも大きくなります。守る子：同じ種族の子、またはすべての種族の子。ふだんの行動：幼い子のそばにいる、または好きに過ごす。
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**集合意識。**この子から集合意識が始まり、同じ集合意識の生き物は、実際に見なくても互いの経験から学びます。1匹がある食べ物で空腹がおさまると知れば、ほかの仲間もそう期待し、1匹が何かで傷つけば、ほかの仲間もそれを警戒します。集合意識の仲間と、どの集合意識にも属さない生き物がキスすると、相手も加わり、残り時間もその集合意識に合わせられます。受け継がせた場合は、家族が1つの集合意識になります。2つの集合意識が1つになることはありません。「今有効なもの」の一覧には誰の集合意識かが表示され、仲間の頭の上には、その集合意識の色をしたハチの巣の小部屋が現れます。痛みも分かち合います。仲間の1匹が傷つくと、近くの仲間も少し痛みを感じます。届く範囲：仲間のにおいが届く範囲、またはワールド全体。キスで仲間になる相手：同じ種族、またはすべての種族。
 Assimilation
 	同化
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	同化を与えられた生き物は、ほかの生き物を自分の品種に変える病原体を持ちます。接触やくしゃみで、どの種族にもうつります。グレンデルの病原体は、ノルンをグレンデルの品種に変えます。すでにその品種の生き物にはうつりません。感染した生き物は、しっぽ、腕、脚、胴、最後に頭の順で、パーツが1つずつ変わります。変化の間はくしゃみをします。すべてのパーツが変わると、遺伝子も変わります。名前と記憶はそのままですが、子は変化後の品種として生まれます（遺伝子はふつうに混ざるので、別の品種の相手の影響も受けます）。最初のパーツが変わったときから、心もとりこになります。自分を変えた生き物の後をついて回り、食べ物を持ってきて、傷つけられると守ろうとします。パーツが変わるごとに、その傾向は強くなります。
-*How fast:* a part each game day, every few minutes, or each season.
-	*変化の速さ：*ゲーム内の1日ごと、数分ごと、または季節ごとに1パーツ。
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*うつり方：*接触とくしゃみ、接触だけ、または打撃（保菌者が誰かをたたくと2回に1回うつり、くしゃみはしません）。
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*うつす生き物：*与えられた生き物と変えられたすべての生き物、または与えられた生き物だけ。
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*抗体：*抵抗できないか、病気と同じように体が病原体と戦うか。抗体ができると変化はそこで止まり、抗体がある間は病原体を寄せつけません。
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*心：*変えられた生き物は持ち主に仕えるか、自分の心を保つか。
+How fast: a part each game day, every few minutes, or each season.
+	変化の速さ：ゲーム内の1日ごと、数分ごと、または季節ごとに1パーツ。
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	うつり方：接触とくしゃみ、接触だけ、または打撃（保菌者が誰かをたたくと2回に1回うつり、くしゃみはしません）。
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	うつす生き物：与えられた生き物と変えられたすべての生き物、または与えられた生き物だけ。
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	抗体：抵抗できないか、病気と同じように体が病原体と戦うか。抗体ができると変化はそこで止まり、抗体がある間は病原体を寄せつけません。
+Their minds: the turned serve the carrier, or keep their own minds.
+	心：変えられた生き物は持ち主に仕えるか、自分の心を保つか。
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**効果の期間：**病原体は、レシピが続く間だけ生きます。レシピが切れるか持ち主が死ぬと、変化は中断して心は元に戻りますが、すでに変わった部分はそのままです。冷凍中の生き物は変化せず、うつすこともありません。
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

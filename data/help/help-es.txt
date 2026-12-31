@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Bloquear puertas y desactivar ascensores
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Haz clic derecho en una puerta, un ascensor, un bote, el submarino o un teletransportador para ver un menú con una sola opción.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Puertas: Bloquear.** Una puerta bloqueada no se abre para nadie, ni siquiera con tus clics, hasta que la desbloquees. Si está abierta, primero se cierra. Las dos puertas de una esclusa se bloquean juntas: el muelle del submarino, la esclusa del mar del oeste y las dos del volcán. Bloquear las puertas del submarino separa del mar el lado de los grendels.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Puertas: Bloquear.** Una puerta bloqueada no se abre para nadie, ni siquiera con tus clics, hasta que la desbloquees. Si está abierta, primero se cierra. Las dos puertas de una esclusa se bloquean juntas: hay una en el muelle del submarino, una en el mar del oeste y dos en el volcán. Bloquear las puertas del submarino separa del mar el lado de los grendels.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Ascensores, vehículos y teletransportadores: Desactivar.** Se quedan donde están, y los botones que los llaman no hacen nada hasta que los vuelvas a activar. Si uno ya está en camino, primero llega.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,8 +654,8 @@ Learning to talk
 	Aprender a hablar
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Las criaturas aprenden a hablar como lo hacen de verdad los niños y los grupos de personas. Esta página explica cómo, además de lo que se cuenta en [[Talking to creatures]]. Hay una parte que se puede desactivar: **Las palabras se pueden olvidar**, en Archivo > Preferencias > Criaturas, en Idioma (mira más abajo).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
-	Se basa en investigaciones sobre cómo aprenden a hablar los niños y cómo llegan los grupos a compartir palabras; las fuentes están en Ayuda > Acerca de, en Investigación detrás de Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
+	Se basa en investigaciones sobre cómo aprenden a hablar los niños y cómo llegan los grupos a compartir palabras; las fuentes están en Ayuda > Acerca de Zeetures, en Investigación detrás de Zeetures.
 Words mean what was there
 	Las palabras significan lo que había delante
 A creature takes a name of a thing to mean the kind of thing in view when they hear it.
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Manías aprendidas de la vida
 What teaches each one is in italics.
 	Lo que enseña cada una aparece en cursiva.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Miedo a las alturas:** se aparta de los salientes y de los sitios altos. *Por una mala caída.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Miedo al ascensor:** no maneja un ascensor si puede evitarlo. *Porque en uno se hizo daño o se asustó.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Miedo a la oscuridad:** de noche quiere luz y compañía. *Porque algo la hirió o asustó de noche.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Miedo a los truenos:** se pone a cubierto cuando hay tormenta eléctrica. *Porque un rayo cayó muy cerca.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Huye de las abejas:** escapa de las abejas y de cualquier otra cosa que pique. *Porque le picaron.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Guardaespaldas:** se queda cerca de un amigo y lo defiende. *Porque vio cómo le hacían daño a un amigo.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Boxeo:** descarga su ira contra el saco de boxeo. *Porque el saco de boxeo la calmó una y otra vez.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**No se despega:** nunca quiere estar sola. *Por una infancia solitaria.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Come por consuelo:** come cuando se siente sola, aburrida o asustada. *Porque la comida hizo más llevaderos los malos tiempos.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Jardinería:** lleva semillas a terreno abierto. *Por muchas buenas comidas de las plantas.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Gigante amable:** nunca golpea a un norn, y permanece cerca de uno que le cae bien. *Porque un norn la trató bien en la infancia.* (Solo grendels.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Evita la mano:** se mantiene lejos de la mano. *Porque la mano le dio demasiados manotazos.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Odia mojarse:** se mantiene bien lejos del agua. *Porque estuvo a punto de ahogarse.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Guarda rencor:** nunca perdona a quien le hizo daño, y se mantiene a distancia. *Porque una criatura le hizo daño más de una vez.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Apego al hogar:** vuelve cada noche al mismo sitio. *Por una infancia segura y con buena comida allí.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Une parejas:** lleva de la mano a una criatura solitaria a conocer a otra. *Porque pasó mucho tiempo en soledad y luego dejó de estarlo.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**De luto:** vuelve al lugar donde murió alguien a quien quería. *Porque alguien a quien quería murió allí.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Juguete del alma:** tiene un juguete favorito, y vuelve siempre a él. *Por lo mucho que jugó con él en la infancia.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Pone paz:** se interpone entre dos que se están peleando. *Porque creció entre peleas.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Adora la mano:** acude a la mano siempre que está cerca y quieta. *Porque la mano le hizo muchas cosquillas en la infancia.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Tiene mascota:** tiene un animalito al que cuida. *Porque le hizo compañía.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Alma marinera:** le encantan los botes, los globos aerostáticos y los submarinos. *Por varios viajes agradables.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Sombra:** sigue a un amigo a todas partes. *Porque ese amigo la consoló una y otra vez.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Superstición:** repite lo que hizo justo antes de que ocurriera algo bueno. *Desde el día en que pareció darle suerte.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Miedo a las alturas:** se aparta de los salientes y de los sitios altos. Por una mala caída.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Miedo al ascensor:** no maneja un ascensor si puede evitarlo. Porque en uno se hizo daño o se asustó.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Miedo a la oscuridad:** de noche quiere luz y compañía. Porque algo la hirió o asustó de noche.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Miedo a los truenos:** se pone a cubierto cuando hay tormenta eléctrica. Porque un rayo cayó muy cerca.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Huye de las abejas:** escapa de las abejas y de cualquier otra cosa que pique. Porque le picaron.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Guardaespaldas:** se queda cerca de un amigo y lo defiende. Porque vio cómo le hacían daño a un amigo.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Boxeo:** descarga su ira contra el saco de boxeo. Porque el saco de boxeo la calmó una y otra vez.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**No se despega:** nunca quiere estar sola. Por una infancia solitaria.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Come por consuelo:** come cuando se siente sola, aburrida o asustada. Porque la comida hizo más llevaderos los malos tiempos.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Jardinería:** lleva semillas a terreno abierto. Por muchas buenas comidas de las plantas.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Gigante amable:** nunca golpea a un norn, y permanece cerca de uno que le cae bien. Porque un norn la trató bien en la infancia. (Solo grendels.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Evita la mano:** se mantiene lejos de la mano. Porque la mano le dio demasiados manotazos.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Odia mojarse:** se mantiene bien lejos del agua. Porque estuvo a punto de ahogarse.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Guarda rencor:** nunca perdona a quien le hizo daño, y se mantiene a distancia. Porque una criatura le hizo daño más de una vez.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Apego al hogar:** vuelve cada noche al mismo sitio. Por una infancia segura y con buena comida allí.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Une parejas:** lleva de la mano a una criatura solitaria a conocer a otra. Porque pasó mucho tiempo en soledad y luego dejó de estarlo.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**De luto:** vuelve al lugar donde murió alguien a quien quería. Porque alguien a quien quería murió allí.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Juguete del alma:** tiene un juguete favorito, y vuelve siempre a él. Por lo mucho que jugó con él en la infancia.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Pone paz:** se interpone entre dos que se están peleando. Porque creció entre peleas.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Adora la mano:** acude a la mano siempre que está cerca y quieta. Porque la mano le hizo muchas cosquillas en la infancia.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Tiene mascota:** tiene un animalito al que cuida. Porque le hizo compañía.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Alma marinera:** le encantan los botes, los globos aerostáticos y los submarinos. Por varios viajes agradables.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Sombra:** sigue a un amigo a todas partes. Porque ese amigo la consoló una y otra vez.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Superstición:** repite lo que hizo justo antes de que ocurriera algo bueno. Desde el día en que pareció darle suerte.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	El cerebro de cada criatura crece sobre todo mientras es pequeña, y lo que crece perdura. Una despierta aprende toda la vida más deprisa las palabras y para qué sirven las cosas; una desatendida aprende más despacio, aunque sigue aprendiendo.
 What helps it grow
 	Qué lo ayuda a crecer
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Conversación.** Habla *con* las criaturas pequeñas: diles algo, de cerca o llamándolas por su nombre, y dales tiempo para contestar, o contesta cuando hablen. Una conversación cuenta tres veces más que lo que se les dice y no contestan, y lo que solo oyen de pasada no cuenta nada. Que otras criaturas hablen con ellas también cuenta.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Conversación.** Habla con las criaturas pequeñas: diles algo, de cerca o llamándolas por su nombre, y dales tiempo para contestar, o contesta cuando hablen. Una conversación cuenta tres veces más que lo que se les dice y no contestan, y lo que solo oyen de pasada no cuenta nada. Que otras criaturas hablen con ellas también cuenta.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Cuidados.** Las cosquillas, tuyas o de los mayores que atienden a los pequeños, importan tanto como hablar en el caso de un bebé, la mitad en el de un niño y muy poco a partir de ahí.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	En el límite de criaturas, los huevos esperan a que haya sitio; los de grendels y ettins tienen prioridad solo mientras viven pocos de ellos.
 Nursing
 	Lactancia
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Cuando la lactancia está activada (mira *Cómo activarla* más abajo, y siempre en el caso de los Kai Norns), una madre amamanta a su propio bebé desde el día en que nace hasta que pasa a ser niño. Cuando el bebé tiene hambre, va con su madre, se acomoda muy cerca, se pone de cara a ella y mama, y la madre se queda quieta mientras come. La leche sale del propio cuerpo de la madre: una madre lactante pasa más hambre, y una que ya no tiene nada dentro no tiene leche que dar. Cada toma, además, consuela un poco al bebé.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Cuando la lactancia está activada (mira Cómo activarla más abajo, y siempre en el caso de los Kai Norns), una madre amamanta a su propio bebé desde el día en que nace hasta que pasa a ser niño. Cuando el bebé tiene hambre, va con su madre, se acomoda muy cerca, se pone de cara a ella y mama, y la madre se queda quieta mientras come. La leche sale del propio cuerpo de la madre: una madre lactante pasa más hambre, y una que ya no tiene nada dentro no tiene leche que dar. Cada toma, además, consuela un poco al bebé.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Leche nutritiva** es un gen que fija cuánta leche da una criatura. Sin ninguna copia (la mayoría de las criaturas), su leche es un pequeño complemento de la comida sólida; con una copia da más; con dos da leche de la que un bebé puede vivir. Se hereda como los genes de color, una copia de cada progenitor, y se ve en la pestaña Cuerpo del [[Health Kit]].
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	A cualquier bebé se le puede seguir alimentando con el dispensador de leche para bebés que hay junto a la incubadora.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	Un bebé que mama hace un suave sonido de succión, cada especie a su manera.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Cómo activarla:** en Preferencias hay una casilla *Lactancia* para los norns, otra para los grendels y otra para los ettins (para este mundo), todas sin marcar al principio. Los bebés cuyos genes necesitan leche, como los Kai Norns, siempre son amamantados. Si marcas una especie, todas sus madres y todos sus padres amamantan como se describe aquí; sin marcar, los demás bebés de esa especie viven de comida sólida y del dispensador de leche para bebés, como en Creatures 2.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Cómo activarla:** en Preferencias hay una casilla Lactancia para los norns, otra para los grendels y otra para los ettins (para este mundo), todas sin marcar al principio. Los bebés cuyos genes necesitan leche, como los Kai Norns, siempre son amamantados. Si marcas una especie, todas sus madres y todos sus padres amamantan como se describe aquí; sin marcar, los demás bebés de esa especie viven de comida sólida y del dispensador de leche para bebés, como en Creatures 2.
 Helping
 	Ayudar
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Los ettins** también tienen una mente del mismo tipo y un dialecto propio. Cuando no queda ninguno vivo, la máquina de huevos junto al volcán pone uno de sus huevos (o mientras vivan menos de los que indica **Ettins que el juego incuba a la vez**, en el mismo sitio).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	Los grendels y ettins del juego vienen en parejas: cada uno nace con el sexo que escasea en su especie, alternando cuando están igualados, y no nace ninguno mientras vivan tantos como hayas fijado.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Los grendels y los ettins crecen desde bebés, como los norns, y encogen un poco al llegar a seniles. En el límite de criaturas, sus huevos tienen prioridad mientras viven pocos de su especie; después, esperan a que haya sitio, como los huevos de norn (consulta [[Breeding and eggs]]). En el [[Hatchery]], las tres especies tienen sus estantes. Lo que hace cada especie está en [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Los grendels y los ettins crecen desde bebés, como los norns, y encogen un poco al llegar a seniles. En el límite de criaturas, sus huevos tienen prioridad mientras viven pocos de su especie; después, esperan a que haya sitio, como los huevos de norn (consulta [[Breeding and eggs]]). En el [[Hatchery]], los norns, los grendels y los ettins tienen cada uno sus estantes. Lo que hace cada especie está en [[Grendel and ettin personalities]].
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,8 +2718,8 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Su vida sigue a la décima parte de su ritmo: envejece y su cuerpo funciona diez veces más despacio, igual que corre el tiempo que le queda a lo que ya tiene encima. Cuando le llega la hora, pasa a la siguiente etapa vital dentro de la criocabina, y una muy anciana puede morir allí de vejez y dejar un cuerpo que el Criolaboratorio puede resucitar. Su mente espera, la enfermedad espera y el huevo que lleve espera con ella. Las demás no pueden verla, oírla ni olerla.
 Opening the Cryolab
 	Abrir el Criolaboratorio
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
-	Haz clic en la criocabina congelada o en el copo de nieve de la barra de herramientas (deja el puntero sobre él para ver por qué no se abre), o elígelo en el menú Kits. Solo se abre mientras haya una criatura congelada, y se cierra cuando la sacan.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
+	Haz clic en la criocabina congelada o en el copo de nieve de la barra de herramientas (deja el puntero sobre él para ver por qué no se abre), o elígelo en el menú Herramientas. Solo se abre mientras haya una criatura congelada, y se cierra cuando la sacan.
 Choosing a change
 	Elegir un cambio
 **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes, in groups of their own (below). Rest the pointer on one to read what it does. Chosen, it shows whether it happens once, lasts a while, or is a gift, and how much it strains the frozen body.
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	Una receta cambia cómo huele la criatura para las demás y cómo responde a lo que huele. Cada una tiene algunas opciones, que aquí aparecen después de lo que hace; **Mostrar las reglas** muestra las líneas que se le darán. Las recetas duran, se transmiten y se pueden deshacer como cualquier otro cambio.
 Presence:
 	Presencia:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Todos se apartan, y acaba sintiéndose sola. **Aura de depredador.** Las demás huelen peligro en esta criatura: no se cruzan en su camino y se asustan cuando se acerca. *Intensidad:* fuerte o débil. *Quién huye:* todas las criaturas, las de su especie o las de otras especies.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	Aliviar a las demás tiene un precio: absorbe parte del estrés que calma. **Presencia calmante.** La envuelve un olor relajante mientras está despierta, y quienes están cerca sienten menos miedo y menos dolor. *Intensidad:* fuerte o suave. *Con miedo:* la buscan o se quedan donde están.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	Va en ambos sentidos: también se contagia del humor de quienes tiene cerca. **Humor contagioso.** Cuando tiene miedo o está furiosa, quienes están cerca se contagian; cuando está contenta, su buen ánimo tranquiliza a quienes la rodean. *Qué humores:* miedo, ira y buen ánimo; solo miedo; miedo e ira; o solo buen ánimo.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Las de su especie huelen en ella algo que no encaja y de vez en cuando la rechazan. **Mimetismo.** Desprende el olor de otra especie en lugar del suyo, y las demás responden a su olor como si fuera de esa especie: los ettins se apartan de un norn que huele a grendel. *Huele como:* un grendel, un ettin o un norn.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	Quienes la sirven se descuidan, y la criatura servida se vuelve perezosa. **Olor cautivador.** Las que huelen a esta criatura la siguen a todas partes, le llevan comida y la defienden cuando la hieren. *Quién la sirve:* todas las criaturas o las de su especie. *Intensidad:* fuerte o débil. *El hechizo:* se desvanece tras una hora más o menos en su compañía (separarse lo renueva) o no se desvanece nunca.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Aura de depredador.** Las demás huelen peligro en esta criatura: no se cruzan en su camino y se asustan cuando se acerca. Todos se apartan, y acaba sintiéndose sola. Intensidad: fuerte o débil. Quién huye: todas las criaturas, las de su especie o las de otras especies.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Presencia calmante.** La envuelve un olor relajante mientras está despierta, y quienes están cerca sienten menos miedo y menos dolor. Aliviar a las demás tiene un precio: absorbe parte del estrés que calma. Intensidad: fuerte o suave. Con miedo: la buscan o se quedan donde están.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Humor contagioso.** Cuando tiene miedo o está furiosa, quienes están cerca se contagian; cuando está contenta, su buen ánimo tranquiliza a quienes la rodean. Va en ambos sentidos: también se contagia del humor de quienes tiene cerca. Qué humores: miedo, ira y buen ánimo; solo miedo; miedo e ira; o solo buen ánimo.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Mimetismo.** Desprende el olor de otra especie en lugar del suyo, y las demás responden a su olor como si fuera de esa especie: los ettins se apartan de un norn que huele a grendel. Las de su especie huelen en ella algo que no encaja y de vez en cuando la rechazan. Huele como: un grendel, un ettin o un norn.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Olor cautivador.** Las que huelen a esta criatura la siguen a todas partes, le llevan comida y la defienden cuando la hieren. Quienes la sirven se descuidan, y la criatura servida se vuelve perezosa. Quién la sirve: todas las criaturas o las de su especie. Intensidad: fuerte o débil. El hechizo: se desvanece tras una hora más o menos en su compañía (separarse lo renueva) o no se desvanece nunca.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Asimilación.** Un germen que convierte a otras en la raza de quien lo porta: mira más abajo.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	Aprender a protegerse requiere fuerza: se cansa y le entra hambre antes. **Escudo.** Cada vez que la misma criatura la golpea, le duele menos, hasta que casi no duele nada; tras un día sin golpes, tiene que volver a aprender a resistirlos. Las caídas, las picaduras y el hambre duelen como siempre. *Con qué rapidez:* cada golpe duele la mitad, o una cuarta parte menos.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Escudo.** Cada vez que la misma criatura la golpea, le duele menos, hasta que casi no duele nada; tras un día sin golpes, tiene que volver a aprender a resistirlos. Las caídas, las picaduras y el hambre duelen como siempre. Aprender a protegerse requiere fuerza: se cansa y le entra hambre antes. Con qué rapidez: cada golpe duele la mitad, o una cuarta parte menos.
 Habits:
 	Hábitos:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Sale del invierno flaca y con mucha hambre. **Hábitos estacionales.** Las estaciones le pesan más: engorda en otoño, duerme mucho en las noches de invierno y se acurruca con los de su especie para darse calor cuando hace frío. *Ritmo:* marcado o suave. *En invierno:* duerme mucho y se acurruca, duerme mucho o se acurruca.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Como siempre está de paso, tarda más en considerar amiga a otra criatura. **Trotamundos.** Se marcha de dondequiera que haya estado últimamente y se inquieta si se queda quieta. *Cuánta inquietud:* inquieta o sin parar nunca.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Hábitos estacionales.** Las estaciones le pesan más: engorda en otoño, duerme mucho en las noches de invierno y se acurruca con los de su especie para darse calor cuando hace frío. Sale del invierno flaca y con mucha hambre. Ritmo: marcado o suave. En invierno: duerme mucho y se acurruca, duerme mucho o se acurruca.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Trotamundos.** Se marcha de dondequiera que haya estado últimamente y se inquieta si se queda quieta. Como siempre está de paso, tarda más en considerar amiga a otra criatura. Cuánta inquietud: inquieta o sin parar nunca.
 Bonds and care:
 	Vínculos y cuidados:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**Impronta.** Al despertar, crea un vínculo con lo primero que ve, lo sigue a todas partes y se siente sola cuando se separan; si el vínculo es con la mano, hace aún más caso de lo que dice la mano. Si se transmite, cada bebé se vincula con lo primero que ve al nacer. *Se apega a:* lo primero que ve, la primera criatura o la mano. *Con qué intensidad:* fuerte o suave.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Al cuidar a los enfermos, de vez en cuando se contagia de lo que cuida. **Don curativo.** Quien cura acude a los enfermos, los heridos, las crías y los ancianos, los consuela y les lleva comida, o la fruta curativa cuando ya sabe para qué sirve. Su tacto alivia el dolor y de vez en cuando cura una enfermedad. (No es el don del rayo Toque sanador, que cura a los enfermos cercanos.) *A quién cuida:* a todas las especies o a la suya. *Su tacto:* cura o solo consuela.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	Vigilar la desgasta: se cansa y le entra hambre antes, y las peleas le hacen más daño. **Guardián.** Quien hace daño a un bebé o a un niño lleva un olor durante medio minuto; la criatura guardiana lo persigue y lo golpea, sea cual sea su tamaño. *Qué crías:* las de su especie o las de todas. *El resto del tiempo:* la criatura guardiana se queda cerca de las crías o va a lo suyo.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	También comparten el dolor: cuando alguien de la colmena resulta herido, quienes están cerca sienten un poco. **Mente colmena.** Inicia una colmena, y las criaturas de una misma colmena aprenden de la experiencia de las demás sin verla: cuando una descubre que una comida le quita el hambre, las otras esperan lo mismo, y cuando algo hace daño a una, las demás se vuelven recelosas. Un beso entre alguien de la colmena y una criatura sin colmena la incorpora, durante el tiempo que le quede a la mente colmena; si se transmite, una familia se convierte en una sola colmena. Dos colmenas nunca se fusionan. La lista Activo ahora dice de quién es la colmena, y sobre la cabeza de cada miembro aparece una celda de panal, del color propio de la colmena. *Alcance:* hasta donde llega el olor de sus miembros o el mundo entero. *Un beso suma a:* los de su especie o a cualquiera.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**Impronta.** Al despertar, crea un vínculo con lo primero que ve, lo sigue a todas partes y se siente sola cuando se separan; si el vínculo es con la mano, hace aún más caso de lo que dice la mano. Si se transmite, cada bebé se vincula con lo primero que ve al nacer. Se apega a: lo primero que ve, la primera criatura o la mano. Con qué intensidad: fuerte o suave.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Don curativo.** Quien cura acude a los enfermos, los heridos, las crías y los ancianos, los consuela y les lleva comida, o la fruta curativa cuando ya sabe para qué sirve. Su tacto alivia el dolor y de vez en cuando cura una enfermedad. (No es el don del rayo Toque sanador, que cura a los enfermos cercanos.) Al cuidar a los enfermos, de vez en cuando se contagia de lo que cuida. A quién cuida: a todas las especies o a la suya. Su tacto: cura o solo consuela.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Guardián.** Quien hace daño a un bebé o a un niño lleva un olor durante medio minuto; la criatura guardiana lo persigue y lo golpea, sea cual sea su tamaño. Vigilar la desgasta: se cansa y le entra hambre antes, y las peleas le hacen más daño. Qué crías: las de su especie o las de todas. El resto del tiempo: la criatura guardiana se queda cerca de las crías o va a lo suyo.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Mente colmena.** Inicia una colmena, y las criaturas de una misma colmena aprenden de la experiencia de las demás sin verla: cuando una descubre que una comida le quita el hambre, las otras esperan lo mismo, y cuando algo hace daño a una, las demás se vuelven recelosas. Un beso entre alguien de la colmena y una criatura sin colmena la incorpora, durante el tiempo que le quede a la mente colmena; si se transmite, una familia se convierte en una sola colmena. Dos colmenas nunca se fusionan. La lista Activo ahora dice de quién es la colmena, y sobre la cabeza de cada miembro aparece una celda de panal, del color propio de la colmena. También comparten el dolor: cuando alguien de la colmena resulta herido, quienes están cerca sienten un poco. Alcance: hasta donde llega el olor de sus miembros o el mundo entero. Un beso suma a: los de su especie o a cualquiera.
 Assimilation
 	Asimilación
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	La criatura que recibe la Asimilación porta un germen que convierte a otras en su propia raza. Se contagia por contacto y por estornudos a criaturas de cualquier especie: el germen de un grendel convierte a un norn en la raza del grendel. Una criatura que ya es de esa raza no puede contagiarse. Quien se contagia cambia una parte del cuerpo cada vez: la cola, los brazos, las piernas, el cuerpo y, por último, la cabeza. Mientras cambia, estornuda. Cuando han cambiado todas las partes, sus genes también cambian: conserva su nombre y sus recuerdos, pero sus crías nacen de la raza en la que se convirtió (se crían como con cualquier gen, así que una pareja de otra raza también influye). Desde la primera parte cambiada, su mente cae bajo el hechizo: sigue a quien la convirtió, le lleva comida y la defiende cuando la hieren, con más fuerza a cada parte.
-*How fast:* a part each game day, every few minutes, or each season.
-	*A qué ritmo:* una parte cada día del juego, cada pocos minutos o cada estación.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Se propaga:* por contacto y estornudos, solo por contacto o por un golpe (la mitad de las veces que quien lo porta golpea a alguien; nadie estornuda).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Quién lo transmite:* quien lo recibió y todas las criaturas a las que convierta, o solo quien lo recibió.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Anticuerpos:* no se puede combatir, o el cuerpo de la criatura lucha contra el germen como contra una enfermedad; en cuanto aparecen sus anticuerpos, el cambio se detiene donde esté, y los anticuerpos mantienen a raya al germen mientras duren.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Sus mentes:* las criaturas convertidas sirven a quien porta el germen o conservan su propia mente.
+How fast: a part each game day, every few minutes, or each season.
+	A qué ritmo: una parte cada día del juego, cada pocos minutos o cada estación.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Se propaga: por contacto y estornudos, solo por contacto o por un golpe (la mitad de las veces que quien lo porta golpea a alguien; nadie estornuda).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Quién lo transmite: quien lo recibió y todas las criaturas a las que convierta, o solo quien lo recibió.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Anticuerpos: no se puede combatir, o el cuerpo de la criatura lucha contra el germen como contra una enfermedad; en cuanto aparecen sus anticuerpos, el cambio se detiene donde esté, y los anticuerpos mantienen a raya al germen mientras duren.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Sus mentes: las criaturas convertidas sirven a quien porta el germen o conservan su propia mente.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Mientras dura:** el germen vive tanto como la receta. Cuando la receta se acaba, o muere quien porta el germen, el cambio queda en espera y las mentes vuelven a ser libres, pero lo que ya cambió se queda cambiado. Una criatura congelada ni cambia ni lo transmite.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

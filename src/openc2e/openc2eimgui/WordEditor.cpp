@@ -130,12 +130,10 @@ void DrawWordEditor() {
 		ImGui::PopTextWrapPos();
 		for (auto& p : presets)
 			if (p.draft) {
-				std::string shown = UiShown(p.name);
-				if (UiLanguage::current() != "en") { // (only the language's own name may run from right to left)
-					shown = UiLanguage::shown(p.name);
-					const size_t rest = std::min(shown.find(" ("), shown.size());
-					shown = UiShown(shown.substr(0, rest)) + shown.substr(rest);
-				}
+				// (only the language's own name may run from right to left)
+				std::string shown = UiLanguage::shown(p.name);
+				const size_t rest = std::min(shown.find(" ("), shown.size());
+				shown = UiShown(shown.substr(0, rest)) + shown.substr(rest);
 				if (ImGui::Selectable(shown.c_str()))
 					choose(p);
 			}

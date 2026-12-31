@@ -1964,7 +1964,7 @@ void DrawC2Toolbar() {
 		ImGui::SetNextItemWidth(150);
 		// what the hand said lately (newest first; only the hand's, as in
 		// C1: a playtester, 2026-12-10). The box shows the newest, which
-		// is what Say and Ctrl+S say again; picking an older line brings
+		// is what Say and Ctrl+R say again; picking an older line brings
 		// it to the front, so that one is said next.
 		const auto& hist = speechHistory();
 		std::string toSay = hist.empty() ? std::string() : hist.front().text;
@@ -1984,8 +1984,10 @@ void DrawC2Toolbar() {
 		}
 		if (!picked.empty())
 			recordSpeech((Agent*)world.hand(), picked); // (to the front: said next)
-		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.");
+		if (ImGui::IsItemHovered()) {
+			const std::string key = ShortcutText("sayagain"); // (the player's own)
+			ImGuiUtils::SetTooltip("%s", key.empty() ? "Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next." : fmt::format("Speech History: what you said lately; the line shown is the one Say and {} say again.\nChoose an older line to make it the one said next.", key).c_str());
+		}
 		// (as tall as the lists and the Places button, so the toolbar
 		// is no taller than they are; owner, 2026-11-23)
 		bool say = s_text_labels ? ToolButton(icon_say, !toSay.empty(), "Say") : ImageButtonFit(icon_say, !toSay.empty(), ImGui::GetFrameHeight());
@@ -2976,7 +2978,7 @@ static void DrawPreferences() {
 					if (ImGui::Checkbox(fmt::format("{}##nursing", kinds[k]).c_str(), &nurse))
 						Nursing::setKindNurses(k, nurse);
 					if (ImGui::IsItemHovered())
-						ImGuiUtils::SetTooltip("Ticked, %s mothers nurse their own babies, and %s fathers nurse babies whose mother is not around.\nUnticked, only %s babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.%s",
+						ImGuiUtils::SetTooltip("Ticked, %s mothers nurse their own babies, and %s fathers nurse babies whose mother is not around.\nUnticked, only %s babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.%s",
 							k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin",
 							k == 0 ? "\n(Geats, a fourth kind few packs use, follow norns.)" : "");
 				}
@@ -3001,7 +3003,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Creatures can swim", &swim))
 					NewVerbs::setSwimming(swim);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches \"swim\".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.");
+					ImGuiUtils::SetTooltip("Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches \"swim\".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.");
 			}
 			// (HandHolding.h; owner, 2026-12-28)
 			{

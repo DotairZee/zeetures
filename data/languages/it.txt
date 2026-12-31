@@ -2878,7 +2878,7 @@ did not set off
 water ahead
 	acqua davanti
 swam there
-	arrivo a nuoto
+	ci è arrivata a nuoto
 did not swim there
 	niente arrivo a nuoto
 object gone
@@ -6249,8 +6249,8 @@ Aloof
 	Distaccata
 Easygoing
 	Alla mano
-Steady
-	Costante
+Composed
+	Composta
 Flighty
 	Volubile
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Irascibile
 Reactive
 	Reattiva
+Steady
+	Costante
 Less fear, and more drawn to the new and to strangers.
 	Meno paura, e più attrazione per le novità e gli estranei.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Cronologia frasi:
 Nothing said yet
 	Ancora nessuna frase
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Cronologia frasi: cosa hai detto di recente; la riga mostrata è quella che “Di'” e Ctrl+S ripetono.\nScegli una riga più vecchia per farne la prossima da dire.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Cronologia frasi: cosa hai detto di recente; la riga mostrata è quella che “Di'” ripete.\nScegli una riga più vecchia per farne la prossima da dire.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Cronologia frasi: cosa hai detto di recente; la riga mostrata è quella che “Di'” e {1} ripetono.\nScegli una riga più vecchia per farne la prossima da dire.
 Say
 	Di'
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Con la spunta, un uovo di norn nell'acqua cresce e si schiude dove si trova, e il cucciolo deve trovare il modo di uscirne.\nSenza la spunta, aspetta la terraferma prima di crescere, come in Creatures 2. Per questo mondo.
 Nursing:
 	Allattamento:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Con la spunta, le madri norn allattano i propri cuccioli, e i padri norn allattano i cuccioli la cui madre non c'è.\nSenza la spunta, vengono allattati solo i cuccioli norn i cui geni richiedono latte, come i Kai Norns; gli altri vivono di cibo solido\ne del distributore di latte per cuccioli, come in Creatures 2. Per questo mondo. Vedi Aiuto > Allattamento.\n(I geat, una quarta specie usata da pochi pacchetti, seguono i norn.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Con la spunta, le madri grendel allattano i propri cuccioli, e i padri grendel allattano i cuccioli la cui madre non c'è.\nSenza la spunta, vengono allattati solo i cuccioli grendel i cui geni richiedono latte, come i Kai Norns; gli altri vivono di cibo solido\ne del distributore di latte per cuccioli, come in Creatures 2. Per questo mondo. Vedi Aiuto > Allattamento.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Con la spunta, le madri ettin allattano i propri cuccioli, e i padri ettin allattano i cuccioli la cui madre non c'è.\nSenza la spunta, vengono allattati solo i cuccioli ettin i cui geni richiedono latte, come i Kai Norns; gli altri vivono di cibo solido\ne del distributore di latte per cuccioli, come in Creatures 2. Per questo mondo. Vedi Aiuto > Allattamento.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Con la spunta, le madri norn allattano i propri cuccioli, e i padri norn allattano i cuccioli la cui madre non c'è.\nSenza la spunta, vengono allattati solo i cuccioli norn i cui geni richiedono latte, come i Kai Norns; gli altri vivono di cibo solido\ne del distributore di latte per cuccioli, come in Creatures 2. Per questo mondo. Vedi Aiuto > Riproduzione e uova.\n(I geat, una quarta specie usata da pochi pacchetti, seguono i norn.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Con la spunta, le madri grendel allattano i propri cuccioli, e i padri grendel allattano i cuccioli la cui madre non c'è.\nSenza la spunta, vengono allattati solo i cuccioli grendel i cui geni richiedono latte, come i Kai Norns; gli altri vivono di cibo solido\ne del distributore di latte per cuccioli, come in Creatures 2. Per questo mondo. Vedi Aiuto > Riproduzione e uova.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Con la spunta, le madri ettin allattano i propri cuccioli, e i padri ettin allattano i cuccioli la cui madre non c'è.\nSenza la spunta, vengono allattati solo i cuccioli ettin i cui geni richiedono latte, come i Kai Norns; gli altri vivono di cibo solido\ne del distributore di latte per cuccioli, come in Creatures 2. Per questo mondo. Vedi Aiuto > Riproduzione e uova.
 The collective assimilates:
 	Il collettivo assimila:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Con la spunta, un colpo di uno del collettivo (i Borg Norns e ogni creatura con i loro geni) trasforma un ettin in uno di loro.\nSenza la spunta, è solo un colpo. Per questo mondo. Vedi Aiuto > Razze, oggetti e genomi.
 Creatures can swim
 	Le creature possono nuotare
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Con la spunta, le creature nuotano nell'acqua profonda e imparano a farlo bene, e il computer dei verbi insegna “swim” (nuotare).\nSenza la spunta, affondano e camminano sul fondo finché dura il respiro, come in Creatures 2. Le razze nate per l'acqua nuotano comunque.\nPer questo mondo. Vedi Aiuto > Acqua e nuoto.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Con la spunta, le creature nuotano nell'acqua profonda e imparano a farlo bene, e il computer dei verbi insegna “swim” (nuotare).\nSenza la spunta, affondano e camminano sul fondo finché dura il respiro, come in Creatures 2. Le razze nate per l'acqua nuotano comunque.\nPer questo mondo. Vedi Aiuto > I bisogni delle creature.
 Creatures hold hands
 	Le creature si tengono per mano
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	ha ricevuto un richiamo
 looked when called
 	ha guardato al richiamo
+got there
+	è arrivata
+did not take off
+	non si è alzata in volo
+stopped at the water
+	si è fermata davanti all'acqua
+did not get there
+	non ci è arrivata
 {1} grew too strong
 	bisogno diventato troppo forte: {1}
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	ovest
 middle
 	centro
-arrived grew too strong
-	il bisogno di arrivare si è fatto troppo forte
 done {1#} times to this kind of thing
 	fatto {1} volte con cose di questo tipo
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (vietnamita)
 简体中文 (Simplified Chinese)
 	简体中文 (cinese semplificato)
+landed
+	è atterrata
 
 @ Breed Builder
 Company

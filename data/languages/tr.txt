@@ -6249,8 +6249,8 @@ Aloof
 	Mesafeli
 Easygoing
 	Uysal
-Steady
-	Dengeli
+Composed
+	Soğukkanlı
 Flighty
 	Vazgeçen
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Asabi
 Reactive
 	Ürkek
+Steady
+	Sebatlı
 Less fear, and more drawn to the new and to strangers.
 	Daha az korkar, yeniliklere ve yabancılara daha çok ilgi duyar.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Konuşma geçmişi:
 Nothing said yet
 	Henüz bir şey söylenmedi
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Konuşma geçmişi: son söylediklerin; görünen satır Söyle düğmesinin ve Ctrl+S'nin tekrarladığı satırdır.\nSırada onun söylenmesi için eski bir satır seç.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Konuşma geçmişi: son söylediklerin; görünen satırı Söyle düğmesi tekrarlar.\nSırada onun söylenmesi için eski bir satır seç.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Konuşma geçmişi: son söylediklerin; görünen satırı Söyle düğmesi ve {1} tekrarlar.\nSırada onun söylenmesi için eski bir satır seç.
 Say
 	Söyle
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	İşaretliyse suda duran bir norn yumurtası olduğu yerde büyüyüp çatlar; bebek sudan çıkış yolunu bulmalıdır.\nİşaretli değilse Creatures 2'deki gibi büyümeden önce kuru yer bekler. Bu dünya için.
 Nursing:
 	Emzirme:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	İşaretliyse norn anneleri kendi bebeklerini emzirir; norn babaları da annesi yakında olmayan bebekleri emzirir.\nİşaretli değilse yalnızca genleri süt isteyen norn bebekleri (örneğin Kai Norns) emzirilir; diğerleri Creatures 2'deki gibi\nkatı yemekle ve Bebek Sütü otomatıyla yaşar. Bu dünya için. Bkz. Yardım > Emzirme.\n(Az paketin kullandığı dördüncü tür olan geatler nornlara uyar.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	İşaretliyse grendel anneleri kendi bebeklerini emzirir; grendel babaları da annesi yakında olmayan bebekleri emzirir.\nİşaretli değilse yalnızca genleri süt isteyen grendel bebekleri (örneğin Kai Norns) emzirilir; diğerleri Creatures 2'deki gibi\nkatı yemekle ve Bebek Sütü otomatıyla yaşar. Bu dünya için. Bkz. Yardım > Emzirme.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	İşaretliyse ettin anneleri kendi bebeklerini emzirir; ettin babaları da annesi yakında olmayan bebekleri emzirir.\nİşaretli değilse yalnızca genleri süt isteyen ettin bebekleri (örneğin Kai Norns) emzirilir; diğerleri Creatures 2'deki gibi\nkatı yemekle ve Bebek Sütü otomatıyla yaşar. Bu dünya için. Bkz. Yardım > Emzirme.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	İşaretliyse norn anneleri kendi bebeklerini emzirir; norn babaları da annesi yakında olmayan bebekleri emzirir.\nİşaretli değilse yalnızca genleri süt isteyen norn bebekleri (örneğin Kai Norns) emzirilir; diğerleri Creatures 2'deki gibi\nkatı yemekle ve Bebek Sütü otomatıyla yaşar. Bu dünya için. Bkz. Yardım > Üreme ve yumurtalar.\n(Az paketin kullandığı dördüncü tür olan geatler nornlara uyar.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	İşaretliyse grendel anneleri kendi bebeklerini emzirir; grendel babaları da annesi yakında olmayan bebekleri emzirir.\nİşaretli değilse yalnızca genleri süt isteyen grendel bebekleri (örneğin Kai Norns) emzirilir; diğerleri Creatures 2'deki gibi\nkatı yemekle ve Bebek Sütü otomatıyla yaşar. Bu dünya için. Bkz. Yardım > Üreme ve yumurtalar.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	İşaretliyse ettin anneleri kendi bebeklerini emzirir; ettin babaları da annesi yakında olmayan bebekleri emzirir.\nİşaretli değilse yalnızca genleri süt isteyen ettin bebekleri (örneğin Kai Norns) emzirilir; diğerleri Creatures 2'deki gibi\nkatı yemekle ve Bebek Sütü otomatıyla yaşar. Bu dünya için. Bkz. Yardım > Üreme ve yumurtalar.
 The collective assimilates:
 	Kolektif asimile eder:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	İşaretliyse kolektiften birinin (Borg Norns ve onların genlerini taşıyan her yaratık) darbesi bir ettini onlardan birine dönüştürür.\nİşaretli değilse yalnızca bir darbedir. Bu dünya için. Bkz. Yardım > Irklar, nesneler ve genomlar.
 Creatures can swim
 	Yaratıklar yüzebilir
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	İşaretliyse yaratıklar derin suda yüzer ve bunu iyi yapmayı öğrenir, fiil bilgisayarı da “swim” (yüz) kelimesini öğretir.\nİşaretli değilse Creatures 2'deki gibi batar ve nefesleri yettikçe dipte yürürler. Suda doğup büyüyen ırklar yine de yüzer.\nBu dünya için. Bkz. Yardım > Su ve yüzme.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	İşaretliyse yaratıklar derin suda yüzer ve bunu iyi yapmayı öğrenir, fiil bilgisayarı da “swim” (yüz) kelimesini öğretir.\nİşaretli değilse Creatures 2'deki gibi batar ve nefesleri yettikçe dipte yürürler. Suda doğup büyüyen ırklar yine de yüzer.\nBu dünya için. Bkz. Yardım > Yaratıkların ihtiyaçları.
 Creatures hold hands
 	Yaratıklar el ele tutuşur
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	çağrıldı
 looked when called
 	çağrılınca baktı
+got there
+	oraya vardı
+did not take off
+	havalanmadı
+stopped at the water
+	suyun başında durdu
+did not get there
+	oraya ulaşamadı
 {1} grew too strong
 	{1} ağır bastı
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	batı
 middle
 	orta
-arrived grew too strong
-	varış ağır bastı
 done {1#} times to this kind of thing
 	bu tür bir şeye {1} kez yapıldı
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (Vietnamca)
 简体中文 (Simplified Chinese)
 	简体中文 (Basitleştirilmiş Çince)
+landed
+	kondu
 
 @ Breed Builder
 Life

@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Khóa cửa và tắt thang máy
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Nhấp chuột phải vào cửa, thang máy, thuyền, tàu ngầm hoặc máy dịch chuyển để hiện menu có một lựa chọn.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Cửa: Khóa.** Cửa đã khóa đóng với tất cả, kể cả cú nhấp của bạn, cho đến khi bạn mở khóa. Cửa đang mở sẽ đóng lại trước. Hai cửa của một khoang khí khóa cùng nhau: bến tàu ngầm, khoang khí ở biển tây, và hai khoang ở núi lửa. Khóa cửa tàu ngầm sẽ ngăn phần của grendel thông ra biển.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Cửa: Khóa.** Cửa đã khóa đóng với tất cả, kể cả cú nhấp của bạn, cho đến khi bạn mở khóa. Cửa đang mở sẽ đóng lại trước. Hai cửa của một khoang khí khóa cùng nhau: có một khoang ở bến tàu ngầm, một ở biển tây, và hai ở núi lửa. Khóa cửa tàu ngầm sẽ ngăn phần của grendel thông ra biển.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Thang máy, xe cộ và máy dịch chuyển: Tắt.** Chúng đứng yên tại chỗ, và các nút gọi không có tác dụng, cho đến khi bạn bật lại. Cái nào đang trên đường đến thì đến nơi đã.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,7 +654,7 @@ Learning to talk
 	Tập nói
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Sinh vật tập nói giống hệt như trẻ em và các nhóm người ngoài đời. Trang này cho biết cách chúng học, ngoài những gì [[Talking to creatures]] đã nói. Có một phần tắt được: **Từ có thể bị quên**, trong Tệp > Tùy chọn > Sinh vật, ở mục Ngôn ngữ (xem bên dưới).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 	Cơ chế này dựa trên các nghiên cứu về cách trẻ em học nói và cách các nhóm người dần dùng chung từ ngữ; nguồn tài liệu nằm trong Trợ giúp > Giới thiệu Zeetures, ở phần Nghiên cứu đằng sau Zeetures.
 Words mean what was there
 	Từ mang nghĩa theo những gì đang thấy
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Nét riêng học được từ cuộc đời
 What teaches each one is in italics.
 	Điều dạy ra mỗi nét được in nghiêng.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Sợ độ cao:** tránh xa mép vực và chỗ cao. *Vì một lần ngã đau.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Sợ thang máy:** hễ tránh được là không đụng đến thang máy. *Vì từng bị đau hoặc hoảng sợ trong đó.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Sợ bóng tối:** đêm đến thì muốn có đèn và có bạn. *Vì từng bị đau hoặc hoảng sợ trong đêm.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Sợ sấm:** nấp vào chỗ có mái che khi trời giông. *Vì từng có sét đánh ngay gần đó.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Sợ ong:** chạy khỏi ong và mọi thứ biết đốt. *Vì từng bị đốt.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Vệ sĩ:** ở gần một người bạn, và đứng ra bênh vực. *Vì từng thấy bạn bị đau.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Võ sĩ đấm bốc:** trút giận lên bao cát. *Vì bao cát đã bao lần giúp nó nguôi giận.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**Bám dính:** không bao giờ muốn ở một mình. *Vì tuổi thơ cô đơn.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Ăn giải sầu:** ăn khi cô đơn, chán hoặc sợ. *Vì đồ ăn từng giúp vượt qua lúc khó khăn.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Thích làm vườn:** mang hạt đến chỗ đất trống. *Vì đã có nhiều bữa ngon từ cây cối.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Khổng lồ hiền:** không bao giờ đánh norn, và ở gần con norn mình mến. *Vì từng được một con norn đối xử tử tế hồi nhỏ.* (Chỉ grendel.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Sợ bàn tay:** tránh xa bàn tay. *Vì bàn tay đã tát nó quá nhiều lần.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Ghét ướt chân:** tránh xa nước. *Vì từng suýt chết đuối.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Thù dai:** không bao giờ tha thứ cho kẻ đã làm mình đau, và tránh xa nó. *Vì có một con đã làm nó đau hơn một lần.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Quen chốn cũ:** đêm nào cũng về đúng một chỗ. *Vì đã có tuổi thơ êm ấm, no đủ ở đó.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Hay mai mối:** dắt tay một con đang cô đơn đến gặp con khác. *Vì từng cô đơn rất lâu, rồi không còn thế nữa.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**Thương nhớ:** quay lại nơi một con nó yêu quý đã qua đời. *Vì một con nó yêu quý đã qua đời ở đó.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Đồ chơi ruột:** có một món đồ chơi yêu thích, và cứ quay lại với nó. *Vì hồi nhỏ đã chơi với nó rất nhiều.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Hay giảng hòa:** chen vào giữa hai con đang đánh nhau. *Vì lớn lên giữa những cuộc đánh nhau.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Cưng của bàn tay:** đến bên bàn tay mỗi khi nó ở gần và đứng yên. *Vì hồi nhỏ hay được bàn tay cù.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Nuôi thú cưng:** có một con vật nhỏ để chăm nom. *Vì con vật ấy đã bầu bạn với nó.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Thủy thủ:** mê thuyền, khinh khí cầu và tàu ngầm. *Vì đã có vài chuyến đi thú vị.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Cái bóng:** theo một người bạn khắp nơi. *Vì người bạn ấy đã nhiều lần an ủi nó.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Mê tín:** cứ lặp lại việc đã làm ngay trước khi gặp chuyện vui. *Kể từ ngày việc đó dường như đem lại may mắn.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Sợ độ cao:** tránh xa mép vực và chỗ cao. Vì một lần ngã đau.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Sợ thang máy:** hễ tránh được là không đụng đến thang máy. Vì từng bị đau hoặc hoảng sợ trong đó.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Sợ bóng tối:** đêm đến thì muốn có đèn và có bạn. Vì từng bị đau hoặc hoảng sợ trong đêm.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Sợ sấm:** nấp vào chỗ có mái che khi trời giông. Vì từng có sét đánh ngay gần đó.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Sợ ong:** chạy khỏi ong và mọi thứ biết đốt. Vì từng bị đốt.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Vệ sĩ:** ở gần một người bạn, và đứng ra bênh vực. Vì từng thấy bạn bị đau.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Võ sĩ đấm bốc:** trút giận lên bao cát. Vì bao cát đã bao lần giúp nó nguôi giận.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**Bám dính:** không bao giờ muốn ở một mình. Vì tuổi thơ cô đơn.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Ăn giải sầu:** ăn khi cô đơn, chán hoặc sợ. Vì đồ ăn từng giúp vượt qua lúc khó khăn.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Thích làm vườn:** mang hạt đến chỗ đất trống. Vì đã có nhiều bữa ngon từ cây cối.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Khổng lồ hiền:** không bao giờ đánh norn, và ở gần con norn mình mến. Vì từng được một con norn đối xử tử tế hồi nhỏ. (Chỉ grendel.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Sợ bàn tay:** tránh xa bàn tay. Vì bàn tay đã tát nó quá nhiều lần.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Ghét ướt chân:** tránh xa nước. Vì từng suýt chết đuối.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Thù dai:** không bao giờ tha thứ cho kẻ đã làm mình đau, và tránh xa nó. Vì có một con đã làm nó đau hơn một lần.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Quen chốn cũ:** đêm nào cũng về đúng một chỗ. Vì đã có tuổi thơ êm ấm, no đủ ở đó.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Hay mai mối:** dắt tay một con đang cô đơn đến gặp con khác. Vì từng cô đơn rất lâu, rồi không còn thế nữa.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**Thương nhớ:** quay lại nơi một con nó yêu quý đã qua đời. Vì một con nó yêu quý đã qua đời ở đó.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Đồ chơi ruột:** có một món đồ chơi yêu thích, và cứ quay lại với nó. Vì hồi nhỏ đã chơi với nó rất nhiều.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Hay giảng hòa:** chen vào giữa hai con đang đánh nhau. Vì lớn lên giữa những cuộc đánh nhau.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Cưng của bàn tay:** đến bên bàn tay mỗi khi nó ở gần và đứng yên. Vì hồi nhỏ hay được bàn tay cù.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Nuôi thú cưng:** có một con vật nhỏ để chăm nom. Vì con vật ấy đã bầu bạn với nó.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Thủy thủ:** mê thuyền, khinh khí cầu và tàu ngầm. Vì đã có vài chuyến đi thú vị.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Cái bóng:** theo một người bạn khắp nơi. Vì người bạn ấy đã nhiều lần an ủi nó.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Mê tín:** cứ lặp lại việc đã làm ngay trước khi gặp chuyện vui. Kể từ ngày việc đó dường như đem lại may mắn.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	Não mỗi sinh vật phát triển mạnh nhất khi còn non, và những gì đã lớn lên thì còn mãi. Con sáng dạ thì cả đời học từ ngữ và công dụng đồ vật nhanh hơn; con bị bỏ bê học chậm hơn, dù vẫn học được.
 What helps it grow
 	Điều gì giúp não lớn
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Trò chuyện.** Nói chuyện *cùng* con non: nói gì đó với nó, khi ở gần hoặc gọi tên nó, rồi chờ nó trả lời, hoặc trả lời khi nó nói. Một cuộc đối đáp có giá trị gấp ba lời nói mà nó không đáp lại, còn lời nó chỉ nghe lỏm thì không tính. Sinh vật khác trò chuyện với nó cũng được tính.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Trò chuyện.** Nói chuyện cùng con non: nói gì đó với nó, khi ở gần hoặc gọi tên nó, rồi chờ nó trả lời, hoặc trả lời khi nó nói. Một cuộc đối đáp có giá trị gấp ba lời nói mà nó không đáp lại, còn lời nó chỉ nghe lỏm thì không tính. Sinh vật khác trò chuyện với nó cũng được tính.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Chăm sóc.** Những cái cù, từ bạn hoặc từ con lớn chăm con non, với em bé quan trọng ngang trò chuyện, với trẻ nhỏ bằng một nửa, về sau thì chẳng đáng mấy.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	Khi đã đạt giới hạn số sinh vật, trứng chờ đến khi có chỗ; trứng grendel và ettin chỉ được ưu tiên khi hai loài này còn ít con sống.
 Nursing
 	Cho bú
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Ở nơi đã bật tính năng cho bú (xem *Bật cho bú* bên dưới, và Kai Norns thì luôn luôn), mẹ cho con bú từ ngày em bé nở đến khi lớn thành trẻ nhỏ. Khi đói, em bé đi đến chỗ mẹ, nép sát bên, quay mặt vào mẹ và bú, còn mẹ đứng yên trong lúc con bú. Sữa lấy từ chính cơ thể mẹ: mẹ đang cho bú sẽ mau đói hơn, và con nào trong cơ thể chẳng còn gì thì không có sữa. Mỗi lần bú cũng an ủi em bé một chút.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Ở nơi đã bật tính năng cho bú (xem Bật cho bú bên dưới, và Kai Norns thì luôn luôn), mẹ cho con bú từ ngày em bé nở đến khi lớn thành trẻ nhỏ. Khi đói, em bé đi đến chỗ mẹ, nép sát bên, quay mặt vào mẹ và bú, còn mẹ đứng yên trong lúc con bú. Sữa lấy từ chính cơ thể mẹ: mẹ đang cho bú sẽ mau đói hơn, và con nào trong cơ thể chẳng còn gì thì không có sữa. Mỗi lần bú cũng an ủi em bé một chút.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Sữa giàu chất** là gen quy định sinh vật cho bao nhiêu sữa. Không có bản sao nào (hầu hết sinh vật) thì sữa chỉ bổ sung chút ít bên cạnh đồ ăn đặc; một bản sao thì nhiều hơn; hai bản sao thì sữa đủ để em bé sống nhờ. Gen này di truyền như gen màu, một bản sao từ cha, một từ mẹ, và thẻ Cơ thể của [[Health Kit]] hiện nó.
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	Em bé nào cũng vẫn có thể được cho ăn từ máy bán sữa em bé cạnh lò ấp.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	Em bé đang bú phát ra tiếng mút khe khẽ, mỗi loài một kiểu.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Bật cho bú:** Trong Tùy chọn có ô *Cho bú* riêng cho norn, grendel và ettin (cho thế giới này), ban đầu đều chưa đánh dấu. Em bé có gen cần sữa, như Kai Norns, thì luôn được bú. Đánh dấu một loài thì mọi mẹ và cha của loài đó cho bú như mô tả ở đây; bỏ dấu thì các em bé khác của loài đó sống bằng đồ ăn đặc và máy bán sữa em bé, như trong Creatures 2.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Bật cho bú:** Trong Tùy chọn có ô Cho bú riêng cho norn, grendel và ettin (cho thế giới này), ban đầu đều chưa đánh dấu. Em bé có gen cần sữa, như Kai Norns, thì luôn được bú. Đánh dấu một loài thì mọi mẹ và cha của loài đó cho bú như mô tả ở đây; bỏ dấu thì các em bé khác của loài đó sống bằng đồ ăn đặc và máy bán sữa em bé, như trong Creatures 2.
 Helping
 	Giúp một tay
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Ettin** cũng có tâm trí cùng kiểu, và một phương ngữ riêng. Khi không còn con nào sống, máy đẻ trứng cạnh núi lửa đẻ một quả trứng ettin (hoặc khi còn ít hơn **Số ettin game ấp cùng lúc** con đang sống, đặt ở cùng chỗ đó).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	Grendel và ettin của game đi theo cặp: mỗi lần nở ra giới tính mà loài đó đang có ít hơn, luân phiên khi hai bên bằng nhau, và không quả nào nở khi số con đang sống đã bằng số bạn đặt.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Grendel và ettin lớn lên từ em bé như norn, và hơi co lại khi già yếu. Khi đạt giới hạn số sinh vật, trứng của chúng được ưu tiên trong lúc loài đó còn ít con sống; sau đó chúng chờ đến khi có chỗ, như trứng norn (xem [[Breeding and eggs]]). Ở [[Hatchery]], cả ba loài đều có kệ riêng. Mỗi loài làm gì được nói trong [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Grendel và ettin lớn lên từ em bé như norn, và hơi co lại khi già yếu. Khi đạt giới hạn số sinh vật, trứng của chúng được ưu tiên trong lúc loài đó còn ít con sống; sau đó chúng chờ đến khi có chỗ, như trứng norn (xem [[Breeding and eggs]]). Ở [[Hatchery]], norn, grendel và ettin đều có kệ riêng. Mỗi loài làm gì được nói trong [[Grendel and ettin personalities]].
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,8 +2718,8 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Đời nó vẫn trôi, với nhịp bằng một phần mười: tuổi tăng và cơ thể hoạt động chậm đi mười lần, thời gian còn lại của những thứ nó đang mang cũng vậy. Đến lúc thì nó chuyển sang giai đoạn đời tiếp theo ngay trong tủ, và con rất già có thể chết già ở đó, để lại cái xác mà Phòng đông lạnh có thể hồi sinh. Tâm trí nó chờ, bệnh chờ, và trứng nó mang cũng chờ cùng. Các con khác không thấy, không nghe, cũng không ngửi thấy nó.
 Opening the Cryolab
 	Mở Phòng đông lạnh
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
-	Nhấp vào tủ đang đông, hoặc bông tuyết trên thanh công cụ (để con trỏ lên đó để xem vì sao chưa mở được), hoặc chọn từ menu Kit. Nó chỉ mở khi có sinh vật đang đông, và đóng lại khi sinh vật được thả ra.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
+	Nhấp vào tủ đang đông, hoặc bông tuyết trên thanh công cụ (để con trỏ lên đó để xem vì sao chưa mở được), hoặc chọn từ menu Công cụ. Nó chỉ mở khi có sinh vật đang đông, và đóng lại khi sinh vật được thả ra.
 Choosing a change
 	Chọn một thay đổi
 **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes, in groups of their own (below). Rest the pointer on one to read what it does. Chosen, it shows whether it happens once, lasts a while, or is a gift, and how much it strains the frozen body.
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	Công thức đổi mùi sinh vật tỏa ra với các con khác, và cách nó đáp lại những gì mình ngửi thấy. Mỗi công thức có vài lựa chọn, ghi ở đây sau phần mô tả tác dụng; **Hiện các quy tắc** cho xem những dòng quy tắc sẽ trao cho nó. Công thức có thời hạn, truyền lại được và hoàn tác được như mọi thay đổi khác.
 Presence:
 	Khí chất:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Con nào cũng tránh xa, và nó trở nên cô đơn. **Sát khí.** Con khác ngửi thấy nguy hiểm ở sinh vật này: chúng tránh đường, và thấy sợ khi sinh vật đến gần. *Độ mạnh:* mạnh hoặc yếu ớt. *Ai bỏ chạy:* mọi sinh vật, đồng loại, hoặc loài khác.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	Xoa dịu con khác cũng phải trả giá: nó gánh một phần căng thẳng mà nó làm dịu. **Khí chất êm dịu.** Một mùi dịu dàng vương quanh nó khi thức, và những con ở gần bớt sợ, bớt đau. *Độ mạnh:* mạnh hoặc nhẹ nhàng. *Con đang sợ:* tìm đến nó, hoặc đứng yên tại chỗ.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	Chuyện này đi cả hai chiều: nó cũng lây tâm trạng của những con ở gần. **Lây tâm trạng.** Khi nó sợ hãi hay điên tiết, những con ở gần lây cảm xúc ấy; khi nó mãn nguyện, sự vui vẻ của nó làm xung quanh bình yên lại. *Tâm trạng nào:* sợ, giận và vui vẻ; chỉ sợ; sợ và giận; hoặc chỉ vui vẻ.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Đồng loại ngửi thấy ở nó có gì đó không ổn, và thỉnh thoảng xua nó đi. **Giả dạng.** Nó tỏa mùi của một loài khác thay cho mùi của mình, và con khác dựa vào mùi mà đối xử như thể nó thuộc loài đó: ettin tránh xa một norn có mùi grendel. *Có mùi:* grendel, ettin hoặc norn.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	Con phục vụ nó thì bỏ bê bản thân, còn con được phục vụ thì sinh lười. **Mùi mê hoặc.** Con nào ngửi thấy sinh vật này cũng sẽ đi theo nó, mang đồ ăn cho nó, và bênh vực nó khi nó bị đau. *Ai phục vụ:* mọi sinh vật, hoặc đồng loại. *Độ mạnh:* mạnh hoặc yếu ớt. *Bùa mê:* phai dần sau khoảng một giờ ở bên nó (xa nhau một lúc thì mạnh lại), hoặc không bao giờ phai.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Sát khí.** Con khác ngửi thấy nguy hiểm ở sinh vật này: chúng tránh đường, và thấy sợ khi sinh vật đến gần. Con nào cũng tránh xa, và nó trở nên cô đơn. Độ mạnh: mạnh hoặc yếu ớt. Ai bỏ chạy: mọi sinh vật, đồng loại, hoặc loài khác.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Khí chất êm dịu.** Một mùi dịu dàng vương quanh nó khi thức, và những con ở gần bớt sợ, bớt đau. Xoa dịu con khác cũng phải trả giá: nó gánh một phần căng thẳng mà nó làm dịu. Độ mạnh: mạnh hoặc nhẹ nhàng. Con đang sợ: tìm đến nó, hoặc đứng yên tại chỗ.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Lây tâm trạng.** Khi nó sợ hãi hay điên tiết, những con ở gần lây cảm xúc ấy; khi nó mãn nguyện, sự vui vẻ của nó làm xung quanh bình yên lại. Chuyện này đi cả hai chiều: nó cũng lây tâm trạng của những con ở gần. Tâm trạng nào: sợ, giận và vui vẻ; chỉ sợ; sợ và giận; hoặc chỉ vui vẻ.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Giả dạng.** Nó tỏa mùi của một loài khác thay cho mùi của mình, và con khác dựa vào mùi mà đối xử như thể nó thuộc loài đó: ettin tránh xa một norn có mùi grendel. Đồng loại ngửi thấy ở nó có gì đó không ổn, và thỉnh thoảng xua nó đi. Có mùi: grendel, ettin hoặc norn.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Mùi mê hoặc.** Con nào ngửi thấy sinh vật này cũng sẽ đi theo nó, mang đồ ăn cho nó, và bênh vực nó khi nó bị đau. Con phục vụ nó thì bỏ bê bản thân, còn con được phục vụ thì sinh lười. Ai phục vụ: mọi sinh vật, hoặc đồng loại. Độ mạnh: mạnh hoặc yếu ớt. Bùa mê: phai dần sau khoảng một giờ ở bên nó (xa nhau một lúc thì mạnh lại), hoặc không bao giờ phai.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Đồng hóa.** Một mầm bệnh biến con khác thành đúng giống của con mang mầm: xem bên dưới.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	Học cách tự che chắn rất tốn sức: nó mệt và đói nhanh hơn. **Lá chắn.** Mỗi lần cùng một sinh vật đánh nó, cú đánh lại đỡ đau hơn, cho đến khi hầu như chẳng đau nữa; một ngày không bị đánh là nó phải học lại từ đầu với kẻ đó. Ngã, bị chích và đói vẫn đau như thường. *Nhanh cỡ nào:* mỗi cú đánh đau bằng một nửa cú trước, hoặc giảm một phần tư.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Lá chắn.** Mỗi lần cùng một sinh vật đánh nó, cú đánh lại đỡ đau hơn, cho đến khi hầu như chẳng đau nữa; một ngày không bị đánh là nó phải học lại từ đầu với kẻ đó. Ngã, bị chích và đói vẫn đau như thường. Học cách tự che chắn rất tốn sức: nó mệt và đói nhanh hơn. Nhanh cỡ nào: mỗi cú đánh đau bằng một nửa cú trước, hoặc giảm một phần tư.
 Habits:
 	Thói quen:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Qua mùa đông chúng gầy đi và rất đói. **Thói quen theo mùa.** Các mùa tác động đến nó nhiều hơn: mùa thu béo lên, đêm mùa đông ngủ dài, và khi lạnh thì rúc vào đồng loại cho ấm. *Nhịp mùa:* mạnh hoặc nhẹ. *Vào mùa đông:* ngủ dài và rúc vào nhau, ngủ dài, hoặc rúc vào nhau.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Lúc nào cũng đi tiếp, nên nó cần lâu hơn mới coi con khác là bạn. **Thích lang thang.** Nó rời những nơi vừa ở gần đây, và bồn chồn khi phải ngồi yên. *Bồn chồn cỡ nào:* bồn chồn, hoặc không lúc nào yên.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Thói quen theo mùa.** Các mùa tác động đến nó nhiều hơn: mùa thu béo lên, đêm mùa đông ngủ dài, và khi lạnh thì rúc vào đồng loại cho ấm. Qua mùa đông chúng gầy đi và rất đói. Nhịp mùa: mạnh hoặc nhẹ. Vào mùa đông: ngủ dài và rúc vào nhau, ngủ dài, hoặc rúc vào nhau.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Thích lang thang.** Nó rời những nơi vừa ở gần đây, và bồn chồn khi phải ngồi yên. Lúc nào cũng đi tiếp, nên nó cần lâu hơn mới coi con khác là bạn. Bồn chồn cỡ nào: bồn chồn, hoặc không lúc nào yên.
 Bonds and care:
 	Gắn bó và chăm sóc:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**In dấu.** Khi thức dậy, nó gắn bó với đối tượng đầu tiên nó thấy, đi theo đối tượng ấy, và cô đơn khi xa cách; gắn bó với bàn tay thì càng nghe lời bàn tay. Nếu được truyền lại, mỗi em bé gắn bó với đối tượng đầu tiên nó thấy lúc nở. *Gắn bó với:* con thấy đầu tiên, sinh vật đầu tiên, hoặc bàn tay. *Mạnh cỡ nào:* mạnh hoặc nhẹ.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Chăm con bệnh, thỉnh thoảng nó lây đúng bệnh mình chăm. **Chữa lành.** Con chữa lành đến với con bệnh, con bị đau, con non và con già, an ủi chúng, và mang đồ ăn, hoặc mang quả chữa bệnh khi nó đã biết quả ấy có tác dụng gì. Cái chạm của nó làm dịu cơn đau, và thỉnh thoảng chữa khỏi bệnh. (Đây không phải thiên phú Chạm chữa lành của sét, thứ chữa cho con bệnh ở gần.) *Chăm ai:* mọi loài, hoặc đồng loại. *Cái chạm:* chữa lành, hoặc chỉ an ủi.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	Canh gác làm nó hao sức: nó mệt và đói nhanh hơn, và đánh nhau thì đau hơn. **Hộ vệ.** Ai làm đau em bé hay trẻ nhỏ sẽ mang một mùi trong nửa phút; con hộ vệ đuổi theo và đánh kẻ đó, bất kể to nhỏ. *Con non của ai:* của đồng loại, hoặc của mọi loài. *Lúc rảnh:* con hộ vệ ở gần lũ con non, hoặc đi đường riêng của nó.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	Chúng chia sẻ cả nỗi đau: khi một con trong bầy bị đau, những con ở gần cũng thấy đau một chút. **Ý thức bầy đàn.** Nó lập ra một bầy, và sinh vật cùng bầy học từ trải nghiệm của nhau dù không chứng kiến: khi một con biết món nào đỡ đói, những con khác cũng trông đợi như vậy, và khi một con bị thứ gì làm đau, những con khác dè chừng thứ đó. Một nụ hôn giữa một con trong bầy và một con chưa thuộc bầy nào sẽ đưa con kia vào bầy, với thời gian còn lại của ý thức bầy đàn; nếu được truyền lại, cả gia đình thành một bầy. Hai bầy không bao giờ nhập làm một. Danh sách “Đang có hiệu lực” cho biết đó là bầy của ai, và trên đầu mỗi con hiện một ô tổ ong mang màu riêng của bầy. *Phạm vi:* trong khoảng mùi của các thành viên, hoặc khắp thế giới. *Nụ hôn đưa vào bầy:* đồng loại, hoặc mọi loài.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**In dấu.** Khi thức dậy, nó gắn bó với đối tượng đầu tiên nó thấy, đi theo đối tượng ấy, và cô đơn khi xa cách; gắn bó với bàn tay thì càng nghe lời bàn tay. Nếu được truyền lại, mỗi em bé gắn bó với đối tượng đầu tiên nó thấy lúc nở. Gắn bó với: con thấy đầu tiên, sinh vật đầu tiên, hoặc bàn tay. Mạnh cỡ nào: mạnh hoặc nhẹ.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Chữa lành.** Con chữa lành đến với con bệnh, con bị đau, con non và con già, an ủi chúng, và mang đồ ăn, hoặc mang quả chữa bệnh khi nó đã biết quả ấy có tác dụng gì. Cái chạm của nó làm dịu cơn đau, và thỉnh thoảng chữa khỏi bệnh. (Đây không phải thiên phú Chạm chữa lành của sét, thứ chữa cho con bệnh ở gần.) Chăm con bệnh, thỉnh thoảng nó lây đúng bệnh mình chăm. Chăm ai: mọi loài, hoặc đồng loại. Cái chạm: chữa lành, hoặc chỉ an ủi.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Hộ vệ.** Ai làm đau em bé hay trẻ nhỏ sẽ mang một mùi trong nửa phút; con hộ vệ đuổi theo và đánh kẻ đó, bất kể to nhỏ. Canh gác làm nó hao sức: nó mệt và đói nhanh hơn, và đánh nhau thì đau hơn. Con non của ai: của đồng loại, hoặc của mọi loài. Lúc rảnh: con hộ vệ ở gần lũ con non, hoặc đi đường riêng của nó.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Ý thức bầy đàn.** Nó lập ra một bầy, và sinh vật cùng bầy học từ trải nghiệm của nhau dù không chứng kiến: khi một con biết món nào đỡ đói, những con khác cũng trông đợi như vậy, và khi một con bị thứ gì làm đau, những con khác dè chừng thứ đó. Một nụ hôn giữa một con trong bầy và một con chưa thuộc bầy nào sẽ đưa con kia vào bầy, với thời gian còn lại của ý thức bầy đàn; nếu được truyền lại, cả gia đình thành một bầy. Hai bầy không bao giờ nhập làm một. Danh sách “Đang có hiệu lực” cho biết đó là bầy của ai, và trên đầu mỗi con hiện một ô tổ ong mang màu riêng của bầy. Chúng chia sẻ cả nỗi đau: khi một con trong bầy bị đau, những con ở gần cũng thấy đau một chút. Phạm vi: trong khoảng mùi của các thành viên, hoặc khắp thế giới. Nụ hôn đưa vào bầy: đồng loại, hoặc mọi loài.
 Assimilation
 	Đồng hóa
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	Sinh vật được trao Đồng hóa mang một mầm bệnh biến con khác thành giống của nó. Mầm lây qua đụng chạm và hắt hơi, sang sinh vật thuộc bất kỳ loài nào: mầm của một grendel biến norn thành giống của grendel đó. Con đã thuộc giống ấy thì không bị lây. Con bị lây biến đổi từng bộ phận một: đuôi, tay, chân, thân, và cuối cùng là đầu. Trong lúc biến đổi, nó hắt hơi. Khi mọi bộ phận đã đổi xong, gen của nó cũng đổi: nó vẫn giữ tên và ký ức, nhưng con nó sinh ra thuộc giống mà nó đã biến thành (vẫn di truyền như mọi gen, nên bạn đời khác giống cũng có phần quyết định). Từ bộ phận đầu tiên bị đổi, tâm trí nó rơi vào bùa mê: nó đi theo kẻ đã biến đổi mình, mang đồ ăn cho kẻ đó, và bênh vực kẻ đó khi bị đau, mỗi bộ phận đổi thêm lại mạnh hơn.
-*How fast:* a part each game day, every few minutes, or each season.
-	*Nhanh cỡ nào:* mỗi ngày trong game một bộ phận, vài phút một bộ phận, hoặc mỗi mùa một bộ phận.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Lây lan:* qua đụng chạm và hắt hơi, chỉ qua đụng chạm, hoặc qua cú đánh (một nửa số lần con mang mầm đánh một con khác; không con nào hắt hơi).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Ai truyền tiếp:* con được trao và mọi sinh vật nó biến đổi, hoặc chỉ riêng con được trao.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Kháng thể:* không thể chống lại, hoặc cơ thể sinh vật chống mầm này như chống một bệnh; khi kháng thể đã lên, việc biến đổi dừng tại chỗ, và kháng thể ngăn mầm chừng nào còn tồn tại.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Tâm trí:* con bị biến đổi phục tùng con mang mầm, hoặc vẫn giữ tâm trí của mình.
+How fast: a part each game day, every few minutes, or each season.
+	Nhanh cỡ nào: mỗi ngày trong game một bộ phận, vài phút một bộ phận, hoặc mỗi mùa một bộ phận.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Lây lan: qua đụng chạm và hắt hơi, chỉ qua đụng chạm, hoặc qua cú đánh (một nửa số lần con mang mầm đánh một con khác; không con nào hắt hơi).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Ai truyền tiếp: con được trao và mọi sinh vật nó biến đổi, hoặc chỉ riêng con được trao.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Kháng thể: không thể chống lại, hoặc cơ thể sinh vật chống mầm này như chống một bệnh; khi kháng thể đã lên, việc biến đổi dừng tại chỗ, và kháng thể ngăn mầm chừng nào còn tồn tại.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Tâm trí: con bị biến đổi phục tùng con mang mầm, hoặc vẫn giữ tâm trí của mình.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Chừng nào còn tác dụng:** mầm sống lâu bằng công thức. Khi công thức hết hạn, hoặc con mang mầm chết, việc biến đổi tạm ngừng và con nào lại có tâm trí của con nấy, nhưng phần đã đổi thì vẫn đổi. Sinh vật đang đông lạnh không biến đổi cũng không truyền mầm.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

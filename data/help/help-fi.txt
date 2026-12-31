@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Ovien lukitseminen ja hissien poistaminen käytöstä
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Klikkaa oikealla ovea, hissiä, venettä, sukellusvenettä tai teleporttia, niin saat valikon, jossa on yksi vaihtoehto.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Ovet: Lukitse.** Lukittu ovi pysyy kiinni kaikilta, myös omilta klikkauksiltasi, kunnes avaat lukituksen. Auki oleva sulkeutuu ensin. Ilmalukon kaksi ovea lukittuvat yhdessä: sukellusveneen laituri, läntisen meren ilmalukko ja tulivuoren kaksi. Sukellusveneen ovien lukitseminen pitää niiden grendelien puoleisen osan erillään merestä.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Ovet: Lukitse.** Lukittu ovi pysyy kiinni kaikilta, myös omilta klikkauksiltasi, kunnes avaat lukituksen. Auki oleva sulkeutuu ensin. Ilmalukon kaksi ovea lukittuvat yhdessä: yksi ilmalukko on sukellusveneen laiturilla, yksi läntisessä meressä ja kaksi tulivuorella. Sukellusveneen ovien lukitseminen pitää niiden grendelien puoleisen osan erillään merestä.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Hissit, kulkuneuvot ja teleportit: Poista käytöstä.** Ne pysyvät paikallaan, eivätkä niitä kutsuvat napit tee mitään, kunnes otat ne taas käyttöön. Jo matkalla oleva saapuu ensin perille.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,7 +654,7 @@ Learning to talk
 	Puhumaan oppiminen
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Olennot oppivat puhumaan niin kuin lapset ja ihmisryhmät oikeasti oppivat. Tällä sivulla kerrotaan, miten, sen lisäksi, mitä kohdassa [[Talking to creatures]] käydään läpi. Yhden osan voi poistaa käytöstä: **Sanat voivat unohtua**, kohdassa Tiedosto > Asetukset > Olennot, otsikon Kieli alla (katso alempaa).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 	Se perustuu tutkimukseen siitä, miten lapset oppivat puhumaan ja miten ryhmille muodostuu yhteisiä sanoja. Lähteet ovat kohdassa Ohje > Tietoja Zeeturesista, otsikon Zeeturesin taustatutkimus alla.
 Words mean what was there
 	Sanat tarkoittavat sitä, mikä oli paikalla
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Elämästä opitut oikut
 What teaches each one is in italics.
 	Kursiivilla kerrotaan, mikä kunkin opettaa.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Korkeanpaikankammo:** pysyy kaukana reunoista eikä mene korkeille paikoille. *Pahan putoamisen jälkeen.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Hissikammo:** ei käytä hissiä, jos voi sen välttää. *Koska loukkaantui tai säikähti sellaisessa.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Pimeänpelko:** haluaa öisin valoa ja seuraa. *Koska loukkaantui tai säikähti yöllä.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Ukkosenpelko:** hakeutuu suojaan ukonilmalla. *Koska salama iski aivan vierelle.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Mehiläispelko:** juoksee karkuun mehiläisiä ja kaikkea muuta pistävää. *Koska sai pistoksen.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Henkivartija:** pysyy ystävän lähellä ja puolustaa häntä. *Koska näki ystävän loukkaantuvan.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Nyrkkeilijä:** purkaa vihansa nyrkkeilysäkkiin. *Koska nyrkkeilysäkki rauhoitti kerta toisensa jälkeen.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**Takertuva:** ei halua koskaan olla yksin. *Yksinäisen lapsuuden vuoksi.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Lohtusyöjä:** syö, kun on yksinäinen, tylsistynyt tai peloissaan. *Koska ruoka helpotti vaikeita aikoja.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Puutarhuri:** kantaa siemeniä avoimelle maalle. *Monen kasveista saadun hyvän aterian ansiosta.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Kiltti jättiläinen:** ei koskaan lyö nornia ja pysyttelee lähellä sellaista, josta pitää. *Koska norn oli hänelle kiltti, kun hän oli nuori.* (Vain grendelit.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Karttaa kättä:** pysyttelee poissa käden luota. *Koska käsi läpsäytti häntä liian usein.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Inhoaa vettä:** pysyy kaukana vedestä. *Koska oli vähällä hukkua.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Pitkävihainen:** ei koskaan anna anteeksi satuttajalleen ja pysyttelee poissa. *Koska sama olento satutti häntä useammin kuin kerran.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Kotihiiri:** palaa joka yö samaan paikkaan. *Koska vietti siellä turvallisen ja kylläisen lapsuuden.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Naittaja:** vie yksinäisen olennon kädestä pitäen tapaamaan toista. *Koska oli pitkään yksinäinen, eikä sitten enää ollut.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**Surija:** palaa paikkaan, jossa hänelle rakas olento kuoli. *Koska joku rakas kuoli siellä.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Lempilelu:** hänellä on yksi lelu ylitse muiden, ja hän palaa sen luo aina uudelleen. *Koska leikki sillä lapsena niin paljon.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Rauhantekijä:** astuu kahden tappelijan väliin. *Koska varttui tappelujen keskellä.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Käden lemmikki:** tulee käden luo aina, kun se on lähellä ja paikallaan. *Koska käsi kutitti häntä pienenä niin usein.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Lemmikinpitäjä:** hänellä on yksi pieni eläin, josta hän huolehtii. *Koska se piti hänelle seuraa.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Merikarhu:** rakastaa veneitä, ilmapalloja ja sukellusveneitä. *Usean mukavan matkan ansiosta.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Varjo:** seuraa yhtä ystävää kaikkialle. *Koska se ystävä lohdutti häntä kerta toisensa jälkeen.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Taikauskoinen:** tekee yhä uudelleen sitä, mitä teki juuri ennen kuin jotain hyvää tapahtui. *Siitä päivästä, jona se näytti tuovan onnea.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Korkeanpaikankammo:** pysyy kaukana reunoista eikä mene korkeille paikoille. Pahan putoamisen jälkeen.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Hissikammo:** ei käytä hissiä, jos voi sen välttää. Koska loukkaantui tai säikähti sellaisessa.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Pimeänpelko:** haluaa öisin valoa ja seuraa. Koska loukkaantui tai säikähti yöllä.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Ukkosenpelko:** hakeutuu suojaan ukonilmalla. Koska salama iski aivan vierelle.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Mehiläispelko:** juoksee karkuun mehiläisiä ja kaikkea muuta pistävää. Koska sai pistoksen.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Henkivartija:** pysyy ystävän lähellä ja puolustaa häntä. Koska näki ystävän loukkaantuvan.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Nyrkkeilijä:** purkaa vihansa nyrkkeilysäkkiin. Koska nyrkkeilysäkki rauhoitti kerta toisensa jälkeen.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**Takertuva:** ei halua koskaan olla yksin. Yksinäisen lapsuuden vuoksi.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Lohtusyöjä:** syö, kun on yksinäinen, tylsistynyt tai peloissaan. Koska ruoka helpotti vaikeita aikoja.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Puutarhuri:** kantaa siemeniä avoimelle maalle. Monen kasveista saadun hyvän aterian ansiosta.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Kiltti jättiläinen:** ei koskaan lyö nornia ja pysyttelee lähellä sellaista, josta pitää. Koska norn oli hänelle kiltti, kun hän oli nuori. (Vain grendelit.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Karttaa kättä:** pysyttelee poissa käden luota. Koska käsi läpsäytti häntä liian usein.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Inhoaa vettä:** pysyy kaukana vedestä. Koska oli vähällä hukkua.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Pitkävihainen:** ei koskaan anna anteeksi satuttajalleen ja pysyttelee poissa. Koska sama olento satutti häntä useammin kuin kerran.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Kotihiiri:** palaa joka yö samaan paikkaan. Koska vietti siellä turvallisen ja kylläisen lapsuuden.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Naittaja:** vie yksinäisen olennon kädestä pitäen tapaamaan toista. Koska oli pitkään yksinäinen, eikä sitten enää ollut.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**Surija:** palaa paikkaan, jossa hänelle rakas olento kuoli. Koska joku rakas kuoli siellä.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Lempilelu:** hänellä on yksi lelu ylitse muiden, ja hän palaa sen luo aina uudelleen. Koska leikki sillä lapsena niin paljon.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Rauhantekijä:** astuu kahden tappelijan väliin. Koska varttui tappelujen keskellä.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Käden lemmikki:** tulee käden luo aina, kun se on lähellä ja paikallaan. Koska käsi kutitti häntä pienenä niin usein.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Lemmikinpitäjä:** hänellä on yksi pieni eläin, josta hän huolehtii. Koska se piti hänelle seuraa.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Merikarhu:** rakastaa veneitä, ilmapalloja ja sukellusveneitä. Usean mukavan matkan ansiosta.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Varjo:** seuraa yhtä ystävää kaikkialle. Koska se ystävä lohdutti häntä kerta toisensa jälkeen.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Taikauskoinen:** tekee yhä uudelleen sitä, mitä teki juuri ennen kuin jotain hyvää tapahtui. Siitä päivästä, jona se näytti tuovan onnea.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	Jokaisen olennon aivot kasvavat eniten nuorena, ja se, mikä kasvaa, säilyy. Terävä olento oppii sanat ja asioiden vaikutukset nopeammin koko elämänsä ajan. Laiminlyöty oppii hitaammin, mutta oppii silti.
 What helps it grow
 	Mikä auttaa aivoja kasvamaan
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Keskustelu.** Puhu nuoren olennon *kanssa*: sano hänelle jotain läheltä tai nimeä käyttäen ja anna hänelle aikaa vastata, tai vastaa, kun hän puhuu. Keskustelu vaikuttaa kolme kertaa niin paljon kuin puhe, johon hän ei vastaa, eikä vain sivusta kuultua puhetta lasketa lainkaan. Myös muiden olentojen kanssa jutteleminen lasketaan.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Keskustelu.** Puhu nuoren olennon kanssa: sano hänelle jotain läheltä tai nimeä käyttäen ja anna hänelle aikaa vastata, tai vastaa, kun hän puhuu. Keskustelu vaikuttaa kolme kertaa niin paljon kuin puhe, johon hän ei vastaa, eikä vain sivusta kuultua puhetta lasketa lainkaan. Myös muiden olentojen kanssa jutteleminen lasketaan.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Hoiva.** Kutitukset, sinulta tai pienokaisia hoitavilta aikuisilta, merkitsevät vauvalle yhtä paljon kuin puhe, lapselle puolet siitä ja myöhemmin vain vähän.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	Kun olentojen enimmäismäärä on täynnä, munat odottavat tilaa. Grendelien ja ettinien munat menevät edelle vain silloin, kun heidän lajiaan on elossa vähän.
 Nursing
 	Imetys
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Kun imetys on käytössä (katso alta *Käyttöönotto*; Kai Norns -rodulla aina), äiti imettää omaa vauvaansa kuoriutumispäivästä siihen asti, kun vauva kasvaa lapseksi. Kun vauvalla on nälkä, hän menee äitinsä luo, asettuu aivan viereen kasvot äitiin päin ja imee, ja äiti pysyy paikallaan ruokailun ajan. Maito tulee äidin omasta kehosta: imettävä äiti tulee nälkäisemmäksi, ja äidillä, jolla ei ole enää mitään varastossa, ei ole maitoa annettavana. Jokainen ruokailu myös lohduttaa vauvaa hieman.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Kun imetys on käytössä (katso alta Käyttöönotto; Kai Norns -rodulla aina), äiti imettää omaa vauvaansa kuoriutumispäivästä siihen asti, kun vauva kasvaa lapseksi. Kun vauvalla on nälkä, hän menee äitinsä luo, asettuu aivan viereen kasvot äitiin päin ja imee, ja äiti pysyy paikallaan ruokailun ajan. Maito tulee äidin omasta kehosta: imettävä äiti tulee nälkäisemmäksi, ja äidillä, jolla ei ole enää mitään varastossa, ei ole maitoa annettavana. Jokainen ruokailu myös lohduttaa vauvaa hieman.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Ravitseva maito** on geeni, joka määrää, kuinka paljon maitoa olento antaa. Ilman yhtään kopiota (useimmat olennot) maito on vaatimaton lisä kiinteän ruoan rinnalla; yhdellä kopiolla maitoa tulee enemmän; kahdella kopiolla maidolla vauva pysyy hengissä. Geeni periytyy kuten värigeenit, yksi kopio kummaltakin vanhemmalta, ja se näkyy [[Health Kit|Terveyspakin]] Vartalo-välilehdellä.
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	Mitä tahansa vauvaa voi silti ruokkia hautomakoneen vieressä olevasta vauvanmaitoautomaatista.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	Imevä vauva päästää hiljaista imemisääntä, jokainen laji omalla tavallaan.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Käyttöönotto:** Asetuksissa on erikseen norneille, grendeleille ja ettineille *Imetys*-valintaruutu (tätä maailmaa varten), eikä yhtäkään ole aluksi rastitettu. Vauvoja, joiden geenit vaativat maitoa, kuten Kai Norns -rodun vauvoja, imetetään aina. Kun rastitat lajin, kaikki sen lajin äidit ja isät imettävät tässä kuvatulla tavalla; jos rastia ei ole, lajin muut vauvat elävät kiinteällä ruoalla ja vauvanmaitoautomaatilla, kuten Creatures 2:ssa.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Käyttöönotto:** Asetuksissa on erikseen norneille, grendeleille ja ettineille Imetys-valintaruutu (tätä maailmaa varten), eikä yhtäkään ole aluksi rastitettu. Vauvoja, joiden geenit vaativat maitoa, kuten Kai Norns -rodun vauvoja, imetetään aina. Kun rastitat lajin, kaikki sen lajin äidit ja isät imettävät tässä kuvatulla tavalla; jos rastia ei ole, lajin muut vauvat elävät kiinteällä ruoalla ja vauvanmaitoautomaatilla, kuten Creatures 2:ssa.
 Helping
 	Avuksi
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Ettineilläkin** on samanlainen mieli ja oma murteensa. Kun yhtään ei ole elossa, tulivuoren luona oleva munakone munii yhden heidän munistaan (samassa paikassa myös silloin, kun heitä on elossa vähemmän kuin **Pelin kerralla hautomia ettinejä**).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	Pelin grendelit ja ettinit tulevat pareittain: kumpikin laji kuoriuttaa sitä sukupuolta, jota sillä on vähemmän, vuorotellen, kun määrät ovat tasan, eikä yhtään kuoriudu, kun elossa on jo asettamasi määrä.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Grendelit ja ettinit kasvavat vauvasta kuten nornit ja kutistuvat hieman ikivanhoina. Kun olentojen enimmäismäärä on täynnä, heidän munansa menevät edelle, kun heidän lajiaan on elossa vähän; sen jälkeen munat odottavat tilaa, kuten norninkin munat (katso [[Breeding and eggs]]). [[Hatchery|Hautomossa]] kaikilla kolmella lajilla on omat hyllynsä. Kunkin lajin puuhat on kerrottu aiheessa [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Grendelit ja ettinit kasvavat vauvasta kuten nornit ja kutistuvat hieman ikivanhoina. Kun olentojen enimmäismäärä on täynnä, heidän munansa menevät edelle, kun heidän lajiaan on elossa vähän; sen jälkeen munat odottavat tilaa, kuten norninkin munat (katso [[Breeding and eggs]]). [[Hatchery|Hautomossa]] norneilla, grendeleillä ja ettineillä on kullakin omat hyllynsä. Kunkin lajin puuhat on kerrottu aiheessa [[Grendel and ettin personalities]].
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,8 +2718,8 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Hänen elämänsä jatkuu kymmenesosan vauhdilla: hän vanhenee ja hänen kehonsa toimii kymmenen kertaa hitaammin, ja samoin kuluu jäljellä oleva aika siinä, mitä hänellä jo on. Hän kasvaa kaapissa seuraavaan elämänvaiheeseen, kun aika tulee, ja hyvin vanha voi kuolla siellä vanhuuteen, jolloin jää keho, jonka Kryolabra voi herättää. Mieli odottaa, sairaus odottaa ja myös hänen kantamansa muna odottaa. Muut eivät näe, kuule eivätkä haista häntä.
 Opening the Cryolab
 	Kryolabran avaaminen
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
-	Klikkaa jäätyneen olennon kaappia tai työkalurivin lumihiutaletta (pidä osoitin sen päällä, niin näet, miksi se ei avaudu) tai valitse Kryolabra Pakit-valikosta. Se avautuu vain, kun jokin olento on jäässä, ja sulkeutuu, kun hänet päästetään ulos.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
+	Klikkaa jäätyneen olennon kaappia tai työkalurivin lumihiutaletta (pidä osoitin sen päällä, niin näet, miksi se ei avaudu) tai valitse Kryolabra Työkalut-valikosta. Se avautuu vain, kun jokin olento on jäässä, ja sulkeutuu, kun hänet päästetään ulos.
 Choosing a change
 	Muutoksen valitseminen
 **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes, in groups of their own (below). Rest the pointer on one to read what it does. Chosen, it shows whether it happens once, lasts a while, or is a gift, and how much it strains the frozen body.
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	Resepti muuttaa sitä, miltä olento muista tuoksuu ja miten hän vastaa haistamaansa. Jokaisessa on muutama valinta, jotka on lueteltu tässä vaikutuksen jälkeen; **Näytä säännöt** näyttää rivit, jotka olennoille annetaan. Reseptit kestävät, periytyvät ja voidaan kumota kuten muutkin muutokset.
 Presence:
 	Läsnäolo:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Kaikki pysyvät loitolla, ja hänestä tulee yksinäinen. **Petoaura.** Muut haistavat tässä olennossa vaaran: he väistävät häntä ja alkavat pelätä, kun hän tulee lähelle. *Voimakkuus:* voimakas tai heikko. *Kuka pakenee:* kaikki olennot, oma laji tai muut lajit.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	Muiden rauhoittaminen maksaa: hän ottaa itselleen osan lievittämästään stressistä. **Rauhoittava läsnäolo.** Hänen ympärillään leijuu hereillä ollessa rauhoittava tuoksu, ja lähellä olevat pelkäävät vähemmän ja tuntevat vähemmän kipua. *Voimakkuus:* voimakas tai lempeä. *Pelokkaat:* hakeutuvat seuraan tai pysyvät paikoillaan.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	Se toimii molempiin suuntiin: myös lähellä olevien mielialat tarttuvat häneen. **Tarttuva mieliala.** Kun hän on peloissaan tai raivoissaan, tunne tarttuu lähellä oleviin; kun hän on tyytyväinen, hänen hyvä tuulensa rauhoittaa ympärillä olevia. *Mitkä mielialat:* pelko, viha ja hyvä tuuli; vain pelko; pelko ja viha; tai vain hyvä tuuli.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Oman lajin mielestä hänessä haisee jokin vähän väärältä, ja silloin tällöin he torjuvat hänet. **Mimikry.** Hän erittää oman tuoksunsa sijasta toisen lajin tuoksua, ja muut vastaavat hänelle tuoksun perusteella kuin hän olisi sitä lajia: ettinit pysyttelevät erossa nornista, joka haisee grendeliltä. *Tuoksuu kuin:* grendel, ettin tai norn.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	Palvelijat laiminlyövät itsensä, ja palveltu laiskistuu. **Alistava tuoksu.** Ne, jotka haistavat tämän olennon, seuraavat häntä, tuovat hänelle ruokaa ja puolustavat häntä, kun häntä satutetaan. *Ketkä palvelevat:* kaikki olennot tai oma laji. *Voimakkuus:* voimakas tai heikko. *Lumous:* haihtuu noin tunnin kuluessa hänen seurassaan (erossa vietetty aika uudistaa sen) tai ei haihdu koskaan.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Petoaura.** Muut haistavat tässä olennossa vaaran: he väistävät häntä ja alkavat pelätä, kun hän tulee lähelle. Kaikki pysyvät loitolla, ja hänestä tulee yksinäinen. Voimakkuus: voimakas tai heikko. Kuka pakenee: kaikki olennot, oma laji tai muut lajit.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Rauhoittava läsnäolo.** Hänen ympärillään leijuu hereillä ollessa rauhoittava tuoksu, ja lähellä olevat pelkäävät vähemmän ja tuntevat vähemmän kipua. Muiden rauhoittaminen maksaa: hän ottaa itselleen osan lievittämästään stressistä. Voimakkuus: voimakas tai lempeä. Pelokkaat: hakeutuvat seuraan tai pysyvät paikoillaan.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Tarttuva mieliala.** Kun hän on peloissaan tai raivoissaan, tunne tarttuu lähellä oleviin; kun hän on tyytyväinen, hänen hyvä tuulensa rauhoittaa ympärillä olevia. Se toimii molempiin suuntiin: myös lähellä olevien mielialat tarttuvat häneen. Mitkä mielialat: pelko, viha ja hyvä tuuli; vain pelko; pelko ja viha; tai vain hyvä tuuli.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Mimikry.** Hän erittää oman tuoksunsa sijasta toisen lajin tuoksua, ja muut vastaavat hänelle tuoksun perusteella kuin hän olisi sitä lajia: ettinit pysyttelevät erossa nornista, joka haisee grendeliltä. Oman lajin mielestä hänessä haisee jokin vähän väärältä, ja silloin tällöin he torjuvat hänet. Tuoksuu kuin: grendel, ettin tai norn.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Alistava tuoksu.** Ne, jotka haistavat tämän olennon, seuraavat häntä, tuovat hänelle ruokaa ja puolustavat häntä, kun häntä satutetaan. Palvelijat laiminlyövät itsensä, ja palveltu laiskistuu. Ketkä palvelevat: kaikki olennot tai oma laji. Voimakkuus: voimakas tai heikko. Lumous: haihtuu noin tunnin kuluessa hänen seurassaan (erossa vietetty aika uudistaa sen) tai ei haihdu koskaan.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Sulauttaminen.** Pöpö, joka muuttaa muut kantajan rotuisiksi: katso alta.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	Itsensä suojaamisen oppiminen vie voimia: hän väsyy ja tulee nälkäiseksi aiemmin. **Suojakilpi.** Joka kerta, kun sama olento lyö häntä, isku satuttaa vähemmän, kunnes se tuskin satuttaa lainkaan; päivä ilman iskua, ja se on opittava uudelleen. Putoamiset, pistot ja nälkä sattuvat kuten ennenkin. *Kuinka nopeasti:* jokainen isku sattuu puolet vähemmän tai neljänneksen vähemmän.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Suojakilpi.** Joka kerta, kun sama olento lyö häntä, isku satuttaa vähemmän, kunnes se tuskin satuttaa lainkaan; päivä ilman iskua, ja se on opittava uudelleen. Putoamiset, pistot ja nälkä sattuvat kuten ennenkin. Itsensä suojaamisen oppiminen vie voimia: hän väsyy ja tulee nälkäiseksi aiemmin. Kuinka nopeasti: jokainen isku sattuu puolet vähemmän tai neljänneksen vähemmän.
 Habits:
 	Tavat:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Hän tulee talvesta laihana ja hyvin nälkäisenä. **Kausitavat.** Vuodenajat painavat häneen enemmän: hän lihoo syksyllä, nukkuu pitkään talviöinä ja kyhjöttää kylmällä oman lajin kanssa lämmön vuoksi. *Rytmi:* vahva tai lievä. *Talvella:* nukkuu pitkään ja kyhjöttää, nukkuu pitkään tai kyhjöttää.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Koska hän on aina liikkeellä, häneltä vie kauemmin pitää toista ystävänä. **Kulkuri.** Hän lähtee sieltä, missä on viime aikoina ollut, ja käy levottomaksi paikallaan pysyessään. *Kuinka levoton:* levoton tai ei koskaan paikallaan.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Kausitavat.** Vuodenajat painavat häneen enemmän: hän lihoo syksyllä, nukkuu pitkään talviöinä ja kyhjöttää kylmällä oman lajin kanssa lämmön vuoksi. Hän tulee talvesta laihana ja hyvin nälkäisenä. Rytmi: vahva tai lievä. Talvella: nukkuu pitkään ja kyhjöttää, nukkuu pitkään tai kyhjöttää.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Kulkuri.** Hän lähtee sieltä, missä on viime aikoina ollut, ja käy levottomaksi paikallaan pysyessään. Koska hän on aina liikkeellä, häneltä vie kauemmin pitää toista ystävänä. Kuinka levoton: levoton tai ei koskaan paikallaan.
 Bonds and care:
 	Siteet ja hoiva:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**Leimautuminen.** Herätessään hän kiintyy ensimmäiseen näkemäänsä, seuraa tätä ja on yksinäinen erossa; käteen leimautunut tottelee käden sanomisia sitäkin tarkemmin. Perittynä jokainen vauva kiintyy ensimmäiseen, jonka näkee kuoriutuessaan. *Kiintyy:* ensimmäiseen näkemäänsä, ensimmäiseen olentoon tai käteen. *Kuinka vahvasti:* voimakkaasti tai lievästi.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Sairaita hoitaessaan hän saa silloin tällöin saman, mitä hoitaa. **Parantaja.** Parantaja menee sairaiden, loukkaantuneiden, nuorten ja vanhojen luo, lohduttaa heitä ja tuo heille ruokaa tai parantavaa hedelmää, kun parantaja tietää, mitä se tekee. Parantajan kosketus lievittää kipua ja parantaa silloin tällöin sairauden. (Tämä ei ole salaman lahja Parantava kosketus, joka parantaa lähellä olevat sairaat.) *Keitä he hoivaavat:* kaikkia lajeja tai omaa lajia. *Heidän kosketuksensa:* parantaa tai vain lohduttaa.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	Vartioiminen kuluttaa: hän väsyy ja tulee nälkäiseksi aiemmin, ja tappelut satuttavat häntä enemmän. **Suojelija.** Se, joka satuttaa vauvaa tai lasta, kantaa puoli minuuttia tuoksua; suojelija lähtee hänen peräänsä ja lyö häntä, olipa hän minkä kokoinen tahansa. *Keiden pienokaisia:* oman lajin tai kaikkien lajien. *Muulloin:* suojelija pysyttelee pienokaisten lähellä tai kulkee omia teitään.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	He jakavat myös kivun: kun yhtä parven jäsentä satutetaan, lähellä olevat tuntevat siitä vähän. **Parvimieli.** Hän perustaa parven, ja yhden parven olennot oppivat toistensa kokemuksista näkemättä niitä: kun yksi huomaa, että jokin ruoka helpottaa nälkää, muut alkavat odottaa samaa, ja kun jokin satuttaa yhtä, muut alkavat varoa sitä. Parven jäsenen ja parveen kuulumattoman olennon välinen suukko tuo tämän mukaan parveen siksi ajaksi, joka parvimielellä on jäljellä; perittynä perheestä tulee yksi parvi. Kaksi parvea ei koskaan sulaudu. Voimassa nyt -luettelo kertoo, kenen parvi on, ja jokaisen jäsenen pään päällä näkyy hunajakennon solu parven omassa värissä. *Kantama:* jäsenten tuoksun kantama tai koko maailma. *Suukko tuo mukaan:* oman lajin tai minkä tahansa lajin.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**Leimautuminen.** Herätessään hän kiintyy ensimmäiseen näkemäänsä, seuraa tätä ja on yksinäinen erossa; käteen leimautunut tottelee käden sanomisia sitäkin tarkemmin. Perittynä jokainen vauva kiintyy ensimmäiseen, jonka näkee kuoriutuessaan. Kiintyy: ensimmäiseen näkemäänsä, ensimmäiseen olentoon tai käteen. Kuinka vahvasti: voimakkaasti tai lievästi.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Parantaja.** Parantaja menee sairaiden, loukkaantuneiden, nuorten ja vanhojen luo, lohduttaa heitä ja tuo heille ruokaa tai parantavaa hedelmää, kun parantaja tietää, mitä se tekee. Parantajan kosketus lievittää kipua ja parantaa silloin tällöin sairauden. (Tämä ei ole salaman lahja Parantava kosketus, joka parantaa lähellä olevat sairaat.) Sairaita hoitaessaan hän saa silloin tällöin saman, mitä hoitaa. Keitä he hoivaavat: kaikkia lajeja tai omaa lajia. Heidän kosketuksensa: parantaa tai vain lohduttaa.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Suojelija.** Se, joka satuttaa vauvaa tai lasta, kantaa puoli minuuttia tuoksua; suojelija lähtee hänen peräänsä ja lyö häntä, olipa hän minkä kokoinen tahansa. Vartioiminen kuluttaa: hän väsyy ja tulee nälkäiseksi aiemmin, ja tappelut satuttavat häntä enemmän. Keiden pienokaisia: oman lajin tai kaikkien lajien. Muulloin: suojelija pysyttelee pienokaisten lähellä tai kulkee omia teitään.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Parvimieli.** Hän perustaa parven, ja yhden parven olennot oppivat toistensa kokemuksista näkemättä niitä: kun yksi huomaa, että jokin ruoka helpottaa nälkää, muut alkavat odottaa samaa, ja kun jokin satuttaa yhtä, muut alkavat varoa sitä. Parven jäsenen ja parveen kuulumattoman olennon välinen suukko tuo tämän mukaan parveen siksi ajaksi, joka parvimielellä on jäljellä; perittynä perheestä tulee yksi parvi. Kaksi parvea ei koskaan sulaudu. Voimassa nyt -luettelo kertoo, kenen parvi on, ja jokaisen jäsenen pään päällä näkyy hunajakennon solu parven omassa värissä. He jakavat myös kivun: kun yhtä parven jäsentä satutetaan, lähellä olevat tuntevat siitä vähän. Kantama: jäsenten tuoksun kantama tai koko maailma. Suukko tuo mukaan: oman lajin tai minkä tahansa lajin.
 Assimilation
 	Sulauttaminen
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	Olento, jolle annetaan Sulauttaminen, kantaa pöpöä, joka muuttaa muut hänen omaan rotuunsa. Se tarttuu kosketuksesta ja aivastuksista minkä tahansa lajin olentoihin: grendelin pöpö muuttaa nornin grendelin rotuiseksi. Jo sitä rotua oleva olento ei voi saada tartuntaa. Tartunnan saanut olento muuttuu yksi ruumiinosa kerrallaan: häntä, käsivarret, jalat, vartalo ja viimeisenä pää. Muuttuessaan hän aivastelee. Kun kaikki osat ovat muuttuneet, myös geenit muuttuvat: hän säilyttää nimensä ja muistonsa, mutta hänen jälkeläisensä syntyvät siihen rotuun, johon hänet muutettiin (periytyy kuten mikä tahansa geeni, joten toista rotua olevalla kumppanilla on sananvaltaa). Ensimmäisestä muuttuneesta osasta lähtien hänen mielensä joutuu lumouksen valtaan: hän seuraa muuttajaansa, tuo tälle ruokaa ja puolustaa tätä, kun tätä satutetaan, sitä voimakkaammin mitä useampi osa on muuttunut.
-*How fast:* a part each game day, every few minutes, or each season.
-	*Kuinka nopeasti:* yksi osa joka pelipäivä, muutaman minuutin välein tai joka vuodenaika.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Se leviää:* kosketuksesta ja aivastuksista, vain kosketuksesta tai iskusta (joka toisella kerralla, kun kantaja lyö jotakuta; kukaan ei aivasta).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Kuka sitä levittää:* pöpön alkuperäinen saaja ja jokainen hänen muuttamansa olento tai vain alkuperäinen saaja.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Vasta-aineet:* pöpöä ei voi torjua, tai olennon keho taistelee sitä vastaan kuten sairautta vastaan; kun vasta-aineet ovat koholla, muutos pysähtyy siihen, missä on, ja vasta-aineet pitävät pöpön loitolla niin kauan kuin niitä riittää.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Heidän mielensä:* muutetut palvelevat kantajaa tai pitävät oman mielensä.
+How fast: a part each game day, every few minutes, or each season.
+	Kuinka nopeasti: yksi osa joka pelipäivä, muutaman minuutin välein tai joka vuodenaika.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Se leviää: kosketuksesta ja aivastuksista, vain kosketuksesta tai iskusta (joka toisella kerralla, kun kantaja lyö jotakuta; kukaan ei aivasta).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Kuka sitä levittää: pöpön alkuperäinen saaja ja jokainen hänen muuttamansa olento tai vain alkuperäinen saaja.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Vasta-aineet: pöpöä ei voi torjua, tai olennon keho taistelee sitä vastaan kuten sairautta vastaan; kun vasta-aineet ovat koholla, muutos pysähtyy siihen, missä on, ja vasta-aineet pitävät pöpön loitolla niin kauan kuin niitä riittää.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Heidän mielensä: muutetut palvelevat kantajaa tai pitävät oman mielensä.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Niin kauan kuin se kestää:** pöpö elää yhtä kauan kuin resepti. Kun resepti loppuu tai sen kantaja kuolee, muuttuminen jää odottamaan ja mielet ovat taas omia, mutta jo muuttunut pysyy muuttuneena. Jäätynyt olento ei muutu eikä tartuta.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

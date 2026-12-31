@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Kapıları kilitlemek ve asansörleri devre dışı bırakmak
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Tek seçenekli bir menü için bir kapıya, asansöre, tekneye, denizaltıya veya ışınlayıcıya sağ tıkla.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Kapılar: Kilitle.** Kilitli kapı, kilidini açana kadar senin tıklamaların dahil herkese kapalı kalır. Açık olan önce kapanır. Bir hava kilidinin iki kapısı birlikte kilitlenir: denizaltının iskelesi, batı denizinin hava kilidi ve yanardağdaki iki kapı. Denizaltı kapılarını kilitlemek, grendellerin olduğu tarafı denizden ayrı tutar.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Kapılar: Kilitle.** Kilitli kapı, kilidini açana kadar senin tıklamaların dahil herkese kapalı kalır. Açık olan önce kapanır. Bir hava kilidinin iki kapısı birlikte kilitlenir: biri denizaltının iskelesinde, biri batı denizinde, ikisi de yanardağdadır. Denizaltı kapılarını kilitlemek, grendellerin olduğu tarafı denizden ayrı tutar.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Asansörler, taşıtlar ve ışınlayıcılar: Devre dışı bırak.** Oldukları yerde kalırlar ve onları çağıran düğmeler, yeniden etkinleştirene kadar hiçbir şey yapmaz. Yola çıkmış olan önce varır.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,7 +654,7 @@ Learning to talk
 	Konuşmayı öğrenmek
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Yaratıklar konuşmayı, çocukların ve insan topluluklarının gerçekte öğrendiği gibi öğrenir. Bu sayfa, [[Talking to creatures|Yaratıklarla konuşmak]] konusunun ötesinde bunun nasıl olduğunu anlatır. Bir bölümü kapatılabilir: Dosya > Tercihler > Yaratıklar'da, Dil başlığı altındaki **Kelimeler unutulabilir** ayarı (aşağıya bak).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 	Bu sistem, çocukların konuşmayı nasıl öğrendiği ve toplulukların kelimeleri nasıl ortaklaştırdığı üzerine araştırmalardan yararlanır; kaynaklar Yardım > Zeetures hakkında içinde, Zeetures'ın ardındaki araştırmalar başlığı altındadır.
 Words mean what was there
 	Kelimeler orada olanı anlatır
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Hayattan öğrenilen huylar
 What teaches each one is in italics.
 	Her birini neyin öğrettiği italik yazılmıştır.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Yükseklik korkusu:** çıkıntılardan ve yüksek yerlerden uzak durur. *Kötü bir düşüşten beri.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Asansör korkusu:** elinden gelirse asansör çalıştırmaz. *Bir asansörde canı yandığından ya da korktuğundan beri.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Karanlık korkusu:** geceleri ışık ve arkadaş ister. *Gece canı yandığından ya da korktuğundan beri.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Gök gürültüsü korkusu:** gök gürültülü fırtınada bir sığınağa saklanır. *Yakınına yıldırım düştüğünden beri.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Arılardan kaçar:** arılardan ve sokan her şeyden kaçar. *Arı soktuğundan beri.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Fedai:** bir arkadaşının yanından ayrılmaz ve onu savunur. *Bir arkadaşının canının yandığını gördüğünden beri.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Boksör:** öfkesini kum torbasından çıkarır. *Kum torbası onu defalarca sakinleştirdiği için.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**Yapışkan:** asla yalnız kalmak istemez. *Yalnız geçen bir çocukluktan beri.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Dertlenince yer:** yalnızken, sıkılmışken ya da korkmuşken yemek yer. *Yemek zor zamanları kolaylaştırdığından beri.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Bahçıvan:** tohumları açık araziye taşır. *Bitkilerden çok sayıda güzel öğün yediğinden beri.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Nazik dev:** asla bir norna vurmaz ve sevdiği bir nornun yakınında durur. *Küçükken bir norn ona iyi davrandığından beri.* (Yalnızca grendeller.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Elden çekinir:** elden uzak durur. *El ona fazla sık şaplak attığından beri.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Islanmayı sevmez:** sudan iyice uzak durur. *Neredeyse boğulduğundan beri.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Kin tutar:** canını yakanı asla affetmez ve ondan uzak durur. *Bir yaratık canını bir kereden fazla yaktığından beri.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Evcimen:** her gece aynı yere döner. *Orada güvenli, karnı tok bir çocukluk geçirdiğinden beri.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Çöpçatan:** yalnız bir yaratığı elinden tutup başka biriyle tanışmaya götürür. *Çok uzun süre yalnız kalıp sonra yalnızlığı bittiğinden beri.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**Yas tutar:** sevdiği birinin öldüğü yere geri döner. *Sevdiği biri orada öldüğünden beri.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Tek oyuncağa bağlı:** en sevdiği bir oyuncağı vardır ve hep ona döner. *Çocukken onunla çok oynadığı için.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Barıştırır:** kavga eden iki yaratığın arasına girer. *Kavgaların arasında büyüdüğü için.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Elin gözdesi:** el yakında ve hareketsiz olunca hemen yanına gelir. *Küçükken el onu çok sık gıdıkladığından beri.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Hayvan besler:** baktığı küçük bir hayvanı vardır. *O hayvan ona arkadaşlık ettiğinden beri.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Denizci:** teknelere, balonlara ve denizaltılara bayılır. *Birkaç güzel yolculuktan beri.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Gölge:** bir arkadaşının peşinden ayrılmaz. *O arkadaş onu tekrar tekrar teselli ettiğinden beri.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Batıl inançlı:** güzel bir şey olmadan hemen önce yaptığını yapıp durur. *Bunun uğur getirdiğini sandığı günden beri.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Yükseklik korkusu:** çıkıntılardan ve yüksek yerlerden uzak durur. Kötü bir düşüşten beri.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Asansör korkusu:** elinden gelirse asansör çalıştırmaz. Bir asansörde canı yandığından ya da korktuğundan beri.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Karanlık korkusu:** geceleri ışık ve arkadaş ister. Gece canı yandığından ya da korktuğundan beri.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Gök gürültüsü korkusu:** gök gürültülü fırtınada bir sığınağa saklanır. Yakınına yıldırım düştüğünden beri.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Arılardan kaçar:** arılardan ve sokan her şeyden kaçar. Arı soktuğundan beri.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Fedai:** bir arkadaşının yanından ayrılmaz ve onu savunur. Bir arkadaşının canının yandığını gördüğünden beri.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Boksör:** öfkesini kum torbasından çıkarır. Kum torbası onu defalarca sakinleştirdiği için.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**Yapışkan:** asla yalnız kalmak istemez. Yalnız geçen bir çocukluktan beri.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Dertlenince yer:** yalnızken, sıkılmışken ya da korkmuşken yemek yer. Yemek zor zamanları kolaylaştırdığından beri.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Bahçıvan:** tohumları açık araziye taşır. Bitkilerden çok sayıda güzel öğün yediğinden beri.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Nazik dev:** asla bir norna vurmaz ve sevdiği bir nornun yakınında durur. Küçükken bir norn ona iyi davrandığından beri. (Yalnızca grendeller.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Elden çekinir:** elden uzak durur. El ona fazla sık şaplak attığından beri.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Islanmayı sevmez:** sudan iyice uzak durur. Neredeyse boğulduğundan beri.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Kin tutar:** canını yakanı asla affetmez ve ondan uzak durur. Bir yaratık canını bir kereden fazla yaktığından beri.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Evcimen:** her gece aynı yere döner. Orada güvenli, karnı tok bir çocukluk geçirdiğinden beri.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Çöpçatan:** yalnız bir yaratığı elinden tutup başka biriyle tanışmaya götürür. Çok uzun süre yalnız kalıp sonra yalnızlığı bittiğinden beri.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**Yas tutar:** sevdiği birinin öldüğü yere geri döner. Sevdiği biri orada öldüğünden beri.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Tek oyuncağa bağlı:** en sevdiği bir oyuncağı vardır ve hep ona döner. Çocukken onunla çok oynadığı için.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Barıştırır:** kavga eden iki yaratığın arasına girer. Kavgaların arasında büyüdüğü için.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Elin gözdesi:** el yakında ve hareketsiz olunca hemen yanına gelir. Küçükken el onu çok sık gıdıkladığından beri.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Hayvan besler:** baktığı küçük bir hayvanı vardır. O hayvan ona arkadaşlık ettiğinden beri.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Denizci:** teknelere, balonlara ve denizaltılara bayılır. Birkaç güzel yolculuktan beri.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Gölge:** bir arkadaşının peşinden ayrılmaz. O arkadaş onu tekrar tekrar teselli ettiğinden beri.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Batıl inançlı:** güzel bir şey olmadan hemen önce yaptığını yapıp durur. Bunun uğur getirdiğini sandığı günden beri.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	Her yaratığın beyni en çok küçükken gelişir ve gelişen şey kalıcıdır. Parlak bir beyin kelimeleri ve şeylerin ne işe yaradığını ömür boyu daha hızlı öğrenir; ihmal edilen beyin daha yavaş öğrenir, ama yine de öğrenir.
 What helps it grow
 	Beyni geliştiren şeyler
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Sohbet.** Küçük bir yaratıkla *karşılıklı* konuş: yakınından ya da adını söyleyerek bir şey de ve cevap vermesi için zaman tanı ya da o konuşunca cevap ver. Sohbet, cevap vermediği konuşmanın üç katı sayılır; yalnızca kulak misafiri olduğu konuşma ise hiç sayılmaz. Başka yaratıkların onunla konuşması da sayılır.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Sohbet.** Küçük bir yaratıkla karşılıklı konuş: yakınından ya da adını söyleyerek bir şey de ve cevap vermesi için zaman tanı ya da o konuşunca cevap ver. Sohbet, cevap vermediği konuşmanın üç katı sayılır; yalnızca kulak misafiri olduğu konuşma ise hiç sayılmaz. Başka yaratıkların onunla konuşması da sayılır.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Bakım.** Senden ya da küçüklere bakan büyüklerden gelen gıdıklamalar bebek için konuşma kadar, çocuk için yarısı kadar önemlidir, sonrasında ise pek az.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	Yaratık sınırına ulaşıldığında yumurtalar yer açılmasını bekler; grendel ve ettin yumurtaları yalnızca bu türlerden az sayıda yaşarken önceliklidir.
 Nursing
 	Emzirme
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Emzirmenin açık olduğu yerde (aşağıdaki *Etkinleştirmek* kısmına bak; Kai Norns için her zaman açıktır) anne, kendi bebeğini yumurtadan çıktığı günden çocuk olana kadar emzirir. Bebek acıkınca annesine gider, yanına iyice sokulur, yüzünü ona döner ve emer; anne de bebek beslenirken kıpırdamadan durur. Süt annenin kendi vücudundan gelir: emziren anne daha çabuk acıkır, hiçbir şeyi kalmamış bir annenin ise verecek sütü yoktur. Her emzirme bebeği biraz da teselli eder.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Emzirmenin açık olduğu yerde (aşağıdaki Etkinleştirmek kısmına bak; Kai Norns için her zaman açıktır) anne, kendi bebeğini yumurtadan çıktığı günden çocuk olana kadar emzirir. Bebek acıkınca annesine gider, yanına iyice sokulur, yüzünü ona döner ve emer; anne de bebek beslenirken kıpırdamadan durur. Süt annenin kendi vücudundan gelir: emziren anne daha çabuk acıkır, hiçbir şeyi kalmamış bir annenin ise verecek sütü yoktur. Her emzirme bebeği biraz da teselli eder.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Besleyici süt**, bir yaratığın ne kadar süt verdiğini belirleyen bir gendir. Hiç kopya yoksa (yaratıkların çoğu), sütü katı yemeğin yanında küçük bir takviyedir; tek kopya daha fazlasını verir; iki kopya ise bebeğin yalnız onunla yaşayabileceği sütü sağlar. Renk genleri gibi kalıtsaldır, anne babanın her birinden bir kopya gelir ve [[Health Kit|Sağlık Kiti'nin]] Vücut sekmesinde görünür.
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	Her bebek, kuluçka makinesinin yanındaki Bebek Sütü otomatından da beslenebilir.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	Süt emen bebek yumuşak bir emme sesi çıkarır; her tür kendine göre.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Etkinleştirmek:** Tercihler'de nornlar, grendeller ve ettinler için ayrı birer *Emzirme* kutusu vardır (bu dünya için); başta hiçbiri işaretli değildir. Kai Norns gibi genleri süt gerektiren bebekler her zaman emzirilir. Bir türü işaretlersen, o türün tüm anneleri ve babaları burada anlatıldığı gibi emzirir; işaretli değilse o türün diğer bebekleri Creatures 2'deki gibi katı yemek ve Bebek Sütü otomatıyla yaşar.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Etkinleştirmek:** Tercihler'de nornlar, grendeller ve ettinler için ayrı birer Emzirme kutusu vardır (bu dünya için); başta hiçbiri işaretli değildir. Kai Norns gibi genleri süt gerektiren bebekler her zaman emzirilir. Bir türü işaretlersen, o türün tüm anneleri ve babaları burada anlatıldığı gibi emzirir; işaretli değilse o türün diğer bebekleri Creatures 2'deki gibi katı yemek ve Bebek Sütü otomatıyla yaşar.
 Helping
 	Yardımcı olmak
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Ettinlerin** de aynı çeşit bir zihni ve kendi lehçeleri vardır. Hiç ettin kalmayınca yanardağın yanındaki yumurta makinesi bir ettin yumurtası bırakır (ya da **Oyunun aynı anda çıkardığı ettinler** sayısından az ettin yaşadıkça, aynı yerde).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	Oyunun grendelleri ve ettinleri çift çift gelir: her yumurtadan, türünde daha az olan cinsiyet çıkar, sayılar eşitse sırayla; senin ayarladığın kadarı yaşadığı sürece de hiçbiri çıkmaz.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Grendeller ve ettinler nornlar gibi bebeklikten büyür ve çok yaşlanınca biraz küçülür. Yaratık sınırında, türlerinden az sayıda yaşarken yumurtaları önceliklidir; sonrasında norn yumurtaları gibi yer açılmasını beklerler ([[Breeding and eggs|Üreme ve yumurtalar]] konusuna bak). [[Hatchery|Kuluçkahane'de]] üç türün de rafları vardır. Her türün neler yaptığı [[Grendel and ettin personalities|Grendel ve ettin kişilikleri]] konusunda anlatılır.
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Grendeller ve ettinler nornlar gibi bebeklikten büyür ve çok yaşlanınca biraz küçülür. Yaratık sınırında, türlerinden az sayıda yaşarken yumurtaları önceliklidir; sonrasında norn yumurtaları gibi yer açılmasını beklerler ([[Breeding and eggs|Üreme ve yumurtalar]] konusuna bak). [[Hatchery|Kuluçkahane'de]] nornların, grendellerin ve ettinlerin ayrı ayrı rafları vardır. Her türün neler yaptığı [[Grendel and ettin personalities|Grendel ve ettin kişilikleri]] konusunda anlatılır.
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,7 +2718,7 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Hayatı onda bir hızla sürer: yaşlanması ve vücudunun çalışması on kat yavaşlar, zaten taşıdığı şeylerin kalan süresi de öyle. Vakti gelince kabinde bir sonraki yaşam evresine geçer; çok yaşlı biri orada yaşlılıktan ölebilir ve geriye Kriyolab'ın diriltebileceği bir beden kalır. Zihni bekler, hastalık bekler, taşıdığı yumurta da onunla bekler. Başkaları onu göremez, duyamaz, koklayamaz.
 Opening the Cryolab
 	Kriyolab'ı açmak
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
 	Donmuş kabine ya da araç çubuğundaki kar tanesine tıkla (neden açılmadığını görmek için işaretçiyi üzerinde tut) veya Araçlar menüsünden seç. Yalnızca donmuş bir yaratık varken açılır, o dışarı çıkarılınca kapanır.
 Choosing a change
 	Bir değişiklik seçmek
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	Bir tarif, yaratığın başkalarına nasıl koktuğunu ve kokladıklarına nasıl karşılık verdiğini değiştirir. Her birinin, ne yaptığından sonra burada sıralanan birkaç seçeneği vardır; **Kuralları göster** ona verilecek satırları gösterir. Tarifler kalıcıdır, kalıtılır ve her değişiklik gibi geri alınabilir.
 Presence:
 	Varlık:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Herkes uzak durur ve yaratık yalnızlaşır. **Yırtıcı aurası.** Başkaları bu yaratıkta tehlike kokusu alır: yolundan çekilir ve o yaklaşınca korkmaya başlar. *Güç:* güçlü ya da zayıf. *Kim kaçar:* her yaratık, kendi türü ya da başka türler.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	Başkalarını rahatlatmak ona pahalıya gelir: yatıştırdığı stresin bir kısmını üstüne alır. **Yatıştırıcı varlık.** Uyanıkken çevresinde sakinleştirici bir koku gezer; yakınındakiler daha az korkar ve daha az acı duyar. *Güç:* güçlü ya da hafif. *Korkanlar:* onu arar ya da oldukları yerde kalır.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	İki yönlü işler: o da yakınındakilerin ruh hâlini kapar. **Bulaşıcı ruh hâli.** Korktuğunda ya da öfkeden köpürdüğünde yakınındakiler bu duyguyu kapar; keyfi yerindeyken neşesi çevresindekileri yatıştırır. *Hangi duygular:* korku, öfke ve neşe; yalnızca korku; korku ve öfke; ya da yalnızca neşe.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Kendi türü onda pek yerinde olmayan bir koku alır ve ara sıra onu geri çevirir. **Taklit.** Kendi kokusu yerine başka bir türünkini yayar; başkaları da koklayınca ona o türdenmiş gibi davranır: ettinler grendel kokan bir norndan uzak durur. *Koktuğu tür:* grendel, ettin ya da norn.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	Ona hizmet edenler kendilerini ihmal eder, hizmet gören de tembelleşir. **Büyüleyici koku.** Bu yaratığın kokusunu alanlar peşinden gider, ona yemek getirir ve canı yandığında ona arka çıkar. *Kim hizmet eder:* her yaratık ya da kendi türü. *Güç:* güçlü ya da zayıf. *Büyü:* onun yanında geçen yaklaşık bir saatte solar (ayrı kalmak büyüyü tazeler) ya da hiç solmaz.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Yırtıcı aurası.** Başkaları bu yaratıkta tehlike kokusu alır: yolundan çekilir ve o yaklaşınca korkmaya başlar. Herkes uzak durur ve yaratık yalnızlaşır. Güç: güçlü ya da zayıf. Kim kaçar: her yaratık, kendi türü ya da başka türler.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Yatıştırıcı varlık.** Uyanıkken çevresinde sakinleştirici bir koku gezer; yakınındakiler daha az korkar ve daha az acı duyar. Başkalarını rahatlatmak ona pahalıya gelir: yatıştırdığı stresin bir kısmını üstüne alır. Güç: güçlü ya da hafif. Korkanlar: onu arar ya da oldukları yerde kalır.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Bulaşıcı ruh hâli.** Korktuğunda ya da öfkeden köpürdüğünde yakınındakiler bu duyguyu kapar; keyfi yerindeyken neşesi çevresindekileri yatıştırır. İki yönlü işler: o da yakınındakilerin ruh hâlini kapar. Hangi duygular: korku, öfke ve neşe; yalnızca korku; korku ve öfke; ya da yalnızca neşe.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Taklit.** Kendi kokusu yerine başka bir türünkini yayar; başkaları da koklayınca ona o türdenmiş gibi davranır: ettinler grendel kokan bir norndan uzak durur. Kendi türü onda pek yerinde olmayan bir koku alır ve ara sıra onu geri çevirir. Koktuğu tür: grendel, ettin ya da norn.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Büyüleyici koku.** Bu yaratığın kokusunu alanlar peşinden gider, ona yemek getirir ve canı yandığında ona arka çıkar. Ona hizmet edenler kendilerini ihmal eder, hizmet gören de tembelleşir. Kim hizmet eder: her yaratık ya da kendi türü. Güç: güçlü ya da zayıf. Büyü: onun yanında geçen yaklaşık bir saatte solar (ayrı kalmak büyüyü tazeler) ya da hiç solmaz.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Asimilasyon.** Başkalarını taşıyıcının ırkına dönüştüren bir mikrop: aşağıya bak.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	Kendini korumayı öğrenmek güç ister: daha çabuk yorulur ve acıkır. **Kalkan.** Aynı yaratık ona her vurduğunda canı daha az yanar, sonunda neredeyse hiç yanmaz; bir gün darbe almazsa o vuranı yeniden öğrenmesi gerekir. Düşmeler, sokmalar ve açlık her zamanki gibi acıtır. *Ne kadar çabuk:* her darbe yarı yarıya ya da dörtte bir daha az acıtır.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Kalkan.** Aynı yaratık ona her vurduğunda canı daha az yanar, sonunda neredeyse hiç yanmaz; bir gün darbe almazsa o vuranı yeniden öğrenmesi gerekir. Düşmeler, sokmalar ve açlık her zamanki gibi acıtır. Kendini korumayı öğrenmek güç ister: daha çabuk yorulur ve acıkır. Ne kadar çabuk: her darbe yarı yarıya ya da dörtte bir daha az acıtır.
 Habits:
 	Alışkanlıklar:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Kıştan zayıflamış ve çok aç çıkar. **Mevsimlik alışkanlıklar.** Mevsimler onu daha çok etkiler: sonbaharda kilo alır, kış geceleri uzun uyur ve soğukta ısınmak için kendi türüne sokulur. *Ritim:* güçlü ya da hafif. *Kışın:* uzun uyur ve sokulur, uzun uyur ya da sokulur.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Hep yola devam ettiği için birini arkadaş sayması daha uzun sürer. **Gezgin.** Son zamanlarda bulunduğu yerden uzaklaşır ve durup kalınca huzursuzlanır. *Ne kadar huzursuz:* huzursuz ya da hiç yerinde durmaz.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Mevsimlik alışkanlıklar.** Mevsimler onu daha çok etkiler: sonbaharda kilo alır, kış geceleri uzun uyur ve soğukta ısınmak için kendi türüne sokulur. Kıştan zayıflamış ve çok aç çıkar. Ritim: güçlü ya da hafif. Kışın: uzun uyur ve sokulur, uzun uyur ya da sokulur.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Gezgin.** Son zamanlarda bulunduğu yerden uzaklaşır ve durup kalınca huzursuzlanır. Hep yola devam ettiği için birini arkadaş sayması daha uzun sürer. Ne kadar huzursuz: huzursuz ya da hiç yerinde durmaz.
 Bonds and care:
 	Bağ ve bakım:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**Basımlama.** Uyandığında ilk gördüğüne bağlanır, onun peşinden gider ve ayrı kalınca yalnızlık çeker; ele bağlandıysa elin dediğine daha da çok kulak verir. Kalıtıldığında her bebek yumurtadan çıkınca ilk gördüğüne bağlanır. *Bağlanma:* ilk gördüğü, ilk yaratık ya da el. *Ne kadar güçlü:* güçlü ya da hafif.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Hastalara bakarken ara sıra baktığı şeyi kapar. **Şifacı.** Hastalara, yaralılara, küçüklere ve yaşlılara gider, onları teselli eder ve onlara yemek, şifalı meyvenin ne işe yaradığını öğrendiyse de o meyveyi getirir. Dokunuşu acıyı hafifletir, ara sıra da bir hastalığı iyileştirir. (Bu, yakındaki hastaları iyileştiren yıldırım yeteneği “Şifalı dokunuş” değildir.) *Kime bakar:* her tür ya da kendi türü. *Dokunuşu:* iyileştirir ya da yalnızca teselli eder.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	Koruculuk onu yıpratır: daha çabuk yorulur ve acıkır, kavgalar da canını daha çok yakar. **Koruyucu.** Bir bebeğin ya da çocuğun canını yakan, yarım dakika boyunca bir koku taşır; koruyucu, boyu ne olursa olsun onun peşine düşer ve ona vurur. *Kimin yavruları:* kendi türünün ya da her türün. *Diğer zamanlarda:* küçüklerin yakınında kalır ya da kendi yoluna gider.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	Acıyı da paylaşırlar: kovandan birinin canı yanınca yakınındakiler de biraz hisseder. **Kovan zihni.** Bir kovan başlatır; aynı kovanın yaratıkları birbirlerinin deneyiminden, görmeden öğrenir: biri bir yemeğin açlığını giderdiğini öğrenince ötekiler de aynısını bekler, biri bir şeyden zarar görünce ötekiler o şeye karşı temkinli olur. Kovandan biriyle kovansız bir yaratık öpüşürse o yaratık, kovan zihninin kalan süresiyle kovana katılır; kalıtılırsa bir aile tek bir kovan olur. İki kovan asla birleşmez. “Şu an etkin” listesi kimin kovanı olduğunu yazar; her üyenin başının üzerinde de kovanın kendi renginde bir petek gözü görünür. *Menzil:* üyelerinin kokusunun ulaştığı yer ya da bütün dünya. *Öpücükle katılan:* kendi türü ya da her tür.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**Basımlama.** Uyandığında ilk gördüğüne bağlanır, onun peşinden gider ve ayrı kalınca yalnızlık çeker; ele bağlandıysa elin dediğine daha da çok kulak verir. Kalıtıldığında her bebek yumurtadan çıkınca ilk gördüğüne bağlanır. Bağlanma: ilk gördüğü, ilk yaratık ya da el. Ne kadar güçlü: güçlü ya da hafif.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Şifacı.** Hastalara, yaralılara, küçüklere ve yaşlılara gider, onları teselli eder ve onlara yemek, şifalı meyvenin ne işe yaradığını öğrendiyse de o meyveyi getirir. Dokunuşu acıyı hafifletir, ara sıra da bir hastalığı iyileştirir. (Bu, yakındaki hastaları iyileştiren yıldırım yeteneği “Şifalı dokunuş” değildir.) Hastalara bakarken ara sıra baktığı şeyi kapar. Kime bakar: her tür ya da kendi türü. Dokunuşu: iyileştirir ya da yalnızca teselli eder.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Koruyucu.** Bir bebeğin ya da çocuğun canını yakan, yarım dakika boyunca bir koku taşır; koruyucu, boyu ne olursa olsun onun peşine düşer ve ona vurur. Koruculuk onu yıpratır: daha çabuk yorulur ve acıkır, kavgalar da canını daha çok yakar. Kimin yavruları: kendi türünün ya da her türün. Diğer zamanlarda: küçüklerin yakınında kalır ya da kendi yoluna gider.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Kovan zihni.** Bir kovan başlatır; aynı kovanın yaratıkları birbirlerinin deneyiminden, görmeden öğrenir: biri bir yemeğin açlığını giderdiğini öğrenince ötekiler de aynısını bekler, biri bir şeyden zarar görünce ötekiler o şeye karşı temkinli olur. Kovandan biriyle kovansız bir yaratık öpüşürse o yaratık, kovan zihninin kalan süresiyle kovana katılır; kalıtılırsa bir aile tek bir kovan olur. İki kovan asla birleşmez. “Şu an etkin” listesi kimin kovanı olduğunu yazar; her üyenin başının üzerinde de kovanın kendi renginde bir petek gözü görünür. Acıyı da paylaşırlar: kovandan birinin canı yanınca yakınındakiler de biraz hisseder. Menzil: üyelerinin kokusunun ulaştığı yer ya da bütün dünya. Öpücükle katılan: kendi türü ya da her tür.
 Assimilation
 	Asimilasyon
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	Asimilasyon verilen yaratık, başkalarını kendi ırkına dönüştüren bir mikrop taşır. Dokunmayla ve hapşırmayla her türden yaratığa geçer: bir grendelin mikrobu bir nornu grendelin ırkına dönüştürür. Zaten o ırktan olan bir yaratık bu mikrobu kapamaz. Kapan yaratık her seferinde bir vücut parçası değişir: kuyruk, kollar, bacaklar, gövde, en son da baş. Değişirken hapşırır. Bütün parçalar değişince genleri de değişir: adını ve anılarını korur, ama yavruları dönüştüğü ırktan doğar (her gen gibi üremeyle geçer, yani başka ırktan bir eşin de payı olur). İlk parçası değiştiği andan itibaren zihni büyü altına girer: onu dönüştürenin peşinden gider, ona yemek getirir ve canı yanınca ona arka çıkar; her parçayla daha da güçlü biçimde.
-*How fast:* a part each game day, every few minutes, or each season.
-	*Hız:* her oyun gününde, birkaç dakikada bir ya da her mevsimde bir parça.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Yayılma:* dokunma ve hapşırmayla, yalnızca dokunmayla ya da darbeyle (taşıyıcı birine vurduğunda yarı yarıya olasılıkla; kimse hapşırmaz).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Kim bulaştırır:* mikrobun verildiği yaratık ve dönüştürdüğü herkes ya da yalnızca mikrobun verildiği yaratık.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Antikorlar:* mikroba karşı koyulamaz ya da yaratığın vücudu onunla bir hastalıkla savaşır gibi savaşır; antikorlar oluşunca değişim olduğu yerde durur ve antikorlar sürdükçe mikrobu uzak tutar.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Zihinleri:* dönüşenler taşıyıcıya hizmet eder ya da kendi zihnini korur.
+How fast: a part each game day, every few minutes, or each season.
+	Hız: her oyun gününde, birkaç dakikada bir ya da her mevsimde bir parça.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Yayılma: dokunma ve hapşırmayla, yalnızca dokunmayla ya da darbeyle (taşıyıcı birine vurduğunda yarı yarıya olasılıkla; kimse hapşırmaz).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Kim bulaştırır: mikrobun verildiği yaratık ve dönüştürdüğü herkes ya da yalnızca mikrobun verildiği yaratık.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Antikorlar: mikroba karşı koyulamaz ya da yaratığın vücudu onunla bir hastalıkla savaşır gibi savaşır; antikorlar oluşunca değişim olduğu yerde durur ve antikorlar sürdükçe mikrobu uzak tutar.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Zihinleri: dönüşenler taşıyıcıya hizmet eder ya da kendi zihnini korur.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Sürdüğü süre:** mikrop, tarif sürdükçe yaşar. Tarifin süresi dolunca ya da taşıyıcı ölünce değişim bekler ve zihinler yine sahiplerinin olur, ama değişen değişmiş kalır. Donmuş bir yaratık ne değişir ne de mikrobu bulaştırır.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

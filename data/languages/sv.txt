@@ -6249,7 +6249,7 @@ Aloof
 	Reserverad
 Easygoing
 	Godmodig
-Steady
+Composed
 	Stabil
 Flighty
 	Flyktig
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Hetsig
 Reactive
 	Känslig
+Steady
+	Ihärdig
 Less fear, and more drawn to the new and to strangers.
 	Mindre rädsla och mer dragning till det nya och till främlingar.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Talhistorik:
 Nothing said yet
 	Inget sagt än
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Talhistorik: vad du sagt på sistone. Raden som visas är den som Säg och Ctrl+S säger igen.\nVälj en äldre rad för att säga den härnäst.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Talhistorik: vad du sagt på sistone. Raden som visas är den som Säg säger igen.\nVälj en äldre rad för att säga den härnäst.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Talhistorik: vad du sagt på sistone. Raden som visas är den som Säg och {1} säger igen.\nVälj en äldre rad för att säga den härnäst.
 Say
 	Säg
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Ikryssat: ett nornägg i vatten växer och kläcks där det ligger, och bebisen måste ta sig upp ur vattnet.\nEj ikryssat: det väntar på torra land innan det växer, som i Creatures 2. För den här världen.
 Nursing:
 	Amning:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Ikryssat: nornmödrar ammar sina bebisar, och nornfäder ammar bebisar vars mor inte är i närheten.\nEj ikryssat: bara nornbebisar vars gener kräver mjölk, som Kai Norns, ammas. De andra lever på fast föda\noch bebismjölksautomaten, som i Creatures 2. För den här världen. Se Hjälp > Amning.\n(Geater, en fjärde sort som få paket använder, följer nornerna.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Ikryssat: grendelmödrar ammar sina bebisar, och grendelfäder ammar bebisar vars mor inte är i närheten.\nEj ikryssat: bara grendelbebisar vars gener kräver mjölk, som Kai Norns, ammas. De andra lever på fast föda\noch bebismjölksautomaten, som i Creatures 2. För den här världen. Se Hjälp > Amning.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Ikryssat: ettinmödrar ammar sina bebisar, och ettinfäder ammar bebisar vars mor inte är i närheten.\nEj ikryssat: bara ettinbebisar vars gener kräver mjölk, som Kai Norns, ammas. De andra lever på fast föda\noch bebismjölksautomaten, som i Creatures 2. För den här världen. Se Hjälp > Amning.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Ikryssat: nornmödrar ammar sina bebisar, och nornfäder ammar bebisar vars mor inte är i närheten.\nEj ikryssat: bara nornbebisar vars gener kräver mjölk, som Kai Norns, ammas. De andra lever på fast föda\noch bebismjölksautomaten, som i Creatures 2. För den här världen. Se Hjälp > Avel och ägg.\n(Geater, en fjärde sort som få paket använder, följer nornerna.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Ikryssat: grendelmödrar ammar sina bebisar, och grendelfäder ammar bebisar vars mor inte är i närheten.\nEj ikryssat: bara grendelbebisar vars gener kräver mjölk, som Kai Norns, ammas. De andra lever på fast föda\noch bebismjölksautomaten, som i Creatures 2. För den här världen. Se Hjälp > Avel och ägg.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Ikryssat: ettinmödrar ammar sina bebisar, och ettinfäder ammar bebisar vars mor inte är i närheten.\nEj ikryssat: bara ettinbebisar vars gener kräver mjölk, som Kai Norns, ammas. De andra lever på fast föda\noch bebismjölksautomaten, som i Creatures 2. För den här världen. Se Hjälp > Avel och ägg.
 The collective assimilates:
 	Kollektivet assimilerar:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Ikryssat: ett slag från någon i kollektivet (Borg Norns och alla varelser med deras gener) förvandlar en ettin till en av dem.\nEj ikryssat: det är bara ett slag. För den här världen. Se Hjälp > Raser, objekt och genom.
 Creatures can swim
 	Varelser kan simma
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Ikryssat: varelser simmar i djupt vatten och lär sig göra det bra, och verbdatorn lär ut ”swim” (simma).\nEj ikryssat: de sjunker och går längs botten så länge andan räcker, som i Creatures 2. Raser födda för vattnet simmar ändå.\nFör den här världen. Se Hjälp > Vatten och simning.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Ikryssat: varelser simmar i djupt vatten och lär sig göra det bra, och verbdatorn lär ut ”swim” (simma).\nEj ikryssat: de sjunker och går längs botten så länge andan räcker, som i Creatures 2. Raser födda för vattnet simmar ändå.\nFör den här världen. Se Hjälp > Vad varelser behöver.
 Creatures hold hands
 	Varelser håller hand
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	blev kallad
 looked when called
 	tittade när den kallades
+got there
+	kom fram
+did not take off
+	lyfte inte
+stopped at the water
+	stannade vid vattnet
+did not get there
+	kom inte fram
 {1} grew too strong
 	{1} tog överhand
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	väster
 middle
 	mitten
-arrived grew too strong
-	framme
 done {1#} times to this kind of thing
 	gjort {1} gånger med sånt här
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (vietnamesiska)
 简体中文 (Simplified Chinese)
 	简体中文 (förenklad kinesiska)
+landed
+	landade
 
 @ Breed Builder
 Company

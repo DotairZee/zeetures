@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Låsa dörrar och stänga av hissar
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Högerklicka på en dörr, en hiss, en båt, ubåten eller en teleporter för att få en meny med ett enda val.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Dörrar: Lås.** En låst dörr förblir stängd för alla, även för dina egna klick, tills du låser upp den. En öppen dörr stängs först. De två dörrarna i en luftsluss låses tillsammans: ubåtens docka, västra havets luftsluss och vulkanens två. Låser du ubåtsdörrarna hålls grendlarnas sida av dem avskild från havet.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Dörrar: Lås.** En låst dörr förblir stängd för alla, även för dina egna klick, tills du låser upp den. En öppen dörr stängs först. De två dörrarna i en luftsluss låses tillsammans: det finns en luftsluss vid ubåtens docka, en i västra havet och två vid vulkanen. Låser du ubåtsdörrarna hålls grendlarnas sida av dem avskild från havet.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Hissar, fordon och teleportrar: Inaktivera.** De stannar där de är, och knapparna som kallar på dem gör ingenting, tills du aktiverar dem igen. En som redan är på väg kommer fram först.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,8 +654,8 @@ Learning to talk
 	Att lära sig tala
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Varelser lär sig tala ungefär som barn och grupper av människor verkligen gör. Den här sidan berättar hur, utöver det som står i [[Talking to creatures]]. En del kan stängas av: **Ord kan glömmas**, i Arkiv > Inställningar > Varelser, under Språk (se nedan).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
-	Det bygger på forskning om hur barn lär sig tala och hur grupper kommer att dela ord. Källorna finns i Hjälp > Om, under Forskningen bakom Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
+	Det bygger på forskning om hur barn lär sig tala och hur grupper kommer att dela ord. Källorna finns i Hjälp > Om Zeetures, under Forskningen bakom Zeetures.
 Words mean what was there
 	Ord betyder det som fanns där
 A creature takes a name of a thing to mean the kind of thing in view when they hear it.
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Egenheter som livet lär ut
 What teaches each one is in italics.
 	Det som lär ut var och en står i kursiv stil.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Höjdrädd:** håller sig borta från avsatser och höga ställen. *Sedan ett svårt fall.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Hissrädd:** kör inte en hiss om den kan slippa. *Sedan den skadade sig eller blev skrämd i en.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Mörkrädd:** vill ha ljus och sällskap om natten. *Sedan den skadade sig eller blev skrämd på natten.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Åskrädd:** gömmer sig under tak när det åskar. *Sedan blixten slog ner alldeles i närheten.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Birädd:** springer från bin och allt annat som sticks. *Sedan den blev stucken.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Livvakt:** håller sig nära en vän och försvarar den. *Sedan den såg en vän bli skadad.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Boxare:** får utlopp för ilskan på boxningssäcken. *Sedan boxningssäcken lugnade den, gång på gång.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**Klängig:** vill aldrig vara ensam. *Sedan en ensam barndom.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Tröstätare:** äter när den är ensam, uttråkad eller rädd. *Sedan mat gjorde svåra stunder lättare.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Odlare:** bär frön till öppen mark. *Sedan många goda måltider från växter.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Snäll jätte:** slår aldrig en norn och håller sig nära en den gillar. *Sedan en norn var snäll mot den när den var ung.* (Bara grendlar.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Handskygg:** håller sig borta från handen. *Sedan handen gav den en dask för ofta.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Badkruka:** håller sig långt borta från vatten. *Sedan den var nära att drunkna.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Långsint:** förlåter aldrig den som skadade den och håller sig borta. *Sedan en viss varelse skadade den mer än en gång.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Hemkär:** går tillbaka till samma ställe varje natt. *Sedan en trygg och mätt barndom där.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Amor:** tar en ensam varelse i handen för att träffa en annan. *Sedan den själv var ensam så länge, och sedan inte längre var det.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**Sörjande:** går tillbaka till platsen där någon den älskade dog. *Sedan någon den älskade dog där.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Favoritleksak:** har en älsklingsleksak och går hela tiden tillbaka till den. *Sedan den lekte så mycket med den som barn.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Fredsmäklare:** går emellan två som slåss. *Sedan den växte upp omgiven av slagsmål.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Handens gunstling:** kommer till handen så fort den är nära och stilla. *Sedan handen kittlade den så ofta när den var liten.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Husdjursägare:** har ett litet djur som den tar hand om. *Sedan det höll den sällskap.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Sjöfarare:** älskar båtar, ballonger och ubåtar. *Sedan flera lyckade resor.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Skugga:** följer efter en vän överallt. *Sedan den vännen tröstade den, gång på gång.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Vidskeplig:** fortsätter göra det den gjorde precis innan något bra hände. *Sedan den dag det verkade ge tur.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Höjdrädd:** håller sig borta från avsatser och höga ställen. Sedan ett svårt fall.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Hissrädd:** kör inte en hiss om den kan slippa. Sedan den skadade sig eller blev skrämd i en.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Mörkrädd:** vill ha ljus och sällskap om natten. Sedan den skadade sig eller blev skrämd på natten.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Åskrädd:** gömmer sig under tak när det åskar. Sedan blixten slog ner alldeles i närheten.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Birädd:** springer från bin och allt annat som sticks. Sedan den blev stucken.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Livvakt:** håller sig nära en vän och försvarar den. Sedan den såg en vän bli skadad.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Boxare:** får utlopp för ilskan på boxningssäcken. Sedan boxningssäcken lugnade den, gång på gång.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**Klängig:** vill aldrig vara ensam. Sedan en ensam barndom.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Tröstätare:** äter när den är ensam, uttråkad eller rädd. Sedan mat gjorde svåra stunder lättare.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Odlare:** bär frön till öppen mark. Sedan många goda måltider från växter.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Snäll jätte:** slår aldrig en norn och håller sig nära en den gillar. Sedan en norn var snäll mot den när den var ung. (Bara grendlar.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Handskygg:** håller sig borta från handen. Sedan handen gav den en dask för ofta.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Badkruka:** håller sig långt borta från vatten. Sedan den var nära att drunkna.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Långsint:** förlåter aldrig den som skadade den och håller sig borta. Sedan en viss varelse skadade den mer än en gång.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Hemkär:** går tillbaka till samma ställe varje natt. Sedan en trygg och mätt barndom där.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Amor:** tar en ensam varelse i handen för att träffa en annan. Sedan den själv var ensam så länge, och sedan inte längre var det.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**Sörjande:** går tillbaka till platsen där någon den älskade dog. Sedan någon den älskade dog där.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Favoritleksak:** har en älsklingsleksak och går hela tiden tillbaka till den. Sedan den lekte så mycket med den som barn.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Fredsmäklare:** går emellan två som slåss. Sedan den växte upp omgiven av slagsmål.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Handens gunstling:** kommer till handen så fort den är nära och stilla. Sedan handen kittlade den så ofta när den var liten.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Husdjursägare:** har ett litet djur som den tar hand om. Sedan det höll den sällskap.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Sjöfarare:** älskar båtar, ballonger och ubåtar. Sedan flera lyckade resor.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Skugga:** följer efter en vän överallt. Sedan den vännen tröstade den, gång på gång.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Vidskeplig:** fortsätter göra det den gjorde precis innan något bra hände. Sedan den dag det verkade ge tur.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	Varje varelses hjärna växer mest medan den är ung, och det som växer finns kvar. En klyftig lär sig ord och vad saker gör fortare hela livet. En försummad lär sig långsammare, men den lär sig ändå.
 What helps it grow
 	Vad som hjälper den att växa
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Samtal.** Prata *med* en ung varelse: säg något till den, på nära håll eller med dess namn, och ge den tid att svara, eller svara när den säger något. Ett samtal räknas tre gånger så mycket som prat den inte svarar på, och prat den bara råkar höra räknas inte alls. Andra varelser som pratar med den räknas också.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Samtal.** Prata med en ung varelse: säg något till den, på nära håll eller med dess namn, och ge den tid att svara, eller svara när den säger något. Ett samtal räknas tre gånger så mycket som prat den inte svarar på, och prat den bara råkar höra räknas inte alls. Andra varelser som pratar med den räknas också.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Omsorg.** Kittlingar, från dig eller från de vuxna som sköter om de unga, betyder lika mycket som prat för en bebis, hälften så mycket för ett barn och lite därefter.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	Vid gränsen för antalet varelser väntar ägg på plats; grendlars och ettiners går först bara så länge få av dem lever.
 Nursing
 	Amning
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Där amningen är på (se *Så slår du på den* nedan, och alltid för Kai Norns) ammar en mor sin egen bebis från dagen då bebisen kläcks tills bebisen växer upp till ett barn. När bebisen är hungrig går den till sin mor, lägger sig tätt intill henne, vänder sig mot henne och diar, och modern håller sig stilla medan den äter. Mjölken kommer ur moderns egen kropp: en ammande mor blir hungrigare, och en som inte har något kvar i sig har ingen mjölk att ge. Varje måltid tröstar också bebisen lite.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Där amningen är på (se Så slår du på den nedan, och alltid för Kai Norns) ammar en mor sin egen bebis från dagen då bebisen kläcks tills bebisen växer upp till ett barn. När bebisen är hungrig går den till sin mor, lägger sig tätt intill henne, vänder sig mot henne och diar, och modern håller sig stilla medan den äter. Mjölken kommer ur moderns egen kropp: en ammande mor blir hungrigare, och en som inte har något kvar i sig har ingen mjölk att ge. Varje måltid tröstar också bebisen lite.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Närande mjölk** är en gen som avgör hur mycket mjölk en varelse ger. Utan kopior (de flesta varelser) är mjölken ett blygsamt tillskott till fast föda; med en kopia ger den mer; med två kopior ger den mjölk som en bebis kan leva på. Den ärvs som färggenerna, en kopia från varje förälder, och fliken Kropp i [[Health Kit|Hälsokitet]] visar den.
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	Varje bebis kan fortfarande matas från bebismjölksautomaten bredvid inkubatorn.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	En diande bebis ger ifrån sig ett mjukt sugljud, varje sort på sitt eget sätt.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Så slår du på den:** Inställningar har en ruta *Amning* var för norner, grendlar och ettiner (för den här världen), alla ej ikryssade från början. Bebisar vars gener kräver mjölk, till exempel Kai Norns, ammas alltid. Kryssa i en sort, så ammar alla mödrar och fäder av den sorten som det beskrivs här; ej ikryssat lever den sortens övriga bebisar på fast föda och bebismjölksautomaten, som i Creatures 2.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Så slår du på den:** Inställningar har en ruta Amning var för norner, grendlar och ettiner (för den här världen), alla ej ikryssade från början. Bebisar vars gener kräver mjölk, till exempel Kai Norns, ammas alltid. Kryssa i en sort, så ammar alla mödrar och fäder av den sorten som det beskrivs här; ej ikryssat lever den sortens övriga bebisar på fast föda och bebismjölksautomaten, som i Creatures 2.
 Helping
 	Hjälpa till
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Ettiner** har också ett sinne av samma slag, och en egen dialekt. När ingen är i livet lägger äggmaskinen vid vulkanen ett av deras ägg (eller så länge färre än **Ettiner som spelet kläcker åt gången** lever, på samma ställe).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	Spelets grendlar och ettiner kommer i par: var och en kläcks med det kön som sorten har färre av, omväxlande när det är jämnt, och ingen kläcks så länge lika många lever som du har ställt in.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Grendlar och ettiner växer upp från bebisar som norner gör, och krymper lite när de är urgamla. Vid gränsen för antalet varelser går deras ägg först så länge få av deras art lever; därefter väntar de på plats, som nornägg (se [[Breeding and eggs]]). I [[Hatchery|Kläckeriet]] har alla tre sorterna sina hyllor. Vad varje sort gör står i [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Grendlar och ettiner växer upp från bebisar som norner gör, och krymper lite när de är urgamla. Vid gränsen för antalet varelser går deras ägg först så länge få av deras art lever; därefter väntar de på plats, som nornägg (se [[Breeding and eggs]]). I [[Hatchery|Kläckeriet]] har norner, grendlar och ettiner var sina egna hyllor. Vad varje sort gör står i [[Grendel and ettin personalities]].
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,8 +2718,8 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Varelsens liv fortsätter i en tiondel av takten: den åldras och kroppen arbetar tio gånger långsammare, och detsamma gäller tiden som är kvar på det den redan bär på. Den går över till nästa livsstadium i skåpet när det är dags, och en som är mycket gammal kan dö av ålder där och lämna efter sig en kropp som Kryolabbet kan väcka. Tankarna väntar, sjukdomar väntar, och ett ägg som varelsen bär på väntar också. Andra kan inte se, höra eller känna doften av den.
 Opening the Cryolab
 	Öppna Kryolabbet
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
-	Klicka på det frysta skåpet, eller på snöflingan i verktygsfältet (håll pekaren över den för att se varför den inte öppnar), eller välj det i menyn Kit. Det går bara att öppna medan en varelse är frusen, och det stängs när varelsen släpps ut.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
+	Klicka på det frysta skåpet, eller på snöflingan i verktygsfältet (håll pekaren över den för att se varför den inte öppnar), eller välj det i menyn Verktyg. Det går bara att öppna medan en varelse är frusen, och det stängs när varelsen släpps ut.
 Choosing a change
 	Välja en ändring
 **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes, in groups of their own (below). Rest the pointer on one to read what it does. Chosen, it shows whether it happens once, lasts a while, or is a gift, and how much it strains the frozen body.
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	Ett recept ändrar hur varelsen doftar för andra och hur den svarar på det den själv känner doften av. Varje recept har några val, som listas här efter vad det gör; **Visa reglerna** visar de rader varelsen kommer att få. Recept varar, förs vidare och kan ångras som alla andra ändringar.
 Presence:
 	Utstrålning:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Alla håller sig undan, och varelsen blir ensam. **Rovdjursaura.** Andra känner doften av fara hos varelsen: de går ur vägen för den och blir rädda när den kommer nära. *Hur starkt:* starkt eller svagt. *Vem som flyr:* alla varelser, den egna sorten eller andra sorter.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	Att lindra andra kostar på: varelsen tar över en del av den stress den stillar. **Lugnande utstrålning.** En rogivande doft omger varelsen medan den är vaken, och de som är nära blir mindre rädda och känner mindre smärta. *Hur starkt:* starkt eller milt. *De rädda:* söker upp den eller stannar där de är.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	Det går åt båda hållen: varelsen fångar också upp humöret hos dem som är nära. **Smittsamt humör.** När varelsen är rädd eller rasande smittar känslan de som är nära; när den är nöjd lugnar dess goda humör dem omkring. *Vilka humör:* rädsla, ilska och glädje; bara rädsla; rädsla och ilska; eller bara glädje.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Den egna sorten känner på doften att något inte riktigt stämmer och avvisar varelsen då och då. **Härmning.** Varelsen avger en annan sorts doft i stället för sin egen, och andra bemöter den efter doften som om den vore av den sorten: ettiner håller sig borta från en norn som doftar grendel. *Doftar som:* en grendel, en ettin eller en norn.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	De som tjänar varelsen försummar sig själva, och den som blir betjänad blir lat. **Träldoft.** De som känner doften av varelsen följer efter den, kommer med mat till den och försvarar den när den blir skadad. *Vem som tjänar:* alla varelser eller den egna sorten. *Hur starkt:* starkt eller svagt. *Förtrollningen:* avtar efter ungefär en timme i varelsens sällskap (tid ifrån varandra förnyar den), eller avtar aldrig.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Rovdjursaura.** Andra känner doften av fara hos varelsen: de går ur vägen för den och blir rädda när den kommer nära. Alla håller sig undan, och varelsen blir ensam. Hur starkt: starkt eller svagt. Vem som flyr: alla varelser, den egna sorten eller andra sorter.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Lugnande utstrålning.** En rogivande doft omger varelsen medan den är vaken, och de som är nära blir mindre rädda och känner mindre smärta. Att lindra andra kostar på: varelsen tar över en del av den stress den stillar. Hur starkt: starkt eller milt. De rädda: söker upp den eller stannar där de är.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Smittsamt humör.** När varelsen är rädd eller rasande smittar känslan de som är nära; när den är nöjd lugnar dess goda humör dem omkring. Det går åt båda hållen: varelsen fångar också upp humöret hos dem som är nära. Vilka humör: rädsla, ilska och glädje; bara rädsla; rädsla och ilska; eller bara glädje.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Härmning.** Varelsen avger en annan sorts doft i stället för sin egen, och andra bemöter den efter doften som om den vore av den sorten: ettiner håller sig borta från en norn som doftar grendel. Den egna sorten känner på doften att något inte riktigt stämmer och avvisar varelsen då och då. Doftar som: en grendel, en ettin eller en norn.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Träldoft.** De som känner doften av varelsen följer efter den, kommer med mat till den och försvarar den när den blir skadad. De som tjänar varelsen försummar sig själva, och den som blir betjänad blir lat. Vem som tjänar: alla varelser eller den egna sorten. Hur starkt: starkt eller svagt. Förtrollningen: avtar efter ungefär en timme i varelsens sällskap (tid ifrån varandra förnyar den), eller avtar aldrig.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Assimilering.** En bakterie som förvandlar andra till bärarens egen ras: se nedan.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	Att lära sig skydda sig tar på krafterna: varelsen blir trött och hungrig fortare. **Sköld.** Varje gång samma varelse slår den gör det mindre ont, tills det knappt känns alls; efter en dag utan slag måste den lära sig den angriparen igen. Fall, stick och hunger gör lika ont som vanligt. *Hur fort:* varje slag gör hälften så ont, eller en fjärdedel mindre ont.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Sköld.** Varje gång samma varelse slår den gör det mindre ont, tills det knappt känns alls; efter en dag utan slag måste den lära sig den angriparen igen. Fall, stick och hunger gör lika ont som vanligt. Att lära sig skydda sig tar på krafterna: varelsen blir trött och hungrig fortare. Hur fort: varje slag gör hälften så ont, eller en fjärdedel mindre ont.
 Habits:
 	Vanor:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Varelsen kommer ur vintern mager och mycket hungrig. **Årstidsvanor.** Årstiderna påverkar den mer: den lägger på hullet på hösten, sover länge under vinternätterna och kryper ihop med sina egna för värme i kylan. *Rytm:* stark eller mild. *På vintern:* sover länge och kryper ihop, sover länge eller kryper ihop.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Eftersom varelsen alltid är på väg vidare tar det längre tid innan den räknar någon som vän. **Vandrare.** Den går vidare från de platser där den nyss har varit och blir rastlös när den håller sig stilla. *Hur rastlös:* rastlös eller aldrig stilla.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Årstidsvanor.** Årstiderna påverkar den mer: den lägger på hullet på hösten, sover länge under vinternätterna och kryper ihop med sina egna för värme i kylan. Varelsen kommer ur vintern mager och mycket hungrig. Rytm: stark eller mild. På vintern: sover länge och kryper ihop, sover länge eller kryper ihop.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Vandrare.** Den går vidare från de platser där den nyss har varit och blir rastlös när den håller sig stilla. Eftersom varelsen alltid är på väg vidare tar det längre tid innan den räknar någon som vän. Hur rastlös: rastlös eller aldrig stilla.
 Bonds and care:
 	Band och omsorg:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**Prägling.** När varelsen vaknar knyter den band till den första den ser, följer efter den och känner sig ensam när de är isär; har den knutit band till handen lyssnar den desto mer på vad handen säger. Om det förs vidare knyter varje bebis band till den första den ser när den kläcks. *Knyter band till:* den första den ser, den första varelsen eller handen. *Hur starkt:* starkt eller svagt.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Den som vårdar sjuka smittas då och då av det den vårdar. **Helare.** Helaren går till de sjuka, de skadade, de unga och de gamla, tröstar dem och kommer med mat, eller med den läkande frukten när helaren väl vet vad den gör. Helarens beröring lindrar smärta och botar då och då en sjukdom. (Det är inte blixtens förmåga Helande hand, som botar de sjuka i närheten.) *Vem som vårdas:* alla sorter eller den egna sorten. *Beröringen:* botar eller tröstar bara.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	Att vaka sliter på varelsen: den blir trött och hungrig fortare, och slagsmål gör mer ont. **Väktare.** Den som skadar en bebis eller ett barn bär på en doft i en halv minut; väktaren går efter den och slår den, hur stor den än är. *Vems ungar:* den egna sortens eller alla sorters. *Däremellan:* väktaren håller sig nära de unga eller går sin egen väg.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	Smärtan delas också: när någon i svärmen blir skadad känner de som är nära av lite av det. **Svärmmedvetande.** Varelsen grundar en svärm, och varelserna i en svärm lär sig av varandras erfarenheter utan att ha sett dem: när en upptäcker att en mat lindrar hungern börjar de andra förvänta sig detsamma, och när en blir skadad av något blir de andra på sin vakt mot det. En puss mellan någon i svärmen och en varelse utan svärm tar in den varelsen, med den tid svärmmedvetandet har kvar; förs det vidare blir en familj en enda svärm. Två svärmar går aldrig ihop. Listan Gäller nu anger vems svärm det är, och en vaxkakscell visas över huvudet på var och en i den, i svärmens egen färg. *Räckvidd:* inom medlemmarnas doft eller hela världen. *En puss tar in:* den egna sorten eller vilken sort som helst.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**Prägling.** När varelsen vaknar knyter den band till den första den ser, följer efter den och känner sig ensam när de är isär; har den knutit band till handen lyssnar den desto mer på vad handen säger. Om det förs vidare knyter varje bebis band till den första den ser när den kläcks. Knyter band till: den första den ser, den första varelsen eller handen. Hur starkt: starkt eller svagt.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Helare.** Helaren går till de sjuka, de skadade, de unga och de gamla, tröstar dem och kommer med mat, eller med den läkande frukten när helaren väl vet vad den gör. Helarens beröring lindrar smärta och botar då och då en sjukdom. (Det är inte blixtens förmåga Helande hand, som botar de sjuka i närheten.) Den som vårdar sjuka smittas då och då av det den vårdar. Vem som vårdas: alla sorter eller den egna sorten. Beröringen: botar eller tröstar bara.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Väktare.** Den som skadar en bebis eller ett barn bär på en doft i en halv minut; väktaren går efter den och slår den, hur stor den än är. Att vaka sliter på varelsen: den blir trött och hungrig fortare, och slagsmål gör mer ont. Vems ungar: den egna sortens eller alla sorters. Däremellan: väktaren håller sig nära de unga eller går sin egen väg.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Svärmmedvetande.** Varelsen grundar en svärm, och varelserna i en svärm lär sig av varandras erfarenheter utan att ha sett dem: när en upptäcker att en mat lindrar hungern börjar de andra förvänta sig detsamma, och när en blir skadad av något blir de andra på sin vakt mot det. En puss mellan någon i svärmen och en varelse utan svärm tar in den varelsen, med den tid svärmmedvetandet har kvar; förs det vidare blir en familj en enda svärm. Två svärmar går aldrig ihop. Listan Gäller nu anger vems svärm det är, och en vaxkakscell visas över huvudet på var och en i den, i svärmens egen färg. Smärtan delas också: när någon i svärmen blir skadad känner de som är nära av lite av det. Räckvidd: inom medlemmarnas doft eller hela världen. En puss tar in: den egna sorten eller vilken sort som helst.
 Assimilation
 	Assimilering
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	Varelsen som får Assimilering bär på en bakterie som förvandlar andra till dess egen ras. Den smittar genom beröring och genom nysningar, till alla sorters varelser: en grendels bakterie förvandlar en norn till grendelns ras. En varelse som redan är av den rasen kan inte smittas. En som smittas förändras en kroppsdel i taget: svansen, armarna, benen, kroppen och sist huvudet. Under förvandlingen nyser den. När alla delar har förändrats förändras också generna: varelsen behåller sitt namn och sina minnen, men dess ungar föds som den ras den har förvandlats till (generna ärvs som vanligt, så en partner av en annan ras har något att säga till om). Från den första förändrade delen faller sinnet under förtrollningen: varelsen följer efter den som förvandlade den, kommer med mat till just den och försvarar den när den blir skadad, starkare för varje del.
-*How fast:* a part each game day, every few minutes, or each season.
-	*Hur snabbt:* en del varje speldag, med några minuters mellanrum eller varje årstid.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Hur det smittar:* genom beröring och nysningar, bara genom beröring eller genom ett slag (hälften av gångerna som bäraren slår någon; ingen nyser).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Vem som smittar:* den som fick det och alla som den förvandlar, eller bara den som fick det.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Antikroppar:* bakterien går inte att bekämpa, eller så bekämpar varelsens kropp den som en sjukdom; när antikropparna är på plats stannar förvandlingen där den är, och antikropparna håller bakterien borta så länge de finns kvar.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Deras sinnen:* de förvandlade tjänar bäraren eller behåller sina egna sinnen.
+How fast: a part each game day, every few minutes, or each season.
+	Hur snabbt: en del varje speldag, med några minuters mellanrum eller varje årstid.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Hur det smittar: genom beröring och nysningar, bara genom beröring eller genom ett slag (hälften av gångerna som bäraren slår någon; ingen nyser).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Vem som smittar: den som fick det och alla som den förvandlar, eller bara den som fick det.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Antikroppar: bakterien går inte att bekämpa, eller så bekämpar varelsens kropp den som en sjukdom; när antikropparna är på plats stannar förvandlingen där den är, och antikropparna håller bakterien borta så länge de finns kvar.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Deras sinnen: de förvandlade tjänar bäraren eller behåller sina egna sinnen.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Så länge det varar:** bakterien lever lika länge som receptet. När receptet tar slut, eller bäraren dör, stannar förvandlingen upp och sinnena blir deras egna igen, men det som har förändrats förblir förändrat. En frusen varelse förändras inte och för inte smittan vidare.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

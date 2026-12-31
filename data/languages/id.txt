@@ -6249,8 +6249,8 @@ Aloof
 	Penyendiri
 Easygoing
 	Santai
-Steady
-	Teguh
+Composed
+	Tenang
 Flighty
 	Mudah beralih
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Pemarah
 Reactive
 	Peka
+Steady
+	Teguh
 Less fear, and more drawn to the new and to strangers.
 	Tak begitu takut, dan lebih tertarik pada hal baru dan orang asing.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Riwayat ucapan:
 Nothing said yet
 	Belum ada yang diucapkan
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Riwayat ucapan: ucapanmu belakangan ini; baris yang tampil adalah yang diulang Ucapkan dan Ctrl+S.\nPilih baris lama untuk diucapkan berikutnya.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Riwayat ucapan: ucapanmu belakangan ini; baris yang tampil adalah yang diulang Ucapkan.\nPilih baris lama untuk diucapkan berikutnya.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Riwayat ucapan: ucapanmu belakangan ini; baris yang tampil adalah yang diulang Ucapkan dan {1}.\nPilih baris lama untuk diucapkan berikutnya.
 Say
 	Ucapkan
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Jika dicentang, telur norn di dalam air tumbuh dan menetas di tempatnya, dan bayi harus mencari jalan keluar dari air.\nJika tidak dicentang, telur menunggu tanah kering sebelum tumbuh, seperti di Creatures 2. Untuk dunia ini.
 Nursing:
 	Menyusui:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Jika dicentang, ibu norn menyusui bayinya sendiri, dan ayah norn menyusui bayi yang ibunya tidak ada.\nJika tidak dicentang, hanya bayi norn yang gennya butuh susu, seperti Kai Norns, yang disusui; yang lain hidup dari makanan padat\ndan dispenser Susu Bayi, seperti di Creatures 2. Untuk dunia ini. Lihat Bantuan > Menyusui.\n(Geat, jenis keempat yang dipakai sedikit paket, mengikuti norn.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Jika dicentang, ibu grendel menyusui bayinya sendiri, dan ayah grendel menyusui bayi yang ibunya tidak ada.\nJika tidak dicentang, hanya bayi grendel yang gennya butuh susu, seperti Kai Norns, yang disusui; yang lain hidup dari makanan padat\ndan dispenser Susu Bayi, seperti di Creatures 2. Untuk dunia ini. Lihat Bantuan > Menyusui.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Jika dicentang, ibu ettin menyusui bayinya sendiri, dan ayah ettin menyusui bayi yang ibunya tidak ada.\nJika tidak dicentang, hanya bayi ettin yang gennya butuh susu, seperti Kai Norns, yang disusui; yang lain hidup dari makanan padat\ndan dispenser Susu Bayi, seperti di Creatures 2. Untuk dunia ini. Lihat Bantuan > Menyusui.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Jika dicentang, ibu norn menyusui bayinya sendiri, dan ayah norn menyusui bayi yang ibunya tidak ada.\nJika tidak dicentang, hanya bayi norn yang gennya butuh susu, seperti Kai Norns, yang disusui; yang lain hidup dari makanan padat\ndan dispenser Susu Bayi, seperti di Creatures 2. Untuk dunia ini. Lihat Bantuan > Pembiakan dan telur.\n(Geat, jenis keempat yang dipakai sedikit paket, mengikuti norn.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Jika dicentang, ibu grendel menyusui bayinya sendiri, dan ayah grendel menyusui bayi yang ibunya tidak ada.\nJika tidak dicentang, hanya bayi grendel yang gennya butuh susu, seperti Kai Norns, yang disusui; yang lain hidup dari makanan padat\ndan dispenser Susu Bayi, seperti di Creatures 2. Untuk dunia ini. Lihat Bantuan > Pembiakan dan telur.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Jika dicentang, ibu ettin menyusui bayinya sendiri, dan ayah ettin menyusui bayi yang ibunya tidak ada.\nJika tidak dicentang, hanya bayi ettin yang gennya butuh susu, seperti Kai Norns, yang disusui; yang lain hidup dari makanan padat\ndan dispenser Susu Bayi, seperti di Creatures 2. Untuk dunia ini. Lihat Bantuan > Pembiakan dan telur.
 The collective assimilates:
 	Kolektif mengasimilasi:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Jika dicentang, pukulan dari anggota kolektif (Borg Norns, dan makhluk apa pun dengan gennya) mengubah ettin menjadi salah satu dari mereka.\nJika tidak dicentang, itu hanya pukulan. Untuk dunia ini. Lihat Bantuan > Ras, objek, dan genom.
 Creatures can swim
 	Makhluk bisa berenang
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Jika dicentang, makhluk berenang di air dalam dan belajar melakukannya dengan baik, dan komputer kata kerja mengajarkan “swim” (berenang).\nJika tidak dicentang, mereka tenggelam dan berjalan di dasar selama napas masih ada, seperti di Creatures 2. Ras yang lahir untuk air tetap berenang.\nUntuk dunia ini. Lihat Bantuan > Air dan berenang.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Jika dicentang, makhluk berenang di air dalam dan belajar melakukannya dengan baik, dan komputer kata kerja mengajarkan “swim” (berenang).\nJika tidak dicentang, mereka tenggelam dan berjalan di dasar selama napas masih ada, seperti di Creatures 2. Ras yang lahir untuk air tetap berenang.\nUntuk dunia ini. Lihat Bantuan > Yang dibutuhkan makhluk.
 Creatures hold hands
 	Makhluk bergandengan tangan
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	dipanggil
 looked when called
 	menoleh saat dipanggil
+got there
+	sampai di tujuan
+did not take off
+	tidak jadi terbang
+stopped at the water
+	berhenti di tepi air
+did not get there
+	tidak sampai ke sana
 {1} grew too strong
 	{1} jadi terlalu kuat
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	barat
 middle
 	tengah
-arrived grew too strong
-	sampai menjadi terlalu kuat
 done {1#} times to this kind of thing
 	sudah {1} kali pada benda jenis ini
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (Vietnam)
 简体中文 (Simplified Chinese)
 	简体中文 (Tionghoa Sederhana)
+landed
+	mendarat
 
 @ Breed Builder
 Cool

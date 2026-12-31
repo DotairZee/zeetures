@@ -6249,8 +6249,8 @@ Aloof
 	Distante
 Easygoing
 	Tranquila
-Steady
-	Constante
+Composed
+	Serena
 Flighty
 	Voluble
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Irascible
 Reactive
 	Reactiva
+Steady
+	Constante
 Less fear, and more drawn to the new and to strangers.
 	Menos miedo y más atracción por lo nuevo y los extraños.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Historial de habla:
 Nothing said yet
 	Aún no se ha dicho nada
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Historial de habla: lo que has dicho últimamente; la línea que se ve es la que repiten Decir y Ctrl+S.\nElige una línea anterior para que sea la siguiente.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Historial de habla: lo que has dicho últimamente; la línea que se ve es la que repite Decir.\nElige una línea anterior para que sea la siguiente.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Historial de habla: lo que has dicho últimamente; la línea que se ve es la que repiten Decir y {1}.\nElige una línea anterior para que sea la siguiente.
 Say
 	Decir
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Si está marcada, un huevo de norn en el agua crece y eclosiona donde está, y el bebé debe encontrar la salida del agua.\nSi no está marcada, espera tierra firme para crecer, como en Creatures 2. Para este mundo.
 Nursing:
 	Lactancia:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Si está marcada, las madres norn amamantan a sus bebés, y los padres norn amamantan a los bebés cuya madre no está cerca.\nSi no está marcada, solo se amamanta a los bebés norn cuyos genes necesitan leche, como los Kai Norns; los demás viven de comida sólida\ny del dispensador de leche para bebés, como en Creatures 2. Para este mundo. Mira Ayuda > Lactancia.\n(Los geats, un cuarto tipo que usan pocos paquetes, siguen a los norns.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Si está marcada, las madres grendel amamantan a sus bebés, y los padres grendel amamantan a los bebés cuya madre no está cerca.\nSi no está marcada, solo se amamanta a los bebés grendel cuyos genes necesitan leche, como los Kai Norns; los demás viven de comida sólida\ny del dispensador de leche para bebés, como en Creatures 2. Para este mundo. Mira Ayuda > Lactancia.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Si está marcada, las madres ettin amamantan a sus bebés, y los padres ettin amamantan a los bebés cuya madre no está cerca.\nSi no está marcada, solo se amamanta a los bebés ettin cuyos genes necesitan leche, como los Kai Norns; los demás viven de comida sólida\ny del dispensador de leche para bebés, como en Creatures 2. Para este mundo. Mira Ayuda > Lactancia.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Si está marcada, las madres norn amamantan a sus bebés, y los padres norn amamantan a los bebés cuya madre no está cerca.\nSi no está marcada, solo se amamanta a los bebés norn cuyos genes necesitan leche, como los Kai Norns; los demás viven de comida sólida\ny del dispensador de leche para bebés, como en Creatures 2. Para este mundo. Mira Ayuda > Cría y huevos.\n(Los geats, un cuarto tipo que usan pocos paquetes, siguen a los norns.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Si está marcada, las madres grendel amamantan a sus bebés, y los padres grendel amamantan a los bebés cuya madre no está cerca.\nSi no está marcada, solo se amamanta a los bebés grendel cuyos genes necesitan leche, como los Kai Norns; los demás viven de comida sólida\ny del dispensador de leche para bebés, como en Creatures 2. Para este mundo. Mira Ayuda > Cría y huevos.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Si está marcada, las madres ettin amamantan a sus bebés, y los padres ettin amamantan a los bebés cuya madre no está cerca.\nSi no está marcada, solo se amamanta a los bebés ettin cuyos genes necesitan leche, como los Kai Norns; los demás viven de comida sólida\ny del dispensador de leche para bebés, como en Creatures 2. Para este mundo. Mira Ayuda > Cría y huevos.
 The collective assimilates:
 	El colectivo asimila:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Si está marcada, un golpe de alguien del colectivo (Borg Norns y cualquier criatura con sus genes) convierte a un ettin en uno de ellos.\nSi no está marcada, es solo un golpe. Para este mundo. Mira Ayuda > Razas, objetos y genomas.
 Creatures can swim
 	Las criaturas pueden nadar
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Si está marcada, las criaturas nadan en aguas profundas, aprenden a hacerlo bien, y la máquina de verbos enseña “swim” (nadar).\nSi no está marcada, se hunden y caminan por el fondo mientras les dure el aire, como en Creatures 2. Las razas nacidas para el agua nadan igual.\nPara este mundo. Mira Ayuda > Agua y natación.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Si está marcada, las criaturas nadan en aguas profundas, aprenden a hacerlo bien, y la máquina de verbos enseña “swim” (nadar).\nSi no está marcada, se hunden y caminan por el fondo mientras les dure el aire, como en Creatures 2. Las razas nacidas para el agua nadan igual.\nPara este mundo. Mira Ayuda > Qué necesitan las criaturas.
 Creatures hold hands
 	Las criaturas se dan la mano
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	la llamaron
 looked when called
 	miró al oír que la llamaban
+got there
+	llegó
+did not take off
+	no alzó el vuelo
+stopped at the water
+	se detuvo ante el agua
+did not get there
+	no logró llegar
 {1} grew too strong
 	{1} se hizo demasiado fuerte
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	oeste
 middle
 	centro
-arrived grew too strong
-	llegó
 done {1#} times to this kind of thing
 	hecho {1} veces con este tipo de cosas
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (vietnamita)
 简体中文 (Simplified Chinese)
 	简体中文 (chino simplificado)
+landed
+	aterrizó
 
 @ Breed Builder
 Company

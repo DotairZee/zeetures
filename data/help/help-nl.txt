@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Deuren op slot doen en liften uitzetten
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Klik met rechts op een deur, een lift, een boot, de onderzeeër of een teleporter voor een menu met één keuze.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Deuren: Vergrendelen.** Een vergrendelde deur blijft voor iedereen dicht, ook als jij erop klikt, totdat je die ontgrendelt. Een open deur gaat eerst dicht. De twee deuren van een luchtsluis gaan samen op slot: de steiger van de onderzeeër, de luchtsluis van de westzee en de twee van de vulkaan. Vergrendel je de deuren van de onderzeeër, dan blijft de grendelkant ervan van de zee gescheiden.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Deuren: Vergrendelen.** Een vergrendelde deur blijft voor iedereen dicht, ook als jij erop klikt, totdat je die ontgrendelt. Een open deur gaat eerst dicht. De twee deuren van een luchtsluis gaan samen op slot: er is er één bij de steiger van de onderzeeër, één in de westzee en twee bij de vulkaan. Vergrendel je de deuren van de onderzeeër, dan blijft de grendelkant ervan van de zee gescheiden.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Liften, voertuigen en teleporters: Uitschakelen.** Ze blijven waar ze zijn, en de knoppen die ze roepen doen niets, totdat je ze weer inschakelt. Is er al een onderweg, dan komt die eerst aan.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,7 +654,7 @@ Learning to talk
 	Leren praten
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Wezens leren praten zoals kinderen en groepen mensen dat echt doen. Deze pagina vertelt hoe, als aanvulling op [[Talking to creatures]]. Eén onderdeel kun je uitzetten: **Woorden kunnen vergeten worden**, in Bestand > Voorkeuren > Wezens, onder Taal (zie hieronder).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 	Het is gebaseerd op onderzoek naar hoe kinderen leren praten en hoe groepen tot gedeelde woorden komen; de bronnen staan in Help > Over Zeetures, onder Onderzoek achter Zeetures.
 Words mean what was there
 	Woorden betekenen wat er was
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Trekjes die het leven leert
 What teaches each one is in italics.
 	Wat elk trekje aanleert, staat cursief.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Hoogtevrees:** blijft weg van randen en hoge plekken. *Sinds een lelijke val.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Bang voor liften:** bedient geen lift als het even kan. *Sinds pijn of schrik in een lift.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Bang in het donker:** wil 's nachts licht en gezelschap. *Sinds een nacht met pijn of schrik.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Bang voor onweer:** schuilt als het onweert. *Sinds de bliksem vlakbij insloeg.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Bijenschuw:** rent weg voor bijen en alles wat verder steekt. *Sinds het werd gestoken.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Lijfwacht:** blijft bij een vriend in de buurt en komt voor hem op. *Omdat het een vriend gewond zag raken.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Bokser:** koelt zijn woede op de boksbal. *Omdat de boksbal het keer op keer tot rust bracht.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**Aanhankelijk:** wil nooit alleen zijn. *Sinds een eenzame jeugd.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Troosteter:** eet als het eenzaam, verveeld of bang is. *Omdat eten moeilijke tijden lichter maakte.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Tuinier:** draagt zaadjes naar open grond. *Sinds vele goede maaltijden van planten.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Zachtaardige reus:** slaat nooit een norn en blijft in de buurt van een norn die het aardig vindt. *Omdat een norn in de jeugd lief was.* (Alleen grendels.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Handschuw:** blijft uit de buurt van de hand. *Omdat de hand te vaak een tik gaf.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Watervrees:** blijft ver weg van water. *Omdat het bijna verdronken was.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Haatdragend:** vergeeft degene die het pijn deed nooit en blijft uit de buurt. *Omdat één wezen het meer dan eens pijn deed.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Huismus:** gaat elke nacht terug naar hetzelfde plekje. *Sinds een veilige, goed gevoede jeugd daar.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Koppelaar:** neemt een eenzaam wezen bij de hand om een ander te ontmoeten. *Omdat het zo lang eenzaam was, en toen niet meer.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**Rouwt lang:** gaat terug naar de plek waar een geliefde is gestorven. *Omdat een geliefde daar is overleden.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Lievelingsspeeltje:** heeft een favoriet speeltje en gaat er steeds naar terug. *Omdat het er als kind zo veel mee speelde.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Vredestichter:** gaat tussen twee vechtenden in staan. *Omdat het tussen de gevechten is opgegroeid.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Lieveling van de hand:** komt naar de hand als die dichtbij is en stil hangt. *Omdat de hand het als kleintje zo vaak kietelde.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Huisdierbaasje:** heeft een klein diertje waar het voor zorgt. *Omdat het gezelschap hield.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Schipper:** is dol op boten, ballonnen en onderzeeërs. *Sinds meerdere fijne reisjes.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Schaduw:** loopt één vriend overal achterna. *Omdat die vriend keer op keer troost gaf.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Bijgelovig:** blijft doen wat het deed vlak voordat er iets goeds gebeurde. *Sinds de dag dat het geluk leek te brengen.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Hoogtevrees:** blijft weg van randen en hoge plekken. Sinds een lelijke val.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Bang voor liften:** bedient geen lift als het even kan. Sinds pijn of schrik in een lift.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Bang in het donker:** wil 's nachts licht en gezelschap. Sinds een nacht met pijn of schrik.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Bang voor onweer:** schuilt als het onweert. Sinds de bliksem vlakbij insloeg.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Bijenschuw:** rent weg voor bijen en alles wat verder steekt. Sinds het werd gestoken.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Lijfwacht:** blijft bij een vriend in de buurt en komt voor hem op. Omdat het een vriend gewond zag raken.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Bokser:** koelt zijn woede op de boksbal. Omdat de boksbal het keer op keer tot rust bracht.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**Aanhankelijk:** wil nooit alleen zijn. Sinds een eenzame jeugd.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Troosteter:** eet als het eenzaam, verveeld of bang is. Omdat eten moeilijke tijden lichter maakte.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Tuinier:** draagt zaadjes naar open grond. Sinds vele goede maaltijden van planten.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Zachtaardige reus:** slaat nooit een norn en blijft in de buurt van een norn die het aardig vindt. Omdat een norn in de jeugd lief was. (Alleen grendels.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Handschuw:** blijft uit de buurt van de hand. Omdat de hand te vaak een tik gaf.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Watervrees:** blijft ver weg van water. Omdat het bijna verdronken was.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Haatdragend:** vergeeft degene die het pijn deed nooit en blijft uit de buurt. Omdat één wezen het meer dan eens pijn deed.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Huismus:** gaat elke nacht terug naar hetzelfde plekje. Sinds een veilige, goed gevoede jeugd daar.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Koppelaar:** neemt een eenzaam wezen bij de hand om een ander te ontmoeten. Omdat het zo lang eenzaam was, en toen niet meer.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**Rouwt lang:** gaat terug naar de plek waar een geliefde is gestorven. Omdat een geliefde daar is overleden.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Lievelingsspeeltje:** heeft een favoriet speeltje en gaat er steeds naar terug. Omdat het er als kind zo veel mee speelde.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Vredestichter:** gaat tussen twee vechtenden in staan. Omdat het tussen de gevechten is opgegroeid.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Lieveling van de hand:** komt naar de hand als die dichtbij is en stil hangt. Omdat de hand het als kleintje zo vaak kietelde.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Huisdierbaasje:** heeft een klein diertje waar het voor zorgt. Omdat het gezelschap hield.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Schipper:** is dol op boten, ballonnen en onderzeeërs. Sinds meerdere fijne reisjes.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Schaduw:** loopt één vriend overal achterna. Omdat die vriend keer op keer troost gaf.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Bijgelovig:** blijft doen wat het deed vlak voordat er iets goeds gebeurde. Sinds de dag dat het geluk leek te brengen.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	Het brein van een wezen groeit het meest als het jong is, en wat er groeit, blijft. Een slim brein leert zijn hele leven sneller woorden en wat dingen doen; een verwaarloosd brein leert langzamer, al leert het nog wel.
 What helps it grow
 	Wat het helpt groeien
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Gesprekken.** Praat *met* een jong wezen: zeg iets tegen het wezen, van dichtbij of met zijn naam, en geef het de tijd om te antwoorden, of antwoord als het iets zegt. Een gesprek telt drie keer zo zwaar als woorden waarop geen antwoord komt, en gepraat dat het alleen opvangt, telt niet. Praten met andere wezens telt ook mee.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Gesprekken.** Praat met een jong wezen: zeg iets tegen het wezen, van dichtbij of met zijn naam, en geef het de tijd om te antwoorden, of antwoord als het iets zegt. Een gesprek telt drie keer zo zwaar als woorden waarop geen antwoord komt, en gepraat dat het alleen opvangt, telt niet. Praten met andere wezens telt ook mee.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Zorg.** Kietelen, door jou of door de volwassen wezens die voor de jongen zorgen, is voor een baby even belangrijk als praten, voor een kind half zo belangrijk en daarna nog maar weinig.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	Bij de limiet op het aantal wezens wachten eieren tot er plaats is; die van grendels en ettins gaan alleen voor zolang er maar weinig van leven.
 Nursing
 	Zogen
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Waar zogen aanstaat (zie *Aanzetten* hieronder, en altijd bij Kai Norns), zoogt een moeder haar eigen baby vanaf de dag dat de baby uitkomt totdat die een kind wordt. Als de baby honger heeft, gaat het naar de moeder, nestelt zich dicht tegen haar aan, met het gezicht naar haar toe, en drinkt, en de moeder blijft stil zitten zolang het drinkt. De melk komt uit het eigen lichaam van de moeder: een zogende moeder krijgt meer honger, en als ze niets meer in zich heeft, heeft ze geen melk te geven. Elke voeding troost de baby ook een beetje.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Waar zogen aanstaat (zie Aanzetten hieronder, en altijd bij Kai Norns), zoogt een moeder haar eigen baby vanaf de dag dat de baby uitkomt totdat die een kind wordt. Als de baby honger heeft, gaat het naar de moeder, nestelt zich dicht tegen haar aan, met het gezicht naar haar toe, en drinkt, en de moeder blijft stil zitten zolang het drinkt. De melk komt uit het eigen lichaam van de moeder: een zogende moeder krijgt meer honger, en als ze niets meer in zich heeft, heeft ze geen melk te geven. Elke voeding troost de baby ook een beetje.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Voedzame melk** is een gen dat bepaalt hoeveel melk een wezen geeft. Zonder kopieën (de meeste wezens) is de melk een bescheiden aanvulling op vast voedsel; één kopie geeft meer; twee kopieën geven melk waarop een baby kan leven. Het wordt geërfd net als de kleurgenen, één kopie van elke ouder, en het tabblad Lichaam van de [[Health Kit]] toont het.
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	Elke baby kan nog steeds gevoed worden uit de automaat met babymelk naast de broedmachine.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	Een drinkende baby maakt een zacht zuiggeluidje, elke soort op een eigen manier.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Aanzetten:** Voorkeuren heeft een vakje *Zogen* voor norns, grendels en ettins apart (voor deze wereld), allemaal uitgevinkt om mee te beginnen. Baby's die door hun genen melk nodig hebben, zoals Kai Norns, worden altijd gezoogd. Vink een soort aan en alle moeders en vaders van die soort zogen zoals hier beschreven; uitgevinkt leven de andere baby's van die soort van vast voedsel en de automaat met babymelk, net als in Creatures 2.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Aanzetten:** Voorkeuren heeft een vakje Zogen voor norns, grendels en ettins apart (voor deze wereld), allemaal uitgevinkt om mee te beginnen. Baby's die door hun genen melk nodig hebben, zoals Kai Norns, worden altijd gezoogd. Vink een soort aan en alle moeders en vaders van die soort zogen zoals hier beschreven; uitgevinkt leven de andere baby's van die soort van vast voedsel en de automaat met babymelk, net als in Creatures 2.
 Helping
 	Helpen
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Ettins** hebben ook zo'n soort brein, en een eigen dialect. Als er geen een leeft, legt de eiermachine bij de vulkaan een van hun eieren (of zolang er minder leven dan het aantal bij **Ettins die het spel tegelijk uitbroedt**, op dezelfde plek in de Voorkeuren).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	De grendels en ettins van het spel komen in paren: elk krijgt bij het uitkomen het geslacht waarvan de soort er minder heeft, om en om als het gelijk staat, en er komt er geen uit zolang er zoveel leven als je hebt ingesteld.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Grendels en ettins groeien vanaf baby op zoals norns, en krimpen een beetje als ze stokoud zijn. Bij de limiet op het aantal wezens gaan hun eieren voor zolang er weinig van hun soort leven; daarna wachten ze tot er plaats is, net als eieren van norns (zie [[Breeding and eggs]]). In de [[Hatchery]] hebben alle drie de soorten hun planken. Wat elke soort doet, staat in [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Grendels en ettins groeien vanaf baby op zoals norns, en krimpen een beetje als ze stokoud zijn. Bij de limiet op het aantal wezens gaan hun eieren voor zolang er weinig van hun soort leven; daarna wachten ze tot er plaats is, net als eieren van norns (zie [[Breeding and eggs]]). In de [[Hatchery]] hebben norns, grendels en ettins elk hun eigen planken. Wat elke soort doet, staat in [[Grendel and ettin personalities]].
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,7 +2718,7 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Het leven van het wezen gaat door op een tiende van het tempo: het wordt ouder en het lichaam werkt tien keer zo langzaam, en ook de resterende tijd van wat het al bij zich draagt, loopt zo langzaam af. Het groeit in de kast door naar de volgende levensfase als de tijd daar is, en een stokoud wezen kan er van ouderdom overlijden en een lichaam achterlaten dat het Cryolab kan opwekken. De geest wacht, ziekte wacht, en een ei dat het draagt, wacht mee. Anderen kunnen het niet zien, horen of ruiken.
 Opening the Cryolab
 	Het Cryolab openen
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
 	Klik op de bevroren kast, of op de sneeuwvlok op de werkbalk (houd de aanwijzer erop om te zien waarom het niet opengaat), of kies het in het menu Hulpmiddelen. Het gaat alleen open zolang er een wezen bevroren is, en sluit zodra het eruit wordt gelaten.
 Choosing a change
 	Een wijziging kiezen
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	Een recept verandert hoe het wezen voor anderen ruikt en hoe het reageert op wat het zelf ruikt. Elk heeft een paar keuzes, die hier achter de werking staan; **Regels tonen** laat de regels zien die het meekrijgt. Recepten blijven werken, worden doorgegeven en kunnen ongedaan worden gemaakt zoals elke andere wijziging.
 Presence:
 	Uitstraling:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Iedereen blijft uit de buurt, en het wezen wordt eenzaam. **Roofdieraura.** Anderen ruiken gevaar bij dit wezen: ze gaan het uit de weg en worden bang als het in de buurt komt. *Hoe sterk:* sterk of zwak. *Wie vlucht:* elk wezen, de eigen soort of andere soorten.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	Anderen verlichten heeft een prijs: het wezen neemt een deel van de stress over die het wegneemt. **Rustgevende uitstraling.** Zolang het wakker is, hangt er een kalmerende geur om het wezen heen, en wie dichtbij is, wordt minder bang en voelt minder pijn. *Hoe sterk:* sterk of zacht. *Bange wezens:* zoeken het op, of blijven waar ze zijn.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	Het werkt twee kanten op: het neemt ook de stemmingen over van wie dichtbij is. **Aanstekelijke stemming.** Als het bang of razend is, neemt wie dichtbij is dat gevoel over; als het tevreden is, brengt zijn goede humeur de omstanders tot rust. *Welke stemmingen:* angst, woede en vrolijkheid; alleen angst; angst en woede; of alleen vrolijkheid.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Soortgenoten ruiken iets wat niet helemaal klopt, en wijzen het af en toe af. **Mimicry.** Het geeft de geur van een andere soort af in plaats van de eigen, en anderen reageren op die geur alsof het bij die soort hoort: ettins blijven uit de buurt van een norn die naar grendel ruikt. *Ruikt als:* een grendel, een ettin of een norn.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	Wie het dient, verwaarloost zichzelf, en wie gediend wordt, wordt lui. **Dienaarsgeur.** Wie dit wezen ruikt, loopt erachteraan, brengt het voedsel en komt ervoor op als het pijn wordt gedaan. *Wie dient:* elk wezen, of de eigen soort. *Hoe sterk:* sterk of zwak. *De betovering:* zakt weg na ongeveer een uur in zijn gezelschap (een tijd uit elkaar vernieuwt die), of zakt nooit weg.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Roofdieraura.** Anderen ruiken gevaar bij dit wezen: ze gaan het uit de weg en worden bang als het in de buurt komt. Iedereen blijft uit de buurt, en het wezen wordt eenzaam. Hoe sterk: sterk of zwak. Wie vlucht: elk wezen, de eigen soort of andere soorten.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Rustgevende uitstraling.** Zolang het wakker is, hangt er een kalmerende geur om het wezen heen, en wie dichtbij is, wordt minder bang en voelt minder pijn. Anderen verlichten heeft een prijs: het wezen neemt een deel van de stress over die het wegneemt. Hoe sterk: sterk of zacht. Bange wezens: zoeken het op, of blijven waar ze zijn.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Aanstekelijke stemming.** Als het bang of razend is, neemt wie dichtbij is dat gevoel over; als het tevreden is, brengt zijn goede humeur de omstanders tot rust. Het werkt twee kanten op: het neemt ook de stemmingen over van wie dichtbij is. Welke stemmingen: angst, woede en vrolijkheid; alleen angst; angst en woede; of alleen vrolijkheid.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Mimicry.** Het geeft de geur van een andere soort af in plaats van de eigen, en anderen reageren op die geur alsof het bij die soort hoort: ettins blijven uit de buurt van een norn die naar grendel ruikt. Soortgenoten ruiken iets wat niet helemaal klopt, en wijzen het af en toe af. Ruikt als: een grendel, een ettin of een norn.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Dienaarsgeur.** Wie dit wezen ruikt, loopt erachteraan, brengt het voedsel en komt ervoor op als het pijn wordt gedaan. Wie het dient, verwaarloost zichzelf, en wie gediend wordt, wordt lui. Wie dient: elk wezen, of de eigen soort. Hoe sterk: sterk of zwak. De betovering: zakt weg na ongeveer een uur in zijn gezelschap (een tijd uit elkaar vernieuwt die), of zakt nooit weg.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Assimilatie.** Een ziektekiem die anderen verandert in het ras van de drager: zie hieronder.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	Jezelf leren afschermen kost kracht: het wezen wordt eerder moe en hongerig. **Schild.** Elke keer dat hetzelfde wezen het slaat, doet het minder pijn, tot het bijna geen pijn meer doet; na een dag zonder klap moet het dat opnieuw leren. Vallen, steken en honger doen net zo veel pijn als altijd. *Hoe snel:* elke klap doet half zo veel pijn, of een kwart minder.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Schild.** Elke keer dat hetzelfde wezen het slaat, doet het minder pijn, tot het bijna geen pijn meer doet; na een dag zonder klap moet het dat opnieuw leren. Vallen, steken en honger doen net zo veel pijn als altijd. Jezelf leren afschermen kost kracht: het wezen wordt eerder moe en hongerig. Hoe snel: elke klap doet half zo veel pijn, of een kwart minder.
 Habits:
 	Gewoonten:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Ze komen mager en heel hongerig uit de winter. **Seizoensgewoonten.** De seizoenen wegen zwaarder: ze worden dik in de herfst, slapen lang in winternachten en kruipen tegen de eigen soort aan voor warmte in de kou. *Ritme:* sterk of mild. *In de winter:* slaapt lang en zoekt warmte, slaapt lang, of zoekt warmte.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Omdat het altijd onderweg is, heeft het meer tijd nodig om iemand als vriend te zien. **Zwerver.** Het trekt weg van waar het de laatste tijd is geweest en wordt onrustig als het stilzit. *Hoe rusteloos:* rusteloos, of zit nooit stil.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Seizoensgewoonten.** De seizoenen wegen zwaarder: ze worden dik in de herfst, slapen lang in winternachten en kruipen tegen de eigen soort aan voor warmte in de kou. Ze komen mager en heel hongerig uit de winter. Ritme: sterk of mild. In de winter: slaapt lang en zoekt warmte, slaapt lang, of zoekt warmte.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Zwerver.** Het trekt weg van waar het de laatste tijd is geweest en wordt onrustig als het stilzit. Omdat het altijd onderweg is, heeft het meer tijd nodig om iemand als vriend te zien. Hoe rusteloos: rusteloos, of zit nooit stil.
 Bonds and care:
 	Banden en zorg:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**Inprenting.** Bij het ontwaken hecht het zich aan de eerste die het ziet, volgt die overal en is eenzaam als ze uit elkaar zijn; gehecht aan de hand, luistert het des te meer naar wat de hand zegt. Wordt dit doorgegeven, dan hecht elke baby zich aan de eerste die het bij het uitkomen ziet. *Hecht zich aan:* de eerste die het ziet, het eerste wezen, of de hand. *Hoe sterk:* sterk of licht.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Wie zieken verzorgt, loopt af en toe zelf iets op. **Genezer.** De genezer gaat naar de zieken, gewonden, jongen en ouderen, troost ze en brengt ze voedsel, of de geneeskrachtige vrucht zodra de genezer weet wat die doet. De aanraking van de genezer verlicht pijn en geneest af en toe een ziekte. (Niet de gave van de bliksem Genezende hand, die zieken in de buurt geneest.) *Voor wie:* elke soort, of de eigen soort. *De aanraking:* geneest, of troost alleen.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	Waken put uit: het wezen wordt eerder moe en hongerig, en gevechten doen het meer pijn. **Beschermer.** Wie een baby of kind pijn doet, draagt een halve minuut lang een geur; de beschermer gaat erachteraan en slaat die, hoe groot die ook is. *Wiens jongen:* die van de eigen soort, of van elke soort. *Verder:* de beschermer blijft in de buurt van de jongen, of gaat zijn eigen weg.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	Ze delen ook pijn: als een van de zwerm pijn wordt gedaan, voelen de wezens in de buurt er een beetje van. **Zwermbewustzijn.** Het wezen begint een zwerm, en de wezens van één zwerm leren van elkaars ervaringen zonder die te zien: als een ervan ontdekt dat een bepaald voedsel zijn honger stilt, gaan de anderen hetzelfde verwachten, en als een ervan door iets wordt bezeerd, worden de anderen er op hun hoede voor. Een kus tussen een lid van de zwerm en een wezen zonder zwerm brengt dat wezen erbij, met de tijd die het zwermbewustzijn nog heeft; doorgegeven wordt een familie één zwerm. Twee zwermen versmelten nooit. De lijst Nu van kracht noemt wiens zwerm het is, en boven het hoofd van elk lid verschijnt een honingraatcel in de eigen kleur van de zwerm. *Bereik:* binnen de geur van de leden, of de hele wereld. *Een kus brengt erbij:* de eigen soort, of elke soort.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**Inprenting.** Bij het ontwaken hecht het zich aan de eerste die het ziet, volgt die overal en is eenzaam als ze uit elkaar zijn; gehecht aan de hand, luistert het des te meer naar wat de hand zegt. Wordt dit doorgegeven, dan hecht elke baby zich aan de eerste die het bij het uitkomen ziet. Hecht zich aan: de eerste die het ziet, het eerste wezen, of de hand. Hoe sterk: sterk of licht.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Genezer.** De genezer gaat naar de zieken, gewonden, jongen en ouderen, troost ze en brengt ze voedsel, of de geneeskrachtige vrucht zodra de genezer weet wat die doet. De aanraking van de genezer verlicht pijn en geneest af en toe een ziekte. (Niet de gave van de bliksem Genezende hand, die zieken in de buurt geneest.) Wie zieken verzorgt, loopt af en toe zelf iets op. Voor wie: elke soort, of de eigen soort. De aanraking: geneest, of troost alleen.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Beschermer.** Wie een baby of kind pijn doet, draagt een halve minuut lang een geur; de beschermer gaat erachteraan en slaat die, hoe groot die ook is. Waken put uit: het wezen wordt eerder moe en hongerig, en gevechten doen het meer pijn. Wiens jongen: die van de eigen soort, of van elke soort. Verder: de beschermer blijft in de buurt van de jongen, of gaat zijn eigen weg.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Zwermbewustzijn.** Het wezen begint een zwerm, en de wezens van één zwerm leren van elkaars ervaringen zonder die te zien: als een ervan ontdekt dat een bepaald voedsel zijn honger stilt, gaan de anderen hetzelfde verwachten, en als een ervan door iets wordt bezeerd, worden de anderen er op hun hoede voor. Een kus tussen een lid van de zwerm en een wezen zonder zwerm brengt dat wezen erbij, met de tijd die het zwermbewustzijn nog heeft; doorgegeven wordt een familie één zwerm. Twee zwermen versmelten nooit. De lijst Nu van kracht noemt wiens zwerm het is, en boven het hoofd van elk lid verschijnt een honingraatcel in de eigen kleur van de zwerm. Ze delen ook pijn: als een van de zwerm pijn wordt gedaan, voelen de wezens in de buurt er een beetje van. Bereik: binnen de geur van de leden, of de hele wereld. Een kus brengt erbij: de eigen soort, of elke soort.
 Assimilation
 	Assimilatie
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	Het wezen dat Assimilatie krijgt, draagt een ziektekiem die anderen in het eigen ras verandert. Die gaat over door aanraking en door niezen, op wezens van elke soort: de ziektekiem van een grendel verandert een norn in het ras van die grendel. Een wezen dat al van dat ras is, kan hem niet oplopen. Wie hem oploopt, verandert lichaamsdeel voor lichaamsdeel: de staart, de armen, de benen, de romp en als laatste het hoofd. Tijdens het veranderen niest het wezen. Zodra elk deel veranderd is, veranderen ook de genen: naam en herinneringen blijven, maar de jongen worden geboren als het ras waarin het veranderd is (voortgeplant zoals elk gen, dus een partner van een ander ras heeft ook inbreng). Vanaf het eerste veranderde deel raakt de geest in de ban: het volgt degene die het heeft veranderd, brengt die voedsel en komt voor die op als die pijn wordt gedaan, sterker met elk deel.
-*How fast:* a part each game day, every few minutes, or each season.
-	*Hoe snel:* een deel per speldag, om de paar minuten, of per seizoen.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Het verspreidt zich:* door aanraking en niezen, alleen door aanraking, of door een klap (in de helft van de gevallen dat de drager iemand slaat; niemand niest).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Wie het doorgeeft:* wie het heeft gekregen en elk wezen dat die verandert, of alleen wie het heeft gekregen.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Antistoffen:* het is niet te bestrijden, of het lichaam van een wezen bestrijdt de ziektekiem zoals een ziekte; zodra de antistoffen er zijn, stopt de verandering waar ze is, en de antistoffen houden de ziektekiem weg zolang ze er zijn.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Hun geest:* de veranderden dienen de drager, of houden hun eigen wil.
+How fast: a part each game day, every few minutes, or each season.
+	Hoe snel: een deel per speldag, om de paar minuten, of per seizoen.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Het verspreidt zich: door aanraking en niezen, alleen door aanraking, of door een klap (in de helft van de gevallen dat de drager iemand slaat; niemand niest).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Wie het doorgeeft: wie het heeft gekregen en elk wezen dat die verandert, of alleen wie het heeft gekregen.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Antistoffen: het is niet te bestrijden, of het lichaam van een wezen bestrijdt de ziektekiem zoals een ziekte; zodra de antistoffen er zijn, stopt de verandering waar ze is, en de antistoffen houden de ziektekiem weg zolang ze er zijn.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Hun geest: de veranderden dienen de drager, of houden hun eigen wil.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Zolang het duurt:** de ziektekiem leeft zo lang als het recept. Als het recept is uitgewerkt, of de drager overlijdt, stopt het veranderen en zijn de geesten weer van henzelf, maar wat veranderd is, blijft veranderd. Een bevroren wezen verandert niet en geeft niets door.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

@@ -6249,8 +6249,8 @@ Aloof
 	Afstandelijk
 Easygoing
 	Goedmoedig
-Steady
-	Volhardend
+Composed
+	Kalm
 Flighty
 	Wispelturig
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Opvliegend
 Reactive
 	Gevoelig
+Steady
+	Volhardend
 Less fear, and more drawn to the new and to strangers.
 	Minder angst, en meer aangetrokken tot het nieuwe en tot vreemden.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Spraakgeschiedenis:
 Nothing said yet
 	Nog niets gezegd
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Spraakgeschiedenis: wat je kortgeleden zei; de getoonde regel is wat Zeggen en Ctrl+R herhalen.\nKies een oudere regel om die als volgende te zeggen.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Spraakgeschiedenis: wat je kortgeleden zei; de getoonde regel is wat Zeggen herhaalt.\nKies een oudere regel om die als volgende te zeggen.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Spraakgeschiedenis: wat je kortgeleden zei; de getoonde regel is wat Zeggen en {1} herhalen.\nKies een oudere regel om die als volgende te zeggen.
 Say
 	Zeggen
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Aangevinkt: een norn-ei dat in water ligt, groeit en komt daar uit, en de baby moet zelf uit het water zien te komen.\nUitgevinkt: het wacht met groeien tot het op het droge ligt, zoals in Creatures 2. Voor deze wereld.
 Nursing:
 	Zogen:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Aangevinkt: nornmoeders zogen hun eigen baby's, en nornvaders zogen baby's van wie de moeder niet in de buurt is.\nUitgevinkt: alleen nornbaby's wier genen melk nodig hebben, zoals Kai Norns, worden gezoogd; de andere leven van\nvast voedsel en de babymelkautomaat, zoals in Creatures 2. Voor deze wereld. Zie Help > Zogen.\n(Geats, een vierde soort die weinig pakketten gebruiken, volgen de norns.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Aangevinkt: grendelmoeders zogen hun eigen baby's, en grendelvaders zogen baby's van wie de moeder niet in de buurt is.\nUitgevinkt: alleen grendelbaby's wier genen melk nodig hebben, zoals Kai Norns, worden gezoogd; de andere leven van\nvast voedsel en de babymelkautomaat, zoals in Creatures 2. Voor deze wereld. Zie Help > Zogen.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Aangevinkt: ettinmoeders zogen hun eigen baby's, en ettinvaders zogen baby's van wie de moeder niet in de buurt is.\nUitgevinkt: alleen ettinbaby's wier genen melk nodig hebben, zoals Kai Norns, worden gezoogd; de andere leven van\nvast voedsel en de babymelkautomaat, zoals in Creatures 2. Voor deze wereld. Zie Help > Zogen.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Aangevinkt: nornmoeders zogen hun eigen baby's, en nornvaders zogen baby's van wie de moeder niet in de buurt is.\nUitgevinkt: alleen nornbaby's wier genen melk nodig hebben, zoals Kai Norns, worden gezoogd; de andere leven van\nvast voedsel en de babymelkautomaat, zoals in Creatures 2. Voor deze wereld. Zie Help > Voortplanting en eieren.\n(Geats, een vierde soort die weinig pakketten gebruiken, volgen de norns.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Aangevinkt: grendelmoeders zogen hun eigen baby's, en grendelvaders zogen baby's van wie de moeder niet in de buurt is.\nUitgevinkt: alleen grendelbaby's wier genen melk nodig hebben, zoals Kai Norns, worden gezoogd; de andere leven van\nvast voedsel en de babymelkautomaat, zoals in Creatures 2. Voor deze wereld. Zie Help > Voortplanting en eieren.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Aangevinkt: ettinmoeders zogen hun eigen baby's, en ettinvaders zogen baby's van wie de moeder niet in de buurt is.\nUitgevinkt: alleen ettinbaby's wier genen melk nodig hebben, zoals Kai Norns, worden gezoogd; de andere leven van\nvast voedsel en de babymelkautomaat, zoals in Creatures 2. Voor deze wereld. Zie Help > Voortplanting en eieren.
 The collective assimilates:
 	Het collectief assimileert:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Aangevinkt: een klap van een lid van het collectief (Borg Norns en elk wezen met hun genen) maakt van een ettin een van hen.\nUitgevinkt: het is alleen een klap. Voor deze wereld. Zie Help > Rassen, objecten en genomen.
 Creatures can swim
 	Wezens kunnen zwemmen
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Aangevinkt: wezens zwemmen in diep water en leren dat goed, en de werkwoordcomputer leert ze “swim” (zwemmen).\nUitgevinkt: ze zinken en lopen over de bodem zolang hun adem het uithoudt, zoals in Creatures 2. Waterrassen zwemmen toch.\nVoor deze wereld. Zie Help > Water en zwemmen.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Aangevinkt: wezens zwemmen in diep water en leren dat goed, en de werkwoordcomputer leert ze “swim” (zwemmen).\nUitgevinkt: ze zinken en lopen over de bodem zolang hun adem het uithoudt, zoals in Creatures 2. Waterrassen zwemmen toch.\nVoor deze wereld. Zie Help > Wat wezens nodig hebben.
 Creatures hold hands
 	Wezens lopen hand in hand
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	werd geroepen
 looked when called
 	keek op toen het werd geroepen
+got there
+	kwam aan
+did not take off
+	steeg niet op
+stopped at the water
+	stopte bij het water
+did not get there
+	kwam er niet
 {1} grew too strong
 	{1} werd te sterk
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	west
 middle
 	midden
-arrived grew too strong
-	aangekomen
 done {1#} times to this kind of thing
 	{1} keer bij zoiets gedaan
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (Vietnamees)
 简体中文 (Simplified Chinese)
 	简体中文 (Vereenvoudigd Chinees)
+landed
+	landde
 
 @ Breed Builder
 Company

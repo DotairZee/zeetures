@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Låsning af døre og deaktivering af elevatorer
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Højreklik på en dør, en elevator, en båd, ubåden eller en teleporter for at få en menu med ét valg.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Døre: Lås.** En låst dør forbliver lukket for alle, også dine egne klik, indtil du låser den op. En åben lukker først. De to døre i en sluse låses sammen: ubådens dok, vesthavets sluse og vulkanens to. Låser du ubådens døre, holdes grendlernes side af dem adskilt fra havet.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Døre: Lås.** En låst dør forbliver lukket for alle, også dine egne klik, indtil du låser den op. En åben lukker først. De to døre i en sluse låses sammen: der er én sluse ved ubådens dok, én i vesthavet og to ved vulkanen. Låser du ubådens døre, holdes grendlernes side af dem adskilt fra havet.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Elevatorer, fartøjer og teleportere: Deaktivér.** De bliver, hvor de er, og knapperne, der tilkalder dem, gør ingenting, før du aktiverer dem igen. En, der allerede er på vej, kommer frem først.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,7 +654,7 @@ Learning to talk
 	At lære at tale
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Væsner lærer at tale, sådan som børn og grupper af mennesker faktisk gør det. Denne side fortæller hvordan, ud over det, der står i [[Talking to creatures]]. Én del kan slås fra: **Ord kan glemmes** i Fil > Indstillinger > Væsner under Sprog (se nedenfor).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 	Det bygger på forskning i, hvordan børn lærer at tale, og hvordan grupper får fælles ord. Kilderne står i Hjælp > Om Zeetures under Forskningen bag Zeetures.
 Words mean what was there
 	Ord betyder det, der var der
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Særheder, som livet lærer dem
 What teaches each one is in italics.
 	Det, der lærer væsnet hver enkelt, står med kursiv.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Højdeskræk:** holder sig fra afsatser og væk fra høje steder. *Siden et slemt fald.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Elevatorskræk:** vil ikke bruge en elevator, hvis det kan undgå det. *Siden en tur i en, der endte med smerte eller skræk.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Mørkeræd:** vil have lys og selskab om natten. *Siden en nat med smerte eller skræk.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Tordenskræk:** gemmer sig i ly, når det er tordenvejr. *Siden lynet slog ned tæt på.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Bange for bier:** løber fra bier og alt andet, der stikker. *Siden et stik.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Livvagt:** holder sig nær en ven og tager væsnets parti. *Siden synet af en såret ven.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Bokser:** lader vreden gå ud over boksebolden. *Fordi boksebolden gang på gang gav ro i sindet.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**Klynger sig:** vil aldrig være alene. *Siden en ensom barndom.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Trøstespiser:** spiser, når det er ensomt, keder sig eller er bange. *Siden mad gjorde svære tider lettere.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Gartner:** bærer frø hen til åben jord. *Siden mange gode måltider fra planter.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Blid kæmpe:** slår aldrig en norn og holder sig nær en, det kan lide. *Siden en norn var sød i barndommen.* (Kun grendler.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Håndsky:** holder sig væk fra hånden. *Siden hånden gav for mange dask.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Vandskræk:** holder sig langt fra vand. *Siden væsnet var ved at drukne.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Bærer nag:** tilgiver aldrig den, der gjorde det fortræd, og holder sig væk. *Siden ét væsen gjorde ondt mere end én gang.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Hjemmefødning:** vender tilbage til samme plet hver nat. *Siden en tryg og mæt barndom dér.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Giftekniv:** tager et ensomt væsen i hånden, så det kan møde et andet. *Siden en lang ensomhed, der så fik ende.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**Sørgende:** vender tilbage til stedet, hvor en, det elskede, døde. *Siden en elsket døde dér.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Yndlingslegetøj:** har et stykke legetøj, det holder allermest af, og vender hele tiden tilbage til det. *Fordi det blev leget så meget med som barn.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Fredsmægler:** træder ind mellem to, der slås. *Siden en opvækst omgivet af slagsmål.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Håndens yndling:** kommer hen til hånden, når den er tæt på og holder stille. *Siden hånden så tit kildede væsnet som lille.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Kæledyrsejer:** har et lille dyr, det passer. *Siden det gav godt selskab.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Sømand:** elsker både, balloner og ubåde. *Siden flere gode ture.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Skygge:** følger i hælene på en ven. *Siden den ven gang på gang gav trøst.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Overtroisk:** bliver ved med at gøre det, det gjorde lige før noget godt skete. *Siden den dag, det så ud til at give held.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Højdeskræk:** holder sig fra afsatser og væk fra høje steder. Siden et slemt fald.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Elevatorskræk:** vil ikke bruge en elevator, hvis det kan undgå det. Siden en tur i en, der endte med smerte eller skræk.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Mørkeræd:** vil have lys og selskab om natten. Siden en nat med smerte eller skræk.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Tordenskræk:** gemmer sig i ly, når det er tordenvejr. Siden lynet slog ned tæt på.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Bange for bier:** løber fra bier og alt andet, der stikker. Siden et stik.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Livvagt:** holder sig nær en ven og tager væsnets parti. Siden synet af en såret ven.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Bokser:** lader vreden gå ud over boksebolden. Fordi boksebolden gang på gang gav ro i sindet.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**Klynger sig:** vil aldrig være alene. Siden en ensom barndom.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Trøstespiser:** spiser, når det er ensomt, keder sig eller er bange. Siden mad gjorde svære tider lettere.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Gartner:** bærer frø hen til åben jord. Siden mange gode måltider fra planter.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Blid kæmpe:** slår aldrig en norn og holder sig nær en, det kan lide. Siden en norn var sød i barndommen. (Kun grendler.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Håndsky:** holder sig væk fra hånden. Siden hånden gav for mange dask.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Vandskræk:** holder sig langt fra vand. Siden væsnet var ved at drukne.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Bærer nag:** tilgiver aldrig den, der gjorde det fortræd, og holder sig væk. Siden ét væsen gjorde ondt mere end én gang.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Hjemmefødning:** vender tilbage til samme plet hver nat. Siden en tryg og mæt barndom dér.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Giftekniv:** tager et ensomt væsen i hånden, så det kan møde et andet. Siden en lang ensomhed, der så fik ende.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**Sørgende:** vender tilbage til stedet, hvor en, det elskede, døde. Siden en elsket døde dér.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Yndlingslegetøj:** har et stykke legetøj, det holder allermest af, og vender hele tiden tilbage til det. Fordi det blev leget så meget med som barn.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Fredsmægler:** træder ind mellem to, der slås. Siden en opvækst omgivet af slagsmål.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Håndens yndling:** kommer hen til hånden, når den er tæt på og holder stille. Siden hånden så tit kildede væsnet som lille.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Kæledyrsejer:** har et lille dyr, det passer. Siden det gav godt selskab.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Sømand:** elsker både, balloner og ubåde. Siden flere gode ture.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Skygge:** følger i hælene på en ven. Siden den ven gang på gang gav trøst.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Overtroisk:** bliver ved med at gøre det, det gjorde lige før noget godt skete. Siden den dag, det så ud til at give held.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	Hvert væsens hjerne vokser mest, mens væsnet er ungt, og det, der vokser frem, bliver. Et kvikt væsen lærer ord, og hvad ting gør, hurtigere hele livet. Et forsømt lærer langsommere, men det lærer stadig.
 What helps it grow
 	Hvad der hjælper den med at vokse
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Samtale.** Tal *med* et ungt væsen: sig noget til det, tæt på eller med dets navn, og giv det tid til at svare, eller svar, når det taler. En samtale tæller tre gange så meget som tale, det ikke svarer på, og snak, det kun hører i forbifarten, tæller slet ikke. Andre væsner, der taler med det, tæller også.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Samtale.** Tal med et ungt væsen: sig noget til det, tæt på eller med dets navn, og giv det tid til at svare, eller svar, når det taler. En samtale tæller tre gange så meget som tale, det ikke svarer på, og snak, det kun hører i forbifarten, tæller slet ikke. Andre væsner, der taler med det, tæller også.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Omsorg.** Kildren, fra dig eller fra de voksne, der passer de unge, betyder lige så meget som tale for en baby, halvt så meget for et barn og kun lidt derefter.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	Når grænsen for antallet af væsner er nået, venter æg på plads, og grendlers og ettiners æg kommer kun først, så længe der lever få af dem.
 Nursing
 	Amning
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Hvor amning er slået til (se *Slå det til* nedenfor, og altid for Kai Norns), ammer en mor sin egen baby, fra den dag babyen klækkes, til babyen bliver et barn. Når babyen er sulten, går den hen til sin mor, sætter sig tæt op ad hende, vender sig mod hende og dier, og moren sidder stille, mens den spiser. Mælken kommer fra morens egen krop: en ammende mor bliver mere sulten, og en mor, der ikke har mere i sig, har ingen mælk at give. Hvert måltid trøster også babyen lidt.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Hvor amning er slået til (se Slå det til nedenfor, og altid for Kai Norns), ammer en mor sin egen baby, fra den dag babyen klækkes, til babyen bliver et barn. Når babyen er sulten, går den hen til sin mor, sætter sig tæt op ad hende, vender sig mod hende og dier, og moren sidder stille, mens den spiser. Mælken kommer fra morens egen krop: en ammende mor bliver mere sulten, og en mor, der ikke har mere i sig, har ingen mælk at give. Hvert måltid trøster også babyen lidt.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Nærende mælk** er et gen, der bestemmer, hvor meget mælk et væsen giver. Uden kopier (de fleste væsner) er mælken et beskedent supplement til fast føde, med én kopi er der mere, og med to kopier er der så meget, at en baby kan leve af det. Det nedarves ligesom farvegenerne, en kopi fra hver forælder, og fanen Krop i [[Health Kit|Sundhedskittet]] viser det.
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	Enhver baby kan stadig få mad fra babymælksautomaten ved siden af rugemaskinen.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	En diende baby laver en blød suttelyd, hver slags på sin egen måde.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Slå det til:** i Indstillinger er der et felt for *Amning* til hver af norner, grendler og ettiner (for denne verden), og alle er uden flueben fra begyndelsen. Babyer, hvis gener kræver mælk, såsom Kai Norns, ammes altid. Sæt flueben ved en slags, så ammer alle mødre og fædre af den slags som beskrevet her. Uden flueben lever de andre babyer af den slags af fast føde og babymælksautomaten, som i Creatures 2.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Slå det til:** i Indstillinger er der et felt for Amning til hver af norner, grendler og ettiner (for denne verden), og alle er uden flueben fra begyndelsen. Babyer, hvis gener kræver mælk, såsom Kai Norns, ammes altid. Sæt flueben ved en slags, så ammer alle mødre og fædre af den slags som beskrevet her. Uden flueben lever de andre babyer af den slags af fast føde og babymælksautomaten, som i Creatures 2.
 Helping
 	At hjælpe til
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Ettiner** har også et sind af samme slags og deres egen dialekt. Når ingen er i live, lægger æggemaskinen ved vulkanen et af deres æg (eller mens der lever færre end **Ettiner, som spillet udklækker ad gangen**, samme sted).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	Spillets grendler og ettiner kommer parvis: der klækkes altid det køn, som deres slags har færrest af, på skift, når der er lige mange, og ingen klækkes, så længe der lever så mange, som du har valgt.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Grendler og ettiner vokser op fra babyer ligesom norner og skrumper lidt, når de bliver ældgamle. Når grænsen for antallet af væsner er nået, kommer deres æg først, så længe der lever få af deres art, og derefter venter de på plads, ligesom norners æg gør (se [[Breeding and eggs|Avl og æg]]). I [[Hatchery|Rugeriet]] har alle tre slags deres egne hylder. Hvad hver slags gør, står i [[Grendel and ettin personalities|Grendel- og ettinpersonligheder]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Grendler og ettiner vokser op fra babyer ligesom norner og skrumper lidt, når de bliver ældgamle. Når grænsen for antallet af væsner er nået, kommer deres æg først, så længe der lever få af deres art, og derefter venter de på plads, ligesom norners æg gør (se [[Breeding and eggs|Avl og æg]]). I [[Hatchery|Rugeriet]] har norner, grendler og ettiner hver deres egne hylder. Hvad hver slags gør, står i [[Grendel and ettin personalities|Grendel- og ettinpersonligheder]].
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,7 +2718,7 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Væsnets liv går videre i en tiendedel af tempoet: det ældes, og kroppen arbejder, ti gange så langsomt, og det samme gælder tiden, der er tilbage af det, væsnet allerede bærer. Det vokser ind i sin næste livsfase i skabet, når tiden kommer, og et meget gammelt væsen kan dø af alderdom derinde og efterlade et lig, som Kryolab kan vække. Sindet venter, sygdom venter, og et æg, væsnet bærer på, venter også. Andre kan hverken se, høre eller lugte det.
 Opening the Cryolab
 	Kryolab åbnes
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
 	Klik på det frosne skab eller på snefnugget på værktøjslinjen (hold markøren over det for at se, hvorfor det ikke vil åbne), eller vælg Kryolab i menuen Værktøjer. Det kan kun åbnes, mens et væsen er frosset, og lukker, når væsnet lukkes ud.
 Choosing a change
 	Vælg en forandring
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	En opskrift ændrer, hvordan væsnet lugter for andre, og hvordan det reagerer på det, det selv lugter. Hver har nogle få valg, som står her efter, hvad den gør. **Vis reglerne** viser de linjer, væsnet får. Opskrifter varer ved, går i arv og kan fortrydes som enhver anden forandring.
 Presence:
 	Udstråling:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Alle holder sig væk, og væsnet bliver ensomt. **Rovdyraura.** Andre lugter fare på dette væsen: de går af vejen for det og bliver bange, når det kommer tæt på. *Hvor kraftigt:* stærk eller svag. *Hvem der flygter:* alle væsner, væsnets egen slags eller andre slags.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	At berolige andre koster: væsnet tager noget af den stress på sig, som det lindrer. **Beroligende udstråling.** En beroligende duft hænger om væsnet, mens det er vågent, og dem i nærheden bliver mindre bange og mærker mindre smerte. *Hvor kraftigt:* stærk eller blid. *De bange:* søger hen til væsnet eller bliver, hvor de er.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	Det går begge veje: væsnet smittes også af humøret hos dem i nærheden. **Smittende humør.** Når væsnet er bange eller rasende, smitter følelsen af på dem i nærheden, og når det er tilfreds, falder andre til ro af dets gode humør. *Hvilke humører:* frygt, vrede og godt humør, kun frygt, frygt og vrede eller kun godt humør.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Deres egen slags lugter, at noget ikke er helt, som det skal være, og viser dem af og til bort. **Mimicry.** Væsnet afgiver en anden slags duft i stedet for sin egen, og andre reagerer på duften, som om det var en af den slags: ettiner holder sig væk fra en norn, der lugter af grendel. *Dufter som:* en grendel, en ettin eller en norn.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	De, der tjener, forsømmer sig selv, og den, der bliver tjent, bliver doven. **Trælleduft.** De, der lugter dette væsen, følger efter det, bringer det mad og forsvarer det, når det bliver såret. *Hvem der tjener det:* alle væsner eller væsnets egen slags. *Hvor kraftigt:* stærk eller svag. *Fortryllelsen:* aftager efter cirka en times samvær (tid fra hinanden fornyer den) eller aftager aldrig.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Rovdyraura.** Andre lugter fare på dette væsen: de går af vejen for det og bliver bange, når det kommer tæt på. Alle holder sig væk, og væsnet bliver ensomt. Hvor kraftigt: stærk eller svag. Hvem der flygter: alle væsner, væsnets egen slags eller andre slags.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Beroligende udstråling.** En beroligende duft hænger om væsnet, mens det er vågent, og dem i nærheden bliver mindre bange og mærker mindre smerte. At berolige andre koster: væsnet tager noget af den stress på sig, som det lindrer. Hvor kraftigt: stærk eller blid. De bange: søger hen til væsnet eller bliver, hvor de er.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Smittende humør.** Når væsnet er bange eller rasende, smitter følelsen af på dem i nærheden, og når det er tilfreds, falder andre til ro af dets gode humør. Det går begge veje: væsnet smittes også af humøret hos dem i nærheden. Hvilke humører: frygt, vrede og godt humør, kun frygt, frygt og vrede eller kun godt humør.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Mimicry.** Væsnet afgiver en anden slags duft i stedet for sin egen, og andre reagerer på duften, som om det var en af den slags: ettiner holder sig væk fra en norn, der lugter af grendel. Deres egen slags lugter, at noget ikke er helt, som det skal være, og viser dem af og til bort. Dufter som: en grendel, en ettin eller en norn.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Trælleduft.** De, der lugter dette væsen, følger efter det, bringer det mad og forsvarer det, når det bliver såret. De, der tjener, forsømmer sig selv, og den, der bliver tjent, bliver doven. Hvem der tjener det: alle væsner eller væsnets egen slags. Hvor kraftigt: stærk eller svag. Fortryllelsen: aftager efter cirka en times samvær (tid fra hinanden fornyer den) eller aftager aldrig.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Assimilering.** En bakterie, der forvandler andre til bærerens egen race: se nedenfor.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	At lære at værne sig kræver kræfter: væsnet bliver hurtigere træt og sulten. **Skjold.** Hver gang det samme væsen slår, gør det mindre ondt, indtil det næsten ikke gør ondt. Går der en dag uden et slag, må væsnet lære det forfra. Fald, stik og sult gør ondt som altid. *Hvor hurtigt:* hvert slag gør halvt så ondt eller en fjerdedel mindre ondt.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Skjold.** Hver gang det samme væsen slår, gør det mindre ondt, indtil det næsten ikke gør ondt. Går der en dag uden et slag, må væsnet lære det forfra. Fald, stik og sult gør ondt som altid. At lære at værne sig kræver kræfter: væsnet bliver hurtigere træt og sulten. Hvor hurtigt: hvert slag gør halvt så ondt eller en fjerdedel mindre ondt.
 Habits:
 	Vaner:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Væsnet kommer tyndt og meget sultent ud af vinteren. **Årstidsvaner.** Årstiderne påvirker væsnet mere: det tager på om efteråret, sover længe i vinternætterne og putter sig ind til sin egen slags for at få varme i kulden. *Rytme:* stærk eller mild. *Om vinteren:* sover længe og putter sig, sover længe eller putter sig.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Altid på farten, så det tager længere tid at få en anden som ven. **Vandrefugl.** Væsnet bevæger sig væk fra, hvor det har været på det seneste, og bliver rastløst, når det holder sig i ro. *Hvor rastløs:* rastløs eller aldrig i ro.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Årstidsvaner.** Årstiderne påvirker væsnet mere: det tager på om efteråret, sover længe i vinternætterne og putter sig ind til sin egen slags for at få varme i kulden. Væsnet kommer tyndt og meget sultent ud af vinteren. Rytme: stærk eller mild. Om vinteren: sover længe og putter sig, sover længe eller putter sig.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Vandrefugl.** Væsnet bevæger sig væk fra, hvor det har været på det seneste, og bliver rastløst, når det holder sig i ro. Altid på farten, så det tager længere tid at få en anden som ven. Hvor rastløs: rastløs eller aldrig i ro.
 Bonds and care:
 	Bånd og omsorg:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**Prægning.** Når væsnet vågner, knytter det sig til den første, det ser, følger efter den overalt og er ensomt, når de er adskilt. Er det knyttet til hånden, retter det sig endnu mere efter, hvad hånden siger. Går den i arv, knytter hver baby sig til den første, den ser, når den klækkes. *Knytter sig til:* den første, væsnet ser, det første væsen eller hånden. *Hvor stærkt:* stærkt eller mildt.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Når man plejer de syge, smittes man nu og da selv. **Helbreder.** Helbrederen opsøger de syge, de sårede, de unge og de gamle, trøster dem og bringer dem mad eller den helbredende frugt, når helbrederen ved, hvad den gør. Helbrederens berøring lindrer smerte og kurerer nu og da en sygdom. (Det er ikke lynets evne Helbredende berøring, som kurerer de syge tæt ved.) *Hvem det plejer:* alle slags eller helbrederens egen slags. *Berøringen:* helbreder eller trøster kun.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	At holde vagt slider: væsnet bliver hurtigere træt og sulten, og slagsmål gør mere ondt. **Vogter.** Den, der gør en baby eller et barn fortræd, bærer en duft i et halvt minut, og vogteren går efter synderen og slår løs, uanset størrelsen. *Hvis unger:* vogterens egen slags eller alle slags. *Ind imellem:* vogteren holder sig nær de unge eller går sine egne veje.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	Smerten deles også: når en i sværmen bliver såret, mærker dem i nærheden lidt af det. **Sværmbevidsthed.** Væsnet begynder en sværm, og væsnerne i en sværm lærer af hinandens oplevelser uden at se dem: når et finder ud af, at en slags mad stiller sulten, begynder de andre at forvente det samme, og når et bliver såret af noget, bliver de andre på vagt over for det. Et kys mellem et medlem og et væsen uden sværm henter det væsen ind med den tid, sværmbevidstheden har tilbage, og går den i arv, bliver en familie til én sværm. To sværme smelter aldrig sammen. Listen »Gælder nu« nævner, hvis sværm det er, og en bikagecelle vises over hovedet på hver af dem i sværmens egen farve. *Rækkevidde:* så langt medlemmernes duft når, eller hele verdenen. *Et kys optager:* væsnets egen slags eller alle slags.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**Prægning.** Når væsnet vågner, knytter det sig til den første, det ser, følger efter den overalt og er ensomt, når de er adskilt. Er det knyttet til hånden, retter det sig endnu mere efter, hvad hånden siger. Går den i arv, knytter hver baby sig til den første, den ser, når den klækkes. Knytter sig til: den første, væsnet ser, det første væsen eller hånden. Hvor stærkt: stærkt eller mildt.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Helbreder.** Helbrederen opsøger de syge, de sårede, de unge og de gamle, trøster dem og bringer dem mad eller den helbredende frugt, når helbrederen ved, hvad den gør. Helbrederens berøring lindrer smerte og kurerer nu og da en sygdom. (Det er ikke lynets evne Helbredende berøring, som kurerer de syge tæt ved.) Når man plejer de syge, smittes man nu og da selv. Hvem det plejer: alle slags eller helbrederens egen slags. Berøringen: helbreder eller trøster kun.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Vogter.** Den, der gør en baby eller et barn fortræd, bærer en duft i et halvt minut, og vogteren går efter synderen og slår løs, uanset størrelsen. At holde vagt slider: væsnet bliver hurtigere træt og sulten, og slagsmål gør mere ondt. Hvis unger: vogterens egen slags eller alle slags. Ind imellem: vogteren holder sig nær de unge eller går sine egne veje.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Sværmbevidsthed.** Væsnet begynder en sværm, og væsnerne i en sværm lærer af hinandens oplevelser uden at se dem: når et finder ud af, at en slags mad stiller sulten, begynder de andre at forvente det samme, og når et bliver såret af noget, bliver de andre på vagt over for det. Et kys mellem et medlem og et væsen uden sværm henter det væsen ind med den tid, sværmbevidstheden har tilbage, og går den i arv, bliver en familie til én sværm. To sværme smelter aldrig sammen. Listen »Gælder nu« nævner, hvis sværm det er, og en bikagecelle vises over hovedet på hver af dem i sværmens egen farve. Smerten deles også: når en i sværmen bliver såret, mærker dem i nærheden lidt af det. Rækkevidde: så langt medlemmernes duft når, eller hele verdenen. Et kys optager: væsnets egen slags eller alle slags.
 Assimilation
 	Assimilering
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	Et væsen, der får Assimilering, bærer en bakterie, der forvandler andre til væsnets egen race. Den smitter ved berøring og ved nys til væsner af enhver slags: en grendels bakterie forvandler en norn til grendlens race. Et væsen, der allerede har den race, kan ikke smittes. Et smittet væsen forandres en kropsdel ad gangen: halen, armene, benene, kroppen og til sidst hovedet. Mens det forandres, nyser det. Når alle dele er forandret, ændres generne også: væsnet beholder sit navn og sine minder, men ungerne bliver født med den race, det er forvandlet til (avlet ligesom alle andre gener, så en mage af en anden race har også noget at skulle have sagt). Fra den første forandrede del falder sindet under fortryllelsen: væsnet følger den, der forvandlede det, bringer den mad og forsvarer den, når den bliver såret, stærkere for hver del.
-*How fast:* a part each game day, every few minutes, or each season.
-	*Hvor hurtigt:* en del pr. spildag, med få minutters mellemrum eller pr. årstid.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Det spredes:* ved berøring og nys, kun ved berøring eller ved slag (halvdelen af de gange, bæreren slår nogen, og ingen nyser).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Hvem smitter videre:* det væsen, der fik den, og alle, det forvandler, eller kun det væsen, der fik den.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Antistoffer:* den kan ikke bekæmpes, eller kroppen bekæmper bakterien, som den bekæmper en sygdom. Når antistofferne først er der, standser forandringen, hvor den er, og antistofferne holder bakterien væk, så længe de varer.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Deres sind:* de forvandlede tjener bæreren eller beholder deres eget sind.
+How fast: a part each game day, every few minutes, or each season.
+	Hvor hurtigt: en del pr. spildag, med få minutters mellemrum eller pr. årstid.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Det spredes: ved berøring og nys, kun ved berøring eller ved slag (halvdelen af de gange, bæreren slår nogen, og ingen nyser).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Hvem smitter videre: det væsen, der fik den, og alle, det forvandler, eller kun det væsen, der fik den.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Antistoffer: den kan ikke bekæmpes, eller kroppen bekæmper bakterien, som den bekæmper en sygdom. Når antistofferne først er der, standser forandringen, hvor den er, og antistofferne holder bakterien væk, så længe de varer.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Deres sind: de forvandlede tjener bæreren eller beholder deres eget sind.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Så længe den varer:** bakterien lever lige så længe som opskriften. Når opskriften løber ud, eller bæreren dør, går forandringen i stå, og sindene er deres egne igen, men det, der er forandret, bliver ved med at være det. Et frosset væsen forandres ikke og smitter ikke.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

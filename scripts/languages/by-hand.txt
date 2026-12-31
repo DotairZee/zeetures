@@ -452,7 +452,6 @@ sleepiness
 east
 west
 middle
-arrived grew too strong
 done {1#} times to this kind of thing
 done {1#} time to this kind of thing
 Pushing them most: {1}
@@ -603,3 +602,4 @@ Türkçe (Turkish)
 Українська (Ukrainian)
 Tiếng Việt (Vietnamese)
 简体中文 (Simplified Chinese)
+landed

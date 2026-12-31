@@ -6249,8 +6249,8 @@ Aloof
 	Distanziert
 Easygoing
 	Sanftmütig
-Steady
-	Beständig
+Composed
+	Nervenstark
 Flighty
 	Sprunghaft
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Hitzköpfig
 Reactive
 	Reizbar
+Steady
+	Beständig
 Less fear, and more drawn to the new and to strangers.
 	Weniger Angst, und Neues und Fremde ziehen es stärker an.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Sprachverlauf:
 Nothing said yet
 	Noch nichts gesagt
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Sprachverlauf: was du zuletzt gesagt hast; die angezeigte Zeile wird mit Sagen und Strg+S wiederholt.\nWähle eine ältere Zeile, damit sie als nächste gesagt wird.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Sprachverlauf: was du zuletzt gesagt hast; die angezeigte Zeile wird mit Sagen wiederholt.\nWähle eine ältere Zeile, damit sie als nächste gesagt wird.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Sprachverlauf: was du zuletzt gesagt hast; die angezeigte Zeile wird mit Sagen und {1} wiederholt.\nWähle eine ältere Zeile, damit sie als nächste gesagt wird.
 Say
 	Sagen
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Mit Haken wächst ein im Wasser liegendes Norn-Ei und schlüpft dort, und das Baby muss selbst aus dem Wasser finden.\nOhne Haken wartet es auf trockenes Land, bevor es wächst, wie in Creatures 2. Für diese Welt.
 Nursing:
 	Stillen:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Mit Haken stillen Norn-Mütter ihre Babys selbst, und Norn-Väter stillen Babys, deren Mutter nicht da ist.\nOhne Haken werden nur Norn-Babys gestillt, deren Gene Milch brauchen, etwa Kai Norns; die anderen leben von\nfester Nahrung und dem Babymilch-Automaten, wie in Creatures 2. Für diese Welt. Siehe Hilfe > Stillen.\n(Geats, eine vierte Art, die nur wenige Pakete nutzen, richten sich nach den Norns.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Mit Haken stillen Grendel-Mütter ihre Babys selbst, und Grendel-Väter stillen Babys, deren Mutter nicht da ist.\nOhne Haken werden nur Grendel-Babys gestillt, deren Gene Milch brauchen, etwa Kai Norns; die anderen leben von\nfester Nahrung und dem Babymilch-Automaten, wie in Creatures 2. Für diese Welt. Siehe Hilfe > Stillen.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Mit Haken stillen Ettin-Mütter ihre Babys selbst, und Ettin-Väter stillen Babys, deren Mutter nicht da ist.\nOhne Haken werden nur Ettin-Babys gestillt, deren Gene Milch brauchen, etwa Kai Norns; die anderen leben von\nfester Nahrung und dem Babymilch-Automaten, wie in Creatures 2. Für diese Welt. Siehe Hilfe > Stillen.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Mit Haken stillen Norn-Mütter ihre Babys selbst, und Norn-Väter stillen Babys, deren Mutter nicht da ist.\nOhne Haken werden nur Norn-Babys gestillt, deren Gene Milch brauchen, etwa Kai Norns; die anderen leben von\nfester Nahrung und dem Babymilch-Automaten, wie in Creatures 2. Für diese Welt. Siehe Hilfe > Fortpflanzung und Eier.\n(Geats, eine vierte Art, die nur wenige Pakete nutzen, richten sich nach den Norns.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Mit Haken stillen Grendel-Mütter ihre Babys selbst, und Grendel-Väter stillen Babys, deren Mutter nicht da ist.\nOhne Haken werden nur Grendel-Babys gestillt, deren Gene Milch brauchen, etwa Kai Norns; die anderen leben von\nfester Nahrung und dem Babymilch-Automaten, wie in Creatures 2. Für diese Welt. Siehe Hilfe > Fortpflanzung und Eier.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Mit Haken stillen Ettin-Mütter ihre Babys selbst, und Ettin-Väter stillen Babys, deren Mutter nicht da ist.\nOhne Haken werden nur Ettin-Babys gestillt, deren Gene Milch brauchen, etwa Kai Norns; die anderen leben von\nfester Nahrung und dem Babymilch-Automaten, wie in Creatures 2. Für diese Welt. Siehe Hilfe > Fortpflanzung und Eier.
 The collective assimilates:
 	Das Kollektiv assimiliert:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Mit Haken macht ein Schlag von einem aus dem Kollektiv (Borg Norns und alle Wesen mit ihren Genen) einen Ettin zu einem von ihnen.\nOhne Haken ist es nur ein Schlag. Für diese Welt. Siehe Hilfe > Rassen, Objekte und Genome.
 Creatures can swim
 	Wesen können schwimmen
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Mit Haken schwimmen Wesen in tiefem Wasser und lernen, es gut zu können, und der Verbcomputer lehrt „swim“.\nOhne Haken sinken sie und laufen über den Grund, solange ihre Luft reicht, wie in Creatures 2. Ans Wasser angepasste Rassen schwimmen trotzdem.\nFür diese Welt. Siehe Hilfe > Wasser und Schwimmen.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Mit Haken schwimmen Wesen in tiefem Wasser und lernen, es gut zu können, und der Verbcomputer lehrt „swim“.\nOhne Haken sinken sie und laufen über den Grund, solange ihre Luft reicht, wie in Creatures 2. Ans Wasser angepasste Rassen schwimmen trotzdem.\nFür diese Welt. Siehe Hilfe > Was Wesen brauchen.
 Creatures hold hands
 	Wesen halten Händchen
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	wurde gerufen
 looked when called
 	sah beim Rufen hin
+got there
+	angekommen
+did not take off
+	nicht losgeflogen
+stopped at the water
+	am Wasser angehalten
+did not get there
+	nicht dort angekommen
 {1} grew too strong
 	{1} wurde zu stark
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	Westen
 middle
 	Mitte
-arrived grew too strong
-	angekommen
 done {1#} times to this kind of thing
 	{1} Mal mit so etwas gemacht
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (Vietnamesisch)
 简体中文 (Simplified Chinese)
 	简体中文 (Chinesisch, vereinfacht)
+landed
+	gelandet
 
 @ Breed Builder
 Company

@@ -347,7 +347,19 @@ std::string outcomeWhy(const MindView::Outcome& oc) {
 		return "was called";
 	if (oc.why == "looked")
 		return "looked when called";
-	return oc.why + " grew too strong";
+	if (oc.why == "arrived")
+		return "got there";
+	if (oc.why == "landed")
+		return "landed";
+	if (oc.why == "did not set off")
+		return "did not take off";
+	if (oc.why == "water ahead")
+		return "stopped at the water";
+	if (oc.why == "swam there")
+		return "swam there";
+	if (oc.why == "did not swim there")
+		return "did not get there";
+	return oc.why + " grew too strong"; // (a need)
 }
 
 // How its last few choices turned out (newest first): what it did, when and

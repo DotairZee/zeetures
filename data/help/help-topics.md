@@ -295,7 +295,7 @@ The hand is you, as far as creatures know. They can see it, hear it, be touched 
 
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 
-- **Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+- **Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
 - **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 - **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
 - **They stay as you leave them,** and are saved with the world.
@@ -451,7 +451,7 @@ If you are showing nothing and have not touched them lately, a creature takes th
 
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 
 ### Words mean what was there
 
@@ -782,30 +782,30 @@ A fear is learned from a fright, and wears off if nothing comes of it for long e
 
 What teaches each one is in italics.
 
-- **Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-- **Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-- **Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-- **Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-- **Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-- **Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-- **Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-- **Clingy:** never wants to be alone. *Since a lonely childhood.*
-- **Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-- **Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-- **Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-- **Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-- **Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-- **Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-- **Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-- **Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-- **Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-- **One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-- **Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-- **Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-- **Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-- **Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-- **Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-- **Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
+- **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+- **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+- **Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+- **Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+- **Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+- **Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+- **Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+- **Clingy:** never wants to be alone. Since a lonely childhood.
+- **Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+- **Gardener:** carries seeds to open ground. Since many good meals from plants.
+- **Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+- **Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+- **Hates wet feet:** keeps well away from water. Since they nearly drowned.
+- **Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+- **Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+- **Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+- **Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+- **One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+- **Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+- **Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+- **Pet-keeper:** has one small animal they look after. Since it kept them company.
+- **Sailor:** loves boats, balloons, and submarines. Since several good trips.
+- **Shadow:** follows one friend about. Since that friend comforted them, again and again.
+- **Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
 
 ## Relationships
 
@@ -870,7 +870,7 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 
 ### What helps it grow
 
-- **Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+- **Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
 - **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 - **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
 - **Food.** A hungry, dazed brain builds nothing.
@@ -979,7 +979,7 @@ Creatures avoid their own close kin while there is anyone else. In a world with 
 
 ### Nursing
 
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
 
 - **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 - **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -987,7 +987,7 @@ Where nursing is on (see *Switching it on* below, and always for Kai Norns), a m
 - **Kai Norns** (genome by Lis Morris, pictures by Wafuru) cannot digest solid food until they are children, and only a Kai Norn's milk feeds them. A Kai baby nursed by anyone else is comforted but not fed, so a Kai orphan needs a Kai father or the Baby's Milk vendor. Kai Norns hatch with two copies of Rich milk, and two of **Milk-seeking**. A Kai mother turns broody and stops coming into season when their baby hatches, not when they lay, and nurses for about twenty minutes of play, about as long as the baby stays a baby. While it lasts, they keep close to their baby, and closer the hungrier the baby is. If no milk is to be had anywhere near, a Kai baby eats solid food to quiet their hunger, but gets nothing from it until they are a child, and lives on what they hatched with.
 - Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 - A nursing baby makes a soft suckling sound, each kind in their own way.
-- **Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+- **Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
 
 ### Helping
 
@@ -1148,7 +1148,7 @@ Creatures 2 names 156 chemicals (four of them only "unknown toxin") and leaves 1
 
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
 
 ## Grendel and ettin personalities
 
@@ -1954,7 +1954,7 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 
 ### Opening the Cryolab
 
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
 
 ### Choosing a change
 
@@ -1985,35 +1985,35 @@ A recipe changes how the creature smells to others, and how they answer what the
 
 Presence:
 
-- Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-- Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-- It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-- Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-- Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
+- **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+- **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+- **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+- **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+- **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
 - **Assimilation.** A germ that turns others into the carrier's own breed: see below.
-- Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
+- **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
 
 Habits:
 
-- They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-- Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
+- **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+- **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
 
 Bonds and care:
 
-- **Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-- Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-- Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-- They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
+- **Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+- **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+- **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+- **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 
 ### Assimilation
 
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 
-- *How fast:* a part each game day, every few minutes, or each season.
-- *It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-- *Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-- *Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-- *Their minds:* the turned serve the carrier, or keep their own minds.
+- How fast: a part each game day, every few minutes, or each season.
+- It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+- Who passes it on: the one given it and every creature they turn, or the one given it alone.
+- Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+- Their minds: the turned serve the carrier, or keep their own minds.
 
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 

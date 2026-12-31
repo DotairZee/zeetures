@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Как запереть двери и выключить лифты
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Щёлкните правой кнопкой по двери, лифту, лодке, подводной лодке или телепорту, и появится меню с одним пунктом.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Двери: «Запереть».** Запертая дверь не открывается никому, даже на ваши щелчки, пока вы её не отопрёте. Открытая дверь сначала закрывается. Две двери шлюза запираются вместе: это причал подводной лодки, шлюз западного моря и два шлюза вулкана. Если запереть двери подводной лодки, гренделевская сторона будет отрезана от моря.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Двери: «Запереть».** Запертая дверь не открывается никому, даже на ваши щелчки, пока вы её не отопрёте. Открытая дверь сначала закрывается. Две двери шлюза запираются вместе: один шлюз у причала подводной лодки, один в западном море и два у вулкана. Если запереть двери подводной лодки, гренделевская сторона будет отрезана от моря.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Лифты, транспорт и телепорты: «Выключить».** Они остаются на месте, и кнопки их вызова ничего не делают, пока вы их снова не включите. Тот, что уже в пути, сначала прибудет.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,7 +654,7 @@ Learning to talk
 	Как учатся говорить
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Существа учатся говорить так, как это на самом деле происходит с детьми и группами людей. Здесь рассказано как — сверх того, что есть в разделе [[Talking to creatures]]. Одну часть можно отключить: это настройка «Слова могут забываться» в меню «Файл > Настройки > Существа», под заголовком «Язык» (см. ниже).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 	Всё это опирается на исследования того, как дети учатся говорить и как у групп появляются общие слова; источники указаны в «Справка > О Zeetures», в разделе «Наука за Zeetures».
 Words mean what was there
 	Слова значат то, что было перед глазами
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Причуды, приобретённые в жизни
 What teaches each one is in italics.
 	Курсивом указано, после чего появляется каждая.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Боится высоты:** держится подальше от обрывов и высоких мест. *После неудачного падения.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Боится лифтов:** старается не пользоваться лифтом. *С тех пор, как там случилась беда или напал страх.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Боится темноты:** ночью нужны свет и компания. *С тех пор, как ночью случилась беда или напал страх.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Боится грома:** во время грозы прячется в укрытии. *С тех пор, как совсем рядом ударила молния.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Боится пчёл:** убегает от пчёл и всего, что жалит. *С тех пор, как кто-то ужалил.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Телохранитель:** держится возле друга и заступается за него. *С тех пор, как на глазах досталось другу.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Боксёр:** вымещает злость на боксёрской груше. *Ведь груша не раз помогала успокоиться.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**Прилипала:** ни за что не хочет оставаться в одиночестве. *После одинокого детства.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Заедает горе:** ест, когда одиноко, скучно или страшно. *Ведь еда помогала пережить трудные времена.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Садовник:** относит семена на открытую землю. *После многих вкусных обедов из растений.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Добрый великан:** никогда не бьёт норнов и держится возле того, который нравится. *Ведь один норн по-доброму обошёлся с ним в детстве.* (Только грендели.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Боится руки:** держится от руки подальше. *Ведь рука слишком часто шлёпала.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Боится намокнуть:** держится подальше от воды. *С тех пор, как чуть не случилось утонуть.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Помнит обиды:** никогда не прощает обидчика и держится от него подальше. *Ведь одно существо обижало не один раз.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Домосед:** каждую ночь возвращается на одно и то же место. *Ведь там прошло спокойное и сытое детство.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Сват:** берёт одинокое существо за руку и ведёт знакомить с другим. *После долгого одиночества, которое наконец кончилось.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**Скорбит:** возвращается туда, где умер кто-то любимый. *С тех пор, как там умер кто-то любимый.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Верность игрушке:** есть любимая игрушка, к которой это существо всегда возвращается. *Ведь в детстве с ней было столько игр.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Миротворец:** встаёт между дерущимися. *Ведь детство прошло среди драк.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Любимец руки:** подходит к руке всякий раз, когда она рядом и не движется. *Ведь в детстве рука так часто щекотала.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Держит питомца:** ухаживает за одним маленьким животным. *Ведь он составлял компанию.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Моряк:** любит лодки, воздушные шары и подводные лодки. *После нескольких удачных поездок.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Тень:** ходит следом за одним другом. *Ведь этот друг не раз приносил утешение.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Верит в приметы:** повторяет то, что делалось прямо перед чем-то хорошим. *С того дня, когда это будто принесло удачу.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Боится высоты:** держится подальше от обрывов и высоких мест. После неудачного падения.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Боится лифтов:** старается не пользоваться лифтом. С тех пор, как там случилась беда или напал страх.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Боится темноты:** ночью нужны свет и компания. С тех пор, как ночью случилась беда или напал страх.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Боится грома:** во время грозы прячется в укрытии. С тех пор, как совсем рядом ударила молния.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Боится пчёл:** убегает от пчёл и всего, что жалит. С тех пор, как кто-то ужалил.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Телохранитель:** держится возле друга и заступается за него. С тех пор, как на глазах досталось другу.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Боксёр:** вымещает злость на боксёрской груше. Ведь груша не раз помогала успокоиться.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**Прилипала:** ни за что не хочет оставаться в одиночестве. После одинокого детства.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Заедает горе:** ест, когда одиноко, скучно или страшно. Ведь еда помогала пережить трудные времена.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Садовник:** относит семена на открытую землю. После многих вкусных обедов из растений.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Добрый великан:** никогда не бьёт норнов и держится возле того, который нравится. Ведь один норн по-доброму обошёлся с ним в детстве. (Только грендели.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Боится руки:** держится от руки подальше. Ведь рука слишком часто шлёпала.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Боится намокнуть:** держится подальше от воды. С тех пор, как чуть не случилось утонуть.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Помнит обиды:** никогда не прощает обидчика и держится от него подальше. Ведь одно существо обижало не один раз.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Домосед:** каждую ночь возвращается на одно и то же место. Ведь там прошло спокойное и сытое детство.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Сват:** берёт одинокое существо за руку и ведёт знакомить с другим. После долгого одиночества, которое наконец кончилось.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**Скорбит:** возвращается туда, где умер кто-то любимый. С тех пор, как там умер кто-то любимый.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Верность игрушке:** есть любимая игрушка, к которой это существо всегда возвращается. Ведь в детстве с ней было столько игр.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Миротворец:** встаёт между дерущимися. Ведь детство прошло среди драк.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Любимец руки:** подходит к руке всякий раз, когда она рядом и не движется. Ведь в детстве рука так часто щекотала.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Держит питомца:** ухаживает за одним маленьким животным. Ведь он составлял компанию.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Моряк:** любит лодки, воздушные шары и подводные лодки. После нескольких удачных поездок.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Тень:** ходит следом за одним другом. Ведь этот друг не раз приносил утешение.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Верит в приметы:** повторяет то, что делалось прямо перед чем-то хорошим. С того дня, когда это будто принесло удачу.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	Мозг каждого существа растёт больше всего в юности, и выросшее остаётся. Развитый мозг всю жизнь быстрее усваивает слова и действие вещей; запущенный учится медленнее, но всё же учится.
 What helps it grow
 	Что помогает ему расти
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Беседы.** Разговаривайте *с* юным существом: обращайтесь к нему, когда оно рядом, или по имени и давайте время ответить или отвечайте, когда говорит оно. Беседа ценится втрое выше, чем слова, на которые не отвечают, а случайно услышанный разговор не в счёт. Разговоры других существ с ним тоже считаются.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Беседы.** Разговаривайте с юным существом: обращайтесь к нему, когда оно рядом, или по имени и давайте время ответить или отвечайте, когда говорит оно. Беседа ценится втрое выше, чем слова, на которые не отвечают, а случайно услышанный разговор не в счёт. Разговоры других существ с ним тоже считаются.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Забота.** Щекотка, ваша или от взрослых, ухаживающих за молодыми, значит для малыша столько же, сколько разговоры, для ребёнка вдвое меньше, а потом совсем мало.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	Когда достигнут предел числа существ, яйца ждут, пока освободится место; яйца гренделей и эттинов проходят вперёд, только пока тех и других мало.
 Nursing
 	Вскармливание
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Там, где вскармливание включено (см. *Как включить* ниже; у Kai Norns оно есть всегда), мать кормит молоком своего малыша со дня, когда он вылупился, до тех пор, пока он не станет ребёнком. Проголодавшись, малыш идёт к матери, устраивается вплотную к ней, поворачивается мордочкой и сосёт, а мать не двигается, пока он ест. Молоко берётся из тела самой матери: кормящая мать сильнее хочет есть, а когда в ней ничего не остаётся, молока она дать не может. Каждое кормление ещё и немного утешает малыша.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Там, где вскармливание включено (см. Как включить ниже; у Kai Norns оно есть всегда), мать кормит молоком своего малыша со дня, когда он вылупился, до тех пор, пока он не станет ребёнком. Проголодавшись, малыш идёт к матери, устраивается вплотную к ней, поворачивается мордочкой и сосёт, а мать не двигается, пока он ест. Молоко берётся из тела самой матери: кормящая мать сильнее хочет есть, а когда в ней ничего не остаётся, молока она дать не может. Каждое кормление ещё и немного утешает малыша.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Жирное молоко** — это ген, определяющий, сколько молока даёт существо. Без копий (так у большинства существ) молоко — лишь скромная прибавка к твёрдой пище; с одной копией его больше; с двумя копиями малыш может жить на одном молоке. Ген наследуется так же, как гены цвета, по одной копии от каждого родителя, и показан на вкладке «Тело» в [[Health Kit|Наборе медика]].
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	Любого малыша по-прежнему можно кормить из автомата детского молока рядом с инкубатором.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	Сосущий малыш тихонько причмокивает, каждый вид по-своему.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Как включить:** в настройках есть по флажку *Вскармливание* для норнов, гренделей и эттинов (для этого мира), и поначалу все они сняты. Малышей, чьим генам нужно молоко, например Kai Norns, кормят молоком всегда. Установите флажок для какого-то вида, и все матери и отцы этого вида будут кормить так, как описано здесь; без флажка остальные малыши этого вида живут на твёрдой пище и автомате детского молока, как в Creatures 2.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Как включить:** в настройках есть по флажку Вскармливание для норнов, гренделей и эттинов (для этого мира), и поначалу все они сняты. Малышей, чьим генам нужно молоко, например Kai Norns, кормят молоком всегда. Установите флажок для какого-то вида, и все матери и отцы этого вида будут кормить так, как описано здесь; без флажка остальные малыши этого вида живут на твёрдой пище и автомате детского молока, как в Creatures 2.
 Helping
 	Помощь
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Эттины** тоже обладают разумом того же типа и своим диалектом. Когда в живых нет ни одного, яичная машина у вулкана откладывает их яйцо (или пока их живёт меньше, чем задано в **Сколько эттинов игра выводит за раз**, там же).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	Грендели и эттины самой игры появляются парами: каждый новый вылупляется того пола, которого у этого вида меньше, а при равенстве полы чередуются, и никто не вылупляется, пока их живёт столько, сколько вы задали.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Грендели и эттины вырастают из малышей, как норны, а в дряхлости немного уменьшаются. Когда достигнут предел числа существ, их яйца идут первыми, пока представителей их вида мало; после этого они ждут места, как яйца норнов (см. [[Breeding and eggs]]). В [[Hatchery|Питомнике]] у всех трёх видов есть свои полки. Чем отличается каждый вид, рассказано в разделе [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Грендели и эттины вырастают из малышей, как норны, а в дряхлости немного уменьшаются. Когда достигнут предел числа существ, их яйца идут первыми, пока представителей их вида мало; после этого они ждут места, как яйца норнов (см. [[Breeding and eggs]]). В [[Hatchery|Питомнике]] у норнов, гренделей и эттинов свои отдельные полки. Чем отличается каждый вид, рассказано в разделе [[Grendel and ettin personalities]].
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,7 +2718,7 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Жизнь замороженного идёт в десять раз медленнее: в десять раз медленнее оно стареет и работает тело, и так же медленно тает время всего, что уже действует на существо. Когда придёт срок, оно перейдёт в следующую стадию жизни прямо в камере, а очень старое может там умереть от старости, оставив тело, которое Криолаборатория может воскресить. Разум ждёт, болезнь ждёт, и яйцо, которое носит существо, ждёт вместе с ним. Другие его не видят, не слышат и не чуют.
 Opening the Cryolab
 	Как открыть Криолабораторию
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
 	Щёлкните по камере с замороженным существом или по снежинке на панели инструментов (задержите на ней указатель, чтобы узнать, почему она не открывается) либо выберите Криолабораторию в меню «Инструменты». Она открывается, только пока существо заморожено, и закрывается, когда его выпускают.
 Choosing a change
 	Выбор изменения
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	Рецепт меняет то, как существо пахнет для других и как само отзывается на запахи. У каждого есть несколько вариантов, они перечислены здесь после описания; **Показать правила** выводит строки правил, которые получит существо. Рецепты держатся, передаются по наследству и отменяются, как любое другое изменение.
 Presence:
 	Присутствие:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Все держатся подальше, и существо скучает без компании. **Аура хищника.** Другие чуют в этом существе опасность: они сторонятся его и пугаются, когда оно подходит близко. *Сила действия:* сильное или слабое. *Кто убегает:* все существа, свой вид или другие виды.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	Утешать других нелегко: часть чужого стресса существо берёт на себя. **Успокаивающая аура.** Пока существо не спит, вокруг него витает успокаивающий запах, и тем, кто рядом, не так страшно и не так больно. *Сила действия:* сильное или мягкое. *Напуганные:* идут к существу или остаются на месте.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	Это работает в обе стороны: существо тоже перенимает настроение тех, кто рядом. **Заразное настроение.** Когда существо напугано или в ярости, это чувство подхватывают те, кто рядом; когда оно довольно, его бодрость успокаивает окружающих. *Какое настроение:* страх, злость и радость; только страх; страх и злость или только радость.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Сородичи чуют что-то не то и порой прогоняют существо. **Мимикрия.** Существо источает запах другого вида вместо своего, и другие по запаху принимают его за сородича этого вида: эттины сторонятся норна, от которого пахнет гренделем. *Пахнет как:* грендель, эттин или норн.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	Слуги забывают о себе, а тот, кому служат, обленивается. **Подчиняющий запах.** Те, кто почует это существо, ходят за ним, приносят еду и заступаются, когда ему больно. *Кто служит:* все существа или свой вид. *Сила действия:* сильное или слабое. *Чары:* гаснут за час рядом с ним (разлука их обновляет) или не гаснут.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Аура хищника.** Другие чуют в этом существе опасность: они сторонятся его и пугаются, когда оно подходит близко. Все держатся подальше, и существо скучает без компании. Сила действия: сильное или слабое. Кто убегает: все существа, свой вид или другие виды.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Успокаивающая аура.** Пока существо не спит, вокруг него витает успокаивающий запах, и тем, кто рядом, не так страшно и не так больно. Утешать других нелегко: часть чужого стресса существо берёт на себя. Сила действия: сильное или мягкое. Напуганные: идут к существу или остаются на месте.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Заразное настроение.** Когда существо напугано или в ярости, это чувство подхватывают те, кто рядом; когда оно довольно, его бодрость успокаивает окружающих. Это работает в обе стороны: существо тоже перенимает настроение тех, кто рядом. Какое настроение: страх, злость и радость; только страх; страх и злость или только радость.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Мимикрия.** Существо источает запах другого вида вместо своего, и другие по запаху принимают его за сородича этого вида: эттины сторонятся норна, от которого пахнет гренделем. Сородичи чуют что-то не то и порой прогоняют существо. Пахнет как: грендель, эттин или норн.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Подчиняющий запах.** Те, кто почует это существо, ходят за ним, приносят еду и заступаются, когда ему больно. Слуги забывают о себе, а тот, кому служат, обленивается. Кто служит: все существа или свой вид. Сила действия: сильное или слабое. Чары: гаснут за час рядом с ним (разлука их обновляет) или не гаснут.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Ассимиляция.** Микроб, который обращает других в породу носителя: см. ниже.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	Учиться защищаться нелегко: существо быстрее устаёт и хочет есть. **Щит.** С каждым новым ударом от того же обидчика боли всё меньше, пока её почти не остаётся; один день без ударов — и урок придётся учить заново. Падения, укусы и голод мучают как прежде. *Как быстро:* боль с ударом вдвое меньше или на четверть меньше.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Щит.** С каждым новым ударом от того же обидчика боли всё меньше, пока её почти не остаётся; один день без ударов — и урок придётся учить заново. Падения, укусы и голод мучают как прежде. Учиться защищаться нелегко: существо быстрее устаёт и хочет есть. Как быстро: боль с ударом вдвое меньше или на четверть меньше.
 Habits:
 	Привычки:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Из зимы существо выходит худым и очень голодным. **Сезонные привычки.** Сезоны действуют на существо сильнее: осенью оно жиреет, зимними ночами подолгу спит, а в холод жмётся к сородичам, чтобы согреться. *Ритм:* сильный или мягкий. *Зимой:* долго спит и жмётся к своим, долго спит или жмётся к своим.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Вечно в пути, и чтобы с кем-то подружиться, нужно больше времени. **Странник.** Существо уходит оттуда, где недавно было, и не находит себе места, когда стоит. *Непоседливость:* не сидится или всегда в движении.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Сезонные привычки.** Сезоны действуют на существо сильнее: осенью оно жиреет, зимними ночами подолгу спит, а в холод жмётся к сородичам, чтобы согреться. Из зимы существо выходит худым и очень голодным. Ритм: сильный или мягкий. Зимой: долго спит и жмётся к своим, долго спит или жмётся к своим.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Странник.** Существо уходит оттуда, где недавно было, и не находит себе места, когда стоит. Вечно в пути, и чтобы с кем-то подружиться, нужно больше времени. Непоседливость: не сидится или всегда в движении.
 Bonds and care:
 	Узы и забота:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**Запечатление.** Проснувшись, существо привязывается к первому, кого увидит, ходит за ним следом и скучает в разлуке; привязанное к руке, ещё охотнее её слушается. Если это передано по наследству, каждый малыш привязывается к первому, кого увидит, когда вылупится. *Привязывается к:* первому увиденному, первому существу или руке. *Насколько сильно:* сильно или слегка.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Ухаживая за больными, существо порой само заражается. **Целитель.** Целитель спешит к больным, раненым, малым и старым, утешает их и приносит еду или целебный плод, когда уже знает, что тот делает. Прикосновение целителя унимает боль, а порой и излечивает болезнь. (Это не дар молнии «Целебное касание», который лечит больных поблизости.) *За кем ухаживает:* все виды или свой вид. *Прикосновение:* лечит или только утешает.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	Охранять нелегко: существо быстрее устаёт и хочет есть, а драки для него больнее. **Страж.** Кто обидит малыша или ребёнка, полминуты несёт на себе запах; страж гонится за обидчиком и бьёт его, какого бы тот ни был роста. *Чьих малышей:* своего вида или всех видов. *В остальное время:* страж держится возле малышей или живёт по-своему.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	Боль у них тоже общая: когда одному из роя больно, те, кто рядом, чувствуют её отголосок. **Коллективный разум.** Существо создаёт рой, и существа одного роя учатся на опыте друг друга, даже не видя его: когда одно узнаёт, что какая-то еда утоляет голод, остальные ждут того же, а когда одному от чего-то больно, остальные начинают этого остерегаться. Поцелуй между существом из роя и существом без роя принимает того в рой на время, оставшееся у коллективного разума; по наследству вся семья становится одним роем. Два роя никогда не сливаются. Список «Сейчас действует» называет, чей это рой, а над головой каждого его участника видна ячейка сот цвета этого роя. *Охват:* в пределах запаха участников или весь мир. *Поцелуй принимает:* свой вид или любой вид.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**Запечатление.** Проснувшись, существо привязывается к первому, кого увидит, ходит за ним следом и скучает в разлуке; привязанное к руке, ещё охотнее её слушается. Если это передано по наследству, каждый малыш привязывается к первому, кого увидит, когда вылупится. Привязывается к: первому увиденному, первому существу или руке. Насколько сильно: сильно или слегка.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Целитель.** Целитель спешит к больным, раненым, малым и старым, утешает их и приносит еду или целебный плод, когда уже знает, что тот делает. Прикосновение целителя унимает боль, а порой и излечивает болезнь. (Это не дар молнии «Целебное касание», который лечит больных поблизости.) Ухаживая за больными, существо порой само заражается. За кем ухаживает: все виды или свой вид. Прикосновение: лечит или только утешает.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Страж.** Кто обидит малыша или ребёнка, полминуты несёт на себе запах; страж гонится за обидчиком и бьёт его, какого бы тот ни был роста. Охранять нелегко: существо быстрее устаёт и хочет есть, а драки для него больнее. Чьих малышей: своего вида или всех видов. В остальное время: страж держится возле малышей или живёт по-своему.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Коллективный разум.** Существо создаёт рой, и существа одного роя учатся на опыте друг друга, даже не видя его: когда одно узнаёт, что какая-то еда утоляет голод, остальные ждут того же, а когда одному от чего-то больно, остальные начинают этого остерегаться. Поцелуй между существом из роя и существом без роя принимает того в рой на время, оставшееся у коллективного разума; по наследству вся семья становится одним роем. Два роя никогда не сливаются. Список «Сейчас действует» называет, чей это рой, а над головой каждого его участника видна ячейка сот цвета этого роя. Боль у них тоже общая: когда одному из роя больно, те, кто рядом, чувствуют её отголосок. Охват: в пределах запаха участников или весь мир. Поцелуй принимает: свой вид или любой вид.
 Assimilation
 	Ассимиляция
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	Существо с ассимиляцией несёт микроб, который обращает других в свою породу. Он передаётся касанием и чихом существам любого вида: микроб гренделя превращает норна в существо породы этого гренделя. Тот, кто уже этой породы, заразиться не может. Заболевшее существо меняется по одной части тела: хвост, руки, ноги, туловище и наконец голова. Пока идут перемены, оно чихает. Когда изменятся все части, меняются и гены: имя и память остаются, но детёныши рождаются той породы, в которую существо обратили (наследуется это как любые гены, так что партнёр другой породы тоже влияет). С первой изменённой части разум подпадает под чары: существо ходит за тем, кто его обратил, приносит ему еду и заступается за него, когда ему больно, и с каждой частью всё сильнее.
-*How fast:* a part each game day, every few minutes, or each season.
-	*Скорость:* часть за игровой день, за несколько минут или за сезон.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Передаётся:* касанием и чихом, только касанием или ударом (через раз, когда носитель кого-то бьёт; никто не чихает).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Кто заражает:* получивший рецепт и все обращённые им или только получивший.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Антитела:* перебороть нельзя, или тело борется с микробом, как с болезнью; когда появляются антитела, превращение останавливается на достигнутом, и, пока они держатся, микроб не пускают.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Разум:* обращённые служат носителю или разум не меняется.
+How fast: a part each game day, every few minutes, or each season.
+	Скорость: часть за игровой день, за несколько минут или за сезон.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Передаётся: касанием и чихом, только касанием или ударом (через раз, когда носитель кого-то бьёт; никто не чихает).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Кто заражает: получивший рецепт и все обращённые им или только получивший.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Антитела: перебороть нельзя, или тело борется с микробом, как с болезнью; когда появляются антитела, превращение останавливается на достигнутом, и, пока они держатся, микроб не пускают.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Разум: обращённые служат носителю или разум не меняется.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Пока это действует:** микроб живёт, пока действует рецепт. Когда срок рецепта истекает или носитель умирает, превращение замирает, а разум снова свой, но то, что изменилось, остаётся изменённым. Замороженное существо не меняется и не передаёт микроб.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

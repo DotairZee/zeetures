@@ -6249,8 +6249,8 @@ Aloof
 	Odtažitý
 Easygoing
 	Pohodový
-Steady
-	Vytrvalý
+Composed
+	Vyrovnaný
 Flighty
 	Těkavý
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Výbušný
 Reactive
 	Citlivý
+Steady
+	Vytrvalý
 Less fear, and more drawn to the new and to strangers.
 	Méně strachu a větší zájem o nové věci a cizince.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Historie řeči:
 Nothing said yet
 	Zatím nic neřečeno
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Historie řeči: co ruka nedávno řekla; zobrazenou větu zopakují tlačítko Říct a Ctrl+S.\nVyber starší větu a zazní jako další.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Historie řeči: co ruka nedávno řekla; zobrazenou větu zopakuje tlačítko Říct.\nVyber starší větu a zazní jako další.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Historie řeči: co ruka nedávno řekla; zobrazenou větu zopakují tlačítko Říct a {1}.\nVyber starší větu a zazní jako další.
 Say
 	Říct
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Zaškrtnuto: vejce norna ležící ve vodě roste a vylíhne se tam, kde leží, a miminko se musí z vody dostat.\nNezaškrtnuto: s růstem čeká na souš, jako v Creatures 2. Pro tento svět.
 Nursing:
 	Kojení:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Zaškrtnuto: samice nornů kojí svá miminka a samci nornů kojí miminka, jejichž matka není poblíž.\nNezaškrtnuto: kojí se jen miminka nornů, jejichž geny mléko potřebují, například Kai Norns; ostatní žijí z tuhé stravy\na z automatu na kojenecké mléko, jako v Creatures 2. Pro tento svět. Viz Nápověda > Kojení.\n(Geatové, čtvrtý druh, který používá jen pár balíčků, se řídí nastavením pro norny.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Zaškrtnuto: samice grendelů kojí svá miminka a samci grendelů kojí miminka, jejichž matka není poblíž.\nNezaškrtnuto: kojí se jen miminka grendelů, jejichž geny mléko potřebují, například Kai Norns; ostatní žijí z tuhé stravy\na z automatu na kojenecké mléko, jako v Creatures 2. Pro tento svět. Viz Nápověda > Kojení.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Zaškrtnuto: samice ettinů kojí svá miminka a samci ettinů kojí miminka, jejichž matka není poblíž.\nNezaškrtnuto: kojí se jen miminka ettinů, jejichž geny mléko potřebují, například Kai Norns; ostatní žijí z tuhé stravy\na z automatu na kojenecké mléko, jako v Creatures 2. Pro tento svět. Viz Nápověda > Kojení.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Zaškrtnuto: samice nornů kojí svá miminka a samci nornů kojí miminka, jejichž matka není poblíž.\nNezaškrtnuto: kojí se jen miminka nornů, jejichž geny mléko potřebují, například Kai Norns; ostatní žijí z tuhé stravy\na z automatu na kojenecké mléko, jako v Creatures 2. Pro tento svět. Viz Nápověda > Rozmnožování a vejce.\n(Geatové, čtvrtý druh, který používá jen pár balíčků, se řídí nastavením pro norny.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Zaškrtnuto: samice grendelů kojí svá miminka a samci grendelů kojí miminka, jejichž matka není poblíž.\nNezaškrtnuto: kojí se jen miminka grendelů, jejichž geny mléko potřebují, například Kai Norns; ostatní žijí z tuhé stravy\na z automatu na kojenecké mléko, jako v Creatures 2. Pro tento svět. Viz Nápověda > Rozmnožování a vejce.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Zaškrtnuto: samice ettinů kojí svá miminka a samci ettinů kojí miminka, jejichž matka není poblíž.\nNezaškrtnuto: kojí se jen miminka ettinů, jejichž geny mléko potřebují, například Kai Norns; ostatní žijí z tuhé stravy\na z automatu na kojenecké mléko, jako v Creatures 2. Pro tento svět. Viz Nápověda > Rozmnožování a vejce.
 The collective assimilates:
 	Kolektiv asimiluje:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Zaškrtnuto: rána od někoho z kolektivu (Borg Norns a každý tvor s jejich geny) udělá z ettina jednoho z nich.\nNezaškrtnuto: je to jen rána. Pro tento svět. Viz Nápověda > Plemena, objekty a genomy.
 Creatures can swim
 	Tvorové umějí plavat
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Zaškrtnuto: tvorové plavou v hluboké vodě a naučí se to dobře, a počítač sloves učí „swim“ (plavat).\nNezaškrtnuto: klesnou ke dnu a chodí po něm, dokud jim vydrží dech, jako v Creatures 2. Plemena zrozená pro vodu plavou tak jako tak.\nPro tento svět. Viz Nápověda > Voda a plavání.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Zaškrtnuto: tvorové plavou v hluboké vodě a naučí se to dobře, a počítač sloves učí „swim“ (plavat).\nNezaškrtnuto: klesnou ke dnu a chodí po něm, dokud jim vydrží dech, jako v Creatures 2. Plemena zrozená pro vodu plavou tak jako tak.\nPro tento svět. Viz Nápověda > Co tvorové potřebují.
 Creatures hold hands
 	Tvorové se drží za ruce
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	někdo ho zavolal
 looked when called
 	podíval se na zavolání
+got there
+	dorazil na místo
+did not take off
+	nevzlétl
+stopped at the water
+	zastavil se u vody
+did not get there
+	nedostal se tam
 {1} grew too strong
 	potřeba {1} moc zesílila
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	západ
 middle
 	střed
-arrived grew too strong
-	tvor dorazil na místo
 done {1#} times to this kind of thing
 	u tohoto druhu věci provedeno {1}krát
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (vietnamština)
 简体中文 (Simplified Chinese)
 	简体中文 (zjednodušená čínština)
+landed
+	přistál
 
 @ Breed Builder
 Company

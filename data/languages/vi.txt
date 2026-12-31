@@ -6249,8 +6249,8 @@ Aloof
 	Xa cách
 Easygoing
 	Dễ tính
-Steady
-	Vững vàng
+Composed
+	Bình tĩnh
 Flighty
 	Hay thay đổi
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Nóng tính
 Reactive
 	Nhạy cảm
+Steady
+	Bền chí
 Less fear, and more drawn to the new and to strangers.
 	Bớt sợ, và bị cái mới cùng con lạ thu hút hơn.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Lịch sử lời nói:
 Nothing said yet
 	Chưa nói gì
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Lịch sử lời nói: những gì bạn nói gần đây; dòng đang hiện là câu Nói và Ctrl+S sẽ lặp lại.\nChọn dòng cũ hơn để nói nó lần tới.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Lịch sử lời nói: những gì bạn nói gần đây; dòng đang hiện là câu Nói sẽ lặp lại.\nChọn dòng cũ hơn để nói nó lần tới.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Lịch sử lời nói: những gì bạn nói gần đây; dòng đang hiện là câu Nói và {1} sẽ lặp lại.\nChọn dòng cũ hơn để nói nó lần tới.
 Say
 	Nói
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Khi đánh dấu, trứng norn nằm dưới nước vẫn lớn và nở tại chỗ, và em bé phải tự tìm đường lên bờ.\nKhi bỏ dấu, trứng đợi lên cạn mới lớn, như trong Creatures 2. Cho thế giới này.
 Nursing:
 	Cho bú:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Khi đánh dấu, norn mẹ cho con bú, và norn cha cho bú những em bé không có mẹ ở bên.\nKhi bỏ dấu, chỉ em bé norn có gen cần sữa, như Kai Norns, được bú; số còn lại ăn đồ ăn đặc\nvà dùng máy bán sữa em bé, như trong Creatures 2. Cho thế giới này. Xem Trợ giúp > Cho bú.\n(Geat, loài thứ tư ít gói dùng, theo norn.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Khi đánh dấu, grendel mẹ cho con bú, và grendel cha cho bú những em bé không có mẹ ở bên.\nKhi bỏ dấu, chỉ em bé grendel có gen cần sữa, như Kai Norns, được bú; số còn lại ăn đồ ăn đặc\nvà dùng máy bán sữa em bé, như trong Creatures 2. Cho thế giới này. Xem Trợ giúp > Cho bú.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Khi đánh dấu, ettin mẹ cho con bú, và ettin cha cho bú những em bé không có mẹ ở bên.\nKhi bỏ dấu, chỉ em bé ettin có gen cần sữa, như Kai Norns, được bú; số còn lại ăn đồ ăn đặc\nvà dùng máy bán sữa em bé, như trong Creatures 2. Cho thế giới này. Xem Trợ giúp > Cho bú.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Khi đánh dấu, norn mẹ cho con bú, và norn cha cho bú những em bé không có mẹ ở bên.\nKhi bỏ dấu, chỉ em bé norn có gen cần sữa, như Kai Norns, được bú; số còn lại ăn đồ ăn đặc\nvà dùng máy bán sữa em bé, như trong Creatures 2. Cho thế giới này. Xem Trợ giúp > Sinh sản và trứng.\n(Geat, loài thứ tư ít gói dùng, theo norn.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Khi đánh dấu, grendel mẹ cho con bú, và grendel cha cho bú những em bé không có mẹ ở bên.\nKhi bỏ dấu, chỉ em bé grendel có gen cần sữa, như Kai Norns, được bú; số còn lại ăn đồ ăn đặc\nvà dùng máy bán sữa em bé, như trong Creatures 2. Cho thế giới này. Xem Trợ giúp > Sinh sản và trứng.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Khi đánh dấu, ettin mẹ cho con bú, và ettin cha cho bú những em bé không có mẹ ở bên.\nKhi bỏ dấu, chỉ em bé ettin có gen cần sữa, như Kai Norns, được bú; số còn lại ăn đồ ăn đặc\nvà dùng máy bán sữa em bé, như trong Creatures 2. Cho thế giới này. Xem Trợ giúp > Sinh sản và trứng.
 The collective assimilates:
 	Tập thể đồng hóa:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Khi đánh dấu, một cú đánh của thành viên Tập thể (Borg Norns và mọi sinh vật mang gen của chúng) biến ettin thành một thành viên.\nKhi bỏ dấu, đó chỉ là cú đánh. Áp dụng cho thế giới này. Xem Trợ giúp > Giống, vật thể và bộ gen.
 Creatures can swim
 	Sinh vật biết bơi
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Khi đánh dấu, sinh vật bơi ở nước sâu và học để bơi giỏi, máy tính động từ dạy từ “swim” (bơi).\nKhi bỏ dấu, chúng chìm và đi dưới đáy chừng nào còn nín thở được, như trong Creatures 2. Giống sinh ra để sống dưới nước vẫn bơi.\nÁp dụng cho thế giới này. Xem Trợ giúp > Nước và bơi lội.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Khi đánh dấu, sinh vật bơi ở nước sâu và học để bơi giỏi, máy tính động từ dạy từ “swim” (bơi).\nKhi bỏ dấu, chúng chìm và đi dưới đáy chừng nào còn nín thở được, như trong Creatures 2. Giống sinh ra để sống dưới nước vẫn bơi.\nÁp dụng cho thế giới này. Xem Trợ giúp > Sinh vật cần gì.
 Creatures hold hands
 	Sinh vật nắm tay nhau
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	được gọi
 looked when called
 	nhìn khi được gọi
+got there
+	đã đến nơi
+did not take off
+	không cất cánh
+stopped at the water
+	dừng lại ở mép nước
+did not get there
+	không đến được đó
 {1} grew too strong
 	{1} tăng quá mạnh
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	tây
 middle
 	giữa
-arrived grew too strong
-	đã đến nơi
 done {1#} times to this kind of thing
 	đã làm {1} lần với loại vật này
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt
 简体中文 (Simplified Chinese)
 	简体中文 (tiếng Trung giản thể)
+landed
+	đã hạ cánh
 
 @ Breed Builder
 Life

@@ -6249,8 +6249,8 @@ Aloof
 	そっけない
 Easygoing
 	おおらか
-Steady
-	ぶれない
+Composed
+	冷静
 Flighty
 	移り気
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	短気
 Reactive
 	敏感
+Steady
+	ぶれない
 Less fear, and more drawn to the new and to strangers.
 	恐怖が減り、新しいものや見知らぬ相手に引かれます。
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	発言の履歴：
 Nothing said yet
 	まだ何も言っていない
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	発言の履歴：最近言ったことです。表示中の言葉を「言う」とCtrl+Sでもう一度言います。\n古い言葉を選ぶと、次に言う言葉になります。
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	発言の履歴：最近言ったことです。表示中の言葉を「言う」でもう一度言います。\n古い言葉を選ぶと、次に言う言葉になります。
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	発言の履歴：最近言ったことです。表示中の言葉を「言う」と{1}でもう一度言います。\n古い言葉を選ぶと、次に言う言葉になります。
 Say
 	言う
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	オンにすると、水中のノルンの卵はその場で育ってかえり、赤ちゃんは自分で水から出なければなりません。\nオフにすると、Creatures 2のように乾いた地面に着くまで育ちません。このワールドの設定です。
 Nursing:
 	授乳：
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	オンにすると、ノルンの母親は自分の赤ちゃんに乳をあげ、父親は母親がそばにいない赤ちゃんに乳をあげます。\nオフにすると、Kai Nornsのように遺伝子がミルクを必要とするノルンの赤ちゃんだけに乳をあげ、ほかはCreatures 2と同じく固形の食べ物と\n赤ちゃん用ミルクの自販機で育ちます。このワールドの設定です。「ヘルプ > 授乳」をご覧ください。\n（一部のパックが使う4つ目の種族ギートは、ノルンと同じ扱いです。）
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	オンにすると、グレンデルの母親は自分の赤ちゃんに乳をあげ、父親は母親がそばにいない赤ちゃんに乳をあげます。\nオフにすると、Kai Nornsのように遺伝子がミルクを必要とするグレンデルの赤ちゃんだけに乳をあげ、ほかはCreatures 2と同じく固形の食べ物と\n赤ちゃん用ミルクの自販機で育ちます。このワールドの設定です。「ヘルプ > 授乳」をご覧ください。
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	オンにすると、エティンの母親は自分の赤ちゃんに乳をあげ、父親は母親がそばにいない赤ちゃんに乳をあげます。\nオフにすると、Kai Nornsのように遺伝子がミルクを必要とするエティンの赤ちゃんだけに乳をあげ、ほかはCreatures 2と同じく固形の食べ物と\n赤ちゃん用ミルクの自販機で育ちます。このワールドの設定です。「ヘルプ > 授乳」をご覧ください。
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	オンにすると、ノルンの母親は自分の赤ちゃんに乳をあげ、父親は母親がそばにいない赤ちゃんに乳をあげます。\nオフにすると、Kai Nornsのように遺伝子がミルクを必要とするノルンの赤ちゃんだけに乳をあげ、ほかはCreatures 2と同じく固形の食べ物と\n赤ちゃん用ミルクの自販機で育ちます。このワールドの設定です。「ヘルプ > 繁殖と卵」をご覧ください。\n（一部のパックが使う4つ目の種族ギートは、ノルンと同じ扱いです。）
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	オンにすると、グレンデルの母親は自分の赤ちゃんに乳をあげ、父親は母親がそばにいない赤ちゃんに乳をあげます。\nオフにすると、Kai Nornsのように遺伝子がミルクを必要とするグレンデルの赤ちゃんだけに乳をあげ、ほかはCreatures 2と同じく固形の食べ物と\n赤ちゃん用ミルクの自販機で育ちます。このワールドの設定です。「ヘルプ > 繁殖と卵」をご覧ください。
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	オンにすると、エティンの母親は自分の赤ちゃんに乳をあげ、父親は母親がそばにいない赤ちゃんに乳をあげます。\nオフにすると、Kai Nornsのように遺伝子がミルクを必要とするエティンの赤ちゃんだけに乳をあげ、ほかはCreatures 2と同じく固形の食べ物と\n赤ちゃん用ミルクの自販機で育ちます。このワールドの設定です。「ヘルプ > 繁殖と卵」をご覧ください。
 The collective assimilates:
 	集合体が同化する種族：
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	オンにすると、集合体（Borg Nornsと、その遺伝子を持つ生き物）にたたかれたエティンは仲間になります。\nオフにすると、ただたたかれるだけです。このワールドの設定です。「ヘルプ > 品種、オブジェクト、ゲノム」をご覧ください。
 Creatures can swim
 	生き物が泳げる
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	オンにすると、生き物は深い水を泳ぎ、上手に泳げるようになります。動詞コンピューターは「swim」（泳ぐ）も教えます。\nオフにすると、Creatures 2と同じように沈み、息が続くあいだ底を歩きます。水生に生まれた品種はどちらでも泳ぎます。\nこのワールドの設定です。「ヘルプ > 水と泳ぎ」をご覧ください。
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	オンにすると、生き物は深い水を泳ぎ、上手に泳げるようになります。動詞コンピューターは「swim」（泳ぐ）も教えます。\nオフにすると、Creatures 2と同じように沈み、息が続くあいだ底を歩きます。水生に生まれた品種はどちらでも泳ぎます。\nこのワールドの設定です。「ヘルプ > 生き物の欲求」をご覧ください。
 Creatures hold hands
 	生き物が手をつなぐ
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	呼ばれた
 looked when called
 	呼ばれて見た
+got there
+	着いた
+did not take off
+	飛び立たなかった
+stopped at the water
+	水の手前で止まった
+did not get there
+	たどり着けなかった
 {1} grew too strong
 	{1}が強くなりすぎた
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	西
 middle
 	中央
-arrived grew too strong
-	到着したい気持ちが強まった
 done {1#} times to this kind of thing
 	この種類のものには{1}回した
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt（ベトナム語）
 简体中文 (Simplified Chinese)
 	简体中文（簡体字中国語）
+landed
+	着地した
 
 @ Breed Builder
 Step by Step

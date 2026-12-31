@@ -6249,7 +6249,7 @@ Aloof
 	Відлюдькувата
 Easygoing
 	Лагідна
-Steady
+Composed
 	Урівноважена
 Flighty
 	Непостійна
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Запальна
 Reactive
 	Чутлива
+Steady
+	Наполеглива
 Less fear, and more drawn to the new and to strangers.
 	Менше страху, більше тяги до нового та незнайомців.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Історія реплік:
 Nothing said yet
 	Ще нічого не сказано
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Історія реплік: що ви казали останнім часом; показаний рядок повторюють «Сказати» та Ctrl+S.\nВиберіть давніший рядок, щоб сказати наступним саме його.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Історія реплік: що ви казали останнім часом; показаний рядок повторює «Сказати».\nВиберіть давніший рядок, щоб сказати наступним саме його.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Історія реплік: що ви казали останнім часом; показаний рядок повторюють «Сказати» та {1}.\nВиберіть давніший рядок, щоб сказати наступним саме його.
 Say
 	Сказати
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	З прапорцем: яйце норна, що лежить у воді, росте й проклюється там, де лежить, і малюк мусить вибратися з води.\nБез прапорця воно чекає на суходіл, перш ніж рости, як у Creatures 2. Для цього світу.
 Nursing:
 	Вигодовування:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	З прапорцем: матері норнів самі годують своїх малюків, а батьки норнів годують малюків, чиєї матері немає поруч.\nБез прапорця годують лише малюків норнів, чиї гени потребують молока, як-от Kai Norns; решта живе на твердій їжі\nта автоматі дитячого молока, як у Creatures 2. Для цього світу. Див. Довідка > Вигодовування.\n(Геати, четвертий вид, який є в небагатьох пакетах, ідуть за норнами.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	З прапорцем: матері гренделів самі годують своїх малюків, а батьки гренделів годують малюків, чиєї матері немає поруч.\nБез прапорця годують лише малюків гренделів, чиї гени потребують молока, як-от Kai Norns; решта живе на твердій їжі\nта автоматі дитячого молока, як у Creatures 2. Для цього світу. Див. Довідка > Вигодовування.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	З прапорцем: матері еттінів самі годують своїх малюків, а батьки еттінів годують малюків, чиєї матері немає поруч.\nБез прапорця годують лише малюків еттінів, чиї гени потребують молока, як-от Kai Norns; решта живе на твердій їжі\nта автоматі дитячого молока, як у Creatures 2. Для цього світу. Див. Довідка > Вигодовування.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	З прапорцем: матері норнів самі годують своїх малюків, а батьки норнів годують малюків, чиєї матері немає поруч.\nБез прапорця годують лише малюків норнів, чиї гени потребують молока, як-от Kai Norns; решта живе на твердій їжі\nта автоматі дитячого молока, як у Creatures 2. Для цього світу. Див. Довідка > Розмноження та яйця.\n(Геати, четвертий вид, який є в небагатьох пакетах, ідуть за норнами.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	З прапорцем: матері гренделів самі годують своїх малюків, а батьки гренделів годують малюків, чиєї матері немає поруч.\nБез прапорця годують лише малюків гренделів, чиї гени потребують молока, як-от Kai Norns; решта живе на твердій їжі\nта автоматі дитячого молока, як у Creatures 2. Для цього світу. Див. Довідка > Розмноження та яйця.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	З прапорцем: матері еттінів самі годують своїх малюків, а батьки еттінів годують малюків, чиєї матері немає поруч.\nБез прапорця годують лише малюків еттінів, чиї гени потребують молока, як-от Kai Norns; решта живе на твердій їжі\nта автоматі дитячого молока, як у Creatures 2. Для цього світу. Див. Довідка > Розмноження та яйця.
 The collective assimilates:
 	Колектив асимілює:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	З прапорцем: удар когось із Колективу (Borg Norns і будь-якої істоти з їхніми генами) перетворює еттіна на одного з них.\nБез прапорця це лише удар. Для цього світу. Див. Довідка > Породи, об'єкти та геноми.
 Creatures can swim
 	Істоти вміють плавати
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	З прапорцем: істоти плавають у глибокій воді й добре цього навчаються, а комп'ютер дієслів навчає слова «swim» (плавати).\nБез прапорця: вони тонуть і ходять по дну, поки вистачає дихання, як у Creatures 2. Водяні породи все одно плавають.\nДля цього світу. Див. Довідка > Вода й плавання.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	З прапорцем: істоти плавають у глибокій воді й добре цього навчаються, а комп'ютер дієслів навчає слова «swim» (плавати).\nБез прапорця: вони тонуть і ходять по дну, поки вистачає дихання, як у Creatures 2. Водяні породи все одно плавають.\nДля цього світу. Див. Довідка > Що потрібно істотам.
 Creatures hold hands
 	Істоти тримаються за руки
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	її покликали
 looked when called
 	озирнулася на поклик
+got there
+	дісталася місця
+did not take off
+	не злетіла
+stopped at the water
+	зупинилася біля води
+did not get there
+	не дісталася туди
 {1} grew too strong
 	{1}: стало занадто сильним
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	захід
 middle
 	середина
-arrived grew too strong
-	прибуття переважило
 done {1#} times to this kind of thing
 	зроблено {1} {1?раз|рази|разів} з такими речами
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (в'єтнамська)
 简体中文 (Simplified Chinese)
 	简体中文 (китайська, спрощена)
+landed
+	приземлилася
 
 @ Breed Builder
 None

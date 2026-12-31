@@ -6249,8 +6249,8 @@ Aloof
 	Reservert
 Easygoing
 	Godmodig
-Steady
-	Stødig
+Composed
+	Rolig
 Flighty
 	Flyktig
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Hissig
 Reactive
 	Følsom
+Steady
+	Stødig
 Less fear, and more drawn to the new and to strangers.
 	Mindre frykt, og mer tiltrukket av det nye og av fremmede.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Talehistorikk:
 Nothing said yet
 	Ingenting er sagt ennå
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Talehistorikk: det du har sagt i det siste; linjen som vises, er den Si og Ctrl+S sier igjen.\nVelg en eldre linje for å gjøre den til den neste som sies.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Talehistorikk: det du har sagt i det siste; linjen som vises, er den Si sier igjen.\nVelg en eldre linje for å gjøre den til den neste som sies.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Talehistorikk: det du har sagt i det siste; linjen som vises, er den Si og {1} sier igjen.\nVelg en eldre linje for å gjøre den til den neste som sies.
 Say
 	Si
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Med kryss: et nornegg som ligger i vann, vokser og klekkes der det ligger, og babyen må finne veien opp av vannet.\nUten kryss: egget vokser ikke før det ligger på tørt land, som i Creatures 2. Gjelder denne verdenen.
 Nursing:
 	Amming:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Med kryss: nornmødre ammer sine egne babyer, og nornfedre ammer babyer uten mor i nærheten.\nUten kryss: bare nornbabyer med gener som krever melk, som Kai Norns, ammes; de andre lever av fast føde\nog automaten med babymelk, som i Creatures 2. Gjelder denne verdenen. Se Hjelp > Amming.\n(Geater, en fjerde art få pakker bruker, følger nornene.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Med kryss: grendelmødre ammer sine egne babyer, og grendelfedre ammer babyer uten mor i nærheten.\nUten kryss: bare grendelbabyer med gener som krever melk, som Kai Norns, ammes; de andre lever av fast føde\nog automaten med babymelk, som i Creatures 2. Gjelder denne verdenen. Se Hjelp > Amming.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Med kryss: ettinmødre ammer sine egne babyer, og ettinfedre ammer babyer uten mor i nærheten.\nUten kryss: bare ettinbabyer med gener som krever melk, som Kai Norns, ammes; de andre lever av fast føde\nog automaten med babymelk, som i Creatures 2. Gjelder denne verdenen. Se Hjelp > Amming.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Med kryss: nornmødre ammer sine egne babyer, og nornfedre ammer babyer uten mor i nærheten.\nUten kryss: bare nornbabyer med gener som krever melk, som Kai Norns, ammes; de andre lever av fast føde\nog automaten med babymelk, som i Creatures 2. Gjelder denne verdenen. Se Hjelp > Avl og egg.\n(Geater, en fjerde art få pakker bruker, følger nornene.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Med kryss: grendelmødre ammer sine egne babyer, og grendelfedre ammer babyer uten mor i nærheten.\nUten kryss: bare grendelbabyer med gener som krever melk, som Kai Norns, ammes; de andre lever av fast føde\nog automaten med babymelk, som i Creatures 2. Gjelder denne verdenen. Se Hjelp > Avl og egg.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Med kryss: ettinmødre ammer sine egne babyer, og ettinfedre ammer babyer uten mor i nærheten.\nUten kryss: bare ettinbabyer med gener som krever melk, som Kai Norns, ammes; de andre lever av fast føde\nog automaten med babymelk, som i Creatures 2. Gjelder denne verdenen. Se Hjelp > Avl og egg.
 The collective assimilates:
 	Kollektivet assimilerer:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Med kryss: et slag fra en i kollektivet (Borg Norns, og alle vesener med genene deres) gjør en ettin til en av dem.\nUten kryss: det er bare et slag. Gjelder denne verdenen. Se Hjelp > Raser, objekter og genomer.
 Creatures can swim
 	Vesener kan svømme
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Med kryss: vesener svømmer på dypt vann og lærer å gjøre det godt, og verbdatamaskinen lærer bort «swim» (svømme).\nUten kryss: de synker og går langs bunnen så lenge pusten holder, som i Creatures 2. Raser som er født til vannet, svømmer likevel.\nGjelder denne verdenen. Se Hjelp > Vann og svømming.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Med kryss: vesener svømmer på dypt vann og lærer å gjøre det godt, og verbdatamaskinen lærer bort «swim» (svømme).\nUten kryss: de synker og går langs bunnen så lenge pusten holder, som i Creatures 2. Raser som er født til vannet, svømmer likevel.\nGjelder denne verdenen. Se Hjelp > Hva vesener trenger.
 Creatures hold hands
 	Vesener holder hender
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	ble ropt på
 looked when called
 	så seg om da det ble ropt
+got there
+	kom fram
+did not take off
+	tok ikke av
+stopped at the water
+	stanset ved vannet
+did not get there
+	kom ikke fram
 {1} grew too strong
 	{1} ble for sterk
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	vest
 middle
 	midten
-arrived grew too strong
-	kom frem
 done {1#} times to this kind of thing
 	gjort {1} ganger med denne slags ting
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (vietnamesisk)
 简体中文 (Simplified Chinese)
 	简体中文 (forenklet kinesisk)
+landed
+	landet
 
 @ Breed Builder
 Company

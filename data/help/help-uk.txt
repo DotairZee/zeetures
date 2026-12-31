@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Замикання дверей і вимкнення ліфтів
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Клацніть правою кнопкою двері, ліфт, човен, субмарину чи телепорт, щоб відкрити меню з одним пунктом.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Двері: «Замкнути».** Замкнуті двері не відчиняються нікому, навіть від ваших клацань, доки ви їх не відімкнете. Відчинені спершу зачиняються. Двоє дверей шлюзу замикаються разом: так улаштовані док субмарини, шлюз західного моря та обидва шлюзи вулкана. Замкнені двері субмарини відділяють бік гренделів від моря.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Двері: «Замкнути».** Замкнуті двері не відчиняються нікому, навіть від ваших клацань, доки ви їх не відімкнете. Відчинені спершу зачиняються. Двоє дверей шлюзу замикаються разом: один шлюз у доці субмарини, один у західному морі та два біля вулкана. Замкнені двері субмарини відділяють бік гренделів від моря.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Ліфти, транспорт і телепорти: «Вимкнути».** Вони лишаються на місці, а кнопки, що їх викликають, нічого не роблять, доки ви знову їх не увімкнете. Той, що вже в дорозі, спершу прибуває.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,7 +654,7 @@ Learning to talk
 	Як істоти вчаться говорити
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Істоти вчаться говорити так, як це насправді роблять діти й групи людей. Ця сторінка пояснює, як саме, понад те, що описано в розділі [[Talking to creatures]]. Одну частину можна вимкнути: **Слова можуть забуватися** в меню Файл > Налаштування > Істоти, у групі «Мова» (див. нижче).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 	Усе це спирається на дослідження того, як діти вчаться говорити та як у групах з'являються спільні слова; джерела наведено в меню Довідка > Про Zeetures, у розділі «Дослідження, на яких стоїть Zeetures».
 Words mean what was there
 	Слова означають те, що було поруч
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Дивацтва, набуті з життя
 What teaches each one is in italics.
 	Курсивом указано, звідки взялося кожне з них.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Боїться висоти:** тримається подалі від урвищ і високих місць. *Після важкого падіння.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Боїться ліфтів:** не користується ліфтом, якщо цього можна уникнути. *Бо там її скривдили чи налякали.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Боїться темряви:** вночі хоче світла й товариства. *Бо вночі її скривдили чи налякали.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Боїться грому:** ховається в укриття під час грози. *Бо зовсім поряд ударила блискавка.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Боїться бджіл:** тікає від бджіл і всього іншого, що жалить. *Бо її вжалили.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Охоронець:** тримається біля друга й заступається за нього. *Бо на її очах скривдили друга.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Боксер:** зганяє злість на боксерській груші. *Бо боксерська груша раз у раз заспокоювала.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**Причепа:** нізащо не хоче лишатися наодинці. *Після самотнього дитинства.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Заїдає смуток:** їсть, коли самотньо, нудно чи страшно. *Бо їжа скрашувала важкі часи.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Садівник:** носить насіння на вільну землю. *Бо рослини стільки разів смачно годували.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Добрий велетень:** ніколи не б'є норнів і тримається біля норна, який їй до вподоби. *Бо в дитинстві норн повівся з нею по-доброму.* (Лише гренделі.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Боїться руки:** тримається подалі від руки. *Бо рука надто часто ляскала.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Боїться намокнути:** обходить воду десятою дорогою. *Бо мало не втопилася.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Пам'ятає образи:** ніколи не пробачає кривдникові й тримається подалі. *Бо одна істота кривдила не раз.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Домосід:** щоночі повертається на те саме місце. *Бо там минуло безпечне й ситне дитинство.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Сват:** бере самотню істоту за руку й веде знайомитися з іншою. *Бо самотність тривала так довго, а потім минула.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**Сумує за втратою:** повертається туди, де померла істота, яку вона любила. *Бо там помер хтось любий.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Улюблена іграшка:** має одну найдорожчу іграшку й усе до неї повертається. *Бо в дитинстві так багато гралася з цим.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Миротворець:** стає між тими, хто б'ється. *Бо росла серед бійок.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Улюбленець руки:** підходить до руки, щойно та поруч і не рухається. *Бо в дитинстві рука так часто лоскотала.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Доглядає звірятко:** має одну маленьку тваринку, про яку дбає. *Бо воно складало товариство.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Моряк:** обожнює човни, повітряні кулі та субмарини. *Після кількох приємних подорожей.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Тінь:** ходить слідом за одним другом. *Бо цей друг знову й знову втішав.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Вірить у прикмети:** повторює те, що робила перед тим, як сталося щось добре. *Відтоді, як це начебто принесло удачу.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Боїться висоти:** тримається подалі від урвищ і високих місць. Після важкого падіння.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Боїться ліфтів:** не користується ліфтом, якщо цього можна уникнути. Бо там її скривдили чи налякали.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Боїться темряви:** вночі хоче світла й товариства. Бо вночі її скривдили чи налякали.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Боїться грому:** ховається в укриття під час грози. Бо зовсім поряд ударила блискавка.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Боїться бджіл:** тікає від бджіл і всього іншого, що жалить. Бо її вжалили.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Охоронець:** тримається біля друга й заступається за нього. Бо на її очах скривдили друга.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Боксер:** зганяє злість на боксерській груші. Бо боксерська груша раз у раз заспокоювала.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**Причепа:** нізащо не хоче лишатися наодинці. Після самотнього дитинства.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Заїдає смуток:** їсть, коли самотньо, нудно чи страшно. Бо їжа скрашувала важкі часи.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Садівник:** носить насіння на вільну землю. Бо рослини стільки разів смачно годували.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Добрий велетень:** ніколи не б'є норнів і тримається біля норна, який їй до вподоби. Бо в дитинстві норн повівся з нею по-доброму. (Лише гренделі.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Боїться руки:** тримається подалі від руки. Бо рука надто часто ляскала.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Боїться намокнути:** обходить воду десятою дорогою. Бо мало не втопилася.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Пам'ятає образи:** ніколи не пробачає кривдникові й тримається подалі. Бо одна істота кривдила не раз.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Домосід:** щоночі повертається на те саме місце. Бо там минуло безпечне й ситне дитинство.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Сват:** бере самотню істоту за руку й веде знайомитися з іншою. Бо самотність тривала так довго, а потім минула.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**Сумує за втратою:** повертається туди, де померла істота, яку вона любила. Бо там помер хтось любий.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Улюблена іграшка:** має одну найдорожчу іграшку й усе до неї повертається. Бо в дитинстві так багато гралася з цим.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Миротворець:** стає між тими, хто б'ється. Бо росла серед бійок.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Улюбленець руки:** підходить до руки, щойно та поруч і не рухається. Бо в дитинстві рука так часто лоскотала.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Доглядає звірятко:** має одну маленьку тваринку, про яку дбає. Бо воно складало товариство.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Моряк:** обожнює човни, повітряні кулі та субмарини. Після кількох приємних подорожей.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Тінь:** ходить слідом за одним другом. Бо цей друг знову й знову втішав.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Вірить у прикмети:** повторює те, що робила перед тим, як сталося щось добре. Відтоді, як це начебто принесло удачу.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	Мозок кожної істоти найбільше росте, поки вона юна, і те, що виросло, лишається. Кмітлива все життя швидше вчить слова та дізнається, що роблять речі; занедбана вчиться повільніше, хоча все одно вчиться.
 What helps it grow
 	Що допомагає йому рости
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Розмова.** Розмовляйте *з* юною істотою: скажіть їй щось, коли ви поруч або назвавши на ім'я, і дайте час відповісти, або відповідайте, коли говорить вона. Розмова важить утричі більше, ніж слова, на які вона не відповідає, а випадково почуте не важить нічого. Розмови інших істот із нею теж враховуються.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Розмова.** Розмовляйте з юною істотою: скажіть їй щось, коли ви поруч або назвавши на ім'я, і дайте час відповісти, або відповідайте, коли говорить вона. Розмова важить утричі більше, ніж слова, на які вона не відповідає, а випадково почуте не важить нічого. Розмови інших істот із нею теж враховуються.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Турбота.** Лоскіт, ваш або від дорослих, які доглядають малечу, для малюка важить не менше за розмову, для дитини — вдвічі менше, а потім — мало.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	Коли досягнуто межі кількості істот, яйця чекають на місце; яйця гренделів та еттінів ідуть першими, лише поки живих істот цих видів мало.
 Nursing
 	Вигодовування
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Там, де вигодовування ввімкнено (див. *Як увімкнути* нижче, а для норнів породи Kai Norns завжди), мати годує свого малюка молоком від дня, коли той вилупився, аж доки він не стане дитиною. Голодний малюк іде до матері, влаштовується близенько поруч, повертається до неї обличчям і ссе, а мати не рухається, поки він їсть. Молоко береться з тіла самої матері: мати, яка годує, швидше голоднішає, а та, в якої всередині нічого не лишилося, не має молока. Кожне годування також трохи розраджує малюка.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Там, де вигодовування ввімкнено (див. Як увімкнути нижче, а для норнів породи Kai Norns завжди), мати годує свого малюка молоком від дня, коли той вилупився, аж доки він не стане дитиною. Голодний малюк іде до матері, влаштовується близенько поруч, повертається до неї обличчям і ссе, а мати не рухається, поки він їсть. Молоко береться з тіла самої матері: мати, яка годує, швидше голоднішає, а та, в якої всередині нічого не лишилося, не має молока. Кожне годування також трохи розраджує малюка.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Жирне молоко** — це ген, який визначає, скільки молока дає істота. Без жодної копії (як у більшості істот) її молоко — лише скромна добавка до твердої їжі; з однією копією молока більше; з двома копіями малюк може прожити на самому молоці. Ген успадковується, як гени кольору, по копії від кожного з батьків, і його показує вкладка «Тіло» в [[Health Kit|Наборі медика]].
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	Будь-якого малюка все одно можна погодувати з автомата дитячого молока біля інкубатора.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	Малюк, якого годують, тихенько прицмокує, і в кожного виду це звучить по-своєму.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Як увімкнути:** у Налаштуваннях є прапорці *«Вигодовування»* окремо для норнів, гренделів та еттінів (для цього світу), спочатку всі зняті. Малюків, чиї гени потребують молока, як-от породи Kai Norns, годують молоком завжди. Позначте вид, і всі матері й батьки цього виду годуватимуть так, як тут описано; без прапорця інші малюки цього виду живуть на твердій їжі та автоматі дитячого молока, як у Creatures 2.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Як увімкнути:** у Налаштуваннях є прапорці «Вигодовування» окремо для норнів, гренделів та еттінів (для цього світу), спочатку всі зняті. Малюків, чиї гени потребують молока, як-от породи Kai Norns, годують молоком завжди. Позначте вид, і всі матері й батьки цього виду годуватимуть так, як тут описано; без прапорця інші малюки цього виду живуть на твердій їжі та автоматі дитячого молока, як у Creatures 2.
 Helping
 	Допомога
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Еттіни** теж мають розум того самого типу та власний діалект. Коли не лишається жодного живого, яєчна машина біля вулкана відкладає їхнє яйце (або поки живих менше, ніж задано в параметрі **Скільки еттінів гра виводить за раз**, там само).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	Гренделі та еттіни гри з'являються парами: щоразу вилуплюється стать, якої в цьому виді менше, по черзі, коли порівну, і жоден не вилуплюється, поки живих стільки, скільки ви задали.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Гренделі та еттіни виростають із малюків, як норни, і трохи зменшуються, коли стають дряхлими. Коли досягнуто межі кількості істот, їхні яйця йдуть першими, поки живих істот їхнього виду мало; далі вони чекають на місце, як і яйця норнів (див. [[Breeding and eggs]]). У [[Hatchery|Розпліднику]] всі три види мають свої полиці. Що робить кожен вид, описано в розділі [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Гренделі та еттіни виростають із малюків, як норни, і трохи зменшуються, коли стають дряхлими. Коли досягнуто межі кількості істот, їхні яйця йдуть першими, поки живих істот їхнього виду мало; далі вони чекають на місце, як і яйця норнів (див. [[Breeding and eggs]]). У [[Hatchery|Розпліднику]] норни, гренделі та еттіни мають кожен свої полиці. Що робить кожен вид, описано в розділі [[Grendel and ettin personalities]].
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,7 +2718,7 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Її життя триває вдесятеро повільніше: вона старіє, а тіло працює в десять разів повільніше, і так само повільно спливає час того, що вона вже має. Коли настане час, вона перейде на наступний етап життя просто в камері, а дуже стара може померти там від старості, залишивши тіло, яке Кріолабораторія здатна воскресити. Розум чекає, хвороба чекає, і яйце, яке вона носить, чекає разом із нею. Інші її не бачать, не чують і не відчувають на запах.
 Opening the Cryolab
 	Як відкрити Кріолабораторію
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
 	Клацніть заморожену камеру або сніжинку на панелі інструментів (наведіть на неї вказівник, щоб дізнатися, чому не відкривається) або виберіть Кріолабораторію в меню «Інструменти». Вона відкривається, лише поки якась істота заморожена, і закривається, щойно її випустять.
 Choosing a change
 	Вибір зміни
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	Рецепт змінює те, як істота пахне для інших і як відповідає на запахи. Кожен має кілька варіантів, перелічених тут після опису дії; **Показати правила** показує рядки, які отримає істота. Рецепти тривають, передаються потомству й відміняються, як будь-яка інша зміна.
 Presence:
 	Присутність:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Усі тримаються подалі, і істота починає почуватися самотньою. **Аура хижака.** Інші чують від цієї істоти запах небезпеки: вони обминають її та лякаються, коли вона підходить близько. *Сила дії:* сильна чи слабка. *Хто тікає:* усі істоти, свій вид або інші види.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	Полегшення для інших коштує дорого: істота переймає частину стресу, який знімає. **Заспокійлива аура.** Поки істота не спить, довкола неї тримається заспокійливий запах, і ті, хто поруч, менше бояться й менше відчувають біль. *Сила дії:* сильна чи лагідна. *Налякані:* шукають істоту або лишаються на місці.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	Це працює в обидва боки: істота теж переймає настрої тих, хто поруч. **Заразний настрій.** Коли вона налякана чи розлючена, ті, хто поруч, переймають це почуття, а коли вона задоволена, її радість заспокоює всіх довкола. *Які настрої:* страх, злість і радість; лише страх; страх і злість; або лише радість.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Свій вид чує в ній щось не те й часом проганяє її. **Мімікрія.** Замість власного запаху істота виділяє запах іншого виду, і інші за запахом ставляться до неї так, ніби вона з того виду: еттіни обминають норна, який пахне гренделем. *Пахне як:* грендель, еттін або норн.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	Ті, хто служить істоті, занедбують себе, а та, кому служать, лінується. **Запах покори.** Хто чує цю істоту, ходить за нею, носить їй їжу й заступається за неї, коли її кривдять. *Хто служить:* усі істоти або свій вид. *Сила дії:* сильна чи слабка. *Чари:* минають приблизно за годину в її товаристві (розлука поновлює їх) або не минають ніколи.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Аура хижака.** Інші чують від цієї істоти запах небезпеки: вони обминають її та лякаються, коли вона підходить близько. Усі тримаються подалі, і істота починає почуватися самотньою. Сила дії: сильна чи слабка. Хто тікає: усі істоти, свій вид або інші види.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Заспокійлива аура.** Поки істота не спить, довкола неї тримається заспокійливий запах, і ті, хто поруч, менше бояться й менше відчувають біль. Полегшення для інших коштує дорого: істота переймає частину стресу, який знімає. Сила дії: сильна чи лагідна. Налякані: шукають істоту або лишаються на місці.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Заразний настрій.** Коли вона налякана чи розлючена, ті, хто поруч, переймають це почуття, а коли вона задоволена, її радість заспокоює всіх довкола. Це працює в обидва боки: істота теж переймає настрої тих, хто поруч. Які настрої: страх, злість і радість; лише страх; страх і злість; або лише радість.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Мімікрія.** Замість власного запаху істота виділяє запах іншого виду, і інші за запахом ставляться до неї так, ніби вона з того виду: еттіни обминають норна, який пахне гренделем. Свій вид чує в ній щось не те й часом проганяє її. Пахне як: грендель, еттін або норн.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Запах покори.** Хто чує цю істоту, ходить за нею, носить їй їжу й заступається за неї, коли її кривдять. Ті, хто служить істоті, занедбують себе, а та, кому служать, лінується. Хто служить: усі істоти або свій вид. Сила дії: сильна чи слабка. Чари: минають приблизно за годину в її товаристві (розлука поновлює їх) або не минають ніколи.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Асиміляція.** Мікроб, який перетворює інших на породу свого носія: див. нижче.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	Вчитися захищатися важко: істота швидше втомлюється й голодніє. **Щит.** Щоразу, коли та сама істота б'є її, боляче дедалі менше, аж доки майже зовсім перестає; після доби без ударів цього кривдника доведеться вивчати заново. Падіння, укуси комах і голод болять, як і раніше. *Як швидко:* кожен удар болить удвічі менше або на чверть менше.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Щит.** Щоразу, коли та сама істота б'є її, боляче дедалі менше, аж доки майже зовсім перестає; після доби без ударів цього кривдника доведеться вивчати заново. Падіння, укуси комах і голод болять, як і раніше. Вчитися захищатися важко: істота швидше втомлюється й голодніє. Як швидко: кожен удар болить удвічі менше або на чверть менше.
 Habits:
 	Звички:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Після зими істота виходить худою й дуже голодною. **Сезонні звички.** Пори року впливають на неї сильніше: восени вона гладшає, взимку довго спить ночами й тулиться до своїх, щоб зігрітися в холод. *Ритм:* сильний або м'який. *Узимку:* довго спить і тулиться до своїх, довго спить або тулиться до своїх.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Хто завжди в дорозі, тому треба більше часу, щоб назвати когось другом. **Мандрівник.** Істота йде звідти, де нещодавно була, і не знаходить собі місця, коли сидить без руху. *Непосидючість:* непосидюча або ніколи не спиняється.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Сезонні звички.** Пори року впливають на неї сильніше: восени вона гладшає, взимку довго спить ночами й тулиться до своїх, щоб зігрітися в холод. Після зими істота виходить худою й дуже голодною. Ритм: сильний або м'який. Узимку: довго спить і тулиться до своїх, довго спить або тулиться до своїх.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Мандрівник.** Істота йде звідти, де нещодавно була, і не знаходить собі місця, коли сидить без руху. Хто завжди в дорозі, тому треба більше часу, щоб назвати когось другом. Непосидючість: непосидюча або ніколи не спиняється.
 Bonds and care:
 	Прив'язаність і турбота:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**Імпринтинг.** Прокинувшись, істота прив'язується до першого, кого побачить, ходить за ним і сумує в розлуці; прив'язана до руки, вона ще більше слухається того, що каже рука. Якщо передати це потомству, кожен малюк, вилупившись, прив'язується до першого, кого побачить. *Прив'язується до:* першого, кого бачить, першої істоти або руки. *Як сильно:* сильно або злегка.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Доглядаючи хворих, істота часом заражається від них. **Цілитель.** Цілитель іде до хворих, поранених, малих і старих, втішає їх і приносить їм їжу, а коли вже знає, як діє цілющий фрукт, то і його. Дотик цілителя полегшує біль і часом виліковує хворобу. (Це не дар блискавки «Цілющий дотик», який виліковує хворих поблизу.) *Кого доглядає:* всі види або свій вид. *Дотик:* зцілює або лише втішає.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	Варта виснажує: істота швидше втомлюється й голодніє, а бійки завдають їй більше шкоди. **Захисник.** Хто скривдить малюка чи дитину, той пів хвилини носить на собі особливий запах; захисник женеться за кривдником і б'є його, хай якого він розміру. *Чиїх малих:* свого виду чи всіх видів. *Решту часу:* захисник тримається біля малих або займається своїми справами.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	Біль у них теж спільний: коли комусь із рою боляче, ті, хто поруч, трохи його відчувають. **Колективний розум.** Істота засновує рій, і істоти одного рою вчаться на досвіді одна одної, навіть не бачачи його: коли хтось дізнається, що якась їжа вгамовує голод, інші чекають від неї того самого, а коли комусь щось завдає болю, інші починають цього стерегтися. Поцілунок між членом рою та істотою без рою приймає її до рою на той час, що лишився колективному розуму; якщо передати це потомству, ціла родина стає одним роєм. Два рої ніколи не зливаються. Список «Діє зараз» називає, чий це рій, а над головою кожного в рою видно комірку стільника кольору цього рою. *Досяжність:* у межах запаху членів рою або по всьому світу. *Поцілунок приймає:* свій вид або будь-який.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**Імпринтинг.** Прокинувшись, істота прив'язується до першого, кого побачить, ходить за ним і сумує в розлуці; прив'язана до руки, вона ще більше слухається того, що каже рука. Якщо передати це потомству, кожен малюк, вилупившись, прив'язується до першого, кого побачить. Прив'язується до: першого, кого бачить, першої істоти або руки. Як сильно: сильно або злегка.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Цілитель.** Цілитель іде до хворих, поранених, малих і старих, втішає їх і приносить їм їжу, а коли вже знає, як діє цілющий фрукт, то і його. Дотик цілителя полегшує біль і часом виліковує хворобу. (Це не дар блискавки «Цілющий дотик», який виліковує хворих поблизу.) Доглядаючи хворих, істота часом заражається від них. Кого доглядає: всі види або свій вид. Дотик: зцілює або лише втішає.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Захисник.** Хто скривдить малюка чи дитину, той пів хвилини носить на собі особливий запах; захисник женеться за кривдником і б'є його, хай якого він розміру. Варта виснажує: істота швидше втомлюється й голодніє, а бійки завдають їй більше шкоди. Чиїх малих: свого виду чи всіх видів. Решту часу: захисник тримається біля малих або займається своїми справами.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Колективний розум.** Істота засновує рій, і істоти одного рою вчаться на досвіді одна одної, навіть не бачачи його: коли хтось дізнається, що якась їжа вгамовує голод, інші чекають від неї того самого, а коли комусь щось завдає болю, інші починають цього стерегтися. Поцілунок між членом рою та істотою без рою приймає її до рою на той час, що лишився колективному розуму; якщо передати це потомству, ціла родина стає одним роєм. Два рої ніколи не зливаються. Список «Діє зараз» називає, чий це рій, а над головою кожного в рою видно комірку стільника кольору цього рою. Біль у них теж спільний: коли комусь із рою боляче, ті, хто поруч, трохи його відчувають. Досяжність: у межах запаху членів рою або по всьому світу. Поцілунок приймає: свій вид або будь-який.
 Assimilation
 	Асиміляція
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	Істота, яка отримала Асиміляцію, носить мікроба, що перетворює інших на її породу. Він передається дотиком і чханням істотам будь-якого виду: мікроб гренделя перетворює норна на породу гренделя. Істота, яка вже належить до цієї породи, заразитися не може. Хто заразився, змінюється по одній частині тіла за раз: хвіст, руки, ноги, тулуб і наостанок голова. Під час змін істота чхає. Коли змінено всі частини, змінюються й гени: ім'я та спогади лишаються, але малеча народжується вже тієї породи, на яку істоту перетворили (ці гени успадковуються, як і будь-які інші, тож партнер іншої породи теж має вплив). Від першої зміненої частини розум істоти потрапляє під чари: вона ходить за тим, хто її перетворив, носить йому їжу й заступається за нього, коли його кривдять, — і з кожною частиною дедалі завзятіше.
-*How fast:* a part each game day, every few minutes, or each season.
-	*Як швидко:* по частині щодня за ігровим часом, кожні кілька хвилин або щосезону.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Передається:* через дотик і чхання, лише через дотик або з ударом (у половині випадків, коли носій когось б'є; ніхто не чхає).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Хто передає далі:* той, хто отримав мікроба, і кожен, кого перетворено, або лише той, хто отримав.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Антитіла:* перемогти мікроба неможливо або тіло бореться з ним, як із хворобою; щойно з'являються антитіла, зміни зупиняються там, де є, і антитіла не підпускають мікроба, поки тримаються.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Їхній розум:* перетворені служать носієві або зберігають власну волю.
+How fast: a part each game day, every few minutes, or each season.
+	Як швидко: по частині щодня за ігровим часом, кожні кілька хвилин або щосезону.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Передається: через дотик і чхання, лише через дотик або з ударом (у половині випадків, коли носій когось б'є; ніхто не чхає).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Хто передає далі: той, хто отримав мікроба, і кожен, кого перетворено, або лише той, хто отримав.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Антитіла: перемогти мікроба неможливо або тіло бореться з ним, як із хворобою; щойно з'являються антитіла, зміни зупиняються там, де є, і антитіла не підпускають мікроба, поки тримаються.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Їхній розум: перетворені служать носієві або зберігають власну волю.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Поки це триває:** мікроб живе стільки, скільки діє рецепт. Коли рецепт закінчується або носій помирає, зміни спиняються, а розум знову належить кожному з перетворених, але вже змінене лишається зміненим. Заморожена істота не змінюється й нікого не заражає.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

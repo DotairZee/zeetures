@@ -452,8 +452,8 @@ Locking doors, and turning lifts off
 	Zamykání dveří a vypínání výtahů
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 	Kliknutím pravým tlačítkem na dveře, výtah, člun, ponorku nebo teleport otevřeš nabídku s jedinou volbou.
-**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
-	**Dveře: Zamknout.** Zamčené dveře zůstanou zavřené pro všechny, i pro tvoje kliknutí, dokud je neodemkneš. Otevřené se nejdřív zavřou. Dvoje dveře přetlakové komory se zamykají společně: dok ponorky, komora v západním moři a dvoje dveře u sopky. Zamčením dveří ponorky oddělíš stranu grendelů od moře.
+**Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+	**Dveře: Zamknout.** Zamčené dveře zůstanou zavřené pro všechny, i pro tvoje kliknutí, dokud je neodemkneš. Otevřené se nejdřív zavřou. Dvoje dveře přetlakové komory se zamykají společně: jedna je v doku ponorky, jedna v západním moři a dvě u sopky. Zamčením dveří ponorky oddělíš stranu grendelů od moře.
 **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 	**Výtahy, vozidla a teleporty: Zakázat.** Zůstanou na místě a tlačítka, která je přivolávají, nedělají nic, dokud je zase nepovolíš. Co už je na cestě, nejdřív dorazí.
 **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
@@ -654,7 +654,7 @@ Learning to talk
 	Jak se učí mluvit
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 	Tvorové se učí mluvit podobně, jako to opravdu dělají děti a skupiny lidí. Tady se dočteš jak, a to nad rámec tématu [[Talking to creatures|Jak mluvit s tvory]]. Jedna část se dá vypnout: **Slova se dají zapomenout** v Soubor > Nastavení > Tvorové, v oddílu Jazyk (viz níže).
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 	Vychází to z výzkumů o tom, jak se děti učí mluvit a jak se skupiny začínají shodovat na slovech; zdroje najdeš v Nápověda > O hře Zeetures, pod nadpisem Výzkum, z něhož Zeetures vychází.
 Words mean what was there
 	Slova znamenají to, co bylo poblíž
@@ -1146,54 +1146,54 @@ Quirks learned from life
 	Zvláštnosti naučené ze života
 What teaches each one is in italics.
 	Co kterou z nich naučí, je napsané kurzívou.
-**Afraid of heights:** keeps back from ledges, and off high places. *Since a bad fall.*
-	**Bojí se výšek:** drží se dál od srázů a vysokých míst. *Od ošklivého pádu.*
-**Afraid of lifts:** will not work a lift if they can help it. *Since they were hurt or frightened in one.*
-	**Bojí se výtahů:** pokud se tomu může vyhnout, výtah nepoužije. *Od chvíle, kdy se v některém zranil nebo vyděsil.*
-**Afraid of the dark:** wants light and company at night. *Since they were hurt or frightened in the night.*
-	**Bojí se tmy:** v noci chce světlo a společnost. *Od chvíle, kdy se v noci zranil nebo vyděsil.*
-**Afraid of thunder:** hides under cover when there is a thunderstorm. *Since lightning struck, close by.*
-	**Bojí se hromu:** za bouřky se schovává pod střechu. *Od chvíle, kdy poblíž udeřil blesk.*
-**Bee-shy:** runs from bees and anything else that stings. *Since they were stung.*
-	**Bojí se včel:** utíká před včelami a vším ostatním, co má žihadlo. *Od chvíle, kdy dostal žihadlo.*
-**Bodyguard:** stays near a friend, and stands up for them. *Since they saw a friend hurt.*
-	**Osobní strážce:** drží se u přítele a zastává se ho. *Od chvíle, kdy viděl, jak někdo příteli ublížil.*
-**Boxer:** takes their anger out on the punch bag. *Since the punch bag calmed them down, time after time.*
-	**Boxer:** vybíjí si vztek na boxovacím pytli. *Od té doby, co ho boxovací pytel znovu a znovu uklidnil.*
-**Clingy:** never wants to be alone. *Since a lonely childhood.*
-	**Klíště:** nikdy nechce být sám. *Od osamělého dětství.*
-**Comfort eater:** eats when lonely, bored, or frightened. *Since food made hard times easier.*
-	**Zajídá smutek:** jí, když je osamělý, znuděný nebo vyděšený. *Od té doby, co mu jídlo usnadnilo těžké chvíle.*
-**Gardener:** carries seeds to open ground. *Since many good meals from plants.*
-	**Zahradník:** nosí semínka na volnou půdu. *Od mnoha dobrých jídel z rostlin.*
-**Gentle giant:** never hits a norn, and keeps near one they like. *Since a norn was kind to them when they were young.* (Grendels only.)
-	**Dobrácký obr:** nikdy neuhodí norna a drží se poblíž toho, kterého má rád. *Od chvíle, kdy k němu byl v mládí nějaký norn laskavý.* (Jen grendelové.)
-**Hand-shy:** keeps away from the hand. *Since the hand slapped them too often.*
-	**Bojí se ruky:** drží se od ruky dál. *Od té doby, co ho ruka příliš často plácala.*
-**Hates wet feet:** keeps well away from water. *Since they nearly drowned.*
-	**Nesnáší mokro:** drží se hodně daleko od vody. *Od chvíle, kdy se málem utopil.*
-**Holds a grudge:** never forgives the one who hurt them, and keeps away. *Since one creature hurt them more than once.*
-	**Neodpouští:** nikdy neodpustí tomu, kdo mu ublížil, a vyhýbá se mu. *Od té doby, co mu jeden tvor ublížil víc než jednou.*
-**Homebody:** goes back to the same spot every night. *Since a safe, well-fed childhood there.*
-	**Pecivál:** každou noc se vrací na stejné místo. *Od bezpečného a sytého dětství na tom místě.*
-**Matchmaker:** takes one lonely creature by the hand to meet another. *Since they were lonely for so long, and then were not.*
-	**Dohazovač:** vezme osamělého tvora za ruku a zavede ho k jinému, aby se seznámili. *Od té doby, co byl sám tak dlouho osamělý, a pak už nebyl.*
-**Mourner:** goes back to the place where someone they loved died. *Since someone they loved died there.*
-	**Truchlí:** vrací se na místo, kde zemřel někdo, koho miloval. *Od chvíle, kdy tam zemřel někdo, koho miloval.*
-**One true toy:** has a favourite toy, and keeps going back to it. *Since they played with it so much as a child.*
-	**Věrný hračce:** má oblíbenou hračku a pořád se k ní vrací. *Od dětství, kdy si s ní tolik hrál.*
-**Peacemaker:** steps between two who are fighting. *Since they grew up around fights.*
-	**Mírotvorce:** vstoupí mezi dva, kteří se perou. *Od té doby, co vyrůstal mezi rvačkami.*
-**Pet of the hand:** comes to the hand whenever it is near and still. *Since the hand tickled them so often when small.*
-	**Miláček ruky:** přijde k ruce, kdykoli je blízko a nehýbe se. *Od té doby, co ho ruka jako malého tak často lechtala.*
-**Pet-keeper:** has one small animal they look after. *Since it kept them company.*
-	**Má mazlíčka:** má jedno malé zvířátko, o které se stará. *Od té doby, co mu dělalo společnost.*
-**Sailor:** loves boats, balloons, and submarines. *Since several good trips.*
-	**Námořník:** miluje čluny, balony a ponorky. *Od několika povedených výletů.*
-**Shadow:** follows one friend about. *Since that friend comforted them, again and again.*
-	**Stín:** chodí všude za jedním přítelem. *Od té doby, co ho ten přítel znovu a znovu utěšoval.*
-**Superstitious:** keeps doing what they did just before something good happened. *Since the day it seemed to bring them luck.*
-	**Pověrčivý:** pořád dělá to, co dělal těsně předtím, než se stalo něco dobrého. *Ode dne, kdy mu to jako by přineslo štěstí.*
+**Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+	**Bojí se výšek:** drží se dál od srázů a vysokých míst. Od ošklivého pádu.
+**Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+	**Bojí se výtahů:** pokud se tomu může vyhnout, výtah nepoužije. Od chvíle, kdy se v některém zranil nebo vyděsil.
+**Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+	**Bojí se tmy:** v noci chce světlo a společnost. Od chvíle, kdy se v noci zranil nebo vyděsil.
+**Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+	**Bojí se hromu:** za bouřky se schovává pod střechu. Od chvíle, kdy poblíž udeřil blesk.
+**Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+	**Bojí se včel:** utíká před včelami a vším ostatním, co má žihadlo. Od chvíle, kdy dostal žihadlo.
+**Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+	**Osobní strážce:** drží se u přítele a zastává se ho. Od chvíle, kdy viděl, jak někdo příteli ublížil.
+**Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+	**Boxer:** vybíjí si vztek na boxovacím pytli. Od té doby, co ho boxovací pytel znovu a znovu uklidnil.
+**Clingy:** never wants to be alone. Since a lonely childhood.
+	**Klíště:** nikdy nechce být sám. Od osamělého dětství.
+**Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+	**Zajídá smutek:** jí, když je osamělý, znuděný nebo vyděšený. Od té doby, co mu jídlo usnadnilo těžké chvíle.
+**Gardener:** carries seeds to open ground. Since many good meals from plants.
+	**Zahradník:** nosí semínka na volnou půdu. Od mnoha dobrých jídel z rostlin.
+**Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+	**Dobrácký obr:** nikdy neuhodí norna a drží se poblíž toho, kterého má rád. Od chvíle, kdy k němu byl v mládí nějaký norn laskavý. (Jen grendelové.)
+**Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+	**Bojí se ruky:** drží se od ruky dál. Od té doby, co ho ruka příliš často plácala.
+**Hates wet feet:** keeps well away from water. Since they nearly drowned.
+	**Nesnáší mokro:** drží se hodně daleko od vody. Od chvíle, kdy se málem utopil.
+**Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+	**Neodpouští:** nikdy neodpustí tomu, kdo mu ublížil, a vyhýbá se mu. Od té doby, co mu jeden tvor ublížil víc než jednou.
+**Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+	**Pecivál:** každou noc se vrací na stejné místo. Od bezpečného a sytého dětství na tom místě.
+**Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+	**Dohazovač:** vezme osamělého tvora za ruku a zavede ho k jinému, aby se seznámili. Od té doby, co byl sám tak dlouho osamělý, a pak už nebyl.
+**Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+	**Truchlí:** vrací se na místo, kde zemřel někdo, koho miloval. Od chvíle, kdy tam zemřel někdo, koho miloval.
+**One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+	**Věrný hračce:** má oblíbenou hračku a pořád se k ní vrací. Od dětství, kdy si s ní tolik hrál.
+**Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+	**Mírotvorce:** vstoupí mezi dva, kteří se perou. Od té doby, co vyrůstal mezi rvačkami.
+**Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+	**Miláček ruky:** přijde k ruce, kdykoli je blízko a nehýbe se. Od té doby, co ho ruka jako malého tak často lechtala.
+**Pet-keeper:** has one small animal they look after. Since it kept them company.
+	**Má mazlíčka:** má jedno malé zvířátko, o které se stará. Od té doby, co mu dělalo společnost.
+**Sailor:** loves boats, balloons, and submarines. Since several good trips.
+	**Námořník:** miluje čluny, balony a ponorky. Od několika povedených výletů.
+**Shadow:** follows one friend about. Since that friend comforted them, again and again.
+	**Stín:** chodí všude za jedním přítelem. Od té doby, co ho ten přítel znovu a znovu utěšoval.
+**Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+	**Pověrčivý:** pořád dělá to, co dělal těsně předtím, než se stalo něco dobrého. Ode dne, kdy mu to jako by přineslo štěstí.
 
 # Relationships
 Relationships
@@ -1274,8 +1274,8 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 	Mozek každého tvora roste nejvíc v mládí, a co vyroste, to vydrží. Bystrý mozek se učí slova a to, co která věc dělá, rychleji po celý život; zanedbaný se učí pomaleji, ale přece se učí.
 What helps it grow
 	Co mu pomáhá růst
-**Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
-	**Rozhovor.** Povídej si *s* mladým tvorem: něco mu řekni, zblízka nebo s jeho jménem, a dej mu čas odpovědět, nebo odpověz, když promluví. Rozhovor se počítá třikrát víc než řeč, na kterou neodpovídá, a řeč, kterou jen zaslechne, se nepočítá vůbec. Počítá se i to, když s ním mluví jiní tvorové.
+**Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+	**Rozhovor.** Povídej si s mladým tvorem: něco mu řekni, zblízka nebo s jeho jménem, a dej mu čas odpovědět, nebo odpověz, když promluví. Rozhovor se počítá třikrát víc než řeč, na kterou neodpovídá, a řeč, kterou jen zaslechne, se nepočítá vůbec. Počítá se i to, když s ním mluví jiní tvorové.
 **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 	**Péče.** Lechtání, ať od tebe, nebo od dospělých, kteří se o mladé starají, má pro miminko stejnou váhu jako mluvení, pro dítě poloviční a později už jen malou.
 **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
@@ -1418,8 +1418,8 @@ At the limit on creatures, eggs wait for room; grendels' and ettins' come first 
 	Na limitu počtu tvorů vejce čekají na místo; vejce grendelů a ettinů mají přednost, jen dokud jich žije málo.
 Nursing
 	Kojení
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
-	Kde je kojení zapnuté (viz *Jak ho zapnout* níže; u Kai Norns vždy), matka kojí své miminko ode dne, kdy se vylíhne, dokud z něj není dítě. Když má miminko hlad, jde k matce, přitulí se k ní, otočí se k ní a saje a matka zůstává v klidu, dokud se krmí. Mléko se bere z matčina vlastního těla: kojící matka má větší hlad, a kdo už v sobě nic nemá, nemá mléko, které by dal. Každé krmení miminko také trochu utěší.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+	Kde je kojení zapnuté (viz Jak ho zapnout níže; u Kai Norns vždy), matka kojí své miminko ode dne, kdy se vylíhne, dokud z něj není dítě. Když má miminko hlad, jde k matce, přitulí se k ní, otočí se k ní a saje a matka zůstává v klidu, dokud se krmí. Mléko se bere z matčina vlastního těla: kojící matka má větší hlad, a kdo už v sobě nic nemá, nemá mléko, které by dal. Každé krmení miminko také trochu utěší.
 **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 	**Výživné mléko** je gen, který určuje, kolik mléka tvor dává. Bez kopie (to je většina tvorů) je mléko jen skromným přilepšením k pevné stravě; s jednou kopií je ho víc; dvě kopie dávají mléko, ze kterého miminko vyžije. Dědí se jako geny barev, po jedné kopii od každého rodiče, a ukazuje ho karta Tělo v [[Health Kit|Kitu zdraví]].
 **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
@@ -1432,8 +1432,8 @@ Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 	Každé miminko se dá pořád nakrmit z automatu na kojenecké mléko vedle inkubátoru.
 A nursing baby makes a soft suckling sound, each kind in their own way.
 	Kojené miminko tiše mlaská, každý druh po svém.
-**Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
-	**Jak ho zapnout:** v Nastavení je po jednom políčku *Kojení* pro norny, grendely a ettiny (pro tento svět), na začátku nezaškrtnutá. Miminka, jejichž geny potřebují mléko, třeba Kai Norns, se kojí vždycky. Zaškrtni druh a všechny matky a otcové toho druhu budou kojit, jak je tu popsáno; když zaškrtnutý není, ostatní miminka toho druhu žijí z pevné stravy a z automatu na kojenecké mléko, jako v Creatures 2.
+**Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+	**Jak ho zapnout:** v Nastavení je po jednom políčku Kojení pro norny, grendely a ettiny (pro tento svět), na začátku nezaškrtnutá. Miminka, jejichž geny potřebují mléko, třeba Kai Norns, se kojí vždycky. Zaškrtni druh a všechny matky a otcové toho druhu budou kojit, jak je tu popsáno; když zaškrtnutý není, ostatní miminka toho druhu žijí z pevné stravy a z automatu na kojenecké mléko, jako v Creatures 2.
 Helping
 	Pomoc
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -1652,8 +1652,8 @@ Norns, grendels, and ettins
 	**Ettinové** mají také mysl stejného typu a vlastní nářečí. Když žádný nežije, stroj na vejce u sopky snese jedno jejich vejce (nebo dokud jich žije méně, než udává **Kolik ettinů nechá hra vylíhnout najednou**, na stejném místě).
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 	Grendelové a ettinové ze hry přicházejí v párech: každý se vylíhne s pohlavím, kterého je v jeho druhu méně, a když je to vyrovnané, pohlaví se střídají; a žádný se nevylíhne, dokud jich žije tolik, kolik nastavíš.
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
-	Grendelové a ettinové vyrůstají z miminek jako nornové a v senilitě se trochu zmenší. Na limitu počtu tvorů mají jejich vejce přednost, dokud žije málo tvorů jejich druhu; potom čekají na místo jako vejce nornů (viz [[Breeding and eggs]]). V [[Hatchery|Líhni]] mají všechny tři druhy své police. Co který dělá, najdeš v části [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
+	Grendelové a ettinové vyrůstají z miminek jako nornové a v senilitě se trochu zmenší. Na limitu počtu tvorů mají jejich vejce přednost, dokud žije málo tvorů jejich druhu; potom čekají na místo jako vejce nornů (viz [[Breeding and eggs]]). V [[Hatchery|Líhni]] mají nornové, grendelové a ettinové každý své police. Co který dělá, najdeš v části [[Grendel and ettin personalities]].
 
 # Grendel and ettin personalities
 Grendel and ettin personalities
@@ -2718,8 +2718,8 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 	Život zmrazeného tvora plyne desetinovým tempem: stárne a jeho tělo pracuje desetkrát pomaleji, a stejně tak ubíhá zbývající čas toho, co už nese. Když přijde čas, vyroste do další životní fáze přímo v komoře, a velmi starý tvor tam může zemřít stářím a zanechat tělo, které Kryolaboratoř dokáže vzkřísit. Mysl čeká, nemoc čeká a vejce, které nese, čeká s ním. Ostatní ho nevidí, neslyší ani necítí.
 Opening the Cryolab
 	Otevření Kryolaboratoře
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
-	Klikni na zmrazenou komoru nebo na vločku na panelu nástrojů (když na ni najedeš kurzorem, uvidíš, proč se neotevře), nebo ji vyber z nabídky Kity. Otevře se jen tehdy, když je nějaký tvor zmrazený, a zavře se, jakmile ho pustíš ven.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
+	Klikni na zmrazenou komoru nebo na vločku na panelu nástrojů (když na ni najedeš kurzorem, uvidíš, proč se neotevře), nebo ji vyber z nabídky Nástroje. Otevře se jen tehdy, když je nějaký tvor zmrazený, a zavře se, jakmile ho pustíš ven.
 Choosing a change
 	Výběr změny
 **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes, in groups of their own (below). Rest the pointer on one to read what it does. Chosen, it shows whether it happens once, lasts a while, or is a gift, and how much it strains the frozen body.
@@ -2756,50 +2756,50 @@ A recipe changes how the creature smells to others, and how they answer what the
 	Recept mění, jak tvor voní ostatním a jak reaguje na to, co sám ucítí. Každý má několik voleb, uvedených tady za popisem účinku. **Zobrazit pravidla** ukáže řádky, které tvor dostane. Recepty mají trvání, dědí se a dají se vrátit jako každá jiná změna.
 Presence:
 	Vyzařování:
-Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-	Všichni se drží stranou a tvor začíná být osamělý. **Aura predátora.** Ostatní z tohoto tvora cítí nebezpečí: jdou mu z cesty, a když se přiblíží, dostávají strach. *Intenzita:* silná nebo slabá. *Kdo před ním utíká:* všichni tvorové, jeho vlastní druh, nebo jiné druhy.
-Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-	Utěšování druhých něco stojí: tvor na sebe bere část stresu, který tiší. **Uklidňující přítomnost.** Když je vzhůru, vznáší se kolem něj konejšivý pach a tvorové poblíž se méně bojí a cítí menší bolest. *Intenzita:* silná nebo jemná. *Vystrašení:* vyhledávají ho, nebo zůstávají, kde jsou.
-It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-	Funguje to oběma směry: i tvor sám chytá nálady tvorů poblíž. **Nakažlivá nálada.** Když se bojí nebo zuří, ostatní poblíž ten pocit chytí. Když je spokojený, jeho dobrá nálada uklidňuje okolí. *Které nálady:* strach, vztek a dobrá nálada, jen strach, strach a vztek, nebo jen dobrá nálada.
-Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-	Vlastní druh z něj cítí, že něco není úplně v pořádku, a občas ho odežene. **Mimikry.** Místo svého pachu vydává pach jiného druhu a ostatní na něj podle pachu reagují, jako by k tomu druhu patřil: ettinové se vyhýbají nornovi, který voní po grendelovi. *Voní jako:* grendel, ettin, nebo norn.
-Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
-	Ti, kdo mu slouží, zanedbávají sami sebe a obsluhovaný zleniví. **Podmanivý pach.** Kdo tohoto tvora ucítí, chodí za ním, nosí mu jídlo a zastane se ho, když mu někdo ublíží. *Kdo mu slouží:* všichni tvorové, nebo jeho vlastní druh. *Intenzita:* silná nebo slabá. *Kouzlo:* vyprchá asi po hodině v jeho společnosti (odloučení ho obnoví), nebo nevyprchá nikdy.
+**Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+	**Aura predátora.** Ostatní z tohoto tvora cítí nebezpečí: jdou mu z cesty, a když se přiblíží, dostávají strach. Všichni se drží stranou a tvor začíná být osamělý. Intenzita: silná nebo slabá. Kdo před ním utíká: všichni tvorové, jeho vlastní druh, nebo jiné druhy.
+**Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+	**Uklidňující přítomnost.** Když je vzhůru, vznáší se kolem něj konejšivý pach a tvorové poblíž se méně bojí a cítí menší bolest. Utěšování druhých něco stojí: tvor na sebe bere část stresu, který tiší. Intenzita: silná nebo jemná. Vystrašení: vyhledávají ho, nebo zůstávají, kde jsou.
+**Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+	**Nakažlivá nálada.** Když se bojí nebo zuří, ostatní poblíž ten pocit chytí. Když je spokojený, jeho dobrá nálada uklidňuje okolí. Funguje to oběma směry: i tvor sám chytá nálady tvorů poblíž. Které nálady: strach, vztek a dobrá nálada, jen strach, strach a vztek, nebo jen dobrá nálada.
+**Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+	**Mimikry.** Místo svého pachu vydává pach jiného druhu a ostatní na něj podle pachu reagují, jako by k tomu druhu patřil: ettinové se vyhýbají nornovi, který voní po grendelovi. Vlastní druh z něj cítí, že něco není úplně v pořádku, a občas ho odežene. Voní jako: grendel, ettin, nebo norn.
+**Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
+	**Podmanivý pach.** Kdo tohoto tvora ucítí, chodí za ním, nosí mu jídlo a zastane se ho, když mu někdo ublíží. Ti, kdo mu slouží, zanedbávají sami sebe a obsluhovaný zleniví. Kdo mu slouží: všichni tvorové, nebo jeho vlastní druh. Intenzita: silná nebo slabá. Kouzlo: vyprchá asi po hodině v jeho společnosti (odloučení ho obnoví), nebo nevyprchá nikdy.
 **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 	**Asimilace.** Bacil, který mění ostatní na plemeno přenašeče: viz níže.
-Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
-	Naučit se bránit stojí síly: tvor se dřív unaví a dostane hlad. **Štít.** Pokaždé, když ho udeří tentýž tvor, bolí to méně, až to skoro nebolí. Po dni bez rány se to ale musí naučit znovu. Pády, bodnutí a hlad bolí jako vždy. *Jak rychle:* každá rána bolí o polovinu méně, nebo o čtvrtinu méně.
+**Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
+	**Štít.** Pokaždé, když ho udeří tentýž tvor, bolí to méně, až to skoro nebolí. Po dni bez rány se to ale musí naučit znovu. Pády, bodnutí a hlad bolí jako vždy. Naučit se bránit stojí síly: tvor se dřív unaví a dostane hlad. Jak rychle: každá rána bolí o polovinu méně, nebo o čtvrtinu méně.
 Habits:
 	Zvyky:
-They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-	Ze zimy vychází hubený a velmi hladový. **Sezónní zvyky.** Roční období na tvora působí silněji: na podzim tloustne, za zimních nocí dlouho spí a v chladu se pro teplo tulí k vlastnímu druhu. *Rytmus:* výrazný nebo mírný. *V zimě:* dlouho spí a tulí se, dlouho spí, nebo se tulí.
-Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
-	Je pořád v pohybu, takže mu trvá déle, než někoho začne brát jako přítele. **Tulák.** Odchází odevšad, kde v poslední době pobýval, a když zůstává na místě, je neklidný. *Jak neklidný:* neklidný, nebo nikdy neposedí.
+**Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+	**Sezónní zvyky.** Roční období na tvora působí silněji: na podzim tloustne, za zimních nocí dlouho spí a v chladu se pro teplo tulí k vlastnímu druhu. Ze zimy vychází hubený a velmi hladový. Rytmus: výrazný nebo mírný. V zimě: dlouho spí a tulí se, dlouho spí, nebo se tulí.
+**Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
+	**Tulák.** Odchází odevšad, kde v poslední době pobýval, a když zůstává na místě, je neklidný. Je pořád v pohybu, takže mu trvá déle, než někoho začne brát jako přítele. Jak neklidný: neklidný, nebo nikdy neposedí.
 Bonds and care:
 	Pouta a péče:
-**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-	**Vtištění.** Po probuzení přilne k prvnímu, koho uvidí, chodí za ním a bez něj je mu smutno. Když přilne k ruce, o to víc dá na to, co ruka říká. Když se to předá potomkům, každé miminko po vylíhnutí přilne k prvnímu, koho uvidí. *Přilne k:* prvnímu, koho uvidí, prvnímu tvorovi, nebo ruce. *Jak silně:* silně nebo mírně.
-Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-	Při péči o nemocné občas chytí to, co ošetřuje. **Léčitel.** Chodí za nemocnými, zraněnými, mladými a starými, utěšuje je a nosí jim jídlo, nebo léčivé ovoce, jakmile ví, co dělá. Jeho dotyk tiší bolest a občas vyléčí nemoc. (Není to dar blesku Léčivý dotek, který léčí nemocné v blízkosti.) *O koho pečuje:* o všechny druhy, nebo o vlastní druh. *Jeho dotyk:* léčí, nebo jen utěšuje.
-Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-	Strážení ho vyčerpává: dřív se unaví a dostane hlad a rvačky mu víc ubližují. **Strážce.** Kdo ublíží miminku nebo dítěti, nese půl minuty zvláštní pach. Strážce se za ním pustí a udeří ho, ať je jakkoli velký. *Čí mláďata:* vlastního druhu, nebo všech druhů. *Mezitím:* drží se poblíž mláďat, nebo si jde svou cestou.
-They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
-	Sdílí se i bolest: když je někdo z úlu zraněný, tvorové poblíž ji trochu cítí. **Úlová mysl.** Tvor založí úl a tvorové jednoho úlu se učí ze zkušeností ostatních, aniž by je viděli: když jeden zjistí, že nějaké jídlo tiší hlad, ostatní začnou čekat totéž, a když jednomu něco ublíží, ostatní si na to dávají pozor. Polibek mezi někým z úlu a tvorem bez úlu ho do úlu přivede na dobu, která úlové mysli zbývá. Když se to předá potomkům, z rodiny se stane jeden úl. Dva úly se nikdy nespojí. Seznam Právě působí uvádí, čí je to úl, a nad hlavou každého člena se ukazuje plástová buňka v barvě úlu. *Dosah:* tam, kam sahá pach členů, nebo celý svět. *Polibkem přijímá:* vlastní druh, nebo jakýkoli druh.
+**Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+	**Vtištění.** Po probuzení přilne k prvnímu, koho uvidí, chodí za ním a bez něj je mu smutno. Když přilne k ruce, o to víc dá na to, co ruka říká. Když se to předá potomkům, každé miminko po vylíhnutí přilne k prvnímu, koho uvidí. Přilne k: prvnímu, koho uvidí, prvnímu tvorovi, nebo ruce. Jak silně: silně nebo mírně.
+**Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+	**Léčitel.** Chodí za nemocnými, zraněnými, mladými a starými, utěšuje je a nosí jim jídlo, nebo léčivé ovoce, jakmile ví, co dělá. Jeho dotyk tiší bolest a občas vyléčí nemoc. (Není to dar blesku Léčivý dotek, který léčí nemocné v blízkosti.) Při péči o nemocné občas chytí to, co ošetřuje. O koho pečuje: o všechny druhy, nebo o vlastní druh. Jeho dotyk: léčí, nebo jen utěšuje.
+**Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+	**Strážce.** Kdo ublíží miminku nebo dítěti, nese půl minuty zvláštní pach. Strážce se za ním pustí a udeří ho, ať je jakkoli velký. Strážení ho vyčerpává: dřív se unaví a dostane hlad a rvačky mu víc ubližují. Čí mláďata: vlastního druhu, nebo všech druhů. Mezitím: drží se poblíž mláďat, nebo si jde svou cestou.
+**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+	**Úlová mysl.** Tvor založí úl a tvorové jednoho úlu se učí ze zkušeností ostatních, aniž by je viděli: když jeden zjistí, že nějaké jídlo tiší hlad, ostatní začnou čekat totéž, a když jednomu něco ublíží, ostatní si na to dávají pozor. Polibek mezi někým z úlu a tvorem bez úlu ho do úlu přivede na dobu, která úlové mysli zbývá. Když se to předá potomkům, z rodiny se stane jeden úl. Dva úly se nikdy nespojí. Seznam Právě působí uvádí, čí je to úl, a nad hlavou každého člena se ukazuje plástová buňka v barvě úlu. Sdílí se i bolest: když je někdo z úlu zraněný, tvorové poblíž ji trochu cítí. Dosah: tam, kam sahá pach členů, nebo celý svět. Polibkem přijímá: vlastní druh, nebo jakýkoli druh.
 Assimilation
 	Asimilace
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 	Tvor, který dostane Asimilaci, nese bacil, který mění ostatní na jeho plemeno. Přenáší se dotykem a kýcháním na tvory jakéhokoli druhu: bacil od grendela promění norna v grendelí plemeno. Tvor, který už k tomu plemeni patří, ho chytit nemůže. Kdo ho chytí, mění se po jedné části těla: ocas, paže, nohy, tělo a nakonec hlava. Během proměny kýchá. Jakmile se změní všechny části, změní se i geny: jméno a vzpomínky mu zůstanou, ale mláďata se rodí jako plemeno, v něž se proměnil (dědí se jako každé geny, takže partner jiného plemene má také slovo). Od první proměněné části propadá jeho mysl kouzlu: chodí za tím, kdo ho proměnil, nosí mu jídlo a zastane se ho, když mu někdo ublíží, s každou částí silněji.
-*How fast:* a part each game day, every few minutes, or each season.
-	*Jak rychle:* část za herní den, každých pár minut, nebo každé roční období.
-*It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-	*Šíří se:* dotykem a kýcháním, jen dotykem, nebo ranou (v polovině případů, kdy přenašeč někoho udeří; nikdo nekýchá).
-*Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-	*Kdo ho přenáší:* ten, kdo ho dostal, i všichni, které promění, nebo jen ten, kdo ho dostal.
-*Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-	*Protilátky:* bacilu se nedá bránit, nebo s ním tělo tvora bojuje jako s nemocí. Jakmile má protilátky, proměna se zastaví tam, kde je, a dokud protilátky vydrží, bacil se k němu nedostane.
-*Their minds:* the turned serve the carrier, or keep their own minds.
-	*Jejich mysl:* proměnění slouží přenašeči, nebo si nechají vlastní mysl.
+How fast: a part each game day, every few minutes, or each season.
+	Jak rychle: část za herní den, každých pár minut, nebo každé roční období.
+It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+	Šíří se: dotykem a kýcháním, jen dotykem, nebo ranou (v polovině případů, kdy přenašeč někoho udeří; nikdo nekýchá).
+Who passes it on: the one given it and every creature they turn, or the one given it alone.
+	Kdo ho přenáší: ten, kdo ho dostal, i všichni, které promění, nebo jen ten, kdo ho dostal.
+Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+	Protilátky: bacilu se nedá bránit, nebo s ním tělo tvora bojuje jako s nemocí. Jakmile má protilátky, proměna se zastaví tam, kde je, a dokud protilátky vydrží, bacil se k němu nedostane.
+Their minds: the turned serve the carrier, or keep their own minds.
+	Jejich mysl: proměnění slouží přenašeči, nebo si nechají vlastní mysl.
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 	**Dokud trvá:** bacil žije tak dlouho jako recept. Když recept vyprší nebo přenašeč zemře, proměna se pozastaví a mysl proměněných je zase jejich, ale co se už změnilo, zůstane změněné. Zmrazený tvor se nemění ani bacil nepředává.
 **The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.

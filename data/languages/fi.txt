@@ -6249,8 +6249,8 @@ Aloof
 	Etäinen
 Easygoing
 	Leppoisa
-Steady
-	Vakaahermoinen
+Composed
+	Tyyni
 Flighty
 	Lyhytjänteinen
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Kiivas
 Reactive
 	Herkkä
+Steady
+	Sinnikäs
 Less fear, and more drawn to the new and to strangers.
 	Vähemmän pelkoa, ja uusi ja vieraat vetävät enemmän puoleensa.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	Puhehistoria:
 Nothing said yet
 	Mitään ei ole vielä sanottu
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	Puhehistoria: viimeksi sanomasi; näkyvän rivin Sano ja Ctrl+S sanovat uudelleen.\nValitse vanhempi rivi, niin se sanotaan seuraavaksi.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	Puhehistoria: viimeksi sanomasi; näkyvän rivin Sano sanoo uudelleen.\nValitse vanhempi rivi, niin se sanotaan seuraavaksi.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	Puhehistoria: viimeksi sanomasi; näkyvän rivin Sano ja {1} sanovat uudelleen.\nValitse vanhempi rivi, niin se sanotaan seuraavaksi.
 Say
 	Sano
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	Rastitettuna: vedessä makaava nornin muna kasvaa ja kuoriutuu siinä, ja vauvan täytyy löytää tiensä pois vedestä.\nRastittamatta: se odottaa kuivaa maata ennen kuin kasvaa, kuten Creatures 2:ssa. Tälle maailmalle.
 Nursing:
 	Imetys:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	Rastitettuna: nornien äidit imettävät omia vauvojaan, ja nornien isät imettävät vauvoja, joiden äiti ei ole lähellä.\nRastittamatta: vain nornien vauvoja, jotka geeniensä vuoksi tarvitsevat maitoa (kuten Kai Norns), imetetään; muut elävät kiinteällä ruoalla\nja vauvanmaitoautomaatilla, kuten Creatures 2:ssa. Tälle maailmalle. Katso Ohje > Imetys.\n(Geatit, harvojen pakettien käyttämä neljäs laji, seuraavat norneja.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Rastitettuna: grendelien äidit imettävät omia vauvojaan, ja grendelien isät imettävät vauvoja, joiden äiti ei ole lähellä.\nRastittamatta: vain grendelien vauvoja, jotka geeniensä vuoksi tarvitsevat maitoa (kuten Kai Norns), imetetään; muut elävät kiinteällä ruoalla\nja vauvanmaitoautomaatilla, kuten Creatures 2:ssa. Tälle maailmalle. Katso Ohje > Imetys.
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	Rastitettuna: ettinien äidit imettävät omia vauvojaan, ja ettinien isät imettävät vauvoja, joiden äiti ei ole lähellä.\nRastittamatta: vain ettinien vauvoja, jotka geeniensä vuoksi tarvitsevat maitoa (kuten Kai Norns), imetetään; muut elävät kiinteällä ruoalla\nja vauvanmaitoautomaatilla, kuten Creatures 2:ssa. Tälle maailmalle. Katso Ohje > Imetys.
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	Rastitettuna: nornien äidit imettävät omia vauvojaan, ja nornien isät imettävät vauvoja, joiden äiti ei ole lähellä.\nRastittamatta: vain nornien vauvoja, jotka geeniensä vuoksi tarvitsevat maitoa (kuten Kai Norns), imetetään; muut elävät kiinteällä ruoalla\nja vauvanmaitoautomaatilla, kuten Creatures 2:ssa. Tälle maailmalle. Katso Ohje > Lisääntyminen ja munat.\n(Geatit, harvojen pakettien käyttämä neljäs laji, seuraavat norneja.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Rastitettuna: grendelien äidit imettävät omia vauvojaan, ja grendelien isät imettävät vauvoja, joiden äiti ei ole lähellä.\nRastittamatta: vain grendelien vauvoja, jotka geeniensä vuoksi tarvitsevat maitoa (kuten Kai Norns), imetetään; muut elävät kiinteällä ruoalla\nja vauvanmaitoautomaatilla, kuten Creatures 2:ssa. Tälle maailmalle. Katso Ohje > Lisääntyminen ja munat.
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	Rastitettuna: ettinien äidit imettävät omia vauvojaan, ja ettinien isät imettävät vauvoja, joiden äiti ei ole lähellä.\nRastittamatta: vain ettinien vauvoja, jotka geeniensä vuoksi tarvitsevat maitoa (kuten Kai Norns), imetetään; muut elävät kiinteällä ruoalla\nja vauvanmaitoautomaatilla, kuten Creatures 2:ssa. Tälle maailmalle. Katso Ohje > Lisääntyminen ja munat.
 The collective assimilates:
 	Kollektiivi sulauttaa:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	Rastitettuna: kollektiivin jäsenen (Borg Norns ja kaikki olennot, joilla on heidän geeninsä) isku muuttaa ettinin yhdeksi heistä.\nRastittamatta: se on vain isku. Tälle maailmalle. Katso Ohje > Rodut, objektit ja genomit.
 Creatures can swim
 	Olennot voivat uida
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	Rastitettuna: olennot uivat syvässä vedessä ja oppivat siinä taitaviksi, ja verbitietokone opettaa sanan ”swim” (uida).\nRastittamatta: he uppoavat ja kävelevät pohjaa pitkin niin kauan kuin henki riittää, kuten Creatures 2:ssa. Veteen syntyneet rodut uivat silti.\nTälle maailmalle. Katso Ohje > Vesi ja uiminen.
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	Rastitettuna: olennot uivat syvässä vedessä ja oppivat siinä taitaviksi, ja verbitietokone opettaa sanan ”swim” (uida).\nRastittamatta: he uppoavat ja kävelevät pohjaa pitkin niin kauan kuin henki riittää, kuten Creatures 2:ssa. Veteen syntyneet rodut uivat silti.\nTälle maailmalle. Katso Ohje > Mitä olennot tarvitsevat.
 Creatures hold hands
 	Olennot kulkevat käsi kädessä
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	häntä kutsuttiin
 looked when called
 	katsoi, kun kutsuttiin
+got there
+	pääsi perille
+did not take off
+	ei noussut lentoon
+stopped at the water
+	pysähtyi veden ääreen
+did not get there
+	ei päässyt perille
 {1} grew too strong
 	{1} kävi liian voimakkaaksi
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	länsi
 middle
 	keski
-arrived grew too strong
-	perillä olo kävi liian voimakkaaksi
 done {1#} times to this kind of thing
 	tehty tällaiselle asialle {1} kertaa
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (vietnam)
 简体中文 (Simplified Chinese)
 	简体中文 (yksinkertaistettu kiina)
+landed
+	laskeutui
 
 @ Breed Builder
 Nature

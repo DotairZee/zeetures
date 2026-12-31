@@ -6249,8 +6249,8 @@ Aloof
 	Отчуждённость
 Easygoing
 	Покладистость
-Steady
-	Упорство
+Composed
+	Выдержка
 Flighty
 	Ветреность
 Bold
@@ -6265,6 +6265,8 @@ Hot-tempered
 	Вспыльчивость
 Reactive
 	Чувствительность
+Steady
+	Упорство
 Less fear, and more drawn to the new and to strangers.
 	Меньше страха и больше тяги к новому и к незнакомцам.
 The new is worth more to them, and boredom bites harder.
@@ -9473,8 +9475,10 @@ Speech History:
 	История речи:
 Nothing said yet
 	Пока ничего не сказано
-Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.
-	История речи: что вы говорили недавно; показанную строку повторяют «Сказать» и Ctrl+S.\nВыберите строку постарше, чтобы она стала следующей.
+Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next.
+	История речи: что вы говорили недавно; показанную строку повторяет «Сказать».\nВыберите строку постарше, чтобы она стала следующей.
+Speech History: what you said lately; the line shown is the one Say and {1} say again.\nChoose an older line to make it the one said next.
+	История речи: что вы говорили недавно; показанную строку повторяют «Сказать» и {1}.\nВыберите строку постарше, чтобы она стала следующей.
 Say
 	Сказать
 Say: the hand says the line shown again (creatures nearby hear it)
@@ -9707,12 +9711,12 @@ Ticked, a norn egg lying in water grows and hatches where it lies, and the baby 
 	С флажком яйцо норна, лежащее в воде, растёт и проклёвывается там же, и малышу придётся выбираться из воды.\nБез флажка оно ждёт суши, чтобы расти, как в Creatures 2. Для этого мира.
 Nursing:
 	Вскармливание:
-Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.\n(Geats, a fourth kind few packs use, follow norns.)
-	С флажком матери-норны кормят молоком своих малышей, а отцы — тех, чьей матери нет рядом.\nБез флажка молоком кормят только малышей норнов, чьим генам оно нужно, как у Kai Norns; остальные едят твёрдую пищу\nи пьют из автомата с детским молоком, как в Creatures 2. Для этого мира. См. «Справка > Вскармливание».\n(Геаты, четвёртый вид из немногих пакетов, следуют за норнами.)
-Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	С флажком матери-грендели кормят молоком своих малышей, а отцы — тех, чьей матери нет рядом.\nБез флажка молоком кормят только малышей гренделей, чьим генам оно нужно, как у Kai Norns; остальные едят твёрдую пищу\nи пьют из автомата с детским молоком, как в Creatures 2. Для этого мира. См. «Справка > Вскармливание».
-Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.
-	С флажком матери-эттины кормят молоком своих малышей, а отцы — тех, чьей матери нет рядом.\nБез флажка молоком кормят только малышей эттинов, чьим генам оно нужно, как у Kai Norns; остальные едят твёрдую пищу\nи пьют из автомата с детским молоком, как в Creatures 2. Для этого мира. См. «Справка > Вскармливание».
+Ticked, norn mothers nurse their own babies, and norn fathers nurse babies whose mother is not around.\nUnticked, only norn babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.\n(Geats, a fourth kind few packs use, follow norns.)
+	С флажком матери-норны кормят молоком своих малышей, а отцы — тех, чьей матери нет рядом.\nБез флажка молоком кормят только малышей норнов, чьим генам оно нужно, как у Kai Norns; остальные едят твёрдую пищу\nи пьют из автомата с детским молоком, как в Creatures 2. Для этого мира. См. «Справка > Разведение и яйца».\n(Геаты, четвёртый вид из немногих пакетов, следуют за норнами.)
+Ticked, grendel mothers nurse their own babies, and grendel fathers nurse babies whose mother is not around.\nUnticked, only grendel babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	С флажком матери-грендели кормят молоком своих малышей, а отцы — тех, чьей матери нет рядом.\nБез флажка молоком кормят только малышей гренделей, чьим генам оно нужно, как у Kai Norns; остальные едят твёрдую пищу\nи пьют из автомата с детским молоком, как в Creatures 2. Для этого мира. См. «Справка > Разведение и яйца».
+Ticked, ettin mothers nurse their own babies, and ettin fathers nurse babies whose mother is not around.\nUnticked, only ettin babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.
+	С флажком матери-эттины кормят молоком своих малышей, а отцы — тех, чьей матери нет рядом.\nБез флажка молоком кормят только малышей эттинов, чьим генам оно нужно, как у Kai Norns; остальные едят твёрдую пищу\nи пьют из автомата с детским молоком, как в Creatures 2. Для этого мира. См. «Справка > Разведение и яйца».
 The collective assimilates:
 	Коллектив ассимилирует:
 Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns a norn into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.
@@ -9723,8 +9727,8 @@ Ticked, a blow from one of the collective (Borg Norns, and any creature with the
 	С флажком удар одного из Коллектива (Borg Norns и любого существа с их генами) превращает эттина в одного из них.\nБез флажка это просто удар. Для этого мира. См. «Справка > Породы, объекты и геномы».
 Creatures can swim
 	Существа умеют плавать
-Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.
-	С флажком: существа плавают в глубокой воде и учатся делать это хорошо, а компьютер глаголов учит слову «swim» (плыть).\nБез флажка они тонут и идут по дну, пока хватает дыхания, как в Creatures 2. Водные породы плавают в любом случае.\nДля этого мира. См. «Справка > Вода и плавание».
+Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
+	С флажком: существа плавают в глубокой воде и учатся делать это хорошо, а компьютер глаголов учит слову «swim» (плыть).\nБез флажка они тонут и идут по дну, пока хватает дыхания, как в Creatures 2. Водные породы плавают в любом случае.\nДля этого мира. См. «Справка > Что нужно существам».
 Creatures hold hands
 	Существа держатся за руки
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
@@ -11689,6 +11693,14 @@ was called
 	позвали
 looked when called
 	оглянулось на зов
+got there
+	добралось до места
+did not take off
+	не взлетело
+stopped at the water
+	остановилось у воды
+did not get there
+	не добралось туда
 {1} grew too strong
 	пересилила потребность: {1}
 How their last choices turned out
@@ -13979,8 +13991,6 @@ west
 	запад
 middle
 	середина
-arrived grew too strong
-	дошло до цели
 done {1#} times to this kind of thing
 	сделано с такими предметами: {1} {1?раз|раза|раз}
 done {1#} time to this kind of thing
@@ -14277,6 +14287,8 @@ Tiếng Việt (Vietnamese)
 	Tiếng Việt (вьетнамский)
 简体中文 (Simplified Chinese)
 	简体中文 (китайский, упрощённый)
+landed
+	приземлилось
 
 @ Breed Builder
 Life
