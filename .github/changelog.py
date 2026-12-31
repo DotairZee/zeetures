@@ -1033,6 +1033,10 @@ VERSIONS = [
     ("0.109.1", "01d29ba5",
      "Shorter tabs in Preferences, which scroll when they hold more than "
      "fits."),
+    ("0.109.2", "e059c324",
+     "Creatures heed the hand again: they weigh an order at once, and it "
+     "counts for more. The Mind Kit's Choosing page shows what they were told "
+     "and what came of it. Outdated statements in the Help corrected."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
