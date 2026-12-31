@@ -246,7 +246,7 @@ void tick() {
 		io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
 		done(3);
 	} else if (cmd == "key") {
-		const ImGuiKey k = rest == "enter" ? ImGuiKey_Enter : rest == "tab" ? ImGuiKey_Tab : ImGuiKey_Escape;
+		const ImGuiKey k = rest == "enter" ? ImGuiKey_Enter : rest == "tab" ? ImGuiKey_Tab : rest == "comma" ? ImGuiKey_Comma : ImGuiKey_Escape;
 		io.AddKeyEvent(k, stage == 0);
 		if (stage == 0)
 			stage = 1, wait = 1;

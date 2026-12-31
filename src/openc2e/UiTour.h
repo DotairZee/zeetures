@@ -21,7 +21,7 @@
 //   close             every menu, list, and question closed
 //   x                 the front window's close button pressed
 //   away              the pointer off the window
-//   key esc           a key: esc, enter, or tab
+//   key esc           a key: esc, enter, tab, or comma
 //   type TEXT         letters typed
 //   say TEXT          the hand says it, beside the chosen creature
 //   size W H          the game's window made that size

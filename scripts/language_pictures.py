@@ -130,6 +130,16 @@ def tours():
     add("picker-protect", ["press File", "press World Picker...", "wait 10", "shot window-world-picker-protect", "sweep"], OPENC2E_TEST_PICKER_ASK="protect")
     add("picker-delete", ["press File", "press World Picker...", "wait 10", "shot window-world-picker-delete", "sweep"], OPENC2E_TEST_PICKER_ASK="delete")
     add("chooser", ["wait 20", "shot world-chooser", "sweep", "away", "press New World...", "wait 10", "shot world-chooser-new", "sweep"], world=False)
+    # (what the first window asks; a world with a password; one with a long name)
+    add("chooser-protect", ["wait 20", "shot world-chooser-protect", "sweep", "away", "type secret", "wait 5", "key tab", "wait 5", "type secret", "wait 5", "key enter", "wait 20",
+                            "shot world-chooser-protected", "sweep", "away", "press Unprotect...", "wait 10", "shot world-chooser-unprotect", "press Delete...", "wait 10", "shot world-chooser-delete-protected", "sweep"],
+        world=False, OPENC2E_TEST_CHOOSER_ASK="protect")
+    add("chooser-copy", ["wait 20", "shot world-chooser-copy", "type The Long Garden of Norns by the Western Sea", "wait 5", "key enter", "wait 30", "press Delete...", "wait 10", "shot world-chooser-delete-long", "sweep"],
+        world=False, OPENC2E_TEST_CHOOSER_ASK="copy")
+    add("chooser-delete", ["wait 20", "shot world-chooser-delete", "sweep"], world=False, OPENC2E_TEST_CHOOSER_ASK="delete")
+    # (a key that cannot be a shortcut, and what the list says of it)
+    add("keys-note", ["press File", "press Preferences...", "wait 10", "press Keys", "wait 10", "hover Action", "wheel 60", "wait 10", "press Add a shortcut", "wait 10", "shot preferences-keys-add",
+                      "key comma", "wait 10", "shot preferences-keys-refused", "sweep"])
     add("welcome", ["wait 20", "shot welcome", "sweep"], world=False, OPENC2E_TEST_WELCOME="ask", OPENC2E_TEST_ASK_LANGUAGE="{language} {home}/first-language.bmp")
     add("help", [s for t in HELP for s in ("help " + t, "wait 10", "away", "shot help-" + re.sub(r"\W+", "-", t.lower()))] + ["sweep"])
     return t

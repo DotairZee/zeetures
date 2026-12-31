@@ -831,6 +831,8 @@ struct WorldActions {
 				ImGui::BeginGroup();
 				ImGui::TextWrapped("Delete %s? It goes to the Trash with its save, photos, and settings, and can be put back from there.", w.name.c_str());
 				ImGui::EndGroup();
+				// (in few words it is less high than the sign: Japanese)
+				ImGui::SetCursorPosY(std::max(ImGui::GetCursorPosY(), top + ImGui::GetFontSize() * 2.6f + ImGui::GetStyle().ItemSpacing.y));
 			} else if (asking == PROTECT)
 				ImGui::TextWrapped(locked ? "A new password for %s:" : "A password for %s, asked before it opens, is deleted, or is unprotected:", w.name.c_str());
 			else if (asking == UNPROTECT)
