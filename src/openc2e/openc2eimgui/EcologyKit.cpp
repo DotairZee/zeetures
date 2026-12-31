@@ -375,6 +375,7 @@ std::pair<float, float> rangeOf(MetaRoom* m, int measure) {
 void legend(int m, float width, float lo, float hi) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
+	const ImGui::KeepLeftToRight kept(o.x, o.x + width); // (low to high, as on the picture)
 	auto& a = art();
 	if (a.scaleTex)
 		dl->AddImage(a.scaleTex.as<ImTextureID>(), o, ImVec2(o.x + width, o.y + 14));
@@ -509,6 +510,7 @@ void MapPage() {
 	ImGui::BeginGroup();
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
+	ImGui::KeepLeftToRight kept(o.x, o.x + w); // (a map, with its marks and the mouse on it)
 	ImGui::InvisibleButton("##map", ImVec2((float)w, (float)h), ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight);
 	bool hovered = ImGui::IsItemHovered();
 	bool leftClick = ImGui::IsItemClicked(ImGuiMouseButton_Left), rightClick = ImGui::IsItemClicked(ImGuiMouseButton_Right);
@@ -581,6 +583,7 @@ void MapPage() {
 		}
 	}
 	dl->PopClipRect();
+	kept.End();
 
 	if (creatureUnder) {
 		ImGuiUtils::SetTooltip("%s (%s)\nClick to go to them", KitCreatureName(creatureUnder.get()).c_str(), KitSpeciesWord(creatureUnder.get()));
@@ -911,6 +914,7 @@ void CensusPage() {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	const float stripH = 60, barsH = 70, MW = W;
+	ImGui::KeepLeftToRight kept(o.x, o.x + MW); // (west to east)
 	// a strip of the map for where is where, then the bars below it
 	dl->AddImage(pic.as<ImTextureID>(), o, ImVec2(o.x + MW, o.y + stripH));
 	float bw = MW / BANDS;
@@ -930,6 +934,7 @@ void CensusPage() {
 			tip = fmt::format("{} thing{} to eat here ({})", per[b], per[b] == 1 ? "" : "s", KitWhereAt(midx, m->y() + m->height() / 2.0f));
 		}
 	}
+	kept.End();
 	ImGui::Dummy(ImVec2(MW, stripH + 4 + barsH + 4));
 	if (!tip.empty())
 		ImGuiUtils::SetTooltip("%s", tip.c_str());

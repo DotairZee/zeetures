@@ -533,6 +533,7 @@ Layout LayOut(const std::vector<Animation>& all, const std::vector<int>& shown, 
 void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, double now, bool small = false) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const ImVec2 a = ImGui::GetCursorScreenPos(), end = a + size, b(end.x, end.y - BAR);
+	ImGui::KeepLeftToRight kept(dl, a.x, b.x, false); // (they face and move to the right in every language)
 	ImGui::Dummy(size);
 	const ImU32 AIR = IM_COL32(64, 86, 116, 255), WATER = IM_COL32(32, 66, 94, 255), LINE = IM_COL32(150, 210, 236, 255), EARTH = IM_COL32(84, 70, 52, 255);
 	dl->AddRectFilled(a, b, shown.where == Animation::GROUND ? IM_COL32(38, 52, 44, 255) : shown.where == Animation::WATER ? WATER : AIR);
@@ -628,6 +629,7 @@ void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, d
 		if (loose)
 			dl->AddCircle(p, std::max(14.0f, z * 5), IM_COL32(236, 176, 74, 255), 0, 2.5f);
 	}
+	kept.End();
 	const std::string percent = nothing || small ? "" : fmt::format("{:.0f}%", z * 100);
 	const float wide = ImGui::CalcTextSize(percent.c_str()).x, line = b.y + (BAR - ImGui::GetTextLineHeight()) / 2;
 	const bool gaps = !small && std::any_of(s_check.poses.begin(), s_check.poses.end(), [&](auto& g) { return g.first.first == shown.name; });
@@ -739,6 +741,7 @@ bool DrawHopper(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, int kind, int 
 	const int k = std::clamp((int)((rounds - std::floor(rounds)) * n), 0, n - 1);
 	const auto& moment = f.moments[k];
 	const float view = f.goneX * k / n;
+	const ImGui::KeepLeftToRight kept(dl, a.x, b.x, false);
 	dl->PushClipRect(a, b, true);
 	Strewn(dl, a, b, ground, (float)std::fmod((std::floor(rounds) + (double)k / n) * f.goneX, 46.0 * 3) * z, z);
 	int ox = 0, oy = 0;

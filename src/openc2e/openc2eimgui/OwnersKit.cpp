@@ -1259,12 +1259,14 @@ static std::string wrapWords(const std::string& text, float width) {
 	for (char ch : text) {
 		cur += ch;
 		if (ch == ' ' || ch == '-') {
-			words.push_back(cur);
+			for (auto& part : ImGuiUtils::BreakableParts(cur))
+				words.push_back(part);
 			cur.clear();
 		}
 	}
 	if (!cur.empty())
-		words.push_back(cur);
+		for (auto& part : ImGuiUtils::BreakableParts(cur))
+			words.push_back(part);
 	auto trimmed = [](std::string t) {
 		while (!t.empty() && t.back() == ' ')
 			t.pop_back();

@@ -494,6 +494,7 @@ bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int
 	const double cycles = (at < 0 ? ImGui::GetTime() : at) / f.seconds;
 	const int n = (int)f.shots.size(), k = std::min(n - 1, (int)((cycles - std::floor(cycles)) * n));
 	const Shot& s = f.shots[k];
+	const ImGui::KeepLeftToRight kept(dl, a.x, b.x, false); // (they face and walk to the right in every language)
 	dl->PushClipRect(a, b, true);
 	Strewn(dl, a, b, ground, walk && !facing ? (float)std::fmod((std::floor(cycles) + (double)k / n) * f.gone * z, 46 * z * 3) : 0, z);
 	const Tex& t = TexOf(fmt::format("walker/{}/{}/{}/{}/{}/{}/{}", facing ? facing + 1 : (int)walk, age, (int)female, expression, (int)shut, (int)grey, k), s.pic, f.id);

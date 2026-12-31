@@ -447,6 +447,17 @@ bool isDigit(char32_t c) {
 }
 } // namespace
 
+int lettersRun(std::string_view s) {
+	int run = 0;
+	for (char32_t c : decode(s)) {
+		if (isRtl(c))
+			return 1;
+		if (isStrongLtr(c) && !isDigit(c))
+			run = -1;
+	}
+	return run;
+}
+
 std::u32string lineOrder(const std::u32string& in, bool rtl) {
 	enum Kind : char { L, R, N, O }; // left-to-right, right-to-left, a number, other
 	std::vector<std::u32string> parts; // a letter and the marks after it stay together
@@ -478,8 +489,10 @@ std::u32string lineOrder(const std::u32string& in, bool rtl) {
 			kind[i] = N;
 		else if ((c == '-' || c == '+' || c == '$' || c == '#' || c == 0x2212) && i + 1 < n && kind[i + 1] == N && (i == 0 || blank(at(i - 1)) || at(i - 1) == '('))
 			kind[i] = N;
-		else if ((c == '%' || c == 0xB0) && i > 0 && kind[i - 1] == N)
-			kind[i] = N;
+		else if ((c == '%' || c == 0xB0) && i > 0 && isDigit(at(i - 1)))
+			kind[i] = kind[i - 1];
+		else if (c == 0xB0 && i + 1 < n && kind[i + 1] == L) // (°C, with no number)
+			kind[i] = L;
 		// a path or file name's first sign: /home, ~/x, .cob, *.gen
 		else if ((c == '/' || c == '\\' || c == '~' || c == '.' || c == '*' || c == '@') && (i == 0 || blank(at(i - 1)) || at(i - 1) == '(' || kind[i - 1] == L) && i + 1 < n) {
 			int j = i + 1;

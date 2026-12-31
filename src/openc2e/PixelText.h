@@ -47,6 +47,9 @@ std::u32string joined(const std::u32string& s);
 // and paths as the Unicode rules have them, more nearly than visualOrder,
 // which keeps to the first letter's direction (for the program's windows)
 std::u32string lineOrder(const std::u32string& s, bool rtl);
+// which way its letters run: 1 if any are right-to-left, -1 if there are only
+// others, 0 with no letters (numbers and signs alone)
+int lettersRun(std::string_view s);
 // from its end to its start (each letter with its marks)
 std::u32string turnedRound(const std::u32string& s);
 // lower case, for comparing words (Latin, Greek, Cyrillic)

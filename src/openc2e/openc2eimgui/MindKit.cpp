@@ -671,6 +671,7 @@ void MapPage(const MindView& v) {
 	ImGui::TextColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "The world as they remember it:");
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
+	ImGui::KeepLeftToRight kept(o.x, o.x + w); // (a map, with its marks and the mouse on it)
 	ImGui::Image(pic.as<ImTextureID>(), ImVec2((float)w, (float)h));
 	float sx = (float)w / m->width(), sy = (float)h / KitMapHeight(m, below); // (Old Albia too, if shown)
 	// (marks in Old Albia, while it is not shown, are kept, only not drawn:
@@ -735,6 +736,7 @@ void MapPage(const MindView& v) {
 		ImGuiUtils::SetTooltip("%s", tip.c_str());
 	if (ImGui::IsMouseHoveringRect(here - ImVec2(8, 10), here + ImVec2(8, 5)))
 		ImGuiUtils::SetTooltip("Where they are now");
+	kept.End();
 	// key, each mark drawn as it is on the map
 	ImVec2 k = ImGui::GetCursorScreenPos() + ImVec2(4, 4);
 	const char* labels[6] = {"been there (brighter: lately)", "food they remember", "lift rides they know", "where they are now", "a favourite place", "a room they keep away from"};

@@ -16,6 +16,7 @@
 #include "AgentInjector.h"
 #include "ChemicalNamesManager.h"
 #include "Engine.h"
+#include "PixelText.h"
 #include "PathResolver.h"
 #include "World.h"
 #include "Camera.h"
@@ -1460,8 +1461,11 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added, boo
 		}
 		// the name, cut to fit
 		std::string name = UiLanguage::shown(m.name);
-		while (name.size() > 3 && ImGui::CalcTextSize(name.c_str()).x > TW - 10)
-			name = name.substr(0, name.size() - 4) + "...";
+		if (ImGui::CalcTextSize(name.c_str()).x > TW - 10) {
+			while (!name.empty() && ImGui::CalcTextSize((name + "...").c_str()).x > TW - 10)
+				name = PixelText::dropLast(name); // (a whole letter, however many bytes)
+			name += "...";
+		}
 		ImVec2 ts = ImGui::CalcTextSize(name.c_str());
 		dl->AddText(at + ImVec2((TW - ts.x) / 2, TH - ts.y - 6), IM_COL32(222, 224, 228, 255), name.c_str());
 		if (hov)

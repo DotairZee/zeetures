@@ -2648,6 +2648,7 @@ void PartsColumn() {
 void ReferenceBox(ImVec2 size, int slot) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
+	const ImGui::KeepLeftToRight kept(a.x, b.x);
 	Checker(dl, a, b);
 	ImGui::Dummy(size);
 	const PartSet& ref = PartsOf(slot, s_part, s_age, s_previewFemale);
@@ -2683,6 +2684,7 @@ void DrawingBox(ImVec2 size) {
 		v = &(InFlight() ? pt.flight : pt.ages)[s_age][CurKey()];
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
+	const ImGui::KeepLeftToRight kept(a.x, b.x); // (the joints and the mouse with the drawing)
 	Checker(dl, a, b);
 	ImGui::InvisibleButton("drawing", size);
 	if (!v && s_part == 1) {
@@ -2836,6 +2838,7 @@ void LivePreview(bool small) {
 					mid = p.x + p.pic->w / 2.0f;
 			const float z = std::clamp(std::floor(std::min((size.x - 20) / (1.25f * t.h), (size.y - 60) / (1.1f * t.h)) * 4) / 4, 0.5f, 3.f);
 			const ImVec2 p0(std::floor(a.x + size.x / 2 + (ox - mid) * z), a.y + size.y - 42 - t.h * z);
+			const ImGui::KeepLeftToRight kept(dl, a.x, a.x + size.x, false);
 			dl->PushClipRect(a, a + size, true);
 			dl->AddImage(t.t.as<ImTextureID>(), p0, p0 + ImVec2(t.w * z, t.h * z));
 			dl->PopClipRect();

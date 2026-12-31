@@ -157,6 +157,33 @@ void EndWindow() {
 	return ImGui::End();
 }
 
+std::vector<std::string> BreakableParts(const std::string& word) {
+	std::vector<std::string> parts(1);
+	unsigned int before = 0;
+	const char* const end = word.data() + word.size();
+	for (const char* p = word.data(); p < end;) {
+		unsigned int c = 0;
+		const int n = std::max(1, ImTextCharFromUtf8(&c, p, end));
+		if (before && ImGui::MayBreakBetween(before, c))
+			parts.emplace_back();
+		parts.back().append(p, n);
+		before = c, p += n;
+	}
+	return parts;
+}
+
+bool MayBreakBetween(const std::string& before, const std::string& after) {
+	if (before.empty() || after.empty())
+		return false;
+	size_t at = before.size() - 1;
+	while (at > 0 && (before[at] & 0xC0) == 0x80)
+		at--;
+	unsigned int a = 0, b = 0;
+	ImTextCharFromUtf8(&a, before.data() + at, before.data() + before.size());
+	ImTextCharFromUtf8(&b, after.data(), after.data() + after.size());
+	return ImGui::MayBreakBetween(a, b);
+}
+
 float WindowX(float x) {
 	return ImGui::g_Mirrored ? ImGui::GetIO().DisplaySize.x - x : x;
 }

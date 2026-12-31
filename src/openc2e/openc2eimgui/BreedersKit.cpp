@@ -910,6 +910,7 @@ static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at
 			hy = std::max(hy, py[i] + (int)tex[i].height);
 		}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
+	const ImGui::KeepLeftToRight kept(at.x, at.x + (hx - lx) * scale);
 	for (int i : FULL_FRONT_ORDER)
 		if (have[i]) {
 			ImVec2 p0 = at + ImVec2((px[i] - lx) * scale, (py[i] - ly) * scale);

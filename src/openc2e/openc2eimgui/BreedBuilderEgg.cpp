@@ -214,6 +214,7 @@ void BigEgg(Egg& e, float zoom) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const float w = ImGui::GetContentRegionAvail().x, h = 68 * zoom + 24;
 	const ImVec2 a = ImGui::GetCursorScreenPos(), b = a + ImVec2(w, h);
+	const ImGui::KeepLeftToRight kept(a.x, b.x);
 	ImGui::InvisibleButton("bigegg", ImVec2(w, h));
 	const bool over = ImGui::IsItemHovered(), layered = e.kind == Egg::DRAWN && !e.picture.empty();
 	Checker(dl, a, b);

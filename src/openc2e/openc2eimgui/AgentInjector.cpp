@@ -21,6 +21,7 @@
 #include "Room.h"
 #include "common/Ascii.h"
 #include "Engine.h"
+#include "PixelText.h"
 #include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "UiLanguage.h"
@@ -1062,7 +1063,7 @@ void DrawAgentInjector() {
 				std::string name = o.name;
 				if (ImGui::CalcTextSize(name.c_str()).x > TW - 6) {
 					while (name.size() > 2 && ImGui::CalcTextSize((name + ".").c_str()).x > TW - 6)
-						name.pop_back();
+						name = PixelText::dropLast(name); // (a whole letter, however many bytes)
 					name += ".";
 				}
 				ImVec2 ns = ImGui::CalcTextSize(name.c_str());

@@ -696,8 +696,8 @@ static float TextWidth(ImFont* f, const std::string& s) {
 static std::vector<std::string> WrapWords(const std::string& name, ImFont* f, float maxw) {
 	std::vector<std::string> lines;
 	std::string cur, word;
-	auto flush = [&](const std::string& w) {
-		std::string t = cur.empty() ? w : cur + " " + w;
+	auto flush = [&](const std::string& w, bool space) {
+		std::string t = cur.empty() ? w : cur + (space ? " " : "") + w;
 		if (cur.empty() || TextWidth(f, t) <= maxw)
 			cur = t;
 		else {
@@ -707,8 +707,11 @@ static std::vector<std::string> WrapWords(const std::string& name, ImFont* f, fl
 	};
 	for (char c : name + " ") {
 		if (c == ' ') {
-			if (!word.empty())
-				flush(word);
+			if (!word.empty()) {
+				bool space = true;
+				for (auto& part : ImGuiUtils::BreakableParts(word))
+					flush(part, space), space = false;
+			}
 			word.clear();
 		} else
 			word += c;

@@ -272,17 +272,19 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 	struct Piece {
 		std::string text;
 		const Run* run;
-		bool space; // a space before it
+		bool space;  // a space before it
+		bool breaks; // a line may start with it
 	};
 	std::vector<Piece> pieces;
 	bool space = false;
 	for (auto& r : runs) {
 		std::string word;
 		auto flush = [&] {
-			if (!word.empty()) {
-				pieces.push_back({word, &r, space});
-				space = false;
-			}
+			if (!word.empty())
+				for (auto& part : ImGuiUtils::BreakableParts(word)) {
+					pieces.push_back({part, &r, space, space || (!pieces.empty() && ImGuiUtils::MayBreakBetween(pieces.back().text, part))});
+					space = false;
+				}
 			word.clear();
 		};
 		for (char ch : r.text) {
@@ -294,20 +296,67 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 		}
 		flush();
 	}
+	// In a right-to-left language, words in Latin letters that follow one
+	// another ("Creatures 2") are still read from left to right. The signs
+	// before and after them belong to the line, and become pieces of their own.
+	std::vector<char> latin(pieces.size()); // (such words, and what is between them)
+	if (ImGui::g_Mirrored) {
+		std::vector<Piece> cut;
+		for (auto& p : pieces) {
+			if (PixelText::lettersRun(p.text) >= 0) {
+				cut.push_back(p);
+				continue;
+			}
+			auto sign = [](char c) { return std::string_view(".,;:!?()[]\"'").find(c) != std::string_view::npos; };
+			size_t from = 0, to = p.text.size();
+			if (p.text.size() > 1 && p.text[0] != '.') // (.cob)
+				while (from < to && sign(p.text[from]))
+					from++;
+			while (to > from && sign(p.text[to - 1]))
+				to--;
+			if (from)
+				cut.push_back({p.text.substr(0, from), p.run, p.space, p.breaks});
+			cut.push_back({p.text.substr(from, to - from), p.run, from ? false : p.space, from ? false : p.breaks});
+			if (to < p.text.size())
+				cut.push_back({p.text.substr(to), p.run, false, false});
+		}
+		pieces = std::move(cut);
+		latin.assign(pieces.size(), 0);
+		for (size_t i = 0; i < pieces.size(); i++) {
+			if (PixelText::lettersRun(pieces[i].text) >= 0)
+				continue;
+			latin[i] = 1;
+			for (size_t j = i + 1; j < pieces.size(); j++) {
+				const int run = PixelText::lettersRun(pieces[j].text);
+				const bool number = run == 0 && pieces[j].text.find_first_of("0123456789") != std::string::npos;
+				if (run > 0)
+					break;
+				if (run < 0 || (number && latin[j - 1])) {
+					std::fill(latin.begin() + i, latin.begin() + j + 1, 1);
+					i = j;
+				}
+			}
+		}
+	}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const float width = std::max(80.0f, wide > 0 ? wide : ImGui::GetContentRegionAvail().x);
 	const float row = ImGui::GetTextLineHeight() + 3.0f;
 	const float gap = ImGui::CalcTextSize(" ").x;
 	const ImVec2 origin = ImGui::GetCursorScreenPos();
-	const ImVec2 mouse = ImGui::GetMousePos();
 	const bool here = ImGui::IsWindowHovered();
 	int clicked = -1;
+	// where each goes
+	struct Place {
+		float x, y, w;
+		bool joined; // (the gap inside a link is underlined with it)
+	};
+	std::vector<Place> places(pieces.size());
 	float x = 0, y = 0;
 	for (size_t i = 0; i < pieces.size();) {
 		// this piece and those joined to it
 		size_t end = i + 1;
 		float w = ImGui::CalcTextSize(pieces[i].text.c_str()).x;
-		for (; end < pieces.size() && !pieces[end].space; end++)
+		for (; end < pieces.size() && !pieces[end].breaks; end++)
 			w += ImGui::CalcTextSize(pieces[end].text.c_str()).x;
 		float before = x > 0 && pieces[i].space ? gap : 0;
 		if (x > 0 && x + before + w > width) {
@@ -315,43 +364,52 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 			y += row;
 			before = 0;
 		}
-		// (the gap inside a link is underlined with it)
 		bool joined = before > 0 && i > 0 && pieces[i].run == pieces[i - 1].run && pieces[i].run->link >= 0;
 		x += before;
 		for (; i < end; i++) {
-			const Piece& p = pieces[i];
-			ImVec2 size = ImGui::CalcTextSize(p.text.c_str());
-			ImVec2 at(origin.x + x, origin.y + y);
-			if (measure) {
-				x += size.x;
-				continue;
-			}
+			const float size = ImGui::CalcTextSize(pieces[i].text.c_str()).x;
+			places[i] = {x, y, size, joined};
+			joined = false;
+			x += size;
+		}
+	}
+	if (measure) {
+		*measure = y + row;
+		return clicked;
+	}
+	for (size_t from = 0; from < pieces.size();) {
+		// one piece, or the Latin words of a row
+		size_t to = from + 1;
+		while (latin[from] && to < pieces.size() && latin[to] && places[to].y == places[from].y)
+			to++;
+		const ImGui::KeepLeftToRight kept(origin.x + places[from].x, origin.x + places[to - 1].x + places[to - 1].w, latin[from]);
+		const ImVec2 mouse = ImGui::GetMousePos();
+		for (; from < to; from++) {
+			const Piece& p = pieces[from];
+			const Place& place = places[from];
+			const ImVec2 at(origin.x + place.x, origin.y + place.y);
+			const float high = ImGui::GetTextLineHeight(), before = place.joined ? gap : 0;
 			std::string low = marks.empty() ? std::string() : lower(p.text);
 			for (auto& m : marks)
 				for (size_t f = low.find(m); f != std::string::npos; f = low.find(m, f + m.size())) {
 					float x0 = ImGui::CalcTextSize(p.text.substr(0, f).c_str()).x, x1 = ImGui::CalcTextSize(p.text.substr(0, f + m.size()).c_str()).x;
-					dl->AddRectFilled(ImVec2(at.x + x0 - 1, at.y), ImVec2(at.x + x1 + 1, at.y + size.y + 1), IM_COL32(120, 96, 20, 255), 2);
+					dl->AddRectFilled(ImVec2(at.x + x0 - 1, at.y), ImVec2(at.x + x1 + 1, at.y + high + 1), IM_COL32(120, 96, 20, 255), 2);
 				}
 			ImU32 colour = p.run->link >= 0 ? LINK : p.run->strong ? GOLD : plainColour;
 			if (p.run->link >= 0) {
-				float under = at.y + size.y;
-				dl->AddLine(ImVec2(at.x - (joined ? gap : 0), under), ImVec2(at.x + size.x, under), IM_COL32(240, 190, 90, 140));
-				if (here && mouse.x >= at.x - (joined ? gap : 0) && mouse.x < at.x + size.x && mouse.y >= at.y && mouse.y < at.y + row) {
+				float under = at.y + high;
+				dl->AddLine(ImVec2(at.x - before, under), ImVec2(at.x + place.w, under), IM_COL32(240, 190, 90, 140));
+				if (here && mouse.x >= at.x - before && mouse.x < at.x + place.w && mouse.y >= at.y && mouse.y < at.y + row) {
 					ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 					colour = IM_COL32(255, 255, 255, 255);
 					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 						clicked = p.run->link;
 				}
 			}
-			joined = false;
 			dl->AddText(at, colour, p.text.c_str());
-			x += size.x;
 		}
 	}
-	if (measure)
-		*measure = y + row;
-	else
-		ImGui::Dummy(ImVec2(width, y + row));
+	ImGui::Dummy(ImVec2(width, y + row));
 	return clicked;
 }
 

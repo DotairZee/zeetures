@@ -1329,6 +1329,7 @@ void StartPage() {
 				std::vector<Pt> joints;
 				if (const Pic* pic = PartShape(some[i], key, joints)) {
 					ImVec2 corner;
+					const ImGui::KeepLeftToRight kept(dl, a.x + w * i, a.x + w * (i + 1), false);
 					const float z = FitPic(dl, TexOf(key, *pic, 0), ImVec2(a.x + w * i + 4, a.y), ImVec2(a.x + w * (i + 1) - 4, b.y), 2, corner);
 					PaintDots(dl, some[i], joints, corner, z);
 				}
@@ -1657,6 +1658,7 @@ void DrawPage() {
 		if (pic && !pic->empty()) {
 			const Tex& t = TexOf(key, *pic, gen);
 			ImVec2 corner;
+			const ImGui::KeepLeftToRight kept(dl, a.x, b.x, false);
 			const float z = FitPic(dl, t, a, ImVec2(b.x, under), 2, corner);
 			PaintDots(dl, part, joints, corner, z);
 		} else

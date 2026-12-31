@@ -49,6 +49,12 @@ bool BeginWindow(const char* title, bool* is_open, ImGuiWindowFlags flags = ImGu
 // language (ImGui::g_Mirrored)
 float WindowX(float x);
 
+// a word cut where a line may break inside it: Chinese, Japanese, and Thai
+// have no spaces between words. Any other word is one piece.
+std::vector<std::string> BreakableParts(const std::string& word);
+// whether a line may break between two texts with no space between them
+bool MayBreakBetween(const std::string& before, const std::string& after);
+
 // Kits in their own windows (experimental): with ImGui's multi-viewports on,
 // window places are the desktop's, so a place in the game window is offset
 // by the game window's corner (0,0 otherwise)
