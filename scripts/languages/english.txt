@@ -3566,7 +3566,7 @@ they are content
 they are discontented
 they have just been hurt
 their own trail
-the scent "{1}"
+the scent "{1=}"
 give off a lot of {1}
 give off {1}
 give off a little of {1}
@@ -4740,7 +4740,7 @@ Version {1} (built {2})
 Version {1} ({2})
 by DotairZee, developed alongside Claude (Anthropic's AI)
 Lead playtester: Caitlin Koi
-Playtester: Plague Bunni
+Playtesters: Plague Bunni, late
 A labour of love by an old fan.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
 Zeetures is a fork of openC2e, the open-source Creatures engine, by the developers below. openC2e is free software under the GNU Lesser General Public License 2.1, and so are Zeetures's changes to it.
@@ -5941,11 +5941,68 @@ to cool down
 to rest
 to sleep
 for their needs
-go where they last met
+look for {1}
+go where they last met {1}
+stay near your hand
+stay near {1}
+go to nurse from {1}
+go to nurse {1}
+go where a quirk leads them
+go back to the water
+go to something that eases pain
 go to a favourite place {1}
 leave a room they dislike (breathless)
 leave a room they dislike ({1})
 explore a room they have not been in
+do as they were told
+the scent of a female norn
+the scent of a male norn
+the scent of a female grendel
+the scent of a male grendel
+the scent of a female ettin
+the scent of a male ettin
+the scent of a norn in need
+the scent of a grendel in need
+the scent of an ettin in need
+the scent of norns
+the scent of grendels
+the scent of ettins
+the scent of Boney Grendels
+the scent of Grouchy Grendels
+the scent of the grendel lair
+the scent of the ettin den
+the scent of the ettin hoard
+the scent of the incubator
+the scent of someone hungry
+the scent of eggs
+the scent of the dead
+the scent of rain
+the scent of water
+the scent of their own trail
+the scent of {1} ({2=})
+bringing it to the grendel lair
+to take it to the grendel lair
+bringing it to the ettin hoard
+to take it to the ettin hoard
+bringing it to the ettin den
+to take it to the ettin den
+bringing it to the incubator
+to take it to the incubator
+bringing it to someone hungry
+to take it to someone hungry
+bringing it to {1}
+to take it to {1}
+drawn by the sound of the bell
+drawn to another of their kind
+getting out of the rain
+to bring to {1}
+sharing food with {1}
+caring for {1}
+standing up for the young
+standing up for {1}
+to nurse
+a quirk of theirs: {1}
+something they feel like doing
 {1#} min
 matters a great deal to them
 matters to them
@@ -5962,15 +6019,16 @@ it went away
 walked into a wall
 dozed off
 was called
+heard your word
 looked when called
 got there
 did not take off
 stopped at the water
 did not get there
 {1} grew too strong
+{1} ago, for {2}; {3}
 How their last choices turned out
 Nothing has finished yet.
-{1} ago, for {2}; {3}
 no change
 a little better
 a little worse
@@ -5979,13 +6037,21 @@ a little worse
 {1} eased ({2#})
 {1} grew ({2#})
 (under the bar: green eased, red grew)
-They have not chosen anything yet.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+They have not weighed it up yet.
+Nothing in their genes makes them heed that word.
+They can't: there is none here they can do that with.
+They can't do that here just now.
+They thought about it, but wanted something else more.
+They did as they were told.
+You told them "{1=}" {2} ago. {3}
+you told them to
+following the scent of {1}
 to get out of the water
 heading for food they remember
 looking for food
-following a scent
+following the smell of food
 a step on their way somewhere
+a step on their way there
 going to where they last saw one
 still learning words there
 never tried: curious what it does
@@ -5993,10 +6059,15 @@ has eased {1} before ({2} time)
 has eased {1} before ({2} times)
 tried {1} time; little to gain
 tried {1} times; little to gain
+They have not chosen anything yet.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 eases {1}: {2#}
 curiosity: {1#}
+your word: {1#}
 done {1} time to this kind of thing\n  {2}
 done {1} times to this kind of thing\n  {2}
+("{1=}" among the Ecology Kit's scents)
+your word
 Doing: {1}
 Doing: {1} (done; about to choose again)
 They have not learned anything from experience yet.

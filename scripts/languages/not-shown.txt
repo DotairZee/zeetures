@@ -295,6 +295,7 @@ the agent holding it is gone
 the boat came (a boat switch)
 the engine
 the hand went
+the scent of
 thought symbols
 tick 2400
 time,world tick,season,year,creatures
@@ -344,3 +345,10 @@ zeetures-world-lock 1
 {1}(no room)
 {1}(room {2} x {3}-{4} group {5} world)
 {1}(room {2} x {3}-{4} group {5})
+{1}@{2#},{3#} fixed
+{1}@{2#},{3#} fixed inedible
+{1}@{2#},{3#} inedible
+{1}@{2#},{3#} unreachable
+{1}@{2#},{3#} unreachable fixed
+{1}@{2#},{3#} unreachable fixed inedible
+{1}@{2#},{3#} unreachable inedible

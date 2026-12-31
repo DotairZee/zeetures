@@ -603,3 +603,11 @@ Türkçe (Turkish)
 Tiếng Việt (Vietnamese)
 简体中文 (Simplified Chinese)
 landed
+
+# what an urge is for, in the Mind Kit (a scent, or a creature's name)
+following {1}
+following the scent of {1} ({2=})
+avoiding {1}
+serving {1}
+nursing {1}
+nursing

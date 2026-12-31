@@ -2801,22 +2801,6 @@ Tires quickly
 	Väsyy nopeasti
 Walking tires them sooner.
 	Kävely väsyttää nopeammin.
-(full print)
-	(täysi kuvio)
-(bold print)
-	(voimakas kuvio)
-(soft print)
-	(pehmeä kuvio)
-(faint print)
-	(heikko kuvio)
-so the print is full
-	joten kuvio on täysi
-so the print is bold
-	joten kuvio on voimakas
-so the print is soft
-	joten kuvio on pehmeä
-so the print is faint
-	joten kuvio on heikko
 (one copy)
 	(yksi kopio)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1} (dominoiva, {2} kopiota)
 no variants
 	ei muunnoksia
+(full print)
+	(täysi kuvio)
+(bold print)
+	(voimakas kuvio)
+(soft print)
+	(pehmeä kuvio)
+(faint print)
+	(heikko kuvio)
+so the print is full
+	joten kuvio on täysi
+so the print is bold
+	joten kuvio on voimakas
+so the print is soft
+	joten kuvio on pehmeä
+so the print is faint
+	joten kuvio on heikko
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	häntä on juuri satutettu
 their own trail
 	oma tuoksujälki
-the scent "{1}"
+the scent "{1=}"
 	tuoksu ”{1}”
 give off a lot of {1}
 	erittävät runsaasti: {1}
@@ -9295,8 +9295,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	tekijä DotairZee, kehitetty yhdessä Clauden (Anthropicin tekoälyn) kanssa
 Lead playtester: Caitlin Koi
 	Pääpelitestaaja: Caitlin Koi
-Playtester: Plague Bunni
-	Pelitestaaja: Plague Bunni
+Playtesters: Plague Bunni, late
+	Pelitestaajat: Plague Bunni, late
 A labour of love by an old fan.
 	Vanhan fanin rakkaudentyö.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	nukkumaan
 for their needs
 	tarpeidensa vuoksi
-go where they last met
-	menee viime tapaamispaikalle:
+look for {1}
+	etsii: {1}
+go where they last met {1}
+	menee viime tapaamispaikalle: {1}
+stay near your hand
+	pysyttelee kätesi lähellä
+stay near {1}
+	pysyttelee lähellä: {1}
+go to nurse from {1}
+	menee luo imemään maitoa: {1}
+go to nurse {1}
+	menee imettämään: {1}
+go where a quirk leads them
+	menee, minne oikku vie
+go back to the water
+	palaa veteen
+go to something that eases pain
+	menee hakemaan helpotusta kipuun
 go to a favourite place {1}
 	menee lempipaikkaan {1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	lähtee epämieluisasta huoneesta ({1})
 explore a room they have not been in
 	tutkii huonetta, jossa ei ole käynyt
+do as they were told
+	tekee niin kuin käskettiin
+the scent of a female norn
+	naarasnornin tuoksu
+the scent of a male norn
+	urosnornin tuoksu
+the scent of a female grendel
+	naarasgrendelin tuoksu
+the scent of a male grendel
+	urosgrendelin tuoksu
+the scent of a female ettin
+	naarasettinin tuoksu
+the scent of a male ettin
+	urosettinin tuoksu
+the scent of a norn in need
+	apua tarvitsevan nornin tuoksu
+the scent of a grendel in need
+	apua tarvitsevan grendelin tuoksu
+the scent of an ettin in need
+	apua tarvitsevan ettinin tuoksu
+the scent of norns
+	nornien tuoksu
+the scent of grendels
+	grendelien tuoksu
+the scent of ettins
+	ettinien tuoksu
+the scent of Boney Grendels
+	luisevien grendelien tuoksu
+the scent of Grouchy Grendels
+	äreiden grendelien tuoksu
+the scent of the grendel lair
+	grendelien pesän tuoksu
+the scent of the ettin den
+	ettinien pesän tuoksu
+the scent of the ettin hoard
+	ettinien kätkön tuoksu
+the scent of the incubator
+	hautomakoneen tuoksu
+the scent of someone hungry
+	jonkun nälkäisen tuoksu
+the scent of eggs
+	munien tuoksu
+the scent of the dead
+	kuolleiden tuoksu
+the scent of rain
+	sateen tuoksu
+the scent of water
+	veden tuoksu
+the scent of their own trail
+	oma tuoksujälki
+the scent of {1} ({2=})
+	olennon nimeltä {1} tuoksu ({2})
+bringing it to the grendel lair
+	jättää sen grendelien pesään
+to take it to the grendel lair
+	viedäkseen sen grendelien pesään
+bringing it to the ettin hoard
+	jättää sen ettinien kätköön
+to take it to the ettin hoard
+	viedäkseen sen ettinien kätköön
+bringing it to the ettin den
+	jättää sen ettinien pesään
+to take it to the ettin den
+	viedäkseen sen ettinien pesään
+bringing it to the incubator
+	jättää sen hautomakoneelle
+to take it to the incubator
+	viedäkseen sen hautomakoneelle
+bringing it to someone hungry
+	antaa sen jollekulle nälkäiselle
+to take it to someone hungry
+	viedäkseen sen jollekulle nälkäiselle
+bringing it to {1}
+	tuo sen perille: {1}
+to take it to {1}
+	viedäkseen sen perille: {1}
+drawn by the sound of the bell
+	kellon ääni kutsuu
+drawn to another of their kind
+	lajitoveri vetää puoleensa
+getting out of the rain
+	etsii suojaa sateelta
+to bring to {1}
+	viedäkseen saajalle: {1}
+sharing food with {1}
+	jakaa ruokaa, saajana {1}
+caring for {1}
+	hoitaa: {1}
+standing up for the young
+	puolustaa pienokaisia
+standing up for {1}
+	puolustaa: {1}
+to nurse
+	imemään maitoa
+a quirk of theirs: {1}
+	oma oikku: {1}
+something they feel like doing
+	jotain, mitä huvittaa tehdä
 {1#} min
 	{1} min
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	torkahti
 was called
 	häntä kutsuttiin
+heard your word
+	kuuli sanasi
 looked when called
 	katsoi, kun kutsuttiin
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1} kasvoi ({2})
 (under the bar: green eased, red grew)
 	(palkin alla: vihreä helpotti, punainen kasvoi)
+They have not weighed it up yet.
+	Hän ei ole vielä punninnut asiaa.
+Nothing in their genes makes them heed that word.
+	Mikään hänen geeneissään ei saa häntä tottelemaan sitä sanaa.
+They can't: there is none here they can do that with.
+	Ei onnistu: täällä ei ole mitään, mille sen voisi tehdä.
+They can't do that here just now.
+	Se ei onnistu täällä juuri nyt.
+They thought about it, but wanted something else more.
+	Hän harkitsi sitä, mutta halusi enemmän jotain muuta.
+They did as they were told.
+	Hän teki niin kuin käskettiin.
+You told them "{1=}" {2} ago. {3}
+	Sanoit hänelle ”{1}” {2} sitten. {3}
 They have not chosen anything yet.
 	Hän ei ole vielä valinnut mitään.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	Mitä hän punnitsi viime valinnassaan ({1} sitten) ja kuinka paljon kunkin pitäisi helpottaa tarpeita:
+you told them to
+	käskit tekemään niin
+following the scent of {1}
+	seuraa tuoksua: {1}
 to get out of the water
 	päästäkseen pois vedestä
 heading for food they remember
 	matkalla kohti muistamaansa ruokaa
 looking for food
 	etsii ruokaa
-following a scent
-	seuraa tuoksua
+following the smell of food
+	seuraa ruoan tuoksua
 a step on their way somewhere
 	askel matkalla jonnekin
+a step on their way there
+	askel matkalla sinne
 going to where they last saw one
 	menossa sinne, missä viimeksi näki sellaisen
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	helpottaa: {1}: {2}
 curiosity: {1#}
 	uteliaisuus: {1}
+your word: {1#}
+	sanasi: {1}
 done {1} time to this kind of thing\n  {2}
 	tehty {1} kerta tällaiselle asialle\n  {2}
 done {1} times to this kind of thing\n  {2}
 	tehty {1} kertaa tällaiselle asialle\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(Ekologiapakin tuoksuissa: ”{1}”)
+your word
+	sanasi
 Doing: {1}
 	Tekee: {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (yksinkertaistettu kiina)
 landed
 	laskeutui
+following {1}
+	{1} kutsuu
+following the scent of {1} ({2=})
+	olennon nimeltä {1} tuoksu ({2}) kutsuu
+avoiding {1}
+	{1} karkottaa
+serving {1}
+	palvelee: {1}
+nursing {1}
+	imettää: {1}
+nursing
+	imettää
 
 @ Breed Builder
 Nature

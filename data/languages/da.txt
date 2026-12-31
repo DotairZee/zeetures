@@ -238,7 +238,7 @@ every kind's
 Between times
 	Ind imellem
 near the young
-	nær de unge
+	nær ungerne
 goes their own way
 	går sine egne veje
 Learns as one.
@@ -2801,22 +2801,6 @@ Tires quickly
 	Bliver hurtigt træt
 Walking tires them sooner.
 	Bliver hurtigere træt af at gå.
-(full print)
-	(fuldt mønster)
-(bold print)
-	(kraftigt mønster)
-(soft print)
-	(blødt mønster)
-(faint print)
-	(svagt mønster)
-so the print is full
-	så mønstret er fuldt
-so the print is bold
-	så mønstret er kraftigt
-so the print is soft
-	så mønstret er blødt
-so the print is faint
-	så mønstret er svagt
 (one copy)
 	(én kopi)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1} (dominant, {2} kopier)
 no variants
 	ingen varianter
+(full print)
+	(fuldt mønster)
+(bold print)
+	(kraftigt mønster)
+(soft print)
+	(blødt mønster)
+(faint print)
+	(svagt mønster)
+so the print is full
+	så mønstret er fuldt
+so the print is bold
+	så mønstret er kraftigt
+so the print is soft
+	så mønstret er blødt
+so the print is faint
+	så mønstret er svagt
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	de lige er kommet til skade
 their own trail
 	deres eget spor
-the scent "{1}"
+the scent "{1=}"
 	duften »{1}«
 give off a lot of {1}
 	afgiver meget af {1}
@@ -9295,8 +9295,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	af DotairZee, udviklet sammen med Claude (Anthropics AI)
 Lead playtester: Caitlin Koi
 	Ledende spiltester: Caitlin Koi
-Playtester: Plague Bunni
-	Spiltester: Plague Bunni
+Playtesters: Plague Bunni, late
+	Spiltestere: Plague Bunni, late
 A labour of love by an old fan.
 	Et kærlighedsarbejde af en gammel fan.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	for at sove
 for their needs
 	for sine behov
-go where they last met
-	gå derhen, hvor de sidst mødtes
+look for {1}
+	lede efter {1}
+go where they last met {1}
+	gå derhen, hvor det sidst mødte {1}
+stay near your hand
+	holde sig nær din hånd
+stay near {1}
+	holde sig nær {1}
+go to nurse from {1}
+	gå hen og die hos {1}
+go to nurse {1}
+	gå hen og amme {1}
+go where a quirk leads them
+	lade sig lede af en særhed
+go back to the water
+	gå tilbage til vandet
+go to something that eases pain
+	gå hen til noget, der lindrer smerte
 go to a favourite place {1}
 	gå til et yndlingssted {1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	forlade et rum, væsnet ikke kan lide ({1})
 explore a room they have not been in
 	udforske et rum, væsnet ikke har været i
+do as they were told
+	gøre, hvad der blev sagt
+the scent of a female norn
+	duften af en hunnorn
+the scent of a male norn
+	duften af en hannorn
+the scent of a female grendel
+	duften af en hungrendel
+the scent of a male grendel
+	duften af en hangrendel
+the scent of a female ettin
+	duften af en hunettin
+the scent of a male ettin
+	duften af en hanettin
+the scent of a norn in need
+	duften af en norn i nød
+the scent of a grendel in need
+	duften af en grendel i nød
+the scent of an ettin in need
+	duften af en ettin i nød
+the scent of norns
+	duften af norner
+the scent of grendels
+	duften af grendler
+the scent of ettins
+	duften af ettiner
+the scent of Boney Grendels
+	duften af knoklede grendler
+the scent of Grouchy Grendels
+	duften af gnavne grendler
+the scent of the grendel lair
+	duften af grendlernes hule
+the scent of the ettin den
+	duften af ettinernes hule
+the scent of the ettin hoard
+	duften af ettinernes skatkammer
+the scent of the incubator
+	duften af rugemaskinen
+the scent of someone hungry
+	duften af et sultent væsen
+the scent of eggs
+	duften af æg
+the scent of the dead
+	duften af de døde
+the scent of rain
+	duften af regn
+the scent of water
+	duften af vand
+the scent of their own trail
+	duften af sit eget spor
+the scent of {1} ({2=})
+	duften af {1} ({2})
+bringing it to the grendel lair
+	bringer det til grendlernes hule
+to take it to the grendel lair
+	for at bringe det til grendlernes hule
+bringing it to the ettin hoard
+	bringer det til ettinernes skatkammer
+to take it to the ettin hoard
+	for at bringe det til ettinernes skatkammer
+bringing it to the ettin den
+	bringer det til ettinernes hule
+to take it to the ettin den
+	for at bringe det til ettinernes hule
+bringing it to the incubator
+	bringer det til rugemaskinen
+to take it to the incubator
+	for at bringe det til rugemaskinen
+bringing it to someone hungry
+	bringer det til et sultent væsen
+to take it to someone hungry
+	for at bringe det til et sultent væsen
+bringing it to {1}
+	bringer det til {1}
+to take it to {1}
+	for at bringe det til {1}
+drawn by the sound of the bell
+	tiltrukket af klokkens klang
+drawn to another of their kind
+	tiltrukket af en artsfælle
+getting out of the rain
+	søger ly for regnen
+to bring to {1}
+	for at bringe det til {1}
+sharing food with {1}
+	deler mad med {1}
+caring for {1}
+	tager sig af {1}
+standing up for the young
+	forsvarer ungerne
+standing up for {1}
+	forsvarer {1}
+to nurse
+	for at die
+a quirk of theirs: {1}
+	en af væsnets særheder: {1}
+something they feel like doing
+	har bare lyst til det
 {1#} min
 	{1} min.
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	døsede hen
 was called
 	blev kaldt
+heard your word
+	hørte dit ord
 looked when called
 	så op, da der blev kaldt
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1} vokset ({2})
 (under the bar: green eased, red grew)
 	(under søjlen: grøn lindret, rød vokset)
+They have not weighed it up yet.
+	Væsnet har ikke overvejet det endnu.
+Nothing in their genes makes them heed that word.
+	Intet i generne får væsnet til at lytte til det ord.
+They can't: there is none here they can do that with.
+	Det kan væsnet ikke: her er ikke noget, det kan gøre det med.
+They can't do that here just now.
+	Det kan væsnet ikke gøre her lige nu.
+They thought about it, but wanted something else more.
+	Væsnet overvejede det, men havde mere lyst til noget andet.
+They did as they were told.
+	Væsnet gjorde, hvad der blev sagt.
+You told them "{1=}" {2} ago. {3}
+	Du sagde »{1}« til væsnet for {2} siden. {3}
 They have not chosen anything yet.
 	Væsnet har ikke valgt noget endnu.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	Det vejede væsnet ved sit sidste valg (for {1} siden), og hvor meget hvert burde lindre behovene:
+you told them to
+	fordi du sagde det
+following the scent of {1}
+	følger duften af {1}
 to get out of the water
 	for at komme op af vandet
 heading for food they remember
 	på vej mod mad, væsnet husker
 looking for food
 	leder efter mad
-following a scent
-	følger en duft
+following the smell of food
+	følger duften af mad
 a step on their way somewhere
 	et skridt på vejen et sted hen
+a step on their way there
+	et skridt på vejen derhen
 going to where they last saw one
 	går derhen, hvor det sidst så en
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	lindrer {1}: {2}
 curiosity: {1#}
 	nysgerrighed: {1}
+your word: {1#}
+	dit ord: {1}
 done {1} time to this kind of thing\n  {2}
 	gjort {1} gang med den slags ting\n  {2}
 done {1} times to this kind of thing\n  {2}
 	gjort {1} gange med den slags ting\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(»{1}« blandt duftene i Økologikittet)
+your word
+	dit ord
 Doing: {1}
 	I gang med: {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (forenklet kinesisk)
 landed
 	landede
+following {1}
+	følger {1}
+following the scent of {1} ({2=})
+	følger duften af {1} ({2})
+avoiding {1}
+	undgår {1}
+serving {1}
+	tjener {1}
+nursing {1}
+	ammer {1}
+nursing
+	ammer
 
 @ Breed Builder
 Company

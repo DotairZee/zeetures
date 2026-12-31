@@ -2801,22 +2801,6 @@ Tires quickly
 	쉽게 지침
 Walking tires them sooner.
 	걸으면 더 빨리 지쳐요.
-(full print)
-	(완전한 무늬)
-(bold print)
-	(짙은 무늬)
-(soft print)
-	(은은한 무늬)
-(faint print)
-	(흐릿한 무늬)
-so the print is full
-	무늬: 완전함
-so the print is bold
-	무늬: 짙음
-so the print is soft
-	무늬: 은은함
-so the print is faint
-	무늬: 흐릿함
 (one copy)
 	(사본 1개)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1}(우성, 사본 {2}개)
 no variants
 	변이 없음
+(full print)
+	(완전한 무늬)
+(bold print)
+	(짙은 무늬)
+(soft print)
+	(은은한 무늬)
+(faint print)
+	(흐릿한 무늬)
+so the print is full
+	무늬: 완전함
+so the print is bold
+	무늬: 짙음
+so the print is soft
+	무늬: 은은함
+so the print is faint
+	무늬: 흐릿함
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	방금 다침
 their own trail
 	자기 발자취
-the scent "{1}"
+the scent "{1=}"
 	“{1}” 냄새
 give off a lot of {1}
 	{1}를 많이 내뿜음
@@ -9295,8 +9295,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	DotairZee 제작, Claude(Anthropic의 AI)와 함께 개발
 Lead playtester: Caitlin Koi
 	수석 플레이테스터: Caitlin Koi
-Playtester: Plague Bunni
-	플레이테스터: Plague Bunni
+Playtesters: Plague Bunni, late
+	플레이테스터: Plague Bunni, late
 A labour of love by an old fan.
 	오랜 팬이 애정을 담아 만들었어요.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	잘 때
 for their needs
 	욕구를 채울 때
-go where they last met
-	마지막으로 만난 곳으로 가기, 상대:
+look for {1}
+	{1} 찾기
+go where they last met {1}
+	{1}과(와) 마지막으로 만난 곳으로 가기
+stay near your hand
+	플레이어의 손 곁에 머물기
+stay near {1}
+	{1} 곁에 머물기
+go to nurse from {1}
+	{1}의 젖을 먹으러 가기
+go to nurse {1}
+	{1}에게 젖을 먹이러 가기
+go where a quirk leads them
+	버릇이 이끄는 곳으로 가기
+go back to the water
+	물로 돌아가기
+go to something that eases pain
+	통증을 덜어 주는 것 찾아가기
 go to a favourite place {1}
 	좋아하는 곳으로 가기({1})
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	싫어하는 곳 벗어나기({1})
 explore a room they have not been in
 	안 가 본 구역 탐험하기
+do as they were told
+	시킨 대로 하기
+the scent of a female norn
+	암컷 노른 냄새
+the scent of a male norn
+	수컷 노른 냄새
+the scent of a female grendel
+	암컷 그렌델 냄새
+the scent of a male grendel
+	수컷 그렌델 냄새
+the scent of a female ettin
+	암컷 에틴 냄새
+the scent of a male ettin
+	수컷 에틴 냄새
+the scent of a norn in need
+	도움이 필요한 노른 냄새
+the scent of a grendel in need
+	도움이 필요한 그렌델 냄새
+the scent of an ettin in need
+	도움이 필요한 에틴 냄새
+the scent of norns
+	노른 냄새
+the scent of grendels
+	그렌델 냄새
+the scent of ettins
+	에틴 냄새
+the scent of Boney Grendels
+	앙상한 그렌델 냄새
+the scent of Grouchy Grendels
+	심술궂은 그렌델 냄새
+the scent of the grendel lair
+	그렌델 소굴 냄새
+the scent of the ettin den
+	에틴 굴 냄새
+the scent of the ettin hoard
+	에틴이 모아 둔 보물 냄새
+the scent of the incubator
+	부화기 냄새
+the scent of someone hungry
+	배고픈 생물 냄새
+the scent of eggs
+	알 냄새
+the scent of the dead
+	죽은 생물 냄새
+the scent of rain
+	비 냄새
+the scent of water
+	물 냄새
+the scent of their own trail
+	자기 발자취 냄새
+the scent of {1} ({2=})
+	{1}의 냄새({2})
+bringing it to the grendel lair
+	그렌델 소굴에 가져다 놓는 중
+to take it to the grendel lair
+	그렌델 소굴로 가져가려고
+bringing it to the ettin hoard
+	에틴이 모아 둔 보물에 보태는 중
+to take it to the ettin hoard
+	에틴이 모아 둔 보물에 보태려고
+bringing it to the ettin den
+	에틴 굴에 가져다 놓는 중
+to take it to the ettin den
+	에틴 굴로 가져가려고
+bringing it to the incubator
+	부화기에 가져다 놓는 중
+to take it to the incubator
+	부화기로 가져가려고
+bringing it to someone hungry
+	배고픈 생물에게 가져다주는 중
+to take it to someone hungry
+	배고픈 생물에게 가져다주려고
+bringing it to {1}
+	{1} 있는 곳에 가져다 놓는 중
+to take it to {1}
+	{1} 있는 곳으로 가져가려고
+drawn by the sound of the bell
+	종소리에 이끌려
+drawn to another of their kind
+	자기와 같은 생물에게 이끌려
+getting out of the rain
+	비를 피해
+to bring to {1}
+	{1}에게 가져다주려고
+sharing food with {1}
+	{1}에게 음식을 나눠 주는 중
+caring for {1}
+	{1}을(를) 돌보는 중
+standing up for the young
+	어린 생물을 지키는 중
+standing up for {1}
+	{1}을(를) 지키는 중
+to nurse
+	젖을 먹으려고
+a quirk of theirs: {1}
+	버릇: {1}
+something they feel like doing
+	그냥 하고 싶어서
 {1#} min
 	{1}분
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	깜빡 잠듦
 was called
 	불려 감
+heard your word
+	내 말이 들림
 looked when called
 	부르자 쳐다봄
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1} 증가({2})
 (under the bar: green eased, red grew)
 	(막대 아래: 초록 완화, 빨강 증가)
+They have not weighed it up yet.
+	아직 고려해 보지 않았어요.
+Nothing in their genes makes them heed that word.
+	유전자에 그 말을 따르는 본능이 없어요.
+They can't: there is none here they can do that with.
+	할 수 없어요. 여기에는 그렇게 할 대상이 없어요.
+They can't do that here just now.
+	지금 여기서는 할 수 없어요.
+They thought about it, but wanted something else more.
+	생각해 봤지만 다른 것을 더 하고 싶었어요.
+They did as they were told.
+	시킨 대로 했어요.
+You told them "{1=}" {2} ago. {3}
+	{2} 전에 “{1}”(이)라고 말했어요. {3}
 They have not chosen anything yet.
 	아직 아무것도 선택하지 않았어요.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	마지막 선택({1} 전) 때 견준 것과, 각각이 욕구를 덜어 줄 정도:
+you told them to
+	내가 시켜서
+following the scent of {1}
+	{1}의 냄새를 따라
 to get out of the water
 	물에서 나가려고
 heading for food they remember
 	기억하는 음식을 향해
 looking for food
 	음식을 찾는 중
-following a scent
-	냄새를 따라
+following the smell of food
+	음식 냄새를 따라
 a step on their way somewhere
 	어딘가로 가는 도중
+a step on their way there
+	그곳으로 가는 도중
 going to where they last saw one
 	마지막으로 본 곳으로
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	{1} 완화: {2}
 curiosity: {1#}
 	호기심: {1}
+your word: {1#}
+	내 말: {1}
 done {1} time to this kind of thing\n  {2}
 	이런 종류에 {1}번 함\n  {2}
 done {1} times to this kind of thing\n  {2}
 	이런 종류에 {1}번 함\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(생태 키트의 냄새 목록에서는 “{1}”)
+your word
+	내 말
 Doing: {1}
 	하는 중: {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (중국어 간체)
 landed
 	착지함
+following {1}
+	{1}를 따라
+following the scent of {1} ({2=})
+	{1}의 냄새({2})를 따라
+avoiding {1}
+	{1}를 피해
+serving {1}
+	{1}을(를) 섬기는 중
+nursing {1}
+	{1}에게 젖 먹이는 중
+nursing
+	젖 먹이는 중
 
 @ Breed Builder
 Step by Step

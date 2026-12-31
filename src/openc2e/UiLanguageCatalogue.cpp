@@ -185,6 +185,11 @@ struct Catalogue::Impl {
 				known += lettersIn(got[i]);
 			} else {
 				Found f = search(got[i], window, memo, depth + 1);
+				// (a word in quotation marks that is not the program's: one a
+				// creature or the player made up, and it stays)
+				const bool quoted = i && i + 1 < t.from.size() && t.from[i - 1].text.ends_with('"') && (t.from[i + 1].text.starts_with('"') || t.from[i + 1].text.starts_with(",\"")) && got[i].find('"') == got[i].npos;
+				if (quoted && f.known < lettersIn(got[i]))
+					f.text = std::string(got[i]), f.known = lettersIn(got[i]);
 				by[p.slot] = f.text;
 				known += f.known;
 			}
@@ -615,7 +620,17 @@ bool Catalogue::load(std::string_view file, std::vector<std::string>* errors) {
 	}
 	if (waiting)
 		wrong("no translation (line " + std::to_string(waitingLine) + ")");
-	std::stable_sort(m->templates.begin(), m->templates.end(), [](const Template& a, const Template& b) { return a.letters > b.letters; });
+	// (the most letters first; of as many, the one with more signs between its
+	// places: "the scent of {1} ({2=})" before "the scent of {1}")
+	auto signs = [](const Template& t) {
+		size_t n = 0;
+		for (const Part& p : t.from)
+			n += p.text.size();
+		return n;
+	};
+	std::stable_sort(m->templates.begin(), m->templates.end(), [&](const Template& a, const Template& b) {
+		return a.letters != b.letters ? a.letters > b.letters : signs(a) > signs(b);
+	});
 	return bad == 0;
 }
 

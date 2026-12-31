@@ -2801,22 +2801,6 @@ Tires quickly
 	Швидка втомлюваність
 Walking tires them sooner.
 	Від ходьби втомлюється швидше.
-(full print)
-	(візерунок: повний)
-(bold print)
-	(візерунок: яскравий)
-(soft print)
-	(візерунок: ніжний)
-(faint print)
-	(візерунок: блідий)
-so the print is full
-	тож візерунок: повний
-so the print is bold
-	тож візерунок: яскравий
-so the print is soft
-	тож візерунок: ніжний
-so the print is faint
-	тож візерунок: блідий
 (one copy)
 	(одна копія)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1} (домінантний ген, копій: {2})
 no variants
 	без варіантів
+(full print)
+	(візерунок: повний)
+(bold print)
+	(візерунок: яскравий)
+(soft print)
+	(візерунок: ніжний)
+(faint print)
+	(візерунок: блідий)
+so the print is full
+	тож візерунок: повний
+so the print is bold
+	тож візерунок: яскравий
+so the print is soft
+	тож візерунок: ніжний
+so the print is faint
+	тож візерунок: блідий
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	щойно зазнали болю
 their own trail
 	власний слід
-the scent "{1}"
+the scent "{1=}"
 	запах «{1}»
 give off a lot of {1}
 	виділяють багато: {1}
@@ -9294,9 +9294,9 @@ Version {1} ({2})
 by DotairZee, developed alongside Claude (Anthropic's AI)
 	від DotairZee, розроблено разом із Claude (ШІ від Anthropic)
 Lead playtester: Caitlin Koi
-	Головна тестувальниця: Caitlin Koi
-Playtester: Plague Bunni
-	Тестування: Plague Bunni
+	Керівництво тестуванням: Caitlin Koi
+Playtesters: Plague Bunni, late
+	Тестування: Plague Bunni, late
 A labour of love by an old fan.
 	Праця з любові від давнього шанувальника.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	щоб поспати
 for their needs
 	заради своїх потреб
-go where they last met
-	піти туди, де востаннє була зустріч
+look for {1}
+	шукати істоту {1}
+go where they last met {1}
+	піти до місця останньої зустрічі: {1}
+stay near your hand
+	триматися біля вашої руки
+stay near {1}
+	триматися біля істоти {1}
+go to nurse from {1}
+	піти по молоко до істоти {1}
+go to nurse {1}
+	піти погодувати молоком істоту {1}
+go where a quirk leads them
+	піти, куди веде дивацтво
+go back to the water
+	повернутися у воду
+go to something that eases pain
+	піти до того, що полегшує біль
 go to a favourite place {1}
 	піти в улюблене місце {1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	покинути неприємну кімнату ({1})
 explore a room they have not been in
 	дослідити ще не відвідану кімнату
+do as they were told
+	зробити, як ви сказали
+the scent of a female norn
+	запах самиці норна
+the scent of a male norn
+	запах самця норна
+the scent of a female grendel
+	запах самиці гренделя
+the scent of a male grendel
+	запах самця гренделя
+the scent of a female ettin
+	запах самиці еттіна
+the scent of a male ettin
+	запах самця еттіна
+the scent of a norn in need
+	запах норна в біді
+the scent of a grendel in need
+	запах гренделя в біді
+the scent of an ettin in need
+	запах еттіна в біді
+the scent of norns
+	запах норнів
+the scent of grendels
+	запах гренделів
+the scent of ettins
+	запах еттінів
+the scent of Boney Grendels
+	запах кістлявих гренделів
+the scent of Grouchy Grendels
+	запах сварливих гренделів
+the scent of the grendel lair
+	запах лігва гренделів
+the scent of the ettin den
+	запах нори еттінів
+the scent of the ettin hoard
+	запах скарбів еттінів
+the scent of the incubator
+	запах інкубатора
+the scent of someone hungry
+	запах голодної істоти
+the scent of eggs
+	запах яєць
+the scent of the dead
+	запах мертвих
+the scent of rain
+	запах дощу
+the scent of water
+	запах води
+the scent of their own trail
+	запах власного сліду
+the scent of {1} ({2=})
+	запах істоти {1} ({2})
+bringing it to the grendel lair
+	приносить до лігва гренделів
+to take it to the grendel lair
+	щоб віднести до лігва гренделів
+bringing it to the ettin hoard
+	приносить до скарбів еттінів
+to take it to the ettin hoard
+	щоб віднести до скарбів еттінів
+bringing it to the ettin den
+	приносить до нори еттінів
+to take it to the ettin den
+	щоб віднести до нори еттінів
+bringing it to the incubator
+	приносить до інкубатора
+to take it to the incubator
+	щоб віднести до інкубатора
+bringing it to someone hungry
+	приносить голодній істоті
+to take it to someone hungry
+	щоб віднести голодній істоті
+bringing it to {1}
+	приносить туди, де {1}
+to take it to {1}
+	щоб віднести туди, де {1}
+drawn by the sound of the bell
+	іде на звук дзвона
+drawn to another of their kind
+	тягне до своїх
+getting out of the rain
+	ховається від дощу
+to bring to {1}
+	щоб віднести істоті {1}
+sharing food with {1}
+	ділиться їжею з істотою {1}
+caring for {1}
+	піклується про істоту {1}
+standing up for the young
+	заступається за малечу
+standing up for {1}
+	заступається за істоту {1}
+to nurse
+	щоб попити молока
+a quirk of theirs: {1}
+	дивацтво: {1}
+something they feel like doing
+	просто так захотілося
 {1#} min
 	{1} хв
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	задрімала
 was called
 	її покликали
+heard your word
+	почула ваше слово
 looked when called
 	озирнулася на поклик
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1}: ріст ({2})
 (under the bar: green eased, red grew)
 	(під смужкою: зелене — спад, червоне — ріст)
+They have not weighed it up yet.
+	Вона цього ще не зважила.
+Nothing in their genes makes them heed that word.
+	У генах немає нічого, що змусило б слухатися цього слова.
+They can't: there is none here they can do that with.
+	Не вийде: тут немає нічого підхожого для цього.
+They can't do that here just now.
+	Тут і зараз це не вийде.
+They thought about it, but wanted something else more.
+	Вона подумала про це, але чогось іншого хотіла більше.
+They did as they were told.
+	Вона зробила, як ви сказали.
+You told them "{1=}" {2} ago. {3}
+	Ви сказали істоті «{1}» {2} тому. {3}
 They have not chosen anything yet.
 	Вона ще нічого не вибирала.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	Що вона зважувала під час останнього вибору ({1} тому) і наскільки кожне мало б послабити її потреби:
+you told them to
+	ви так сказали
+following the scent of {1}
+	іде на запах істоти {1}
 to get out of the water
 	щоб вибратися з води
 heading for food they remember
 	іде до їжі, яку пам'ятає
 looking for food
 	шукає їжу
-following a scent
-	іде за запахом
+following the smell of food
+	іде на запах їжі
 a step on their way somewhere
 	крок на шляху кудись
+a step on their way there
+	крок на шляху туди
 going to where they last saw one
 	іде туди, де востаннє таке бачила
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	послаблює ({1}): {2}
 curiosity: {1#}
 	цікавість: {1}
+your word: {1#}
+	ваше слово: {1}
 done {1} time to this kind of thing\n  {2}
 	із таким типом речей зроблено разів: {1}\n  {2}
 done {1} times to this kind of thing\n  {2}
 	із таким типом речей зроблено разів: {1}\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(«{1}» серед запахів у Наборі еколога)
+your word
+	ваше слово
 Doing: {1}
 	Робить: {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (китайська, спрощена)
 landed
 	приземлилася
+following {1}
+	іде на {1}
+following the scent of {1} ({2=})
+	іде на запах істоти {1} ({2})
+avoiding {1}
+	обминає {1}
+serving {1}
+	служить істоті {1}
+nursing {1}
+	годує молоком істоту {1}
+nursing
+	годує молоком
 
 @ Breed Builder
 None

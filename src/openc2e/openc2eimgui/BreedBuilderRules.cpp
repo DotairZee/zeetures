@@ -131,7 +131,8 @@ std::string Felt(int chem, float amount) {
 
 std::string Sentence(const RuleText::Rule& r) {
 	using R = RuleText::Rule;
-	const std::string scent = r.ownTrail ? "their own trail" : "the scent \"" + r.scent + "\"";
+	const std::string& typed = r.scent;
+	const std::string scent = r.ownTrail ? "their own trail" : "the scent \"" + typed + "\"";
 	std::string s = WhoWords(r.who) + " ";
 	switch (r.kind) {
 		case R::Emit: s += fmt::format("{} {}", r.strength >= 0.7f ? "give off a lot of" : r.strength >= 0.35f ? "give off" : "give off a little of", scent); break;

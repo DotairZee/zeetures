@@ -2801,22 +2801,6 @@ Tires quickly
 	Szybko się męczy
 Walking tires them sooner.
 	Chodzenie męczy je wcześniej.
-(full print)
-	(wzór: pełny)
-(bold print)
-	(wzór: wyrazisty)
-(soft print)
-	(wzór: delikatny)
-(faint print)
-	(wzór: słaby)
-so the print is full
-	więc wzór: pełny
-so the print is bold
-	więc wzór: wyrazisty
-so the print is soft
-	więc wzór: delikatny
-so the print is faint
-	więc wzór: słaby
 (one copy)
 	(jedna kopia)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1} (dominujący, kopie: {2})
 no variants
 	brak odmian
+(full print)
+	(wzór: pełny)
+(bold print)
+	(wzór: wyrazisty)
+(soft print)
+	(wzór: delikatny)
+(faint print)
+	(wzór: słaby)
+so the print is full
+	więc wzór: pełny
+so the print is bold
+	więc wzór: wyrazisty
+so the print is soft
+	więc wzór: delikatny
+so the print is faint
+	więc wzór: słaby
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	właśnie coś je zraniło
 their own trail
 	własny trop
-the scent "{1}"
+the scent "{1=}"
 	zapach „{1}”
 give off a lot of {1}
 	wydzielają dużo: {1}
@@ -9295,8 +9295,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	autor: DotairZee, we współpracy z Claude (SI od Anthropic)
 Lead playtester: Caitlin Koi
 	Główne testy gry: Caitlin Koi
-Playtester: Plague Bunni
-	Testy gry: Plague Bunni
+Playtesters: Plague Bunni, late
+	Testy gry: Plague Bunni, late
 A labour of love by an old fan.
 	Dzieło z miłości starego fana.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	żeby się przespać
 for their needs
 	dla swoich potrzeb
-go where they last met
-	iść tam, gdzie ostatnio spotkało stworzenie
+look for {1}
+	szukać stworzenia {1}
+go where they last met {1}
+	iść w miejsce ostatniego spotkania: {1}
+stay near your hand
+	trzymać się blisko twojej ręki
+stay near {1}
+	trzymać się blisko stworzenia {1}
+go to nurse from {1}
+	iść po mleko do stworzenia {1}
+go to nurse {1}
+	iść nakarmić mlekiem stworzenie {1}
+go where a quirk leads them
+	iść tam, dokąd prowadzi dziwactwo
+go back to the water
+	wrócić do wody
+go to something that eases pain
+	iść do czegoś, co łagodzi ból
 go to a favourite place {1}
 	iść w ulubione miejsce {1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	wyjść z nielubianego pomieszczenia ({1})
 explore a room they have not been in
 	zbadać nieznane pomieszczenie
+do as they were told
+	zrobić, co mu kazano
+the scent of a female norn
+	zapach samicy norna
+the scent of a male norn
+	zapach samca norna
+the scent of a female grendel
+	zapach samicy grendela
+the scent of a male grendel
+	zapach samca grendela
+the scent of a female ettin
+	zapach samicy ettina
+the scent of a male ettin
+	zapach samca ettina
+the scent of a norn in need
+	zapach norna w potrzebie
+the scent of a grendel in need
+	zapach grendela w potrzebie
+the scent of an ettin in need
+	zapach ettina w potrzebie
+the scent of norns
+	zapach nornów
+the scent of grendels
+	zapach grendeli
+the scent of ettins
+	zapach ettinów
+the scent of Boney Grendels
+	zapach kościstych grendeli
+the scent of Grouchy Grendels
+	zapach zrzędliwych grendeli
+the scent of the grendel lair
+	zapach legowiska grendeli
+the scent of the ettin den
+	zapach nory ettinów
+the scent of the ettin hoard
+	zapach skarbca ettinów
+the scent of the incubator
+	zapach inkubatora
+the scent of someone hungry
+	zapach głodnego stworzenia
+the scent of eggs
+	zapach jajek
+the scent of the dead
+	zapach martwych stworzeń
+the scent of rain
+	zapach deszczu
+the scent of water
+	zapach wody
+the scent of their own trail
+	zapach własnego tropu
+the scent of {1} ({2=})
+	zapach stworzenia {1} ({2})
+bringing it to the grendel lair
+	przynosi do legowiska grendeli
+to take it to the grendel lair
+	żeby zanieść do legowiska grendeli
+bringing it to the ettin hoard
+	przynosi do skarbca ettinów
+to take it to the ettin hoard
+	żeby zanieść do skarbca ettinów
+bringing it to the ettin den
+	przynosi do nory ettinów
+to take it to the ettin den
+	żeby zanieść do nory ettinów
+bringing it to the incubator
+	przynosi do inkubatora
+to take it to the incubator
+	żeby zanieść do inkubatora
+bringing it to someone hungry
+	przynosi głodnemu stworzeniu
+to take it to someone hungry
+	żeby zanieść głodnemu stworzeniu
+bringing it to {1}
+	przynosi tam, gdzie jest {1}
+to take it to {1}
+	żeby zanieść tam, gdzie jest {1}
+drawn by the sound of the bell
+	idzie na dźwięk dzwonu
+drawn to another of their kind
+	ciągnie je do swoich
+getting out of the rain
+	chowa się przed deszczem
+to bring to {1}
+	żeby zanieść stworzeniu {1}
+sharing food with {1}
+	dzieli się jedzeniem ze stworzeniem {1}
+caring for {1}
+	opiekuje się stworzeniem {1}
+standing up for the young
+	staje w obronie młodych stworzeń
+standing up for {1}
+	staje w obronie stworzenia {1}
+to nurse
+	żeby napić się mleka
+a quirk of theirs: {1}
+	dziwactwo: {1}
+something they feel like doing
+	po prostu ma na to ochotę
 {1#} min
 	{1} min
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	przysnęło
 was called
 	zawołano je
+heard your word
+	usłyszało twoje słowo
 looked when called
 	spojrzało na wołanie
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1}: wzrost ({2})
 (under the bar: green eased, red grew)
 	(pod paskiem: zielone to spadek, czerwone wzrost)
+They have not weighed it up yet.
+	Jeszcze tego nie rozważyło.
+Nothing in their genes makes them heed that word.
+	Nic w jego genach nie każe mu słuchać tego słowa.
+They can't: there is none here they can do that with.
+	Nie może: nie ma tu niczego, z czym dałoby się to zrobić.
+They can't do that here just now.
+	Tutaj teraz nie może tego zrobić.
+They thought about it, but wanted something else more.
+	Zastanowiło się nad tym, ale bardziej chciało czegoś innego.
+They did as they were told.
+	Zrobiło, co mu kazano.
+You told them "{1=}" {2} ago. {3}
+	Stworzenie usłyszało od ciebie „{1}” {2} temu. {3}
 They have not chosen anything yet.
 	Jeszcze niczego nie wybrało.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	Co rozważało przy ostatniej decyzji ({1} temu) i jak bardzo każda opcja miała zmniejszyć potrzeby:
+you told them to
+	na twoje polecenie
+following the scent of {1}
+	idzie na zapach stworzenia {1}
 to get out of the water
 	żeby wyjść z wody
 heading for food they remember
 	w stronę zapamiętanego jedzenia
 looking for food
 	szuka jedzenia
-following a scent
-	idzie za zapachem
+following the smell of food
+	idzie na zapach jedzenia
 a step on their way somewhere
 	krok w drodze dokądś
+a step on their way there
+	krok w drodze do celu
 going to where they last saw one
 	idzie tam, gdzie ostatnio to widziało
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	łagodzi {1}: {2}
 curiosity: {1#}
 	ciekawość: {1}
+your word: {1#}
+	twoje słowo: {1}
 done {1} time to this kind of thing\n  {2}
 	zrobione {1} raz z czymś takim\n  {2}
 done {1} times to this kind of thing\n  {2}
 	zrobione z czymś takim (razy: {1})\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(„{1}” wśród zapachów w Zestawie ekologa)
+your word
+	twoje słowo
 Doing: {1}
 	Robi: {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (chiński uproszczony)
 landed
 	wylądowało
+following {1}
+	idzie na {1}
+following the scent of {1} ({2=})
+	idzie na zapach stworzenia {1} ({2})
+avoiding {1}
+	omija {1}
+serving {1}
+	służy stworzeniu {1}
+nursing {1}
+	karmi mlekiem stworzenie {1}
+nursing
+	karmi mlekiem
 
 @ Breed Builder
 Long

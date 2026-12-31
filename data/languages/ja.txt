@@ -2801,22 +2801,6 @@ Tires quickly
 	疲れやすい
 Walking tires them sooner.
 	歩くと早く疲れます。
-(full print)
-	（くっきりした模様）
-(bold print)
-	（濃い模様）
-(soft print)
-	（淡い模様）
-(faint print)
-	（かすかな模様）
-so the print is full
-	模様はくっきり
-so the print is bold
-	模様は濃いめ
-so the print is soft
-	模様は淡め
-so the print is faint
-	模様はかすか
 (one copy)
 	（コピー1つ）
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1}（顕性、コピー{2}つ）
 no variants
 	変異なし
+(full print)
+	（くっきりした模様）
+(bold print)
+	（濃い模様）
+(soft print)
+	（淡い模様）
+(faint print)
+	（かすかな模様）
+so the print is full
+	模様はくっきり
+so the print is bold
+	模様は濃いめ
+so the print is soft
+	模様は淡め
+so the print is faint
+	模様はかすか
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	傷ついたばかり
 their own trail
 	自分の通った跡
-the scent "{1}"
+the scent "{1=}"
 	におい「{1}」
 give off a lot of {1}
 	{1}をたくさん放つ
@@ -9295,8 +9295,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	作者：DotairZee（AnthropicのAI、Claudeと共同開発）
 Lead playtester: Caitlin Koi
 	リードテストプレイヤー：Caitlin Koi
-Playtester: Plague Bunni
-	テストプレイヤー：Plague Bunni
+Playtesters: Plague Bunni, late
+	テストプレイヤー：Plague Bunni、late
 A labour of love by an old fan.
 	昔からのファンが愛情を込めて作りました。
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	眠るため
 for their needs
 	欲求のため
-go where they last met
-	最後に会った場所へ行く
+look for {1}
+	{1}を探す
+go where they last met {1}
+	最後に{1}に会った場所へ行く
+stay near your hand
+	あなたの手のそばにいる
+stay near {1}
+	{1}のそばにいる
+go to nurse from {1}
+	{1}に乳をもらいに行く
+go to nurse {1}
+	{1}に乳をあげに行く
+go where a quirk leads them
+	くせの向くほうへ行く
+go back to the water
+	水に戻る
+go to something that eases pain
+	痛みがやわらぐ物の所へ行く
 go to a favourite place {1}
 	お気に入りの場所へ行く（{1}）
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	嫌いな区画を出る（{1}）
 explore a room they have not been in
 	行ったことのない区画を探検
+do as they were told
+	言われたとおりにする
+the scent of a female norn
+	メスのノルンのにおい
+the scent of a male norn
+	オスのノルンのにおい
+the scent of a female grendel
+	メスのグレンデルのにおい
+the scent of a male grendel
+	オスのグレンデルのにおい
+the scent of a female ettin
+	メスのエティンのにおい
+the scent of a male ettin
+	オスのエティンのにおい
+the scent of a norn in need
+	助けが必要なノルンのにおい
+the scent of a grendel in need
+	助けが必要なグレンデルのにおい
+the scent of an ettin in need
+	助けが必要なエティンのにおい
+the scent of norns
+	ノルンのにおい
+the scent of grendels
+	グレンデルのにおい
+the scent of ettins
+	エティンのにおい
+the scent of Boney Grendels
+	骨ばったグレンデルのにおい
+the scent of Grouchy Grendels
+	怒りっぽいグレンデルのにおい
+the scent of the grendel lair
+	グレンデルの巣穴のにおい
+the scent of the ettin den
+	エティンのねぐらのにおい
+the scent of the ettin hoard
+	エティンのため込んだ宝のにおい
+the scent of the incubator
+	ふ化器のにおい
+the scent of someone hungry
+	おなかをすかせた生き物のにおい
+the scent of eggs
+	卵のにおい
+the scent of the dead
+	亡きがらのにおい
+the scent of rain
+	雨のにおい
+the scent of water
+	水のにおい
+the scent of their own trail
+	自分の通った跡のにおい
+the scent of {1} ({2=})
+	{1}のにおい（{2}）
+bringing it to the grendel lair
+	グレンデルの巣穴に届けている
+to take it to the grendel lair
+	グレンデルの巣穴へ運ぶため
+bringing it to the ettin hoard
+	エティンのため込んだ宝に加えている
+to take it to the ettin hoard
+	エティンのため込んだ宝に加えるため
+bringing it to the ettin den
+	エティンのねぐらに届けている
+to take it to the ettin den
+	エティンのねぐらへ運ぶため
+bringing it to the incubator
+	ふ化器に届けている
+to take it to the incubator
+	ふ化器へ運ぶため
+bringing it to someone hungry
+	おなかをすかせた生き物に届けている
+to take it to someone hungry
+	おなかをすかせた生き物に届けるため
+bringing it to {1}
+	{1}の所に届けている
+to take it to {1}
+	{1}の所へ運ぶため
+drawn by the sound of the bell
+	鐘の音に引かれている
+drawn to another of their kind
+	同類に引かれている
+getting out of the rain
+	雨を避けている
+to bring to {1}
+	{1}に届けるため
+sharing food with {1}
+	{1}に食べ物を分けている
+caring for {1}
+	{1}の世話をしている
+standing up for the young
+	子を守っている
+standing up for {1}
+	{1}を守っている
+to nurse
+	乳を飲むため
+a quirk of theirs: {1}
+	くせ：{1}
+something they feel like doing
+	そうしたい気分だから
 {1#} min
 	{1}分
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	うとうとした
 was called
 	呼ばれた
+heard your word
+	あなたの言葉を聞いた
 looked when called
 	呼ばれて見た
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1}が増した（{2}）
 (under the bar: green eased, red grew)
 	（バーの下：緑は軽減、赤は増加）
+They have not weighed it up yet.
+	まだ考えに入れていません。
+Nothing in their genes makes them heed that word.
+	その言葉に従う本能が遺伝子にありません。
+They can't: there is none here they can do that with.
+	できません。ここには、それをする相手や物がありません。
+They can't do that here just now.
+	今、ここではできません。
+They thought about it, but wanted something else more.
+	考えましたが、ほかにもっとしたいことがありました。
+They did as they were told.
+	言われたとおりにしました。
+You told them "{1=}" {2} ago. {3}
+	{2}前に「{1}」と言いました。{3}
 They have not chosen anything yet.
 	まだ何も選んでいません。
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	前回の選択（{1}前）で比べた内容と、それぞれが欲求をやわらげる見込み：
+you told them to
+	あなたにそう言われたから
+following the scent of {1}
+	{1}のにおいをたどっている
 to get out of the water
 	水から出るため
 heading for food they remember
 	覚えている食べ物へ向かう
 looking for food
 	食べ物を探している
-following a scent
-	においをたどっている
+following the smell of food
+	食べ物のにおいをたどっている
 a step on their way somewhere
 	目的地への途中の一歩
+a step on their way there
+	そこへ行く途中の一歩
 going to where they last saw one
 	最後に見た場所へ行く
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	{1}をやわらげる：{2}
 curiosity: {1#}
 	好奇心：{1}
+your word: {1#}
+	あなたの言葉：{1}
 done {1} time to this kind of thing\n  {2}
 	この種の物に{1}回した\n  {2}
 done {1} times to this kind of thing\n  {2}
 	この種の物に{1}回した\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	（生態キットのにおいでは「{1}」）
+your word
+	あなたの言葉
 Doing: {1}
 	行動中：{1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文（簡体字中国語）
 landed
 	着地した
+following {1}
+	{1}をたどっている
+following the scent of {1} ({2=})
+	{1}のにおい（{2}）をたどっている
+avoiding {1}
+	{1}を避けている
+serving {1}
+	{1}に仕えている
+nursing {1}
+	{1}に乳をあげている
+nursing
+	乳をあげている
 
 @ Breed Builder
 Step by Step

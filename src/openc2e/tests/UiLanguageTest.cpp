@@ -14,6 +14,7 @@
 #include <fstream>
 #include <gtest/gtest.h>
 #include <span>
+#include <sstream>
 
 std::span<const uint8_t> EmbeddedLanguage(const std::string& name);
 std::vector<std::string> EmbeddedLanguageNames();
@@ -155,6 +156,67 @@ TEST(UiLanguage, PutTogetherTexts) {
 	EXPECT_EQ(say(c, "Light", "Breed Builder"), "Leicht");
 	// a sentence of its own is not swallowed by the one before
 	EXPECT_EQ(say(c, "Leucistic: 1 copy. A creature gets over an illness."), "Leuzistisch: 1 Kopie. " + say(c, "A creature gets over an illness."));
+}
+
+// the Mind Kit's reasons, made of two and three texts, leave no English over
+// in any language
+TEST(UiLanguage, ReasonsOfTheMindKit) {
+	const char* const PUT_TOGETHER[] = {
+		"following the scent of a female norn", "avoiding the scent of Grouchy Grendels", "following the scent of their own trail", "avoiding the scent of the dead",
+		"following the scent of Quillon", "following the scent of Quillon (dread)", "following the scent \"musk\"", "bringing it to the scent \"musk\"", "avoiding the scent \"dread\"", "to take it to the incubator",
+		"serving Quillon", "nursing Quillon", "nursing", "standing up for Quillon", "sharing food with Quillon", "go where they last met Quillon", "go to nurse Quillon",
+		"You told them \"push toy\" 25 s ago. They did as they were told.",
+		"You told them \"push\" 1 min ago. They can't do that here just now.",
+		"look for Quillon\n  your word: 0.45\n  done 3 times to this kind of thing\n  following the scent of a female norn\n  (\"norn-female\" among the Ecology Kit's scents)"};
+	for (auto& file : EmbeddedLanguageNames()) {
+		auto bytes = EmbeddedLanguage(file);
+		Catalogue c;
+		c.load(std::string_view((const char*)bytes.data(), bytes.size()));
+		c.addName("Quillon");
+		for (const char* english : PUT_TOGETHER) {
+			const std::string text = say(c, english);
+			for (const char* word : {"scent", "following", "avoiding", "serving", "nursing", "standing", "bringing", "sharing", "their", "They", "told", "your", " the "})
+				EXPECT_EQ(text.find(word), std::string::npos) << file << ": " << english << " -> " << text;
+			for (const char* name : {"Quillon", "\"push", "musk", "dread", "norn-female", "0.45"})
+				EXPECT_EQ(text.find(name + (name[0] == '"')) == std::string::npos, std::string(english).find(name) == std::string::npos) << file << ": " << english << " -> " << text;
+		}
+	}
+}
+
+// a word in quotation marks that the program does not know (a creature made it
+// up) stays, and the text around it is still translated: every such text
+TEST(UiLanguage, WordsNobodyKnows) {
+	auto bytes = EmbeddedLanguage("de.txt");
+	const std::string file((const char*)bytes.data(), bytes.size());
+	Catalogue c;
+	c.load(file);
+	int n = 0;
+	std::istringstream lines(file);
+	for (std::string english; std::getline(lines, english);) {
+		if (english.empty() || english[0] == '\t' || english[0] == '#' || english[0] == '@' || english.find("\"{") == std::string::npos)
+			continue;
+		std::string s;
+		for (size_t i = 0; i < english.size(); i++) {
+			if (english[i] == '\\' && i + 1 < english.size() && english[i + 1] == 'n') {
+				s += '\n', i++;
+				continue;
+			}
+			if (english[i] != '{') {
+				s += english[i];
+				continue;
+			}
+			const size_t end = english.find('}', i);
+			const char kind = english[end - 1];
+			s += i && english[i - 1] == '"' ? "nohmah" : kind == '#' ? "5" : kind == '=' ? "Norn 12" : "bored";
+			i = end;
+		}
+		n++;
+		const std::string text = say(c, s);
+		EXPECT_NE(text, s);
+		EXPECT_NE(text.find("nohmah"), std::string::npos) << s << " -> " << text;
+	}
+	EXPECT_GT(n, 15);
+	EXPECT_EQ(say(c, "\"nohmah\" for badplant: 1, most in the far west").find("most"), std::string::npos);
 }
 
 // "and" between two words, with the blanks each way of writing has

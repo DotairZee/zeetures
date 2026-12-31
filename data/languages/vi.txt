@@ -2801,22 +2801,6 @@ Tires quickly
 	Mau mệt
 Walking tires them sooner.
 	Đi bộ mau mệt hơn.
-(full print)
-	(vân đầy đủ)
-(bold print)
-	(vân đậm)
-(soft print)
-	(vân nhẹ)
-(faint print)
-	(vân mờ)
-so the print is full
-	nên vân đầy đủ
-so the print is bold
-	nên vân đậm
-so the print is soft
-	nên vân nhẹ
-so the print is faint
-	nên vân mờ
 (one copy)
 	(một bản sao)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1} (trội, {2} bản sao)
 no variants
 	không có biến thể
+(full print)
+	(vân đầy đủ)
+(bold print)
+	(vân đậm)
+(soft print)
+	(vân nhẹ)
+(faint print)
+	(vân mờ)
+so the print is full
+	nên vân đầy đủ
+so the print is bold
+	nên vân đậm
+so the print is soft
+	nên vân nhẹ
+so the print is faint
+	nên vân mờ
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	chúng vừa bị đau
 their own trail
 	vệt mùi của chính chúng
-the scent "{1}"
+the scent "{1=}"
 	mùi “{1}”
 give off a lot of {1}
 	tỏa nhiều {1}
@@ -7138,7 +7138,7 @@ For the breed itself, as long as a creature has their head. A rule says who does
 Take this rule out.
 	Bỏ quy tắc này.
 None yet. Make one below: for example, one of the breed gives off a scent called lullaby, and anyone else who smells it grows calmer.
-	Chưa có. Tạo một cái bên dưới: ví dụ, một con cùng giống tỏa mùi tên là ru ngủ, và con nào khác ngửi thấy sẽ dịu lại.
+	Chưa có. Tạo một cái bên dưới: ví dụ, một con cùng giống tỏa mùi tên là lullaby, và con nào khác ngửi thấy sẽ dịu lại.
 Line {1#} is left out: {2}.
 	Dòng {1} bị bỏ qua: {2}.
 + A rule of your own
@@ -9295,8 +9295,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	của DotairZee, phát triển cùng Claude (AI của Anthropic)
 Lead playtester: Caitlin Koi
 	Người chơi thử chính: Caitlin Koi
-Playtester: Plague Bunni
-	Người chơi thử: Plague Bunni
+Playtesters: Plague Bunni, late
+	Người chơi thử: Plague Bunni, late
 A labour of love by an old fan.
 	Tâm huyết của một người hâm mộ lâu năm.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	để ngủ
 for their needs
 	cho nhu cầu của mình
-go where they last met
-	đến chỗ gặp nhau lần cuối
+look for {1}
+	đi tìm {1}
+go where they last met {1}
+	đến chỗ gặp {1} lần cuối
+stay near your hand
+	ở gần bàn tay bạn
+stay near {1}
+	ở gần {1}
+go to nurse from {1}
+	đến chỗ {1} để bú
+go to nurse {1}
+	đến cho {1} bú
+go where a quirk leads them
+	đến nơi nét riêng dẫn lối
+go back to the water
+	quay lại chỗ có nước
+go to something that eases pain
+	đến chỗ có thứ làm dịu cơn đau
 go to a favourite place {1}
 	đến một nơi yêu thích {1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	rời phòng không ưa ({1})
 explore a room they have not been in
 	khám phá phòng chưa vào
+do as they were told
+	làm theo lời bạn
+the scent of a female norn
+	mùi norn cái
+the scent of a male norn
+	mùi norn đực
+the scent of a female grendel
+	mùi grendel cái
+the scent of a male grendel
+	mùi grendel đực
+the scent of a female ettin
+	mùi ettin cái
+the scent of a male ettin
+	mùi ettin đực
+the scent of a norn in need
+	mùi norn đang cần giúp
+the scent of a grendel in need
+	mùi grendel đang cần giúp
+the scent of an ettin in need
+	mùi ettin đang cần giúp
+the scent of norns
+	mùi loài norn
+the scent of grendels
+	mùi loài grendel
+the scent of ettins
+	mùi loài ettin
+the scent of Boney Grendels
+	mùi grendel xương xẩu
+the scent of Grouchy Grendels
+	mùi grendel cáu kỉnh
+the scent of the grendel lair
+	mùi hang grendel
+the scent of the ettin den
+	mùi hang ettin
+the scent of the ettin hoard
+	mùi kho báu của ettin
+the scent of the incubator
+	mùi lò ấp
+the scent of someone hungry
+	mùi con đang đói
+the scent of eggs
+	mùi trứng
+the scent of the dead
+	mùi xác chết
+the scent of rain
+	mùi mưa
+the scent of water
+	mùi nước
+the scent of their own trail
+	vệt mùi của chính nó
+the scent of {1} ({2=})
+	mùi của {1} ({2})
+bringing it to the grendel lair
+	đang mang đến hang grendel
+to take it to the grendel lair
+	để mang đến hang grendel
+bringing it to the ettin hoard
+	đang mang đến kho báu của ettin
+to take it to the ettin hoard
+	để mang đến kho báu của ettin
+bringing it to the ettin den
+	đang mang đến hang ettin
+to take it to the ettin den
+	để mang đến hang ettin
+bringing it to the incubator
+	đang mang đến lò ấp
+to take it to the incubator
+	để mang đến lò ấp
+bringing it to someone hungry
+	đang mang đến cho con đói
+to take it to someone hungry
+	để mang đến cho con đói
+bringing it to {1}
+	đang mang đến chỗ {1}
+to take it to {1}
+	để mang đến chỗ {1}
+drawn by the sound of the bell
+	bị tiếng chuông thu hút
+drawn to another of their kind
+	bị đồng loại thu hút
+getting out of the rain
+	đang tránh mưa
+to bring to {1}
+	để mang đến cho {1}
+sharing food with {1}
+	đang chia đồ ăn với {1}
+caring for {1}
+	đang chăm sóc {1}
+standing up for the young
+	đang bênh vực con non
+standing up for {1}
+	đang bênh vực {1}
+to nurse
+	để bú
+a quirk of theirs: {1}
+	một nét riêng của nó: {1}
+something they feel like doing
+	tự dưng thấy thích làm
 {1#} min
 	{1} phút
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	ngủ gật
 was called
 	được gọi
+heard your word
+	nghe thấy lời bạn
 looked when called
 	nhìn khi được gọi
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1} tăng ({2})
 (under the bar: green eased, red grew)
 	(dưới thanh: xanh là dịu đi, đỏ là tăng)
+They have not weighed it up yet.
+	Nó chưa cân nhắc đến.
+Nothing in their genes makes them heed that word.
+	Trong gen của nó không có gì khiến nó để ý lời đó.
+They can't: there is none here they can do that with.
+	Không được: ở đây không có gì để nó làm việc đó.
+They can't do that here just now.
+	Lúc này ở đây nó không làm việc đó được.
+They thought about it, but wanted something else more.
+	Nó đã nghĩ đến, nhưng muốn việc khác hơn.
+They did as they were told.
+	Nó đã làm theo lời bạn.
+You told them "{1=}" {2} ago. {3}
+	Bạn đã bảo nó “{1}” cách đây {2}. {3}
 They have not chosen anything yet.
 	Nó chưa chọn gì.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	Những gì nó cân nhắc ở lần chọn gần nhất ({1} trước), và mỗi việc sẽ làm dịu nhu cầu bao nhiêu:
+you told them to
+	bạn bảo nó làm
+following the scent of {1}
+	đang lần theo mùi của {1}
 to get out of the water
 	để ra khỏi nước
 heading for food they remember
 	đến chỗ đồ ăn còn nhớ
 looking for food
 	đang tìm đồ ăn
-following a scent
-	đang lần theo mùi
+following the smell of food
+	đang lần theo mùi đồ ăn
 a step on their way somewhere
 	một bước trên đường đi
+a step on their way there
+	một bước trên đường đến đó
 going to where they last saw one
 	đang đến chỗ lần cuối thấy nó
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	làm dịu {1}: {2}
 curiosity: {1#}
 	tò mò: {1}
+your word: {1#}
+	lời bạn: {1}
 done {1} time to this kind of thing\n  {2}
 	đã làm {1} lần với loại này\n  {2}
 done {1} times to this kind of thing\n  {2}
 	đã làm {1} lần với loại này\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(“{1}” trong các mùi ở Kit Sinh thái)
+your word
+	lời bạn
 Doing: {1}
 	Đang làm: {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (tiếng Trung giản thể)
 landed
 	đã hạ cánh
+following {1}
+	đang lần theo {1}
+following the scent of {1} ({2=})
+	đang lần theo mùi của {1} ({2})
+avoiding {1}
+	đang tránh {1}
+serving {1}
+	đang phục vụ {1}
+nursing {1}
+	đang cho {1} bú
+nursing
+	đang cho bú
 
 @ Breed Builder
 Life

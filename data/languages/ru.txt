@@ -2801,22 +2801,6 @@ Tires quickly
 	Быстро устаёт
 Walking tires them sooner.
 	Ходьба утомляет быстрее.
-(full print)
-	(узор: полный)
-(bold print)
-	(узор: яркий)
-(soft print)
-	(узор: мягкий)
-(faint print)
-	(узор: бледный)
-so the print is full
-	поэтому узор: полный
-so the print is bold
-	поэтому узор: яркий
-so the print is soft
-	поэтому узор: мягкий
-so the print is faint
-	поэтому узор: бледный
 (one copy)
 	(одна копия)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1} (доминантный, копий: {2})
 no variants
 	без вариантов
+(full print)
+	(узор: полный)
+(bold print)
+	(узор: яркий)
+(soft print)
+	(узор: мягкий)
+(faint print)
+	(узор: бледный)
+so the print is full
+	поэтому узор: полный
+so the print is bold
+	поэтому узор: яркий
+so the print is soft
+	поэтому узор: мягкий
+so the print is faint
+	поэтому узор: бледный
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	им только что сделали больно
 their own trail
 	свой след
-the scent "{1}"
+the scent "{1=}"
 	запах «{1}»
 give off a lot of {1}
 	сильно выделяют {1}
@@ -9295,8 +9295,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	автор: DotairZee, вместе с Claude (ИИ от Anthropic)
 Lead playtester: Caitlin Koi
 	Главный тестировщик: Caitlin Koi
-Playtester: Plague Bunni
-	Тестировщик: Plague Bunni
+Playtesters: Plague Bunni, late
+	Тестировщики: Plague Bunni, late
 A labour of love by an old fan.
 	Сделано с любовью давним поклонником.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	чтобы поспать
 for their needs
 	ради своих нужд
-go where they last met
-	пойти туда, где в последний раз была встреча:
+look for {1}
+	искать существо {1}
+go where they last met {1}
+	пойти к месту последней встречи: {1}
+stay near your hand
+	держаться возле вашей руки
+stay near {1}
+	держаться возле существа {1}
+go to nurse from {1}
+	пойти за молоком к существу {1}
+go to nurse {1}
+	пойти покормить молоком существо {1}
+go where a quirk leads them
+	пойти, куда ведёт причуда
+go back to the water
+	вернуться в воду
+go to something that eases pain
+	пойти к тому, что снимает боль
 go to a favourite place {1}
 	пойти в любимое место {1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	уйти из нелюбимой комнаты ({1})
 explore a room they have not been in
 	разведать незнакомую комнату
+do as they were told
+	сделать, как вы сказали
+the scent of a female norn
+	запах самки норна
+the scent of a male norn
+	запах самца норна
+the scent of a female grendel
+	запах самки гренделя
+the scent of a male grendel
+	запах самца гренделя
+the scent of a female ettin
+	запах самки эттина
+the scent of a male ettin
+	запах самца эттина
+the scent of a norn in need
+	запах норна в беде
+the scent of a grendel in need
+	запах гренделя в беде
+the scent of an ettin in need
+	запах эттина в беде
+the scent of norns
+	запах норнов
+the scent of grendels
+	запах гренделей
+the scent of ettins
+	запах эттинов
+the scent of Boney Grendels
+	запах костлявых гренделей
+the scent of Grouchy Grendels
+	запах сварливых гренделей
+the scent of the grendel lair
+	запах логова гренделей
+the scent of the ettin den
+	запах норы эттинов
+the scent of the ettin hoard
+	запах сокровищ эттинов
+the scent of the incubator
+	запах инкубатора
+the scent of someone hungry
+	запах голодного существа
+the scent of eggs
+	запах яиц
+the scent of the dead
+	запах мёртвых
+the scent of rain
+	запах дождя
+the scent of water
+	запах воды
+the scent of their own trail
+	запах своего следа
+the scent of {1} ({2=})
+	запах существа {1} ({2})
+bringing it to the grendel lair
+	приносит в логово гренделей
+to take it to the grendel lair
+	чтобы отнести в логово гренделей
+bringing it to the ettin hoard
+	приносит к сокровищам эттинов
+to take it to the ettin hoard
+	чтобы отнести к сокровищам эттинов
+bringing it to the ettin den
+	приносит в нору эттинов
+to take it to the ettin den
+	чтобы отнести в нору эттинов
+bringing it to the incubator
+	приносит в инкубатор
+to take it to the incubator
+	чтобы отнести в инкубатор
+bringing it to someone hungry
+	приносит голодному существу
+to take it to someone hungry
+	чтобы отнести голодному существу
+bringing it to {1}
+	приносит туда, где {1}
+to take it to {1}
+	чтобы отнести туда, где {1}
+drawn by the sound of the bell
+	идёт на звон колокола
+drawn to another of their kind
+	тянет к сородичам
+getting out of the rain
+	прячется от дождя
+to bring to {1}
+	чтобы отнести существу {1}
+sharing food with {1}
+	делится едой с существом {1}
+caring for {1}
+	заботится о существе {1}
+standing up for the young
+	заступается за детёнышей
+standing up for {1}
+	заступается за существо {1}
+to nurse
+	чтобы попить молока
+a quirk of theirs: {1}
+	причуда: {1}
+something they feel like doing
+	просто так захотелось
 {1#} min
 	{1} мин
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	задремало
 was called
 	позвали
+heard your word
+	услышало ваше слово
 looked when called
 	оглянулось на зов
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1}: рост ({2})
 (under the bar: green eased, red grew)
 	(под полоской: зелёное — спад, красное — рост)
+They have not weighed it up yet.
+	Оно это ещё не обдумало.
+Nothing in their genes makes them heed that word.
+	В генах нет ничего, что заставило бы слушаться этого слова.
+They can't: there is none here they can do that with.
+	Не получится: здесь нет ничего подходящего для этого.
+They can't do that here just now.
+	Здесь и сейчас это не получится.
+They thought about it, but wanted something else more.
+	Оно подумало об этом, но другого хотелось сильнее.
+They did as they were told.
+	Оно сделало, как вы сказали.
+You told them "{1=}" {2} ago. {3}
+	Вы сказали существу «{1}» {2} назад. {3}
 They have not chosen anything yet.
 	Пока ничего не выбрано.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	Что взвешивалось при последнем выборе ({1} назад) и насколько каждое должно ослабить потребности:
+you told them to
+	вы так сказали
+following the scent of {1}
+	идёт на запах существа {1}
 to get out of the water
 	чтобы выбраться из воды
 heading for food they remember
-	путь к еде, которую помнит
+	идёт к еде, которую помнит
 looking for food
-	поиски еды
-following a scent
-	идёт по запаху
+	ищет еду
+following the smell of food
+	идёт на запах еды
 a step on their way somewhere
 	шаг по пути куда-то
+a step on their way there
+	шаг по пути туда
 going to where they last saw one
 	идёт туда, где видело это в последний раз
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	ослабляет {1}: {2}
 curiosity: {1#}
 	любопытство: {1}
+your word: {1#}
+	ваше слово: {1}
 done {1} time to this kind of thing\n  {2}
 	делало такое с подобной вещью: {1} {1?раз|раза|раз}\n  {2}
 done {1} times to this kind of thing\n  {2}
 	делало такое с подобной вещью: {1} {1?раз|раза|раз}\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(«{1}» среди запахов в Наборе эколога)
+your word
+	ваше слово
 Doing: {1}
 	Делает: {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (китайский, упрощённый)
 landed
 	приземлилось
+following {1}
+	идёт на {1}
+following the scent of {1} ({2=})
+	идёт на запах существа {1} ({2})
+avoiding {1}
+	обходит стороной {1}
+serving {1}
+	служит существу {1}
+nursing {1}
+	кормит молоком существо {1}
+nursing
+	кормит молоком
 
 @ Breed Builder
 Life

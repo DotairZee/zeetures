@@ -2801,22 +2801,6 @@ Tires quickly
 	Se cansa pronto
 Walking tires them sooner.
 	Caminar la cansa antes.
-(full print)
-	(estampado pleno)
-(bold print)
-	(estampado intenso)
-(soft print)
-	(estampado suave)
-(faint print)
-	(estampado tenue)
-so the print is full
-	así que el estampado es pleno
-so the print is bold
-	así que el estampado es intenso
-so the print is soft
-	así que el estampado es suave
-so the print is faint
-	así que el estampado es tenue
 (one copy)
 	(una copia)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1} (dominante, {2} copias)
 no variants
 	sin variantes
+(full print)
+	(estampado pleno)
+(bold print)
+	(estampado intenso)
+(soft print)
+	(estampado suave)
+(faint print)
+	(estampado tenue)
+so the print is full
+	así que el estampado es pleno
+so the print is bold
+	así que el estampado es intenso
+so the print is soft
+	así que el estampado es suave
+so the print is faint
+	así que el estampado es tenue
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	acaban de sufrir daño
 their own trail
 	su propio rastro
-the scent "{1}"
+the scent "{1=}"
 	el olor “{1}”
 give off a lot of {1}
 	desprenden mucho {1}
@@ -9294,9 +9294,9 @@ Version {1} ({2})
 by DotairZee, developed alongside Claude (Anthropic's AI)
 	por DotairZee, desarrollado junto a Claude (la IA de Anthropic)
 Lead playtester: Caitlin Koi
-	Probadora principal: Caitlin Koi
-Playtester: Plague Bunni
-	Pruebas: Plague Bunni
+	Responsable de pruebas: Caitlin Koi
+Playtesters: Plague Bunni, late
+	Pruebas: Plague Bunni, late
 A labour of love by an old fan.
 	Una obra hecha con cariño por un viejo fan.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	para dormir
 for their needs
 	por sus necesidades
-go where they last met
-	ir donde se vieron por última vez
+look for {1}
+	buscar a {1}
+go where they last met {1}
+	ir donde se encontró con {1} por última vez
+stay near your hand
+	quedarse cerca de tu mano
+stay near {1}
+	quedarse cerca de {1}
+go to nurse from {1}
+	ir a mamar de {1}
+go to nurse {1}
+	ir a amamantar a {1}
+go where a quirk leads them
+	ir donde la lleva una manía
+go back to the water
+	volver al agua
+go to something that eases pain
+	ir hacia algo que alivia el dolor
 go to a favourite place {1}
 	ir a un lugar favorito {1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	salir de una sala que no le gusta ({1})
 explore a room they have not been in
 	explorar una sala donde no ha estado
+do as they were told
+	hacer lo que le pediste
+the scent of a female norn
+	el olor de un norn hembra
+the scent of a male norn
+	el olor de un norn macho
+the scent of a female grendel
+	el olor de un grendel hembra
+the scent of a male grendel
+	el olor de un grendel macho
+the scent of a female ettin
+	el olor de un ettin hembra
+the scent of a male ettin
+	el olor de un ettin macho
+the scent of a norn in need
+	el olor de un norn que necesita cuidados
+the scent of a grendel in need
+	el olor de un grendel que necesita cuidados
+the scent of an ettin in need
+	el olor de un ettin que necesita cuidados
+the scent of norns
+	el olor de los norns
+the scent of grendels
+	el olor de los grendels
+the scent of ettins
+	el olor de los ettins
+the scent of Boney Grendels
+	el olor de los grendels huesudos
+the scent of Grouchy Grendels
+	el olor de los grendels gruñones
+the scent of the grendel lair
+	el olor de la guarida de los grendels
+the scent of the ettin den
+	el olor de la madriguera de los ettins
+the scent of the ettin hoard
+	el olor del tesoro de los ettins
+the scent of the incubator
+	el olor de la incubadora
+the scent of someone hungry
+	el olor de alguien con hambre
+the scent of eggs
+	el olor de los huevos
+the scent of the dead
+	el olor de los muertos
+the scent of rain
+	el olor de la lluvia
+the scent of water
+	el olor del agua
+the scent of their own trail
+	el olor de su propio rastro
+the scent of {1} ({2=})
+	el olor de {1} ({2})
+bringing it to the grendel lair
+	lo lleva a la guarida de los grendels
+to take it to the grendel lair
+	para llevarlo a la guarida de los grendels
+bringing it to the ettin hoard
+	lo lleva al tesoro de los ettins
+to take it to the ettin hoard
+	para llevarlo al tesoro de los ettins
+bringing it to the ettin den
+	lo lleva a la madriguera de los ettins
+to take it to the ettin den
+	para llevarlo a la madriguera de los ettins
+bringing it to the incubator
+	lo lleva a la incubadora
+to take it to the incubator
+	para llevarlo a la incubadora
+bringing it to someone hungry
+	se lo lleva a alguien con hambre
+to take it to someone hungry
+	para llevárselo a alguien con hambre
+bringing it to {1}
+	lo lleva hasta {1}
+to take it to {1}
+	para llevarlo hasta {1}
+drawn by the sound of the bell
+	atraída por el sonido de la campana
+drawn to another of their kind
+	atraída por alguien de su especie
+getting out of the rain
+	se resguarda de la lluvia
+to bring to {1}
+	para llevárselo a {1}
+sharing food with {1}
+	comparte comida con {1}
+caring for {1}
+	cuida de {1}
+standing up for the young
+	defiende a las crías
+standing up for {1}
+	defiende a {1}
+to nurse
+	para mamar
+a quirk of theirs: {1}
+	una de sus manías: {1}
+something they feel like doing
+	simplemente tiene ganas
 {1#} min
 	{1} min
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	se adormiló
 was called
 	la llamaron
+heard your word
+	oyó tu petición
 looked when called
 	miró al oír que la llamaban
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1} subió ({2})
 (under the bar: green eased, red grew)
 	(bajo la barra: verde bajó, rojo subió)
+They have not weighed it up yet.
+	Aún no lo ha sopesado.
+Nothing in their genes makes them heed that word.
+	Nada en sus genes la lleva a hacer caso a esa palabra.
+They can't: there is none here they can do that with.
+	No puede: aquí no hay nada con que hacerlo.
+They can't do that here just now.
+	Ahora mismo no puede hacer eso aquí.
+They thought about it, but wanted something else more.
+	Lo pensó, pero tenía más ganas de otra cosa.
+They did as they were told.
+	Hizo lo que le pediste.
+You told them "{1=}" {2} ago. {3}
+	Le dijiste “{1}” hace {2}. {3}
 They have not chosen anything yet.
 	Aún no ha elegido nada.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	Lo que sopesó en su última decisión (hace {1}) y cuánto debería aliviar cada cosa sus necesidades:
+you told them to
+	se lo pediste tú
+following the scent of {1}
+	sigue el olor de {1}
 to get out of the water
 	para salir del agua
 heading for food they remember
 	va hacia comida que recuerda
 looking for food
 	busca comida
-following a scent
-	sigue un olor
+following the smell of food
+	sigue el olor de la comida
 a step on their way somewhere
 	un paso de camino a algún sitio
+a step on their way there
+	un paso de camino a ese lugar
 going to where they last saw one
 	va donde vio uno por última vez
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	alivia {1}: {2}
 curiosity: {1#}
 	curiosidad: {1}
+your word: {1#}
+	tu petición: {1}
 done {1} time to this kind of thing\n  {2}
 	hecho {1} vez con este tipo de cosa\n  {2}
 done {1} times to this kind of thing\n  {2}
 	hecho {1} veces con este tipo de cosa\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(“{1}” entre los olores del Kit de ecología)
+your word
+	tu petición
 Doing: {1}
 	Haciendo: {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (chino simplificado)
 landed
 	aterrizó
+following {1}
+	sigue {1}
+following the scent of {1} ({2=})
+	sigue el olor de {1} ({2})
+avoiding {1}
+	evita {1}
+serving {1}
+	sirve a {1}
+nursing {1}
+	amamanta a {1}
+nursing
+	amamanta
 
 @ Breed Builder
 Company

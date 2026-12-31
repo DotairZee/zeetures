@@ -2801,22 +2801,6 @@ Tires quickly
 	容易累
 Walking tires them sooner.
 	走路更容易累。
-(full print)
-	（完整斑纹）
-(bold print)
-	（浓重斑纹）
-(soft print)
-	（柔和斑纹）
-(faint print)
-	（浅淡斑纹）
-so the print is full
-	所以斑纹完整
-so the print is bold
-	所以斑纹浓重
-so the print is soft
-	所以斑纹柔和
-so the print is faint
-	所以斑纹浅淡
 (one copy)
 	（一个拷贝）
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1}（显性，{2}个拷贝）
 no variants
 	没有变型
+(full print)
+	（完整斑纹）
+(bold print)
+	（浓重斑纹）
+(soft print)
+	（柔和斑纹）
+(faint print)
+	（浅淡斑纹）
+so the print is full
+	所以斑纹完整
+so the print is bold
+	所以斑纹浓重
+so the print is soft
+	所以斑纹柔和
+so the print is faint
+	所以斑纹浅淡
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	刚受了伤
 their own trail
 	自己的踪迹
-the scent "{1}"
+the scent "{1=}"
 	气味“{1}”
 give off a lot of {1}
 	大量散发{1}
@@ -9295,8 +9295,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	作者DotairZee，与Claude（Anthropic的AI）共同开发
 Lead playtester: Caitlin Koi
 	首席测试员：Caitlin Koi
-Playtester: Plague Bunni
-	测试员：Plague Bunni
+Playtesters: Plague Bunni, late
+	测试员：Plague Bunni、late
 A labour of love by an old fan.
 	一位老粉丝的用心之作。
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	睡觉
 for their needs
 	满足需求
-go where they last met
-	去上次见面的地方
+look for {1}
+	寻找{1}
+go where they last met {1}
+	去上次遇见{1}的地方
+stay near your hand
+	待在你的手旁边
+stay near {1}
+	待在{1}身边
+go to nurse from {1}
+	去找{1}吃奶
+go to nurse {1}
+	去给{1}哺乳
+go where a quirk leads them
+	跟着怪癖走
+go back to the water
+	回到水里
+go to something that eases pain
+	去找能缓解疼痛的东西
 go to a favourite place {1}
 	去喜欢的地方{1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	离开讨厌的区域（{1}）
 explore a room they have not been in
 	探索没去过的区域
+do as they were told
+	照你说的做
+the scent of a female norn
+	雌性诺恩的气味
+the scent of a male norn
+	雄性诺恩的气味
+the scent of a female grendel
+	雌性格伦德尔的气味
+the scent of a male grendel
+	雄性格伦德尔的气味
+the scent of a female ettin
+	雌性艾丁的气味
+the scent of a male ettin
+	雄性艾丁的气味
+the scent of a norn in need
+	需要帮助的诺恩的气味
+the scent of a grendel in need
+	需要帮助的格伦德尔的气味
+the scent of an ettin in need
+	需要帮助的艾丁的气味
+the scent of norns
+	诺恩的气味
+the scent of grendels
+	格伦德尔的气味
+the scent of ettins
+	艾丁的气味
+the scent of Boney Grendels
+	瘦骨格伦德尔的气味
+the scent of Grouchy Grendels
+	暴躁格伦德尔的气味
+the scent of the grendel lair
+	格伦德尔巢穴的气味
+the scent of the ettin den
+	艾丁窝的气味
+the scent of the ettin hoard
+	艾丁宝物堆的气味
+the scent of the incubator
+	孵化器的气味
+the scent of someone hungry
+	饥饿生物的气味
+the scent of eggs
+	蛋的气味
+the scent of the dead
+	尸体的气味
+the scent of rain
+	雨的气味
+the scent of water
+	水的气味
+the scent of their own trail
+	自己踪迹的气味
+the scent of {1} ({2=})
+	{1}的气味（{2}）
+bringing it to the grendel lair
+	把东西放到格伦德尔巢穴
+to take it to the grendel lair
+	要把东西送去格伦德尔巢穴
+bringing it to the ettin hoard
+	把东西放到艾丁宝物堆
+to take it to the ettin hoard
+	要把东西送去艾丁宝物堆
+bringing it to the ettin den
+	把东西放到艾丁窝
+to take it to the ettin den
+	要把东西送去艾丁窝
+bringing it to the incubator
+	把东西放到孵化器
+to take it to the incubator
+	要把东西送去孵化器
+bringing it to someone hungry
+	把东西送给饥饿的生物
+to take it to someone hungry
+	要把东西送给饥饿的生物
+bringing it to {1}
+	把东西放到{1}处
+to take it to {1}
+	要把东西送到{1}处
+drawn by the sound of the bell
+	被钟声吸引
+drawn to another of their kind
+	被同类吸引
+getting out of the rain
+	在躲雨
+to bring to {1}
+	要送给{1}
+sharing food with {1}
+	在和{1}分享食物
+caring for {1}
+	在照顾{1}
+standing up for the young
+	挺身保护幼崽
+standing up for {1}
+	挺身保护{1}
+to nurse
+	要吃奶
+a quirk of theirs: {1}
+	怪癖：{1}
+something they feel like doing
+	就是想这么做
 {1#} min
 	{1}分钟
 matters a great deal to them
@@ -11706,7 +11820,9 @@ walked into a wall
 dozed off
 	打起了盹
 was called
-	被叫走了
+	听到了呼唤
+heard your word
+	听到了你的话
 looked when called
 	被叫时看了过去
 got there
@@ -11724,7 +11840,7 @@ How their last choices turned out
 Nothing has finished yet.
 	还没有做完任何事。
 {1} ago, for {2}; {3}
-	{1}前，为了{2}；{3}
+	{1}前，持续{2}；{3}
 no change
 	没有变化
 a little better
@@ -11741,20 +11857,40 @@ a little worse
 	{1}增加（{2}）
 (under the bar: green eased, red grew)
 	（条下方：绿色缓解，红色增加）
+They have not weighed it up yet.
+	它还没考虑这句话。
+Nothing in their genes makes them heed that word.
+	它的基因里没有听从这个词的本能。
+They can't: there is none here they can do that with.
+	它做不到：这里没有能这么做的对象。
+They can't do that here just now.
+	它现在没法在这里这么做。
+They thought about it, but wanted something else more.
+	它考虑过，但更想做别的事。
+They did as they were told.
+	它照你说的做了。
+You told them "{1=}" {2} ago. {3}
+	{2}前你对它说了“{1}”。{3}
 They have not chosen anything yet.
 	它还什么都没选。
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	上次选择时（{1}前）权衡的选项，以及各自预计能缓解多少需求：
+you told them to
+	你让它这么做的
+following the scent of {1}
+	循着{1}的气味
 to get out of the water
 	要离开水
 heading for food they remember
 	前往记得的食物处
 looking for food
 	在找食物
-following a scent
-	循着气味
+following the smell of food
+	循着食物的气味
 a step on their way somewhere
 	去某处路上的一步
+a step on their way there
+	去那里路上的一步
 going to where they last saw one
 	去上次看到它的地方
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	缓解{1}：{2}
 curiosity: {1#}
 	好奇心：{1}
+your word: {1#}
+	你的话：{1}
 done {1} time to this kind of thing\n  {2}
 	对这类东西做过{1}次\n  {2}
 done {1} times to this kind of thing\n  {2}
 	对这类东西做过{1}次\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	（在生态套件的气味中名为“{1}”）
+your word
+	你的话
 Doing: {1}
 	正在：{1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	=
 landed
 	已着陆
+following {1}
+	循着{1}
+following the scent of {1} ({2=})
+	循着{1}的气味（{2}）
+avoiding {1}
+	避开{1}
+serving {1}
+	在伺候{1}
+nursing {1}
+	在给{1}哺乳
+nursing
+	在哺乳
 
 @ Breed Builder
 Step by Step

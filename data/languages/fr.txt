@@ -2801,22 +2801,6 @@ Tires quickly
 	Vite fatiguée
 Walking tires them sooner.
 	Marcher la fatigue plus vite.
-(full print)
-	(motif plein)
-(bold print)
-	(motif intense)
-(soft print)
-	(motif léger)
-(faint print)
-	(motif pâle)
-so the print is full
-	le motif est donc plein
-so the print is bold
-	le motif est donc intense
-so the print is soft
-	le motif est donc léger
-so the print is faint
-	le motif est donc pâle
 (one copy)
 	(une copie)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1} (dominant, {2} copies)
 no variants
 	aucune variante
+(full print)
+	(motif plein)
+(bold print)
+	(motif intense)
+(soft print)
+	(motif léger)
+(faint print)
+	(motif pâle)
+so the print is full
+	le motif est donc plein
+so the print is bold
+	le motif est donc intense
+so the print is soft
+	le motif est donc léger
+so the print is faint
+	le motif est donc pâle
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	elles viennent d'être blessées
 their own trail
 	leur propre piste
-the scent "{1}"
+the scent "{1=}"
 	l'odeur « {1} »
 give off a lot of {1}
 	dégagent beaucoup de {1}
@@ -9294,9 +9294,9 @@ Version {1} ({2})
 by DotairZee, developed alongside Claude (Anthropic's AI)
 	par DotairZee, développé avec Claude (l'IA d'Anthropic)
 Lead playtester: Caitlin Koi
-	Testeuse principale : Caitlin Koi
-Playtester: Plague Bunni
-	Testeur : Plague Bunni
+	Responsable des tests : Caitlin Koi
+Playtesters: Plague Bunni, late
+	Tests : Plague Bunni, late
 A labour of love by an old fan.
 	Une œuvre faite avec amour par un vieux fan.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	pour dormir
 for their needs
 	pour ses besoins
-go where they last met
-	aller au dernier lieu de rencontre avec
+look for {1}
+	chercher {1}
+go where they last met {1}
+	aller au dernier lieu de rencontre avec {1}
+stay near your hand
+	rester près de ta main
+stay near {1}
+	rester près de {1}
+go to nurse from {1}
+	aller téter {1}
+go to nurse {1}
+	aller allaiter {1}
+go where a quirk leads them
+	aller là où une manie la mène
+go back to the water
+	retourner à l'eau
+go to something that eases pain
+	aller vers ce qui apaise la douleur
 go to a favourite place {1}
 	aller à un lieu favori {1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	quitter une zone détestée ({1})
 explore a room they have not been in
 	explorer une zone inconnue
+do as they were told
+	faire ce que tu lui as demandé
+the scent of a female norn
+	l'odeur d'un norn femelle
+the scent of a male norn
+	l'odeur d'un norn mâle
+the scent of a female grendel
+	l'odeur d'un grendel femelle
+the scent of a male grendel
+	l'odeur d'un grendel mâle
+the scent of a female ettin
+	l'odeur d'un ettin femelle
+the scent of a male ettin
+	l'odeur d'un ettin mâle
+the scent of a norn in need
+	l'odeur d'un norn qui a besoin d'aide
+the scent of a grendel in need
+	l'odeur d'un grendel qui a besoin d'aide
+the scent of an ettin in need
+	l'odeur d'un ettin qui a besoin d'aide
+the scent of norns
+	l'odeur des norns
+the scent of grendels
+	l'odeur des grendels
+the scent of ettins
+	l'odeur des ettins
+the scent of Boney Grendels
+	l'odeur des grendels osseux
+the scent of Grouchy Grendels
+	l'odeur des grendels grincheux
+the scent of the grendel lair
+	l'odeur du repaire des grendels
+the scent of the ettin den
+	l'odeur de la tanière des ettins
+the scent of the ettin hoard
+	l'odeur du trésor des ettins
+the scent of the incubator
+	l'odeur de l'incubateur
+the scent of someone hungry
+	l'odeur d'une créature affamée
+the scent of eggs
+	l'odeur des œufs
+the scent of the dead
+	l'odeur des morts
+the scent of rain
+	l'odeur de la pluie
+the scent of water
+	l'odeur de l'eau
+the scent of their own trail
+	l'odeur de sa propre piste
+the scent of {1} ({2=})
+	l'odeur de {1} ({2})
+bringing it to the grendel lair
+	l'apporte au repaire des grendels
+to take it to the grendel lair
+	pour l'apporter au repaire des grendels
+bringing it to the ettin hoard
+	l'apporte au trésor des ettins
+to take it to the ettin hoard
+	pour l'apporter au trésor des ettins
+bringing it to the ettin den
+	l'apporte à la tanière des ettins
+to take it to the ettin den
+	pour l'apporter à la tanière des ettins
+bringing it to the incubator
+	l'apporte à l'incubateur
+to take it to the incubator
+	pour l'apporter à l'incubateur
+bringing it to someone hungry
+	l'apporte à une créature affamée
+to take it to someone hungry
+	pour l'apporter à une créature affamée
+bringing it to {1}
+	l'apporte jusqu'à {1}
+to take it to {1}
+	pour l'apporter jusqu'à {1}
+drawn by the sound of the bell
+	attirée par le son de la cloche
+drawn to another of their kind
+	attirée par l'un de ses semblables
+getting out of the rain
+	se met à l'abri de la pluie
+to bring to {1}
+	pour l'apporter à {1}
+sharing food with {1}
+	partage sa nourriture avec {1}
+caring for {1}
+	veille sur {1}
+standing up for the young
+	défend les petits
+standing up for {1}
+	défend {1}
+to nurse
+	pour téter
+a quirk of theirs: {1}
+	une de ses manies : {1}
+something they feel like doing
+	en a envie, tout simplement
 {1#} min
 	{1} min
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	s'est assoupie
 was called
 	a été appelée
+heard your word
+	a entendu ta demande
 looked when called
 	a regardé à l'appel
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1} accru ({2})
 (under the bar: green eased, red grew)
 	(sous la barre : vert apaisé, rouge accru)
+They have not weighed it up yet.
+	Elle n'y a pas encore réfléchi.
+Nothing in their genes makes them heed that word.
+	Rien dans ses gènes ne la pousse à écouter ce mot.
+They can't: there is none here they can do that with.
+	Elle ne peut pas : rien ici ne s'y prête.
+They can't do that here just now.
+	Elle ne peut pas faire ça ici pour l'instant.
+They thought about it, but wanted something else more.
+	Elle y a réfléchi, mais avait plus envie d'autre chose.
+They did as they were told.
+	Elle a fait ce que tu lui as demandé.
+You told them "{1=}" {2} ago. {3}
+	Tu lui as dit « {1} » il y a {2}. {3}
 They have not chosen anything yet.
 	Elle n'a encore rien choisi.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	Ce qu'elle a pesé à son dernier choix (il y a {1}), et à quel point chacun devait apaiser ses besoins :
+you told them to
+	tu le lui as demandé
+following the scent of {1}
+	suit l'odeur de {1}
 to get out of the water
 	pour sortir de l'eau
 heading for food they remember
 	en route vers une nourriture dont elle se souvient
 looking for food
 	à la recherche de nourriture
-following a scent
-	suit une odeur
+following the smell of food
+	suit une odeur de nourriture
 a step on their way somewhere
 	une étape en chemin
+a step on their way there
+	une étape pour y aller
 going to where they last saw one
 	va là où elle en a vu pour la dernière fois
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	apaise {1} : {2}
 curiosity: {1#}
 	curiosité : {1}
+your word: {1#}
+	ta demande : {1}
 done {1} time to this kind of thing\n  {2}
 	fait {1} fois avec ce genre de chose\n  {2}
 done {1} times to this kind of thing\n  {2}
 	fait {1} fois avec ce genre de chose\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(« {1} » parmi les odeurs du Kit d'écologie)
+your word
+	ta demande
 Doing: {1}
 	Action : {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (chinois simplifié)
 landed
 	s'est posée
+following {1}
+	suit {1}
+following the scent of {1} ({2=})
+	suit l'odeur de {1} ({2})
+avoiding {1}
+	évite {1}
+serving {1}
+	sert {1}
+nursing {1}
+	allaite {1}
+nursing
+	allaite
 
 @ Breed Builder
 View

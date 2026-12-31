@@ -2802,22 +2802,6 @@ Tires quickly
 	سريع التعب
 Walking tires them sooner.
 	المشي يتعبه أسرع.
-(full print)
-	(نقش كامل)
-(bold print)
-	(نقش قوي)
-(soft print)
-	(نقش ناعم)
-(faint print)
-	(نقش باهت)
-so the print is full
-	فالنقش كامل
-so the print is bold
-	فالنقش قوي
-so the print is soft
-	فالنقش ناعم
-so the print is faint
-	فالنقش باهت
 (one copy)
 	(نسخة واحدة)
 (two copies)
@@ -2834,6 +2818,22 @@ so the print is faint
 	{1} (سائد، النسخ: {2})
 no variants
 	لا تنويعات
+(full print)
+	(نقش كامل)
+(bold print)
+	(نقش قوي)
+(soft print)
+	(نقش ناعم)
+(faint print)
+	(نقش باهت)
+so the print is full
+	فالنقش كامل
+so the print is bold
+	فالنقش قوي
+so the print is soft
+	فالنقش ناعم
+so the print is faint
+	فالنقش باهت
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6978,7 +6978,7 @@ they have just been hurt
 	تكون قد تأذت للتو
 their own trail
 	أثرها الخاص
-the scent "{1}"
+the scent "{1=}"
 	الرائحة «{1}»
 give off a lot of {1}
 	تطلق الكثير من {1}
@@ -9296,8 +9296,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	من DotairZee، بالتطوير مع Claude (ذكاء اصطناعي من Anthropic)
 Lead playtester: Caitlin Koi
 	قيادة تجربة اللعب: Caitlin Koi
-Playtester: Plague Bunni
-	تجربة اللعب: Plague Bunni
+Playtesters: Plague Bunni, late
+	تجربة اللعب: Plague Bunni، late
 A labour of love by an old fan.
 	عمل محبة من معجب قديم.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11666,8 +11666,24 @@ to sleep
 	لينام
 for their needs
 	لتلبية حاجاته
-go where they last met
-	يذهب حيث كان آخر لقاء
+look for {1}
+	يبحث عن {1}
+go where they last met {1}
+	يذهب حيث قابل {1} آخر مرة
+stay near your hand
+	يبقى قرب يدك
+stay near {1}
+	يبقى قرب {1}
+go to nurse from {1}
+	يذهب ليرضع من {1}
+go to nurse {1}
+	يذهب لإرضاع {1}
+go where a quirk leads them
+	يذهب حيث تقوده إحدى خصاله
+go back to the water
+	يعود إلى الماء
+go to something that eases pain
+	يذهب إلى شيء يخفف الألم
 go to a favourite place {1}
 	يذهب إلى مكان مفضل {1}
 leave a room they dislike (breathless)
@@ -11676,6 +11692,104 @@ leave a room they dislike ({1})
 	يغادر غرفة يكرهها ({1})
 explore a room they have not been in
 	يستكشف غرفة لم يدخلها
+do as they were told
+	يفعل ما طلب منه
+the scent of a female norn
+	رائحة أنثى نورن
+the scent of a male norn
+	رائحة ذكر نورن
+the scent of a female grendel
+	رائحة أنثى غريندل
+the scent of a male grendel
+	رائحة ذكر غريندل
+the scent of a female ettin
+	رائحة أنثى إتن
+the scent of a male ettin
+	رائحة ذكر إتن
+the scent of a norn in need
+	رائحة نورن يحتاج إلى رعاية
+the scent of a grendel in need
+	رائحة غريندل يحتاج إلى رعاية
+the scent of an ettin in need
+	رائحة إتن يحتاج إلى رعاية
+the scent of norns
+	رائحة النورن
+the scent of grendels
+	رائحة الغريندل
+the scent of ettins
+	رائحة الإتن
+the scent of Boney Grendels
+	رائحة الغريندل العظمية
+the scent of Grouchy Grendels
+	رائحة الغريندل العابسة
+the scent of the grendel lair
+	رائحة وكر الغريندل
+the scent of the ettin den
+	رائحة عرين الإتن
+the scent of the ettin hoard
+	رائحة كنز الإتن
+the scent of the incubator
+	رائحة الحاضنة
+the scent of someone hungry
+	رائحة مخلوق جائع
+the scent of eggs
+	رائحة البيض
+the scent of the dead
+	رائحة الموتى
+the scent of rain
+	رائحة المطر
+the scent of water
+	رائحة الماء
+the scent of their own trail
+	رائحة أثره الخاص
+the scent of {1} ({2=})
+	رائحة {1} ({2})
+bringing it to the grendel lair
+	يوصله إلى وكر الغريندل
+to take it to the grendel lair
+	ليحمله إلى وكر الغريندل
+bringing it to the ettin hoard
+	يوصله إلى كنز الإتن
+to take it to the ettin hoard
+	ليحمله إلى كنز الإتن
+bringing it to the ettin den
+	يوصله إلى عرين الإتن
+to take it to the ettin den
+	ليحمله إلى عرين الإتن
+bringing it to the incubator
+	يوصله إلى الحاضنة
+to take it to the incubator
+	ليحمله إلى الحاضنة
+bringing it to someone hungry
+	يوصله إلى مخلوق جائع
+to take it to someone hungry
+	ليحمله إلى مخلوق جائع
+bringing it to {1}
+	يوصله إلى {1}
+to take it to {1}
+	ليحمله إلى {1}
+drawn by the sound of the bell
+	ينجذب إلى صوت الجرس
+drawn to another of their kind
+	ينجذب إلى مخلوق آخر من نوعه
+getting out of the rain
+	يحتمي من المطر
+to bring to {1}
+	ليجلبه إلى {1}
+sharing food with {1}
+	يتقاسم الطعام مع {1}
+caring for {1}
+	يرعى {1}
+standing up for the young
+	يدافع عن الصغار
+standing up for {1}
+	يدافع عن {1}
+to nurse
+	ليرضع
+a quirk of theirs: {1}
+	خصلة من خصاله: {1}
+something they feel like doing
+	شيء يرغب في فعله
 {1#} min
 	{1} د
 matters a great deal to them
@@ -11708,6 +11822,8 @@ dozed off
 	غفا
 was called
 	نودي
+heard your word
+	سمع كلمتك
 looked when called
 	نظر حين نودي
 got there
@@ -11742,20 +11858,40 @@ a little worse
 	زاد {1} ({2})
 (under the bar: green eased, red grew)
 	(تحت الشريط: الأخضر خف، والأحمر زاد)
+They have not weighed it up yet.
+	لم يفكر في الأمر بعد.
+Nothing in their genes makes them heed that word.
+	لا شيء في جيناته يجعله يصغي إلى تلك الكلمة.
+They can't: there is none here they can do that with.
+	لا يستطيع: ليس هنا ما يمكنه فعل ذلك معه.
+They can't do that here just now.
+	لا يستطيع فعل ذلك هنا الآن.
+They thought about it, but wanted something else more.
+	فكر في الأمر، لكنه أراد شيئا آخر أكثر.
+They did as they were told.
+	فعل ما طلب منه.
+You told them "{1=}" {2} ago. {3}
+	قلت له «{1}» منذ {2}. {3}
 They have not chosen anything yet.
 	لم يختر شيئا بعد.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	ما وازن بينه في آخر اختيار (منذ {1})، ومقدار ما يخففه كل منها من حاجاته:
+you told them to
+	طلبت منه ذلك
+following the scent of {1}
+	يتتبع رائحة {1}
 to get out of the water
 	للخروج من الماء
 heading for food they remember
 	متجه إلى طعام يتذكره
 looking for food
 	يبحث عن طعام
-following a scent
-	يتتبع رائحة
+following the smell of food
+	يتتبع رائحة الطعام
 a step on their way somewhere
 	خطوة في الطريق إلى مكان ما
+a step on their way there
+	خطوة في الطريق إلى هناك
 going to where they last saw one
 	ذاهب إلى حيث رأى واحدا آخر مرة
 still learning words there
@@ -11774,10 +11910,16 @@ eases {1}: {2#}
 	يخفف {1}: {2}
 curiosity: {1#}
 	الفضول: {1}
+your word: {1#}
+	كلمتك: {1}
 done {1} time to this kind of thing\n  {2}
 	فعله مع هذا النوع من الأشياء {1} مرة\n  {2}
 done {1} times to this kind of thing\n  {2}
 	مرات فعله مع هذا النوع من الأشياء: {1}\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(«{1}» بين روائح حقيبة البيئة)
+your word
+	كلمتك
 Doing: {1}
 	يفعل: {1}
 Doing: {1} (done; about to choose again)
@@ -14306,6 +14448,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (الصينية المبسطة)
 landed
 	هبط
+following {1}
+	يتتبع {1}
+following the scent of {1} ({2=})
+	يتتبع رائحة {1} ({2})
+avoiding {1}
+	يتجنب {1}
+serving {1}
+	يخدم {1}
+nursing {1}
+	منشغل بإرضاع {1}
+nursing
+	منشغل بالإرضاع
 
 @ Breed Builder
 Life

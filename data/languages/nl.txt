@@ -2801,22 +2801,6 @@ Tires quickly
 	Snel moe
 Walking tires them sooner.
 	Wordt sneller moe van lopen.
-(full print)
-	(vol patroon)
-(bold print)
-	(krachtig patroon)
-(soft print)
-	(zacht patroon)
-(faint print)
-	(zwak patroon)
-so the print is full
-	dus het patroon is vol
-so the print is bold
-	dus het patroon is krachtig
-so the print is soft
-	dus het patroon is zacht
-so the print is faint
-	dus het patroon is zwak
 (one copy)
 	(één kopie)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1} (dominant, {2} kopieën)
 no variants
 	geen varianten
+(full print)
+	(vol patroon)
+(bold print)
+	(krachtig patroon)
+(soft print)
+	(zacht patroon)
+(faint print)
+	(zwak patroon)
+so the print is full
+	dus het patroon is vol
+so the print is bold
+	dus het patroon is krachtig
+so the print is soft
+	dus het patroon is zacht
+so the print is faint
+	dus het patroon is zwak
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	ze net pijn hebben gehad
 their own trail
 	hun eigen spoor
-the scent "{1}"
+the scent "{1=}"
 	de geur “{1}”
 give off a lot of {1}
 	verspreiden sterk {1}
@@ -9295,8 +9295,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	door DotairZee, ontwikkeld samen met Claude (de AI van Anthropic)
 Lead playtester: Caitlin Koi
 	Hoofdtester: Caitlin Koi
-Playtester: Plague Bunni
-	Speltester: Plague Bunni
+Playtesters: Plague Bunni, late
+	Speltesters: Plague Bunni, late
 A labour of love by an old fan.
 	Met liefde gemaakt door een oude fan.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	om te slapen
 for their needs
 	voor de behoeften
-go where they last met
-	teruggaan naar de vorige ontmoetingsplek
+look for {1}
+	{1} zoeken
+go where they last met {1}
+	gaan naar waar het {1} laatst ontmoette
+stay near your hand
+	dicht bij je hand blijven
+stay near {1}
+	dicht bij {1} blijven
+go to nurse from {1}
+	bij {1} gaan drinken
+go to nurse {1}
+	{1} gaan zogen
+go where a quirk leads them
+	gaan waar een trekje het brengt
+go back to the water
+	teruggaan naar het water
+go to something that eases pain
+	naar iets pijnstillends gaan
 go to a favourite place {1}
 	naar een lievelingsplek gaan {1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	een nare ruimte verlaten ({1})
 explore a room they have not been in
 	een onbekende ruimte verkennen
+do as they were told
+	doen wat je zei
+the scent of a female norn
+	de geur van een vrouwelijke norn
+the scent of a male norn
+	de geur van een mannelijke norn
+the scent of a female grendel
+	de geur van een vrouwelijke grendel
+the scent of a male grendel
+	de geur van een mannelijke grendel
+the scent of a female ettin
+	de geur van een vrouwelijke ettin
+the scent of a male ettin
+	de geur van een mannelijke ettin
+the scent of a norn in need
+	de geur van een norn in nood
+the scent of a grendel in need
+	de geur van een grendel in nood
+the scent of an ettin in need
+	de geur van een ettin in nood
+the scent of norns
+	de geur van norns
+the scent of grendels
+	de geur van grendels
+the scent of ettins
+	de geur van ettins
+the scent of Boney Grendels
+	de geur van knokige grendels
+the scent of Grouchy Grendels
+	de geur van chagrijnige grendels
+the scent of the grendel lair
+	de geur van het grendelhol
+the scent of the ettin den
+	de geur van het ettinhol
+the scent of the ettin hoard
+	de geur van de ettinvoorraad
+the scent of the incubator
+	de geur van de broedmachine
+the scent of someone hungry
+	de geur van iemand met honger
+the scent of eggs
+	de geur van eieren
+the scent of the dead
+	de geur van de doden
+the scent of rain
+	de geur van regen
+the scent of water
+	de geur van water
+the scent of their own trail
+	de geur van zijn eigen spoor
+the scent of {1} ({2=})
+	de geur van {1} ({2})
+bringing it to the grendel lair
+	brengt het naar het grendelhol
+to take it to the grendel lair
+	om het naar het grendelhol te brengen
+bringing it to the ettin hoard
+	brengt het naar de ettinvoorraad
+to take it to the ettin hoard
+	om het naar de ettinvoorraad te brengen
+bringing it to the ettin den
+	brengt het naar het ettinhol
+to take it to the ettin den
+	om het naar het ettinhol te brengen
+bringing it to the incubator
+	brengt het naar de broedmachine
+to take it to the incubator
+	om het naar de broedmachine te brengen
+bringing it to someone hungry
+	brengt het naar iemand met honger
+to take it to someone hungry
+	om het naar iemand met honger te brengen
+bringing it to {1}
+	brengt het naar {1}
+to take it to {1}
+	om het naar {1} te brengen
+drawn by the sound of the bell
+	aangetrokken door het luiden van de klok
+drawn to another of their kind
+	aangetrokken door een soortgenoot
+getting out of the rain
+	schuilt voor de regen
+to bring to {1}
+	om het naar {1} te brengen
+sharing food with {1}
+	deelt voedsel met {1}
+caring for {1}
+	zorgt voor {1}
+standing up for the young
+	komt op voor de jongen
+standing up for {1}
+	komt op voor {1}
+to nurse
+	om melk te drinken
+a quirk of theirs: {1}
+	een van zijn trekjes: {1}
+something they feel like doing
+	heeft er gewoon zin in
 {1#} min
 	=
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	dommelde in
 was called
 	werd geroepen
+heard your word
+	hoorde jouw woord
 looked when called
 	keek op toen het werd geroepen
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1} gegroeid ({2})
 (under the bar: green eased, red grew)
 	(onder de balk: groen verlicht, rood gegroeid)
+They have not weighed it up yet.
+	Het wezen heeft het nog niet afgewogen.
+Nothing in their genes makes them heed that word.
+	Niets in zijn genen laat het wezen naar dat woord luisteren.
+They can't: there is none here they can do that with.
+	Dat gaat niet: er is hier niets waarmee het wezen dat kan doen.
+They can't do that here just now.
+	Dat kan het wezen hier nu even niet doen.
+They thought about it, but wanted something else more.
+	Het wezen dacht erover na, maar wilde liever iets anders.
+They did as they were told.
+	Het wezen deed wat je zei.
+You told them "{1=}" {2} ago. {3}
+	Je zei {2} geleden “{1}” tegen het wezen. {3}
 They have not chosen anything yet.
 	Het wezen heeft nog niets gekozen.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	Wat het bij de laatste keuze afwoog ({1} geleden), en hoeveel elk de behoeften zou moeten verlichten:
+you told them to
+	omdat jij het zei
+following the scent of {1}
+	volgt de geur van {1}
 to get out of the water
 	om uit het water te komen
 heading for food they remember
 	op weg naar bekend voedsel
 looking for food
 	op zoek naar voedsel
-following a scent
-	een geur volgen
+following the smell of food
+	volgt de geur van voedsel
 a step on their way somewhere
 	een stap onderweg ergens heen
+a step on their way there
+	een stap op weg daarheen
 going to where they last saw one
 	gaat naar waar het er laatst een zag
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	verlicht {1}: {2}
 curiosity: {1#}
 	nieuwsgierigheid: {1}
+your word: {1#}
+	jouw woord: {1}
 done {1} time to this kind of thing\n  {2}
 	{1} keer gedaan met zoiets\n  {2}
 done {1} times to this kind of thing\n  {2}
 	{1} keer gedaan met zoiets\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(“{1}” bij de geuren van de Ecologiekit)
+your word
+	jouw woord
 Doing: {1}
 	Nu bezig: {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (Vereenvoudigd Chinees)
 landed
 	landde
+following {1}
+	volgt {1}
+following the scent of {1} ({2=})
+	volgt de geur van {1} ({2})
+avoiding {1}
+	mijdt {1}
+serving {1}
+	dient {1}
+nursing {1}
+	zoogt {1}
+nursing
+	zoogt
 
 @ Breed Builder
 Company

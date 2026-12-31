@@ -2801,22 +2801,6 @@ Tires quickly
 	Κουράζεται γρήγορα
 Walking tires them sooner.
 	Το περπάτημα το κουράζει πιο γρήγορα.
-(full print)
-	(στάμπα: πλήρης)
-(bold print)
-	(στάμπα: έντονη)
-(soft print)
-	(στάμπα: απαλή)
-(faint print)
-	(στάμπα: αχνή)
-so the print is full
-	άρα η στάμπα είναι πλήρης
-so the print is bold
-	άρα η στάμπα είναι έντονη
-so the print is soft
-	άρα η στάμπα είναι απαλή
-so the print is faint
-	άρα η στάμπα είναι αχνή
 (one copy)
 	(ένα αντίγραφο)
 (two copies)
@@ -2833,6 +2817,22 @@ so the print is faint
 	{1} (επικρατές, {2} αντίγραφα)
 no variants
 	καμία παραλλαγή
+(full print)
+	(στάμπα: πλήρης)
+(bold print)
+	(στάμπα: έντονη)
+(soft print)
+	(στάμπα: απαλή)
+(faint print)
+	(στάμπα: αχνή)
+so the print is full
+	άρα η στάμπα είναι πλήρης
+so the print is bold
+	άρα η στάμπα είναι έντονη
+so the print is soft
+	άρα η στάμπα είναι απαλή
+so the print is faint
+	άρα η στάμπα είναι αχνή
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -6977,7 +6977,7 @@ they have just been hurt
 	μόλις χτύπησαν
 their own trail
 	το δικό τους ίχνος
-the scent "{1}"
+the scent "{1=}"
 	τη μυρωδιά «{1}»
 give off a lot of {1}
 	αναδίδουν πολύ έντονα {1}
@@ -9295,8 +9295,8 @@ by DotairZee, developed alongside Claude (Anthropic's AI)
 	από τον DotairZee, σε συνεργασία με τον Claude (την τεχνητή νοημοσύνη της Anthropic)
 Lead playtester: Caitlin Koi
 	Επικεφαλής δοκιμών: Caitlin Koi
-Playtester: Plague Bunni
-	Δοκιμές: Plague Bunni
+Playtesters: Plague Bunni, late
+	Δοκιμές: Plague Bunni, late
 A labour of love by an old fan.
 	Δουλειά με αγάπη από έναν παλιό θαυμαστή.
 Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and relationships, breeding, and a full set of kits.
@@ -11665,8 +11665,24 @@ to sleep
 	για να κοιμηθεί
 for their needs
 	για τις ανάγκες του
-go where they last met
-	πάει εκεί όπου συναντήθηκαν τελευταία
+look for {1}
+	ψάχνει το πλάσμα {1}
+go where they last met {1}
+	πάει εκεί όπου συνάντησε τελευταία το πλάσμα {1}
+stay near your hand
+	μένει κοντά στο χέρι σου
+stay near {1}
+	μένει κοντά στο πλάσμα {1}
+go to nurse from {1}
+	πάει να θηλάσει από το πλάσμα {1}
+go to nurse {1}
+	πάει να θηλάσει το πλάσμα {1}
+go where a quirk leads them
+	πάει όπου το οδηγεί μια παραξενιά
+go back to the water
+	γυρίζει στο νερό
+go to something that eases pain
+	πάει σε κάτι που απαλύνει τον πόνο
 go to a favourite place {1}
 	πάει σε αγαπημένο μέρος {1}
 leave a room they dislike (breathless)
@@ -11675,6 +11691,104 @@ leave a room they dislike ({1})
 	φεύγει από χώρο που δεν του αρέσει ({1})
 explore a room they have not been in
 	εξερευνά χώρο όπου δεν έχει πάει
+do as they were told
+	κάνει ό,τι του είπες
+the scent of a female norn
+	τη μυρωδιά ενός θηλυκού νορν
+the scent of a male norn
+	τη μυρωδιά ενός αρσενικού νορν
+the scent of a female grendel
+	τη μυρωδιά ενός θηλυκού γκρέντελ
+the scent of a male grendel
+	τη μυρωδιά ενός αρσενικού γκρέντελ
+the scent of a female ettin
+	τη μυρωδιά ενός θηλυκού έτιν
+the scent of a male ettin
+	τη μυρωδιά ενός αρσενικού έτιν
+the scent of a norn in need
+	τη μυρωδιά ενός νορν που έχει ανάγκη
+the scent of a grendel in need
+	τη μυρωδιά ενός γκρέντελ που έχει ανάγκη
+the scent of an ettin in need
+	τη μυρωδιά ενός έτιν που έχει ανάγκη
+the scent of norns
+	τη μυρωδιά των νορν
+the scent of grendels
+	τη μυρωδιά των γκρέντελ
+the scent of ettins
+	τη μυρωδιά των έτιν
+the scent of Boney Grendels
+	τη μυρωδιά των κοκαλιάρικων γκρέντελ
+the scent of Grouchy Grendels
+	τη μυρωδιά των κατσούφικων γκρέντελ
+the scent of the grendel lair
+	τη μυρωδιά από το λημέρι των γκρέντελ
+the scent of the ettin den
+	τη μυρωδιά από τη φωλιά των έτιν
+the scent of the ettin hoard
+	τη μυρωδιά από τον θησαυρό των έτιν
+the scent of the incubator
+	τη μυρωδιά του επωαστήρα
+the scent of someone hungry
+	τη μυρωδιά ενός πεινασμένου πλάσματος
+the scent of eggs
+	τη μυρωδιά των αυγών
+the scent of the dead
+	τη μυρωδιά των νεκρών
+the scent of rain
+	τη μυρωδιά της βροχής
+the scent of water
+	τη μυρωδιά του νερού
+the scent of their own trail
+	τη μυρωδιά από το δικό του ίχνος
+the scent of {1} ({2=})
+	τη μυρωδιά του πλάσματος {1} ({2})
+bringing it to the grendel lair
+	το φέρνει στο λημέρι των γκρέντελ
+to take it to the grendel lair
+	για να το πάει στο λημέρι των γκρέντελ
+bringing it to the ettin hoard
+	το φέρνει στον θησαυρό των έτιν
+to take it to the ettin hoard
+	για να το πάει στον θησαυρό των έτιν
+bringing it to the ettin den
+	το φέρνει στη φωλιά των έτιν
+to take it to the ettin den
+	για να το πάει στη φωλιά των έτιν
+bringing it to the incubator
+	το φέρνει στον επωαστήρα
+to take it to the incubator
+	για να το πάει στον επωαστήρα
+bringing it to someone hungry
+	το φέρνει σε ένα πεινασμένο πλάσμα
+to take it to someone hungry
+	για να το πάει σε ένα πεινασμένο πλάσμα
+bringing it to {1}
+	το φέρνει σε: {1}
+to take it to {1}
+	για να το πάει σε: {1}
+drawn by the sound of the bell
+	το τραβάει ο ήχος της καμπάνας
+drawn to another of their kind
+	το τραβάει ένα πλάσμα του είδους του
+getting out of the rain
+	φεύγει από τη βροχή
+to bring to {1}
+	για να το πάει στο πλάσμα {1}
+sharing food with {1}
+	μοιράζεται φαγητό με το πλάσμα {1}
+caring for {1}
+	φροντίζει το πλάσμα {1}
+standing up for the young
+	υπερασπίζεται τα μικρά
+standing up for {1}
+	υπερασπίζεται το πλάσμα {1}
+to nurse
+	για να θηλάσει
+a quirk of theirs: {1}
+	μια παραξενιά του: {1}
+something they feel like doing
+	κάτι που έχει όρεξη να κάνει
 {1#} min
 	{1} λεπτά
 matters a great deal to them
@@ -11707,6 +11821,8 @@ dozed off
 	αποκοιμήθηκε
 was called
 	το φώναξαν
+heard your word
+	άκουσε την εντολή σου
 looked when called
 	κοίταξε όταν το φώναξαν
 got there
@@ -11741,20 +11857,40 @@ a little worse
 	{1}: αυξήθηκε ({2})
 (under the bar: green eased, red grew)
 	(κάτω από την μπάρα: πράσινο μειώθηκε, κόκκινο αυξήθηκε)
+They have not weighed it up yet.
+	Δεν το έχει ζυγίσει ακόμα.
+Nothing in their genes makes them heed that word.
+	Τίποτα στα γονίδιά του δεν το κάνει να προσέχει αυτή τη λέξη.
+They can't: there is none here they can do that with.
+	Δεν μπορεί: εδώ δεν υπάρχει κάτι τέτοιο για να το κάνει.
+They can't do that here just now.
+	Δεν μπορεί να το κάνει εδώ αυτή τη στιγμή.
+They thought about it, but wanted something else more.
+	Το σκέφτηκε, αλλά ήθελε κάτι άλλο περισσότερο.
+They did as they were told.
+	Έκανε ό,τι του είπες.
+You told them "{1=}" {2} ago. {3}
+	Του είπες «{1}» πριν από {2}. {3}
 They have not chosen anything yet.
 	Δεν έχει διαλέξει τίποτα ακόμα.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
 	Τι ζύγισε στην τελευταία του επιλογή (πριν από {1}) και πόσο θα μείωνε τις ανάγκες του το καθένα:
+you told them to
+	επειδή του το είπες
+following the scent of {1}
+	ακολουθεί τη μυρωδιά του πλάσματος {1}
 to get out of the water
 	για να βγει από το νερό
 heading for food they remember
 	πηγαίνει σε φαγητό που θυμάται
 looking for food
 	ψάχνει φαγητό
-following a scent
-	ακολουθεί μια μυρωδιά
+following the smell of food
+	ακολουθεί τη μυρωδιά του φαγητού
 a step on their way somewhere
 	ένα βήμα στον δρόμο για κάπου
+a step on their way there
+	ένα βήμα στον δρόμο για εκεί
 going to where they last saw one
 	πάει εκεί που είδε τελευταία ένα
 still learning words there
@@ -11773,10 +11909,16 @@ eases {1}: {2#}
 	μειώνει {1}: {2}
 curiosity: {1#}
 	περιέργεια: {1}
+your word: {1#}
+	η εντολή σου: {1}
 done {1} time to this kind of thing\n  {2}
 	έγινε {1} φορά σε τέτοιο πράγμα\n  {2}
 done {1} times to this kind of thing\n  {2}
 	έγινε {1} φορές σε τέτοιο πράγμα\n  {2}
+("{1=}" among the Ecology Kit's scents)
+	(«{1}» στις μυρωδιές του Κιτ οικολογίας)
+your word
+	η εντολή σου
 Doing: {1}
 	Κάνει: {1}
 Doing: {1} (done; about to choose again)
@@ -14305,6 +14447,18 @@ Tiếng Việt (Vietnamese)
 	简体中文 (Απλοποιημένα κινεζικά)
 landed
 	προσγειώθηκε
+following {1}
+	ακολουθεί {1}
+following the scent of {1} ({2=})
+	ακολουθεί τη μυρωδιά του πλάσματος {1} ({2})
+avoiding {1}
+	αποφεύγει {1}
+serving {1}
+	υπηρετεί το πλάσμα {1}
+nursing {1}
+	θηλάζει το πλάσμα {1}
+nursing
+	θηλάζει τα μικρά του
 
 @ Breed Builder
 Nature
