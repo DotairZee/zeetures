@@ -537,7 +537,7 @@ void save(std::ostream& out) {
 		std::string line;
 		int kept = 0;
 		for (auto& c : s_history[k].changes)
-			if (renum[c.obj] >= 0) {
+			if (c.obj >= 0 && c.obj < (int)renum.size() && renum[c.obj] >= 0) {
 				line += fmt::format(" {} {} {} {} {} {} {} {} {}", renum[c.obj], c.before.x, c.before.y, c.before.plane, flagsOf(c.before),
 					c.after.x, c.after.y, c.after.plane, flagsOf(c.after));
 				kept++;

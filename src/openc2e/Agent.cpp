@@ -2450,6 +2450,16 @@ bool Agent::mouseable() {
 
 void Agent::addCarried(AgentRef a) {
 	assert(a);
+	// never itself, nor what it is itself held by or aboard, however far up:
+	// what follows such a ring round (getZOrder) never comes to an end
+	{
+		Agent* up = this;
+		for (int i = 0; up && i < 1000; i++) {
+			if (up == a.get())
+				return;
+			up = up->invehicle ? up->invehicle.get() : up->carriedby.get();
+		}
+	}
 	// the creature in the cryo cabinet stays there until it is let out
 	// (Experiments::keepsIn: a lift going by, another vehicle, a creature)
 	// the machines that make new genes never take the Breed Builder's test

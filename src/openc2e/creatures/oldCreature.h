@@ -461,8 +461,8 @@ class oldCreature : public Creature {
 	unsigned char* getLocusPointer(bool receptor, unsigned char o, unsigned char t, unsigned char l);
 
 	void setInvolActionLatency(unsigned int id, unsigned int n) {
-		assert(id < 8);
-		involactionlatency[id] = n;
+		if (id < 8) // (a script's own number)
+			involactionlatency[id] = n;
 	}
 };
 

@@ -1827,6 +1827,7 @@ static void alph_impl(caosVM* vm, int32_t transparency, int32_t enable) {
 	valid_agent(vm->targ);
 	CompoundAgent* c = dynamic_cast<CompoundAgent*>(vm->targ.get());
 	if (vm->part == -1) {
+		THROW_IFNOT(c);
 		for (auto& part : c->parts) {
 			part->alpha = alpha;
 		}

@@ -247,6 +247,14 @@ class caosScript { //: Collectable {
 	void emitExpr(std::shared_ptr<CAOSExpression> ce);
 	const cmdinfo* readCommand(caostoken* t, const std::string& prefix, bool except = true);
 	void parseloop(int state, void* info);
+	// how deep in blocks within blocks and expressions within expressions:
+	// a script of many thousands would use up the stack
+	int depth = 0;
+	struct Level {
+		int& d;
+		explicit Level(int& depth);
+		~Level() { d--; }
+	};
 	// C1/C2: a statement at a script's top level; one whose blocks do not
 	// nest (as the original engines allowed) is compiled flat to the end
 	// of its script

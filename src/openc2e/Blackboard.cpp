@@ -104,6 +104,8 @@ void Blackboard::showText(bool show) {
 }
 
 void Blackboard::addBlackboardString(unsigned int n, unsigned int id, std::string text, bool fromList) {
+	if (n >= strings.size()) // (a script's own number: past the last word)
+		return;
 	strings[n] = std::pair<unsigned int, std::string>(id, text);
 	if (listWords.size() < strings.size())
 		listWords.resize(strings.size(), false);
