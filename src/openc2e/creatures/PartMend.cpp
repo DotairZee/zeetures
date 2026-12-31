@@ -839,4 +839,38 @@ const Mended& mend(char part, int species, bool female, int stage, int slot) {
 	return p == it->second.end() ? nothing : p->second;
 }
 
+std::array<int, 2> neckMove(const Mask& body, int x, int y, const Mask& head, int headX, int headY) {
+	if (!body.count || !head.count || body.at(x, y))
+		return {0, 0};
+	// the nearest of the body, and how far off it is
+	float off = 1e9f;
+	int nx = x, ny = y;
+	for (int v = 0; v < body.h; v++)
+		for (int u = 0; u < body.w; u++)
+			if (body.at(u, v))
+				if (const float d = std::hypot((float)(u - x), (float)(v - y)); d < off)
+					off = d, nx = u, ny = v;
+	// how deep in the head its joint is (below 0: outside it)
+	const bool inside = head.at(headX, headY);
+	float deep = 1e9f;
+	for (int v = -1; v <= head.h; v++)
+		for (int u = -1; u <= head.w; u++)
+			if (head.at(u, v) != inside)
+				deep = std::min(deep, std::hypot((float)(u - headX), (float)(v - headY)));
+	if (!inside)
+		deep = -deep;
+	// (the game's own heads overlap their bodies by a sixth of their size or so)
+	constexpr float OVERLAP = 0.14f, ONTO = 3.0f; // (at most this far onto the body)
+	const float move = std::min(OVERLAP * (float)(head.w + head.h) / 2 - (deep - off), off + ONTO);
+	if (move <= 0)
+		return {0, 0};
+	return {(int)std::lround((float)(nx - x) / off * move), (int)std::lround((float)(ny - y) / off * move)};
+}
+
+std::array<int, 2> neckMove(creaturesImage& body, int x, int y, creaturesImage& head, int headX, int headY, unsigned int view) {
+	if (view >= body.numframes() || view >= head.numframes())
+		return {0, 0};
+	return neckMove(maskOf(body.getImageForFrame(view)), x, y, maskOf(head.getImageForFrame(view)), headX, headY);
+}
+
 } // namespace PartMend

@@ -1141,6 +1141,7 @@ void SkeletalCreature::skeletonInit() {
 	int legsStage = -1; // (the stage the legs' pictures are looked for from)
 	bool legsMatched = false; // (recoloured to its body)
 	int bodyFoundStage = -1, bodySpe = 0, bodyVar = 0; // (the body's pictures, as found)
+	int headSpe = 0, headVar = 0;
 	bool bodyFemale = false;
 	if (landLegs == 1 && !turned.have[2]) {
 		if (legsFrom == "child")
@@ -1493,6 +1494,8 @@ void SkeletalCreature::skeletonInit() {
 		}
 		if (i == 0)
 			bodyFoundStage = foundstage, bodySpe = spe, bodyFemale = foundfemale, bodyVar = foundvar;
+		else if (i == 1)
+			headSpe = spe, headVar = foundvar;
 		if (std::fabs(k - 1.0f) > 0.01f) {
 			images[i] = world.gallery->scaled(images[i], k);
 			for (size_t f = 0; f < att[i].attachments.size(); f++)
@@ -1595,6 +1598,22 @@ void SkeletalCreature::skeletonInit() {
 				auto& v = att[legIndex[3 + 3 * side]].attachments[f][1];
 				v = (unsigned int)std::max(0, (int)v + up[side]);
 			}
+		}
+	// a head of another breed than its body, on a neck off the body's picture:
+	// seated on it (PartMend::neckMove; a playtester's grendel and norn child,
+	// 2026-12-31, its head in the air beside it as it bent)
+	static const bool noNeck = devenv("OPENC2E_NO_NECK_MEND") != nullptr; // (to compare)
+	if (!noNeck && engine.version == 2 && images[0] && images[1] && (bodySpe != headSpe || bodyVar != headVar))
+		for (size_t f = 0; f < PartMend::VIEWS && f < att[0].attachments.size() && f < att[1].attachments.size(); f++) {
+			auto &neck = att[0].attachments[f], &joint = att[1].attachments[f];
+			const auto by = PartMend::neckMove(*images[0], (int)neck[0], (int)neck[1], *images[1], (int)joint[0], (int)joint[1], (unsigned int)f);
+			// (the same with its wings open, in the air)
+			for (size_t row : {f, f + (size_t)FLIGHT_ROW})
+				if (row < att[0].attachments.size())
+					for (int c = 0; c < 2; c++) {
+						auto& v = att[0].attachments[row][c];
+						v = (unsigned int)std::max(0, (int)v + by[c]);
+					}
 		}
 	// swimming: its turned pictures, from these (Swimming.cpp)
 	if (swim.on)

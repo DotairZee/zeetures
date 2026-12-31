@@ -1584,6 +1584,15 @@ static void TestLineup() {
 		return;
 	}
 	auto genome = GenomeWithBreed(BreedBaseGenome(*found), *found);
+	// OPENC2E_LINEUP_HEAD="breed name": with that breed's head, as a child of both may have
+	if (const char* other = devenv("OPENC2E_LINEUP_HEAD"))
+		for (auto& b : KnownBreeds())
+			if (to_ascii_lowercase(b.name) == to_ascii_lowercase(std::string(other))) {
+				BreedInfo head = b;
+				head.parts = {'a'};
+				genome = GenomeWithBreed(genome, head);
+				break;
+			}
 	// a genome name of its own (several test copies may run at once)
 	static const char digits[] = "0123456789abcdefghijklmnopqrstuvwxyz";
 	unsigned int pid = (unsigned int)getpid();

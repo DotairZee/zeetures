@@ -90,6 +90,15 @@ std::array<int, 2> levelled(int leftSole, int rightSole);
 // the lowest row drawn in a picture's view, -1 if none
 int lowestDrawn(creaturesImage& img, unsigned int view);
 
+// How far to move a body's neck so that another breed's head sits on it: a
+// breed's own head may reach over a neck that is off its body's picture, and
+// another's then hung in the air (a Lop Ear child's neck is 7 to 12 pixels out,
+// under a head whose joint is deep inside it; a grendel's is near its edge).
+// Nothing for a neck on the body, or a head that reaches it.
+std::array<int, 2> neckMove(const Mask& body, int x, int y, const Mask& head, int headX, int headY);
+// (the same, in one view of the pictures)
+std::array<int, 2> neckMove(creaturesImage& body, int x, int y, creaturesImage& head, int headX, int headY, unsigned int view);
+
 // a breed's part, mended where it needs it; nothing for the game's own
 const Mended& mend(char part, int species, bool female, int stage, int slot);
 
