@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1699 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1708 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.111.0](#version-01110): 9 commits, 31 December 2026
 - [0.110.0](#version-01100): 78 commits, 30 December 2026 to 31 December 2026
 - [0.109.3](#version-01093): 5 commits, 30 December 2026
 - [0.109.2](#version-01092): 4 commits, 30 December 2026
@@ -241,6 +242,100 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.111.0
+
+Coats now do more than look good: most bring a mild gift, a drawback, or both. Albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, speckled ones are hard for grendels to spot among plants, and more. It is all in their genes, nobody dies of their coat, and the Health Kit says when one is causing trouble (a box in Preferences > World turns it off). New: colour-blind colours and marks, in Preferences > Display, an idea from late. Also new: snow white patches on piebald creatures, five achievements, and a submarine that waits for the airlock's sea door to open.
+
+### 31 December 2026
+
+#### Version 0.111.0
+
+[`91f5fee8`](https://github.com/DotairZee/zeetures/commit/91f5fee87bfd4d23a90388b890b4aa6ad56e18c1)
+
+#### Coats and the colour-blind mode in all 24 languages
+
+[`4b8f3907`](https://github.com/DotairZee/zeetures/commit/4b8f3907902c8754be34ff843dd92946bddad5c3)
+
+- The new texts of both, and their Help, translated; each language is complete.
+- German: the Help topic "Breeding and eggs" has the same name in the windows as in the Help. Hebrew: one word for piebald throughout.
+- The check for long Help titles no longer counts Thai's invisible word-break marks.
+
+#### Merge branch 'colorblind-mode': colour-blind colours and marks
+
+[`e1d2822d`](https://github.com/DotairZee/zeetures/commit/e1d2822de15e4e9047887cedd6e9d03a1fe9f56e)
+
+#### Coats have gifts and drawbacks
+
+[`0fed5b7d`](https://github.com/DotairZee/zeetures/commit/0fed5b7d9b17c914d112bcc7e8c19860de256324)
+
+- What a creature's coat does for it, and against it, all of it mild: nobody dies of their coat. It comes with the colour genes, so it is inherited, and goes with exported creatures.
+- Albino: sees less far in bright daylight, and gets sore in strong sun. It learns from that, and goes to find shade, in time before it is sore. Lively at dusk, at night, and in caves.
+- Melanistic: feels the heat sooner, keeps warm in the cold, catches fewer illnesses, and gets over them faster. Dusky, with one copy, half of it.
+- Piebald: calmer, and quicker to grow fond of the hand. Half of those with a white face are hard of hearing.
+- Erythristic: catches the sun a little; blows and falls hurt it less.
+- Xanthic: attractive to mates while well; ill or very hungry, its gold dulls.
+- Leucistic: cooler in the heat; grendels notice it from further away.
+- Axanthic: hard for grendels to spot by water and rock; a little less noticed by mates.
+- Speckled: hard for grendels to spot among plants while it keeps still.
+- Starfreckle: comforts others in the dark, and draws fish and insects; cannot hide at night.
+- The Health Kit's Fitness page says when a coat is causing trouble, and the Body page what each coat does. The Mind Kit names the wish for shade.
+- Preferences &gt; World: "Coats have gifts and drawbacks", on by default, for each world.
+- A new gene, Plain coat, makes a coat only a colour. No founder has it; the Breed Builder can give it to a breed.
+- Five achievements, a Help section, and the research behind it in the citations.
+
+#### The submarine waits for the airlock's sea door
+
+[`fb9b7e05`](https://github.com/DotairZee/zeetures/commit/fb9b7e059431c6fe0d9cdeaf2fc10c42498c7c2f)
+
+- Leaving the airlock, it set off a second after telling the sea door to open, and went out through the shut door: since the airlock's doors change over one step at a time (the land door, the water, the sea door), that takes 4 to 7 seconds. It now stays at its dock until the door is open.
+- Coming in, it stops outside the door if it is not open yet.
+- If the door has not opened after 13 seconds it goes on, so nobody is shut in for good.
+
+#### The color-blind setting's tooltip wraps evenly
+
+[`38ddd1dd`](https://github.com/DotairZee/zeetures/commit/38ddd1ddfd7090557121bd0f8b1b56904531b238)
+
+Its own line breaks fell in the middle of the wrapped lines.
+
+#### Color-blind colors and marks on the maps and tools
+
+[`15457d00`](https://github.com/DotairZee/zeetures/commit/15457d0065c4adacb9f00229f9d767818ab34aa7)
+
+With the same setting on: the Ecology Kit's map runs from dark blue to
+yellow, norns are round, ettins square, and grendels triangles, the ill have
+a broken orange ring, and each pinned room has its own symbol there and on
+the Monitor's graph; the Relationships map has a broken ring for the feared
+and a whole outer ring for mates; the hand's Lock position and Gravity
+toggle lamps have a bar or an arrow, and their tooltips say the state; the
+Rooms layer is white, light blue, and orange; and the Breed Builder's export
+list has a shape for each state.
+
+#### Color-blind colors and marks in the kits
+
+[`329b4b74`](https://github.com/DotairZee/zeetures/commit/329b4b7419fa1b184f6bc2c4dbc10637ffdc1776)
+
+Asked for by late. File &gt; Preferences &gt; Display &gt; "Colour-blind colours
+and marks" (off by default, the same for every world) puts blue, pale gold,
+and orange in place of green, amber, and red, and adds marks that need no
+color: + and - in the Mind Kit's Learned dots, whole and broken rings for
+tickles and slaps, arrows beside the needs a choice eased or made worse,
+stripes on urgent bars, and a symbol for each line of a graph and each kind
+of need. One set suits red-, green-, and blue-blind players, and those who
+see no color; the tests measure that. With it off, nothing changes. Help
+has a topic about it.
+
+#### Piebald patches are snow white, and white faces keep their eyes
+
+[`540b46ec`](https://github.com/DotairZee/zeetures/commit/540b46eca77ef6ce0c0af9c808446013b4b91bf1)
+
+- A piebald creature's white patches are now the snow white of an albino's
+  coat, with the shading of the fur. The flat white before hid the eyes,
+  mouth, and brows of every creature with a white face.
+- The eyes of a white head are found by comparing it with the same head with
+  its eyes shut, so eyes of any color keep it: purple, brown, orange, and
+  dark red ones turned gray. Blue specks in the fur no longer stay behind.
+  Albinos have both too, and so does the Breed Builder's preview.
 
 ## Version 0.110.0
 

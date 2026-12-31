@@ -1060,6 +1060,16 @@ VERSIONS = [
      "sleepers sinking into the seabed. The bell tower is louder. Files from "
      "other people (breeds, COBs, creatures, and worlds) are checked far more "
      "strictly, so please update before you install any."),
+    ("0.111.0", "91f5fee8",
+     "Coats now do more than look good: most bring a mild gift, a drawback, "
+     "or both. Albinos get sore in strong sun and learn to find shade, "
+     "melanistic creatures shake off illness, speckled ones are hard for "
+     "grendels to spot among plants, and more. It is all in their genes, "
+     "nobody dies of their coat, and the Health Kit says when one is causing "
+     "trouble (a box in Preferences > World turns it off). New: colour-blind "
+     "colours and marks, in Preferences > Display, an idea from late. Also "
+     "new: snow white patches on piebald creatures, five achievements, and a "
+     "submarine that waits for the airlock's sea door to open."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
