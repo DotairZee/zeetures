@@ -7894,7 +7894,7 @@ Your sheet{1}
 Do as many as you like: any part left as it is shows its side view.
 	Зробіть скільки хочете: кожна незмінена частина показує вигляд збоку.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Досить одного обличчя. «Для досвідч.» приймає шість почуттів і заплющені очі.
+	Досить одного обличчя. «Для досвідч.» приймає шість і заплющені очі.
 Saved the sheet as {1=}.
 	Аркуш збережено як {1}.
 Colour them

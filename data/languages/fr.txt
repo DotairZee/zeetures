@@ -7892,7 +7892,7 @@ Your sheet{1}
 {1} of {2} parts
 	{1} parties sur {2}
 Do as many as you like: any part left as it is shows its side view.
-	Fais-en autant que tu veux : toute partie laissée telle quelle montre sa vue de profil.
+	Fais-en autant que tu veux : le reste se voit de profil.
 One face is enough. Advanced takes six feelings and shut eyes.
 	Un seul visage suffit. Avancé accepte six émotions et les yeux fermés.
 Saved the sheet as {1=}.
