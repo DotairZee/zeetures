@@ -97,8 +97,8 @@ void Write(Pic& p, int x, int y, const std::string& text, int zoom, const Colour
 // small ones where there is no room for those
 void WriteSaid(Pic& p, int x, int y, const std::string& english, int room) {
 	const std::string text = Said(english);
-	const bool small = text != english && WriteWidth(text, 2) > room;
-	Write(p, x, y + (small ? 7 : 0), text, small ? 1 : 2, INK);
+	const bool fine = text != english && WriteWidth(text, 2) > room;
+	Write(p, x, y + (fine ? 7 : 0), text, fine ? 1 : 2, INK);
 }
 
 void Dot(Pic& p, Pt at, const Colour& c) {

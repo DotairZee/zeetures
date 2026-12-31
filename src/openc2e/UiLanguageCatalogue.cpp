@@ -287,9 +287,9 @@ struct Catalogue::Impl {
 		return false;
 	}
 
-	// far: a place may hold the end of one sentence and the start of the next
+	// across: a place may hold the end of one sentence and the start of the next
 	// (tried only when the sentences by themselves are not known)
-	void templated(std::string_view s, std::string_view window, Memo& memo, int depth, Found& best, bool far) const {
+	void templated(std::string_view s, std::string_view window, Memo& memo, int depth, Found& best, bool across) const {
 		std::vector<std::string_view> got;
 		for (const Template& t : templates) { // (the most words first)
 			if (s.find(t.longest) == std::string_view::npos)
@@ -305,7 +305,7 @@ struct Catalogue::Impl {
 				int tries = 0, skip = way;
 				if (!match(t, 0, s, got, tries, skip))
 					break;
-				if (!far && std::any_of(got.begin(), got.end(), [](std::string_view g) { return acrossSentences(g); }))
+				if (!across && std::any_of(got.begin(), got.end(), [](std::string_view g) { return acrossSentences(g); }))
 					continue;
 				// (a small word between two places, "{1} the {2}", holds them
 				// together only within one part of a sentence; so does one after

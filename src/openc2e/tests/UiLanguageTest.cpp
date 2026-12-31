@@ -292,6 +292,43 @@ TEST(UiLanguage, ImGuiShowsItAndKeepsIds) {
 	ImGui::DestroyContext(ctx);
 }
 
+// a text drawn past its window's edge is noticed, by a widget or by a page's
+// own drawing, and none that fits or is out of view
+TEST(UiLanguage, CutOffTextIsNoticed) {
+	ImGuiContext* ctx = ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+	io.IniFilename = nullptr;
+	io.DisplaySize = ImVec2(800, 600);
+	io.DeltaTime = 1.0f / 60.0f;
+	unsigned char* px;
+	int w, h;
+	io.Fonts->GetTexDataAsRGBA32(&px, &w, &h);
+	static std::string cut;
+	cut.clear();
+	ImGui::g_TextCut = [](const char* text, const char* end, float needs, float has) {
+		EXPECT_GT(needs, has);
+		cut += std::string(text, end ? end : text + strlen(text)) + "|";
+	};
+	ImGui::NewFrame();
+	ImGui::SetNextWindowPos(ImVec2(10, 10));
+	ImGui::SetNextWindowSize(ImVec2(200, 100));
+	ImGui::Begin("Kit");
+	const ImVec2 at = ImGui::GetWindowPos();
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	dl->AddText(ImVec2(at.x + 10, at.y + 30), IM_COL32_WHITE, "it fits");
+	dl->AddText(ImVec2(at.x + 170, at.y + 30), IM_COL32_WHITE, "too long for that");
+	dl->AddText(ImVec2(at.x + 170, at.y + 400), IM_COL32_WHITE, "below, out of view");
+	ImGui::TextUnformatted("a line of text that is far longer than its window");
+	ImGui::End();
+	ImGui::Render();
+	ImGui::g_TextCut = nullptr;
+	EXPECT_NE(cut.find("too long for that|"), std::string::npos) << cut;
+	EXPECT_NE(cut.find("a line of text that is far longer than its window|"), std::string::npos) << cut;
+	EXPECT_EQ(cut.find("it fits"), std::string::npos) << cut;
+	EXPECT_EQ(cut.find("below"), std::string::npos) << cut;
+	ImGui::DestroyContext(ctx);
+}
+
 // the Help in each language has the same topics, headings, and steps, and each
 // step still has the player press the same control
 TEST(UiLanguage, HelpKeepsItsShape) {

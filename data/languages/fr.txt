@@ -2504,9 +2504,9 @@ The cryo cabinet's door is not open yet.
 {1} is {2}: the cryo cabinet takes only grown creatures.
 	{1}, c'est {2} : le caisson cryo n'accepte que les créatures adultes.
 {1} is in the cryo cabinet. Click the cabinet to shut its door and freeze the body.
-	{1} est dans le caisson cryo. Clique sur le caisson pour fermer la porte et congeler le corps.
+	{1} est dans le caisson cryo. Clique dessus pour fermer la porte et congeler le corps.
 {1} is in the cryo cabinet. Click the cabinet to shut its door and freeze them.
-	{1} est dans le caisson cryo. Clique sur le caisson pour fermer la porte et lancer la congélation.
+	{1} est dans le caisson cryo. Clique dessus pour fermer la porte et lancer la congélation.
 Put a grown creature into the cryo cabinet with the hand, then click the cabinet to freeze them.
 	Mets une créature adulte dans le caisson cryo avec la main, puis clique sur le caisson pour la congeler.
 The hand cannot take a creature out of the cryo cabinet while they are frozen. Thaw them first.

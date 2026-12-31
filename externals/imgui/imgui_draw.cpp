@@ -1667,6 +1667,8 @@ void ImDrawList::AddBezierQuadratic(const ImVec2& p1, const ImVec2& p2, const Im
     PathStroke(col, 0, thickness);
 }
 
+static bool s_TextDrawnDirectly = false; // [ZEETURES] (by a page itself, not by one of ImGui's own widgets, which say so themselves when cut)
+
 void ImDrawList::AddText(ImFont* font, float font_size, const ImVec2& pos, ImU32 col, const char* text_begin, const char* text_end, float wrap_width, const ImVec4* cpu_fine_clip_rect)
 {
     if ((col & IM_COL32_A_MASK) == 0)
@@ -1697,12 +1699,22 @@ void ImDrawList::AddText(ImFont* font, float font_size, const ImVec2& pos, ImU32
     }
     if (ImGui::g_TextDrawn) // [ZEETURES]
         ImGui::g_TextDrawn(text_begin, text_end, pos, clip_rect);
+    if (s_TextDrawnDirectly && ImGui::g_TextCut && pos.x < clip_rect.z && pos.y < clip_rect.w && pos.y + font_size > clip_rect.y) // [ZEETURES] (past the edge of what it is drawn on)
+        if (const ImGuiWindow* window = ImGui::GetCurrentWindowRead(); window && !(window->Flags & ImGuiWindowFlags_HorizontalScrollbar))
+        {
+            s_TextDrawnDirectly = false;
+            const float text_w = ImGui::CalcTextSize(text_begin, text_end).x;
+            if (pos.x + text_w > clip_rect.z + 1.0f)
+                ImGui::g_TextCut(text_begin, text_end, text_w, clip_rect.z - pos.x);
+        }
     font->RenderText(this, font_size, pos, col, clip_rect, text_begin, text_end, wrap_width, cpu_fine_clip_rect != NULL);
 }
 
 void ImDrawList::AddText(const ImVec2& pos, ImU32 col, const char* text_begin, const char* text_end)
 {
+    s_TextDrawnDirectly = true; // [ZEETURES]
     AddText(NULL, 0.0f, pos, col, text_begin, text_end);
+    s_TextDrawnDirectly = false; // [ZEETURES]
 }
 
 void ImDrawList::AddImage(ImTextureID user_texture_id, const ImVec2& p_min, const ImVec2& p_max, const ImVec2& uv_min, const ImVec2& uv_max, ImU32 col)

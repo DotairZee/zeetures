@@ -76,6 +76,8 @@ def tours():
         if "observation" in some:
             s += ["press Add an alarm", "wait 60", "away", "shot observation-alarm-row", "sweep", "away"]
         add("kit-" + "-".join(some), s)
+    # (an order, and what the creature makes of it; the page says so for two minutes)
+    add("mind-told", ["wait 20", "say push", "wait 90", "kit mind Choosing", "wait 20", "away", "shot mind-told", "sweep", "away"])
     add("kit-cryolab", ["freeze", "kit cryolab", "wait 40", "away", "shot cryolab", "sweep", "away"])
     tabs = ("World", "Creatures", "Words", "Display", "Sound", "Status Bar", "Keys", "Files", "Updates")
     s = ["press File", "press Preferences...", "wait 10"]

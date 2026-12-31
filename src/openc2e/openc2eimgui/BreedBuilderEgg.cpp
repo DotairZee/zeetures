@@ -303,7 +303,7 @@ void EggTab() {
 			ChangedText();
 		}
 		if (k == Egg::DRAWN)
-			ImGui::SameLine(0, 4);
+			Along(ButtonWidth(kinds[Egg::STOCK]), 4);
 	}
 	ImGui::Spacing();
 	if (e.kind == Egg::DRAWN)
@@ -336,10 +336,12 @@ void EggTab() {
 	dl = ImGui::GetWindowDrawList();
 	auto offer = [&](const std::string& id, const Egg& egg, const char* name, bool chosen) {
 		const EggPics& pic = PicsOf(egg, id);
-		if (ImGui::GetContentRegionAvail().x < 64)
+		// (wider for a name that needs it, in some languages)
+		const float tw = name ? ImGui::CalcTextSize(name).x : 0, wide = tw > 63 ? tw + 2 : 64;
+		if (ImGui::GetContentRegionAvail().x < wide)
 			ImGui::NewLine();
-		const ImVec2 a = ImGui::GetCursorScreenPos(), b = a + ImVec2(64, 88);
-		const bool clicked = ImGui::InvisibleButton(id.c_str(), ImVec2(64, 88));
+		const ImVec2 a = ImGui::GetCursorScreenPos(), b = a + ImVec2(wide, 88);
+		const bool clicked = ImGui::InvisibleButton(id.c_str(), ImVec2(wide, 88));
 		Checker(dl, a, b);
 		ImVec2 corner;
 		if (pic.frames.size() == 8)
@@ -347,9 +349,8 @@ void EggTab() {
 		if (chosen || ImGui::IsItemHovered())
 			dl->AddRect(a, b, chosen ? GOLD : IM_COL32(180, 180, 190, 255), 0, 0, 2);
 		if (name) {
-			const float tw = ImGui::CalcTextSize(name).x;
 			dl->PushClipRect(a, b, true);
-			dl->AddText(ImVec2(a.x + std::max(1.f, (64 - tw) / 2), b.y - 15), IM_COL32(220, 220, 224, 255), name);
+			dl->AddText(ImVec2(a.x + std::max(1.f, (wide - tw) / 2), b.y - 15), IM_COL32(220, 220, 224, 255), name);
 			dl->PopClipRect();
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("%s: start from this design.", name);
@@ -538,8 +539,10 @@ void AgesPanel() {
 			dl->AddCircleFilled(at(a, pitch(a)), 3, col);
 		}
 	}
-	for (int a = 0; a < 7; a += 2)
-		dl->AddText(ImVec2(at(a, 1).x - ImGui::CalcTextSize(AGES[a]).x / 2, p.y + h - 18), IM_COL32(150, 150, 156, 255), AGES[a]);
+	for (int a = 0; a < 7; a += 2) {
+		const float tw = ImGui::CalcTextSize(AGES[a]).x; // (a long one at either end stays in the panel)
+		dl->AddText(ImVec2(std::min(std::max(at(a, 1).x - tw / 2, p.x - 4), p.x + w + 4 - tw), p.y + h - 18), IM_COL32(150, 150, 156, 255), AGES[a]);
+	}
 	ImGui::Dummy(ImVec2(w, h));
 	ImGui::TextColored(ImColor(GOLD), "the breed%s", v.male == 1 ? "" : " (males darker)");
 	Along(TextWidth("an ordinary creature"));

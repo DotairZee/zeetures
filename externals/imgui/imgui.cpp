@@ -3724,7 +3724,7 @@ void ImGui::RenderText(ImVec2 pos, const char* text, const char* text_end, bool 
 
     if (text != text_display_end)
     {
-        if (g_TextCut && window->ScrollMax.x <= 0.0f) // [ZEETURES] (past the edge of its window)
+        if (g_TextCut && !(window->Flags & ImGuiWindowFlags_HorizontalScrollbar)) // [ZEETURES] (past the edge of its window)
         {
             const float text_w = CalcTextSize(text, text_display_end, false, 0.0f).x;
             if (pos.x + text_w > window->ClipRect.Max.x + 1.0f)
@@ -3805,7 +3805,7 @@ void ImGui::RenderTextClipped(const ImVec2& pos_min, const ImVec2& pos_max, cons
 
     ImGuiContext& g = *GImGui;
     ImGuiWindow* window = g.CurrentWindow;
-    if (g_TextCut && window->ScrollMax.x <= 0.0f) // [ZEETURES] (its box is past the edge of its window)
+    if (g_TextCut && !(window->Flags & ImGuiWindowFlags_HorizontalScrollbar)) // [ZEETURES] (its box is past the edge of its window)
     {
         const float text_w = text_size_if_known ? text_size_if_known->x : CalcTextSize(text, text_display_end, false, 0.0f).x;
         const float text_x = pos_min.x + ImMax(0.0f, (pos_max.x - pos_min.x - text_w) * align.x);

@@ -1237,8 +1237,21 @@ void Opening() {
 			const ImVec2 p(a.x + 10 + (i % 4) * (w + 5), top + (i / 4) * (h + 5));
 			dl->AddRectFilled(p, p + ImVec2(w, h), IM_COL32(27, 38, 56, 255));
 			dl->PushClipRect(p, p + ImVec2(w, h), true);
-			const ImVec2 t = ImGui::CalcTextSize(names[i]);
-			dl->AddText(ImVec2(std::floor(p.x + std::max(2.f, (w - t.x) / 2)), std::floor(p.y + (h - t.y) / 2)), DIM, names[i]);
+			// (on more lines where one is too short for it, in some languages)
+			const ImGui::TextAsIs asIs;
+			const std::string s = UiLanguage::shown(names[i]);
+			std::vector<std::pair<const char*, const char*>> lines;
+			for (const char *from = s.c_str(), *const end = from + s.size(); from < end;) {
+				const char* to = std::max(ImGui::GetFont()->CalcWordWrapPositionA(ImGui::GetFontSize() / ImGui::GetFont()->FontSize, from, end, w - 4), from + 1);
+				lines.push_back({from, to});
+				for (from = to; from < end && *from == ' ';)
+					from++;
+			}
+			float down = std::floor(p.y + (h - ImGui::GetTextLineHeight() * lines.size()) / 2);
+			for (auto& [from, to] : lines) {
+				dl->AddText(ImVec2(std::floor(p.x + std::max(2.f, (w - ImGui::CalcTextSize(from, to).x) / 2)), down), DIM, from, to);
+				down += ImGui::GetTextLineHeight();
+			}
 			dl->PopClipRect();
 		}
 	};

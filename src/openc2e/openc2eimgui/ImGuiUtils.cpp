@@ -184,6 +184,18 @@ bool MayBreakBetween(const std::string& before, const std::string& after) {
 	return ImGui::MayBreakBetween(a, b);
 }
 
+void SameLineIfRoom(float width, float gap) {
+	const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
+	if (gap < 0)
+		gap = ImGui::GetStyle().ItemSpacing.x;
+	if (ImGui::GetItemRectMax().x + gap + width <= right + 0.5f)
+		ImGui::SameLine(0, gap);
+}
+
+float CheckboxWidth(const char* label) {
+	return ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + ImGui::CalcTextSize(label, nullptr, true).x;
+}
+
 float WindowX(float x) {
 	return ImGui::g_Mirrored ? ImGui::GetIO().DisplaySize.x - x : x;
 }

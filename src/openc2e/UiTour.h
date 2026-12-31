@@ -23,6 +23,7 @@
 //   away              the pointer off the window
 //   key esc           a key: esc, enter, or tab
 //   type TEXT         letters typed
+//   say TEXT          the hand says it, beside the chosen creature
 //   size W H          the game's window made that size
 //   folder PATH       PATH chosen for the player's files (Preferences > Files)
 //   freeze            the chosen creature in the cryo cabinet, for the Cryolab

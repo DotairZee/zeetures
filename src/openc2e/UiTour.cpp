@@ -5,6 +5,7 @@
 #include "UiLanguage.h"
 #include "common/backend/Backend.h"
 #include "common/devenv.h"
+#include "creatures/CreatureSpeech.h"
 #include "creatures/Experiments.h"
 #include "World.h"
 #include "PointerAgent.h"
@@ -253,6 +254,11 @@ void tick() {
 			done(5);
 	} else if (cmd == "type") {
 		io.AddInputCharactersUTF8(rest.c_str());
+		done(5);
+	} else if (cmd == "say") {
+		if (std::shared_ptr<Agent> who = world.selectedcreature.lock(); who && world.hand())
+			((Agent*)world.hand())->moveTo(who->x, who->y, true);
+		handSays(rest);
 		done(5);
 	} else if (cmd == "size") {
 		int w = 0, h = 0;

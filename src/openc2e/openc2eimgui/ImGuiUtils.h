@@ -44,6 +44,11 @@ std::vector<Texture> LoadImageWithTransparentTopLeft(const std::string& name);
 
 bool BeginWindow(const char* title, bool* is_open, ImGuiWindowFlags flags = ImGuiWindowFlags_None);
 
+// ImGui::SameLine, but only where there is room for one more of that width (a
+// text; a checkbox, with its box); else it goes on the next line
+void SameLineIfRoom(float width, float gap = -1);
+float CheckboxWidth(const char* label);
+
 // a place across the game window (the world is never turned round) as the
 // windows have it: the same, but from the other side in a right-to-left
 // language (ImGui::g_Mirrored)

@@ -236,7 +236,7 @@ void PaintPanel() {
 			PaintRow(a.name, a.parts);
 	if (ImGui::Checkbox("Each of the 14 parts", &s_eachPart) && !s_eachPart)
 		s_eachPart = false;
-	ImGui::SameLine();
+	Along(ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + TextWidth("Eyes too"));
 	bool eyes = s_proj.paintEyes;
 	if (ImGui::Checkbox("Eyes too", &eyes)) {
 		Change();
@@ -303,7 +303,8 @@ void TintPanel() {
 			ImGuiUtils::SetTooltip("%s", about[i]);
 		ImGui::SameLine(labels);
 		float v = (float)now[i];
-		if (Dial(names[i], 150, v, 0, 255, (float)marks[i])) {
+		const float dial = std::max(60.f, std::min(150.f, ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x - TextWidth("255"))); // (its number beside it, whatever the name's length)
+		if (Dial(names[i], dial, v, 0, 255, (float)marks[i])) {
 			now[i] = (int)std::lround(v);
 			if (female || s_proj.tint[MALES].on)
 				s_proj.tint[female ? FEMALES : MALES] = TintGenes{true, now};
@@ -552,7 +553,10 @@ void PreviewPanel() {
 	if (ImGui::SmallButton("Another six"))
 		clutch++;
 	p = ImGui::GetCursorScreenPos();
-	const int across = (w - 5 * 6) / 6 < 70 ? 3 : 6;
+	float least = 70; // (what each needs, for the longest of the names that may be under it)
+	for (auto& h : hundred)
+		least = std::max(least, ImGui::CalcTextSize(h.shows.empty() ? "as drawn" : h.shows.c_str()).x - 6);
+	const int across = (w - 5 * 6) / 6 < least ? 3 : 6;
 	const float each = std::floor((w - (across - 1) * 6) / across);
 	for (int i = 0; i < 6 && i < (int)hundred.size(); i++) {
 		const ImVec2 a = p + ImVec2(i % across * (each + 6), i / across * 126), b = a + ImVec2(each, 104);

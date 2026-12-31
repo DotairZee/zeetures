@@ -188,8 +188,10 @@ void ImGui::TextEx(const char* text, const char* text_end, ImGuiTextFlags flags)
         if (!ItemAdd(bb, 0))
             return;
 
-        if (g_TextCut && !wrap_enabled && bb.Max.x > window->ClipRect.Max.x + 1.0f && window->ScrollMax.x <= 0.0f) // [ZEETURES]
+        if (g_TextCut && !wrap_enabled && bb.Max.x > window->ClipRect.Max.x + 1.0f && !(window->Flags & ImGuiWindowFlags_HorizontalScrollbar)) // [ZEETURES]
             g_TextCut(text_begin, text_end, text_size.x, window->ClipRect.Max.x - bb.Min.x);
+        if (g_TextCut && wrap_enabled && text_size.y > ImGui::GetTextLineHeight() * 1.5f && text_end - text_begin < 24 && !memchr(text_begin, ' ', text_end - text_begin) && !memchr(text_begin, '\n', text_end - text_begin)) // [ZEETURES] (a word broken for want of room)
+            g_TextCut(text_begin, text_end, CalcTextSize(text_begin, text_end).x, wrap_width);
 
         // Render (we don't hide text after ## in this end-user function)
         RenderTextWrapped(bb.Min, text_begin, text_end, wrap_width);

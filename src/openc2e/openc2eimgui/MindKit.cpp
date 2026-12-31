@@ -431,7 +431,7 @@ void FeelingsPage(const MindView& v) {
 		dl->AddText(kp + ImVec2(18, -2), DIM, KIND_NAME[k]);
 		kp.x += 18 + ImGui::CalcTextSize(KIND_NAME[k]).x + 22;
 	}
-	ImGui::Dummy(ImVec2(W, 20));
+	ImGui::Dummy(ImVec2(std::max(W, kp.x - 22 - ImGui::GetCursorScreenPos().x), 20)); // (longer words, in some languages)
 	std::vector<std::pair<float, int>> order;
 	for (int i = 0; i < 17; i++)
 		order.push_back({pull[i], i});
@@ -748,16 +748,21 @@ void ChoosingPage(const MindView& v) {
 	// the key under the box, from the left (it no longer fits under the bars)
 	dl = ImGui::GetWindowDrawList();
 	ImVec2 kp = ImGui::GetCursorScreenPos() + ImVec2(6, 5);
+	const float left = kp.x, right = kp.x + barX + barW + 50;
+	int rows = 1;
 	auto key = [&](ImU32 col, const char* name) {
+		const float w = 14 + ImGui::CalcTextSize(name).x;
+		if (kp.x > left && kp.x + w > right) // (longer words, in some languages)
+			kp = ImVec2(left, kp.y + 16), rows++;
 		dl->AddRectFilled(kp, kp + ImVec2(10, 10), col);
 		dl->AddText(kp + ImVec2(14, -3), DIM, name);
-		kp.x += 14 + ImGui::CalcTextSize(name).x + 16;
+		kp.x += w + 16;
 	};
 	for (int kk = 0; kk < 4; kk++)
 		key(KIND_COLOR[kk], KIND_NAME[kk]);
 	key(IM_COL32(120, 124, 136, 255), "curiosity");
 	key(TOLD_COLOR, "your word");
-	ImGui::Dummy(ImVec2(barX + barW + 64, 20));
+	ImGui::Dummy(ImVec2(barX + barW + 64, 4 + 16.0f * rows));
 	ImGui::Text("Doing: %s%s", optionLabel(v.options[0]).c_str(), v.busy ? "" : " (done; about to choose again)");
 	// (its bars reach almost to the box's scroll bar; owner, 2026-12-05: "the
 	// last choices bars might as well extend closer to the scrollbar")

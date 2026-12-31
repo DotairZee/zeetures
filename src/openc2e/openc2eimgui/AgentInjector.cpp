@@ -1096,10 +1096,12 @@ void DrawAgentInjector() {
 			kind[0] = (char)std::toupper((unsigned char)kind[0]);
 			ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(GOLD), "%s", kind.c_str());
 			ImGui::Spacing();
-			auto row = [](const char* k, const std::string& v) {
+			auto row = [&](const char* k, const std::string& v) {
 				ImGui::TextDisabled("%s", k);
 				ImGui::SameLine(UiLanguage::room(110, {"From", "Added", "In this world", "Makes"}, 12));
+				ImGui::PushTextWrapPos(detailW - 6);
 				ImGui::TextUnformatted(v.c_str());
+				ImGui::PopTextWrapPos();
 			};
 			row("From", o.imported ? "you (imported)" : o.zeetures ? "Zeetures" : "Creatures 2");
 			row("Added", dateText(o.added));

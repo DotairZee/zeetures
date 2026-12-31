@@ -184,6 +184,7 @@ void DrawGraveyardKit() {
 	ImGui::TextColored(ImVec4(1.0f, 0.88f, 0.55f, 1), "%s", nameOf(r, s_selected).c_str());
 	const ImVec4 dim = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
 	const float apart = UiLanguage::room(90, {r.bornknown ? "Hatched" : "First seen", "Died", "Aged", "Cause"}, 8);
+	ImGui::PushTextWrapPos(W - 8); // (a cause may be longer than the card is wide)
 	ImGui::TextColored(dim, "%s", r.bornknown ? "Hatched" : "First seen");
 	ImGui::SameLine(apart);
 	ImGui::TextUnformatted(KitDateText(r.borntick).c_str());
@@ -201,12 +202,9 @@ void DrawGraveyardKit() {
 	if (!cause.empty()) {
 		ImGui::TextColored(dim, "Cause");
 		ImGui::SameLine(apart);
-		if (UiLanguage::current() != "en") // (longer than the card is wide, in some)
-			ImGui::PushTextWrapPos(W - 8);
 		ImGui::TextColored(ImVec4(0.95f, 0.6f, 0.55f, 1), "%s", cause.c_str());
-		if (UiLanguage::current() != "en")
-			ImGui::PopTextWrapPos();
 	}
+	ImGui::PopTextWrapPos();
 	ImGui::Spacing();
 	ImGui::BeginDisabled(!IsC2KitAvailable("owners"));
 	if (ImGui::SmallButton("Family"))

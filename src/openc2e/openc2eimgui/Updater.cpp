@@ -508,7 +508,7 @@ void drawWindow() {
 		writePlayerSetting("update-check", on ? "1" : "0");
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("When Zeetures starts, and every six hours while it runs");
-	ImGui::SameLine();
+	ImGuiUtils::SameLineIfRoom(ImGuiUtils::CheckboxWidth("Install updates automatically"));
 	ImGui::BeginDisabled(!on || !canInstall);
 	if (ImGui::Checkbox("Install updates automatically", &au))
 		writePlayerSetting("update-auto", au ? "1" : "0");
