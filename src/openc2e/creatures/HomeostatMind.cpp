@@ -1514,7 +1514,8 @@ class HomeostatMind : public CreatureMind {
 			o.forage = c.forage;
 			o.route = c.route;
 			o.escape = c.escape;
-			o.scent = c.scent || !c.urge.empty();
+			o.scent = c.scent && c.urge.empty();
+			o.urge = c.urge;
 			o.travel = c.seekCategory >= 0 || c.chain;
 			o.place = c.place;
 			o.told = c.toldPull;

@@ -299,6 +299,50 @@ TEST(Told, NoInstinctNoObeying) {
 	EXPECT_EQ(toldTo(6, 6, false, 0.6f, did), MindView::TOLD_NO_INSTINCT);
 }
 
+// The Mind Kit names the scent followed or avoided (a playtester, 2026-12-30:
+// "it would be nice if it said which one"); food smell is no urge.
+TEST(ScentShown, TheViewSaysWhichScent) {
+	std::array<unsigned char, 256> chems{};
+	std::vector<MindAction> actions = {{0, true}, {12, true}, {10, false}, {11, false}};
+	auto shown = [&](const char* scent, bool avoid, float food) {
+		auto mind = createCreatureMind("homeostat");
+		MindPerception p;
+		p.creatureId = 1;
+		p.self = "TEST";
+		p.stage = adult;
+		p.genus = 1;
+		p.drives[2] = food > 0 ? 200 : 0;
+		p.drives[7] = 200; // (Lonely)
+		p.chemicals = chems.data();
+		p.actions = &actions;
+		p.actionFinished = true;
+		p.scentEast = food;
+		if (scent) {
+			MindPerception::ScentUrge u;
+			u.scent = scent;
+			u.avoid = avoid;
+			u.drive = 7;
+			u.weight = 3;
+			u.here = avoid ? 0.5f : 0.1f;
+			u.east = 0.9f;
+			p.scentUrges.push_back(u);
+		}
+		mind->born(p);
+		for (p.tick = 1; p.tick <= 3; p.tick++)
+			mind->tick(p);
+		MindView v;
+		mind->view(v);
+		std::string found;
+		for (auto& o : v.options)
+			if (o.scent || !o.urge.empty())
+				found += (o.scent ? "food" : o.urge.substr(0, o.urge.find(":on"))) + (o.decision == 11 ? " east;" : " west;");
+		return found;
+	};
+	EXPECT_EQ(shown("norn-female", false, 0), "follow:norn-female east;");
+	EXPECT_EQ(shown("grendel-kind", true, 0), "avoid:grendel-kind west;");
+	EXPECT_EQ(shown(nullptr, false, 0.8f), "food east;");
+}
+
 // A creature's instincts after its world is saved and loaded: the engine
 // gives the mind the genome's instincts again (stage by stage) after its
 // saved state. Inborn nudges (here, obeying "hit") are built again; an

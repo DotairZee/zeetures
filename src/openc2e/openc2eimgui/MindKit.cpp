@@ -28,6 +28,7 @@
 #include "creatures/Dreams.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Language.h"
+#include "creatures/Quirks.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/ImageUtils.h"
 #include "historyManager.h"
@@ -141,9 +142,35 @@ const char* needForIndex(int need) {
 
 // a trip from the sense of place, in plain words
 std::string nameOf(const std::string& moniker);
+// whose own scent leads a trip ("mate:<moniker>:scent"), or ""
+std::string scentOwner(const std::string& place) {
+	const std::string end = ":scent";
+	const size_t from = place.find(':');
+	if (from == std::string::npos || place.size() <= from + 1 + end.size() || place.compare(place.size() - end.size(), end.size(), end) != 0)
+		return "";
+	return place.substr(from + 1, place.size() - end.size() - from - 1);
+}
 std::string placeTrip(const std::string& place) {
+	// someone it goes to: "KIND:MONIKER", with ":scent" after it when it is
+	// led there by that creature's own scent
+	if (const std::string who = scentOwner(place); !who.empty())
+		return "look for " + nameOf(who);
 	if (place.rfind("mate:", 0) == 0)
 		return "go where they last met " + nameOf(place.substr(5));
+	if (place.rfind("imprint:", 0) == 0 || place.rfind("serve:", 0) == 0) {
+		const std::string who = place.substr(place.find(':') + 1);
+		return who == "hand" ? "stay near your hand" : "stay near " + nameOf(who);
+	}
+	if (place.rfind("nurse:", 0) == 0)
+		return "go to nurse from " + nameOf(place.substr(6));
+	if (place.rfind("wetnurse:", 0) == 0)
+		return fmt::format("go to nurse {}", nameOf(place.substr(9)));
+	if (place.rfind("quirk:", 0) == 0)
+		return "go where a quirk leads them";
+	if (place == "water")
+		return "go back to the water";
+	if (place == "cure")
+		return "go to something that eases pain";
 	if (place.rfind("favourite:", 0) == 0)
 		return fmt::format("go to a favourite place {}", needFor(place.substr(10)));
 	if (place.rfind("leave:", 0) == 0) {
@@ -168,6 +195,91 @@ std::string nameOf(const std::string& moniker) {
 			return m.name;
 	}
 	return moniker;
+}
+
+// A scent of pheromones.txt in plain words: "the scent of a female norn" (a
+// playtester, 2026-12-30: "When a creature is following a scent, it would be
+// nice if it said which one"). One with no words here (a breed's own, or one
+// a player wrote) goes by its name.
+std::string scentWords(const std::string& scent) {
+	static const std::map<std::string, const char*> words = {
+		{"boney-kind", "Boney Grendels"}, {"grouchy-kind", "Grouchy Grendels"},
+		{"grendel-lair", "the grendel lair"}, {"ettin-den", "the ettin den"}, {"ettin-hoard", "the ettin hoard"},
+		{"incubator", "the incubator"}, {"hungry", "someone hungry"}, {"egg", "eggs"}, {"carrion", "the dead"},
+		{"rain", "rain"}, {"water", "water"}, {"own-trail", "their own trail"}};
+	const std::string of = "the scent of ";
+	if (auto it = words.find(scent); it != words.end())
+		return of + it->second;
+	const size_t dash = scent.find('-');
+	if (dash != std::string::npos) {
+		const std::string first = scent.substr(0, dash), rest = scent.substr(dash + 1);
+		if (first == "norn" || first == "grendel" || first == "ettin") {
+			const std::string a = of + (first == "ettin" ? "an " : "a ") + first;
+			if (rest == "female" || rest == "male")
+				return of + "a " + rest + " " + first;
+			if (rest == "care")
+				return a + " in need";
+			if (rest == "kind")
+				return of + first + "s";
+		}
+		// a Cryolab recipe's: "dread-<moniker>"
+		if (world.history && world.history->hasMoniker(rest))
+			return of + nameOf(rest) + " (" + first + ")";
+	}
+	return "the scent \"" + scent + "\"";
+}
+
+// what an urge is for, in a few words (the mind's own labels: see
+// addScentUrges, addTend, addBring, addNursing, addQuirks, addDefend). All of
+// them read "following a scent" until 2026-12-30, even one keeping away.
+std::string urgeWords(const std::string& urge) {
+	const size_t colon = urge.find(':');
+	const std::string kind = urge.substr(0, colon);
+	std::string of = colon == std::string::npos ? std::string() : urge.substr(colon + 1);
+	auto without = [&](const std::string& end) {
+		if (of.size() < end.size() || of.compare(of.size() - end.size(), end.size(), end) != 0)
+			return false;
+		of.erase(of.size() - end.size());
+		return true;
+	};
+	if (kind == "follow") {
+		without(":on"); // (keeping on along the trail)
+		if (of == "bell")
+			return "drawn by the sound of the bell";
+		if (of == "kindred")
+			return "drawn to another of their kind";
+		return "following " + scentWords(of);
+	}
+	if (kind == "avoid")
+		return of == "rain" ? "getting out of the rain" : "avoiding " + scentWords(of);
+	if (kind == "bring") {
+		// (to a creature, or up a scent)
+		if (world.history && world.history->hasMoniker(of))
+			return "to bring to " + nameOf(of);
+		const bool there = without(":drop");
+		std::string to = scentWords(of);
+		if (const std::string smell = "the scent of "; to.rfind(smell, 0) == 0)
+			to.erase(0, smell.size());
+		return (there ? "bringing it to " : "to take it to ") + to;
+	}
+	if (kind == "share")
+		return "sharing food with " + nameOf(of);
+	if (kind == "serve")
+		return "serving " + nameOf(of);
+	if (kind == "tend")
+		return "caring for " + nameOf(of);
+	if (kind == "defend")
+		return of == "the young" ? "standing up for the young" : "standing up for " + nameOf(of);
+	if (kind == "nurse")
+		return "to nurse";
+	if (kind == "nursing")
+		return "nursing";
+	if (kind == "nursed")
+		return "nursing " + nameOf(of);
+	if (kind == "quirk")
+		if (const int q = Quirks::fromKey(of); q >= 0)
+			return fmt::format("a quirk of theirs: {}", Quirks::name(q));
+	return "something they feel like doing";
 }
 
 std::string optionLabel(const MindView::Option& o) {
@@ -495,6 +607,12 @@ void ChoosingPage(const MindView& v) {
 				topv = op.ease[i], top = i;
 		if (op.toldTo)
 			why = "you told them to";
+		else if (!op.urge.empty())
+			why = urgeWords(op.urge);
+		else if (op.place.rfind("quirk:", 0) == 0 || op.place.rfind("serve:", 0) == 0)
+			why = urgeWords(op.place);
+		else if (const std::string who = scentOwner(op.place); !who.empty())
+			why = "following the scent of " + nameOf(who);
 		else if (op.escape)
 			why = "to get out of the water";
 		else if (op.food)
@@ -502,9 +620,11 @@ void ChoosingPage(const MindView& v) {
 		else if (op.forage)
 			why = "looking for food";
 		else if (op.scent)
-			why = "following a scent";
+			why = "following the smell of food";
 		else if (op.route)
 			why = "a step on their way somewhere";
+		else if (!op.place.empty()) // (these read "going to where they last saw one")
+			why = "a step on their way there";
 		else if (op.travel)
 			why = "going to where they last saw one";
 		else if (op.words > 0.0f && op.words >= 0.5f * op.novelty && op.words >= 0.5f * std::max(0.0f, op.want))
@@ -549,6 +669,13 @@ void ChoosingPage(const MindView& v) {
 			if (op.told > 0.005f)
 				tip += fmt::format("  your word: {:.2f}\n", op.told);
 			tip += fmt::format("  done {} time{} to this kind of thing\n  {}", op.tried, op.tried == 1 ? "" : "s", why);
+			// (the scent's name, as the Ecology Kit's list has it)
+			if (std::string sc = op.urge; sc.rfind("follow:", 0) == 0 || sc.rfind("avoid:", 0) == 0) {
+				sc.erase(0, sc.find(':') + 1);
+				sc.erase(std::min(sc.size(), sc.find(':')));
+				if (sc != "own-trail" && sc != "kindred")
+					tip += fmt::format("\n  (\"{}\" among the Ecology Kit's scents)", sc);
+			}
 			ImGuiUtils::SetTooltip("%s", tip.c_str());
 		}
 	}
