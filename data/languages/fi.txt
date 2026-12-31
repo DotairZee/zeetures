@@ -12762,7 +12762,7 @@ Stroke
 Learnt by paddling. Speed, swimming up from deep water, and how high a ledge they can climb out onto.
 	Opitaan polskimalla. Nopeus, syvästä vedestä ylös uiminen ja se, kuinka korkealle reunalle pääsee kiipeämään.
 Finding the way out
-	Ulospääsyn löytäminen
+	Ulospääsyn etsintä
 Learnt by climbing out. How far along the water they notice a way out; ways out they have used, or seen another use, they remember.
 	Opitaan kiipeämällä ylös. Kuinka kaukaa vedestä hän huomaa ulospääsyn; käytetyt tai muiden käyttäminä nähdyt reitit jäävät muistiin.
 Learnt by time under water. How fast they swim under water, and how well they judge their breath: beginners come up with half of it left; good divers stay down until they need the rest to get back.
