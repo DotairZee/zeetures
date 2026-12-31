@@ -1744,6 +1744,60 @@ void Agent::c2StoppedInTheAir(bool landed) {
 		wedgedStops = 0;
 }
 
+// C2: the ground ahead may slope up. A sloping floor line is looked at in
+// whole pixels, so it is a flight of steps a pixel high, and an object is
+// moved across before it is moved up or down (physicsTickC2): one on the
+// ground met the next step as a wall, its speed across gone (REST 100) or
+// turned back. An ant queen (2 17 3), making for the place to dig its nest,
+// pushed at the same step of the desert's gentle slope for good (reported by
+// late, 2026-12-31: "critters are getting stuck on the ground occasionally").
+// One on the ground is raised by what it rises on the way instead, if that is
+// no steeper than one up for one across. (Not in water, where the line is a bed
+// that rises to the banks, and fish would be led up out of it.)
+// OPENC2E_NO_SLOPE_STEP=1 leaves it (to compare).
+void Agent::stepUpSlopeC2(MetaRoom* m, int dx) {
+	static const bool off = devenv("OPENC2E_NO_SLOPE_STEP") != nullptr;
+	if (off || family != 2 || !m || !sufferphysics() || SinksInto(this) > 0)
+		return;
+	const Point foot = boundingBoxPoint(3);
+	const float top = boundingBoxPoint(2).y;
+	const int bottom = (int)foot.y, way = dx < 0 ? -1 : 1;
+	int highest = bottom;
+	for (int step = 0; step != dx + way; step += way) {
+		float fx = (float)((int)foot.x + step);
+		if (m->wraparound()) {
+			if (fx >= (float)(m->x() + (int)m->width()))
+				fx -= (float)m->width();
+			else if (fx < (float)m->x())
+				fx += (float)m->width();
+		}
+		std::shared_ptr<Room> r = world.map->roomAt(fx, (float)(bottom - 1));
+		if (step == 0 && (!r || r->floorpoints.empty()))
+			return;
+		if (!r || r->type == 2 || r->floorpoints.empty() || size <= r->floorvalue)
+			continue;
+		const int floory = (int)r->floorYatX(fx);
+		if (step == 0 && bottom < floory - 2)
+			return; // (it is in the air: seeds on the wind land as they did)
+		if ((float)floory > top)
+			highest = std::min(highest, floory);
+	}
+	const int rise = bottom - highest;
+	if (rise <= 0 || rise > std::abs(dx) + 1)
+		return;
+	// (with room for it above)
+	int none = 0, up = -rise;
+	Point moved(0, 0);
+	double delta = 1000000000;
+	bool hit = false;
+	const int keepdir = lastcollidedirection;
+	for (unsigned int i = 0; i < 4; i++)
+		findCollisionInDirection(i, m, boundingBoxPoint(i), none, up, moved, delta, hit, true);
+	lastcollidedirection = keepdir;
+	if (!hit && !outofroomsystem)
+		moveTo(x, y - (float)rise);
+}
+
 void Agent::physicsTickC2() {
 	if (outofroomsystem && healOutOfRoomSystem())
 		return;
@@ -2003,7 +2057,11 @@ void Agent::physicsTickC2() {
 			return;
 		}
 
-		if (c2order && dx != 0 && dy != 0) {
+		if (c2order && dx != 0) {
+			stepUpSlopeC2(m, dx);
+			m = world.map->metaRoomAt(x, y);
+		}
+		if (m && c2order && dx != 0 && dy != 0) {
 			// C2 moves an object across first, then up or down, each looked
 			// at on its own: one that comes down on a floor while moving
 			// across makes its whole step across and is stopped only in its
@@ -2034,7 +2092,7 @@ void Agent::physicsTickC2() {
 			}
 			deltapt.x = across.x;
 			collided = sideAcross >= 0 || sideDown >= 0;
-		} else
+		} else if (m)
 			for (unsigned int i = 0; i < 4; i++) {
 				Point src = boundingBoxPoint(i);
 				findCollisionInDirection(i, m, src, dx, dy, deltapt, delta, collided, true);

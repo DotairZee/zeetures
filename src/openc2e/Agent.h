@@ -86,6 +86,7 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	void physicsTickC2();
 	void dragStepC2(bool water);
 	void fallingPassC2(bool addGravity);
+	void stepUpSlopeC2(class MetaRoom* m, int dx);
 	int scriptPush = 0; // (C2: 1 across, 2 up or down, 4 it lay still: pushedByScript)
 
 	virtual void carry(AgentRef);
