@@ -306,3 +306,58 @@ TEST(Snow, CoatIsWhiteAndKeepsItsShading) {
 	EXPECT_FALSE(Heredity::Morphs::lookForMoniker("TEST-SNOW", 'b').snow);
 	Heredity::reset();
 }
+
+// a piebald creature's patches are the same snow white, whatever else colors
+// the rest of it, and its other parts are not
+TEST(Snow, PiebaldPatches) {
+	Heredity::reset();
+	Heredity::setPair("TEST-PIE", "piebald", Pair{1, 1});
+	Heredity::setPair("TEST-PIE", "xanthic", Pair{1, 1});
+	const std::string white = Heredity::Morphs::piebaldParts("TEST-PIE");
+	ASSERT_FALSE(white.empty());
+	for (char part = 'a'; part <= 'n'; part++) {
+		const auto look = Heredity::Morphs::lookForMoniker("TEST-PIE", part);
+		const bool patch = white.find(part) != std::string::npos;
+		EXPECT_EQ(look.snow, patch) << part;
+		EXPECT_EQ(look.steps.empty(), patch) << part;
+	}
+	Heredity::reset();
+}
+
+// the eyes are where a head differs from itself with them shut: a brown iris
+// is kept, and a blue speck in the fur is not
+TEST(Snow, EyesOfAnyColour) {
+	Image open;
+	open.format = if_rgba32;
+	open.width = open.height = 24;
+	open.data = shared_array<uint8_t>(24 * 24 * 4);
+	auto set = [](Image& im, int x, int y, int r, int g, int b) {
+		uint8_t* p = im.data.data() + (y * 24 + x) * 4;
+		p[0] = (uint8_t)r, p[1] = (uint8_t)g, p[2] = (uint8_t)b, p[3] = 255;
+	};
+	Image shut = open;
+	shut.data = shared_array<uint8_t>(24 * 24 * 4);
+	for (int y = 0; y < 24; y++)
+		for (int x = 0; x < 24; x++)
+			set(open, x, y, 150, 100, 60), set(shut, x, y, 150, 100, 60);
+	for (Image* im : {&open, &shut})
+		set(*im, 3, 3, 30, 40, 160), set(*im, 4, 3, 20, 20, 20), set(*im, 3, 4, 240, 240, 240);
+	for (int y = 8; y < 15; y++)
+		for (int x = 8; x < 15; x++)
+			set(open, x, y, 240, 240, 240);
+	for (int y = 10; y < 13; y++)
+		for (int x = 10; x < 13; x++)
+			set(open, x, y, 110, 70, 40);
+	set(open, 11, 11, 10, 10, 10);
+	const auto area = ImageUtils::EyeArea(open, shut);
+	ASSERT_EQ(area.size(), 24u * 24u);
+	EXPECT_EQ(area[10 * 24 + 10], 1);
+	EXPECT_EQ(area[3 * 24 + 3], 0);
+	EXPECT_TRUE(ImageUtils::EyeArea(open, open).empty());
+	const Image snow = ImageUtils::Snow(open, ImageUtils::COOL_EYES, 110.0f, &area);
+	const uint8_t* iris = snow.data.data() + (10 * 24 + 10) * 4;
+	EXPECT_EQ(iris[0], 110);
+	EXPECT_EQ(iris[2], 40);
+	const uint8_t* speck = snow.data.data() + (3 * 24 + 3) * 4;
+	EXPECT_LT(speck[2] - speck[0], 25);
+}

@@ -716,7 +716,63 @@ void SnowColour(float& r, float& g, float& b, float middle) {
 		*out[k] = v <= 1 ? shadow[k] + (mid[k] - shadow[k]) * v : mid[k] + (light[k] - mid[k]) * (v - 1);
 }
 
-Image Snow(const Image& src, SnowEyes eyes, float mean) {
+std::vector<uint8_t> EyeArea(const Image& open, const Image& shut) {
+	struct Px {
+		std::vector<float> v[3];
+		std::vector<uint8_t> solid;
+	};
+	auto read = [](const Image& im, Px& out) {
+		const bool rgba = im.format == if_rgba32;
+		if (!rgba && im.format != if_rgb565 && im.format != if_rgb555)
+			return false;
+		const size_t n = (size_t)im.width * im.height, bpp = rgba ? 4 : 2;
+		for (auto& c : out.v)
+			c.assign(n, 0.0f);
+		out.solid.assign(n, 0);
+		for (size_t i = 0; i < n; i++)
+			out.solid[i] = readPixel(im, im.data.data() + i * bpp, out.v[0][i], out.v[1][i], out.v[2][i]);
+		return true;
+	};
+	Px a, b;
+	if (!read(open, a) || !read(shut, b))
+		return {};
+	const int w = (int)open.width, h = (int)open.height, sw = (int)shut.width, sh = (int)shut.height;
+	auto apart = [&](size_t i, size_t j) { return std::fabs(a.v[0][i] - b.v[0][j]) + std::fabs(a.v[1][i] - b.v[1][j]) + std::fabs(a.v[2][i] - b.v[2][j]); };
+	// (many are drawn a pixel or two off: C2EyeView.cpp)
+	double best = -1;
+	int offX = 0, offY = 0, solid = 0;
+	for (size_t i = 0; i < a.solid.size(); i++)
+		solid += a.solid[i];
+	for (int step = 0; step < 49; step++) {
+		// (square first, kept unless another is strictly better)
+		const int k = (step + 24) % 49, dx = k % 7 - 3, dy = k / 7 - 3;
+		double total = 0;
+		int count = 0;
+		for (int y = std::max(0, -dy); y < std::min(h, sh - dy); y++)
+			for (int x = std::max(0, -dx); x < std::min(w, sw - dx); x++) {
+				const size_t i = (size_t)y * w + x, j = (size_t)(y + dy) * sw + x + dx;
+				if (a.solid[i] && b.solid[j])
+					total += apart(i, j), count++;
+			}
+		if (count * 2 >= solid && count > 0 && (best < 0 || total / count < best))
+			best = total / count, offX = dx, offY = dy;
+	}
+	if (best < 0)
+		return {};
+	std::vector<uint8_t> area((size_t)w * h, 0);
+	int differs = 0;
+	for (int y = std::max(0, -offY); y < std::min(h, sh - offY); y++)
+		for (int x = std::max(0, -offX); x < std::min(w, sw - offX); x++) {
+			const size_t i = (size_t)y * w + x, j = (size_t)(y + offY) * sw + x + offX;
+			if (a.solid[i] && b.solid[j] && apart(i, j) > 60)
+				area[i] = 1, differs++;
+		}
+	if (differs < 6 || differs * 2 > solid) // (no eyes shut, or another face altogether)
+		return {};
+	return area;
+}
+
+Image Snow(const Image& src, SnowEyes eyes, float mean, const std::vector<uint8_t>* eyeArea) {
 	const bool head = eyes != NO_EYES;
 	const bool rgba = src.format == if_rgba32;
 	if (!rgba && src.format != if_rgb565 && src.format != if_rgb555)
@@ -731,10 +787,53 @@ Image Snow(const Image& src, SnowEyes eyes, float mean) {
 	// an iris: clearly blue or green (a grendel's: red, as its green lips by its
 	// teeth were taken for one), with the white of an eye and its pupil near by
 	// (a blue or green creature's fur has neither)
+	const bool known = eyeArea && eyeArea->size() == n; // (where its eyes are)
+	// all of an eye but its white: of any color, brown and gray too
+	auto inEye = [&](int x, int y) {
+		if (x < 0 || y < 0 || x >= W || y >= H)
+			return false;
+		const size_t i = (size_t)y * W + x;
+		return (*eyeArea)[i] && L[i] >= 0 && !(L[i] > 150 && chromaAt(i) < 45);
+	};
+	auto atEdge = [&](int x, int y) {
+		for (auto [dx, dy] : {std::pair{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+			if (x + dx < 0 || y + dy < 0 || x + dx >= W || y + dy >= H || !(*eyeArea)[(size_t)(y + dy) * W + x + dx])
+				return true;
+		return false;
+	};
+	auto isRed = [&](size_t i) { return R[i] > 100 && std::max(G[i], B[i]) < R[i] * 0.4f; };
 	auto isIris = [&](int x, int y) {
 		const size_t i = (size_t)y * W + x;
+		if (known) {
+			if (eyes == RED_EYES && isRed(i))
+				return true;
+			if (!inEye(x, y))
+				return false;
+			if (!(L[i] < 45 && chromaAt(i) < 60) && atEdge(x, y)) {
+				// (the lid's edge has the fur's color; the eye's own edge is
+				// like the eye beside it)
+				int like = 0;
+				for (int dy = -1; dy <= 1; dy++)
+					for (int dx = -1; dx <= 1; dx++) {
+						const size_t j = (size_t)(y + dy) * W + x + dx;
+						like += (inEye(x + dx, y + dy) && !atEdge(x + dx, y + dy) && L[j] >= 45 && std::fabs(R[i] - R[j]) + std::fabs(G[i] - G[j]) + std::fabs(B[i] - B[j]) < 60);
+					}
+				if (like < 3)
+					return false;
+			}
+			for (int dy = -4; dy <= 4; dy++)
+				for (int dx = -4; dx <= 4; dx++) {
+					const int xx = x + dx, yy = y + dy;
+					if (xx < 0 || yy < 0 || xx >= W || yy >= H)
+						continue;
+					const size_t j = (size_t)yy * W + xx;
+					if ((*eyeArea)[j] && L[j] >= 0 && L[j] < 70)
+						return true; // (its pupil by it)
+				}
+			return false;
+		}
 		if (eyes == RED_EYES)
-			return R[i] > 100 && std::max(G[i], B[i]) < R[i] * 0.4f; // (its orange markings are not)
+			return isRed(i); // (its orange markings are not)
 		if (!(B[i] - std::max(R[i], G[i]) > 25 || G[i] - std::max(R[i], B[i]) > 30))
 			return false;
 		bool white = false, black = false;

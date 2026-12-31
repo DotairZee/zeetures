@@ -73,7 +73,13 @@ Image FillSpecks(const Image& image, int most);
 enum SnowEyes { NO_EYES, // (not a head)
 	COOL_EYES, // blue or green: norns, ettins
 	RED_EYES }; // grendels
-Image Snow(const Image& image, SnowEyes eyes, float mean);
+// (eyeArea: EyeArea below, when the head has a picture with its eyes shut:
+// then eyes of any color are kept, and nothing outside them)
+Image Snow(const Image& image, SnowEyes eyes, float mean, const std::vector<uint8_t>* eyeArea = nullptr);
+// where a head's eyes are: 1 for each pixel that differs from the same head
+// with its eyes shut, laid over it where they match best; empty when the two
+// are the same, or differ all over
+std::vector<uint8_t> EyeArea(const Image& open, const Image& shut);
 void SnowColour(float& r, float& g, float& b, float middle);
 // the lightness of its mid-toned opaque pixels (50-230), added to sum, with
 // their count in n

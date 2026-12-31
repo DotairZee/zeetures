@@ -112,7 +112,12 @@ Pic Coloured(int age, bool female, const std::map<std::string, int>& copies, con
 		if (look.snow) {
 			double sum = 0, n = 0;
 			ImageUtils::AddMidLuminance(im, sum, n);
-			im = ImageUtils::Snow(im, letter != 'a' ? ImageUtils::NO_EYES : s_proj.species == 1 ? ImageUtils::RED_EYES : ImageUtils::COOL_EYES, n > 0 ? (float)(sum / n) : 128.0f);
+			std::vector<uint8_t> area; // (its eyes, from the same head with them shut)
+			const std::vector<Pic>* all = nullptr;
+			const std::vector<std::vector<Pt>>* joints = nullptr;
+			if (letter == 'a' && parts[i].frame / 10 % 2 == 0 && ShownPart(parts[i].part, age, female, all, joints) && all && parts[i].frame + 10 < (int)all->size() && !(*all)[parts[i].frame + 10].empty())
+				area = ImageUtils::EyeArea(ToImage(*parts[i].pic), ToImage((*all)[parts[i].frame + 10]));
+			im = ImageUtils::Snow(im, letter != 'a' ? ImageUtils::NO_EYES : s_proj.species == 1 ? ImageUtils::RED_EYES : ImageUtils::COOL_EYES, n > 0 ? (float)(sum / n) : 128.0f, area.empty() ? nullptr : &area);
 		}
 		for (auto& st : look.steps)
 			im = st.tinge ? ImageUtils::Tinge(im, st.r, st.g, st.bl, st.a) : ImageUtils::Mute(im, st.a, st.b);

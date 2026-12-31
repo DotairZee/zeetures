@@ -757,8 +757,14 @@ PartLook lookForMoniker(const std::string& mon, char part) {
 	// then a slate blue over it; dusky or melanistic first makes it darker)
 	if (strength(mon, "axanthic") > 0)
 		mute(1.0f, 0.0f), tinge(78, 100, 138, 0.45f);
-	if (strength(mon, "piebald") > 0 && piebaldParts(mon).find(part) != std::string::npos)
-		mute(1.0f, 0.66f), tinge(255, 250, 240, 0.15f);
+	// (a patch has no pigment: snow white, as an albino's coat, and none of
+	// the colours above; owner, 2026-12-31. The flat white before hid a white
+	// face's eyes)
+	if (strength(mon, "piebald") > 0 && piebaldParts(mon).find(part) != std::string::npos) {
+		look.snow = true;
+		look.mono = Mono();
+		look.steps.clear();
+	}
 	// the jaguar print (owner, 2026-12-18), never on the face: the head and
 	// Creatures Village's ears
 	if (float k = printStrength(mon); k > 0 && part != 'a' && part != 'o' && part != 'p') {

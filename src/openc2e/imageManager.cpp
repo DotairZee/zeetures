@@ -464,8 +464,21 @@ std::shared_ptr<creaturesImage> imageManager::snowed(const std::shared_ptr<creat
 		ImageUtils::AddMidLuminance(im, sum, n);
 	const float mean = n > 0 ? (float)(sum / n) : 128.0f;
 	auto img = std::make_shared<creaturesImage>(oldimage->getName());
-	for (auto& im : oldimage->images)
-		img->images.push_back(ImageUtils::Snow(im, (ImageUtils::SnowEyes)eyes, mean));
+	// (a head: ten pictures with a feeling's eyes open, then ten with them
+	// shut, and so on)
+	const size_t frames = oldimage->images.size();
+	for (size_t f = 0; f < frames; f++) {
+		std::vector<uint8_t> area;
+		if (eyes != ImageUtils::NO_EYES && frames >= 20) {
+			const bool shut = f / 10 % 2 == 1;
+			const size_t other = shut ? f - 10 : f + 10;
+			if (other < frames)
+				area = ImageUtils::EyeArea(oldimage->images[f], oldimage->images[other]);
+			if (shut && !area.empty())
+				area.assign(area.size(), 0); // (nothing of a shut eye to keep)
+		}
+		img->images.push_back(ImageUtils::Snow(oldimage->images[f], (ImageUtils::SnowEyes)eyes, mean, area.empty() ? nullptr : &area));
+	}
 	cache[key] = Entry{oldimage, img};
 	return img;
 }
