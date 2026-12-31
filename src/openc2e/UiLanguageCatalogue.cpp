@@ -138,15 +138,16 @@ struct Catalogue::Impl {
 
 	using Memo = std::unordered_map<std::string, Found>;
 
-	// what each place holds, the shortest that fits first
-	static bool match(const Template& t, size_t part, std::string_view s, std::vector<std::string_view>& got, int& tries) {
+	// what each place holds, the shortest that fits first (skip: how many
+	// ways that fit to pass over)
+	static bool match(const Template& t, size_t part, std::string_view s, std::vector<std::string_view>& got, int& tries, int& skip) {
 		if (++tries > 4000)
 			return false;
 		if (part == t.from.size())
-			return s.empty();
+			return s.empty() && skip-- == 0;
 		const Part& p = t.from[part];
 		if (!p.slot)
-			return s.substr(0, p.text.size()) == p.text && match(t, part + 1, s.substr(p.text.size()), got, tries);
+			return s.substr(0, p.text.size()) == p.text && match(t, part + 1, s.substr(p.text.size()), got, tries, skip);
 		auto fits = [&](std::string_view v) {
 			if (p.kind == '#')
 				return isNumber(v);
@@ -156,14 +157,14 @@ struct Catalogue::Impl {
 			if (!fits(s))
 				return false;
 			got[part] = s;
-			return true;
+			return skip-- == 0;
 		}
 		const std::string& next = t.from[part + 1].text; // (two places never touch)
 		for (size_t at = s.find(next); at != std::string_view::npos; at = s.find(next, at + 1)) {
 			if (!fits(s.substr(0, at)))
 				continue;
 			got[part] = s.substr(0, at);
-			if (match(t, part + 1, s.substr(at), got, tries))
+			if (match(t, part + 1, s.substr(at), got, tries, skip))
 				return true;
 		}
 		return false;
@@ -291,28 +292,32 @@ struct Catalogue::Impl {
 				continue;
 			if (!t.from.back().slot && (s.size() < t.from.back().text.size() || s.substr(s.size() - t.from.back().text.size()) != t.from.back().text))
 				continue;
-			got.assign(t.from.size(), {});
-			int tries = 0;
-			if (!match(t, 0, s, got, tries))
-				continue;
-			if (!far && std::any_of(got.begin(), got.end(), [](std::string_view g) { return acrossSentences(g); }))
-				continue;
-			// (a small word between two places, "{1} the {2}", holds them
-			// together only within one part of a sentence)
-			if (t.letters < 6 && t.free > 1 && (t.from.back().slot || t.from.back().text.back() != '.') && std::any_of(got.begin(), got.end(), [](std::string_view g) { return g.find(", ") != g.npos || g.find(": ") != g.npos || g.find("; ") != g.npos; }))
-				continue;
-			int known = t.letters;
-			std::string text = fill(t, got, window, memo, depth, known);
-			known = std::min(known, best.letters);
-			// (a few joining words, "{1} to {2}", put nothing right in a
-			// sentence that is not known)
-			if (known < best.letters && t.letters < 12)
-				continue;
-			if (known > best.known) {
-				best.known = known;
-				best.text = text;
-				if (known == best.letters)
-					return;
+			// ("pick up nature: done 3 times" is "pick up" and "nature", not
+			// "pick" and "up nature": the next way, until one is known)
+			for (int way = 0; way < (t.free > 1 ? 4 : 1); way++) {
+				got.assign(t.from.size(), {});
+				int tries = 0, skip = way;
+				if (!match(t, 0, s, got, tries, skip))
+					break;
+				if (!far && std::any_of(got.begin(), got.end(), [](std::string_view g) { return acrossSentences(g); }))
+					continue;
+				// (a small word between two places, "{1} the {2}", holds them
+				// together only within one part of a sentence)
+				if (t.letters < 6 && t.free > 1 && (t.from.back().slot || t.from.back().text.back() != '.') && std::any_of(got.begin(), got.end(), [](std::string_view g) { return g.find(", ") != g.npos || g.find(": ") != g.npos || g.find("; ") != g.npos; }))
+					continue;
+				int known = t.letters;
+				std::string text = fill(t, got, window, memo, depth, known);
+				known = std::min(known, best.letters);
+				// (a few joining words, "{1} to {2}", put nothing right in a
+				// sentence that is not known)
+				if (known < best.letters && t.letters < 12)
+					continue;
+				if (known > best.known) {
+					best.known = known;
+					best.text = text;
+					if (known == best.letters)
+						return;
+				}
 			}
 		}
 	}

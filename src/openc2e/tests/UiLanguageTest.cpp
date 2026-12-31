@@ -84,6 +84,13 @@ TEST(UiLanguage, TakesTextApart) {
 	EXPECT_EQ(f.known, f.letters);
 }
 
+TEST(UiLanguage, TriesEachWayToSplit) {
+	Catalogue c;
+	ASSERT_TRUE(c.load("name: Test\npick up\n\taufheben\nstay still\n\tstillhalten\nnature\n\tNatur\n{1} {2}: done {3} times\n\t{2} {1}: {3}-mal getan\n"));
+	EXPECT_EQ(say(c, "pick up nature: done 13 times"), "Natur aufheben: 13-mal getan");
+	EXPECT_EQ(say(c, "stay still nature: done 2 times"), "Natur stillhalten: 2-mal getan");
+}
+
 TEST(UiLanguage, OneWordInTwoWindows) {
 	Catalogue c;
 	c.load(kFile);
