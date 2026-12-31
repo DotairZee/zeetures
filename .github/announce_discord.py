@@ -46,7 +46,7 @@ def message(version, previous, mac_pending, repository):
         summaries = [(v, s) for v, _, s in VERSIONS[first:last + 1]]
 
     start = f"**Zeetures update {version} is out!**"
-    end = f"Download: <https://github.com/{repository}/releases/tag/nightly>"
+    end = f"Download: <https://github.com/{repository}/releases>"
     if mac_pending:
         end += "\nThe Mac download is still being built and will follow."
 
