@@ -10,6 +10,7 @@
 #include "CobManager.h"
 #include "PathResolver.h"
 #include "common/Ascii.h"
+#include "creatures/CoatEffects.h"
 #include "creatures/Inbreeding.h"
 #include "creatures/Collective.h"
 #include "creatures/HiveQueen.h"
@@ -273,6 +274,13 @@ static void FitnessPage() {
 			}
 			KitNote("Passed down by their parents. The Body page lists the genes.");
 		}
+		// (CoatEffects.h; owner, 2026-12-31: only while it troubles them)
+		if (const auto all = CoatEffects::troubles(mon); !all.empty()) {
+			KitHeading("Coat trouble", "Breeding and eggs");
+			for (auto& t : all)
+				KitNoteColored(ImVec4(1, 0.8f, 0.5f, 1), "%s: %s", t.coat.c_str(), t.what.c_str());
+			KitNote("Their coat does this to them. It passes, and never kills. The Body page says what each coat does.");
+		}
 	}
 
 	// the readings
@@ -482,6 +490,7 @@ static void BodyPage() {
 				traits += (traits.empty() ? "" : ", ") + f.name;
 		add(traits.empty() ? "Traits" : traits, pace.traits);
 		add("Inherited weakness", pace.inherited); // (Inbreeding.h)
+		add("Albino, out of the daylight", pace.coat); // (CoatEffects.h)
 		add(BrainOrgan::daze(c) > 0 ? "Dazed" : "Brain's age", pace.health);
 		add(Weather::spell() == Weather::HEATWAVE ? "Heatwave" : pace.weather > 1.0f ? "Wind at their back" : "Into the wind", pace.weather);
 		std::string line;
@@ -578,6 +587,26 @@ static void BodyPage() {
 			ImGui::TextWrapped("Carries recessive %s: unseen, but their young may show %s.", list(carried).c_str(), carried.size() == 1 ? "it" : "them");
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.");
+		}
+		// what their coat does for them and against them (CoatEffects.h)
+		if (CoatEffects::on()) {
+			const CoatEffects::Coat coat = CoatEffects::inGenes(mon);
+			const bool albino = Heredity::strength(mon, "albino") > 0, slate = Heredity::strength(mon, "axanthic") > 0;
+			for (auto& l : Heredity::loci()) {
+				const std::string key = l.key;
+				if (!coat.any() || std::string(l.group) != "colour" || Heredity::strength(mon, key) <= 0 || !*CoatEffects::says(key))
+					continue;
+				if ((albino && key != "albino" && key != "starfreckle") || (slate && (key == "erythristic" || key == "xanthic")))
+					continue; // (hidden: it does nothing)
+				ImGui::Bullet();
+				ImGui::TextWrapped("%s: %s", l.name, CoatEffects::says(key));
+			}
+			if (coat.hardOfHearing)
+				ImGui::TextWrapped("They are hard of hearing.");
+			if (const float knows = CoatEffects::shadeLearnt(mon); knows > 0 && coat.burns() > 0)
+				ImGui::TextWrapped("%s", knows > 0.9f ? "They have learned to keep out of strong sun." : "They are learning to keep out of strong sun.");
+			if (Heredity::strength(mon, "plaincoat") > 0)
+				ImGui::TextWrapped("%s", "Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.");
 		}
 		// the tint of their pigment genes (Pigment.h; owner, 2026-12-23: "make
 		// sure the Body tab addresses tint"): in words, with a plain fur

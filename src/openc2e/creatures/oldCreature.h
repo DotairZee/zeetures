@@ -20,6 +20,7 @@
 #ifndef __OLDCREATURE_H
 #define __OLDCREATURE_H
 
+#include "creatures/CoatEffects.h"
 #include "creatures/Inbreeding.h"
 #include "BrainOrgan.h"
 #include "Creature.h"
@@ -372,6 +373,9 @@ class oldCreature : public Creature {
 	// what its hidden weaknesses and its line's inbreeding do to it
 	// (Inbreeding.h; read again now and then: c2Creature::updateConsciousness)
 	Inbreeding::Effects inborn;
+	// what its coat does to it where it is now (CoatEffects.h, each second;
+	// others' looks read it while they look about)
+	CoatEffects::Body coat;
 	// its kind's ways, as strong as its genes make them (Nature.h, which
 	// reads them again now and then: waysRead is the tick after, 0 never)
 	std::array<float, 32> ways{};

@@ -10,6 +10,7 @@
 #include "BreedBuilder.h"
 #include "BreedBuilderInternal.h"
 #include "ImGuiUtils.h"
+#include "creatures/CoatEffects.h"
 #include "creatures/Heredity.h"
 #include "creatures/Nature.h"
 #include "creatures/Pigment.h"
@@ -389,7 +390,7 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 			ImGui::AlignTextToFramePadding();
 			ImGui::TextUnformatted(l.name);
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("%s%s", l.description, l.dominance == Heredity::RECESSIVE ? "\nNeeds two copies to show." : "\nShows with one copy.");
+				ImGuiUtils::SetTooltip("%s%s%s%s", l.description, l.dominance == Heredity::RECESSIVE ? "\nNeeds two copies to show." : "\nShows with one copy.", *CoatEffects::says(l.key) ? "\n" : "", CoatEffects::says(l.key));
 			ImGui::TableNextColumn();
 			// (the square root, so that the rare end has room)
 			float p = std::sqrt(FounderShare(l));
@@ -416,7 +417,7 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 		ImGui::TextUnformatted(label);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s", about);
-		ImGui::SameLine(UiLanguage::room(100, {"Tone genes", "Print depth"}, 16));
+		ImGui::SameLine(UiLanguage::room(100, {"Tone genes", "Print depth", "Coat effects"}, 16));
 		int now = -1;
 		for (size_t i = 0; i < ways.size(); i++) {
 			bool is = true;
@@ -448,6 +449,7 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 		tones.push_back({toneNames[i], {{"tonebrown", (float)(i & 1)}, {"tonedilute", (float)((i >> 1) & 1)}, {"tonered", (float)((i >> 2) & 1)}}});
 	pick("Tone genes", "The colour of a monochrome coat. Unseen without one.", tones);
 	pick("Print depth", "How bold a speckled creature's print is. Unseen without it.", {{"any, as in the game", {}}, {"faint", {{"printdepth", 0.f}}}, {"in between", {{"printdepth", 0.5f}}}, {"bold", {{"printdepth", 1.f}}}});
+	pick("Coat effects", "Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.", {{"any, as in the game", {}}, {"none, only colours", {{"plaincoat", 1.f}}}});
 	ImGui::Spacing();
 	Heading("White patches");
 	Hint("Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.");

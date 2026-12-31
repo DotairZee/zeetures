@@ -194,6 +194,12 @@ const std::vector<Def>& table() {
 		{"land_of_milk", BREEDING, "Land of Milk", "A baby hatches with two copies of the Rich milk gene, enough milk to raise a baby on.", "", false, NO, 1, 2},
 		{"monochrome_hatched", BREEDING, "Dyed in the Wool", "A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.", "", false, NO, 1, 4},
 		// their pigment genes (Pigment.h; owner, 2026-12-23)
+		// what coats do (CoatEffects.h, 2026-12-31)
+		{"made_in_the_shade", LIFE, "Made in the Shade", "A creature who burns in the sun finds their way to shade.", "", false, NO, 1, 2},
+		{"hidden_in_plain_sight", LIFE, "Hidden in Plain Sight", "A grendel close by fails to notice a creature because of their coat.", "", false, NO, 1, 3},
+		{"light_in_the_dark", LIFE, "A Light in the Dark", "A starfreckled creature's glow comforts someone who is frightened.", "", false, NO, 1, 2},
+		{"all_that_glitters", LIFE, "All That Glitters", "A golden creature whose coat had dulled shines again.", "", false, NO, 1, 2},
+		{"dark_horse", LIFE, "Dark Horse", "A dusky or melanistic creature gets over an illness.", "", false, NO, 1, 2},
 		{"shade_of_their_own", BREEDING, "A Shade of Their Own", "A baby hatches clearly tinted by their colour genes.", "", false, NO, 1, 1},
 		{"new_shade", BREEDING, "Where Did That Come From?", "A baby hatches tinted a colour that neither of their parents shows.", "", false, NO, 1, 3},
 		{"starfreckle_surge", BREEDING, "Lit from Within", "A starfreckled creature's lights surge to full brightness after dark.", "", false, NO, 1, 3},

@@ -798,6 +798,16 @@ Land of Milk
 A baby hatches with two copies of the Rich milk gene, enough milk to raise a baby on.
 Dyed in the Wool
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
+Made in the Shade
+A creature who burns in the sun finds their way to shade.
+Hidden in Plain Sight
+A grendel close by fails to notice a creature because of their coat.
+A Light in the Dark
+A starfreckled creature's glow comforts someone who is frightened.
+All That Glitters
+A golden creature whose coat had dulled shines again.
+Dark Horse
+A dusky or melanistic creature gets over an illness.
 A Shade of Their Own
 A baby hatches clearly tinted by their colour genes.
 Where Did That Come From?
@@ -1150,6 +1160,25 @@ the world is at its population limit
 she is not fertile
 he is not fertile
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+They catch the sun a little. Blows and falls hurt them less.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+They keep cooler in the heat. Grendels notice them from further away.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+Grendels hardly see them among plants while they keep still.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+the daylight dazzles them, so they see less far.
+their dark coat makes them hotter here.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+a grendel far off noticed their pale coat.
+a grendel far off noticed their lights.
+they are hard of hearing, and missed something that was said.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+the sun has made them sore. They know to look for shade.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 Lost the link to the collective, and was alone
@@ -1425,6 +1454,8 @@ Dilute tone
 Unseen unless the coat is monochrome. Two copies soften the tone: black to slate, chocolate to ash, rust to cream, fawn to sandy.
 Red tone
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
+Plain coat
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
 Rich milk
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
 Milk-seeking
@@ -2191,6 +2222,7 @@ a scent needs a name
 own-trail is every creature's own scent, not one to name
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
 Scorched by lightning: sooty and browned for a while
 Glowing from lightning: violet lightning patterns on the body for a night
 The grey-green pallor of a creature brought back to life
@@ -2719,10 +2751,13 @@ Unseen
 Gene
 In 100
 Each copy, in 100
-{1}\nNeeds two copies to show.
-{1}\nShows with one copy.
+{1}\nNeeds two copies to show.\n{2}
+{1}\nNeeds two copies to show.{2}
+{1}\nShows with one copy.\n{2}
+{1}\nShows with one copy.{2}
 Their details
 Tone genes
+Coat effects
 their own
 any, as in the game
 all black
@@ -2736,6 +2771,8 @@ all sandy
 The colour of a monochrome coat. Unseen without one.
 How bold a speckled creature's print is. Unseen without it.
 in between
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+none, only colours
 White patches
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 Shins
@@ -2853,6 +2890,7 @@ Quirks of their own ({1#})
 Quirks: {1}
 Rules of their own
 Colour morphs more common than usual: {1}
+Coats that are only colours
 Babies who live on milk alone
 Hungry babies look for milk
 Hungry babies do not look for milk
@@ -4975,6 +5013,8 @@ Creatures hold hands
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 Creatures have quirks
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+Coats have gifts and drawbacks
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
 Cryolab active in every world
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
 Creatures can fly
@@ -5749,6 +5789,8 @@ just now
 {1} ago
 {1} times in all)
 Passed down by their parents. The Body page lists the genes.
+Coat trouble
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 Body temperature
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
 37 °C is normal. Click for Fahrenheit.\nThe line: the last two minutes with this page open.
@@ -5780,6 +5822,7 @@ The white mark is the usual pace: a healthy adult's of average Energy, on a calm
 Age ({1})
 Traits
 Inherited weakness
+Albino, out of the daylight
 Brain's age
 Wind at their back
 Into the wind
@@ -5802,6 +5845,10 @@ Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the t
 Carries recessive {1}: unseen, but their young may show it.
 Carries recessive {1}: unseen, but their young may show them.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
+They are hard of hearing.
+They have learned to keep out of strong sun.
+They are learning to keep out of strong sun.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
 Tint: none, the usual colour genes.
 Tint: too slight to see.
 Tint: {1} than a plain {2}.
@@ -6009,6 +6056,7 @@ caring for {1}
 standing up for the young
 standing up for {1}
 to nurse
+shade from the sun
 a quirk of theirs: {1}
 something they feel like doing
 {1#} min

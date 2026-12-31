@@ -24,6 +24,7 @@
 #include "World.h"
 #include "common/backend/Backend.h"
 #include "common/creaturesImage.h"
+#include "creatures/CoatEffects.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Dreams.h"
@@ -290,6 +291,8 @@ std::string urgeWords(const std::string& urge) {
 		return "nursing";
 	if (kind == "nursed")
 		return fmt::format("nursing {}", nameOf(of));
+	if (kind == "quirk" && of == "shade")
+		return "shade from the sun";
 	if (kind == "quirk")
 		if (const int q = Quirks::fromKey(of); q >= 0)
 			return fmt::format("a quirk of theirs: {}", Quirks::name(q));

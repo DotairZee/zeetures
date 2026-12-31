@@ -106,6 +106,8 @@ std::vector<std::string> OwnThings() {
 		out.push_back("Rules of their own");
 	if (!morphs.empty())
 		out.push_back("Colour morphs more common than usual: " + named(morphs));
+	if (auto it = t.founders.find("plaincoat"); it != t.founders.end() && it->second > 0)
+		out.push_back("Coats that are only colours");
 	if (s_proj.milkOnly)
 		out.push_back("Babies who live on milk alone");
 	else if (auto it = t.founders.find("richmilk"); it != t.founders.end() && it->second > 0.4f)

@@ -936,6 +936,8 @@ void hearWord(oldCreature* c, int word, int amount) {
 void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) {
 	if (!c || !isWord(word) || !c->isAlive() || c->isAsleep() || c->isUnconscious()) // (unconscious hears no more than asleep)
 		return;
+	if (h.speaker != c->getAgent() && CoatEffects::missed(c)) // (hard of hearing: CoatEffects.h)
+		return;
 	if (c->vocab.size() < engine.wordlist.size())
 		c->vocab.resize(engine.wordlist.size(), 0);
 	// struck by lightning, a parrot (Lightning.h): says back what it hears
@@ -1749,7 +1751,7 @@ void answerHand(const std::string& text) {
 		if (!a || a->isDying())
 			continue;
 		oldCreature* c = creatureOf(a.get());
-		if (!c || !c->isAlive() || c->isAsleep() || c->isUnconscious() || !inEarshot(a.get(), hx, hy) || Kinds::deafToHand(c)) {
+		if (!c || !c->isAlive() || c->isAsleep() || c->isUnconscious() || !inEarshot(a.get(), hx, hy) || Kinds::deafToHand(c) || CoatEffects::missed(c)) {
 			// (a creature near the hand that did not hear, and why)
 			if (c && c->isAlive() && watching() && std::hypot(centreX(a.get()) - hx, centreY(a.get()) - hy) < 400)
 				fmt::print("* NOT HEARD unid {} stage {}: {}\n", a->getUNID(), (int)c->getStage(),

@@ -59,6 +59,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/Nature.h"
 #include "creatures/Quirks.h"
+#include "creatures/CoatEffects.h"
 #include "creatures/Inbreeding.h"
 #include "creatures/Nursing.h"
 #include "creatures/Starfreckle.h"
@@ -2628,9 +2629,24 @@ static void runDirector() {
 				if (auto a = creature(who).lock())
 					if (auto o = creature(other).lock())
 						a->moveTo(o->x + dx, o->y + o->getHeight() - a->getHeight());
-		} else if (cmd == "heredity") { // "heredity WHO LOCUS AB" (as 11): their two copies set, and redrawn; "heredity WHO": printed
+		} else if (cmd == "heredity") { // "heredity WHO LOCUS AB" (as 11): their two copies set, and redrawn; "heredity WHO": printed; "heredity coats": a coat for every creature, the next of the ten for each
 			std::string who, locus, ab;
 			l >> who;
+			if (who == "coats" && world.history) {
+				static const char* const keys[] = {"albino", "melanistic", "piebald", "erythristic", "xanthic", "leucistic", "axanthic", "speckled", "starfreckle", "albino"};
+				size_t n = 0;
+				for (auto& a : world.agents)
+					if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get()); sk && sk->getCreature()) {
+						const std::string m = world.history->findMoniker(sk->getCreature()->getGenome());
+						for (auto& lo : Heredity::loci())
+							if (const std::string g = lo.group; g == "colour" || g == "coat" || g == "health")
+								Heredity::setPair(m, lo.key, Heredity::Pair{0, 0});
+						Heredity::setPair(m, keys[n++ % 10], Heredity::Pair{1, 1});
+						sk->skeletonInit();
+						fmt::print("* HEREDITY {}: {}\n", m, Heredity::describe(m));
+					}
+				who.clear();
+			}
 			std::string mon = who;
 			if (world.history && !world.history->hasMoniker(who))
 				for (auto& [m, d] : world.history->all())
@@ -2642,7 +2658,8 @@ static void runDirector() {
 					if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get()))
 						sk->skeletonInit();
 			}
-			fmt::print("* HEREDITY {}: {}\n", mon, Heredity::describe(mon));
+			if (!who.empty())
+				fmt::print("* HEREDITY {}: {}\n", mon, Heredity::describe(mon));
 		} else if (cmd == "quirk") { // "quirk WHO": theirs, printed; "quirk WHO KEY give|pass|hidden|take": as in the Cryolab; "quirk each [FROM]": every creature has one quirk and no more, the next on the list for each; "quirk all": printed for everyone
 			std::string who, what, how;
 			l >> who >> what >> how;
@@ -5066,6 +5083,7 @@ bool Engine::initialSetup() {
 		Nature::reset();
 		Quirks::reset();
 		Inbreeding::reset();
+		CoatEffects::reset();
 		Flight::reset();
 		BreedTraits::reset();
 		Hopping::reset();

@@ -267,14 +267,21 @@ float paceFactor(Agent* creature, bool east) {
 	return east ? 1.0f + 0.15f * mix : 1.0f - 0.3f * mix;
 }
 
-float sightFactor(Agent* creature) {
-	if (engine.version != 2 || !creature || !on() || spell() != FOG)
+static float fogSight(Agent* creature) {
+	if (!on() || spell() != FOG)
 		return 1.0f;
 	const float cx = creature->x + creature->getWidth() / 2.0f, mid = creature->y + creature->getHeight() / 2.0f;
 	std::shared_ptr<Room> room = world.map->roomAt(cx, mid);
 	if (!openSky(cx, mid) && !(room && roomOpenness(room.get()) > 0.3f))
 		return 1.0f;
 	return 1.0f - 0.5f * mixNow();
+}
+
+float sightFactor(Agent* creature) {
+	if (engine.version != 2 || !creature)
+		return 1.0f;
+	oldCreature* c = oldOf(creature);
+	return fogSight(creature) * (c ? c->coat.sight : 1.0f); // (an albino in daylight: CoatEffects.h)
 }
 
 bool rainingOn(Agent* a) {

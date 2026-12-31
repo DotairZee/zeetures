@@ -337,7 +337,9 @@ const float TOUCH_LEAST = 0.25f;
 void handMoved(oldCreature* c, float help, float harm, float fear, const std::string& what) {
 	Bond& b = c->handBond;
 	const unsigned int now = world.worldtickcount;
-	const float x = moved(c, b, help, harm, fear, now);
+	float x = moved(c, b, help, harm, fear, now);
+	if (x > 0 && c->coat.coat.piebald > 0)
+		x *= 1.4f; // (quicker to grow fond of the hand: CoatEffects.h)
 	move(b, x);
 	b.fear = std::clamp(b.fear + fear, 0.0f, 1.0f);
 	b.lastContact = now;
@@ -578,6 +580,9 @@ float mateFactor(CreatureAgent* a, CreatureAgent* b) {
 		if (x->coReared)
 			f *= 0.5f;
 	}
+	// (a gold coat is admired, a slate one a little less: CoatEffects.h)
+	for (oldCreature* c : {ca, cb})
+		f *= CoatEffects::appeal(c->coat.coat, c->coat.poorly);
 	return f;
 }
 

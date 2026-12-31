@@ -245,7 +245,7 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 - **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 - **Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, whether W, A, S, and D move the view, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
@@ -961,6 +961,28 @@ The pictures a creature is drawn with come from their breed, and their genes col
 - The Body tab of the [[Health Kit]] says how a creature is tinted, and their parents too while they are in the world.
 - The colour morphs, such as albino and speckled, are other genes, and show over the tint.
 - To see every creature in their breed's own colours instead, untick "Creatures are tinted by their colour genes" in File > Preferences > Creatures. The genes are inherited all the same.
+
+### What coats do
+
+A coat can be more than a colour. Each brings something good, something awkward, or both, and all of it is mild: nobody dies of their coat.
+
+- **Albino:** they see less far in bright daylight, and strong sun makes them sore. They learn from it, and after a few times they go and find shade before it hurts. At dusk, at night, and in caves they are lively.
+- **Melanistic:** they feel the heat sooner, but they keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky creature, with one copy of the gene, has half of all this.
+- **Piebald:** calmer, and quicker to grow fond of the hand. About half of those with a white face are hard of hearing, and miss some of what is said to them. Say it again.
+- **Erythristic:** they catch the sun a little, and blows and falls hurt them less.
+- **Xanthic:** mates find them attractive while they are well. When they are ill or very hungry, their gold dulls until they are better.
+- **Leucistic:** they keep cooler in the heat, but grendels notice them from further away.
+- **Axanthic:** grendels hardly see them by water and rock, and mates notice them a little less too.
+- **Speckled:** grendels hardly see them among plants while they keep still.
+- **Starfreckle:** their light comforts others in the dark, and draws fish and insects. At night they cannot hide, and grendels notice them from further away.
+- **Monochrome:** nothing. It is only a colour.
+
+Only a coat that shows does anything. One hidden under another, or carried in a single copy, does nothing, except in a dusky creature.
+
+- The Body page of the [[Health Kit]] says what a creature's coat does, and the Fitness page says when it is troubling them.
+- It is all inherited with the coat, and goes with a creature you export.
+- **Plain coat** is a rare gene that makes a coat only a colour. The [[Breed Builder]] can give it to a breed.
+- To make every coat in this world only a colour, untick "Coats have gifts and drawbacks" in File > Preferences > World.
 
 ### Inbreeding
 

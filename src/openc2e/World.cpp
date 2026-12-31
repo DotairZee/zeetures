@@ -26,6 +26,7 @@
 #include "DullPart.h"
 #include "Agent.h"
 #include "World.h"
+#include "creatures/CoatEffects.h"
 #include "creatures/LookAhead.h"
 #include "Lift.h"
 #include "Blackboard.h"
@@ -560,6 +561,7 @@ void World::tick() {
 			Disease::tick();
 		}
 		Exposure::tick();
+		CoatEffects::tick(); // (what creatures' coats do: CoatEffects.h)
 		Medicine::tick(); // (developer aids only: Medicine.h)
 		Lightning::tick();
 		NewVerbs::tick();

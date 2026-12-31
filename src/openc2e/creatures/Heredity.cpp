@@ -79,6 +79,11 @@ const std::vector<Locus>& loci() {
 			"Unseen unless the coat is monochrome. Two copies soften the tone: black to slate, chocolate to ash, rust to cream, fawn to sandy.", "tone"},
 		{"tonered", "Red tone", nullptr, RECESSIVE, 0.00025f, 0.5f,
 			"Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.", "tone"},
+		// Coats have gifts and drawbacks (CoatEffects.h, 2026-12-31); with
+		// this gene a coat is only a colour. No founder has it: it comes by
+		// mutation, or from a breed made so in the Breed Builder
+		{"plaincoat", "Plain coat", nullptr, DOMINANT, 0.00025f, 0.0f,
+			"Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.", "coat"},
 		// Rich milk (owner, 2026-12-19): how much milk a nurser gives
 		// (Nursing.h). Uncommon in founders, 0.15 a copy: about 72% of them
 		// have none (a modest top-up beside solid food), 26% one copy (more),

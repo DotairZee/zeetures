@@ -321,7 +321,8 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	struct Pace {
 		float age = 1, energy = 1, traits = 1, health = 1, weather = 1;
 		float inherited = 1; // (Inbreeding.h)
-		float total() const { return age * energy * traits * health * weather * inherited; }
+		float coat = 1; // (CoatEffects.h)
+		float total() const { return age * energy * traits * health * weather * inherited * coat; }
 	};
 	Pace paceNow();
 	// how big it is drawn, whatever its pose: its body's and head's pictures'

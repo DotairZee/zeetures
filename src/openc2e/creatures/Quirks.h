@@ -233,6 +233,8 @@ void died(oldCreature* c); // for those who loved it
 void struck(float x, float y); // lightning
 void luck(oldCreature* c, int decision, int category, float reward, bool surprise); // how an action of its turned out
 void lookedFor(); // (each world load)
+// somewhere out of the sun it could walk to (CoatEffects.h)
+bool nearestShade(oldCreature* c, MindPerception& p, float& x, float& y);
 void urge(oldCreature* c, int q); // (developer aid: it wants to give in to it now)
 void setAbout(const std::string& moniker, int q, const std::string& tie);
 std::string learning(const std::string& moniker, int q); // what one not yet learned would be about

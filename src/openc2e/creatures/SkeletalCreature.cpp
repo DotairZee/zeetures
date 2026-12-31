@@ -999,6 +999,9 @@ void SkeletalCreature::tingePart(int i, int r, int g, int b, float amount) {
 // The last color steps of a part (letter x): what has happened to the
 // creature lately, over its breed's, its genes', and its age's colors.
 void SkeletalCreature::colourByEvents(int i, char x) {
+	// a gold one that is ill or very hungry (CoatEffects.h)
+	if (CoatEffects::dulled(this))
+		mutePart(i, 0.5f, -0.1f), drewLook("Gold gone dull: ill or very hungry");
 	// struck by lightning (Lightning.h): scorched (sooty, browned) for a
 	// while, glowing (crackling with lightning) for a night, or
 	// Frankenstein's creature's grey-green pallor. (The gallery's colour
@@ -3389,6 +3392,7 @@ SkeletalCreature::Pace SkeletalCreature::paceNow() {
 	if (auto* oc = dynamic_cast<oldCreature*>(creature)) {
 		p.energy = oc->temperament.factor(ENERGY, 0.12f);
 		p.inherited = oc->inborn.pace;
+		p.coat = oc->coat.pace;
 	}
 	p.health = (1.0f - 0.4f * BrainOrgan::daze(creature)) * (1.0f - 0.25f * BrainOrgan::symptoms(creature)); // (dazed, or its brain's age showing: slow)
 	p.weather = Weather::paceFactor(this, direction == 2); // (slow in a heatwave, and walking into the wind)
@@ -3696,7 +3700,8 @@ void SkeletalCreature::landed(float height) {
 		if (c->inborn.falls > 1.05f && !water && height > 100.0f && world.history)
 			Inbreeding::noteTrouble(world.history->findMoniker(c->getGenome()), "brittlebones", fmt::format("a fall hurt them {:.1f} times as much.", c->inborn.falls));
 	}
-	float pain = water ? 0.0f : std::clamp((height - 100.0f) * 0.6f * heavier, 0.0f, 255.0f);
+	auto* faller = dynamic_cast<oldCreature*>(creature);
+	float pain = water ? 0.0f : std::clamp((height - 100.0f) * 0.6f * heavier * (faller ? CoatEffects::painFactor(faller->coat.coat) : 1.0f), 0.0f, 255.0f);
 	float injury = water ? 0.0f : std::clamp((height - 300.0f) * 0.4f * heavier, 0.0f, 255.0f);
 	auto* oc = dynamic_cast<oldCreature*>(creature);
 	if (oc && pain > 0)

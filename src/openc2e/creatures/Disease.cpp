@@ -17,6 +17,7 @@
  */
 
 #include "Disease.h"
+#include "creatures/Achievements.h"
 #include "creatures/Kinds.h"
 #include "common/devenv.h"
 
@@ -218,7 +219,7 @@ void catchIt(const Body& b, const Strain& s, const char* how) {
 
 bool catches(const Body& b, const Strain& s, float chance) {
 	const float r = rand_float(0, 1);
-	if (r >= chance * b.c->inborn.catching)
+	if (r >= chance * b.c->inborn.catching * CoatEffects::catching(b.c->coat.coat))
 		return false;
 	if (r >= chance)
 		Inbreeding::noteTrouble(b.moniker, "weakimmunity", fmt::format("they caught {}, which they might have fought off.", s.name()));
@@ -494,10 +495,12 @@ void tick() {
 				it = ill.erase(it);
 				continue;
 			}
-			bool over = b.c->getChemical((unsigned char)antibodyChem(*s)) >= recoveredAntibody || world.worldtickcount >= it->since + longestIllness;
+			bool over = b.c->getChemical((unsigned char)antibodyChem(*s)) >= recoveredAntibody * CoatEffects::antibodyNeeded(b.c->coat.coat) || world.worldtickcount >= it->since + longestIllness;
 			if (over) {
 				if (watching())
 					fmt::print("* DISEASE {} got over {} after {} ticks\n", b.moniker, s->name(), world.worldtickcount - it->since);
+				if (b.c->coat.coat.dark > 0)
+					Achievements::note("dark_horse", b.moniker);
 				announce(lifeLogEntry::recovered, b.moniker, b.c, *s);
 				world.history->tell(b.moniker, storyEntry::gotWell, "", s->name());
 				Remembered& r = s_remembered[b.moniker][s->id];

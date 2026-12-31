@@ -1,6 +1,7 @@
 #include <cfloat>
 #include "common/devenv.h"
 #include "creatures/Collective.h"
+#include "creatures/CoatEffects.h"
 #include "creatures/Experiments.h"
 #include "C2ToolBar.h"
 #include "C1Layer.h"
@@ -3096,6 +3097,14 @@ static void DrawPreferences() {
 					Quirks::setOn(quirks);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.");
+			}
+			// (CoatEffects.h; owner, 2026-12-31: on by default)
+			{
+				bool coats = CoatEffects::on();
+				if (ImGui::Checkbox("Coats have gifts and drawbacks", &coats))
+					CoatEffects::setOn(coats);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.");
 			}
 			// (Experiments.h; owner, 2026-12-31: only once a world has earned it,
 			// and on by default)

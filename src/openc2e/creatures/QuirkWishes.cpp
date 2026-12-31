@@ -1421,8 +1421,21 @@ void urge(oldCreature* c, int q) {
 	}
 }
 
+bool nearestShade(oldCreature* c, MindPerception& p, float& x, float& y) {
+	if (!c || !c->getAgent())
+		return false;
+	Here h{c, c->getAgent(), p, lifeOf(c), world.tickcount};
+	return place(h, x, y, [](Room&, float at, float f) { return openAir(at, f) ? 0.0f : 1.0f; }, 2500);
+}
+
 void look(oldCreature* c, MindPerception& p) {
-	if (!c || !on() || !c->isAlive() || !c->getAgent() || p.self.empty())
+	if (!c || !c->isAlive() || !c->getAgent() || p.self.empty())
+		return;
+	// (kept with the quirks off too: nearestShade asks)
+	if (!p.carried && !p.riding && !p.falling && !p.flying && !p.inWater && world.map)
+		if (auto r = world.map->roomAt(p.x, p.y))
+			s_trodden.insert((int)r->id);
+	if (!on())
 		return;
 	Life& l = lifeOf(c);
 	l.moniker = p.self;
@@ -1433,9 +1446,6 @@ void look(oldCreature* c, MindPerception& p) {
 			l.wokeAt = now; // (when it dropped off, or last stirred)
 	} else
 		l.wokeAt = 0;
-	if (!p.carried && !p.riding && !p.falling && !p.flying && !p.inWater && world.map)
-		if (auto r = world.map->roomAt(p.x, p.y))
-			s_trodden.insert((int)r->id);
 	learn(h);
 	(void)strength(c, 0); // (which show now)
 	const float passed = l.looked && now > l.looked ? std::min(100.0f, (float)(now - l.looked)) : 4.0f;
