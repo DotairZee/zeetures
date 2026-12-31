@@ -396,6 +396,8 @@ void FeelingsPage(const MindView& v) {
 		if (UiLanguage::current() != "en") {
 			lp.x = c.x + (r1 + 8) * std::cos(am) + (std::clamp(3 * std::cos(am), -1.0f, 1.0f) - 1) * ts.x / 2;
 			lp.x = std::max(lp.x, ImGui::GetWindowPos().x + 4);
+			if (i == 8 && ts.x > 68) // (the lowest, between two others)
+				lp.y += 7;
 		}
 		dl->AddText(lp, pv > 0.15f ? TEXT : DIM, NEED_NAMES[i]);
 	}
@@ -831,13 +833,19 @@ void LearnedPage(const MindView& v) {
 	float cw = 58;
 	for (auto& c : cols)
 		cw = UiLanguage::room(cw, {c.c_str()}, 6);
+	// (no wider than the game's window: then every other heading stands lower,
+	// so that each has the room of two)
+	const float widest = cw, across = ImGui::GetIO().DisplaySize.x - 60 - labelW - ImGui::GetStyle().ScrollbarSize;
+	if (cw > 58)
+		cw = std::max(58.f, std::min(cw, std::floor(across / cols.size())));
+	const float lower = cw < widest ? 14 : 0;
 	for (size_t j = 0; j < cols.size(); j++) {
 		const char* t = cols[j].c_str();
 		ImVec2 ts = ImGui::CalcTextSize(t);
-		dl->AddText(ImVec2(o.x + labelW + j * cw + cw / 2 - ts.x / 2, o.y), DIM, t);
+		dl->AddText(ImVec2(std::min(o.x + labelW + j * cw + cw / 2 - ts.x / 2, o.x + labelW + cols.size() * cw + ImGui::GetStyle().ScrollbarSize - ts.x), o.y + (j % 2 ? lower : 0)), DIM, t);
 	}
 	// the rows scroll beneath the headings, which stay
-	ImGui::Dummy(ImVec2(labelW + cols.size() * cw, 16));
+	ImGui::Dummy(ImVec2(labelW + cols.size() * cw, 16 + lower));
 	bool anyone = false;
 	for (auto& r : rows)
 		anyone |= !r.who.empty();
@@ -1056,6 +1064,7 @@ void PlacesPage(const MindView& v) {
 	// places section")
 	ImGui::BeginChild("places", ImVec2(pageW, 96), false);
 	const ImVec4 green(0.55f, 0.85f, 0.55f, 1), red(0.92f, 0.5f, 0.45f, 1), pink(0.89f, 0.67f, 0.82f, 1);
+	ImGui::PushTextWrapPos(0);
 	for (auto* pm : been) {
 		float dx = pm->x - v.x, dy = pm->floor - v.y;
 		std::string where = pm->here ? "here"
@@ -1121,6 +1130,7 @@ void PlacesPage(const MindView& v) {
 		ImGui::Unindent(14);
 		ImGui::Spacing();
 	}
+	ImGui::PopTextWrapPos();
 	ImGui::EndChild();
 	ImGui::TextDisabled("%zu room%s been in; %d more seen next door", been.size(), been.size() == 1 ? "" : "s", heardOf);
 }

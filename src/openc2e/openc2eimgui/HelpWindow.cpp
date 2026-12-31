@@ -673,7 +673,7 @@ void DrawHelpWindow() {
 	};
 
 	// the topics, by group
-	ImGui::BeginChild("topics", ImVec2(256, 0), ImGuiChildFlags_None);
+	ImGui::BeginChild("topics", ImVec2(UiLanguage::current() == "en" ? 256 : 264, 0), ImGuiChildFlags_None);
 	ImGui::SetNextItemWidth(-ImGui::GetFrameHeight() - 4);
 	bool typed = ImGui::InputTextWithHint("##search", "Search the Help...", s_search, sizeof(s_search));
 	ImGui::SameLine(0, 4);

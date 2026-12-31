@@ -2504,9 +2504,9 @@ The cryo cabinet's door is not open yet.
 {1} is {2}: the cryo cabinet takes only grown creatures.
 	{1} είναι {2}: ο κρυοθάλαμος δέχεται μόνο μεγάλα πλάσματα.
 {1} is in the cryo cabinet. Click the cabinet to shut its door and freeze the body.
-	{1} είναι στον κρυοθάλαμο. Κάνε κλικ στον θάλαμο για να κλείσει η πόρτα του και να καταψυχθεί το σώμα.
+	{1} είναι στον κρυοθάλαμο. Κάνε κλικ εκεί για να κλείσει η πόρτα του και να καταψυχθεί το σώμα.
 {1} is in the cryo cabinet. Click the cabinet to shut its door and freeze them.
-	{1} είναι στον κρυοθάλαμο. Κάνε κλικ στον θάλαμο για να κλείσει η πόρτα του και να καταψυχθεί.
+	{1} είναι στον κρυοθάλαμο. Κάνε κλικ εκεί για να κλείσει η πόρτα του και να καταψυχθεί.
 Put a grown creature into the cryo cabinet with the hand, then click the cabinet to freeze them.
 	Βάλε ένα μεγάλο πλάσμα στον κρυοθάλαμο με το χέρι και κάνε κλικ στον θάλαμο για να το καταψύξεις.
 The hand cannot take a creature out of the cryo cabinet while they are frozen. Thaw them first.

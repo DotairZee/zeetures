@@ -2504,9 +2504,9 @@ The cryo cabinet's door is not open yet.
 {1} is {2}: the cryo cabinet takes only grown creatures.
 	{1} ist {2}: Der Kryoschrank nimmt nur ausgewachsene Wesen auf.
 {1} is in the cryo cabinet. Click the cabinet to shut its door and freeze the body.
-	{1} ist im Kryoschrank. Klicke den Schrank an, um die Tür zu schließen und den Körper einzufrieren.
+	{1} ist im Kryoschrank. Klicke ihn an, um die Tür zu schließen und den Körper einzufrieren.
 {1} is in the cryo cabinet. Click the cabinet to shut its door and freeze them.
-	{1} ist im Kryoschrank. Klicke den Schrank an, um die Tür zu schließen und das Wesen einzufrieren.
+	{1} ist im Kryoschrank. Klicke ihn an, um die Tür zu schließen und das Wesen einzufrieren.
 Put a grown creature into the cryo cabinet with the hand, then click the cabinet to freeze them.
 	Setze mit der Hand ein ausgewachsenes Wesen in den Kryoschrank und klicke dann den Schrank an, um es einzufrieren.
 The hand cannot take a creature out of the cryo cabinet while they are frozen. Thaw them first.

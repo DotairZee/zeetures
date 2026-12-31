@@ -2504,9 +2504,9 @@ The cryo cabinet's door is not open yet.
 {1} is {2}: the cryo cabinet takes only grown creatures.
 	{1} es {2}: la criocabina solo admite criaturas crecidas.
 {1} is in the cryo cabinet. Click the cabinet to shut its door and freeze the body.
-	{1} está en la criocabina. Haz clic en la cabina para cerrar la puerta y congelar el cuerpo.
+	{1} está en la criocabina. Haz clic en ella para cerrar la puerta y congelar el cuerpo.
 {1} is in the cryo cabinet. Click the cabinet to shut its door and freeze them.
-	{1} está en la criocabina. Haz clic en la cabina para cerrar la puerta y empezar la congelación.
+	{1} está en la criocabina. Haz clic en ella para cerrar la puerta y empezar la congelación.
 Put a grown creature into the cryo cabinet with the hand, then click the cabinet to freeze them.
 	Mete una criatura crecida en la criocabina con la mano y luego haz clic en la cabina para congelarla.
 The hand cannot take a creature out of the cryo cabinet while they are frozen. Thaw them first.
