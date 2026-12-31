@@ -2800,6 +2800,16 @@ void SkeletalCreature::setPoseGene(unsigned int poseno) {
 	assert(g->poseno == poseno);
 	gaitgene = 0;
 	walking = false; // TODO: doesn't belong here, does it? really the idea of a 'walking' bool is horrid
+	// Swimming or flying, its body is posed by its stroke or its flight
+	// (Swimming.cpp, Flying.cpp): a script's or an action's pose, all made
+	// for standing on a floor, showed for a tick until the next stroke, so a
+	// swimmer flashed upright now and then (owner's clip, 2026-12-31).
+	if (swim.on) {
+		static const bool watch = devenv("OPENC2E_WATCH_SWIM") != nullptr;
+		if (watch)
+			fmt::print("* WATCH SWIM t{} unid {} keeps its stroke: pose {} not taken\n", world.tickcount, getUNID(), poseno);
+		return;
+	}
 	setPose(g->getPoseString());
 }
 
