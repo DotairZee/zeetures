@@ -342,6 +342,10 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 	const float width = std::max(80.0f, wide > 0 ? wide : ImGui::GetContentRegionAvail().x);
 	const float row = ImGui::GetTextLineHeight() + 3.0f;
 	const float gap = ImGui::CalcTextSize(" ").x;
+	// (Arabic letters are as wide as they are where they join)
+	auto wideness = [](const std::string& text) {
+		return ImGui::CalcTextSize(ImGui::g_Mirrored ? PixelText::encode(PixelText::joined(PixelText::decode(text))).c_str() : text.c_str()).x;
+	};
 	const ImVec2 origin = ImGui::GetCursorScreenPos();
 	const bool here = ImGui::IsWindowHovered();
 	int clicked = -1;
@@ -355,9 +359,9 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 	for (size_t i = 0; i < pieces.size();) {
 		// this piece and those joined to it
 		size_t end = i + 1;
-		float w = ImGui::CalcTextSize(pieces[i].text.c_str()).x;
+		float w = wideness(pieces[i].text);
 		for (; end < pieces.size() && !pieces[end].breaks; end++)
-			w += ImGui::CalcTextSize(pieces[end].text.c_str()).x;
+			w += wideness(pieces[end].text);
 		float before = x > 0 && pieces[i].space ? gap : 0;
 		if (x > 0 && x + before + w > width) {
 			x = 0;
@@ -367,7 +371,7 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 		bool joined = before > 0 && i > 0 && pieces[i].run == pieces[i - 1].run && pieces[i].run->link >= 0;
 		x += before;
 		for (; i < end; i++) {
-			const float size = ImGui::CalcTextSize(pieces[i].text.c_str()).x;
+			const float size = wideness(pieces[i].text);
 			places[i] = {x, y, size, joined};
 			joined = false;
 			x += size;
@@ -392,7 +396,7 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 			std::string low = marks.empty() ? std::string() : lower(p.text);
 			for (auto& m : marks)
 				for (size_t f = low.find(m); f != std::string::npos; f = low.find(m, f + m.size())) {
-					float x0 = ImGui::CalcTextSize(p.text.substr(0, f).c_str()).x, x1 = ImGui::CalcTextSize(p.text.substr(0, f + m.size()).c_str()).x;
+					float x0 = wideness(p.text.substr(0, f)), x1 = wideness(p.text.substr(0, f + m.size()));
 					dl->AddRectFilled(ImVec2(at.x + x0 - 1, at.y), ImVec2(at.x + x1 + 1, at.y + high + 1), IM_COL32(120, 96, 20, 255), 2);
 				}
 			ImU32 colour = p.run->link >= 0 ? LINK : p.run->strong ? GOLD : plainColour;

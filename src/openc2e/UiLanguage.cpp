@@ -106,6 +106,8 @@ const std::string& joined(const std::string& s) {
 	if (!s_mirror)
 		return s;
 	auto it = s_joined.find(s);
+	if (s_joined.size() > 20000)
+		s_forget = true;
 	if (it == s_joined.end())
 		it = s_joined.emplace(s, PixelText::encode(PixelText::joined(PixelText::decode(s)))).first;
 	return it->second;
@@ -121,7 +123,7 @@ const std::string& lookUp(std::string_view english, std::string_view window) {
 	if (s_log && f.known < f.letters)
 		s_missing.emplace(std::string(window) + "\t" + oneLine(english), std::string(english));
 	else if (s_log)
-		s_given.insert(oneLine(f.text)), s_from[f.text] = english;
+		s_given.insert(oneLine(f.text)), s_from[f.text] = english, s_from[joined(f.text)] = english;
 	if (++s_shownSize > 30000)
 		s_forget = true; // (a clock's or a count's every reading, in the end)
 	return w->second.emplace(std::string(english), std::move(f.text)).first->second;
@@ -133,6 +135,13 @@ void showText(const char** text, const char** text_end) {
 	bool letters = false;
 	for (const char* c = *text; c + 1 < end && !letters; c++)
 		letters = ((c[0] | 0x20) >= 'a' && (c[0] | 0x20) <= 'z') && ((c[1] | 0x20) >= 'a' && (c[1] | 0x20) <= 'z');
+	if (!letters && s_mirror && std::any_of(*text, end, [](char c) { return (unsigned char)c >= 0xD8 && (unsigned char)c <= 0xDB; })) {
+		// (Arabic already, the Help's or a text from shown(): measured, too,
+		// with its letters joined)
+		const std::string& s = joined(std::string(*text, end));
+		*text = s.c_str(), *text_end = s.c_str() + s.size();
+		return;
+	}
 	if (!letters || end - *text > 20000 || (end - *text > 2 && (*text)[0] == '#' && (*text)[1] == '#')) // ("##name": nothing is shown)
 		return;
 	const std::string& s = joined(lookUp(std::string_view(*text, (size_t)(end - *text)), windowNow()));

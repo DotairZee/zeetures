@@ -34,6 +34,7 @@
 #include "creatures/Comfort.h"
 #include "creatures/CreatureMind.h"
 #include "Bubble.h"
+#include "PixelText.h"
 #include "UiLanguage.h"
 
 #include <algorithm>
@@ -1154,9 +1155,16 @@ static std::pair<std::string, std::string> recordStatus(monikerData* m) {
 static std::string fitText(std::string t, float w) {
 	t = UiLanguage::shown(t);
 	const ImGui::TextAsIs asIs;
-	if (ImGui::CalcTextSize(t.c_str()).x <= w)
+	// (Arabic letters are as wide as they are where they join)
+	auto wideness = [](const std::string& text) {
+		return ImGui::CalcTextSize(ImGui::g_Mirrored ? PixelText::encode(PixelText::joined(PixelText::decode(text))).c_str() : text.c_str()).x;
+	};
+	if (wideness(t) <= w)
 		return t;
-	while (!t.empty() && ImGui::CalcTextSize((t + "..").c_str()).x > w) {
+	// (in a longer language, only the first half of "33.8 days / 16 h 5 min")
+	if (size_t half = t.find(" / "); UiLanguage::current() != "en" && half != std::string::npos && wideness(t.substr(0, half)) <= w)
+		return t.substr(0, half);
+	while (!t.empty() && wideness(t + "..") > w) {
 		while (t.size() > 1 && (t.back() & 0xC0) == 0x80) // (a letter such as "ü" is two bytes)
 			t.pop_back();
 		t.pop_back();

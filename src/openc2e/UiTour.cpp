@@ -1,6 +1,7 @@
 #include "UiTour.h"
 
 #include "Engine.h"
+#include "PixelText.h"
 #include "UiLanguage.h"
 #include "common/backend/Backend.h"
 #include "common/devenv.h"
@@ -86,7 +87,9 @@ bool find(std::string english, ImVec2& at) {
 	int front = -1;
 	std::vector<const Text*> there;
 	for (auto& t : s_drawn) {
-		const std::string shown = UiLanguage::shown(english, UiLanguage::windowName(t.window));
+		std::string shown = UiLanguage::shown(english, UiLanguage::windowName(t.window));
+		if (ImGui::g_Mirrored) // (Arabic is drawn with its letters joined)
+			shown = PixelText::encode(PixelText::joined(PixelText::decode(shown)));
 		if (t.text == shown || t.text == english || (begins && (t.text.starts_with(shown) || t.text.starts_with(english)))) {
 			const int d = depthOf(t.window);
 			if (d > front)

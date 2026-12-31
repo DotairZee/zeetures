@@ -56,7 +56,13 @@ std::string Said(const std::string& english) {
 
 // (Hebrew, Arabic, and Thai are not in that font)
 bool Letter(char32_t letter, PixelText::Glyph& g) {
-	return PixelText::fontGlyph("fusion-12.zpf", letter, g) || (letter >= 0x80 && letter != 0x200B && PixelText::uiGlyph(letter, g));
+	if (PixelText::fontGlyph("fusion-12.zpf", letter, g))
+		return true;
+	if (letter < 0x80 || letter == 0x200B || !PixelText::uiGlyph(letter, g))
+		return false;
+	if (g.mark) // (it sits over the letter before it, as in the windows: UiFontUpdate)
+		g.xoff = -(g.width + 6) / 2 - 1, g.advance = 0;
+	return true;
 }
 
 std::u32string AsLaid(const std::string& text) {
