@@ -14369,6 +14369,8 @@ love
 	miłość
 
 @ Observation Kit
+Name
+	Imię
 Sex
 	Płeć
 

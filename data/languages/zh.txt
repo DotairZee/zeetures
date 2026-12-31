@@ -14367,6 +14367,8 @@ love
 	爱
 
 @ Observation Kit
+Name
+	名字
 Sex
 	性别
 

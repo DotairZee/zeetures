@@ -8914,7 +8914,7 @@ Creature's View: {1}
 Health Kit
 	Набор медика
 Health
-	Медик
+	Здоровье
 Science Kit
 	Набор учёного
 Science
@@ -14373,6 +14373,8 @@ love
 	любовь
 
 @ Observation Kit
+Name
+	Имя
 Sex
 	Пол
 

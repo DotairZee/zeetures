@@ -14379,6 +14379,8 @@ love
 	любов
 
 @ Observation Kit
+Name
+	Ім'я
 Sex
 	Стать
 
