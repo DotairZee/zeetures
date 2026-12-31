@@ -742,3 +742,30 @@ find setv ov02 1 addv attr 128
 replace setv ov02 1 setv attr 195
 find pose 0 addv attr 128 setv grav 1
 replace pose 0 setv attr 195 setv grav 1
+
+* The submarine (3 1 2) waits for the airlock's sea door (owner, 2026-12-31,
+* a clip of it leaving through the shut door, the chamber still dry and the
+* land door open). Its trips told the door to open and set off a second
+* later, which was enough while the door opened at once; since the doors
+* change over one step at a time (airlock-interlock.cos: the other door shut,
+* then the water, then the door), that takes 4 to 7 seconds. Now it stays at
+* its dock until the door is open, and on its way in it stops short of the
+* door, below the drop, if the door is not open yet. It asks again while
+* the door is at rest and shut (a press during another changeover is let go).
+* After 13 seconds it goes on whatever the door does: airlock.cos takes one
+* standing still for 20 to be broken down.
+* Out of the airlock, on round the loop (button 1):
+scrp 3 1 2 1
+find mesg writ targ 0 wait 10 endi targ ownr reps 5 mvby 0 -4 repe
+replace mesg writ targ 0 endi setv var7 0 loop setv var6 0 doif ov00 eq 1 and var7 lt 26 setv var6 1 addv var7 1 doif actv eq 0 mesg writ targ 0 endi wait 5 endi untl var6 eq 0 targ ownr reps 5 mvby 0 -4 repe
+* and into it:
+find untl posb ge 1420 part 4 pose 0 setv vely 0 setv velx 10
+replace untl posb ge 1420 part 4 pose 0 setv vely 0 setv var7 0 rtar 2 9 7 loop setv var6 0 doif ov00 eq 1 and var7 lt 26 setv var6 1 addv var7 1 doif actv eq 0 mesg writ targ 0 endi wait 5 endi untl var6 eq 0 targ ownr setv velx 10
+
+* Out of it, back the other way (button 2):
+scrp 3 1 2 2
+find mesg writ targ 0 wait 10 endi targ ownr gpas reps 5 mvby 0 -4 repe
+replace mesg writ targ 0 endi setv var7 0 loop setv var6 0 doif ov00 eq 1 and var7 lt 26 setv var6 1 addv var7 1 doif actv eq 0 mesg writ targ 0 endi wait 5 endi untl var6 eq 0 targ ownr gpas reps 5 mvby 0 -4 repe
+* and into it:
+find untl posb ge 1430 setv vely 0 part 4 pose 0 setv velx 10
+replace untl posb ge 1430 setv vely 0 part 4 pose 0 setv var7 0 rtar 2 9 7 loop setv var6 0 doif ov00 eq 1 and var7 lt 26 setv var6 1 addv var7 1 doif actv eq 0 mesg writ targ 0 endi wait 5 endi untl var6 eq 0 targ ownr setv velx 10
