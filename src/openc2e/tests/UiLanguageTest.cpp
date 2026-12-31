@@ -10,6 +10,7 @@
 #include "imgui_internal.h"
 #include "openc2eimgui/HelpWindow.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
