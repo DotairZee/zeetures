@@ -57,4 +57,7 @@ void noteWorldPress(unsigned int button, int x, int y);
 void beforeQuit();
 void finishAtQuit(const std::function<void()>& beat = nullptr);
 
+// text for others to read, without the player's account name and home folder
+std::string withoutNames(const std::string& text);
+
 } // namespace ClipRecorder

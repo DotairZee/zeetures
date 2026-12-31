@@ -683,4 +683,8 @@ void finishAtQuit(const std::function<void()>& beat) {
 		s.packer.join();
 }
 
+std::string withoutNames(const std::string& text) {
+	return safeText(text);
+}
+
 } // namespace ClipRecorder

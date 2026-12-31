@@ -2,6 +2,7 @@
 
 #include "Engine.h"
 #include "common/Exception.h"
+#include "common/devenv.h"
 
 #include <fmt/core.h>
 #include <stdint.h>
@@ -19,6 +20,10 @@ int NetBackend::init() {
 #ifndef OPENC2E_DEV_HOOKS
 	return -1;
 #else
+	// (and in a developer's build only when asked for: any program on this
+	// computer could otherwise run scripts in the game)
+	if (!devenv("OPENC2E_CAOS_PORT"))
+		return -1;
 	const int init_result = sockinit();
 	if (init_result != 0) {
 		throw Exception(fmt::format("Networking error during initialization: {}", init_result));
