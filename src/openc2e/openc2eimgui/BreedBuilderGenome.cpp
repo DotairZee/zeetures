@@ -2114,7 +2114,7 @@ void EveryGene() {
 		ImGui::TableSetupColumn("No.", ImGuiTableColumnFlags_WidthFixed, 40);
 		ImGui::TableSetupColumn("Kind", ImGuiTableColumnFlags_WidthFixed, 100);
 		ImGui::TableSetupColumn("What it does", ImGuiTableColumnFlags_WidthStretch);
-		ImGui::TableSetupColumn("From", ImGuiTableColumnFlags_WidthFixed, 74);
+		ImGui::TableSetupColumn("From", ImGuiTableColumnFlags_WidthFixed, UiLanguage::room(74, AGES, 4));
 		ImGui::TableSetupColumn("In", ImGuiTableColumnFlags_WidthFixed, 56);
 		ImGui::TableSetupColumn("Changed by", ImGuiTableColumnFlags_WidthFixed, 92);
 		ImGui::TableHeadersRow();

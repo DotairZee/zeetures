@@ -556,7 +556,7 @@ void HearPanel() {
 	const bool enter = ImGui::InputText("##say", text, sizeof(text), ImGuiInputTextFlags_EnterReturnsTrue);
 	if (text[0])
 		s_text = text;
-	ImGui::SetNextItemWidth(110);
+	ImGui::SetNextItemWidth(UiLanguage::room(110, AGES, 34));
 	ImGui::Combo("##age", &age, AGES, 7);
 	ImGui::SameLine();
 	if (ImGui::Button("Say it") || enter)

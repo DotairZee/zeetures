@@ -133,6 +133,14 @@ void addToLadder(char32_t c) {
 	}
 }
 
+// letters that share a line with the default font's own, and must stand on it
+// (a Turkish dotless i was a pixel above its neighbors). Not dashes, quotes,
+// and arrows, which are right as they are, nor Arabic, which has its own height
+bool besideOurs(char32_t c) {
+	const bool arabic = (c >= 0x0600 && c <= 0x06FF) || (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF);
+	return !arabic && (c < 0x2000 || c >= 0x3000);
+}
+
 // (between words in Thai, where a line may end: nothing to see)
 void addNoWidthSpace(ImFont* font) {
 	if (fontHas(font, 0x200B))
@@ -177,8 +185,10 @@ bool UiFontUpdate() {
 		if (c <= 0xFFFF)
 			addToLadder(c);
 	s_zoomed.clear();
-	// the line's baseline in the default font (its ascent, in whole pixels)
+	// the line's baseline in the default font (its ascent, in whole pixels),
+	// and how much lower ImGui draws that font's own letters
 	float base = std::round(font->Ascent);
+	const float lower = font->ConfigData ? font->ConfigData->GlyphOffset.y : 0.0f;
 	for (char32_t c : s_want) {
 		if (s_have.count(c) || c > 0xFFFF)
 			continue;
@@ -190,7 +200,7 @@ bool UiFontUpdate() {
 			continue;
 		// a mark sits over the letter before it
 		float xoff = g.mark ? -(float)(g.width + 6) / 2.0f - 1 : (float)g.xoff;
-		int id = io.Fonts->AddCustomRectFontGlyph(font, (ImWchar)c, g.width, g.height, g.mark ? 0.0f : (float)g.advance, ImVec2(xoff, base + g.top));
+		int id = io.Fonts->AddCustomRectFontGlyph(font, (ImWchar)c, g.width, g.height, g.mark ? 0.0f : (float)g.advance, ImVec2(xoff, base + g.top + (besideOurs(c) ? lower : 0.0f)));
 		s_added.push_back({id, g});
 	}
 	s_want.clear();

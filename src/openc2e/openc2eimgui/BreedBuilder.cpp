@@ -58,6 +58,7 @@
 #include "VoiceData.h"
 #include "PathResolver.h"
 #include "PointerAgent.h"
+#include "UiLanguage.h"
 #include "World.h"
 #include "common/Random.h"
 #include "common/backend/Backend.h"
@@ -3220,7 +3221,7 @@ void SpritesTab() {
 	// every age
 	ImGui::Spacing();
 	ImGui::TextColored(ImColor(GOLD), "Every age of this picture");
-	const float seven = std::floor((room - 6 * gap) / 7), wide = seven < 71 ? 78 : std::min(90.f, seven);
+	const float seven = std::floor((room - 6 * gap) / 7), wide = std::max(seven < 71 ? 78 : std::min(90.f, seven), UiLanguage::room(0, AGES, 2)); // (0 in English)
 	for (int age = 0; age < 7; age++) {
 		if (age)
 			Along(wide);

@@ -496,7 +496,7 @@ void PreviewPanel() {
 	static std::string shown; // a morph to look at ("" none)
 	Heading("What they look like");
 	Along(100, 20);
-	ImGui::SetNextItemWidth(100);
+	ImGui::SetNextItemWidth(UiLanguage::room(100, AGES, 34));
 	ImGui::Combo("##age", &age, AGES, 7);
 	const float morphW = UiLanguage::room(150, {"no colour morph"}, 34);
 	Along(morphW);
