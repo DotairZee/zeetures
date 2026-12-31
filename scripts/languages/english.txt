@@ -4903,8 +4903,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 {1} on its own is for the hand's speech: hold Ctrl with it.
 That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
-Key
 Press a key...
+Key
 Choose an action
 Search the actions...
 Press the new key (Esc: keep the old one).

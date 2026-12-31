@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Ten klawisz nie może być skrótem. Wybierz literę lub cyfrę z Ctrl albo klawisz funkcyjny.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Każdy klawisz wykonuje czynność obok. Kliknij klawisz, żeby nacisnąć nowy; kliknij czynność, żeby wybrać inną.
-Key
-	Klawisz
 Press a key...
 	Naciśnij klawisz...
+Key
+	Klawisz
 Choose an action
 	Wybierz czynność
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	karmi mlekiem stworzenie {1}
 nursing
 	karmi mlekiem
+Upper arm, your left
+	Ramię, po twojej lewej
+Upper arm, your right
+	Ramię, po twojej prawej
+Lower arm, your left
+	Przedramię po twojej lewej
+Lower arm, your right
+	Przedramię po twojej prawej
+Thigh, your left
+	Udo, po twojej lewej
+Thigh, your right
+	Udo, po twojej prawej
+Shin, your left
+	Goleń, po twojej lewej
+Shin, your right
+	Goleń, po twojej prawej
+Foot, your left
+	Stopa, po twojej lewej
+Foot, your right
+	Stopa, po twojej prawej
 
 @ Breed Builder
 Long

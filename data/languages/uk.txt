@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Ця клавіша не підходить для сполучення. Виберіть літеру чи цифру з Ctrl або функціональну клавішу.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Кожна клавіша виконує дію поруч. Клацніть клавішу, щоб натиснути нову; клацніть дію, щоб вибрати іншу.
-Key
-	Клавіша
 Press a key...
 	Натисніть клавішу...
+Key
+	Клавіша
 Choose an action
 	Виберіть дію
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	годує молоком істоту {1}
 nursing
 	годує молоком
+Upper arm, your left
+	Плече, ліворуч від вас
+Upper arm, your right
+	Плече, праворуч від вас
+Lower arm, your left
+	Передпліч. ліворуч від вас
+Lower arm, your right
+	Передпліч. праворуч від вас
+Thigh, your left
+	Стегно, ліворуч від вас
+Thigh, your right
+	Стегно, праворуч від вас
+Shin, your left
+	Гомілка, ліворуч від вас
+Shin, your right
+	Гомілка, праворуч від вас
+Foot, your left
+	Стопа, ліворуч від вас
+Foot, your right
+	Стопа, праворуч від вас
 
 @ Breed Builder
 None

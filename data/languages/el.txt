@@ -7892,9 +7892,9 @@ Your sheet{1}
 {1} of {2} parts
 	{1} από {2} μέρη
 Do as many as you like: any part left as it is shows its side view.
-	Κάνε όσα θες: όποιο μέρος μείνει όπως είναι δείχνει την πλάγια όψη του.
+	Κάνε όσα θες: ό,τι μείνει φαίνεται από το πλάι.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Ένα πρόσωπο φτάνει. Το «Προχωρ.» δέχεται έξι διαθέσεις και κλειστά μάτια.
+	Φτάνει ένα πρόσωπο. Το «Προχωρ.» θέλει έξι, και κλειστά μάτια.
 Saved the sheet as {1=}.
 	Το φύλλο αποθηκεύτηκε ως {1}.
 Colour them
@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Αυτό το πλήκτρο δεν γίνεται συντόμευση. Διάλεξε ένα γράμμα ή έναν αριθμό με Ctrl, ή ένα πλήκτρο λειτουργίας.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Κάθε πλήκτρο κάνει την ενέργεια δίπλα του. Κάνε κλικ σε πλήκτρο για να πατήσεις νέο, ή σε ενέργεια για να διαλέξεις άλλη.
-Key
-	Πλήκτρο
 Press a key...
 	Πάτα ένα πλήκτρο...
+Key
+	Πλήκτρο
 Choose an action
 	Διάλεξε ενέργεια
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	θηλάζει το πλάσμα {1}
 nursing
 	θηλάζει τα μικρά του
+Upper arm, your left
+	Μπράτσο, αριστερά σου
+Upper arm, your right
+	Μπράτσο, δεξιά σου
+Lower arm, your left
+	Πήχης, αριστερά σου
+Lower arm, your right
+	Πήχης, δεξιά σου
+Thigh, your left
+	Μηρός, αριστερά σου
+Thigh, your right
+	Μηρός, δεξιά σου
+Shin, your left
+	Κνήμη, αριστερά σου
+Shin, your right
+	Κνήμη, δεξιά σου
+Foot, your left
+	Πέλμα, αριστερά σου
+Foot, your right
+	Πέλμα, δεξιά σου
 
 @ Breed Builder
 Nature

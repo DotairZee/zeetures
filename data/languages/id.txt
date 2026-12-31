@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Tombol itu tidak bisa jadi pintasan. Pilih huruf atau angka dengan Ctrl, atau tombol fungsi.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Tiap tombol menjalankan aksi di sebelahnya. Klik tombol untuk menekan yang baru; klik aksi untuk memilih yang lain.
-Key
-	Tombol
 Press a key...
 	Tekan tombol...
+Key
+	Tombol
 Choose an action
 	Pilih aksi
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	menyusui {1}
 nursing
 	menyusui
+Upper arm, your left
+	Lengan atas, kirimu
+Upper arm, your right
+	Lengan atas, kananmu
+Lower arm, your left
+	Lengan bawah, kirimu
+Lower arm, your right
+	Lengan bawah, kananmu
+Thigh, your left
+	Paha, kirimu
+Thigh, your right
+	Paha, kananmu
+Shin, your left
+	Betis, kirimu
+Shin, your right
+	Betis, kananmu
+Foot, your left
+	Kaki, kirimu
+Foot, your right
+	Kaki, kananmu
 
 @ Breed Builder
 Cool

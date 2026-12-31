@@ -1554,24 +1554,24 @@ void Tracing() {
 	EndBoxes();
 }
 
-// a word or two in a part's cell of the sheet, `w` wide, from 5 px in; a word
-// that is too long for that has the cell's whole width, and smaller letters if
-// it needs more yet ("Avambraccio,")
-void CellText(ImDrawList* dl, ImVec2 at, ImU32 colour, const char* text, float w) {
+// how wide a text is wrapped in a part's cell of the sheet, `w` wide: from 5 px
+// in, or the whole cell where a word is too long for that
+float CellRoom(const char* text, float w) {
 	float longest = 0;
-	{
-		const std::string words = UiLanguage::shown(text);
-		const ImGui::TextAsIs asIs;
-		for (size_t i = 0; i < words.size();) {
-			const size_t end = std::min(words.find(' ', i), words.size());
-			for (auto& part : ImGuiUtils::BreakableParts(words.substr(i, end - i)))
-				longest = std::max(longest, ImGui::CalcTextSize(part.c_str()).x);
-			i = end + 1;
-		}
+	const std::string words = UiLanguage::shown(text);
+	const ImGui::TextAsIs asIs;
+	for (size_t i = 0; i < words.size();) {
+		const size_t end = std::min(words.find(' ', i), words.size());
+		for (auto& part : ImGuiUtils::BreakableParts(words.substr(i, end - i)))
+			longest = std::max(longest, ImGui::CalcTextSize(part.c_str()).x);
+		i = end + 1;
 	}
-	const float in = std::min(std::max(w - 8, longest), w);
-	const float small = longest > w ? std::max(0.75f, (w - 1) / longest) : 1;
-	dl->AddText(ImGui::GetFont(), std::floor(ImGui::GetFontSize() * small), at + ImVec2(std::floor(std::min(5.f, w - in)), 0), colour, text, nullptr, in);
+	return std::min(std::max(w - 8, longest), w);
+}
+
+void CellText(ImDrawList* dl, ImVec2 at, ImU32 colour, const char* text, float w) {
+	const float in = CellRoom(text, w);
+	PaintText(dl, at + ImVec2(std::floor(std::min(5.f, w - in)), 0), colour, text, in);
 }
 
 void DrawPage() {
@@ -1656,10 +1656,15 @@ void DrawPage() {
 		ImGui::TextColored(ImColor(drawn >= (none ? 12 : 14) ? GREEN : GOLD), "%s", count.c_str());
 	}
 	const float room = ImGui::GetContentRegionAvail().x, w = std::floor((room - 4 * 4) / 5), line = ImGui::GetTextLineHeight();
-	const float high = std::clamp((ImGui::GetContentRegionAvail().y - 8) / 3 - line * 2 - 10, 70.f, 260.f);
+	int lines = 2; // (of a part's name)
+	for (int part : CELLS) {
+		const std::string name = SheetPartName(part, view);
+		lines = std::max(lines, (int)std::lround(ImGui::CalcTextSize(name.c_str(), nullptr, false, CellRoom(name.c_str(), w)).y / line));
+	}
+	const float high = std::clamp((ImGui::GetContentRegionAvail().y - 8) / 3 - line * lines - 10, 70.f, 260.f);
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const ImVec2 at = ImGui::GetCursorScreenPos();
-	const float cell = high + line * 2 + 6;
+	const float cell = high + line * lines + 6;
 	for (int i = 0; i < 15; i++) {
 		const ImVec2 a(at.x + (i % 5) * (w + 4), at.y + (i / 5) * (cell + 4)), b = a + ImVec2(w, cell);
 		if (i == 14) {

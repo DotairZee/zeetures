@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	そのキーはショートカットにできません。Ctrlと文字か数字の組み合わせ、またはファンクションキーを選んでください。
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	各キーは横の操作を行います。キーをクリックすると新しいキーを押せます。操作をクリックすると別の操作を選べます。
-Key
-	キー
 Press a key...
 	キーを押す...
+Key
+	キー
 Choose an action
 	操作を選ぶ
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	{1}に乳をあげている
 nursing
 	乳をあげている
+Upper arm, your left
+	上腕、向かって左
+Upper arm, your right
+	上腕、向かって右
+Lower arm, your left
+	前腕、向かって左
+Lower arm, your right
+	前腕、向かって右
+Thigh, your left
+	太もも、向かって左
+Thigh, your right
+	太もも、向かって右
+Shin, your left
+	すね、向かって左
+Shin, your right
+	すね、向かって右
+Foot, your left
+	足、向かって左
+Foot, your right
+	足、向かって右
 
 @ Breed Builder
 Step by Step

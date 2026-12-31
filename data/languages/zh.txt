@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	这个键不能用作快捷键。请选择Ctrl加字母或数字，或者一个功能键。
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	每个按键执行旁边的操作。点击按键可改按新键；点击操作可另选。
-Key
-	按键
 Press a key...
 	请按一个键...
+Key
+	按键
 Choose an action
 	选择操作
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	在给{1}哺乳
 nursing
 	在哺乳
+Upper arm, your left
+	上臂，你的左侧
+Upper arm, your right
+	上臂，你的右侧
+Lower arm, your left
+	前臂，你的左侧
+Lower arm, your right
+	前臂，你的右侧
+Thigh, your left
+	大腿，你的左侧
+Thigh, your right
+	大腿，你的右侧
+Shin, your left
+	小腿，你的左侧
+Shin, your right
+	小腿，你的右侧
+Foot, your left
+	脚，你的左侧
+Foot, your right
+	脚，你的右侧
 
 @ Breed Builder
 Step by Step

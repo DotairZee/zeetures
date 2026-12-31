@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Den tangenten kan inte vara en genväg. Välj en bokstav eller siffra med Ctrl, eller en funktionstangent.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Varje tangent utför åtgärden bredvid. Klicka på en tangent för att trycka in en ny, klicka på en åtgärd för att välja en annan.
-Key
-	Tangent
 Press a key...
 	Tryck på en tangent...
+Key
+	Tangent
 Choose an action
 	Välj en åtgärd
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	ammar {1}
 nursing
 	ammar
+Upper arm, your left
+	Överarm, till vänster för dig
+Upper arm, your right
+	Överarm, till höger för dig
+Lower arm, your left
+	Underarm, till vänster för dig
+Lower arm, your right
+	Underarm, till höger för dig
+Thigh, your left
+	Lår, till vänster för dig
+Thigh, your right
+	Lår, till höger för dig
+Shin, your left
+	Underben, till vänster för dig
+Shin, your right
+	Underben, till höger för dig
+Foot, your left
+	Fot, till vänster för dig
+Foot, your right
+	Fot, till höger för dig
 
 @ Breed Builder
 Company

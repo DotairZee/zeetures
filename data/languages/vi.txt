@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Phím đó không thể làm phím tắt. Hãy chọn một chữ cái hoặc chữ số cùng với Ctrl, hoặc một phím chức năng.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Mỗi phím làm thao tác bên cạnh. Nhấp một phím để nhấn phím mới; nhấp một thao tác để chọn thao tác khác.
-Key
-	Phím
 Press a key...
 	Nhấn một phím...
+Key
+	Phím
 Choose an action
 	Chọn thao tác
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	đang cho {1} bú
 nursing
 	đang cho bú
+Upper arm, your left
+	Cánh tay trên, bên trái bạn
+Upper arm, your right
+	Cánh tay trên, bên phải bạn
+Lower arm, your left
+	Cẳng tay, bên trái bạn
+Lower arm, your right
+	Cẳng tay, bên phải bạn
+Thigh, your left
+	Đùi, bên trái bạn
+Thigh, your right
+	Đùi, bên phải bạn
+Shin, your left
+	Cẳng chân, bên trái bạn
+Shin, your right
+	Cẳng chân, bên phải bạn
+Foot, your left
+	Bàn chân, bên trái bạn
+Foot, your right
+	Bàn chân, bên phải bạn
 
 @ Breed Builder
 Life

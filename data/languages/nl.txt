@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Die toets kan geen sneltoets zijn. Kies een letter of cijfer met Ctrl, of een functietoets.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Elke toets doet de actie ernaast. Klik op een toets om een nieuwe in te drukken; klik op een actie om een andere te kiezen.
-Key
-	Toets
 Press a key...
 	Druk op een toets...
+Key
+	Toets
 Choose an action
 	Kies een actie
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	zoogt {1}
 nursing
 	zoogt
+Upper arm, your left
+	Bovenarm, links van jou
+Upper arm, your right
+	Bovenarm, rechts van jou
+Lower arm, your left
+	Onderarm, links van jou
+Lower arm, your right
+	Onderarm, rechts van jou
+Thigh, your left
+	Bovenbeen, links van jou
+Thigh, your right
+	Bovenbeen, rechts van jou
+Shin, your left
+	Onderbeen, links van jou
+Shin, your right
+	Onderbeen, rechts van jou
+Foot, your left
+	Voet, links van jou
+Foot, your right
+	Voet, rechts van jou
 
 @ Breed Builder
 Company
