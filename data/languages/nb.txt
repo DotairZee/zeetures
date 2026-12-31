@@ -7892,7 +7892,7 @@ Your sheet{1}
 {1} of {2} parts
 	{1} av {2} deler
 Do as many as you like: any part left as it is shows its side view.
-	Lag så mange du vil: en del du lar stå, viser sidebildet.
+	Lag så mange du vil: de du lar stå, ses fra siden.
 One face is enough. Advanced takes six feelings and shut eyes.
 	Ett ansikt er nok. Avansert tar seks følelser og lukkede øyne.
 Saved the sheet as {1=}.

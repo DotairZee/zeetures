@@ -5190,7 +5190,7 @@ Feet
 Tail
 	Staart
 Tail tip
-	Staartpunt
+	Staart, punt
 under 1
 	onder 1
 as males
@@ -6896,7 +6896,7 @@ Upper arm, far
 Upper arm, near
 	Bovenarm, voor
 Tail root
-	Staartwortel
+	Staart, basis
 Shin, far
 	Onderbeen, achter
 Shin, near
@@ -7892,9 +7892,9 @@ Your sheet{1}
 {1} of {2} parts
 	{1} van {2} delen
 Do as many as you like: any part left as it is shows its side view.
-	Doe er zoveel als je wilt: een deel dat je zo laat, toont zijn zijaanzicht.
+	Doe er zoveel als je wilt: een deel dat je zo laat, is van opzij te zien.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Eén gezicht is genoeg. Geavanceerd kan zes gevoelens en dichte ogen aan.
+	Eén gezicht is genoeg. Geavanc. kan zes gevoelens en dichte ogen aan.
 Saved the sheet as {1=}.
 	Het vel is opgeslagen als {1}.
 Colour them

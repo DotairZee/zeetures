@@ -6902,9 +6902,9 @@ Shin, far
 Shin, near
 	Holeň, bližší
 Lower arm, far
-	Předloktí, vzdálené
+	Předloktí vzdálené
 Lower arm, near
-	Předloktí, bližší
+	Předloktí bližší
 Foot, far
 	Chodidlo, vzdálené
 Foot, near

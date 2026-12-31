@@ -7892,7 +7892,7 @@ Your sheet{1}
 {1} of {2} parts
 	{1} af {2} dele
 Do as many as you like: any part left as it is shows its side view.
-	Lav så mange, du vil: en del, du lader være, viser sit sidebillede.
+	Lav så mange, du vil: dem, du lader være, ses fra siden.
 One face is enough. Advanced takes six feelings and shut eyes.
 	Ét ansigt er nok. Avanceret tager seks følelser og lukkede øjne.
 Saved the sheet as {1=}.

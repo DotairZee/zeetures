@@ -998,7 +998,7 @@ namespace ImGui
     typedef void (*TextCutFn)(const char* text, const char* text_end, float needs, float has);
     extern IMGUI_API TextCutFn g_TextCut;
     // a line of a wrapped text, not its last, with only one or two letters on it (the same check): the
-    // text from there on, how wide the line is, and how wide it may be
+    // text from there on, how many letters, and how wide the line may be. 0 letters: a word broken for want of room
     extern IMGUI_API TextCutFn g_TextNarrow;
     // every text drawn, and where (a developer aid that presses buttons by name; may be NULL)
     typedef void (*TextDrawnFn)(const char* text, const char* text_end, const ImVec2& pos, const ImVec4& clip);

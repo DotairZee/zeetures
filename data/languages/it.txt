@@ -6902,9 +6902,9 @@ Shin, far
 Shin, near
 	Stinco vicino
 Lower arm, far
-	Avambraccio lontano
+	Avambr. lontano
 Lower arm, near
-	Avambraccio vicino
+	Avambr. vicino
 Foot, far
 	Piede lontano
 Foot, near
@@ -7894,7 +7894,7 @@ Your sheet{1}
 Do as many as you like: any part left as it is shows its side view.
 	Disegnane quante vuoi: ogni parte lasciata com'è mostra la vista di lato.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Basta un'espressione. Avanzate accetta sei emozioni e gli occhi chiusi.
+	Basta un volto. Avanzate accetta sei emozioni e gli occhi chiusi.
 Saved the sheet as {1=}.
 	Foglio salvato come {1}.
 Colour them

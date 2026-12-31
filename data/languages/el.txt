@@ -7894,7 +7894,7 @@ Your sheet{1}
 Do as many as you like: any part left as it is shows its side view.
 	Κάνε όσα θες: όποιο μέρος μείνει όπως είναι δείχνει την πλάγια όψη του.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Ένα πρόσωπο φτάνει. Τα Προχωρημένα δέχονται έξι συναισθήματα και κλειστά μάτια.
+	Ένα πρόσωπο φτάνει. Το «Προχωρ.» δέχεται έξι διαθέσεις και κλειστά μάτια.
 Saved the sheet as {1=}.
 	Το φύλλο αποθηκεύτηκε ως {1}.
 Colour them

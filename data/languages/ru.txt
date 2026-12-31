@@ -6902,9 +6902,9 @@ Shin, far
 Shin, near
 	Голень, ближняя
 Lower arm, far
-	Предплечье, дальнее
+	Предплечье дальнее
 Lower arm, near
-	Предплечье, ближнее
+	Предплечье ближнее
 Foot, far
 	Ступня, дальняя
 Foot, near
@@ -7894,7 +7894,7 @@ Your sheet{1}
 Do as many as you like: any part left as it is shows its side view.
 	Делайте сколько хотите: у нетронутых частей будет виден вид сбоку.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Одного лица достаточно. В «Для опытных» принимаются шесть эмоций и закрытые глаза.
+	Хватит одного лица. «Для опытных» берёт шесть эмоций и закрытые глаза.
 Saved the sheet as {1=}.
 	Лист сохранён: {1}.
 Colour them

@@ -6902,9 +6902,9 @@ Shin, far
 Shin, near
 	Goleń, bliższa
 Lower arm, far
-	Przedramię, dalsze
+	Przedramię dalsze
 Lower arm, near
-	Przedramię, bliższe
+	Przedramię bliższe
 Foot, far
 	Stopa, dalsza
 Foot, near
@@ -7894,7 +7894,7 @@ Your sheet{1}
 Do as many as you like: any part left as it is shows its side view.
 	Zrób, ile chcesz: każda nieruszona część pokazuje widok z boku.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Jedna mina wystarczy. Zaawansowane przyjmują sześć uczuć i zamknięte oczy.
+	Jedna mina wystarczy. Tryb zaawans. przyjmuje sześć uczuć i zamknięte oczy.
 Saved the sheet as {1=}.
 	Zapisano arkusz jako {1}.
 Colour them

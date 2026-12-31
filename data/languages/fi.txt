@@ -6902,9 +6902,9 @@ Shin, far
 Shin, near
 	Sääri, lähempi
 Lower arm, far
-	Kyynärvarsi, kauempi
+	Käsivarsi, kauempi
 Lower arm, near
-	Kyynärvarsi, lähempi
+	Käsivarsi, lähempi
 Foot, far
 	Jalkaterä, kauempi
 Foot, near
@@ -7892,9 +7892,9 @@ Your sheet{1}
 {1} of {2} parts
 	{1}/{2} osaa
 Do as many as you like: any part left as it is shows its side view.
-	Tee niin monta kuin haluat: koskematon osa näyttää sivukuvansa.
+	Tee niin monta kuin haluat: muut osat näkyvät sivulta.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Yksikin ilme riittää. Edistyneeseen mahtuu kuusi tunnetta ja suljetut silmät.
+	Yksikin ilme riittää. Edistynyt ottaa kuusi tunnetta ja suljetut silmät.
 Saved the sheet as {1=}.
 	Arkki tallennettiin nimellä {1}.
 Colour them

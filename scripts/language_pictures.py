@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Opens every window and tab of the program in a language, off screen, takes
 a picture of each, and lists the text found untranslated, cut off, or wrapped
-with one or two letters on a line that is not its last ("narrow").
+with one or two letters on a line that is not its last ("narrow") or a word
+broken for want of room ("broken").
 
   scripts/language_pictures.py --bin build/openc2e --world TESTWORLD --home SEEDHOME
       [--language de] [--size 1440x900] [--size 1024x700] [--only NAME,...]
@@ -112,7 +113,7 @@ def tours():
         for name in some:
             s += [f"press {name}", "wait 20", "away", f"shot breed-builder-step-{steps.index(name) + 1}", "sweep", "away"]
         add(f"breed-steps-{i + 1}", s, OPENC2E_TEST_BREED_BUILDER="Test;;;;wizard:1")
-    add("breed-draw", ["wait 40", "press Start", "wait 20", "press Draw them yourself", "wait 20", "press Look", "wait 20", "away", "shot breed-builder-draw", "sweep", "away"], OPENC2E_TEST_BREED_BUILDER="Test;;;;wizard:1")
+    add("breed-draw", ["wait 40", "press Start", "wait 20", "press Draw them yourself", "wait 20", "press Look", "wait 20", "away", "shot breed-builder-draw", "sweep", "away", "press Front", "wait 20", "away", "shot breed-builder-draw-front"], OPENC2E_TEST_BREED_BUILDER="Test;;;;wizard:1")
     add("breed-sheet", ["wait 40", "press Sprites", "wait 20", "press Sprite sheet", "wait 40", "away", "shot breed-builder-sprite-sheet", "sweep", "away"], OPENC2E_TEST_BREED_BUILDER="Test;;;;")
     tabs = ("Sprites", "Genome", "Rules", "Colour", "Egg", "Voice", "Description")
     for i, some in enumerate((tabs[:3], tabs[3:])):
@@ -263,11 +264,11 @@ def main():
             before.write_text("\n".join(sorted(found)) + "\n")
             mine = sorted(l for l in found if len(l.split("\t")) > 2 and "\t".join(l.split("\t")[:3]) not in known and l.split("\t")[1:2] not in ENGLISH_WINDOWS and not NAMES.fullmatch(l.split("\t")[2]))
             (out / "report.txt").write_text("\n".join(mine) + "\n")
-            too = sorted(l for l in found if l.startswith("cut") and l not in mine)
+            too = sorted(l for l in found if l.startswith(("cut", "broken")) and l not in mine)
             (out / "english-too.txt").write_text("\n".join(too) + "\n")
-            missing, cut, narrow = (sum(l.startswith(k) for l in mine) for k in ("missing", "cut", "narrow"))
-            print(f"{size}: {len(list(out.glob('*.jpg')))} pictures, {missing} texts not (all) translated, {cut} cut off, {narrow} with a line of one or two letters, {len(too)} more as in English: {out}/report.txt")
-            bad += cut + narrow
+            missing, cut, narrow, broken = (sum(l.startswith(k) for l in mine) for k in ("missing", "cut", "narrow", "broken"))
+            print(f"{size}: {len(list(out.glob('*.jpg')))} pictures, {missing} texts not (all) translated, {cut} cut off, {narrow} with a line of one or two letters, {broken} with a word broken, {len(too)} more as in English: {out}/report.txt")
+            bad += cut + broken  # (a short word alone on a line may be right, where the next is long: look at those)
     return 1 if bad else 0
 
 

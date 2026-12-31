@@ -12,6 +12,7 @@
 #include <array>
 #include <functional>
 #include <mutex>
+#include <span>
 #include <fstream>
 
 #include "C2KitsInternal.h"
@@ -2528,6 +2529,21 @@ WheelAction WheelActionFor(int mod) {
 	return mod >= 0 && mod < 4 ? wheelActions()[mod] : WHEEL_NOTHING;
 }
 
+// the places of the choices under the keys: past the longest name before them
+// (130 at least), and as wide as the longest choice (or `width`)
+static float choiceAt(std::span<const char* const> names) {
+	float x = 130;
+	for (const char* n : names)
+		x = std::max(x, ImGui::GetCursorStartPos().x + ImGui::CalcTextSize(n).x + ImGui::GetStyle().ItemSpacing.x);
+	return std::ceil(x);
+}
+
+static float choiceWidth(float width, std::span<const char* const> choices) {
+	for (const char* c : choices)
+		width = std::max(width, ImGui::CalcTextSize(c).x + ImGui::GetStyle().FramePadding.x * 2 + ImGui::GetFrameHeight());
+	return std::ceil(width);
+}
+
 static void DrawWheelPreferences() {
 	ImGui::SeparatorText("Mouse wheel");
 	WheelAction* w = wheelActions();
@@ -2536,8 +2552,8 @@ static void DrawWheelPreferences() {
 		ImGui::PushID(m);
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextUnformatted(kWheelMods[m]);
-		ImGui::SameLine(130);
-		ImGui::SetNextItemWidth(200);
+		ImGui::SameLine(choiceAt(kWheelMods));
+		ImGui::SetNextItemWidth(choiceWidth(200, kWheelActions));
 		if (ImGui::BeginCombo("##wheel", kWheelActions[w[m]])) {
 			for (int a = WHEEL_UPDOWN; a <= WHEEL_NOTHING; a++)
 				if (ImGui::Selectable(kWheelActions[a], w[m] == a))
@@ -2568,8 +2584,8 @@ static void DrawViewKeysPreferences() {
 	const int now = WasdMovesView() ? 1 : 0;
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted("Moved by");
-	ImGui::SameLine(130);
-	ImGui::SetNextItemWidth(240);
+	ImGui::SameLine(choiceAt({{"Moved by"}}));
+	ImGui::SetNextItemWidth(choiceWidth(240, names));
 	if (ImGui::BeginCombo("##viewkeys", names[now])) {
 		for (int k = 0; k < 2; k++)
 			if (ImGui::Selectable(names[k], now == k) && k != now)
@@ -2652,10 +2668,11 @@ static void DrawKeysPreferences() {
 	}
 	// (all of it: the tab itself scrolls, 2026-12-30)
 	if (ImGui::BeginTable("keys", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit)) {
-		ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 120);
+		const float key = std::max(120.0f, ImGui::CalcTextSize("Press a key...").x + ImGui::GetStyle().FramePadding.x * 2);
+		ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, key);
 		// (as wide as the longest action, if there is room for it)
 		float action = 270;
-		const float most = ImGui::GetContentRegionAvail().x - 120 - 22 - ImGui::GetStyle().CellPadding.x * 6 - 2;
+		const float most = ImGui::GetContentRegionAvail().x - key - 22 - ImGui::GetStyle().CellPadding.x * 6 - 2;
 		for (const auto& a : acts)
 			action = std::max(action, ImGui::CalcTextSize(fmt::format("{}: {}", a.group, a.name).c_str()).x + ImGui::GetStyle().FramePadding.x * 2);
 		ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, std::floor(std::max(270.0f, std::min(action, most))));

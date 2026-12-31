@@ -7892,7 +7892,7 @@ Your sheet{1}
 {1} of {2} parts
 	{1} dari {2} bagian
 Do as many as you like: any part left as it is shows its side view.
-	Kerjakan sebanyak yang kamu mau: bagian yang dibiarkan memakai tampak sampingnya.
+	Kerjakan sebanyak yang kamu mau: bagian yang dibiarkan tampak dari samping.
 One face is enough. Advanced takes six feelings and shut eyes.
 	Satu wajah sudah cukup. Lanjutan menerima enam perasaan dan mata tertutup.
 Saved the sheet as {1=}.
