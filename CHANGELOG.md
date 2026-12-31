@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1695 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1696 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.110.0](#version-01100): 74 commits, 30 December 2026 to 31 December 2026
+- [0.110.0](#version-01100): 75 commits, 30 December 2026 to 31 December 2026
 - [0.109.3](#version-01093): 5 commits, 30 December 2026
 - [0.109.2](#version-01092): 4 commits, 30 December 2026
 - [0.109.1](#version-01091): 2 commits, 30 December 2026
@@ -247,6 +247,16 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Zeetures now speaks 25 languages: choose yours under File > Preferences > Display. No native speaker has checked the translations yet, so corrections are very welcome. The Mind Kit shows your tickles and slaps, and what each was for, and creatures now take a quick one to be for what they have just done. Voices are muffled under water, where talking costs a creature breath, and they learn to keep quiet. Once you have unlocked the Cryolab, it is active in your new worlds too (a box in Preferences turns that off). Choose a World can copy, protect, and delete worlds, with a big red warning before anything goes. Click an earned achievement to go to its creature. Fixed: creatures swimming out through the shut seabed airlock, creatures rescued from the gene splicer vanishing all the same, heads floating beside the bodies of mixed breeds, ant queens and other critters getting stuck on gently sloping ground, caterpillars hanging in the air, swimmers flashing upright as they turned, and sleepers sinking into the seabed. The bell tower is louder. Files from other people (breeds, COBs, creatures, and worlds) are checked far more strictly, so please update before you install any.
 
 ### 31 December 2026
+
+#### Windows builds again: Dear ImGui is compiled as C++17
+
+[`266ae201`](https://github.com/DotairZee/zeetures/commit/266ae2016de69f66fa244310ca1d8acacee6c63b)
+
+- The right-to-left changes to Dear ImGui use C++17, but its library was still
+  set to C++14. GCC and Clang only warn of that; Microsoft's compiler refuses
+  it, so 0.110.0's first build stopped on Windows.
+- Choose a World no longer names an action DELETE, a name Windows's own headers
+  define as something else.
 
 #### Version 0.110.0
 
