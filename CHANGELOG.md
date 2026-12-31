@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1622 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1695 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 30 December 2026
+- [0.110.0](#version-01100): 74 commits, 30 December 2026 to 31 December 2026
 - [0.109.3](#version-01093): 5 commits, 30 December 2026
 - [0.109.2](#version-01092): 4 commits, 30 December 2026
 - [0.109.1](#version-01091): 2 commits, 30 December 2026
@@ -242,9 +242,461 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
 
-## Unreleased
+## Version 0.110.0
 
-Changes since the last version.
+Zeetures now speaks 25 languages: choose yours under File > Preferences > Display. No native speaker has checked the translations yet, so corrections are very welcome. The Mind Kit shows your tickles and slaps, and what each was for, and creatures now take a quick one to be for what they have just done. Voices are muffled under water, where talking costs a creature breath, and they learn to keep quiet. Once you have unlocked the Cryolab, it is active in your new worlds too (a box in Preferences turns that off). Choose a World can copy, protect, and delete worlds, with a big red warning before anything goes. Click an earned achievement to go to its creature. Fixed: creatures swimming out through the shut seabed airlock, creatures rescued from the gene splicer vanishing all the same, heads floating beside the bodies of mixed breeds, ant queens and other critters getting stuck on gently sloping ground, caterpillars hanging in the air, swimmers flashing upright as they turned, and sleepers sinking into the seabed. The bell tower is louder. Files from other people (breeds, COBs, creatures, and worlds) are checked far more strictly, so please update before you install any.
+
+### 31 December 2026
+
+#### Version 0.110.0
+
+[`549c65f1`](https://github.com/DotairZee/zeetures/commit/549c65f1f8290a11906122f7239daad5ce36f954)
+
+#### Merge branch 'languages' into late-december, with every text in all 24 languages
+
+[`879ba87e`](https://github.com/DotairZee/zeetures/commit/879ba87efe7b1f0875bd8e4f059ba597eb8ab8b0)
+
+#### Help: how far they have learned to keep quiet is on the Mind Kit's Genes page
+
+[`845c2e58`](https://github.com/DotairZee/zeetures/commit/845c2e5876229bb15e731b119925ebbf0008b8b3)
+
+It named the Owner's Kit's Temperament page, where the program does not
+show it. In English and all 24 languages.
+
+#### Texts of late-december in all 24 languages
+
+[`6a34ef8b`](https://github.com/DotairZee/zeetures/commit/6a34ef8b60de8ef301f22746c2d84eca673081d2)
+
+Tickles and slaps in the Mind Kit, talking under water, the Cryolab in
+every world, and two achievements. "slapped" and "tickled", drawn under
+a bar, were not collected: by-hand.txt has them.
+
+Picture tours: "slap" and "tickle" steps, the tour mind-touched, and the
+lower half of Preferences &gt; World, for a player who has earned the Cryolab.
+
+#### Merge late-december into languages
+
+[`f040ee75`](https://github.com/DotairZee/zeetures/commit/f040ee75b71857213f43cd40471c058706ca56f7)
+
+#### Languages: the last names too wide for their places
+
+[`b22293c1`](https://github.com/DotairZee/zeetures/commit/b22293c1f04783c361f2e825de93fcc0ad65219f)
+
+Arabic is measured as it is drawn, with its letters joined; Korean part
+names may end a line before the bracket.
+
+#### The cryo cabinet goes to sleep only once its door is still
+
+[`c9a9073d`](https://github.com/DotairZee/zeetures/commit/c9a9073d4ed780e31b4639a4c5646c14930cc0c6)
+
+- Unticking "Cryolab active in every world" while the cabinet was opening left
+  its door open with the Cryolab off.
+
+#### Languages: two notes on the drawing sheet are shorter, in French and Ukrainian
+
+[`e46ce6e8`](https://github.com/DotairZee/zeetures/commit/e46ce6e836c3b01161a025a65f9a72c956b7bbc3)
+
+#### Preferences: the Cryolab in every world, once it is unlocked
+
+[`8cb56529`](https://github.com/DotairZee/zeetures/commit/8cb56529190b1b56d215587e6eac89b48cb7e34a)
+
+- When any world has unlocked the Cryolab, Preferences &gt; World has a new box,
+  "Cryolab active in every world", ticked unless the player changes it. The
+  Cryolab is then active in new worlds too, and in older ones that have not
+  woken it, without the twenty-five splices or the lightning.
+- Unticked, each world has to wake it for itself, and the cabinet in a world
+  that has not goes back to sleep once nobody is in it. A world that woke it
+  for itself keeps it.
+- The achievement, the notice, and the view's swing to the cabinet stay a
+  world's own to earn.
+- The box for quirks said "for every world"; each world has its own.
+
+#### Merge branch 'languages' into late-december
+
+[`9e0536d0`](https://github.com/DotairZee/zeetures/commit/9e0536d0b6a61ace552712cccecbbe6c535a04e8)
+
+#### Languages: the drawing sheet's cells have room for names of three lines
+
+[`2d53f9f5`](https://github.com/DotairZee/zeetures/commit/2d53f9f5b6cd08c06befd987491f9ffde173274c)
+
+In English too, from the front and the back ("Upper arm, your left"). The
+names from there are whole texts now, so that each language can shorten a
+word that is wider than its cell.
+
+#### Talking under water
+
+[`1c9ea73a`](https://github.com/DotairZee/zeetures/commit/1c9ea73ac31d93f3506e069277cf8d5b9dab8ed7)
+
+- Voices are muffled under water, and so are a creature's other sounds.
+- Creatures who breathe only air spend the breath they are holding on every
+  word: 5 to 12 seconds of the 80 a full breath lasts, though never the last
+  tenth of it.
+- They learn from it to keep quiet until they are up again, soonest when
+  they have little breath left. The Owner's Kit says how far they have
+  learned it, and it is saved with them.
+- Two achievements: Blub, Blub, and Mum's the Word.
+- (Ideas from late.)
+- Developer aid: OPENC2E_WATCH_TONGUE=1 prints what each line cost.
+
+#### Critters no longer stick on gently sloping ground
+
+[`de6c8efa`](https://github.com/DotairZee/zeetures/commit/de6c8efa8fbe5c70129e13aa96d7b134878d8036)
+
+- An ant queen looking for a place to nest could be stopped for good on the
+  desert floor (reported by late). Sloping ground is a flight of steps a
+  pixel high, and anything on it that moved sideways met the next step as if
+  it were a wall. What is on the ground now rises with it, on slopes up to
+  one in one.
+- What is in the air, or in water, moves as before.
+- Developer aid: OPENC2E_NO_SLOPE_STEP=1 keeps the old way.
+
+#### Nobody swims out through a shut airlock door
+
+[`d9e611eb`](https://github.com/DotairZee/zeetures/commit/d9e611ebe18fc9436bc2906cf740af638aa4dee2)
+
+- A creature standing or let go against the seabed airlock's shut sea door,
+  their body leaning over the wall, began to swim on the other side of it.
+  Now the water has to be water they can get to from where their feet are.
+  The same rule keeps those in the dry tunnel under the west sea from
+  swimming up out of it through the rock.
+- In worlds saved before 19 December 2026 the airlock's doors could be drawn
+  one way and work the other: a sea door that looked shut stood open. The
+  doorways follow the doors at each load.
+- Developer aid: OPENC2E_SWIM_THROUGH_WALLS=1 keeps the old rule.
+
+#### Languages: whole words in the drawing sheet's cells, and room on the Keys page
+
+[`50e022e3`](https://github.com/DotairZee/zeetures/commit/50e022e3ebe6234af57785bf1e7528159857d96e)
+
+The picture check also lists words broken for want of room ("broken"). The
+names in the cells of the Breed Builder's sheet use the cell's whole width
+where a word needs it, then smaller letters; some words are shorter. On
+Preferences &gt; Keys, "Press a key..." and the wheel's choices are as wide
+as their text.
+
+#### A quick tickle or slap counts for what they have just done
+
+[`8a32e9ff`](https://github.com/DotairZee/zeetures/commit/8a32e9ffab936091bbc0a8f031e29f16e42eb733)
+
+- A tickle or slap that came just after an action, while the creature was
+  between two things or had barely begun the next, taught them nothing, or
+  was taken to be for the new thing. A hit is over in a moment, so slapping a
+  grendel for it nearly always came too late.
+- Now one within about three seconds is taken to be for what they have just
+  done, unless they have been at the next thing for a second and a half.
+- OPENC2E_NO_LATE_TOUCH=1 turns it off (to compare).
+
+#### The Mind Kit shows your tickles and slaps
+
+[`4e1df4a4`](https://github.com/DotairZee/zeetures/commit/4e1df4a491d6f05a45109c16fa7b8e1fa43adab9)
+
+- Choosing says when you last tickled or slapped a creature, and what they
+  took it to be for; the list of how their last choices turned out says which
+  ones you tickled or slapped them for, and a choice you have done that for
+  says how many times.
+- Learned draws a ring, green or red, around what you have tickled or
+  slapped them for, and its tooltip counts them. (Asked for by late, who was
+  teaching a grendel not to hit norns and could not see it taken in.)
+- The counts are saved with the mind.
+
+#### Another breed's head sits on the body
+
+[`70593096`](https://github.com/DotairZee/zeetures/commit/70593096b5890032e1bc86258aef82c4bf5aa51f)
+
+- A creature whose head and body come from two breeds could have its head
+  floating beside it, worst when bent over: a Grouchy Grendel head on a Lop
+  Ear body (reported by late). Some breeds' bodies have the neck's joint
+  outside the body's own picture, which only a head as deep as theirs
+  covers.
+- Such a neck is moved to the nearest edge of the body until the head
+  overlaps it, for every view and age. A creature of one breed is never
+  touched, nor a pair that already meets.
+- Developer aids: OPENC2E_LINEUP_HEAD="breed" gives a line-up another
+  breed's head; OPENC2E_NO_NECK_MEND=1 leaves the necks as they were.
+
+#### The Help on tickles, slaps, and talking under water
+
+[`1ece8744`](https://github.com/DotairZee/zeetures/commit/1ece874458f539a6bd91894955dd0769dc29a746)
+
+- The Help says how to reward and punish so that a creature knows what it
+  was for, what the rings on the Learned page mean, and what talking under
+  water costs. The program's side of each follows in its own commit.
+- The new texts are collected for the 24 translations.
+
+#### Merge branch 'languages' into late-december
+
+[`37a92f03`](https://github.com/DotairZee/zeetures/commit/37a92f0325bae0696538bb83acf19adffd3ee1c0)
+
+#### Taking a creature out of the gene splicer saves them
+
+[`a9297bd5`](https://github.com/DotairZee/zeetures/commit/a9297bd5adc2a89cbf9ae587fb94e4a66a4be41c)
+
+- Once the splicer was running, a creature lifted out of their tube was still spliced and vanished (late). The splicer now looks again, after its warm-up, at who is in each tube.
+
+#### Downloads and crash reports are more careful
+
+[`b70316d9`](https://github.com/DotairZee/zeetures/commit/b70316d950dc083f4b1e5fa89cf434c061589adb)
+
+- Breed packs and updates are fetched over secure connections only, up to a sensible size, and on Windows by the system's own program.
+- Logs attached to a crash report have the player's name and home folder left out, as clips do.
+- The developers' script port opens only when asked for (OPENC2E_CAOS_PORT).
+
+#### Damaged scripts are refused instead of stopping the game
+
+[`902fac44`](https://github.com/DotairZee/zeetures/commit/902fac4479a34e5e20944761d934d37f2830003b)
+
+- Script commands given impossible numbers (spots, knobs, blackboard words, division by zero, and others) do nothing or report an error.
+- An object cannot be made to carry itself, and a script nested without end is refused.
+
+#### Files from others are written only inside the game's own folders
+
+[`9a6d7d9c`](https://github.com/DotairZee/zeetures/commit/9a6d7d9c0f9054e6c155eda3b436099886146ece)
+
+- Objects, breeds, creatures, and worlds from other players name the files they bring. A name must now be a plain file name; anything else is refused, and the player is told.
+- Breed packs: a zip or an installer that claims far more than it holds is refused.
+- A world's own photo names must be in its photos folder.
+- Tests for the names; real breeds, objects, and creatures install as before.
+
+#### Languages: pictures of what the first window asks, and of a refused key
+
+[`bec912ea`](https://github.com/DotairZee/zeetures/commit/bec912ea9d72709723186891b1e885bee8c310cf)
+
+The warning sign beside "Delete ...?" no longer reaches into the box and
+the red button under it where the text is short, as in Japanese.
+
+#### Merge late-december into languages, with its new texts in all 24 languages
+
+[`4539a577`](https://github.com/DotairZee/zeetures/commit/4539a57750514e53c734db0023c186b5119d67bf)
+
+README: one list of the 25 languages and the ten breed packs. The built-in
+files are packed eight bytes to a number, those written apart too. The
+first window's list shows world names as they are and "(protected)" in
+the player's language, as the World Picker's does.
+
+#### Languages: Japanese and Chinese lines are filled, not one letter each
+
+[`6157fa86`](https://github.com/DotairZee/zeetures/commit/6157fa863a48909855584ee53c5e1127444637a7)
+
+Where a line may end between any two letters, the wrapping did not move its
+last possible end along with them, and went back to the last place where
+the letters must stay together: lines too short, and at worst one letter on
+each. The picture check now lists any line of one or two letters that is
+not the last of its text ("narrow").
+
+#### Languages: the Mind Kit's tables and the cryo line fit in every language
+
+[`d77ad382`](https://github.com/DotairZee/zeetures/commit/d77ad382444302f7de9992251cb86fb09bf185fa)
+
+The Learned page is no wider than the game's window, with every other
+heading lower where the words are long; the lowest word round the wheel
+stands clear of its neighbors; a remembered place's line wraps. The Help's
+list of topics is 8 px wider in other languages. Shorter wording for the
+cryo cabinet's line in German, Greek, Spanish, and Italian.
+
+#### Languages: cut-off texts found in every window, and fixed
+
+[`2a5c67a2`](https://github.com/DotairZee/zeetures/commit/2a5c67a2c41cc6a9834a013e0472d090e3fb3082)
+
+The check for cut-off text was blind in two places: to text a page draws
+itself (keys, cards, tiles), and wherever a page's content had already
+grown wider than its panel. It sees both now, and words broken letter by
+letter for want of room.
+
+Found and fixed, in English too where it was cut there: the Mind Kit's
+color key, the egg patterns' names, the names under "Six of them", the
+"from scratch" card, the voice graph's ages, the tint sliders' numbers,
+"Eyes too", the Graveyard Kit's cause of death, the Agent Injector's
+details, the Achievements Kit's "Secrets", the update window's second
+box, and the sound and crash reports' lists.
+
+The tour step "say" and the tour "mind-told" show the Mind Kit's Choosing
+page after an order.
+
+#### Quirks: "Born with it" instead of "Their own"
+
+[`6d2c4880`](https://github.com/DotairZee/zeetures/commit/6d2c4880467761306c476596fc71f4e5d3cc2dbc)
+
+- The note beside a quirk that came neither from a parent nor from experience
+  (Health Kit, Owner's Kit) now says what it means.
+
+#### Keys: a key that cannot be a shortcut says why, where you can see it
+
+[`6be203c6`](https://github.com/DotairZee/zeetures/commit/6be203c652e2d783efa7502e6d907b054f6374aa)
+
+- Preferences &gt; Keys: the reason a key was refused (a letter needs Ctrl with
+  it), or which action a key was taken from, is shown in the row itself. It was
+  under the list, out of sight, so choosing a new key could seem to do nothing.
+  Reported by late.
+- Keys that cannot be shortcuts at all, such as a comma, say so.
+- Closing Preferences while it waited for a key no longer leaves the shortcuts,
+  the keys that move the view, and typing dead.
+
+#### Click an achievement to go to the creature that earned it
+
+[`6c6ef624`](https://github.com/DotairZee/zeetures/commit/6c6ef6241efd90164e98587f057a6ce832625b68)
+
+- Anywhere on its row in the Achievements Kit, not only on the creature's name,
+  while they are in the world. An idea from late.
+- An achievement's notice goes to them as well, and opens the kit at it.
+- Help says so, and tells of the buttons in the Choose a World window.
+
+#### Choose a World: copy, protect, or delete a world before opening one
+
+[`75abccaa`](https://github.com/DotairZee/zeetures/commit/75abccaa153239b53562817b577e7eed79d01752)
+
+- The window at launch has the World Picker's buttons under its list: Protect
+  (or Change Password), Unprotect, and Delete, and Copy, which makes a second
+  world like the one chosen. Protected worlds are marked in the list.
+- Deleting asks with a warning sign and a big red button that names the world,
+  here and in the World Picker. The Enter key never deletes. The world goes to
+  the Trash, as before.
+- Deleting the world that opens at every launch turns that setting off.
+
+#### Swimmers no longer flash upright, or sleep under the seabed
+
+[`5e36a32e`](https://github.com/DotairZee/zeetures/commit/5e36a32ed5b9be59b06b1985cb0087e0cb843b0f)
+
+- An action's or a script's pose, made for standing on a floor, showed for a
+  tick on a swimmer or a flier until its next stroke. It keeps its stroke.
+- A swimmer is held over the floor of a sea room, not only inside the room,
+  whose bottom lies up to 95 px below the bed in the east sea: one asleep
+  sank through the sand to there. One already in the ground comes up again.
+- OPENC2E_NO_BED_WALK, a developer aid: water-breathers always swim.
+
+#### The bell tower's bell is louder
+
+[`a3d5bf38`](https://github.com/DotairZee/zeetures/commit/a3d5bf38c1a567d620425e6af14bfac6663dd1e7)
+
+- The ring and the hand's five notes are 3 to 4 dB louder at the strike and
+  up to 8 dB in the ring after it; the soft bell of dawn and dusk and the
+  echo are 6 dB louder. art/bell_sound.py now aims for a loudness as the ear
+  hears it and holds the peaks smoothly, without clipping.
+
+#### Caterpillars no longer hang in the air
+
+[`62d38c82`](https://github.com/DotairZee/zeetures/commit/62d38c82c2f448813e9eef839f8606c6435d4a26)
+
+- A caterpillar whose hop off a plant was cut off added its weight to ATTR
+  a second time at the next hop: 195 + 128 is 323, with no weight in it, and
+  it stayed in the air for good. ATTR is set whole now, in both kinds.
+- One already hanging in a saved world falls at its next timer.
+
+#### Languages: the Mind Kit's orders and scents, and a source for each language
+
+[`43ddf13d`](https://github.com/DotairZee/zeetures/commit/43ddf13db9943a15b8be4e58597d6e764fdbeaff)
+
+The Mind Kit's new texts (what a creature was told, whose scent it follows,
+whom it cares for) are whole sentences now, translated into all 24 languages;
+the English reads as before. Its column of words grows where a text needs
+more room, no wider than the Places page. A word in quotation marks that
+nobody knows (one a creature made up, a breed's own scent) no longer keeps
+the rest of its line in English. The credits' titles are neutral in every
+language, and a few older mistakes are put right.
+
+Each language and each Help is built in from a generated source of its own:
+together they were 50 MB of numbers in one file, more than some compilers
+have memory for.
+
+#### Merge creature-mind into languages
+
+[`bcc66534`](https://github.com/DotairZee/zeetures/commit/bcc66534ba3461b8997fa2965947d1ec04396f2d)
+
+Version 0.109.3: creatures heed the hand again, the Mind Kit shows what
+they were told and names the scent they follow, the fixes to the English
+and the Help, and the second playtester.
+
+#### README: the languages, and ten breed packs
+
+[`34292ec2`](https://github.com/DotairZee/zeetures/commit/34292ec2e01080cd5bdb71d9c66382c9c757eacf)
+
+- The README and the archives' README name the 25 languages and say that no native speaker has checked the translations.
+- Ten breed packs are fetched, not two.
+
+#### Built-in files compile with far less memory
+
+[`a674738e`](https://github.com/DotairZee/zeetures/commit/a674738e7581ef918b694959b62e29119aed2a64)
+
+- scripts/embed_files.py packs eight bytes to a number: the 14 MB of language files take the compiler a quarter of the memory and a third of the time, which matters most to the Windows compiler. What is built in is the same, byte for byte.
+
+#### List the playtesters on one line
+
+[`e69dc411`](https://github.com/DotairZee/zeetures/commit/e69dc411ab9402d5c5f1e7d7f59b3a6088157c1c)
+
+- Help &gt; About Zeetures: "Playtesters: Plague Bunni, late".
+
+#### Credit "late" as a playtester
+
+[`9b79d5f9`](https://github.com/DotairZee/zeetures/commit/9b79d5f9285af6b3f36abfae7239a8c08c8a979c)
+
+- Help &gt; About Zeetures names late with the other playtesters.
+
+#### Nothing is cut off in a small window, in English too
+
+[`a224ce6b`](https://github.com/DotairZee/zeetures/commit/a224ce6b82fa5d8f98425060af680ba06222f101)
+
+- The Observation Kit's list wraps its long texts in English as well when
+  there is no room for them, so that the Pregnant column is in view.
+- The Chronicles Kit's History shows each entry whole, on as many lines as
+  it needs, in the same narrow column; it showed whole only on hovering.
+  Entries out of view are no longer laid out: about 12 ms a frame in place
+  of 110 in the test world.
+- Preferences, Keys: the actions' column is as wide as the longest action.
+- The Hatchery, the kits, and the Agent Injector open wholly in view in a
+  small game window: the Hatchery's last buttons were past the edge. One
+  the player has moved stays where it was put.
+- Creature's View: the title no longer runs a few pixels into its button.
+- French: a shorter name for saving the last 30 seconds.
+
+#### Languages: the Observation Kit's list fits a small window
+
+[`ec85bcaf`](https://github.com/DotairZee/zeetures/commit/ec85bcaf944984603cb66faa80264a3a5feb3831)
+
+In the other languages the Details list was wider than a small game window:
+the ailments were cut short, and the Pregnant column was out of sight. Its
+long texts wrap now when there is no room for them on one line, the widest
+column first. An alarm's drop-downs are as wide as their words need. The
+English is as it was.
+
+The picture check now also lists a table's column that lies past the edge,
+and texts whose English would not fit there either, and it has a picture of
+an alarm's row.
+
+#### Languages: a creature's name and health in the Observation Kit
+
+[`6eb32136`](https://github.com/DotairZee/zeetures/commit/6eb321366de411152abc04b4e293bf31349d3d6e)
+
+- Russian headed the Health column with the word for a medic.
+- Czech, Polish, Russian, Ukrainian, and Chinese used the word for a thing's
+  name where a creature's is meant.
+
+#### Languages: Arabic and Hebrew, with the Help; all 24 are in
+
+[`960b67f9`](https://github.com/DotairZee/zeetures/commit/960b67f9d1b0613190848bf2cb317599aa126936)
+
+- Arabic and Hebrew: every window text and the Help, in mirrored windows.
+- Arabic letters are measured as they are drawn, joined: words ran into one
+  another in the Help, and the family tree's ages left their cards.
+- A family card without room for "19.5 days / 9 h 45 min" shows the days
+  alone in place of dots at the end.
+- The Breed Builder's saved sheets: Thai marks sit over their own letter.
+- The picture tour finds Arabic buttons, whose letters are drawn joined.
+
+#### Languages: Korean, Chinese, and Thai, with the Help; words on saved sheets
+
+[`766bdd0e`](https://github.com/DotairZee/zeetures/commit/766bdd0eae1eaeb4818a95460ba810a64947e638)
+
+- Korean, Simplified Chinese, and Thai: every window text and the Help.
+- The drawing sheets and sprite sheets the Breed Builder saves have their
+  words in the player's language; they were in English in every language. A
+  sheet saved in English is still known when it is brought in. The English
+  sheets are the same to the pixel.
+- The strength of a jaguar print is a text of its own ("bold" was shown with
+  the word for a brave character), and so is the number of breeds in the
+  Breeder's Kit.
+- "and" between two words has blanks round it in every alphabet that writes
+  them, and the end of a long list ("and 9 more") is no longer taken for all
+  of it.
+- Help, Quirks: a sentence spoke of italics that the Help does not show.
 
 ### 30 December 2026
 
@@ -253,6 +705,224 @@ Changes since the last version.
 [`1ccdc904`](https://github.com/DotairZee/zeetures/commit/1ccdc904598586152275da45624d6d38d3c24807)
 
 Each one now says that players can update in the game (Help &gt; Check for Updates) or download the new version from the site.
+
+#### Fix the mistakes in the English found by the translators
+
+[`88d5d50f`](https://github.com/DotairZee/zeetures/commit/88d5d50f11ff299a7300a45ed24bc9d6a7220ec5)
+
+- Mind Kit: six reasons a choice ended had no words of their own, and read
+  "arrived grew too strong".
+- Three tips named Help topics that do not exist, and the Speech History
+  tip named the wrong key; it now shows the player's own.
+- Breed Builder: "Steady" stood for the low end of Reactivity and the high
+  end of Steadiness; the first is now "Composed".
+- The names of Hebrew and Arabic in the word lists have their brackets the
+  right way round in English too.
+- Help: each Cryolab recipe starts with its name again, not its cost; the
+  Cryolab is in the Tools menu; the sources are in About Zeetures; clearer
+  lines on airlocks and the Hatchery's shelves; no raw asterisks, as the
+  Help window draws no italics.
+
+The 19 finished translations match.
+
+#### Languages: Turkish, Ukrainian, Vietnamese, and Japanese, with the Help
+
+[`93a79f8d`](https://github.com/DotairZee/zeetures/commit/93a79f8d20fa2b5dbf52c8d08ce0e45d01216bbd)
+
+#### Windows: letters of other alphabets stand on the line; room for longer ages in the Breed Builder
+
+[`d69dca77`](https://github.com/DotairZee/zeetures/commit/d69dca77ce2aeb4ada99cb8082c7e66c6291aad1)
+
+#### Languages: Swedish, Norwegian, Polish, Portuguese, and Russian, with the Help
+
+[`62af374a`](https://github.com/DotairZee/zeetures/commit/62af374a6b88a664adcda3165c30f04de7ff3bc7)
+
+#### Searches: capitals are ignored in every alphabet
+
+[`21d5e0cf`](https://github.com/DotairZee/zeetures/commit/21d5e0cf224e861e1e23315c2e46963619733fd2)
+
+#### Windows: Arabic letters stand on the line, with their tops whole
+
+[`52b7dc42`](https://github.com/DotairZee/zeetures/commit/52b7dc42fc6b51df29e975e8f4484c60a96832e2)
+
+#### Right-to-left windows: maps, drawings, walkers, and the Help
+
+[`d9dae7d0`](https://github.com/DotairZee/zeetures/commit/d9dae7d0a7f617432126c7db4b1b42eee900f606)
+
+- The Ecology and Mind Kits' maps with their marks, the colour scale, the
+  food strip, the Breed Builder's drawings with their joints, its egg, and
+  the creatures shown walking, hopping, and put together from parts stay
+  left to right, with the mouse on them
+- The Help and the tutorial strip keep runs of Latin words in their own
+  order, and break lines in Chinese, Japanese, and Thai, as do the family
+  tree's cards and the Hatchery's labels
+- Names cut to fit are cut by whole letters
+- Tests for the order of a right-to-left line
+
+#### Languages: windows that run from right to left, for Arabic and Hebrew
+
+[`4c67501f`](https://github.com/DotairZee/zeetures/commit/4c67501f97d2a381cf8e0f9adc42bfda36239e98)
+
+With "direction: rtl" at the head of a language's file, the windows are laid
+out as ever and turned round as they are drawn, and the mouse with them
+(ImGui::g_Mirrored). Letters and pictures are turned back where they are
+drawn; each line of text is put in the order Unicode gives it, and Arabic
+letters are joined. The world, its scroll bars, and what is drawn on it are
+not turned round. Nothing changes in any other language.
+
+#### Languages: the draft word lists' names, and pictures of that list
+
+[`7b1c4d87`](https://github.com/DotairZee/zeetures/commit/7b1c4d87d51c32ecf42427aa015a2d8ff549922b)
+
+"Suomi (Finnish), draft" and the others are translated, and in a translated
+window only the Hebrew and Arabic names themselves run from right to left.
+The picture tour can turn the wheel, and shows the list and its Help page.
+
+#### Languages: a sentence whose parts are of two words each is split the right way
+
+[`da0f91e9`](https://github.com/DotairZee/zeetures/commit/da0f91e922a796d940dc374a1d959eded7fec225)
+
+"pick up nature: done 13 times" was taken as "pick" and "up nature", and
+stayed English. The other ways to split it are tried now, until one is known.
+
+#### Languages: French, Spanish, Italian, Dutch, Czech, Indonesian, Greek, Danish, and Finnish
+
+[`8a6bfba8`](https://github.com/DotairZee/zeetures/commit/8a6bfba8baa903229b5d795787e01b07dcbdeefd)
+
+The program's text, the Help, and the Breed Builder's lessons.
+
+#### Languages: a note that no native speaker has checked them, and room for longer words
+
+[`1e8b4559`](https://github.com/DotairZee/zeetures/commit/1e8b45590a72dc9999900b42fc997ae062031781)
+
+Wherever a language is chosen (the first question, Preferences &gt; Display,
+the draft word lists, and the Help) it now says that the translations were
+made by AI and have not been checked by native speakers yet.
+
+Columns, lists, and buttons grow with the language; in a translated window
+nothing starts on the text before it (ImGui::SameLine); the Hatchery's signs
+use the pixel font where theirs lacks a letter; accented letters stand on
+the line in the first question; "day 3", "season 3", and where a clip is
+kept can be translated. The language check no longer counts a word that has
+only a one-window meaning. English looks as before, apart from the note.
+
+#### Languages: groundwork for the rest of them
+
+[`544b4e9e`](https://github.com/DotairZee/zeetures/commit/544b4e9ef4cf0344fe97e5b135328412510330d4)
+
+- Lines may break between Chinese and Japanese characters, and in Thai at the
+  marks that "languages.py breaks th" puts between words; searches leave those
+  marks out.
+- All letters of a language are made ready when it is chosen, in the zooming
+  fonts, too; the Help's search and capitals work in any alphabet.
+- languages.py: names first ("todo --names"), a check of a translator's
+  answers ("answers"), things named two ways ("same"), and words with another
+  meaning in one window (meanings.txt).
+- Two texts of the Breed Builder and the Breeder's Kit were put together so
+  that no translation could fit them; the English is as it was.
+- "dread" and "love" (deep water, in the Owner's Kit) can be translated.
+
+#### Help: statements that no longer matched the program
+
+[`4d201a4d`](https://github.com/DotairZee/zeetures/commit/4d201a4d5e2cfd3c7bc1202ab7369a96692a7b29)
+
+- At the limit on creatures, grendels' and ettins' eggs come first only while fewer than two of them live (or than the game is set to hatch).
+- The limit and each species' fertility are set in File &gt; Preferences &gt; World, not the Hatchery; the Breeder's Kit's button is "Follow their kind's setting".
+- The water pumps and Old Albia's stove and shower are scenery, and do not move.
+- Children say at most two words at a time.
+- Creatures 2 names 156 chemicals, four of them only "unknown toxin".
+- A scent's usual fade halves it in about 17 seconds, not a minute (also in pheromones.txt).
+- A tip put both cactus seed launchers in the glass tube; one is at the desert's east end.
+- The Cryolab passes a change down as a dominant or a recessive gene, not at fixed odds.
+- Preferences: its Sound section is described; the illness setting is kept by each world.
+
+The German of each is corrected with it.
+
+#### Languages: the sprite sheets' own labels stay in English; pictures of both drawing pages
+
+[`fa86c798`](https://github.com/DotairZee/zeetures/commit/fa86c798bd5e14b49236a794e5bf71efa297ad7a)
+
+The words on a sheet are part of its picture, not drawn by ImGui, and an
+earlier kind of sheet is known by its pixels when it is brought back in.
+
+#### Tests: the Help keeps its shape in each language, and the first answer counts at once
+
+[`2c3070f2`](https://github.com/DotairZee/zeetures/commit/2c3070f247fba1e2d25a5f055ca0b05c36043bf5)
+
+#### Languages: the Help in German, and the first start asks for a language
+
+[`f6b65ae9`](https://github.com/DotairZee/zeetures/commit/f6b65ae96f7a18b737e4b3016c684af060926eb9)
+
+- data/help/help-CODE.txt: the Help's texts and their translations; what a
+  language lacks is shown in English. scripts/languages.py checks links, bold
+  words, names of buttons, and titles too long for the list.
+- LanguageWindow: before anything else at a player's first start, a small
+  window asks for the language, with the computer's own chosen already. The
+  answer is written once the player's folder is known.
+- German: one word for one thing in several places, and "Back" (the view)
+  apart from "Back" (the way).
+
+#### Languages: the picture script finds the language files from any folder
+
+[`d367e6af`](https://github.com/DotairZee/zeetures/commit/d367e6afa9d25f517e864cd70bac46cbf282dfc4)
+
+#### Languages: the tour can list every text and its place, to compare two builds by
+
+[`aa89511c`](https://github.com/DotairZee/zeetures/commit/aa89511cbd41003195e1f41985c432a8affe57bc)
+
+Also braces where a creature's own words are drawn as they are (Voice tab),
+and the routine after a merge written down in languages.py.
+
+#### Languages: the cut-off check sees window edges, the Cryolab is photographed, and small windows fit
+
+[`fed472cd`](https://github.com/DotairZee/zeetures/commit/fed472cdd2a57583423af763ccb9213af6d7ade2)
+
+#### Merge creature-mind into languages
+
+[`c834358f`](https://github.com/DotairZee/zeetures/commit/c834358f1623655f3beba4a13e175dd5513f97fc)
+
+#### Languages: breeds keep their names, wheel labels stand apart, narrow lists wrap
+
+[`1af2883b`](https://github.com/DotairZee/zeetures/commit/1af2883bb0f8de51b65456d61ac3b7a076fc6e69)
+
+#### Languages: columns as wide as their words, whole sentences before greedy templates
+
+[`02a84f0c`](https://github.com/DotairZee/zeetures/commit/02a84f0c350da5e224b28df5a31453940b9ae659)
+
+Names of the unnamed ("Norn 1152") stay as they are, a title's project name
+does not hide the window's own texts, and more German put right.
+
+#### German for the texts the program puts together, and for the game's chemicals
+
+[`bf22f476`](https://github.com/DotairZee/zeetures/commit/bf22f476038ec044627de676a0085c69a9cde1c4)
+
+Words that are filled into other texts (species, ages, illnesses, needs,
+kinds of thing) are listed by hand in scripts/languages/by-hand.txt.
+Chemical names are read from the player's own copy of the game when it has
+them in the language. Names of creatures, worlds, places, and packs stay
+as they are, and the Help stays in English for now.
+
+The picture tour no longer draws the frames it does not photograph, and a
+text counts as cut off only if its English had room.
+
+#### Languages: a language menu, German, and pictures of every window
+
+[`cd338cb8`](https://github.com/DotairZee/zeetures/commit/cd338cb840bf8beb92f0487d69aca16ba171b90d)
+
+Preferences &gt; Display chooses the language of the program's text, English
+unless changed. data/languages/de.txt holds the German. The system's own
+boxes, file dialogs, notices in the world, and search boxes follow the
+language, too. scripts/language_pictures.py opens every window off screen
+in a language, takes its picture, and lists text not translated or cut off.
+
+#### Languages: the program's text can be shown in another language
+
+[`df8ce44f`](https://github.com/DotairZee/zeetures/commit/df8ce44f74a9f01479dc17389736396d8100d99a)
+
+Text stays English in the program and is translated as Dear ImGui measures
+and draws it, so ids, settings, and saved text do not change. The languages
+are plain text files in data/languages, built in; scripts/languages.py
+collects the English from the source and checks each language against it.
 
 ## Version 0.109.3
 

@@ -1042,6 +1042,24 @@ VERSIONS = [
      "and no longer says \"following a scent\" of creatures who are caring, "
      "sharing, or keeping away from one. Mistakes corrected in the windows, "
      "the tips, and the Help."),
+    ("0.110.0", "549c65f1",
+     "Zeetures now speaks 25 languages: choose yours under File > Preferences "
+     "> Display. No native speaker has checked the translations yet, so "
+     "corrections are very welcome. The Mind Kit shows your tickles and slaps, "
+     "and what each was for, and creatures now take a quick one to be for what "
+     "they have just done. Voices are muffled under water, where talking costs "
+     "a creature breath, and they learn to keep quiet. Once you have unlocked "
+     "the Cryolab, it is active in your new worlds too (a box in Preferences "
+     "turns that off). Choose a World can copy, protect, and delete worlds, "
+     "with a big red warning before anything goes. Click an earned achievement "
+     "to go to its creature. Fixed: creatures swimming out through the shut "
+     "seabed airlock, creatures rescued from the gene splicer vanishing all "
+     "the same, heads floating beside the bodies of mixed breeds, ant queens "
+     "and other critters getting stuck on gently sloping ground, caterpillars "
+     "hanging in the air, swimmers flashing upright as they turned, and "
+     "sleepers sinking into the seabed. The bell tower is louder. Files from "
+     "other people (breeds, COBs, creatures, and worlds) are checked far more "
+     "strictly, so please update before you install any."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
