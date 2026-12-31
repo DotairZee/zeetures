@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Ловец ветра:** выходит наружу, когда сильно дует.
 Quirks learned from life
 	Причуды, приобретённые в жизни
-What teaches each one is in italics.
-	Курсивом указано, после чего появляется каждая.
+The end of each line says what teaches it.
+	В конце каждой строки указано, после чего она появляется.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Боится высоты:** держится подальше от обрывов и высоких мест. После неудачного падения.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

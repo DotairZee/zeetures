@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Goni wiatr:** wychodzi na dwór, gdy mocno wieje.
 Quirks learned from life
 	Dziwactwa wyuczone przez życie
-What teaches each one is in italics.
-	To, co uczy każdego z nich, jest zapisane kursywą.
+The end of each line says what teaches it.
+	Koniec każdego wiersza mówi, co go uczy.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Boi się wysokości:** trzyma się z dala od urwisk i wysokich miejsc. Po paskudnym upadku.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

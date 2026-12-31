@@ -2801,8 +2801,22 @@ Tires quickly
 	Cansa depressa
 Walking tires them sooner.
 	Andar cansa mais cedo.
-({1=} print)
-	(estampa {1})
+(full print)
+	(estampa plena)
+(bold print)
+	(estampa intensa)
+(soft print)
+	(estampa suave)
+(faint print)
+	(estampa tênue)
+so the print is full
+	então a estampa é plena
+so the print is bold
+	então a estampa é intensa
+so the print is soft
+	então a estampa é suave
+so the print is faint
+	então a estampa é tênue
 (one copy)
 	(uma cópia)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Pular esta
 left out: {1}
 	ficou de fora: {1}
-%s (%d breed%s)
-	%s (%d raça%s)
+{1} ({2#} breed)
+	{1} ({2} raça)
+{1} ({2#} breeds)
+	{1} ({2} raças)
 Pick a breed to see it.
 	Escolha uma raça para vê-la.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} cópia. {3}
 {1}: {2} copies. {3}
 	{1}: {2} cópias. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Intensidade da estampa: {1} cópia, então a estampa é {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Intensidade da estampa: {1} cópias, então a estampa é {2}.
+Print depth: {1} copy, {2}.
+	Intensidade da estampa: {1} cópia, {2}.
+Print depth: {1} copies, {2}.
+	Intensidade da estampa: {1} cópias, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Genes de tom (duas cópias de um aparecem): marrom {1}, diluído {2}, vermelho {3}, então o tom é {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

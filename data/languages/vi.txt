@@ -2801,8 +2801,22 @@ Tires quickly
 	Mau mệt
 Walking tires them sooner.
 	Đi bộ mau mệt hơn.
-({1=} print)
-	(vân {1})
+(full print)
+	(vân đầy đủ)
+(bold print)
+	(vân đậm)
+(soft print)
+	(vân nhẹ)
+(faint print)
+	(vân mờ)
+so the print is full
+	nên vân đầy đủ
+so the print is bold
+	nên vân đậm
+so the print is soft
+	nên vân nhẹ
+so the print is faint
+	nên vân mờ
 (one copy)
 	(một bản sao)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Bỏ qua mục này
 left out: {1}
 	bỏ qua: {1}
-%s (%d breed%s)
-	%s (%d giống%.0s)
+{1} ({2#} breed)
+	{1} ({2} giống)
+{1} ({2#} breeds)
+	{1} ({2} giống)
 Pick a breed to see it.
 	Chọn một giống để xem.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} bản sao. {3}
 {1}: {2} copies. {3}
 	{1}: {2} bản sao. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Độ đậm vân: {1} bản sao, nên vân {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Độ đậm vân: {1} bản sao, nên vân {2}.
+Print depth: {1} copy, {2}.
+	Độ đậm vân: {1} bản sao, {2}.
+Print depth: {1} copies, {2}.
+	Độ đậm vân: {1} bản sao, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Gen tông màu (đủ hai bản mới hiện): nâu {1}, pha loãng {2}, đỏ {3}, nên tông màu là {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Đuổi theo gió:** ra ngoài khi gió thổi mạnh.
 Quirks learned from life
 	Nét riêng học được từ cuộc đời
-What teaches each one is in italics.
-	Điều dạy ra mỗi nét được in nghiêng.
+The end of each line says what teaches it.
+	Cuối mỗi dòng cho biết điều gì dạy ra nét đó.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Sợ độ cao:** tránh xa mép vực và chỗ cao. Vì một lần ngã đau.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

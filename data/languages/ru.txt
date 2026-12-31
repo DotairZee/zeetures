@@ -2801,8 +2801,22 @@ Tires quickly
 	Быстро устаёт
 Walking tires them sooner.
 	Ходьба утомляет быстрее.
-({1=} print)
-	(узор: {1})
+(full print)
+	(узор: полный)
+(bold print)
+	(узор: яркий)
+(soft print)
+	(узор: мягкий)
+(faint print)
+	(узор: бледный)
+so the print is full
+	поэтому узор: полный
+so the print is bold
+	поэтому узор: яркий
+so the print is soft
+	поэтому узор: мягкий
+so the print is faint
+	поэтому узор: бледный
 (one copy)
 	(одна копия)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Пропустить эту
 left out: {1}
 	пропущено: {1}
-%s (%d breed%s)
-	%s (пород: %d%.0s)
+{1} ({2#} breed)
+	{1} ({2} {2?порода|породы|пород})
+{1} ({2#} breeds)
+	{1} ({2} {2?порода|породы|пород})
 Pick a breed to see it.
 	Выберите породу, чтобы увидеть её.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: копий — {2}. {3}
 {1}: {2} copies. {3}
 	{1}: копий — {2}. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Глубина узора: копий — {1}, поэтому узор: {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Глубина узора: копий — {1}, поэтому узор: {2}.
+Print depth: {1} copy, {2}.
+	Глубина узора: копий — {1}, {2}.
+Print depth: {1} copies, {2}.
+	Глубина узора: копий — {1}, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Гены тона (проявляются при двух копиях): коричневый — {1}, разбавленный — {2}, красный — {3}, поэтому тон: {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

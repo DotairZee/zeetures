@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Rincorre il vento:** esce quando tira forte.
 Quirks learned from life
 	Vezzi imparati dalla vita
-What teaches each one is in italics.
-	In corsivo è indicato che cosa insegna ciascuno.
+The end of each line says what teaches it.
+	La fine di ogni riga dice che cosa lo insegna.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Paura dell'altezza:** si tiene lontana da sporgenze e posti alti. Da una brutta caduta.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

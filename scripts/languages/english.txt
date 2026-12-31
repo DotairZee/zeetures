@@ -1441,7 +1441,6 @@ Slow to learn words
 They need to hear a word more often to learn it.
 Tires quickly
 Walking tires them sooner.
-({1=} print)
 (one copy)
 (two copies)
 (hidden by albino)
@@ -1450,6 +1449,14 @@ Walking tires them sooner.
 {1} (dominant, {2} copy)
 {1} (dominant, {2} copies)
 no variants
+(full print)
+(bold print)
+(soft print)
+(faint print)
+so the print is full
+so the print is bold
+so the print is soft
+so the print is faint
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
@@ -4435,7 +4442,8 @@ Point it at {1} (slot {2})
 Install
 Skip This One
 left out: {1}
-%s (%d breed%s)
+{1} ({2#} breed)
+{1} ({2#} breeds)
 Pick a breed to see it.
 Installed in your data folder, in place of the game's
 Installed in your data folder
@@ -5779,8 +5787,8 @@ Their genes: the usual coats of their breeds.
 Their genes: {1}.
 {1}: {2} copy. {3}
 {1}: {2} copies. {3}
-Print depth: {1} copy, so the print is {2=}.
-Print depth: {1} copies, so the print is {2=}.
+Print depth: {1} copy, {2}.
+Print depth: {1} copies, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 {1}\nA creature has two copies of each colour gene, one from each parent.
 Carries recessive {1}: unseen, but their young may show it.

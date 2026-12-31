@@ -2801,8 +2801,22 @@ Tires quickly
 	Κουράζεται γρήγορα
 Walking tires them sooner.
 	Το περπάτημα το κουράζει πιο γρήγορα.
-({1=} print)
-	(στάμπα {1})
+(full print)
+	(στάμπα: πλήρης)
+(bold print)
+	(στάμπα: έντονη)
+(soft print)
+	(στάμπα: απαλή)
+(faint print)
+	(στάμπα: αχνή)
+so the print is full
+	άρα η στάμπα είναι πλήρης
+so the print is bold
+	άρα η στάμπα είναι έντονη
+so the print is soft
+	άρα η στάμπα είναι απαλή
+so the print is faint
+	άρα η στάμπα είναι αχνή
 (one copy)
 	(ένα αντίγραφο)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Παράλειψη αυτής
 left out: {1}
 	έμειναν έξω: {1}
-%s (%d breed%s)
-	%s (φυλές: %d)
+{1} ({2#} breed)
+	{1} ({2} φυλή)
+{1} ({2#} breeds)
+	{1} ({2} φυλές)
 Pick a breed to see it.
 	Διάλεξε μια φυλή για να τη δεις.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} αντίγραφο. {3}
 {1}: {2} copies. {3}
 	{1}: {2} αντίγραφα. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Ένταση στάμπας: {1} αντίγραφο, άρα η στάμπα είναι {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Ένταση στάμπας: {1} αντίγραφα, άρα η στάμπα είναι {2}.
+Print depth: {1} copy, {2}.
+	Ένταση στάμπας: {1} αντίγραφο, {2}.
+Print depth: {1} copies, {2}.
+	Ένταση στάμπας: {1} αντίγραφα, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Γονίδια τόνου (φαίνεται όταν υπάρχουν δύο αντίγραφα): καφέ {1}, αραιωμένο {2}, κόκκινο {3}, άρα ο τόνος είναι {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

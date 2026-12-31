@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Windjager:** gaat naar buiten als het hard waait.
 Quirks learned from life
 	Trekjes die het leven leert
-What teaches each one is in italics.
-	Wat elk trekje aanleert, staat cursief.
+The end of each line says what teaches it.
+	Aan het eind van elke regel staat wat het aanleert.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Hoogtevrees:** blijft weg van randen en hoge plekken. Sinds een lelijke val.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

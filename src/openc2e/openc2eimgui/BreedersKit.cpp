@@ -2945,7 +2945,7 @@ void BreedsPage() {
 			n += b.group() == sp;
 		if (n == 0)
 			continue;
-		if (!ImGui::TreeNodeEx(BreedSpeciesName(sp), ImGuiTreeNodeFlags_DefaultOpen, "%s (%d breed%s)", BreedSpeciesName(sp), n, n == 1 ? "" : "s"))
+		if (!ImGui::TreeNodeEx(BreedSpeciesName(sp), ImGuiTreeNodeFlags_DefaultOpen, "%s", fmt::format("{} ({} breed{})", BreedSpeciesName(sp), (int)n, n == 1 ? "" : "s").c_str()))
 			continue;
 		// in order of slot letter (breeds filed in other picture sets among
 		// them; two may share a letter from different sets)

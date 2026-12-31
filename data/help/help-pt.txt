@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Caça o vento:** sai quando está ventando forte.
 Quirks learned from life
 	Manias aprendidas com a vida
-What teaches each one is in italics.
-	O que ensina cada uma está em itálico.
+The end of each line says what teaches it.
+	O fim de cada linha diz o que a ensina.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Medo de altura:** mantém distância de beiradas e de lugares altos. Desde um tombo feio.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

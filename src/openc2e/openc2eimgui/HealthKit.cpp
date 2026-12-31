@@ -565,7 +565,8 @@ static void BodyPage() {
 			tip += fmt::format("{}{}: {} cop{}. {}", tip.empty() ? "" : "\n", l.name, n, n == 1 ? "y" : "ies", l.description);
 			if (std::string(l.key) == "speckled") { // (its boldness, from print depth too)
 				const int d = Heredity::copies(mon, "printdepth");
-				tip += fmt::format("\nPrint depth: {} cop{}, so the print is {}.", d, d == 1 ? "y" : "ies", Heredity::Morphs::printWord(Heredity::Morphs::printStrength(mon)));
+				const char* const look = Heredity::Morphs::printIs(Heredity::Morphs::printStrength(mon));
+				tip += fmt::format("\nPrint depth: {} cop{}, {}.", d, d == 1 ? "y" : "ies", look);
 			}
 			if (std::string(l.key) == "monochrome") // (its tone, from the tone genes)
 				tip += fmt::format("\nTone genes (two copies of one show): brown {}, dilute {}, red {}, so the tone is {}.", Heredity::copies(mon, "tonebrown"),

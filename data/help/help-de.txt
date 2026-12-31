@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Windjäger:** geht hinaus, wenn es kräftig weht.
 Quirks learned from life
 	Marotten, die das Leben lehrt
-What teaches each one is in italics.
-	Wodurch jede erlernt wird, steht kursiv dahinter.
+The end of each line says what teaches it.
+	Am Ende jeder Zeile steht, wodurch sie erlernt wird.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Höhenangst:** hält Abstand von Kanten und meidet hohe Orte. Seit einem schlimmen Sturz.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

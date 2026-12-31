@@ -1,5 +1,6 @@
 // A language's texts and how a shown text is found among them (UiLanguage.h)
 
+#include "PixelText.h"
 #include "UiLanguage.h"
 
 #include <algorithm>
@@ -302,8 +303,9 @@ struct Catalogue::Impl {
 				if (!far && std::any_of(got.begin(), got.end(), [](std::string_view g) { return acrossSentences(g); }))
 					continue;
 				// (a small word between two places, "{1} the {2}", holds them
-				// together only within one part of a sentence)
-				if (t.letters < 6 && t.free > 1 && (t.from.back().slot || t.from.back().text.back() != '.') && std::any_of(got.begin(), got.end(), [](std::string_view g) { return g.find(", ") != g.npos || g.find(": ") != g.npos || g.find("; ") != g.npos; }))
+				// together only within one part of a sentence; so does one after
+				// a place, "{1} more", which is not said of a whole list)
+				if (t.letters < 6 && (t.free > 1 || (t.from.front().slot && t.free == 1)) && (t.from.back().slot || t.from.back().text.back() != '.') && std::any_of(got.begin(), got.end(), [](std::string_view g) { return g.find(", ") != g.npos || g.find(": ") != g.npos || g.find("; ") != g.npos; }))
 					continue;
 				int known = t.letters;
 				std::string text = fill(t, got, window, memo, depth, known);
@@ -376,6 +378,18 @@ struct Catalogue::Impl {
 
 	// a list, a heading and what follows it: only when every part is known
 	// (half a sentence is no sentence), but for ": " and "; "
+	// a word that joins two others: none between Chinese and Japanese ones, and
+	// the Arabic "and" is written on to the word after it
+	static bool wideLetter(char32_t c) { return (c >= 0x2E80 && c < 0xA000) || (c >= 0xFF01 && c < 0xFFE7); }
+	static bool blankBefore(const std::string& word) {
+		const char32_t c = word.empty() ? 0 : PixelText::decode(word).front();
+		return !wideLetter(c) && (c >= 0x80 ? c != 0x060C : std::isalpha((int)c) != 0); // (but none before a comma)
+	}
+	static bool blankAfter(const std::string& word) {
+		const char32_t c = word.empty() ? 0 : PixelText::decode(word).back();
+		return !wideLetter(c) && c != 0x0648;
+	}
+
 	void byPieces(std::string_view s, std::string_view sep, std::string_view window, Memo& memo, int depth, Found& best) const {
 		if (s.find(sep) == std::string_view::npos)
 			return;
@@ -393,9 +407,24 @@ struct Catalogue::Impl {
 			if (next == std::string_view::npos)
 				break;
 			// (" and " by "and", ", and " by ", and": with a comma or without)
+			// (", and 9 more": a text of its own, "and {1} more", with the
+			// comma this language has there)
+			if (sep == ", and ") {
+				const std::string_view rest = s.substr(next + 2);
+				const std::string* joint = exactly(", and", window);
+				if (joint && !joint->empty() && rest.find(", ") == std::string_view::npos)
+					if (Found last = search(rest, window, memo, depth + 1); last.known >= last.letters && !last.text.empty()) {
+						const std::u32string j = PixelText::decode(*joint), l = PixelText::decode(last.text);
+						const bool comma = j[0] == ',' || j[0] == 0x060C || j[0] == 0x3001 || j[0] == 0xFF0C;
+						text += comma ? PixelText::encode(j.substr(0, 1)) : wideLetter(l[0]) ? "\uFF0C" : "";
+						text += (wideLetter(l[0]) ? "" : " ") + last.text;
+						known += last.known;
+						break;
+					}
+			}
 			const std::string_view word = lettersIn(sep) ? sep.substr(sep[0] == ' ', sep.size() - 1 - (sep[0] == ' ')) : std::string_view();
 			if (const std::string* w = word.empty() ? nullptr : exactly(word, window))
-				text += (std::isalpha((unsigned char)(*w)[0]) ? " " : "") + *w + " ", known += lettersIn(sep);
+				text += (blankBefore(*w) ? " " : "") + *w + (blankAfter(*w) ? " " : ""), known += lettersIn(sep);
 			else
 				text += sep;
 			at = next + sep.size();

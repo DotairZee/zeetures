@@ -2801,8 +2801,22 @@ Tires quickly
 	Швидка втомлюваність
 Walking tires them sooner.
 	Від ходьби втомлюється швидше.
-({1=} print)
-	(візерунок: {1})
+(full print)
+	(візерунок: повний)
+(bold print)
+	(візерунок: яскравий)
+(soft print)
+	(візерунок: ніжний)
+(faint print)
+	(візерунок: блідий)
+so the print is full
+	тож візерунок: повний
+so the print is bold
+	тож візерунок: яскравий
+so the print is soft
+	тож візерунок: ніжний
+so the print is faint
+	тож візерунок: блідий
 (one copy)
 	(одна копія)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Пропустити цю
 left out: {1}
 	пропущено: {1}
-%s (%d breed%s)
-	%s (порід: %d%.0s)
+{1} ({2#} breed)
+	{1} ({2} {2?порода|породи|порід})
+{1} ({2#} breeds)
+	{1} ({2} {2?порода|породи|порід})
 Pick a breed to see it.
 	Виберіть породу, щоб побачити її.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: копій: {2}. {3}
 {1}: {2} copies. {3}
 	{1}: копій: {2}. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Глибина візерунка: копій: {1}, тож візерунок {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Глибина візерунка: копій: {1}, тож візерунок {2}.
+Print depth: {1} copy, {2}.
+	Глибина візерунка: копій: {1}, {2}.
+Print depth: {1} copies, {2}.
+	Глибина візерунка: копій: {1}, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Гени тону (проявляються з двома копіями): коричневий {1}, ослаблений {2}, рудий {3}, тож тон: {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

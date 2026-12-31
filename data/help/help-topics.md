@@ -780,7 +780,7 @@ A fear is learned from a fright, and wears off if nothing comes of it for long e
 
 ### Quirks learned from life
 
-What teaches each one is in italics.
+The end of each line says what teaches it.
 
 - **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 - **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

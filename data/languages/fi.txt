@@ -2801,8 +2801,22 @@ Tires quickly
 	Väsyy nopeasti
 Walking tires them sooner.
 	Kävely väsyttää nopeammin.
-({1=} print)
-	({1} kuvio)
+(full print)
+	(täysi kuvio)
+(bold print)
+	(voimakas kuvio)
+(soft print)
+	(pehmeä kuvio)
+(faint print)
+	(heikko kuvio)
+so the print is full
+	joten kuvio on täysi
+so the print is bold
+	joten kuvio on voimakas
+so the print is soft
+	joten kuvio on pehmeä
+so the print is faint
+	joten kuvio on heikko
 (one copy)
 	(yksi kopio)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Ohita tämä
 left out: {1}
 	jätetty pois: {1}
-%s (%d breed%s)
-	%s (rodut: %d%.0s)
+{1} ({2#} breed)
+	{1} ({2} rotu)
+{1} ({2#} breeds)
+	{1} ({2} rotua)
 Pick a breed to see it.
 	Valitse rotu nähdäksesi sen.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} kopio. {3}
 {1}: {2} copies. {3}
 	{1}: {2} kopiota. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Kuvion syvyys: {1} kopio, joten kuvio on {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Kuvion syvyys: {1} kopiota, joten kuvio on {2}.
+Print depth: {1} copy, {2}.
+	Kuvion syvyys: {1} kopio, {2}.
+Print depth: {1} copies, {2}.
+	Kuvion syvyys: {1} kopiota, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Sävygeenit (näkyy, kun niitä on kaksi kopiota): ruskea {1}, laimennus {2}, punainen {3}, joten sävy on {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

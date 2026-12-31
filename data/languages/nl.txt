@@ -2801,8 +2801,22 @@ Tires quickly
 	Snel moe
 Walking tires them sooner.
 	Wordt sneller moe van lopen.
-({1=} print)
-	({1}-patroon)
+(full print)
+	(vol patroon)
+(bold print)
+	(krachtig patroon)
+(soft print)
+	(zacht patroon)
+(faint print)
+	(zwak patroon)
+so the print is full
+	dus het patroon is vol
+so the print is bold
+	dus het patroon is krachtig
+so the print is soft
+	dus het patroon is zacht
+so the print is faint
+	dus het patroon is zwak
 (one copy)
 	(één kopie)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Dit overslaan
 left out: {1}
 	weggelaten: {1}
-%s (%d breed%s)
-	%s (%d rastype%s)
+{1} ({2#} breed)
+	{1} ({2} ras)
+{1} ({2#} breeds)
+	{1} ({2} rassen)
 Pick a breed to see it.
 	Kies een ras om het te zien.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} kopie. {3}
 {1}: {2} copies. {3}
 	{1}: {2} kopieën. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Patroondiepte: {1} kopie, dus het patroon is {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Patroondiepte: {1} kopieën, dus het patroon is {2}.
+Print depth: {1} copy, {2}.
+	Patroondiepte: {1} kopie, {2}.
+Print depth: {1} copies, {2}.
+	Patroondiepte: {1} kopieën, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Tintgenen (pas zichtbaar met twee kopieën): bruin {1}, verdund {2}, rood {3}, dus de tint is {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

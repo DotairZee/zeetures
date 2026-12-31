@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Pengejar angin:** keluar saat angin bertiup kencang.
 Quirks learned from life
 	Keunikan yang dipelajari dari hidup
-What teaches each one is in italics.
-	Apa yang mengajarkan masing-masing ditulis dengan huruf miring.
+The end of each line says what teaches it.
+	Akhir setiap baris menyebutkan apa yang mengajarkannya.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Takut ketinggian:** menjaga jarak dari tepian, dan menghindari tempat tinggi. Karena pernah jatuh parah.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

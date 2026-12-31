@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Tuulen jahtaaja:** lähtee ulos, kun tuulee kovaa.
 Quirks learned from life
 	Elämästä opitut oikut
-What teaches each one is in italics.
-	Kursiivilla kerrotaan, mikä kunkin opettaa.
+The end of each line says what teaches it.
+	Kunkin rivin lopussa kerrotaan, mikä sen opettaa.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Korkeanpaikankammo:** pysyy kaukana reunoista eikä mene korkeille paikoille. Pahan putoamisen jälkeen.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

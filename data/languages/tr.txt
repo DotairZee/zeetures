@@ -2801,8 +2801,22 @@ Tires quickly
 	Çabuk yorulur
 Walking tires them sooner.
 	Yürümek onu daha çabuk yorar.
-({1=} print)
-	({1} deseni)
+(full print)
+	(tam desen)
+(bold print)
+	(belirgin desen)
+(soft print)
+	(yumuşak desen)
+(faint print)
+	(soluk desen)
+so the print is full
+	bu yüzden desen tam
+so the print is bold
+	bu yüzden desen belirgin
+so the print is soft
+	bu yüzden desen yumuşak
+so the print is faint
+	bu yüzden desen soluk
 (one copy)
 	(tek kopya)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Bunu atla
 left out: {1}
 	dışarıda bırakılan: {1}
-%s (%d breed%s)
-	%s (ırk: %d%.0s)
+{1} ({2#} breed)
+	{1} ({2} ırk)
+{1} ({2#} breeds)
+	{1} ({2} ırk)
 Pick a breed to see it.
 	Görmek için bir ırk seç.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} kopya. {3}
 {1}: {2} copies. {3}
 	{1}: {2} kopya. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Desen derinliği: {1} kopya, bu yüzden desen {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Desen derinliği: {1} kopya, bu yüzden desen {2}.
+Print depth: {1} copy, {2}.
+	Desen derinliği: {1} kopya, {2}.
+Print depth: {1} copies, {2}.
+	Desen derinliği: {1} kopya, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Ton genleri (birinin görünmesi için iki kopya gerekir): kahverengi {1}, seyreltik {2}, kızıl {3}, bu yüzden ton {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

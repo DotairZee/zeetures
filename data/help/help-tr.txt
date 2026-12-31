@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Rüzgâr kovalar:** rüzgâr sert eserken dışarı çıkar.
 Quirks learned from life
 	Hayattan öğrenilen huylar
-What teaches each one is in italics.
-	Her birini neyin öğrettiği italik yazılmıştır.
+The end of each line says what teaches it.
+	Her satırın sonunda, onu neyin öğrettiği yazar.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Yükseklik korkusu:** çıkıntılardan ve yüksek yerlerden uzak durur. Kötü bir düşüşten beri.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

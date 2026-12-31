@@ -2801,8 +2801,22 @@ Tires quickly
 	Bliver hurtigt træt
 Walking tires them sooner.
 	Bliver hurtigere træt af at gå.
-({1=} print)
-	({1}-mønster)
+(full print)
+	(fuldt mønster)
+(bold print)
+	(kraftigt mønster)
+(soft print)
+	(blødt mønster)
+(faint print)
+	(svagt mønster)
+so the print is full
+	så mønstret er fuldt
+so the print is bold
+	så mønstret er kraftigt
+so the print is soft
+	så mønstret er blødt
+so the print is faint
+	så mønstret er svagt
 (one copy)
 	(én kopi)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Spring denne over
 left out: {1}
 	udeladt: {1}
-%s (%d breed%s)
-	%s (racer: %d%.0s)
+{1} ({2#} breed)
+	{1} ({2} race)
+{1} ({2#} breeds)
+	{1} ({2} racer)
 Pick a breed to see it.
 	Vælg en race for at se den.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} kopi. {3}
 {1}: {2} copies. {3}
 	{1}: {2} kopier. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Mønsterdybde: {1} kopi, så mønstret er {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Mønsterdybde: {1} kopier, så mønstret er {2}.
+Print depth: {1} copy, {2}.
+	Mønsterdybde: {1} kopi, {2}.
+Print depth: {1} copies, {2}.
+	Mønsterdybde: {1} kopier, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Tonegener (to kopier af ét viser sig): brun {1}, dæmpet {2}, rød {3}, så tonen er {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

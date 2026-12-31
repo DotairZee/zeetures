@@ -2801,8 +2801,22 @@ Tires quickly
 	Ermüdet schnell
 Walking tires them sooner.
 	Laufen ermüdet es früher.
-({1=} print)
-	(Zeichnung: {1})
+(full print)
+	(Zeichnung: voll)
+(bold print)
+	(Zeichnung: kräftig)
+(soft print)
+	(Zeichnung: zart)
+(faint print)
+	(Zeichnung: schwach)
+so the print is full
+	also ist das Muster voll
+so the print is bold
+	also ist das Muster kräftig
+so the print is soft
+	also ist das Muster zart
+so the print is faint
+	also ist das Muster schwach
 (one copy)
 	(eine Kopie)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Diese überspringen
 left out: {1}
 	ausgelassen: {1}
-%s (%d breed%s)
-	%s (%d Rasse%s)
+{1} ({2#} breed)
+	{1} ({2} Rasse)
+{1} ({2#} breeds)
+	{1} ({2} Rassen)
 Pick a breed to see it.
 	Wähle eine Rasse, um sie anzusehen.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} Kopie. {3}
 {1}: {2} copies. {3}
 	{1}: {2} Kopien. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Mustertiefe: {1} Kopie, also ist das Muster {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Mustertiefe: {1} Kopien, also ist das Muster {2}.
+Print depth: {1} copy, {2}.
+	Mustertiefe: {1} Kopie, {2}.
+Print depth: {1} copies, {2}.
+	Mustertiefe: {1} Kopien, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Tongene (zwei Kopien eines Gens zeigen sich): braun {1}, verdünnt {2}, rot {3}, also ist der Ton {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

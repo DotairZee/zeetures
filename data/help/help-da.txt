@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Vindjæger:** går ud, når det blæser kraftigt.
 Quirks learned from life
 	Særheder, som livet lærer dem
-What teaches each one is in italics.
-	Det, der lærer væsnet hver enkelt, står med kursiv.
+The end of each line says what teaches it.
+	I slutningen af hver linje står der, hvad der lærer væsnet den.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Højdeskræk:** holder sig fra afsatser og væk fra høje steder. Siden et slemt fald.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

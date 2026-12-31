@@ -274,7 +274,7 @@ std::vector<std::string> shownNames(const std::string& moniker, const char* grou
 			continue;
 		std::string name = l.dominance == PARTIAL && n == 1 && l.partName ? l.partName : l.name;
 		if (std::string(l.key) == "speckled")
-			name += fmt::format(" ({} print)", Morphs::printWord(Morphs::printStrength(moniker)));
+			name += Morphs::printNote(Morphs::printStrength(moniker));
 		if (std::string(l.key) == "monochrome")
 			name += fmt::format(" ({})", Morphs::toneOf(moniker).key);
 		if (std::string(l.key) == "starfreckle")
@@ -672,8 +672,13 @@ float printStrength(const std::string& moniker) {
 	return levels[std::clamp(print + copies(moniker, "printdepth"), 1, 4) - 1];
 }
 
-const char* printWord(float k) {
-	return k >= 0.75f ? "full" : k >= 0.6f ? "bold" : k >= 0.45f ? "soft" : "faint";
+// (whole texts, for the other languages: "bold" alone is a temperament there)
+const char* printNote(float k) {
+	return k >= 0.75f ? " (full print)" : k >= 0.6f ? " (bold print)" : k >= 0.45f ? " (soft print)" : " (faint print)";
+}
+
+const char* printIs(float k) {
+	return k >= 0.75f ? "so the print is full" : k >= 0.6f ? "so the print is bold" : k >= 0.45f ? "so the print is soft" : "so the print is faint";
 }
 
 bool anyShown(const std::string& moniker) {

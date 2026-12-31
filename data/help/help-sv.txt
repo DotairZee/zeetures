@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Vindjägare:** går ut när det blåser hårt.
 Quirks learned from life
 	Egenheter som livet lär ut
-What teaches each one is in italics.
-	Det som lär ut var och en står i kursiv stil.
+The end of each line says what teaches it.
+	I slutet av varje rad står vad som lär ut det.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Höjdrädd:** håller sig borta från avsatser och höga ställen. Sedan ett svårt fall.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

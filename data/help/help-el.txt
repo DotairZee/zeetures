@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Κυνηγάει τον άνεμο:** βγαίνει έξω όταν φυσάει δυνατά.
 Quirks learned from life
 	Παραξενιές που μαθαίνονται από τη ζωή
-What teaches each one is in italics.
-	Με πλάγια γραφή φαίνεται τι διδάσκει την καθεμία.
+The end of each line says what teaches it.
+	Στο τέλος κάθε γραμμής φαίνεται τι τη διδάσκει.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Φοβάται τα ύψη:** μένει μακριά από προεξοχές και ψηλά μέρη. Από τότε που έφαγε μια άσχημη πτώση.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

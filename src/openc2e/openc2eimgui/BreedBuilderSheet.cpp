@@ -7,7 +7,9 @@
 
 #include "BreedBuilderInternal.h"
 #include "Breeds.h"
+#include "ImGuiUtils.h"
 #include "PixelText.h"
+#include "UiLanguage.h"
 #include "creatures/BreedSlots.h"
 #include "fileformats/pngImage.h"
 
@@ -45,12 +47,37 @@ void Fill(Pic& p, int x0, int y0, int w, int h, const Colour& c) {
 			Put(p, x, y, c);
 }
 
+// the words on a sheet, in the player's language (or in English, to know
+// again a sheet saved while the program was: TakeSheet)
+bool s_inEnglish = false;
+std::string Said(const std::string& english) {
+	return s_inEnglish ? english : UiLanguage::shown(english, "Breed Builder");
+}
+
+// (Hebrew, Arabic, and Thai are not in that font)
+bool Letter(char32_t letter, PixelText::Glyph& g) {
+	return PixelText::fontGlyph("fusion-12.zpf", letter, g) || (letter >= 0x80 && letter != 0x200B && PixelText::uiGlyph(letter, g));
+}
+
+std::u32string AsLaid(const std::string& text) {
+	const std::u32string letters = PixelText::decode(text);
+	return PixelText::lettersRun(text) > 0 ? PixelText::lineOrder(PixelText::joined(letters), true) : letters;
+}
+
+int WriteWidth(const std::string& text, int zoom) {
+	int w = 0;
+	for (char32_t letter : AsLaid(text))
+		if (PixelText::Glyph g; Letter(letter, g))
+			w += g.advance * zoom;
+	return w;
+}
+
 void Write(Pic& p, int x, int y, const std::string& text, int zoom, const Colour& c) {
 	int ascent = 11, descent = 2;
 	PixelText::fontLine("fusion-12.zpf", ascent, descent);
-	for (char32_t letter : PixelText::decode(text)) {
+	for (char32_t letter : AsLaid(text)) {
 		PixelText::Glyph g;
-		if (!PixelText::fontGlyph("fusion-12.zpf", letter, g))
+		if (!Letter(letter, g))
 			continue;
 		for (int gy = 0; gy < g.height && g.bits; gy++)
 			for (int gx = 0; gx < g.width; gx++)
@@ -58,6 +85,14 @@ void Write(Pic& p, int x, int y, const std::string& text, int zoom, const Colour
 					Fill(p, x + (g.xoff + gx) * zoom, y + (ascent + g.top + gy) * zoom, zoom, zoom, c);
 		x += g.advance * zoom;
 	}
+}
+
+// on the drawing sheet, in letters twice their size; in another language, in
+// small ones where there is no room for those
+void WriteSaid(Pic& p, int x, int y, const std::string& english, int room) {
+	const std::string text = Said(english);
+	const bool small = text != english && WriteWidth(text, 2) > room;
+	Write(p, x, y + (small ? 7 : 0), text, small ? 1 : 2, INK);
 }
 
 void Dot(Pic& p, Pt at, const Colour& c) {
@@ -94,8 +129,8 @@ Sheet LayOutSheet(const std::array<SheetShape, 14>& shapes, const std::string& t
 	Sheet s;
 	s.pic = NewPic(SHEET_W, SHEET_H);
 	Fill(s.pic, 0, 0, SHEET_W, SHEET_H, PAPER);
-	Write(s.pic, 14, 10, title, 2, INK);
-	Write(s.pic, 14, 46, filled ? std::string("Paint over them where they are, or trace them on a layer above this one and save both. Each part turns where it did: keep it in its place.") : fmt::format("Draw over the grey, facing {}, dots and all. The dots are where parts join: gold the one before, blue the next. {}", view == 8 ? "you" : view == 9 ? "away" : "right", view ? "Any part can be left as it is." : "A part left as it is stays undrawn."), 2, INK);
+	WriteSaid(s.pic, 14, 10, title, SHEET_W - 28 - (filled ? 40 * 8 : 0)); // (the marks: WriteMark)
+	WriteSaid(s.pic, 14, 46, filled ? std::string("Paint over them where they are, or trace them on a layer above this one and save both. Each part turns where it did: keep it in its place.") : fmt::format("Draw over the grey, facing {}, dots and all. The dots are where parts join: gold the one before, blue the next. {}", view == 8 ? "you" : view == 9 ? "away" : "right", view ? "Any part can be left as it is." : "A part left as it is stays undrawn."), SHEET_W - 28);
 	int widest = 1, highest = 1;
 	for (auto& q : shapes)
 		widest = std::max(widest, q.pic.w), highest = std::max(highest, q.pic.h);
@@ -106,13 +141,13 @@ Sheet LayOutSheet(const std::array<SheetShape, 14>& shapes, const std::string& t
 			int line = y + 14;
 			using Lines = std::array<const char*, 9>;
 			for (const char* t : filled ? Lines{"One face is enough:", "neutral, eyes open.", "", "A place left empty is", view ? "not drawn from here." : "a part not drawn.", "", "Keep the size and", "the shape of this", "whole picture."} : view ? Lines{"One face is enough:", "neutral, eyes open.", "", "A part left as it is", "shows its side view.", "", "Keep the size and", "the shape of this", "whole picture."} : Lines{"One face is enough:", "neutral, eyes open.", "", "Leave both tail", "places for no tail.", "", "Keep the size and", "the shape of this", "whole picture."})
-				Write(s.pic, x + 20, line, t, 2, INK), line += 30;
+				WriteSaid(s.pic, x + 20, line, t, CELL_W - 24), line += 30;
 			break;
 		}
 		const int part = CELLS[i];
 		s.cells[part] = {x, y, CELL_W, CELL_H};
 		Fill(s.pic, x, y, CELL_W, CELL_H, PLACE);
-		Write(s.pic, x + 10, y + 3, SheetPartName(part, view), 2, INK);
+		WriteSaid(s.pic, x + 10, y + 3, SheetPartName(part, view), CELL_W - 20);
 		const SheetShape& q = shapes[part];
 		const int joints = JointCount(part);
 		std::vector<Pt>& dots = s.dots[part];
@@ -515,6 +550,22 @@ int TakeSheet(const Pic& given, int& view, std::string& msg) {
 			if (b.slot != s_proj.refSlot)
 				closer(b.slot, facing);
 	}
+	// (saved while the program was in English: its words are not a drawing)
+	if (UiLanguage::current() != "en") {
+		Pic withWords;
+		Sheet plain;
+		s_inEnglish = true;
+		if (marked)
+			withWords = FilledSheet(mark, plain);
+		else
+			plain = SheetOf(s_proj.species, guide, view);
+		s_inEnglish = false;
+		if (const float l = SheetLikeness(sheet, plain); l > SheetLikeness(sheet, best)) {
+			best = std::move(plain), filled = std::move(withWords);
+			if (!marked)
+				like = l;
+		}
+	}
 	size_t clear = 0;
 	for (size_t i = 3; i < sheet.px.size(); i += 4)
 		clear += sheet.px[i] < 32;
@@ -611,19 +662,15 @@ int TakeSheet(const Pic& given, int& view, std::string& msg) {
 // ---- the sprite sheet: every picture that matters on one page ----
 
 namespace {
-int WriteWidth(const std::string& text, int zoom) {
-	int w = 0;
-	for (char32_t letter : PixelText::decode(text))
-		if (PixelText::Glyph g; PixelText::fontGlyph("fusion-12.zpf", letter, g))
-			w += g.advance * zoom;
-	return w;
-}
 // ("Upper arm, near" in two lines)
-std::vector<std::string> InLines(const std::string& name) {
-	const size_t comma = name.find(", ");
-	if (comma == std::string::npos)
-		return {name};
-	return {name.substr(0, comma), name.substr(comma + 2)};
+std::vector<std::string> InLines(const std::string& english) {
+	// (a view: "Back" alone is the button that goes back)
+	const std::string name = Said(english == "Back" && UiLanguage::current() != "en" ? "Back view" : english);
+	if (english.find(", ") != std::string::npos)
+		for (const char* comma : {", ", "\u060C ", "\u3001", "\uFF0C"}) // (the Arabic, Japanese, and Chinese ones)
+			if (const size_t at = name.find(comma); at != std::string::npos)
+				return {name.substr(0, at), name.substr(at + std::string_view(comma).size())};
+	return {name};
 }
 } // namespace
 
@@ -775,15 +822,18 @@ Pic LayOutSprites(const std::string& title, const std::vector<SpriteBlock>& bloc
 	if (labels) {
 		wide = std::max(wide, HEADER * 8 * square);
 		// (the words at the top, in as many lines as they need)
-		std::string say = title;
+		std::string say = Said(title);
 		if (info)
-			say += ". To change them: paint over any picture on grey, in its place, and bring the sheet back in to the Breed Builder.";
+			say += Said(". To change them: paint over any picture on grey, in its place, and bring the sheet back in to the Breed Builder.");
 		std::string now;
 		std::stringstream words(say);
 		for (std::string word; words >> word;) {
-			if (!now.empty() && WriteWidth(now + " " + word, text) > wide)
-				notes.push_back(now), now.clear();
-			now += (now.empty() ? "" : " ") + word;
+			const char* blank = " ";
+			for (auto& part : ImGuiUtils::BreakableParts(word)) { // (Chinese, Japanese, and Thai have no blanks)
+				if (!now.empty() && WriteWidth(now + blank + part, text) > wide)
+					notes.push_back(now), now.clear();
+				now += (now.empty() ? "" : blank) + part, blank = "";
+			}
 		}
 		notes.push_back(now);
 		high += (int)notes.size() * line + apart;
@@ -859,7 +909,7 @@ Pic LayOutSprites(const std::string& title, const std::vector<SpriteBlock>& bloc
 	page.h += foot;
 	page.px.resize(size_t(page.w) * page.h * 4);
 	Fill(page, 0, page.h - foot, page.w, foot, PAPER);
-	Write(page, edge, page.h - edge - rows * square - note + 2 * text, "Leave these squares as they are: they tell the Builder where the parts join.", text, INK);
+	Write(page, edge, page.h - edge - rows * square - note + 2 * text, Said("Leave these squares as they are: they tell the Builder where the parts join."), text, INK);
 	for (size_t i = 0; i < code.size() * 8; i++)
 		if ((uint8_t)code[i / 8] >> (i % 8) & 1)
 			Fill(page, edge + int(i % across) * square, page.h - edge - (int(i / across) + 1) * square, square, square, INK);

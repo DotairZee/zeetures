@@ -2801,8 +2801,22 @@ Tires quickly
 	Cepat lelah
 Walking tires them sooner.
 	Berjalan membuatnya lebih cepat lelah.
-({1=} print)
-	(corak {1})
+(full print)
+	(corak penuh)
+(bold print)
+	(corak tegas)
+(soft print)
+	(corak lembut)
+(faint print)
+	(corak samar)
+so the print is full
+	jadi coraknya penuh
+so the print is bold
+	jadi coraknya tegas
+so the print is soft
+	jadi coraknya lembut
+so the print is faint
+	jadi coraknya samar
 (one copy)
 	(satu salinan)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Lewati yang ini
 left out: {1}
 	dilewati: {1}
-%s (%d breed%s)
-	%s (%d ras%.0s)
+{1} ({2#} breed)
+	{1} ({2} ras)
+{1} ({2#} breeds)
+	{1} ({2} ras)
 Pick a breed to see it.
 	Pilih ras untuk melihatnya.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} salinan. {3}
 {1}: {2} copies. {3}
 	{1}: {2} salinan. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Ketegasan corak: {1} salinan, jadi coraknya {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Ketegasan corak: {1} salinan, jadi coraknya {2}.
+Print depth: {1} copy, {2}.
+	Ketegasan corak: {1} salinan, {2}.
+Print depth: {1} copies, {2}.
+	Ketegasan corak: {1} salinan, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Gen rona (dua salinan yang sama baru tampak): cokelat {1}, pudar {2}, merah {3}, jadi ronanya {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

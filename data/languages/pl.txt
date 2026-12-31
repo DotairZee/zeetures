@@ -2801,8 +2801,22 @@ Tires quickly
 	Szybko się męczy
 Walking tires them sooner.
 	Chodzenie męczy je wcześniej.
-({1=} print)
-	(wzór: {1})
+(full print)
+	(wzór: pełny)
+(bold print)
+	(wzór: wyrazisty)
+(soft print)
+	(wzór: delikatny)
+(faint print)
+	(wzór: słaby)
+so the print is full
+	więc wzór: pełny
+so the print is bold
+	więc wzór: wyrazisty
+so the print is soft
+	więc wzór: delikatny
+so the print is faint
+	więc wzór: słaby
 (one copy)
 	(jedna kopia)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Pomiń tę
 left out: {1}
 	pominięto: {1}
-%s (%d breed%s)
-	%s (rasy: %d%.0s)
+{1} ({2#} breed)
+	{1} ({2} rasa)
+{1} ({2#} breeds)
+	{1} ({2} {2?rasa|rasy|ras})
 Pick a breed to see it.
 	Wybierz rasę, żeby ją zobaczyć.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} kopia. {3}
 {1}: {2} copies. {3}
 	{1}: kopie: {2}. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Głębia wzoru: {1} kopia, więc wzór: {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Głębia wzoru: kopie: {1}, więc wzór: {2}.
+Print depth: {1} copy, {2}.
+	Głębia wzoru: {1} kopia, {2}.
+Print depth: {1} copies, {2}.
+	Głębia wzoru: kopie: {1}, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Geny odcienia (ujawniają się przy dwóch kopiach): brązowy {1}, rozjaśnienie {2}, czerwony {3}, więc odcień: {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

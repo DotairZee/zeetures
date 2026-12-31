@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**風を追う：**風が強く吹くと、外へ出ます。
 Quirks learned from life
 	経験から身につくくせ
-What teaches each one is in italics.
-	それぞれのくせが身につくきっかけは、斜体で示しています。
+The end of each line says what teaches it.
+	それぞれの行の終わりに、身につくきっかけを示しています。
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**高い所が苦手：**崖のふちや高い場所に近づきません。ひどく落ちたことがあるから。
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

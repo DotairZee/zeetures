@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Persigue el viento:** sale cuando sopla fuerte.
 Quirks learned from life
 	Manías aprendidas de la vida
-What teaches each one is in italics.
-	Lo que enseña cada una aparece en cursiva.
+The end of each line says what teaches it.
+	El final de cada línea dice qué la enseña.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Miedo a las alturas:** se aparta de los salientes y de los sitios altos. Por una mala caída.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

@@ -2,6 +2,8 @@
 
 #include "UiLanguage.h"
 
+#include <fmt/format.h>
+
 #include "EmbeddedFiles.h"
 
 #include "imgui.h"
@@ -153,6 +155,30 @@ TEST(UiLanguage, PutTogetherTexts) {
 	EXPECT_EQ(say(c, "Light", "Breed Builder"), "Leicht");
 	// a sentence of its own is not swallowed by the one before
 	EXPECT_EQ(say(c, "Leucistic: 1 copy. A creature gets over an illness."), "Leuzistisch: 1 Kopie. " + say(c, "A creature gets over an illness."));
+}
+
+// "and" between two words, with the blanks each way of writing has
+TEST(UiLanguage, JoiningWords) {
+	auto both = [](const char* head, const char* body, const char* joint) {
+		Catalogue c;
+		c.load(fmt::format("name: Test\nHead\n\t{}\nBody\n\t{}\nand\n\t{}\n", head, body, joint));
+		return say(c, "Head and Body");
+	};
+	EXPECT_EQ(both("Kopf", "Bauch", "und"), "Kopf und Bauch");
+	EXPECT_EQ(both("голова", "тело", "и"), "голова и тело");
+	EXPECT_EQ(both("頭", "体", "と"), "頭と体");
+	EXPECT_EQ(both("머리", "몸", "및"), "머리 및 몸");
+	EXPECT_EQ(both("الرأس", "الجسم", "و"), "الرأس والجسم");
+	// the end of a long list
+	auto list = [](const char* joint, const char* more, const char* some) {
+		Catalogue c;
+		c.load(fmt::format("name: Test\nHead\n\tH\nBody\n\tB\n, and\n\t{}\n{{1}} more\n\t{}\nand {{1#}} more\n\t{}\n", joint, more, some));
+		return say(c, "Head, Body, and 9 more");
+	};
+	EXPECT_EQ(list("und", "{1} weitere", "und {1} weitere"), "H, B und 9 weitere");
+	EXPECT_EQ(list(", и", "ещё {1}", "и ещё {1}"), "H, B, и ещё 9");
+	EXPECT_EQ(list("、", "ほか{1}", "ほか{1}件"), "H, B、ほか9件");
+	EXPECT_EQ(list("和", "还有{1}项", "另有{1}个"), "H, B，另有9个");
 }
 
 // ImGui shows the other language's text, sized for it, and keeps the

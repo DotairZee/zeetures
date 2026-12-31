@@ -2801,8 +2801,22 @@ Tires quickly
 	Rychle se unaví
 Walking tires them sooner.
 	Chůze ho unaví dřív.
-({1=} print)
-	(kresba: {1})
+(full print)
+	(kresba: plná)
+(bold print)
+	(kresba: výrazná)
+(soft print)
+	(kresba: jemná)
+(faint print)
+	(kresba: slabá)
+so the print is full
+	takže kresba je plná
+so the print is bold
+	takže kresba je výrazná
+so the print is soft
+	takže kresba je jemná
+so the print is faint
+	takže kresba je slabá
 (one copy)
 	(jedna kopie)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Toto přeskočit
 left out: {1}
 	vynecháno: {1}
-%s (%d breed%s)
-	%s (plemena: %d%.0s)
+{1} ({2#} breed)
+	{1} ({2} {2?plemeno|plemena|plemen})
+{1} ({2#} breeds)
+	{1} ({2} {2?plemeno|plemena|plemen})
 Pick a breed to see it.
 	Vyber plemeno a uvidíš ho.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} kopie. {3}
 {1}: {2} copies. {3}
 	{1}: {2} kopie. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Hloubka kresby: {1} {1?kopie|kopie|kopií}, takže kresba je {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Hloubka kresby: {1} {1?kopie|kopie|kopií}, takže kresba je {2}.
+Print depth: {1} copy, {2}.
+	Hloubka kresby: {1} {1?kopie|kopie|kopií}, {2}.
+Print depth: {1} copies, {2}.
+	Hloubka kresby: {1} {1?kopie|kopie|kopií}, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Geny odstínu (projeví se dvě kopie jednoho): hnědý {1}, zředěný {2}, červený {3}, takže odstín je {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

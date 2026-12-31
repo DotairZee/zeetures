@@ -2801,8 +2801,22 @@ Tires quickly
 	Vite fatiguée
 Walking tires them sooner.
 	Marcher la fatigue plus vite.
-({1=} print)
-	(motif {1})
+(full print)
+	(motif plein)
+(bold print)
+	(motif intense)
+(soft print)
+	(motif léger)
+(faint print)
+	(motif pâle)
+so the print is full
+	le motif est donc plein
+so the print is bold
+	le motif est donc intense
+so the print is soft
+	le motif est donc léger
+so the print is faint
+	le motif est donc pâle
 (one copy)
 	(une copie)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Passer celle-ci
 left out: {1}
 	laissé de côté : {1}
-%s (%d breed%s)
-	%s (%d race%s)
+{1} ({2#} breed)
+	{1} ({2} race)
+{1} ({2#} breeds)
+	{1} ({2} races)
 Pick a breed to see it.
 	Choisis une race pour la voir.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1} : {2} copie. {3}
 {1}: {2} copies. {3}
 	{1} : {2} copies. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Intensité du motif : {1} copie, le motif est donc {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Intensité du motif : {1} copies, le motif est donc {2}.
+Print depth: {1} copy, {2}.
+	Intensité du motif : {1} copie, {2}.
+Print depth: {1} copies, {2}.
+	Intensité du motif : {1} copies, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Gènes de ton (deux copies d'un seul se voient) : brun {1}, dilué {2}, roux {3}, le ton est donc {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

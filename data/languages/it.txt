@@ -2801,8 +2801,22 @@ Tires quickly
 	Si stanca presto
 Walking tires them sooner.
 	Camminare la stanca prima.
-({1=} print)
-	(disegno {1})
+(full print)
+	(disegno pieno)
+(bold print)
+	(disegno intenso)
+(soft print)
+	(disegno delicato)
+(faint print)
+	(disegno tenue)
+so the print is full
+	quindi il disegno è pieno
+so the print is bold
+	quindi il disegno è intenso
+so the print is soft
+	quindi il disegno è delicato
+so the print is faint
+	quindi il disegno è tenue
 (one copy)
 	(una copia)
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	Salta questa
 left out: {1}
 	escluso: {1}
-%s (%d breed%s)
-	%s (razze: %d%.0s)
+{1} ({2#} breed)
+	{1} ({2} razza)
+{1} ({2#} breeds)
+	{1} ({2} razze)
 Pick a breed to see it.
 	Scegli una razza per vederla.
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}: {2} copia. {3}
 {1}: {2} copies. {3}
 	{1}: {2} copie. {3}
-Print depth: {1} copy, so the print is {2=}.
-	Intensità del disegno: {1} copia, quindi il disegno è {2}.
-Print depth: {1} copies, so the print is {2=}.
-	Intensità del disegno: {1} copie, quindi il disegno è {2}.
+Print depth: {1} copy, {2}.
+	Intensità del disegno: {1} copia, {2}.
+Print depth: {1} copies, {2}.
+	Intensità del disegno: {1} copie, {2}.
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	Geni del tono (due copie di uno si vedono): bruno {1}, diluito {2}, rosso {3}, quindi il tono è {4}.
 {1}\nA creature has two copies of each colour gene, one from each parent.

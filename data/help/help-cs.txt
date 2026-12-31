@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Lovec větru:** vychází ven, když hodně fouká.
 Quirks learned from life
 	Zvláštnosti naučené ze života
-What teaches each one is in italics.
-	Co kterou z nich naučí, je napsané kurzívou.
+The end of each line says what teaches it.
+	Na konci každého řádku stojí, co ji naučí.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Bojí se výšek:** drží se dál od srázů a vysokých míst. Od ošklivého pádu.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

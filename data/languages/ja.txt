@@ -2801,8 +2801,22 @@ Tires quickly
 	疲れやすい
 Walking tires them sooner.
 	歩くと早く疲れます。
-({1=} print)
-	（{1}模様）
+(full print)
+	（くっきりした模様）
+(bold print)
+	（濃い模様）
+(soft print)
+	（淡い模様）
+(faint print)
+	（かすかな模様）
+so the print is full
+	模様はくっきり
+so the print is bold
+	模様は濃いめ
+so the print is soft
+	模様は淡め
+so the print is faint
+	模様はかすか
 (one copy)
 	（コピー1つ）
 (two copies)
@@ -8695,8 +8709,10 @@ Skip This One
 	これは飛ばす
 left out: {1}
 	除外：{1}
-%s (%d breed%s)
-	%s（%d品種）%.0s
+{1} ({2#} breed)
+	{1}（{2}品種）
+{1} ({2#} breeds)
+	{1}（{2}品種）
 Pick a breed to see it.
 	品種を選ぶと表示されます。
 Installed in your data folder, in place of the game's
@@ -11353,10 +11369,10 @@ Their genes: {1}.
 	{1}：コピー{2}つ。{3}
 {1}: {2} copies. {3}
 	{1}：コピー{2}つ。{3}
-Print depth: {1} copy, so the print is {2=}.
-	模様の濃さ：コピー{1}つなので、模様は{2}。
-Print depth: {1} copies, so the print is {2=}.
-	模様の濃さ：コピー{1}つなので、模様は{2}。
+Print depth: {1} copy, {2}.
+	模様の濃さ：コピー{1}つなので、{2}。
+Print depth: {1} copies, {2}.
+	模様の濃さ：コピー{1}つなので、{2}。
 Tone genes (two copies of one show): brown {1=}, dilute {2=}, red {3=}, so the tone is {4=}.
 	色調の遺伝子（2コピーで現れる）：茶{1}、淡色化{2}、赤{3}。色調は{4}。
 {1}\nA creature has two copies of each colour gene, one from each parent.

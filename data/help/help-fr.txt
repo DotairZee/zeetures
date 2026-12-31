@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Aime le vent :** sort quand le vent souffle fort.
 Quirks learned from life
 	Les manies apprises de la vie
-What teaches each one is in italics.
-	Ce qui enseigne chacune est en italique.
+The end of each line says what teaches it.
+	La fin de chaque ligne dit ce qui l'enseigne.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Peur du vide :** se tient loin des rebords et des hauteurs. Depuis une mauvaise chute.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.

@@ -1144,8 +1144,8 @@ Quirks of pure chance
 	**Ловець вітру:** виходить надвір, коли дме сильний вітер.
 Quirks learned from life
 	Дивацтва, набуті з життя
-What teaches each one is in italics.
-	Курсивом указано, звідки взялося кожне з них.
+The end of each line says what teaches it.
+	Наприкінці кожного рядка вказано, звідки вона взялася.
 **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 	**Боїться висоти:** тримається подалі від урвищ і високих місць. Після важкого падіння.
 **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
