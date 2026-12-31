@@ -858,6 +858,10 @@ Amphibians whose breed is born to the water, such as Frog Norns and MerNorns, li
 	**船和潜水艇会从它们身边驶过，**不会在它们游泳时搭载它们，除非它们正要去乘坐，或正在上岸途中。
 A MerNorn baby breathes only air, so one who hatches on the seabed swims for land at once. Most have breath enough to reach it, even from the deepest water in Albia, but you can always lift them out with the hand.
 	MerNorn宝宝只能呼吸空气，所以在海底孵化的宝宝会立刻向陆地游去。即使从Albia最深的水域出发，大多数宝宝的气也够游到陆地，不过你随时可以用手把它们捞出来。
+Talking under water
+	在水下说话
+Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Mind Kit]]'s Genes page says how far they have learned it. (Thanks to late for the idea.)
+	声音在水下会变得沉闷。只能呼吸空气的生物每说一句话，都会消耗憋着的气：一口气能撑八十秒，短的一句用掉相当于五秒的气，长的最多十二秒。它由此学会在重新上来之前保持安静，剩下的气越少，学得越快。[[Mind Kit]]的基因页会显示它学到了什么程度。（感谢late的点子。）
 Swimming, or not
 	会不会游泳
 **File > Preferences > World > Creatures can swim** is ticked unless you change it, for each world. Unticked, deep water is as it was in Creatures 2: creatures sink and walk along the bottom for as long as their breath lasts, nobody chooses to go in, and the verb computer does not teach "swim." Breeds born to the water, which breathe it or have a fish's tail, swim all the same. What a creature has learned of swimming is kept for when you tick it again.
@@ -2498,10 +2502,12 @@ Feelings
 	**它权衡了什么**是上次选择时考虑的内容，以及预计每个选项能缓解多少需求。把指针停在某一项上可查看这个预期从何而来：是哪种需求、尝试过多少次、有多少是出于好奇。
 **How their last choices turned out:** finished, ran out of time, got nowhere, the thing went away, or another need grew too strong.
 	**最近的选择结果如何：**做完了、超时了、一无所获、目标不见了，或另一种需求变得太强。
+**Your tickles and slaps.** They take one to be for what they are doing at that moment, or did to something or someone just before, so be quick: three seconds later is too late. The page says what your last one was for, and marks it in the lists.
+	**你的挠痒和拍打。**生物会认为这是因为它当时正在做的事，或者刚刚对某物或某个生物做的事，所以动作要快：三秒之后就太晚了。本页会说明最近一次是因为什么，并在列表中标出来。
 Learned
 	所学
-Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one.
-	它尝试过的一切，按种类排列：它对每个动作的预期，与该动作通常结果的对比。绿色较好，红色较差；圆点越大，做得越多。食物、水果和饮料排在最前，然后是它打交道最多的种类；向下滚动查看其余。末尾的粉色名字是它逐个认识的生物。
+Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
+	它尝试过的一切，按种类排列：它对每个动作的预期，与该动作通常结果的对比。绿色较好，红色较差；圆点越大，做得越多。食物、水果和饮料排在最前，然后是它打交道最多的种类；向下滚动查看其余。末尾的粉色名字是它逐个认识的生物。圆点外的圆环是你自己的影响：为此给它挠过痒是绿色，拍打过它是红色。
 Genes
 	基因
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2708,6 +2714,8 @@ Waking the cabinet
 	唤醒冷冻柜
 The cabinet sleeps until the Cryolab wakes in a world: after twenty-five splices in the gene lab with two creatures each (a copy of one creature does not count), or once lightning has raised the dead. Until then its little screen counts the splices. When it wakes, the lab's power comes on if it was off, the view swings to the cabinet, its door opens and shows a snowflake, and the snowflake on the toolbar glows for a while. It stays awake in that world for good.
 	冷冻柜一直沉睡，直到冷冻实验室在某个世界中苏醒：需要在基因实验室用两只生物进行二十五次拼接（用同一只生物的复制不算），或者闪电让死者复活过一次。在那之前，它的小屏幕会记录拼接次数。苏醒时，实验室的电源若是关着的会打开，画面转到冷冻柜，柜门打开并显示一片雪花，工具栏上的雪花会发光一阵。此后它在那个世界里永远保持苏醒。
+From then on it is active in your other worlds too, new ones included, without the splices or the lightning. To have each world wake it for itself, untick **File > Preferences > World > Cryolab active in every world**, which is there once you have unlocked the Cryolab. A world that has woken it for itself keeps it either way.
+	从那以后，它在你的其他世界中也会启用，包括新世界，不需要基因拼接，也不需要闪电。如果想让每个世界自己唤醒它，请取消勾选**文件 > 首选项 > 世界 > 冷冻实验室在所有世界中启用**，这个选项在你解锁冷冻实验室后出现。自己唤醒过它的世界无论如何都会保留它。
 Freezing a creature
 	冷冻生物
 **Put a grown creature in** with the hand: let go of them over the open cabinet. Adults, the old, and the senile go in; living babies, children, adolescents, and youths are set down beside it. A body of any age may go in too, to be raised from the dead.

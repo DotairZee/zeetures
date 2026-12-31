@@ -1321,6 +1321,14 @@ In at the Deep End
 	Langsung ke yang dalam
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Bayi yang tidak bisa bernapas di air menetas di dalamnya, dan sampai ke daratan dengan selamat.
+Blub, Blub
+	Blub, blub
+Hear a creature talk under water.
+	Dengar makhluk berbicara di dalam air.
+Mum's the Word
+	Diam itu emas
+A creature holding their breath thinks better of talking.
+	Makhluk yang menahan napas mengurungkan niatnya bicara.
 Saved by the Rain
 	Diselamatkan hujan
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	direktori zip tidak ditemukan
 damaged zip directory
 	direktori zip rusak
+too large, or damaged
+	terlalu besar atau rusak
 not a Windows program
 	bukan program Windows
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Jika dicentang, makhluk yang sedang menuju suatu tempat bisa menggandeng tangan makhluk lain dan mengajaknya: orang tua mengajak anaknya, serta teman dan pasangan saling mengajak.\nUntuk dunia ini. Lihat Bantuan > Hubungan.
 Creatures have quirks
 	Makhluk punya keunikan
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Jika dicentang, makhluk punya tingkah kecilnya sendiri: ada yang tergila-gila pada bola, ada yang benci basah, ada yang suka membereskan mainan.\nSebagian lahir dengannya, sebagian punya secara kebetulan, dan sebagian mempelajarinya dari pengalaman hidup.\nJika tidak dicentang, tidak ada yang bertindak menurut keunikannya, tetapi keunikan tetap ada dalam gen dan diwariskan. Untuk semua dunia. Lihat Bantuan > Keunikan.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Jika dicentang, makhluk punya tingkah kecilnya sendiri: ada yang tergila-gila pada bola, ada yang benci basah, ada yang suka membereskan mainan.\nSebagian lahir dengannya, sebagian punya secara kebetulan, dan sebagian mempelajarinya dari pengalaman hidup.\nJika tidak dicentang, tidak ada yang bertindak menurut keunikannya, tetapi keunikan tetap ada dalam gen dan diwariskan. Untuk dunia ini. Lihat Bantuan > Keunikan.
+Cryolab active in every world
+	Lab Krio aktif di setiap dunia
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Kamu sudah membuka Lab Krio. Jika dicentang, lab aktif di setiap dunia, termasuk yang baru.\nJika tidak, tiap dunia harus membangunkannya sendiri, seperti dunia pertamamu. Dunia yang sudah melakukannya tetap memilikinya.
 Creatures can fly
 	Makhluk bisa terbang
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} mereda ({2})
 {1} grew ({2#})
 	{1} naik ({2})
+you slapped them while they did it
+	kamu menamparnya saat ia melakukannya
+you tickled them while they did it
+	kamu menggelitiknya saat ia melakukannya
 (under the bar: green eased, red grew)
 	(di bawah bilah: hijau mereda, merah naik)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	dicoba {1} kali; sedikit hasilnya
 tried {1} times; little to gain
 	dicoba {1} kali; sedikit hasilnya
+{1}; slapped for it {2} time
+	{1}; ditampar karenanya: {2} kali
+{1}; slapped for it {2} times
+	{1}; ditampar karenanya: {2} kali
+{1}; tickled for it {2} time
+	{1}; digelitik karenanya: {2} kali
+{1}; tickled for it {2} times
+	{1}; digelitik karenanya: {2} kali
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Kamu menamparnya {1} lalu, tetapi ia sedang di antara dua hal, jadi ia tidak belajar apa-apa.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Kamu menggelitiknya {1} lalu, tetapi ia sedang di antara dua hal, jadi ia tidak belajar apa-apa.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Kamu menamparnya {1} lalu. Ia mengira itu karena ini: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Kamu menggelitiknya {1} lalu. Ia mengira itu karena ini: {2}.
 They have not chosen anything yet.
 	Ia belum memilih apa pun.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(sendiri)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Yang diharapkannya dari masing-masing, dibanding hasil biasanya: hijau lebih baik, merah lebih buruk. Ukuran titik: seberapa sering.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Lingkaran: kamu pernah menggelitik (hijau) atau menamparnya (merah) karena itu.
 {1} {2}: done {3} time
 	{1} {2}: dilakukan {3} kali
 {1} {2}: done {3} times
 	{1} {2}: dilakukan {3} kali
+you slapped them for it {1} time
+	kamu menamparnya karena ini {1} kali
+you slapped them for it {1} times
+	kamu menamparnya karena ini {1} kali
+you tickled them for it {1} time
+	kamu menggelitiknya karena ini {1} kali
+you tickled them for it {1} times
+	kamu menggelitiknya karena ini {1} kali
 eases {1} by {2#}%
 	meredakan {1} sebesar {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Ia {1} air dalam. Ia masuk atas kemauan sendiri.{2}
 They {1} deep water. They go in only by accident.{2}
 	Ia {1} air dalam. Ia hanya masuk tanpa sengaja.{2}
+They have begun to learn not to talk under water.
+	Ia mulai belajar untuk tidak bicara di dalam air.
+They often keep quiet under water, to save their breath.
+	Ia sering diam di dalam air, untuk menghemat napas.
+They keep quiet under water, to save their breath.
+	Ia diam di dalam air, untuk menghemat napas.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Bicara menghabiskan napas yang ditahannya. Ia belajar dari napas yang\nhilang, dan paling cepat saat sisanya tinggal sedikit.
 no records
 	tak ada catatan
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	menyusui {1}
 nursing
 	menyusui
+slapped
+	ditampar
+tickled
+	digelitik
+A file in it has a name that isn't a plain file name, so it was not written.
+	Salah satu file di dalamnya tidak memakai nama file biasa, jadi tidak ditulis.
 Upper arm, your left
 	Lengan atas, kirimu
 Upper arm, your right

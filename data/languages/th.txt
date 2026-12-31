@@ -1321,6 +1321,14 @@ In at the Deep End
 	ลง​น้ำ​ลึก​เลย
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	ทารก​ที่​หายใจ​ใน​น้ำ​ไม่​ได้​ฟัก​ใน​น้ำ และ​ขึ้น​ถึง​ฝั่ง​ได้​อย่าง​ปลอดภัย
+Blub, Blub
+	บุ๋ง บุ๋ง
+Hear a creature talk under water.
+	ได้ยิน​สิ่ง​มี​ชีวิต​พูด​ใต้​น้ำ
+Mum's the Word
+	ปิด​ปาก​เงียบ
+A creature holding their breath thinks better of talking.
+	สิ่ง​มี​ชีวิต​ที่​กลั้น​หายใจ​อยู่​เปลี่ยนใจ​ไม่​พูด
 Saved by the Rain
 	ฝน​มา​ช่วย​ชีวิต
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	ไม่​พบ​สารบัญ​ของ zip
 damaged zip directory
 	สารบัญ zip เสียหาย
+too large, or damaged
+	ใหญ่​เกิน​ไป หรือ​เสียหาย
 not a Windows program
 	ไม่​ใช่​โปรแกรม Windows
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	เมื่อ​ติ๊ก​ไว้ สิ่ง​มี​ชีวิต​ที่​กำลัง​ไป​ที่ไหน​สัก​แห่ง​อาจ​จูง​มือ​อีก​ตัว​ไป​ด้วย พ่อ​แม่​จูง​ลูก เพื่อน​และ​คู่​จูง​กัน​และ​กัน\nเฉพาะ​โลก​นี้ ดู​ที่ วิธี​ใช้ > ความ​สัมพันธ์
 Creatures have quirks
 	สิ่ง​มี​ชีวิต​มี​นิสัย​เฉพาะ​ตัว
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	เมื่อ​ติ๊ก​ไว้ สิ่ง​มี​ชีวิต​จะ​มี​นิสัย​เฉพาะ​ของ​ตัวเอง ตัว​หนึ่ง​บ้า​ลูกบอล ตัว​หนึ่ง​เกลียด​การ​เปียก ตัว​หนึ่ง​ชอบ​เก็บ​ของเล่น\nบาง​ตัว​มี​มา​แต่​เกิด บาง​ตัว​ได้​มา​โดย​บังเอิญ และ​บาง​ตัว​เรียนรู้​จาก​สิ่ง​ที่​ได้​เจอ​ใน​ชีวิต\nเมื่อ​ไม่​ได้​ติ๊ก จะ​ไม่​มี​ตัว​ไหน​ทำ​ตาม​นิสัย​นั้น แต่​ยัง​อยู่​ใน​ยีน​และ​ถ่ายทอด​ต่อ​ได้ มี​ผล​กับ​ทุก​โลก ดู​ที่ วิธี​ใช้ > นิสัย​เฉพาะ​ตัว
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	เมื่อ​ติ๊ก​ไว้ สิ่ง​มี​ชีวิต​จะ​มี​นิสัย​เฉพาะ​ของ​ตัวเอง ตัว​หนึ่ง​บ้า​ลูกบอล ตัว​หนึ่ง​เกลียด​การ​เปียก ตัว​หนึ่ง​ชอบ​เก็บ​ของเล่น\nบาง​ตัว​มี​มา​แต่​เกิด บาง​ตัว​ได้​มา​โดย​บังเอิญ และ​บาง​ตัว​เรียนรู้​จาก​สิ่ง​ที่​ได้​เจอ​ใน​ชีวิต\nเมื่อ​ไม่​ได้​ติ๊ก จะ​ไม่​มี​ตัว​ไหน​ทำ​ตาม​นิสัย​นั้น แต่​ยัง​อยู่​ใน​ยีน​และ​ถ่ายทอด​ต่อ​ได้ เฉพาะ​โลก​นี้ ดู​ที่ วิธี​ใช้ > นิสัย​เฉพาะ​ตัว
+Cryolab active in every world
+	ใช้​แล็บ​แช่แข็ง​ได้​ใน​ทุก​โลก
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	คุณ​ปลด​ล็อก​แล็บ​แช่แข็ง​แล้ว ถ้า​ติ๊ก แล็บ​จะ​ทำงาน​ใน​ทุก​โลก รวม​ถึง​โลก​ใหม่\nถ้า​ไม่​ได้​ติ๊ก แต่ละ​โลก​ต้อง​ปลุก​แล็บ​เอง เหมือน​โลก​แรก​ของ​คุณ โลก​ที่​ปลุก​แล้ว​ยัง​ใช้​ได้​ต่อ​ไป
 Creatures can fly
 	สิ่ง​มี​ชีวิต​บิน​ได้
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1}ลด​ลง ({2})
 {1} grew ({2#})
 	{1}เพิ่ม​ขึ้น ({2})
+you slapped them while they did it
+	คุณ​ตบ​มัน​ตอน​ที่​มัน​ทำ
+you tickled them while they did it
+	คุณ​จั๊กจี้​มัน​ตอน​ที่​มัน​ทำ
 (under the bar: green eased, red grew)
 	(ใต้​แถบ: เขียว​คือ​ลด​ลง แดง​คือ​เพิ่ม​ขึ้น)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	ลอง​แล้ว {1} ครั้ง ได้​อีก​ไม่​มาก
 tried {1} times; little to gain
 	ลอง​แล้ว {1} ครั้ง ได้​อีก​ไม่​มาก
+{1}; slapped for it {2} time
+	{1}; โดน​ตบ​เพราะ​เรื่อง​นี้ {2} ครั้ง
+{1}; slapped for it {2} times
+	{1}; โดน​ตบ​เพราะ​เรื่อง​นี้ {2} ครั้ง
+{1}; tickled for it {2} time
+	{1}; โดน​จั๊กจี้​เพราะ​เรื่อง​นี้ {2} ครั้ง
+{1}; tickled for it {2} times
+	{1}; โดน​จั๊กจี้​เพราะ​เรื่อง​นี้ {2} ครั้ง
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	คุณ​ตบ​มัน​เมื่อ {1} ที่​แล้ว แต่​มัน​อยู่​ระหว่าง​ทำ​สอง​เรื่อง จึง​ไม่​ได้​เรียนรู้​อะไร
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	คุณ​จั๊กจี้​มัน​เมื่อ {1} ที่​แล้ว แต่​มัน​อยู่​ระหว่าง​ทำ​สอง​เรื่อง จึง​ไม่​ได้​เรียนรู้​อะไร
+You slapped them {1} ago. They take it to be for this: {2}.
+	คุณ​ตบ​มัน​เมื่อ {1} ที่​แล้ว มัน​คิด​ว่า​เป็น​เพราะ​เรื่อง​นี้: {2}
+You tickled them {1} ago. They take it to be for this: {2}.
+	คุณ​จั๊กจี้​มัน​เมื่อ {1} ที่​แล้ว มัน​คิด​ว่า​เป็น​เพราะ​เรื่อง​นี้: {2}
 They have not chosen anything yet.
 	ยัง​ไม่​ได้​เลือก​ทำ​อะไร
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(ด้วย​ตัวเอง)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	ผล​ที่​คาด​จาก​แต่ละ​อย่าง​เทียบ​กับ​ผล​ปกติ: เขียว​คือ​ดี​กว่า แดง​คือ​แย่​กว่า ขนาด​จุด: ความ​ถี่
+A ring: you have tickled (green) or slapped (red) them for it.
+	วงแหวน: คุณ​เคย​จั๊กจี้ (สี​เขียว) หรือ​ตบ (สี​แดง) มัน​เพราะ​เรื่อง​นี้
 {1} {2}: done {3} time
 	{1} {2}: ทำ​มา {3} ครั้ง
 {1} {2}: done {3} times
 	{1} {2}: ทำ​มา {3} ครั้ง
+you slapped them for it {1} time
+	คุณ​ตบ​มัน​เพราะ​เรื่อง​นี้ {1} ครั้ง
+you slapped them for it {1} times
+	คุณ​ตบ​มัน​เพราะ​เรื่อง​นี้ {1} ครั้ง
+you tickled them for it {1} time
+	คุณ​จั๊กจี้​มัน​เพราะ​เรื่อง​นี้ {1} ครั้ง
+you tickled them for it {1} times
+	คุณ​จั๊กจี้​มัน​เพราะ​เรื่อง​นี้ {1} ครั้ง
 eases {1} by {2#}%
 	บรรเทา{1} {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	{1}น้ำ​ลึก ลง​น้ำ​เอง​ด้วย​ความ​สมัครใจ{2}
 They {1} deep water. They go in only by accident.{2}
 	{1}น้ำ​ลึก ลง​น้ำ​เฉพาะ​ตอน​พลาด​เท่านั้น{2}
+They have begun to learn not to talk under water.
+	เริ่ม​เรียนรู้​ที่​จะ​ไม่​พูด​ใต้​น้ำ
+They often keep quiet under water, to save their breath.
+	มัก​เงียบ​เมื่อ​อยู่​ใต้​น้ำ เพื่อ​ประหยัด​ลมหายใจ
+They keep quiet under water, to save their breath.
+	เงียบ​เมื่อ​อยู่​ใต้​น้ำ เพื่อ​ประหยัด​ลมหายใจ
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	การ​พูด​ใช้​ลมหายใจ​ที่​กลั้น​ไว้ มัน​เรียนรู้​จาก​ลมหายใจ​ที่\nเสีย​ไป และ​เรียนรู้​เร็ว​ที่สุด​ตอน​ที่​เหลือ​น้อย
 no records
 	ไม่​มี​ประวัติ
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	ให้​นม {1}
 nursing
 	กำลัง​ให้​นม
+slapped
+	โดน​ตบ
+tickled
+	โดน​จั๊กจี้
+A file in it has a name that isn't a plain file name, so it was not written.
+	มี​ไฟล์​ข้าง​ใน​ที่​ชื่อ​ไม่​ใช่​ชื่อ​ไฟล์​ธรรมดา จึง​ไม่​ได้​เขียน​ไฟล์​นั้น
 Upper arm, your left
 	ต้น​แขน ซ้าย​ของ​คุณ
 Upper arm, your right

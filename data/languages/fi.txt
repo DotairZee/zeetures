@@ -1321,6 +1321,14 @@ In at the Deep End
 	Suoraan syvään päähän
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Vauva, joka ei voi hengittää vettä, kuoriutuu siihen ja pääsee elävänä kuivalle maalle.
+Blub, Blub
+	Pul, pul
+Hear a creature talk under water.
+	Kuule olennon puhuvan veden alla.
+Mum's the Word
+	Suu supussa
+A creature holding their breath thinks better of talking.
+	Hengitystään pidättävä olento päättää sittenkin olla puhumatta.
 Saved by the Rain
 	Sateen pelastama
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	zip-hakemistoa ei löytynyt
 damaged zip directory
 	vaurioitunut zip-hakemisto
+too large, or damaged
+	liian suuri tai vaurioitunut
 not a Windows program
 	ei Windows-ohjelma
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Rastitettuna: jonnekin matkalla oleva olento voi ottaa toisen kädestä ja viedä mukanaan: vanhemmat pienokaisensa, ja ystävät ja kumppanit toisensa.\nTälle maailmalle. Katso Ohje > Suhteet.
 Creatures have quirks
 	Olennoilla on oikkuja
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Rastitettuna: olennoilla on pieniä omia tapojaan. Joku on pallohullu, joku inhoaa kastumista, joku siivoaa lelut pois.\nOsa syntyy niiden kanssa, osa saa niitä sattumalta ja osa oppii ne kokemustensa myötä.\nRastittamatta: kukaan ei toimi oikkujensa mukaan, mutta ne säilyvät geeneissä ja periytyvät. Koskee kaikkia maailmoja. Katso Ohje > Oikut.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Rastitettuna: olennoilla on pieniä omia tapojaan. Joku on pallohullu, joku inhoaa kastumista, joku siivoaa lelut pois.\nOsa syntyy niiden kanssa, osa saa niitä sattumalta ja osa oppii ne kokemustensa myötä.\nRastittamatta: kukaan ei toimi oikkujensa mukaan, mutta ne säilyvät geeneissä ja periytyvät. Koskee tätä maailmaa. Katso Ohje > Oikut.
+Cryolab active in every world
+	Kryolabra käytössä joka maailmassa
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Olet avannut Kryolabran. Rastittuna se on käytössä joka maailmassa, myös uusissa.\nIlman rastia jokaisen maailman on herätettävä se itse, kuten ensimmäisesi teki. Sen jo tehnyt maailma pitää sen.
 Creatures can fly
 	Olennot voivat lentää
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} helpotti ({2})
 {1} grew ({2#})
 	{1} kasvoi ({2})
+you slapped them while they did it
+	läpsäytit häntä, kun hän teki sitä
+you tickled them while they did it
+	kutitit häntä, kun hän teki sitä
 (under the bar: green eased, red grew)
 	(palkin alla: vihreä helpotti, punainen kasvoi)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	kokeiltu {1} kerta; vähän saatavaa
 tried {1} times; little to gain
 	kokeiltu {1} kertaa; vähän saatavaa
+{1}; slapped for it {2} time
+	{1}; läpsäytyksiä siitä: {2}
+{1}; slapped for it {2} times
+	{1}; läpsäytyksiä siitä: {2}
+{1}; tickled for it {2} time
+	{1}; kutituksia siitä: {2}
+{1}; tickled for it {2} times
+	{1}; kutituksia siitä: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Läpsäytit häntä {1} sitten, mutta hän oli kahden asian välissä, joten se ei opettanut mitään.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Kutitit häntä {1} sitten, mutta hän oli kahden asian välissä, joten se ei opettanut mitään.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Läpsäytit häntä {1} sitten. Hän luulee syyksi tätä: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Kutitit häntä {1} sitten. Hän luulee syyksi tätä: {2}.
 They have not chosen anything yet.
 	Hän ei ole vielä valinnut mitään.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(itsekseen)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Mitä hän odottaa kustakin verrattuna tavalliseen tulokseensa: vihreä parempi, punainen huonompi. Pisteen koko: kuinka usein.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Rengas: olet kutittanut (vihreä) tai läpsäyttänyt (punainen) häntä siitä.
 {1} {2}: done {3} time
 	{1}: {2}, tehty {3} kerta
 {1} {2}: done {3} times
 	{1}: {2}, tehty {3} kertaa
+you slapped them for it {1} time
+	läpsäytyksiä sinulta tästä: {1}
+you slapped them for it {1} times
+	läpsäytyksiä sinulta tästä: {1}
+you tickled them for it {1} time
+	kutituksia sinulta tästä: {1}
+you tickled them for it {1} times
+	kutituksia sinulta tästä: {1}
 eases {1} by {2#}%
 	helpottaa: {1} ({2} %)
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Syvä vesi: hän {1}. Hän menee veteen omasta halustaan.{2}
 They {1} deep water. They go in only by accident.{2}
 	Syvä vesi: hän {1}. Hän joutuu veteen vain vahingossa.{2}
+They have begun to learn not to talk under water.
+	Hän on alkanut oppia olemaan puhumatta veden alla.
+They often keep quiet under water, to save their breath.
+	Hän on veden alla usein hiljaa säästääkseen ilmaa.
+They keep quiet under water, to save their breath.
+	Hän on veden alla hiljaa säästääkseen ilmaa.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Puhuminen kuluttaa pidätettyä ilmaa. Hän oppii sen menettämästään\nilmasta, nopeimmin silloin, kun sitä on vähän jäljellä.
 no records
 	ei tietoja
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	imettää: {1}
 nursing
 	imettää
+slapped
+	läpsäytys
+tickled
+	kutitus
+A file in it has a name that isn't a plain file name, so it was not written.
+	Yhdellä sen tiedostolla ei ole tavallista tiedostonimeä, joten sitä ei kirjoitettu.
 Upper arm, your left
 	Olkavarsi, sinusta vasemmalla
 Upper arm, your right

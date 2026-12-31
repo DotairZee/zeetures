@@ -1321,6 +1321,14 @@ In at the Deep End
 	Rett ut på dypet
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	En baby som ikke kan puste under vann, klekkes der og kommer seg i live på land.
+Blub, Blub
+	Blubb, blubb
+Hear a creature talk under water.
+	Hør et vesen snakke under vann.
+Mum's the Word
+	Taus som en østers
+A creature holding their breath thinks better of talking.
+	Et vesen som holder pusten, ombestemmer seg og tier.
 Saved by the Rain
 	Reddet av regnet
 The rain brings round an amphibian who dried out and fainted.
@@ -2742,7 +2750,7 @@ Speckled
 A jaguar print on the body, never the face: thick dark rings round a rust-brown middle. Shows with one copy; how bold it is comes from its copies and the print depth gene's, faint to full.
 	Et jaguarmønster på kroppen, aldri i ansiktet: tykke mørke ringer rundt en rustbrun midte. Vises med én kopi; hvor kraftig det er, kommer av antall kopier og genet for mønsterdybde, fra svakt til fullt.
 Starfreckle
-	Stjernefregner
+	Stjernefregne
 Tiny rings of light along the head, spine and tail and down the arms and legs, as on a firefly or a lanternfish: faint pale marks by day, a soft glow after dark, and a bright surge with a soft light about them when they are frightened or excited. One copy glows softly, two brighter. Shows through every other colour.
 	Bitte små ringer av lys langs hodet, ryggraden og halen og nedover armer og ben, som på en ildflue eller en prikkfisk: svake, bleke merker om dagen, et mykt skjær etter mørkets frembrudd og et sterkt blaff med et mildt lys rundt vesenet når det er redd eller opprømt. Én kopi gløder svakt, to sterkere. Vises gjennom alle andre farger.
 Print depth
@@ -5360,7 +5368,7 @@ About {1} as drawn{2}.
 About {1} as drawn; {2}.
 	Omtrent {1} som tegnet; {2}.
 Starfreckle's lights show only in the game, after dark.
-	Lysene fra Stjernefregner vises bare i spillet, etter mørkets frembrudd.
+	Lysene fra Stjernefregne vises bare i spillet, etter mørkets frembrudd.
 
 # src/openc2e/openc2eimgui/BreedBuilderEgg.cpp
 Robin
@@ -8495,6 +8503,8 @@ no zip directory found
 	fant ingen zip-katalog
 damaged zip directory
 	skadet zip-katalog
+too large, or damaged
+	for stor, eller skadet
 not a Windows program
 	ikke et Windows-program
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Med kryss: vesener på vei et sted kan ta et annet i hånden og ha det med seg: foreldre ungene sine, og venner og maker hverandre.\nGjelder denne verdenen. Se Hjelp > Relasjoner.
 Creatures have quirks
 	Vesener har særheter
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Med kryss: vesener har sine egne små vaner: ett er ballgalt, ett hater å bli vått, ett rydder bort lekene.\nNoen er født med dem, noen får dem ved en tilfeldighet, og noen lærer dem av det de opplever.\nUten kryss: ingen følger sine, men de blir i genene og går i arv. Gjelder alle verdener. Se Hjelp > Særheter.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Med kryss: vesener har sine egne små vaner: ett er ballgalt, ett hater å bli vått, ett rydder bort lekene.\nNoen er født med dem, noen får dem ved en tilfeldighet, og noen lærer dem av det de opplever.\nUten kryss: ingen følger sine, men de blir i genene og går i arv. Gjelder denne verdenen. Se Hjelp > Særheter.
+Cryolab active in every world
+	Kryolab aktiv i alle verdener
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Du har låst opp Kryolab. Når det er krysset av, er den aktiv i alle verdener, også nye.\nUten kryss må hver verden vekke den selv, slik den første din gjorde. En verden som har gjort det, beholder den.
 Creatures can fly
 	Vesener kan fly
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} lettet ({2})
 {1} grew ({2#})
 	{1} økte ({2})
+you slapped them while they did it
+	du dasket til vesenet mens det gjorde det
+you tickled them while they did it
+	du kilte vesenet mens det gjorde det
 (under the bar: green eased, red grew)
 	(under søylen: grønt lettet, rødt økte)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	prøvd {1} gang; lite å hente
 tried {1} times; little to gain
 	prøvd {1} ganger; lite å hente
+{1}; slapped for it {2} time
+	{1}; dask for det: {2}
+{1}; slapped for it {2} times
+	{1}; dask for det: {2}
+{1}; tickled for it {2} time
+	{1}; kiling for det: {2}
+{1}; tickled for it {2} times
+	{1}; kiling for det: {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Du dasket til vesenet for {1} siden, men det var mellom to ting, så det lærte ingenting av det.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Du kilte vesenet for {1} siden, men det var mellom to ting, så det lærte ingenting av det.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Du dasket til vesenet for {1} siden. Det tror det var for dette: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Du kilte vesenet for {1} siden. Det tror det var for dette: {2}.
 They have not chosen anything yet.
 	Vesenet har ikke valgt noe ennå.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(av seg selv)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Hva vesenet venter av hver, sammenlignet med det vanlige resultatet: grønt bedre, rødt verre. Størrelsen på prikken: hvor ofte.
+A ring: you have tickled (green) or slapped (red) them for it.
+	En ring: du har kilt (grønn) eller dasket til (rød) vesenet for det.
 {1} {2}: done {3} time
 	{1} {2}: gjort {3} gang
 {1} {2}: done {3} times
 	{1} {2}: gjort {3} ganger
+you slapped them for it {1} time
+	dask fra deg for dette: {1}
+you slapped them for it {1} times
+	dask fra deg for dette: {1}
+you tickled them for it {1} time
+	kiling fra deg for dette: {1}
+you tickled them for it {1} times
+	kiling fra deg for dette: {1}
 eases {1} by {2#}%
 	letter {1} med {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Det {1} dypt vann. Det går uti frivillig.{2}
 They {1} deep water. They go in only by accident.{2}
 	Det {1} dypt vann. Det havner bare uti ved uhell.{2}
+They have begun to learn not to talk under water.
+	Vesenet har begynt å lære å ikke snakke under vann.
+They often keep quiet under water, to save their breath.
+	Vesenet tier ofte under vann, for å spare på pusten.
+They keep quiet under water, to save their breath.
+	Vesenet tier under vann, for å spare på pusten.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Å snakke bruker av pusten vesenet holder. Det lærer det av pusten det\nmister, og raskest når det er lite igjen.
 no records
 	ingen oppføringer
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	ammer {1}
 nursing
 	ammer
+slapped
+	dask
+tickled
+	kiling
+A file in it has a name that isn't a plain file name, so it was not written.
+	En fil i den har et navn som ikke er et vanlig filnavn, så den ble ikke skrevet.
 Upper arm, your left
 	Overarm, din venstre
 Upper arm, your right

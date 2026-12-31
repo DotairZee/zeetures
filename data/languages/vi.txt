@@ -1321,6 +1321,14 @@ In at the Deep End
 	Ném xuống chỗ sâu
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Một em bé không thở được dưới nước nở ngay trong nước, và sống sót lên được bờ.
+Blub, Blub
+	Ùng ục
+Hear a creature talk under water.
+	Nghe một sinh vật nói dưới nước.
+Mum's the Word
+	Im như thóc
+A creature holding their breath thinks better of talking.
+	Một sinh vật đang nín thở nghĩ lại và không nói nữa.
 Saved by the Rain
 	Mưa cứu mạng
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	không tìm thấy mục lục zip
 damaged zip directory
 	mục lục zip bị hỏng
+too large, or damaged
+	quá lớn hoặc bị hỏng
 not a Windows program
 	không phải chương trình Windows
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Khi đánh dấu, sinh vật đang đi đâu đó có thể nắm tay con khác dẫn theo: cha mẹ dắt con non, bạn bè và bạn đời dắt nhau.\nÁp dụng cho thế giới này. Xem Trợ giúp > Quan hệ.
 Creatures have quirks
 	Sinh vật có nét riêng
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Khi đánh dấu, sinh vật có những nét riêng nho nhỏ: con thì mê bóng, con ghét bị ướt, con lại hay dọn đồ chơi.\nCó con bẩm sinh đã vậy, có con tình cờ mà có, có con học được từ những gì đã trải qua.\nKhi bỏ dấu, không con nào làm theo nét riêng, nhưng chúng vẫn nằm trong gen và được truyền lại. Áp dụng cho mọi thế giới. Xem Trợ giúp > Nét riêng.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Khi đánh dấu, sinh vật có những nét riêng nho nhỏ: con thì mê bóng, con ghét bị ướt, con lại hay dọn đồ chơi.\nCó con bẩm sinh đã vậy, có con tình cờ mà có, có con học được từ những gì đã trải qua.\nKhi bỏ dấu, không con nào làm theo nét riêng, nhưng chúng vẫn nằm trong gen và được truyền lại. Cho thế giới này. Xem Trợ giúp > Nét riêng.
+Cryolab active in every world
+	Phòng đông lạnh hoạt động ở mọi thế giới
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Bạn đã mở khóa Phòng đông lạnh. Khi đánh dấu, nó hoạt động ở mọi thế giới, kể cả thế giới mới.\nKhi bỏ dấu, mỗi thế giới phải tự đánh thức nó, như thế giới đầu tiên của bạn. Thế giới đã làm việc đó vẫn giữ nó.
 Creatures can fly
 	Sinh vật biết bay
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} dịu đi ({2})
 {1} grew ({2#})
 	{1} tăng ({2})
+you slapped them while they did it
+	bạn đã tát nó khi nó đang làm việc đó
+you tickled them while they did it
+	bạn đã cù nó khi nó đang làm việc đó
 (under the bar: green eased, red grew)
 	(dưới thanh: xanh là dịu đi, đỏ là tăng)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	đã thử {1} lần; chẳng được mấy
 tried {1} times; little to gain
 	đã thử {1} lần; chẳng được mấy
+{1}; slapped for it {2} time
+	{1}; bị tát vì việc đó {2} lần
+{1}; slapped for it {2} times
+	{1}; bị tát vì việc đó {2} lần
+{1}; tickled for it {2} time
+	{1}; được cù vì việc đó {2} lần
+{1}; tickled for it {2} times
+	{1}; được cù vì việc đó {2} lần
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Bạn đã tát nó {1} trước, nhưng nó đang ở giữa hai việc nên không học được gì.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Bạn đã cù nó {1} trước, nhưng nó đang ở giữa hai việc nên không học được gì.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Bạn đã tát nó {1} trước. Nó nghĩ là vì việc này: {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Bạn đã cù nó {1} trước. Nó nghĩ là vì việc này: {2}.
 They have not chosen anything yet.
 	Nó chưa chọn gì.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(tự mình)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Điều nó mong đợi ở mỗi thứ, so với kết quả thường thấy: xanh là tốt hơn, đỏ là kém hơn. Cỡ chấm: mức thường xuyên.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Vòng tròn: bạn đã cù (xanh lá) hoặc tát (đỏ) nó vì việc đó.
 {1} {2}: done {3} time
 	{1} {2}: đã làm {3} lần
 {1} {2}: done {3} times
 	{1} {2}: đã làm {3} lần
+you slapped them for it {1} time
+	bạn đã tát nó vì việc này {1} lần
+you slapped them for it {1} times
+	bạn đã tát nó vì việc này {1} lần
+you tickled them for it {1} time
+	bạn đã cù nó vì việc này {1} lần
+you tickled them for it {1} times
+	bạn đã cù nó vì việc này {1} lần
 eases {1} by {2#}%
 	làm dịu {1} {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Nó {1} nước sâu. Nó tự ý xuống nước.{2}
 They {1} deep water. They go in only by accident.{2}
 	Nó {1} nước sâu. Nó chỉ xuống nước khi lỡ rơi.{2}
+They have begun to learn not to talk under water.
+	Nó bắt đầu học cách không nói dưới nước.
+They often keep quiet under water, to save their breath.
+	Nó thường im lặng dưới nước để giữ hơi.
+They keep quiet under water, to save their breath.
+	Nó im lặng dưới nước để giữ hơi.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Nói làm tốn hơi mà nó đang nín. Nó học được điều đó từ phần hơi\nbị mất, và nhanh nhất khi chỉ còn ít hơi.
 no records
 	chưa có hồ sơ
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	đang cho {1} bú
 nursing
 	đang cho bú
+slapped
+	bị tát
+tickled
+	được cù
+A file in it has a name that isn't a plain file name, so it was not written.
+	Một tệp bên trong không có tên tệp thông thường nên không được ghi.
 Upper arm, your left
 	Cánh tay trên, bên trái bạn
 Upper arm, your right

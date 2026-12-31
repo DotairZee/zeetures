@@ -1321,6 +1321,14 @@ In at the Deep End
 	Dans le grand bain
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	Un bébé qui ne respire pas sous l'eau y éclot, et gagne la terre ferme en vie.
+Blub, Blub
+	Blou-bloup
+Hear a creature talk under water.
+	Entends une créature parler sous l'eau.
+Mum's the Word
+	Motus et bouche cousue
+A creature holding their breath thinks better of talking.
+	Une créature qui retient sa respiration se ravise et se tait.
 Saved by the Rain
 	Sauvée par la pluie
 The rain brings round an amphibian who dried out and fainted.
@@ -7892,7 +7900,7 @@ Your sheet{1}
 {1} of {2} parts
 	{1} parties sur {2}
 Do as many as you like: any part left as it is shows its side view.
-	Fais-en autant que tu veux : toute partie laissée telle quelle montre sa vue de profil.
+	Fais-en autant que tu veux : le reste se voit de profil.
 One face is enough. Advanced takes six feelings and shut eyes.
 	Un seul visage suffit. Avancé accepte six émotions et les yeux fermés.
 Saved the sheet as {1=}.
@@ -8495,6 +8503,8 @@ no zip directory found
 	aucun répertoire zip trouvé
 damaged zip directory
 	répertoire zip endommagé
+too large, or damaged
+	trop gros, ou abîmé
 not a Windows program
 	pas un programme Windows
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	Case cochée : les créatures en chemin peuvent en prendre une autre par la main et l'emmener : les parents leurs petits,\nles amis et les partenaires entre eux. Pour ce monde. Voir Aide > Relations.
 Creatures have quirks
 	Les créatures ont des manies
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	Case cochée : les créatures ont leurs petites manies : l'une raffole des balles, une autre déteste se mouiller,\nune troisième range les jouets. Certaines sont innées, d'autres dues au hasard, d'autres apprises par le vécu.\nCase décochée : personne n'agit selon les siennes, mais elles restent dans les gènes et se transmettent.\nPour tous les mondes. Voir Aide > Manies.
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	Case cochée : les créatures ont leurs petites manies : l'une raffole des balles, une autre déteste se mouiller,\nune troisième range les jouets. Certaines sont innées, d'autres dues au hasard, d'autres apprises par le vécu.\nCase décochée : personne n'agit selon les siennes, mais elles restent dans les gènes et se transmettent.\nPour ce monde. Voir Aide > Manies.
+Cryolab active in every world
+	Cryolabo actif dans tous les mondes
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	Tu as débloqué le Cryolabo. Coché, il est actif dans tous les mondes, les nouveaux aussi.\nDécoché, chaque monde doit le réveiller lui-même, comme ton premier l'a fait. Un monde qui l'a déjà fait le garde.
 Creatures can fly
 	Les créatures peuvent voler
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1} apaisé ({2})
 {1} grew ({2#})
 	{1} accru ({2})
+you slapped them while they did it
+	tu lui as donné une tape pendant ce temps
+you tickled them while they did it
+	tu l'as chatouillée pendant ce temps
 (under the bar: green eased, red grew)
 	(sous la barre : vert apaisé, rouge accru)
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	essayé {1} fois ; peu à gagner
 tried {1} times; little to gain
 	essayé {1} fois ; peu à gagner
+{1}; slapped for it {2} time
+	{1} ; tapes pour ça : {2}
+{1}; slapped for it {2} times
+	{1} ; tapes pour ça : {2}
+{1}; tickled for it {2} time
+	{1} ; chatouilles pour ça : {2}
+{1}; tickled for it {2} times
+	{1} ; chatouilles pour ça : {2}
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	Tu lui as donné une tape il y a {1}, mais elle était entre deux choses : ça ne lui a rien appris.
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	Tu l'as chatouillée il y a {1}, mais elle était entre deux choses : ça ne lui a rien appris.
+You slapped them {1} ago. They take it to be for this: {2}.
+	Tu lui as donné une tape il y a {1}. Elle croit que c'est pour ça : {2}.
+You tickled them {1} ago. They take it to be for this: {2}.
+	Tu l'as chatouillée il y a {1}. Elle croit que c'est pour ça : {2}.
 They have not chosen anything yet.
 	Elle n'a encore rien choisi.
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	(d'elle-même)
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Ce qu'elle attend de chacun, face à son résultat habituel : vert mieux, rouge pire. Taille du point : fréquence.
+A ring: you have tickled (green) or slapped (red) them for it.
+	Un anneau : tu l'as chatouillée (vert) ou lui as donné une tape (rouge) pour ça.
 {1} {2}: done {3} time
 	{1} {2} : fait {3} fois
 {1} {2}: done {3} times
 	{1} {2} : fait {3} fois
+you slapped them for it {1} time
+	tes tapes pour ça : {1}
+you slapped them for it {1} times
+	tes tapes pour ça : {1}
+you tickled them for it {1} time
+	tes chatouilles pour ça : {1}
+you tickled them for it {1} times
+	tes chatouilles pour ça : {1}
 eases {1} by {2#}%
 	apaise {1} de {2} %
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	Elle {1} l'eau profonde. Elle y va par choix.{2}
 They {1} deep water. They go in only by accident.{2}
 	Elle {1} l'eau profonde. Elle n'y va que par accident.{2}
+They have begun to learn not to talk under water.
+	Elle commence à apprendre à ne pas parler sous l'eau.
+They often keep quiet under water, to save their breath.
+	Elle se tait souvent sous l'eau, pour garder son souffle.
+They keep quiet under water, to save their breath.
+	Elle se tait sous l'eau, pour garder son souffle.
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	Parler use le souffle qu'elle retient. Elle l'apprend du souffle qu'elle\nperd, et plus vite quand il lui en reste peu.
 no records
 	aucun dossier
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	allaite {1}
 nursing
 	allaite
+slapped
+	tape
+tickled
+	chatouille
+A file in it has a name that isn't a plain file name, so it was not written.
+	Un fichier qu'il contient n'a pas un nom de fichier ordinaire ; il n'a donc pas été écrit.
 Upper arm, your left
 	Haut du bras, à ta gauche
 Upper arm, your right

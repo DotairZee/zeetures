@@ -10,6 +10,7 @@
 #include "BreedShelf.h"
 #include "Breeds.h"
 #include "ImGuiUtils.h"
+#include "PixelText.h"
 #include "UiLanguage.h"
 #include "creatures/Achievements.h"
 #include "creatures/BreedSlots.h"
@@ -1558,7 +1559,9 @@ void Tracing() {
 // in, or the whole cell where a word is too long for that
 float CellRoom(const char* text, float w) {
 	float longest = 0;
-	const std::string words = UiLanguage::shown(text);
+	std::string words = UiLanguage::shown(text);
+	if (ImGui::g_Mirrored) // (Arabic letters are as wide as they are where they join)
+		words = PixelText::encode(PixelText::joined(PixelText::decode(words)));
 	const ImGui::TextAsIs asIs;
 	for (size_t i = 0; i < words.size();) {
 		const size_t end = std::min(words.find(' ', i), words.size());

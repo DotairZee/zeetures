@@ -858,6 +858,10 @@ Amphibians whose breed is born to the water, such as Frog Norns and MerNorns, li
 	**헤엄치는 동안에는 배와 잠수함이 그냥 지나가요.** 타러 가는 중이거나 뭍으로 가는 중이 아니라면요.
 A MerNorn baby breathes only air, so one who hatches on the seabed swims for land at once. Most have breath enough to reach it, even from the deepest water in Albia, but you can always lift them out with the hand.
 	MerNorn 아기는 공기로만 숨을 쉬어서, 바다 바닥에서 부화하면 곧바로 뭍으로 헤엄쳐 가요. 대부분은 Albia에서 가장 깊은 물에서도 닿을 만큼 숨이 충분하지만, 언제든 손으로 건져 올릴 수 있어요.
+Talking under water
+	물속에서 말하기
+Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Mind Kit]]'s Genes page says how far they have learned it. (Thanks to late for the idea.)
+	물속에서는 목소리가 먹먹하게 들려요. 공기로만 숨 쉬는 생물은 말할 때마다 참고 있는 숨을 써요. 가득 채운 숨이 가는 80초 중에서 짧은 말에는 5초만큼, 긴 말에는 12초만큼까지 써요. 그래서 다시 올라올 때까지 조용히 있는 법을 배우고, 남은 숨이 적을 때 가장 빨리 배워요. 얼마나 배웠는지는 [[Mind Kit]]의 유전자 페이지에 나와요. (아이디어를 준 late 님, 고마워요.)
 Swimming, or not
 	헤엄칠까, 말까
 **File > Preferences > World > Creatures can swim** is ticked unless you change it, for each world. Unticked, deep water is as it was in Creatures 2: creatures sink and walk along the bottom for as long as their breath lasts, nobody chooses to go in, and the verb computer does not teach "swim." Breeds born to the water, which breathe it or have a fish's tail, swim all the same. What a creature has learned of swimming is kept for when you tick it again.
@@ -2498,10 +2502,12 @@ Feelings
 	**저울질한 것**: 마지막 선택 때 무엇을 견줬는지와, 각 선택지가 욕구를 얼마나 달랠 것이라 여겼는지예요. 포인터를 올리면 기대의 근거(어떤 욕구인지, 얼마나 자주 해 봤는지, 호기심이 얼마였는지)가 나와요.
 **How their last choices turned out:** finished, ran out of time, got nowhere, the thing went away, or another need grew too strong.
 	**최근 선택의 결과:** 끝마침, 시간 초과, 성과 없음, 대상이 사라짐, 다른 욕구가 너무 강해짐.
+**Your tickles and slaps.** They take one to be for what they are doing at that moment, or did to something or someone just before, so be quick: three seconds later is too late. The page says what your last one was for, and marks it in the lists.
+	**간지럼과 때리기.** 생물은 그 순간 하고 있는 일이나 바로 전에 무언가 또는 누군가에게 한 일 때문이라고 생각해요. 그러니 서두르세요. 3초 뒤면 너무 늦어요. 이 페이지에는 마지막 것이 무엇 때문이었는지 나오고, 목록에도 표시돼요.
 Learned
 	배운 것
-Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one.
-	해 본 모든 일이 종류별로 있어요. 행동마다 무엇을 기대하는지를 평소 결과와 비교해요. 초록은 더 좋고 빨강은 더 나쁘며, 점이 클수록 자주 해 본 거예요. 음식, 열매, 음료가 먼저 나오고, 그다음 가장 많이 접한 종류가 나와요. 나머지는 아래로 스크롤하세요. 끝의 분홍색 이름은 하나하나 알아보는 생물이에요.
+Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
+	해 본 모든 일이 종류별로 있어요. 행동마다 무엇을 기대하는지를 평소 결과와 비교해요. 초록은 더 좋고 빨강은 더 나쁘며, 점이 클수록 자주 해 본 거예요. 음식, 열매, 음료가 먼저 나오고, 그다음 가장 많이 접한 종류가 나와요. 나머지는 아래로 스크롤하세요. 끝의 분홍색 이름은 하나하나 알아보는 생물이에요. 점을 둘러싼 고리는 내가 한 몫이에요. 이 일로 간지럽혔으면 초록, 때렸으면 빨강이에요.
 Genes
 	유전자
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2708,6 +2714,8 @@ Waking the cabinet
 	보관함 깨우기
 The cabinet sleeps until the Cryolab wakes in a world: after twenty-five splices in the gene lab with two creatures each (a copy of one creature does not count), or once lightning has raised the dead. Until then its little screen counts the splices. When it wakes, the lab's power comes on if it was off, the view swings to the cabinet, its door opens and shows a snowflake, and the snowflake on the toolbar glows for a while. It stays awake in that world for good.
 	보관함은 월드에서 냉동 연구소가 깨어날 때까지 잠들어 있어요. 유전자 연구실에서 생물 두 마리로 25번 결합하거나(한 생물의 복제는 세지 않아요), 벼락이 죽은 생물을 되살린 적이 있으면 깨어나요. 그때까지 작은 화면이 결합 횟수를 세요. 깨어날 때는 꺼져 있던 연구실 전원이 켜지고, 화면이 보관함으로 옮겨 가고, 문이 열리며 눈송이가 보이고, 도구 모음의 눈송이가 한동안 빛나요. 그 월드에서는 계속 깨어 있어요.
+From then on it is active in your other worlds too, new ones included, without the splices or the lightning. To have each world wake it for itself, untick **File > Preferences > World > Cryolab active in every world**, which is there once you have unlocked the Cryolab. A world that has woken it for itself keeps it either way.
+	그때부터는 새 월드를 포함한 다른 월드에서도 교배나 번개 없이 작동해요. 월드마다 직접 깨우게 하려면 **파일 > 환경 설정 > 월드 > 모든 월드에서 냉동 연구소 사용**의 선택을 해제하세요. 이 설정은 냉동 연구소를 잠금 해제하면 나타나요. 스스로 깨운 월드에서는 어느 쪽이든 그대로 유지돼요.
 Freezing a creature
 	생물 냉동하기
 **Put a grown creature in** with the hand: let go of them over the open cabinet. Adults, the old, and the senile go in; living babies, children, adolescents, and youths are set down beside it. A body of any age may go in too, to be raised from the dead.

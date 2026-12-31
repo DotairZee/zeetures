@@ -147,12 +147,9 @@ collective lost {1=} {2} cut
 collective lost {1=} {2} free
 collective met
 compatdata/1818340/pfx/drive_c/users/steamuser/Documents/Creatures/Creatures 2
-curl -fsSL --proto =https --max-filesize 209715200 --max-time 600 -A Zeetures -e {1} -o {2=} {3=}
-{1} -fsSL --proto =https --max-filesize 209715200 --max-time 600 -A Zeetures -e "{2}" -o "{3}" "{4=}"
 curl -fsSL --max-filesize 1073741824 --max-time {1} -A Zeetures -o {2=} {3=}
 curl -fsSL --proto =https --max-filesize 1073741824 --max-time {1} -A Zeetures -o {2=} {3=}
-{1} -fsSL --max-filesize 1073741824 --max-time {2} -A Zeetures -o "{3}" "{4=}"
-{1} --proto =https -fsSL --max-filesize 1073741824 --max-time {2} -A Zeetures -o "{3}" "{4=}"
+curl -fsSL --proto =https --max-filesize 209715200 --max-time 600 -A Zeetures -e {1} -o {2=} {3=}
 d,data-path
 data path {{:?}} doesn't exist
 data path {{:?}} not found
@@ -340,6 +337,9 @@ zeetures-world-lock 1
 {1=} f - w {2} 1 cryolab - {3#},{4#} 0
 {1=} preferences.txt
 {1} (heap)
+{1} --proto =https -fsSL --max-filesize 1073741824 --max-time {2} -A Zeetures -o "{3}" "{4=}"
+{1} -fsSL --max-filesize 1073741824 --max-time {2} -A Zeetures -o "{3}" "{4=}"
+{1} -fsSL --proto =https --max-filesize 209715200 --max-time 600 -A Zeetures -e "{2}" -o "{3}" "{4=}"
 {1} before {2}
 {1} creatures, {2} eggs, {3} injected objects, {4} other objects, {5} records of the dead (the game stopped {6} ms: {7} for the creatures
 {1} {2} backwards

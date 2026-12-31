@@ -80,11 +80,16 @@ def tours():
         add("kit-" + "-".join(some), s)
     # (an order, and what the creature makes of it; the page says so for two minutes)
     add("mind-told", ["wait 20", "say push", "wait 90", "kit mind Choosing", "wait 20", "away", "shot mind-told", "sweep", "away"])
+    # (a tickle and a slap, what each is taken to be for, and the marks in the lists)
+    add("mind-touched", ["wait 60", "tickle", "wait 60", "kit mind Choosing", "wait 20", "away", "shot mind-tickled", "sweep", "away", "slap", "wait 400", "away", "shot mind-slapped", "sweep", "away",
+                         "kit mind Learned", "wait 20", "away", "shot mind-learned-touched", "sweep", "away"])
     add("kit-cryolab", ["freeze", "kit cryolab", "wait 40", "away", "shot cryolab", "sweep", "away"])
     tabs = ("World", "Creatures", "Words", "Display", "Sound", "Status Bar", "Keys", "Files", "Updates")
     s = ["press File", "press Preferences...", "wait 10"]
     for tab in tabs:
         s += [f"press {tab}", "away", f"shot preferences-{slug(tab)}", "sweep", "away"]
+        if tab == "World":  # (its lower half)
+            s += ["hover Open Test at launch", "wheel 40", "wait 10", "away", "shot preferences-world-2", "sweep", "away"]
     add("preferences", s)
     add("words-list", ["press File", "press Preferences...", "wait 10", "press Words", "wait 10", "press Load words from...", "hover English, from the game", "wheel 2", "shot words-list", "wheel 30", "shot words-list-end"])
     s = []
@@ -159,6 +164,9 @@ def run(a, name, steps, world, env, size, out):
             for p in sorted(photos.iterdir())[:40]:
                 if p.is_file():
                     shutil.copy(p, worlds / "Test/photos")
+        # (a player who has earned the Cryolab: its choice in Preferences shows only then)
+        with (home / ".openc2e/Creatures 2/settings.txt").open("a") as f:
+            f.write("cryolab-earned 1\ncryolab-everywhere 0\n")
         if not world:  # (no world opens by itself)
             f = home / ".openc2e/Creatures 2/settings.txt"
             f.write_text("".join(l for l in f.read_text().splitlines(True) if not l.startswith("default-world")))

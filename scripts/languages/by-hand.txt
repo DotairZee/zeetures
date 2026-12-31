@@ -611,6 +611,10 @@ avoiding {1}
 serving {1}
 nursing {1}
 nursing
+# (under a bar there: your own part in it)
+slapped
+tickled
+# (an error)
 A file in it has a name that isn't a plain file name, so it was not written.
 
 # the names on the drawing sheet from the front and the back (in narrow cells)

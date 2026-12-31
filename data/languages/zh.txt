@@ -1321,6 +1321,14 @@ In at the Deep End
 	直接下深水
 A baby who cannot breathe water hatches in it, and reaches dry land alive.
 	一个不能在水中呼吸的宝宝在水里孵化，活着到了陆地上。
+Blub, Blub
+	咕噜咕噜
+Hear a creature talk under water.
+	听到生物在水下说话。
+Mum's the Word
+	守口如瓶
+A creature holding their breath thinks better of talking.
+	一只憋着气的生物改变主意，不说话了。
 Saved by the Rain
 	雨水救命
 The rain brings round an amphibian who dried out and fainted.
@@ -8495,6 +8503,8 @@ no zip directory found
 	找不到zip目录
 damaged zip directory
 	zip目录损坏
+too large, or damaged
+	太大，或已损坏
 not a Windows program
 	不是Windows程序
 not an installer this can read
@@ -9753,8 +9763,12 @@ Ticked, creatures on their way somewhere may take another by the hand and bring 
 	勾选后，正要去某处的生物可能会牵起另一只生物的手带它同去：父母牵着幼崽，朋友和伴侣互相牵着。\n仅限本世界。见“帮助 > 关系”。
 Creatures have quirks
 	生物有怪癖
-Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.
-	勾选后，生物会有自己的小脾性：有的迷球如命，有的讨厌被弄湿，有的爱把玩具收拾好。\n有些天生就有，有些偶然才有，有些是从经历中学来的。\n不勾选时，谁都不会照怪癖行事，但怪癖仍留在基因里并遗传下去。适用于所有世界。见“帮助 > 怪癖”。
+Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
+	勾选后，生物会有自己的小脾性：有的迷球如命，有的讨厌被弄湿，有的爱把玩具收拾好。\n有些天生就有，有些偶然才有，有些是从经历中学来的。\n不勾选时，谁都不会照怪癖行事，但怪癖仍留在基因里并遗传下去。仅限本世界。见“帮助 > 怪癖”。
+Cryolab active in every world
+	冷冻实验室在所有世界中启用
+You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
+	你已解锁冷冻实验室。勾选后，它在所有世界中启用，包括新世界。\n不勾选时，每个世界都要自己唤醒它，就像你的第一个世界那样。已经唤醒过它的世界会保留它。
 Creatures can fly
 	生物会飞
 Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches "fly".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.
@@ -11857,6 +11871,10 @@ a little worse
 	{1}缓解（{2}）
 {1} grew ({2#})
 	{1}增加（{2}）
+you slapped them while they did it
+	它这样做时你拍打了它
+you tickled them while they did it
+	它这样做时你给它挠了痒
 (under the bar: green eased, red grew)
 	（条下方：绿色缓解，红色增加）
 They have not weighed it up yet.
@@ -11903,6 +11921,22 @@ tried {1} time; little to gain
 	试过{1}次；收获不大
 tried {1} times; little to gain
 	试过{1}次；收获不大
+{1}; slapped for it {2} time
+	{1}；为此被拍打{2}次
+{1}; slapped for it {2} times
+	{1}；为此被拍打{2}次
+{1}; tickled for it {2} time
+	{1}；为此被挠痒{2}次
+{1}; tickled for it {2} times
+	{1}；为此被挠痒{2}次
+You slapped them {1} ago, but they were between two things, so it taught them nothing.
+	你在{1}前拍打了它，但它正处在两件事之间，所以什么也没学到。
+You tickled them {1} ago, but they were between two things, so it taught them nothing.
+	你在{1}前给它挠了痒，但它正处在两件事之间，所以什么也没学到。
+You slapped them {1} ago. They take it to be for this: {2}.
+	你在{1}前拍打了它。它认为是因为这件事：{2}。
+You tickled them {1} ago. They take it to be for this: {2}.
+	你在{1}前给它挠了痒。它认为是因为这件事：{2}。
 They have not chosen anything yet.
 	它还什么都没选。
 What they weighed at their last choice ({1} ago), and how much each should ease their needs:
@@ -11931,10 +11965,20 @@ They have not learned anything from experience yet.
 	（独自）
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	与平常结果相比对各对象的预期：绿色更好，红色更差。圆点大小：频率。
+A ring: you have tickled (green) or slapped (red) them for it.
+	圆环：你曾为此给它挠痒（绿色）或拍打它（红色）。
 {1} {2}: done {3} time
 	{1}{2}：做过{3}次
 {1} {2}: done {3} times
 	{1}{2}：做过{3}次
+you slapped them for it {1} time
+	你为此拍打了它{1}次
+you slapped them for it {1} times
+	你为此拍打了它{1}次
+you tickled them for it {1} time
+	你为此给它挠了{1}次痒
+you tickled them for it {1} times
+	你为此给它挠了{1}次痒
 eases {1} by {2#}%
 	缓解{1} {2}%
 raises {1} by {2#}%
@@ -12759,6 +12803,14 @@ They {1} deep water. They go in by choice.{2}
 	它{1}深水。会主动下水。{2}
 They {1} deep water. They go in only by accident.{2}
 	它{1}深水。只会意外落水。{2}
+They have begun to learn not to talk under water.
+	它开始学着不在水下说话。
+They often keep quiet under water, to save their breath.
+	它在水下常常保持安静，以节省气息。
+They keep quiet under water, to save their breath.
+	它在水下保持安静，以节省气息。
+Talking spends the breath they are holding. They learn it from the breath they\nlose, and soonest when they have little left.
+	说话会消耗它憋着的气。它从失去的气息中学会这一点，\n剩得越少，学得越快。
 no records
 	没有记录
 Registration
@@ -14459,6 +14511,12 @@ nursing {1}
 	在给{1}哺乳
 nursing
 	在哺乳
+slapped
+	拍打
+tickled
+	挠痒
+A file in it has a name that isn't a plain file name, so it was not written.
+	其中有个文件的名称不是普通文件名，因此没有写入。
 Upper arm, your left
 	上臂，你的左侧
 Upper arm, your right
