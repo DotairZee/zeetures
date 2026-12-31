@@ -6,6 +6,7 @@
 #include "ImGuiUtils.h"
 #include "creatures/Achievements.h"
 #include "C2KitsInternal.h"
+#include "Cues.h"
 #include "common/devenv.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/BreedSlots.h"
@@ -159,9 +160,7 @@ static void PhysicalPage() {
 			float st = start > 0 ? std::clamp(o->getShortTermLifeforce() / start, 0.0f, 1.0f) : 0;
 			float lt = start > 0 ? std::clamp(o->getLongTermLifeforce() / start, 0.0f, 1.0f) : 0;
 			ImVec4 col = st > 0.75f ? ImVec4(0.3f, 0.8f, 0.3f, 1) : st > 0.4f ? ImVec4(0.9f, 0.7f, 0.2f, 1) : ImVec4(0.9f, 0.3f, 0.2f, 1);
-			ImGui::PushStyleColor(ImGuiCol_PlotHistogram, col);
-			ImGui::ProgressBar(st, ImVec2(124, 0), fmt::format("{:.0f}%", st * 100).c_str());
-			ImGui::PopStyleColor();
+			Cues::levelBar(st, ImVec2(124, 0), fmt::format("{:.0f}%", st * 100).c_str(), st > 0.75f ? Cues::Good : st > 0.4f ? Cues::Warn : Cues::Bad, col);
 			hov |= ImGui::IsItemHovered();
 			ImGui::TableNextColumn();
 			ImGui::Text("%d", o->getClockRate());
@@ -186,9 +185,8 @@ static void PhysicalPage() {
 			ImGui::TableNextColumn();
 			float clear = 1.0f - BrainOrgan::daze(c);
 			ImVec4 col = clear > 0.75f ? ImVec4(0.3f, 0.8f, 0.3f, 1) : clear > 0.4f ? ImVec4(0.9f, 0.7f, 0.2f, 1) : ImVec4(0.9f, 0.3f, 0.2f, 1);
-			ImGui::PushStyleColor(ImGuiCol_PlotHistogram, col);
-			ImGui::ProgressBar(clear, ImVec2(124, 0), clear > 0.995f ? "clear" : fmt::format("dazed {:.0f}%", (1.0f - clear) * 100).c_str());
-			ImGui::PopStyleColor();
+			Cues::levelBar(clear, ImVec2(124, 0), clear > 0.995f ? "clear" : fmt::format("dazed {:.0f}%", (1.0f - clear) * 100).c_str(),
+				clear > 0.75f ? Cues::Good : clear > 0.4f ? Cues::Warn : Cues::Bad, col);
 			hov |= ImGui::IsItemHovered();
 			ImGui::TableNextColumn();
 			ImGui::Text("%d", BrainOrgan::clockRate);
@@ -385,9 +383,10 @@ static void BiochemistryPage() {
 		dl->AddLine(ImVec2(p.x, y), ImVec2(p.x + size.x, y), IM_COL32(40, 60, 90, 255));
 	}
 	size_t n = s_history.samples.size();
+	std::vector<ImVector<ImVec2>> lines(shown.size());
 	for (size_t s = 0; s < shown.size(); s++) {
 		int chem = shown[s];
-		std::vector<ImVec2> pts;
+		auto& pts = lines[s];
 		for (size_t k = 0; k < n; k++) {
 			size_t idx = (n < HISTORY) ? k : (s_history.next + k) % HISTORY;
 			float x = p.x + size.x * (float)(HISTORY - n + k) / (HISTORY - 1);
@@ -395,8 +394,11 @@ static void BiochemistryPage() {
 			pts.push_back(ImVec2(x, y));
 		}
 		if (pts.size() > 1)
-			dl->AddPolyline(pts.data(), (int)pts.size(), s_lineColors[s], 0, 1.8f);
+			dl->AddPolyline(pts.Data, pts.Size, Cues::series((int)s, s_lineColors[s]), 0, 1.8f);
 	}
+	if (Cues::on()) // (over every line)
+		for (size_t s = 0; s < shown.size(); s++)
+			Cues::symbolsAlong(dl, lines[s], (int)s, p.x, p.x + size.x, Cues::series((int)s, s_lineColors[s]));
 	dl->AddRect(p, p + size, IM_COL32(90, 110, 150, 255));
 	dl->AddText(p + ImVec2(4, 2), IM_COL32(150, 170, 200, 255), "255");
 	dl->AddText(p + ImVec2(4, size.y - 16), IM_COL32(150, 170, 200, 255), "0");
@@ -409,8 +411,17 @@ static void BiochemistryPage() {
 			ImGui::SameLine(16 + 160 * (float)(s % 3));
 		ImVec4 col = ImGui::ColorConvertU32ToFloat4(s_lineColors[s]);
 		std::string label = fmt::format("{} {}###shown{}", chemName(shown[s]), (int)c->getChemical(shown[s]), s);
+		float wide = 150;
+		if (Cues::on()) { // (its symbol says which; the words are plain)
+			const ImVec2 at = ImGui::GetCursorScreenPos();
+			Cues::symbol(ImGui::GetWindowDrawList(), ImVec2(at.x + 6, at.y + ImGui::GetTextLineHeight() / 2), (int)s, 5, Cues::series((int)s, s_lineColors[s]));
+			ImGui::Dummy(ImVec2(12, ImGui::GetTextLineHeight()));
+			ImGui::SameLine(0, 4);
+			col = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+			wide -= 16;
+		}
 		ImGui::PushStyleColor(ImGuiCol_Text, col);
-		bool remove = ImGui::Selectable(label.c_str(), false, 0, ImVec2(150, 0));
+		bool remove = ImGui::Selectable(label.c_str(), false, 0, ImVec2(wide, 0));
 		ImGui::PopStyleColor();
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Click to take it off the graph");

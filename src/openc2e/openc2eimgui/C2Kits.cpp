@@ -8,6 +8,7 @@
 #include "madeart/MadeArt.h"
 #include "common/devenv.h"
 #include "C2ToolBar.h"
+#include "Cues.h"
 
 #include "C2KitsInternal.h"
 #include "Profile.h"
@@ -679,10 +680,10 @@ ImU32 KitLevelColor(float level, bool need) {
 	// green, amber, red: a need is good when low, anything else when high
 	float good = need ? 1.0f - level : level;
 	if (good > 0.7f)
-		return IM_COL32(77, 204, 77, 255);
+		return Cues::fill(Cues::Good, IM_COL32(77, 204, 77, 255));
 	if (good > 0.4f)
-		return IM_COL32(230, 179, 51, 255);
-	return IM_COL32(225, 72, 58, 255);
+		return Cues::fill(Cues::Warn, IM_COL32(230, 179, 51, 255));
+	return Cues::fill(Cues::Bad, IM_COL32(225, 72, 58, 255));
 }
 
 void KitBar(float level, const char* label, float width, bool need) {
@@ -693,6 +694,8 @@ void KitBar(float level, const char* label, float width, bool need) {
 	dl->AddRectFilled(p, p + ImVec2(width, h), ImGui::GetColorU32(ImGuiCol_FrameBg), 2);
 	if (level > 0)
 		dl->AddRectFilled(p, p + ImVec2(std::max(2.0f, width * level), h), KitLevelColor(level, need), 2);
+	if (Cues::on() && (need ? 1.0f - level : level) <= 0.4f) // (bad: striped)
+		Cues::stripes(dl, p, p + ImVec2(width * level, h));
 	if (label && *label) {
 		ImVec2 ts = ImGui::CalcTextSize(label);
 		ImVec2 tp = p + ImVec2(6, (h - ts.y) / 2);

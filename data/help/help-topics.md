@@ -239,9 +239,9 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 
 ## Preferences
 
-File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
+File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 
-- **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+- **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 - **Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
@@ -252,6 +252,18 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 - **Updates:** checking for new versions and installing them by themselves, and a button to check now.
 
 The toolbars, bubbles, and full screen stay in their menus, too, to flip while you play; the halo is on the toolbar and in the Camera menu, and the sounds can be turned on and off under File > Sound, too.
+
+## Colour-blind colours and marks
+
+Tick **Colour-blind colours and marks** in File > Preferences > Display if green and red, or any other colours in the kits, are hard for you to tell apart. One set of colours suits every kind of colour blindness, so there is nothing else to choose, and marks beside the colours say the same without any colour. It is the same for every world. Where the Help names green or red, read these instead:
+
+- **Blue is good, pale gold is in between, and orange is bad,** wherever the kits had green, amber, and red.
+- **Bars:** diagonal stripes on the orange ones.
+- **The Mind Kit's Learned page:** a + in the dots of what turned out better, and a - in those that turned out worse. A whole ring: you have tickled them for it. A broken ring: you have slapped them.
+- **Under each choice that has turned out:** an arrow down before a need that eased, and an arrow up before one that grew.
+- **Graphs and kinds of need:** each has a symbol of its own, such as a circle, a square, or a triangle, on its line and in the list.
+
+The game's own pictures, such as fruit, eggs, and the lamps on machines, keep their colours.
 
 ## Words and languages
 

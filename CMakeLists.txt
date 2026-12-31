@@ -284,6 +284,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/UiFont.cpp
 	src/openc2e/openc2eimgui/WordEditor.cpp
 	src/openc2e/openc2eimgui/LayerTools.cpp
+	src/openc2e/openc2eimgui/Cues.cpp
 	src/openc2e/openc2eimgui/WordPicker.cpp
 	src/openc2e/openc2eimgui/LockMenu.cpp
 	src/openc2e/openc2eimgui/TextWrap.cpp
@@ -610,6 +611,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/UiLanguageTest.cpp
 	src/openc2e/tests/TextMenuTest.cpp
 	src/openc2e/tests/KeptWidthTest.cpp
+	src/openc2e/tests/CuesTest.cpp
 	src/openc2e/tests/RenderOrderTest.cpp
 	src/openc2e/tests/HeredityLoadTest.cpp
 	src/openc2e/tests/JaguarPrintTest.cpp

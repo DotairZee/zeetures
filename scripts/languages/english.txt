@@ -5102,6 +5102,8 @@ The view moves with every step, so the creature is always in the middle of it.
 Scroll bars
 Tooltips for objects
 Name what the hand rests on: a creature, or the kind of object
+Colour-blind colours and marks
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes,\nbroken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
 Rooms layer
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 Full screen (F12)
@@ -5769,6 +5771,7 @@ All {1#} organs in the Science Kit
 Drive {1}
 Dryness
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
+The longer, the stronger the need. Striped: urgent.
 The longer and redder the bar, the stronger the need.
 How illness works, and how medicines help:
 Click a medicine to see what it is.
@@ -6046,6 +6049,7 @@ a little worse
 {1} grew ({2#})
 you slapped them while they did it
 you tickled them while they did it
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
 (under the bar: green eased, red grew)
 They have not weighed it up yet.
 Nothing in their genes makes them heed that word.
@@ -6090,7 +6094,9 @@ Doing: {1}
 Doing: {1} (done; about to choose again)
 They have not learned anything from experience yet.
 (by themselves)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
 A ring: you have tickled (green) or slapped (red) them for it.
 {1} {2}: done {3} time
 {1} {2}: done {3} times

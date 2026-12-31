@@ -17,6 +17,7 @@
 #include "ImGuiUtils.h"
 #include "C2Kits.h"
 #include "C2KitsInternal.h"
+#include "Cues.h"
 #include "KeptWidth.h"
 #include "Engine.h"
 #include "Map.h"
@@ -57,8 +58,30 @@ const Kind NEED_KIND[17] = {BODY, MIND, BODY, BODY, BODY, REST, REST, COMPANY, C
 const ImU32 KIND_COLOR[4] = {IM_COL32(232, 104, 74, 255), IM_COL32(96, 150, 230, 255), IM_COL32(226, 118, 190, 255), IM_COL32(160, 128, 230, 255)};
 const char* const KIND_NAME[4] = {"body", "rest", "company", "mind"};
 
-const ImU32 TOLD_COLOR = IM_COL32(92, 190, 120, 255); // the hand's word
-const ImU32 PAT_COLOR = IM_COL32(120, 210, 130, 255), SLAP_COLOR = IM_COL32(236, 112, 96, 255); // your tickles and slaps
+const ImU32 TOLD_COLOR = IM_COL32(92, 190, 120, 255), CURIOUS_COLOR = IM_COL32(120, 124, 136, 255); // the hand's word, and curiosity
+// your tickles and slaps, and needs that eased and grew
+ImU32 better() { return Cues::word(Cues::Good, IM_COL32(120, 210, 130, 255)); }
+ImU32 worse() { return Cues::word(Cues::Bad, IM_COL32(236, 112, 96, 255)); }
+// a kind of need's color (4: curiosity; 5: the hand's word), and, in
+// color-blind mode, the number of its symbol (Cues.h)
+const int KIND_SYMBOL[6] = {0, 1, 4, 2, 5, 3};
+ImU32 kindColor(int k) { return Cues::series(KIND_SYMBOL[k], k < 4 ? KIND_COLOR[k] : k == 4 ? CURIOUS_COLOR : TOLD_COLOR); }
+// a stretch of a bar in a kind's color, with its symbol where there is room
+void kindBar(ImDrawList* dl, ImVec2 a, ImVec2 b, int k) {
+	dl->AddRectFilled(a, b, kindColor(k));
+	if (!Cues::on())
+		return;
+	dl->AddRectFilled(ImVec2(b.x - 1, a.y), b, IM_COL32(12, 14, 20, 255)); // (set off from the next)
+	if (b.x - a.x >= 11)
+		Cues::symbolOn(dl, ImVec2((a.x + b.x - 1) / 2, (a.y + b.y) / 2), KIND_SYMBOL[k], std::min(4.0f, (b.y - a.y) / 2 - 2), kindColor(k));
+}
+// its mark in a key
+void kindKey(ImDrawList* dl, ImVec2 a, float size, int k) {
+	if (Cues::on())
+		Cues::symbol(dl, ImVec2(a.x + size / 2, a.y + size / 2), KIND_SYMBOL[k], size / 2, kindColor(k), 0);
+	else
+		dl->AddRectFilled(a, ImVec2(a.x + size, a.y + size), kindColor(k));
+}
 const ImVec4 TOLD_TEXT(0.55f, 0.85f, 0.62f, 1);
 
 const ImU32 TEXT = IM_COL32(225, 228, 235, 255), DIM = IM_COL32(150, 156, 170, 255), TRACK = IM_COL32(44, 48, 60, 255);
@@ -385,10 +408,10 @@ void FeelingsPage(const MindView& v) {
 		// (the need's own level, faintly, behind its pull)
 		float lv = std::clamp(v.drives[i], 0.0f, 1.0f);
 		if (lv > 0.005f)
-			sector(dl, c, r0, r0 + (r1 - r0) * lv, a0, a1, (KIND_COLOR[NEED_KIND[i]] & 0x00FFFFFF) | 0x38000000);
+			sector(dl, c, r0, r0 + (r1 - r0) * lv, a0, a1, (kindColor(NEED_KIND[i]) & 0x00FFFFFF) | 0x38000000);
 		float pv = std::clamp(pull[i], 0.0f, 1.0f);
 		if (pv > 0.003f)
-			sector(dl, c, r0, r0 + (r1 - r0) * std::sqrt(pv), a0, a1, KIND_COLOR[NEED_KIND[i]]);
+			sector(dl, c, r0, r0 + (r1 - r0) * std::sqrt(pv), a0, a1, kindColor(NEED_KIND[i]));
 		float am = (a0 + a1) / 2;
 		ImVec2 ts = ImGui::CalcTextSize(NEED_NAMES[i]);
 		ImVec2 lp(c.x + (r1 + 18) * std::cos(am) - ts.x / 2, c.y + (r1 + 12) * std::sin(am) - ts.y / 2);
@@ -404,7 +427,7 @@ void FeelingsPage(const MindView& v) {
 	}
 	dl->AddCircleFilled(c, r0 - 4, IM_COL32(30, 33, 41, 255), 40);
 	std::string pct = fmt::format("{:.0f}%", v.content * 100);
-	ImU32 pc = v.content > 0.66f ? IM_COL32(120, 210, 140, 255) : v.content > 0.4f ? IM_COL32(230, 200, 100, 255) : IM_COL32(232, 104, 74, 255);
+	ImU32 pc = v.content > 0.66f ? Cues::word(Cues::Good, IM_COL32(120, 210, 140, 255)) : v.content > 0.4f ? Cues::word(Cues::Warn, IM_COL32(230, 200, 100, 255)) : Cues::word(Cues::Bad, IM_COL32(232, 104, 74, 255));
 	ImGui::SetWindowFontScale(1.5f);
 	ImVec2 ps = ImGui::CalcTextSize(pct.c_str());
 	dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(c.x - ps.x / 2, c.y - ps.y + 2), pc, pct.c_str());
@@ -430,7 +453,7 @@ void FeelingsPage(const MindView& v) {
 	// the key, at the left
 	ImVec2 kp = ImGui::GetCursorScreenPos() + ImVec2(0, 2);
 	for (int k = 0; k < 4; k++) {
-		dl->AddRectFilled(kp, kp + ImVec2(12, 12), KIND_COLOR[k]);
+		kindKey(dl, kp, 12, k);
 		dl->AddText(kp + ImVec2(18, -2), DIM, KIND_NAME[k]);
 		kp.x += 18 + ImGui::CalcTextSize(KIND_NAME[k]).x + 22;
 	}
@@ -533,7 +556,7 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 		float w = std::clamp(oc.reward / full, -1.0f, 1.0f) * half;
 		if (std::fabs(w) >= 1.0f)
 			dl->AddRectFilled(ImVec2(std::min(mid, mid + w), y + 3), ImVec2(std::max(mid, mid + w), y + 15),
-				w > 0 ? IM_COL32(88, 196, 104, 255) : IM_COL32(220, 84, 70, 255));
+				w > 0 ? Cues::fill(Cues::Good, IM_COL32(88, 196, 104, 255)) : Cues::fill(Cues::Bad, IM_COL32(220, 84, 70, 255)));
 		dl->AddLine(ImVec2(mid, y), ImVec2(mid, y + 18), IM_COL32(110, 116, 130, 255));
 		// the needs that changed most
 		std::array<int, 17> idx;
@@ -549,7 +572,7 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 		// (first of all, your own part in it)
 		if (oc.slaps || oc.pats) {
 			const char* touch = oc.slaps ? "slapped" : "tickled";
-			dl->AddText(tp, oc.slaps ? SLAP_COLOR : PAT_COLOR, touch);
+			dl->AddText(tp, oc.slaps ? worse() : better(), touch);
 			tp.x += ImGui::CalcTextSize(touch).x;
 			shown++;
 		}
@@ -562,7 +585,9 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 				tp.x += ImGui::CalcTextSize(", ").x;
 			}
 			const char* name = NEED_NAMES[idx[k2]];
-			dl->AddText(tp, c < 0 ? IM_COL32(120, 210, 130, 255) : IM_COL32(236, 112, 96, 255), name);
+			if (Cues::on())
+				tp.x += Cues::arrow(dl, tp, c > 0, c < 0 ? better() : worse());
+			dl->AddText(tp, c < 0 ? better() : worse(), name);
 			tp.x += ImGui::CalcTextSize(name).x;
 		}
 		if (!shown)
@@ -576,7 +601,7 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 				tip += "  you slapped them while they did it\n";
 			if (oc.pats)
 				tip += "  you tickled them while they did it\n";
-			tip += "  (under the bar: green eased, red grew)\n";
+			tip += Cues::on() ? "  (under the bar: a blue arrow down, eased; an orange arrow up, grew)\n" : "  (under the bar: green eased, red grew)\n";
 			tip.pop_back();
 			ImGuiUtils::SetTooltip("%s", tip.c_str());
 		}
@@ -618,7 +643,7 @@ void ToldNote(const MindView& v) {
 		case MindView::TOLD_OUTWEIGHED: how = "They thought about it, but wanted something else more."; break;
 		case MindView::TOLD_OBEYED: how = "They did as they were told."; break;
 	}
-	KitNoteColored(TOLD_TEXT, "You told them \"%s\" %s ago. %s", typed.c_str(), secondsText(secondsOf(v.tick - v.toldAt)).c_str(), how);
+	KitNoteColored(Cues::word(Cues::Good, TOLD_TEXT), "You told them \"%s\" %s ago. %s", typed.c_str(), secondsText(secondsOf(v.tick - v.toldAt)).c_str(), how);
 }
 
 // why a choice was weighed as it was, in a few words
@@ -676,7 +701,7 @@ void TouchNote(const MindView& v) {
 	if ((!v.touch.pat && !v.touch.slap) || v.tick < v.touch.tick || v.tick - v.touch.tick > SHOWN)
 		return;
 	const std::string ago = secondsText(secondsOf(v.tick - v.touch.tick));
-	const ImVec4 col = ImGui::ColorConvertU32ToFloat4(v.touch.slap ? SLAP_COLOR : PAT_COLOR);
+	const ImVec4 col = ImGui::ColorConvertU32ToFloat4(v.touch.slap ? worse() : better());
 	if (!v.touch.doing) {
 		if (v.touch.slap)
 			KitNoteColored(col, "You slapped them %s ago, but they were between two things, so it taught them nothing.", ago.c_str());
@@ -757,17 +782,17 @@ void ChoosingPage(const MindView& v) {
 		for (int kk = 0; kk < 4; kk++) {
 			float w = kinds[kk] / most * barW;
 			if (w > 0.5f) {
-				dl->AddRectFilled(ImVec2(bx, y + 2), ImVec2(bx + w, y + 18), KIND_COLOR[kk]);
+				kindBar(dl, ImVec2(bx, y + 2), ImVec2(bx + w, y + 18), kk);
 				bx += w;
 			}
 		}
 		float nw = std::max(0.0f, op.novelty) / most * barW;
 		if (nw > 0.5f) {
-			dl->AddRectFilled(ImVec2(bx, y + 2), ImVec2(bx + nw, y + 18), IM_COL32(120, 124, 136, 255));
+			kindBar(dl, ImVec2(bx, y + 2), ImVec2(bx + nw, y + 18), 4);
 			bx += nw;
 		}
 		if (float tw = op.told / most * barW; tw > 0.5f) { // the hand's word
-			dl->AddRectFilled(ImVec2(bx, y + 2), ImVec2(bx + tw, y + 18), TOLD_COLOR);
+			kindBar(dl, ImVec2(bx, y + 2), ImVec2(bx + tw, y + 18), 5);
 			bx += tw;
 		}
 		dl->AddText(ImVec2(bx + 6, y + 2), DIM, fmt::format("{:.2f}", std::max(0.0f, op.want) + std::max(0.0f, op.novelty) + op.told).c_str());
@@ -799,18 +824,18 @@ void ChoosingPage(const MindView& v) {
 	ImVec2 kp = ImGui::GetCursorScreenPos() + ImVec2(6, 5);
 	const float left = kp.x, right = kp.x + barX + barW + 50;
 	int rows = 1;
-	auto key = [&](ImU32 col, const char* name) {
+	auto key = [&](int kind, const char* name) {
 		const float w = 14 + ImGui::CalcTextSize(name).x;
 		if (kp.x > left && kp.x + w > right) // (longer words, in some languages)
 			kp = ImVec2(left, kp.y + 16), rows++;
-		dl->AddRectFilled(kp, kp + ImVec2(10, 10), col);
+		kindKey(dl, kp, 10, kind);
 		dl->AddText(kp + ImVec2(14, -3), DIM, name);
 		kp.x += w + 16;
 	};
 	for (int kk = 0; kk < 4; kk++)
-		key(KIND_COLOR[kk], KIND_NAME[kk]);
-	key(IM_COL32(120, 124, 136, 255), "curiosity");
-	key(TOLD_COLOR, "your word");
+		key(kk, KIND_NAME[kk]);
+	key(4, "curiosity");
+	key(5, "your word");
 	ImGui::Dummy(ImVec2(barX + barW + 64, 4 + 16.0f * rows));
 	ImGui::Text("Doing: %s%s", optionLabel(v.options[0]).c_str(), v.busy ? "" : " (done; about to choose again)");
 	// (its bars reach almost to the box's scroll bar; owner, 2026-12-05: "the
@@ -873,9 +898,9 @@ void LearnedPage(const MindView& v) {
 		auto order = [](const std::string& w) { for (int d = 0; d < 64; d++) if (w == shortVerb(d)) return d; return 99; };
 		return order(a) < order(b);
 	});
-	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What they expect from each, against their usual result: green better, red worse. Dot size: how often.");
+	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), Cues::on() ? "What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often." : "What they expect from each, against their usual result: green better, red worse. Dot size: how often.");
 	if (std::any_of(v.lessons.begin(), v.lessons.end(), [](const MindView::Lesson& l) { return l.pats || l.slaps; }))
-		KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "A ring: you have tickled (green) or slapped (red) them for it.");
+		KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), Cues::on() ? "A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it." : "A ring: you have tickled (green) or slapped (red) them for it.");
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	const float labelW = 120, ch = 26;
@@ -925,9 +950,14 @@ void LearnedPage(const MindView& v) {
 			if (touched) // (room for the ring)
 				r = std::min(r, 7.0f);
 			ImVec2 cc((a.x + b.x) / 2, (a.y + b.y) / 2);
-			dl->AddCircleFilled(cc, r, col, 20);
-			if (touched) // (your own part in it)
-				dl->AddCircle(cc, r + 3.0f, l->slaps >= l->pats ? SLAP_COLOR : PAT_COLOR, 24, 2.0f);
+			dl->AddCircleFilled(cc, r, Cues::dot(val, col), 20);
+			if (Cues::on())
+				Cues::sign(dl, cc, r, val >= 0);
+			const bool slapped = l->slaps >= l->pats;
+			if (touched && slapped && Cues::on()) // (your own part in it)
+				Cues::brokenRing(dl, cc, r + 3.0f, worse(), 2.0f);
+			else if (touched)
+				dl->AddCircle(cc, r + 3.0f, slapped ? worse() : better(), 24, 2.0f);
 			if (ImGui::IsMouseHoveringRect(a, b)) {
 				std::string tip = fmt::format("{} {}: done {} time{}\n", verb(l->decision), label, l->count, l->count == 1 ? "" : "s");
 				if (l->slaps)
@@ -1007,8 +1037,10 @@ void MapPage(const MindView& v) {
 			continue;
 		ImVec2 c = at(pm.x, pm.floor - 20);
 		if (pm.avoided) {
-			dl->AddLine(c - ImVec2(4, 4), c + ImVec2(4, 4), IM_COL32(235, 90, 80, 255), 2.0f);
-			dl->AddLine(c + ImVec2(-4, 4), c + ImVec2(4, -4), IM_COL32(235, 90, 80, 255), 2.0f);
+			dl->AddLine(c - ImVec2(4, 4), c + ImVec2(4, 4), Cues::word(Cues::Bad, IM_COL32(235, 90, 80, 255)), 2.0f);
+			dl->AddLine(c + ImVec2(-4, 4), c + ImVec2(4, -4), Cues::word(Cues::Bad, IM_COL32(235, 90, 80, 255)), 2.0f);
+		} else if (Cues::on()) { // (a diamond, not another dot beside the food's)
+			Cues::symbol(dl, c, 3, 4.5f, IM_COL32(250, 215, 100, 255));
 		} else {
 			dl->AddCircleFilled(c, 4, IM_COL32(250, 215, 100, 255), 12);
 			dl->AddCircle(c, 4, IM_COL32(90, 70, 20, 255), 12);
@@ -1055,12 +1087,16 @@ void MapPage(const MindView& v) {
 				dl->AddTriangleFilled(c + ImVec2(0, -7), c + ImVec2(-5, 4), c + ImVec2(5, 4), IM_COL32(255, 255, 255, 255));
 				break;
 			case 4:
+				if (Cues::on()) {
+					Cues::symbol(dl, c, 3, 4.5f, IM_COL32(250, 215, 100, 255));
+					break;
+				}
 				dl->AddCircleFilled(c, 4, IM_COL32(250, 215, 100, 255), 12);
 				dl->AddCircle(c, 4, IM_COL32(90, 70, 20, 255), 12);
 				break;
 			case 5:
-				dl->AddLine(c - ImVec2(4, 4), c + ImVec2(4, 4), IM_COL32(235, 90, 80, 255), 2.0f);
-				dl->AddLine(c + ImVec2(-4, 4), c + ImVec2(4, -4), IM_COL32(235, 90, 80, 255), 2.0f);
+				dl->AddLine(c - ImVec2(4, 4), c + ImVec2(4, 4), Cues::word(Cues::Bad, IM_COL32(235, 90, 80, 255)), 2.0f);
+				dl->AddLine(c + ImVec2(-4, 4), c + ImVec2(4, -4), Cues::word(Cues::Bad, IM_COL32(235, 90, 80, 255)), 2.0f);
 				break;
 		}
 		dl->AddText(p + ImVec2(16, -3), DIM, labels[i]);
@@ -1121,7 +1157,7 @@ void PlacesPage(const MindView& v) {
 	// including the Old Albia map, let's reduce the height of the remembered
 	// places section")
 	ImGui::BeginChild("places", ImVec2(pageW, 96), false);
-	const ImVec4 green(0.55f, 0.85f, 0.55f, 1), red(0.92f, 0.5f, 0.45f, 1), pink(0.89f, 0.67f, 0.82f, 1);
+	const ImVec4 green = Cues::word(Cues::Good, ImVec4(0.55f, 0.85f, 0.55f, 1)), red = Cues::word(Cues::Bad, ImVec4(0.92f, 0.5f, 0.45f, 1)), pink(0.89f, 0.67f, 0.82f, 1);
 	ImGui::PushTextWrapPos(0);
 	for (auto* pm : been) {
 		float dx = pm->x - v.x, dy = pm->floor - v.y;
@@ -1248,12 +1284,21 @@ void MoodPage(const MindView& v) {
 		dl->AddLine(o + ImVec2(0, H * g / 4), o + ImVec2(W, H * g / 4), IM_COL32(48, 52, 64, 255));
 	unsigned int t0 = v.mood.front().tick, t1 = std::max(v.mood.back().tick, t0 + 1);
 	auto px = [&](unsigned int t) { return o.x + W * (t - t0) / (float)(t1 - t0); };
+	float stretch = o.x; // (where the strongest need's color below began)
+	auto kindAt = [&](size_t i) { return v.mood[i].strongest >= 0 && v.mood[i].strength > 0.3f ? (int)NEED_KIND[v.mood[i].strongest] : -1; };
 	for (size_t i = 1; i < v.mood.size(); i++) {
 		auto &a = v.mood[i - 1], &b = v.mood[i];
 		ImVec2 pa(px(a.tick), o.y + H * (1 - a.content)), pb(px(b.tick), o.y + H * (1 - b.content));
 		dl->AddLine(pa, pb, IM_COL32(120, 210, 140, 255), 2.0f);
 		if (b.strongest >= 0 && b.strength > 0.3f)
-			dl->AddRectFilled(ImVec2(pa.x, o.y + H + 4), ImVec2(pb.x + 1, o.y + H + 16), KIND_COLOR[NEED_KIND[b.strongest]]);
+			dl->AddRectFilled(ImVec2(pa.x, o.y + H + 4), ImVec2(pb.x + 1, o.y + H + 16), kindColor(NEED_KIND[b.strongest]));
+		if (Cues::on()) { // (each stretch of one kind with its symbol)
+			if (const int k = kindAt(i); i + 1 == v.mood.size() || kindAt(i + 1) != k) {
+				if (k >= 0 && pb.x - stretch >= 11)
+					Cues::symbolOn(dl, ImVec2((stretch + pb.x) / 2, o.y + H + 10), KIND_SYMBOL[k], 4, kindColor(k));
+				stretch = pb.x;
+			}
+		}
 	}
 	ImVec2 mouse = ImGui::GetIO().MousePos;
 	if (mouse.x >= o.x && mouse.x <= o.x + W && mouse.y >= o.y && mouse.y <= o.y + H + 16) {

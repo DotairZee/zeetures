@@ -3,6 +3,7 @@
 #include "creatures/Collective.h"
 #include "creatures/Experiments.h"
 #include "C2ToolBar.h"
+#include "Cues.h"
 #include "C1Layer.h"
 #include "HandMovable.h"
 
@@ -3598,6 +3599,15 @@ static void DrawPreferences() {
 				writeFlag("scroll-bars", scrollbars);
 			}
 			PrefCheck("Tooltips for objects", s_object_tips, "object-tooltips", "Name what the hand rests on: a creature, or the kind of object");
+			{
+				bool marks = Cues::on(); // (color-blind mode, asked for by late)
+				if (ImGui::Checkbox("Colour-blind colours and marks", &marks))
+					Cues::setOn(marks);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes,\n"
+										   "broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\n"
+										   "For every world. See Help > Colour-blind colours and marks.");
+			}
 			// (owner, 2026-12-30; it could only be turned on from the other
 			// games' Debug menu, or for developers)
 			PrefCheck("Rooms layer", world.showrooms, "rooms-layer",
