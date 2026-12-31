@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1696 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1699 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.110.0](#version-01100): 75 commits, 30 December 2026 to 31 December 2026
+- [0.110.0](#version-01100): 78 commits, 30 December 2026 to 31 December 2026
 - [0.109.3](#version-01093): 5 commits, 30 December 2026
 - [0.109.2](#version-01092): 4 commits, 30 December 2026
 - [0.109.1](#version-01091): 2 commits, 30 December 2026
@@ -248,6 +248,17 @@ Zeetures now speaks 25 languages: choose yours under File > Preferences > Displa
 
 ### 31 December 2026
 
+#### The language tests include &lt;algorithm&gt;
+
+[`3abefb1a`](https://github.com/DotairZee/zeetures/commit/3abefb1a0f592567e6cb458f2c1d76a8b77ba817)
+
+GCC 15, which the Linux downloads are built with, no longer brings it in by
+way of another header, so the 32-bit build stopped there.
+
+#### Merge branch 'languages': a Finnish label that was cut off
+
+[`2153cd45`](https://github.com/DotairZee/zeetures/commit/2153cd4594023e57d0b8a0b3d9ad218b0243cab7)
+
 #### Windows builds again: Dear ImGui is compiled as C++17
 
 [`266ae201`](https://github.com/DotairZee/zeetures/commit/266ae2016de69f66fa244310ca1d8acacee6c63b)
@@ -257,6 +268,10 @@ Zeetures now speaks 25 languages: choose yours under File > Preferences > Displa
   it, so 0.110.0's first build stopped on Windows.
 - Choose a World no longer names an action DELETE, a name Windows's own headers
   define as something else.
+
+#### Finnish: a shorter name for finding the way out, which its bar cut off
+
+[`9c5e3719`](https://github.com/DotairZee/zeetures/commit/9c5e37192cad4f98c42a39c4c814ebf79e236c35)
 
 #### Version 0.110.0
 

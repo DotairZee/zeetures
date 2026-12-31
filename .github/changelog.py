@@ -1042,7 +1042,7 @@ VERSIONS = [
      "and no longer says \"following a scent\" of creatures who are caring, "
      "sharing, or keeping away from one. Mistakes corrected in the windows, "
      "the tips, and the Help."),
-    ("0.110.0", "266ae201",
+    ("0.110.0", "3abefb1a",
      "Zeetures now speaks 25 languages: choose yours under File > Preferences "
      "> Display. No native speaker has checked the translations yet, so "
      "corrections are very welcome. The Mind Kit shows your tickles and slaps, "
