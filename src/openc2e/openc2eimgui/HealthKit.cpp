@@ -7,6 +7,7 @@
 #include "C2EyeView.h"
 #include "C2Kits.h"
 #include "C2KitsInternal.h"
+#include "Cues.h"
 #include "CobManager.h"
 #include "PathResolver.h"
 #include "common/Ascii.h"
@@ -290,7 +291,7 @@ static void FitnessPage() {
 	ImGui::Spacing();
 	const float tw = (W - 2 * ImGui::GetStyle().ItemSpacing.x) / 3;
 	const char* feel = t >= 38.5f ? "fever" : t >= 37.8f ? "warm" : t <= 35.5f ? "chilled" : "normal";
-	ImU32 good = IM_COL32(110, 210, 110, 255), warn = IM_COL32(240, 175, 70, 255);
+	ImU32 good = Cues::word(Cues::Good, IM_COL32(110, 210, 110, 255)), warn = Cues::word(Cues::Bad, IM_COL32(240, 175, 70, 255));
 	bool f = KitFahrenheit();
 	KitStatTile("temp", "Body temperature", fmt::format("{:.1f}", f ? t * 9 / 5 + 32 : t), f ? "\xc2\xb0""F" : "\xc2\xb0""C", feel, std::string(feel) == "normal" ? good : warn, tw, &s_trend.temp);
 	if (ImGui::IsItemClicked())
@@ -407,7 +408,7 @@ static void DrivesPage() {
 		}
 		ImGui::EndTable();
 	}
-	KitNote("The longer and redder the bar, the stronger the need.");
+	KitNote(Cues::on() ? "The longer, the stronger the need. Striped: urgent." : "The longer and redder the bar, the stronger the need.");
 }
 
 // ---- Doctor ----------------------------------------------------------------------

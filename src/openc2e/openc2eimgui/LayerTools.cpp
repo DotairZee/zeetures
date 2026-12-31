@@ -4,6 +4,7 @@
 
 #include "Agent.h"
 #include "Camera.h"
+#include "Cues.h"
 #include "Engine.h"
 #include "HandMovable.h"
 #include "ImGuiUtils.h"
@@ -105,15 +106,24 @@ void DrawLayerTools() {
 			}
 			const ImVec2 c(p0.x + cell / 2, p0.y + cell / 2);
 			if (t == Lock)
-				lamp(d, c, HandMovable::toolsLocked() ? kBrightRed : kMutedGreen, cell);
+				lamp(d, c, HandMovable::toolsLocked() ? Cues::fill(Cues::Bad, kBrightRed) : Cues::fill(Cues::Good, kMutedGreen), cell);
 			else if (t == Gravity)
-				lamp(d, c, HandMovable::toolsStay() ? kBrightRed : kBrightGreen, cell);
+				lamp(d, c, HandMovable::toolsStay() ? Cues::fill(Cues::Bad, kBrightRed) : Cues::fill(Cues::Good, kBrightGreen), cell);
 			else {
 				int n = (t == Up50 || t == Down50) ? 3 : (t == Up10 || t == Down10) ? 2 : 1;
-				chevrons(d, c, n, t < Lock, now < flashUntil[t] ? kBrightGreen : kMutedRed, cell * 0.95f);
+				chevrons(d, c, n, t < Lock, now < flashUntil[t] ? Cues::word(Cues::Good, kBrightGreen) : kMutedRed, cell * 0.95f);
+			}
+			// (color-blind mode: a bar across a lamp that holds the object, as a
+			// "no entry" sign, and an arrow down on one that lets it fall)
+			const bool held = t == Lock ? HandMovable::toolsLocked() : t == Gravity && HandMovable::toolsStay();
+			if (Cues::on() && held)
+				Cues::sign(d, c, cell * 0.30f, false);
+			else if (Cues::on() && t == Gravity) {
+				const float q = cell * 0.15f;
+				d->AddTriangleFilled(ImVec2(c.x - q, c.y - q * 0.6f), ImVec2(c.x + q, c.y - q * 0.6f), ImVec2(c.x, c.y + q), IM_COL32(255, 255, 255, 255));
 			}
 			if (hovered)
-				ImGuiUtils::SetTooltip("%s", kTips[t]);
+				ImGuiUtils::SetTooltip("%s", !Cues::on() ? kTips[t] : t == Lock ? (held ? "Lock position (locked)" : "Lock position (free)") : t == Gravity ? (held ? "Gravity toggle (it stays where you let go)" : "Gravity toggle (it falls when you let go)") : kTips[t]);
 			ImGui::PopID();
 		}
 		if (shownFor != a) {

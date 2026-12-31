@@ -14,6 +14,7 @@
 #include "common/devenv.h"
 #include "Agent.h"
 #include "C2KitsInternal.h"
+#include "Cues.h"
 #include "Engine.h"
 #include "World.h"
 #include "creatures/oldCreature.h"
@@ -480,7 +481,8 @@ static void DetailsPage() {
 				content = 1.0f - (d[0] + d[1] + d[2]) / (3 * 255.0f);
 			}
 			content = std::clamp(content, 0.0f, 1.0f);
-			static const ImVec4 moodCol[4] = {ImVec4(0.45f, 0.8f, 0.45f, 1), ImVec4(0.85f, 0.85f, 0.85f, 1), ImVec4(0.95f, 0.75f, 0.3f, 1), ImVec4(0.95f, 0.4f, 0.3f, 1)};
+			const ImVec4 moodCol[4] = {Cues::word(Cues::Good, ImVec4(0.45f, 0.8f, 0.45f, 1)), ImVec4(0.85f, 0.85f, 0.85f, 1),
+				Cues::word(Cues::Warn, ImVec4(0.95f, 0.75f, 0.3f, 1)), Cues::word(Cues::Bad, ImVec4(0.95f, 0.4f, 0.3f, 1))};
 			int mi = content > 0.75f ? 0 : content > 0.5f ? 1 : content > 0.3f ? 2 : 3;
 			static const char* const moodWord[4] = {"content", "all right", "uneasy", "unhappy"};
 			set("mood", moodWord[mi], content, &moodCol[mi]);
@@ -647,9 +649,7 @@ static void DetailsPage() {
 				bool good = COLS[i].drive < 0;
 				float bad = good ? 1 - lv : lv;
 				ImVec4 col = bad < 0.25f ? ImVec4(0.3f, 0.8f, 0.3f, 1) : bad < 0.6f ? ImVec4(0.9f, 0.7f, 0.2f, 1) : ImVec4(0.9f, 0.3f, 0.2f, 1);
-				ImGui::PushStyleColor(ImGuiCol_PlotHistogram, col);
-				ImGui::ProgressBar(lv, ImVec2(56, 0), r.text[i].c_str());
-				ImGui::PopStyleColor();
+				Cues::levelBar(lv, ImVec2(56, 0), r.text[i].c_str(), bad < 0.25f ? Cues::Good : bad < 0.6f ? Cues::Warn : Cues::Bad, col);
 				if (ImGui::IsItemHovered() && COLS[i].key == std::string("mood"))
 					ImGuiUtils::SetTooltip("%s (%.0f%%)", r.text[i].c_str(), lv * 100);
 			} else {

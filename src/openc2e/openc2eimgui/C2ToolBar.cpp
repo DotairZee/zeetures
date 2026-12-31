@@ -4,6 +4,7 @@
 #include "creatures/CoatEffects.h"
 #include "creatures/Experiments.h"
 #include "C2ToolBar.h"
+#include "Cues.h"
 #include "C1Layer.h"
 #include "HandMovable.h"
 
@@ -3607,9 +3608,21 @@ static void DrawPreferences() {
 				writeFlag("scroll-bars", scrollbars);
 			}
 			PrefCheck("Tooltips for objects", s_object_tips, "object-tooltips", "Name what the hand rests on: a creature, or the kind of object");
+			{
+				bool marks = Cues::on(); // (color-blind mode, asked for by late)
+				if (ImGui::Checkbox("Colour-blind colours and marks", &marks))
+					Cues::setOn(marks);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, "
+										   "broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\n"
+										   "For every world. See Help > Colour-blind colours and marks.");
+			}
 			// (owner, 2026-12-30; it could only be turned on from the other
 			// games' Debug menu, or for developers)
 			PrefCheck("Rooms layer", world.showrooms, "rooms-layer",
+				Cues::on() ? "Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, "
+				"and orange for the rest. It shows where the floors and walls are, seen or not.\n"
+				"Photos and the Creature's View leave it out." :
 				"Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, "
 				"and yellow for the rest. It shows where the floors and walls are, seen or not.\n"
 				"Photos and the Creature's View leave it out.");
