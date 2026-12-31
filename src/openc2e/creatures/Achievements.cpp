@@ -776,7 +776,7 @@ void lookAtWorld() {
 	count("thousand_lives", "", (int)std::min(hatched, 1000L));
 	if (cn.imported > 0 && cn.exported > 0)
 		award("pen_pal", "", "");
-	if (Experiments::unlocked())
+	if (Experiments::earned())
 		award("lab_wakes", "", "");
 }
 

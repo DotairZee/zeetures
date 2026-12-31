@@ -94,3 +94,21 @@ TEST(Experiments, RecordRoundTrip) {
 	Experiments::save(fresh);
 	EXPECT_EQ(fresh.str(), "experiment-splices 0\n");
 }
+
+// active by the player's preference is not earned: the achievement and the
+// setting are for a world that woke it itself
+TEST(Experiments, ActiveByPreferenceIsNotEarned) {
+	Experiments::reset();
+	std::istringstream a("preference 30");
+	Experiments::readLine("experiment-unlocked", a);
+	EXPECT_TRUE(Experiments::unlocked());
+	EXPECT_FALSE(Experiments::earned());
+	std::ostringstream out;
+	Experiments::save(out);
+	EXPECT_EQ(out.str(), "experiment-splices 0\nexperiment-unlocked preference 30\n");
+	Experiments::reset();
+	std::istringstream b("frankenstein 30");
+	Experiments::readLine("experiment-unlocked", b);
+	EXPECT_TRUE(Experiments::earned());
+	Experiments::reset();
+}

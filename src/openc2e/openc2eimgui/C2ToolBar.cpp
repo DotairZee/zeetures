@@ -3095,7 +3095,16 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Creatures have quirks", &quirks))
 					Quirks::setOn(quirks);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.");
+					ImGuiUtils::SetTooltip("Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.");
+			}
+			// (Experiments.h; owner, 2026-12-31: only once a world has earned it,
+			// and on by default)
+			if (Experiments::everEarned()) {
+				bool lab = Experiments::activeEverywhere();
+				if (ImGui::Checkbox("Cryolab active in every world", &lab))
+					Experiments::setActiveEverywhere(lab);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.");
 			}
 			// (Flight.h; owner, 2026-12-22: off by default)
 			{
