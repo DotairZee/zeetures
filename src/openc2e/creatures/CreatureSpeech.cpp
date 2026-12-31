@@ -1557,7 +1557,7 @@ const std::deque<SpokenLine>& speechHistory() {
 }
 
 // Only the hand's own lines (a playtester, 2026-12-10: as in C1, so the
-// line Ctrl+S says again can be checked first, "essential for teaching
+// line Ctrl+R says again can be checked first, "essential for teaching
 // norns"; with creatures' lines too, the box changed all the time with
 // several creatures about). A line said again moves to the front, once.
 void recordSpeech(Agent* speaker, const std::string& text) {
