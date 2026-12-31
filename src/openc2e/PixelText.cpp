@@ -858,7 +858,10 @@ bool uiGlyph(char32_t c, Glyph& out) {
 		return false;
 	out.advance = e->advance;
 	out.xoff = e->xoff;
-	out.top = e->top;
+	// (Unifont's Arabic stands two pixels above the line, its digits too: at
+	// that height a window's row cut the tall letters' tops off)
+	const bool arabic = (c >= 0x0600 && c <= 0x06FF) || (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF);
+	out.top = e->top + (arabic ? 2 : 0);
 	out.width = e->width;
 	out.height = e->height;
 	out.mark = e->flags & 1;
