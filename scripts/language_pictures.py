@@ -47,7 +47,7 @@ KITS = {
 ENGLISH_WINDOWS = [["Research behind Zeetures"]]
 
 # of the Help's topics, these: the longest titles, lists, and steps, and a search
-HELP = ["Welcome", "Keys and mouse", "Preferences", "The hand", "Quirks", "Pheromone Guide", "Grendel and ettin personalities", "Breed Builder Tutorial", "Food and hunger|ei"]
+HELP = ["Welcome", "Keys and mouse", "Preferences", "The hand", "Words and languages", "Quirks", "Pheromone Guide", "Grendel and ettin personalities", "Breed Builder Tutorial", "Food and hunger|ei"]
 
 # files, monikers, and names, which are in no language
 NAMES = re.compile(r"/\S+|\S+\.(gen|s16|sfc)|[0-9][A-Z]{3}|\S+  \(\S+\)  \*")
@@ -78,6 +78,7 @@ def tours():
     for tab in tabs:
         s += [f"press {tab}", "away", f"shot preferences-{slug(tab)}", "sweep", "away"]
     add("preferences", s)
+    add("words-list", ["press File", "press Preferences...", "wait 10", "press Words", "wait 10", "press Load words from...", "hover English, from the game", "wheel 2", "shot words-list", "wheel 30", "shot words-list-end"])
     s = []
     for m in ("File", "View", "Camera", "Tools", "Creatures", "Help"):
         s += [f"press {m}", f"shot menu-{slug(m)}", "close"]

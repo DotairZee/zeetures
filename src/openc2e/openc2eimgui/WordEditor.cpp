@@ -9,8 +9,10 @@
 
 #include "Engine.h"
 #include "UiFont.h"
+#include "UiLanguage.h"
 #include "WordLists.h"
 
+#include <algorithm>
 #include <fmt/format.h>
 #include <imgui.h>
 #include <optional>
@@ -129,6 +131,11 @@ void DrawWordEditor() {
 		for (auto& p : presets)
 			if (p.draft) {
 				std::string shown = UiShown(p.name);
+				if (UiLanguage::current() != "en") { // (only the language's own name may run from right to left)
+					shown = UiLanguage::shown(p.name);
+					const size_t rest = std::min(shown.find(" ("), shown.size());
+					shown = UiShown(shown.substr(0, rest)) + shown.substr(rest);
+				}
 				if (ImGui::Selectable(shown.c_str()))
 					choose(p);
 			}

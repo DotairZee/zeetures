@@ -582,3 +582,24 @@ Foot
 Upper arm
 Lower arm
 Back view
+
+# the languages of the draft word lists (data/words)
+العربية (Arabic)
+Čeština (Czech)
+Dansk (Danish)
+Ελληνικά (Greek)
+Suomi (Finnish)
+עברית (Hebrew)
+Bahasa Indonesia (Indonesian)
+日本語 (Japanese)
+한국어 (Korean)
+Norsk bokmål (Norwegian Bokmål)
+Polski (Polish)
+Português (Portuguese)
+Русский (Russian)
+Svenska (Swedish)
+ไทย (Thai)
+Türkçe (Turkish)
+Українська (Ukrainian)
+Tiếng Việt (Vietnamese)
+简体中文 (Simplified Chinese)

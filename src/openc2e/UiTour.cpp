@@ -16,6 +16,7 @@
 #include <SDL3/SDL_video.h>
 #include <algorithm>
 #include <cfloat>
+#include <cstdlib>
 #include <cstring>
 #include <chrono>
 #include <fmt/core.h>
@@ -234,6 +235,9 @@ void tick() {
 			else
 				done(8);
 		}
+	} else if (cmd == "wheel") { // (down where the mouse is, "wheel 5": five notches)
+		io.AddMouseWheelEvent(0, -(float)std::atoi(rest.c_str()));
+		done(10);
 	} else if (cmd == "away") {
 		io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
 		done(3);
