@@ -14279,6 +14279,8 @@ Tiếng Việt (Vietnamese)
 	简体中文 (chinês simplificado)
 
 @ Breed Builder
+None
+	Nenhum
 Play
 	Reproduzir
 Nature
@@ -14287,8 +14289,6 @@ Company
 	Sociabilidade
 Light
 	Leve
-Back
-	Atrás
 drop
 	largar
 sleepy
