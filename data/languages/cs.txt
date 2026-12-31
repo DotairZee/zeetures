@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Skrz naskrz
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Vylíhne se jednobarevné miminko: jeden přírodní tón všude, tmavší na výčnělcích a světlejší na bříšku.
+Made in the Shade
+	Ve stínu je líp
+A creature who burns in the sun finds their way to shade.
+	Tvor, kterého pálí slunce, si sám najde stín.
+Hidden in Plain Sight
+	Pod svícnem je tma
+A grendel close by fails to notice a creature because of their coat.
+	Grendel poblíž si tvora díky jeho srsti nevšimne.
+A Light in the Dark
+	Světlo ve tmě
+A starfreckled creature's glow comforts someone who is frightened.
+	Záře hvězdnatě pihatého tvora utěší někoho, kdo se bojí.
+All That Glitters
+	Všechno zlato, co se třpytí
+A golden creature whose coat had dulled shines again.
+	Zmatnělá srst zlatého tvora se zase třpytí.
+Dark Horse
+	Černý kůň
+A dusky or melanistic creature gets over an illness.
+	Přitmavlý nebo melanistický tvor se vyléčí z nemoci.
 A Shade of Their Own
 	Vlastní odstín
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	samec není plodný
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	V jasném denním světle nedohlédne tak daleko a silné slunce ho pálí, dokud se nenaučí hledat stín. Za soumraku, v noci a v jeskyních je čilý.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Dřív se přehřeje. Zato mu v chladu nebývá zima, méně často onemocní a rychleji se uzdraví. U přitmavlého je to všechno poloviční.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Je klidnější a rychleji si oblíbí ruku. S bílým obličejem může být nedoslýchavý a něco z řečeného mu unikne.
+They catch the sun a little. Blows and falls hurt them less.
+	Slunce ho trochu pálí. Rány a pády mu ubližují méně.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Když je zdravý, líbí se partnerům. Když je nemocný nebo má velký hlad, jeho zlato zmatní.
+They keep cooler in the heat. Grendels notice them from further away.
+	V horku se méně přehřívá. Grendelové si ho všimnou z větší dálky.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	U vody a skal ho grendelové skoro nevidí. Partneři si ho taky všímají o něco méně.
+Grendels hardly see them among plants while they keep still.
+	Mezi rostlinami ho grendelové skoro nevidí, dokud se nehýbe.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Jeho světlo ve tmě utěšuje ostatní a láká ryby a hmyz. V noci se neschová: grendelové si ho všimnou z větší dálky.
+the daylight dazzles them, so they see less far.
+	denní světlo ho oslňuje, takže nedohlédne tak daleko.
+their dark coat makes them hotter here.
+	kvůli tmavé srsti je mu tu větší horko.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	jeho zlato zmatnělo: je nemocný nebo má velký hlad a partneři to poznají.
+a grendel far off noticed their pale coat.
+	grendel si z dálky všiml jeho světlé srsti.
+a grendel far off noticed their lights.
+	grendel si z dálky všiml jeho světýlek.
+they are hard of hearing, and missed something that was said.
+	je nedoslýchavý a něco z řečeného mu uniklo.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	slunce ho spálilo a bolí ho to. Hledat stín se teprve učí: jestli chceš, odnes ho tam.
+the sun has made them sore. They know to look for shade.
+	slunce ho spálilo a bolí ho to. Hledat stín už umí.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	kde jste všichni?
@@ -2769,6 +2825,10 @@ Red tone
 	Červený tón
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Není vidět, pokud srst není jednobarevná. Dvě kopie tón oteplí: z černé rezavá, z čokoládové plavá, z břidlicové krémová, z popelavé písková.
+Plain coat
+	Obyčejná srst
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Srst je jen barva, bez výhod a nevýhod, které může mít. Stačí jedna kopie.
 Rich milk
 	Výživné mléko
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail je vlastní pach každého tvora, nepojmenovává se
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Zmatnělé zlato: nemoc nebo velký hlad
 Scorched by lightning: sooty and browned for a while
 	Sežehnutý bleskem: chvíli je očouzený a do hněda
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Ze 100
 Each copy, in 100
 	Každá kopie, ze 100
-{1}\nNeeds two copies to show.
-	{1}\nProjeví se jen se dvěma kopiemi.
-{1}\nShows with one copy.
-	{1}\nProjeví se s jednou kopií.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nProjeví se jen se dvěma kopiemi.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nProjeví se jen se dvěma kopiemi.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nProjeví se s jednou kopií.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nProjeví se s jednou kopií.{2}
 Their details
 	Jejich podrobnosti
 Tone genes
 	Geny odstínu
+Coat effects
+	Účinky srsti
 their own
 	vlastní
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Jak výrazná je kresba skvrnitého tvora. Bez ní se neprojeví.
 in between
 	něco mezi
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Srst přináší drobné výhody a nevýhody: přečteš si o nich, když najedeš na gen výše. S genem Obyčejná srst je srst tohoto plemene jen barva, a stejně tak u mláďat, která ten gen zdědí.
+none, only colours
+	žádné, jen barva
 White patches
 	Bílé skvrny
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Vlastní pravidla
 Colour morphs more common than usual: {1}
 	Barevné varianty častější než obvykle: {1}
+Coats that are only colours
+	Srst je jen barva
 Babies who live on milk alone
 	Miminka, která žijí jen z mléka
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Tvorové mají zvláštnosti
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Zaškrtnuto: tvorové mají své drobné zvyky: jeden šílí po míčích, jiný nesnáší mokro, další uklízí hračky.\nNěkteří se s nimi rodí, jiní je mají náhodou a další se je naučí z toho, co zažijí.\nNezaškrtnuto: nikdo se podle nich nechová, ale zůstávají v genech a dědí se. Pro tento svět. Viz Nápověda > Zvláštnosti.
+Coats have gifts and drawbacks
+	Srst má výhody a nevýhody
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Zaškrtnuto: srst je víc než barva. Albíny pálí silné slunce, a tak se učí hledat stín, melanističtí tvorové snadno setřesou nemoc a skvrnité je mezi rostlinami těžké zahlédnout.\nVšechno je to mírné a kvůli srsti nikdo neumře. Nezaškrtnuto: srst je jen barva. Pro tento svět. Viz Nápověda > Rozmnožování a vejce.
 Cryolab active in every world
 	Kryolaboratoř aktivní v každém světě
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Popisky objektů
 Name what the hand rests on: a creature, or the kind of object
 	Pojmenovat, na čem je ruka: tvora nebo typ objektu
+Colour-blind colours and marks
+	Barvy a značky pro barvoslepé
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Modrá a oranžová místo zelené a červené v kitech a u barev značky: + a -, šipky, šrafování, přerušované kroužky a symboly v grafech a na mapách. Hodí se pro každý druh barvosleposti.\nPro všechny světy. Viz Nápověda > Barvy a značky pro barvoslepé.
 Rooms layer
 	Vrstva místností
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Obrysy místností, ze kterých se svět skládá: bíle ta pod rukou, světle modře ty s ní spojené a oranžově ostatní. Ukazuje, kde jsou podlahy a stěny, viditelné i neviditelné.\nFotky a Pohled tvora ji vynechávají.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Obrysy místností, ze kterých se svět skládá: růžově ta pod rukou, světle modře ty s ní spojené a žlutě ostatní. Ukazuje, kde jsou podlahy a stěny, viditelné i neviditelné.\nFotky a Pohled tvora ji vynechávají.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Bacily
 Every strain
 	Všechny kmeny
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Bacily všech kmenů v každé místnosti: drží se v temných jeskyních, živí je hnijící jídlo,\nsvětlo je ničí, prosakují dveřmi; šíří je nemocní tvorové a grendelové.\nNemocní tvorové mají na mapě přerušovaný oranžový kroužek
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Bacily všech kmenů v každé místnosti: drží se v temných jeskyních, živí je hnijící jídlo,\nsvětlo je ničí, prosakují dveřmi; šíří je nemocní tvorové a grendelové.\nNemocní tvorové jsou na mapě zakroužkovaní červeně
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	K jídlu tady: {1} {1?věc|věci|věcí} ({2})
 {1} things to eat here ({2})
 	K jídlu tady: {1} {1?věc|věci|věcí} ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Oranžově a šrafovaně: v té části světa jsou nejvýš dvě věci k jídlu.
 Red: two or fewer things to eat in that part of the world.
 	Červeně: v té části světa jsou nejvýš dvě věci k jídlu.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	celkem {1}krát)
 Passed down by their parents. The Body page lists the genes.
 	Předali je rodiče. Stránka Tělo uvádí geny.
+Coat trouble
+	Potíže se srstí
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Tohle mu dělá jeho srst. Přejde to a nikdy to nezabije. Stránka Tělo uvádí, co která srst dělá.
 Body temperature
 	Tělesná teplota
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Vysušení
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Dýchá ve vodě i na vzduchu, ale na suchu vysychá: úplně za tři dny, pak omdlí.\nRybníček, moře, záplava nebo déšť ho hned zase smočí; napití nebo louže po dešti trochu pomůžou.
+The longer, the stronger the need. Striped: urgent.
+	Čím delší pruh, tím silnější potřeba. Šrafovaný: naléhavá.
 The longer and redder the bar, the stronger the need.
 	Čím delší a červenější pruh, tím silnější potřeba.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Vlastnosti
 Inherited weakness
 	Zděděná slabina
+Albino, out of the daylight
+	Albín, mimo denní světlo
 Brain's age
 	Věk mozku
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Nese recesivní {1}: není to vidět, ale u mláďat se to může projevit.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Jedna kopie recesivního genu se neprojeví. Dva přenašeči mají asi jedno miminko ze čtyř, u kterého se projeví,\na přenašeč s tvorem, u kterého je vidět, asi jedno ze dvou.
+They are hard of hearing.
+	Je nedoslýchavý.
+They have learned to keep out of strong sun.
+	Naučil se vyhýbat silnému slunci.
+They are learning to keep out of strong sun.
+	Učí se vyhýbat silnému slunci.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Obyčejná srst: kvůli jednomu z genů je jeho srst jen barva, bez výhod a nevýhod.
 Tint: none, the usual colour genes.
 	Zabarvení: žádné, obvyklé barvové geny.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	O 10 vrstev níž
 Lower 50 layers
 	O 50 vrstev níž
+Lock position (locked)
+	Zamknout polohu (zamčeno)
+Lock position (free)
+	Zamknout polohu (volné)
+Gravity toggle (it stays where you let go)
+	Přepnout gravitaci (zůstane, kde ho pustíš)
+Gravity toggle (it falls when you let go)
+	Přepnout gravitaci (spadne, když ho pustíš)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	zastává se tvora {1}
 to nurse
 	chce se napít mléka
+shade from the sun
+	chce se schovat do stínu
 a quirk of theirs: {1}
 	jeho zvláštnost: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	dostal od tebe plácnutí, když to dělal
 you tickled them while they did it
 	dostal od tebe polechtání, když to dělal
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(pod pruhem: modrá šipka dolů zmírněné, oranžová šipka nahoru zesílené)
 (under the bar: green eased, red grew)
 	(pod pruhem: zeleně zmírněné, červeně zesílené)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Ze zkušenosti se zatím nic nenaučil.
 (by themselves)
 	(sám od sebe)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Co od čeho čeká ve srovnání se svým obvyklým výsledkem: modře s + lepší, oranžově s - horší. Velikost tečky: jak často.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Co od čeho čeká ve srovnání se svým obvyklým výsledkem: zeleně lepší, červeně horší. Velikost tečky: jak často.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Kroužek: za tohle od tebe dostal polechtání (modrý, celý) nebo plácnutí (oranžový, přerušovaný).
 A ring: you have tickled (green) or slapped (red) them for it.
 	Kroužek: za tohle od tebe dostal polechtání (zelený) nebo plácnutí (červený).
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	Ruka jsi ty: co k tvorovi {1} cítíš, je na tobě.
 Click to select {1}
 	Klikni a vybereš tvora {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Blíž: oblíbenější; na okraji: bez setkání. Čára: bližší polovina pocit tvora {1}, vzdálenější pocit druhého; modrá náklonnost, oranžová nechuť, tlustší znamená větší známost. Celý vnější kroužek: partner; přerušovaný: budí strach. Jména se ukazují u partnerů, obávaných a nejoblíbenějších; po najetí na jiný bod uvidíš, kdo to je. Ruka dole jsi ty. Kolečkem nebo sevřením prstů přibližuješ, tažením se posouváš.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Blíž: oblíbenější; na okraji: bez setkání. Čára: bližší polovina pocit tvora {1}, vzdálenější pocit druhého; modrá náklonnost, oranžová nechuť, tlustší znamená větší známost. Růžový kroužek: partner; fialový: budí strach. Jména se ukazují u partnerů, obávaných a nejoblíbenějších; po najetí na jiný bod uvidíš, kdo to je. Ruka dole jsi ty. Kolečkem nebo sevřením prstů přibližuješ, tažením se posouváš.
 They feel

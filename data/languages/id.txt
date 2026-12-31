@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Luntur pun tidak
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Seekor bayi monokrom menetas: satu rona alami di sekujur tubuh, lebih gelap di ujung-ujung dan lebih terang di perut.
+Made in the Shade
+	Adem di tempat teduh
+A creature who burns in the sun finds their way to shade.
+	Makhluk yang mudah terbakar matahari menemukan jalan ke tempat teduh.
+Hidden in Plain Sight
+	Tersembunyi di depan mata
+A grendel close by fails to notice a creature because of their coat.
+	Grendel di dekatnya tidak menyadari keberadaan makhluk berkat bulunya.
+A Light in the Dark
+	Cahaya dalam gelap
+A starfreckled creature's glow comforts someone who is frightened.
+	Pendar makhluk berbintik bintang menghibur yang sedang ketakutan.
+All That Glitters
+	Semua yang berkilau
+A golden creature whose coat had dulled shines again.
+	Makhluk keemasan yang bulunya sempat kusam berkilau lagi.
+Dark Horse
+	Kuda hitam
+A dusky or melanistic creature gets over an illness.
+	Makhluk kehitaman atau melanistik sembuh dari penyakit.
 A Shade of Their Own
 	Rona tersendiri
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	si jantan tidak subur
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	Tidak bisa melihat terlalu jauh di siang yang terang, dan matahari terik membuat kulitnya perih sampai ia belajar mencari tempat teduh. Saat senja, malam hari, dan di dalam gua ia lincah.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Lebih cepat merasa kepanasan. Tetap hangat saat dingin, lebih jarang sakit, dan lebih cepat sembuh. Yang kehitaman mendapat separuh dari semua ini.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Lebih tenang, dan lebih cepat sayang pada tangan. Yang berwajah putih mungkin kurang pendengarannya, dan melewatkan sebagian ucapan.
+They catch the sun a little. Blows and falls hurt them less.
+	Kulitnya agak mudah terbakar matahari. Pukulan dan jatuh tidak terlalu menyakitinya.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Menarik bagi calon pasangan selagi sehat. Saat sakit atau sangat lapar, warna emasnya jadi kusam.
+They keep cooler in the heat. Grendels notice them from further away.
+	Tetap lebih sejuk saat panas. Grendel melihatnya dari lebih jauh.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	Grendel nyaris tak melihatnya di dekat air dan batu. Calon pasangan juga sedikit kurang memperhatikannya.
+Grendels hardly see them among plants while they keep still.
+	Grendel nyaris tak melihatnya di antara tanaman selagi ia diam.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Cahayanya menghibur yang lain dalam gelap, dan menarik ikan serta serangga. Ia tidak bisa bersembunyi di malam hari: grendel melihatnya dari lebih jauh.
+the daylight dazzles them, so they see less far.
+	cahaya siang menyilaukannya, jadi ia tidak bisa melihat terlalu jauh.
+their dark coat makes them hotter here.
+	bulunya yang gelap membuatnya lebih kepanasan di sini.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	warna emasnya kusam: ia sakit atau sangat lapar, dan calon pasangan bisa melihatnya.
+a grendel far off noticed their pale coat.
+	grendel di kejauhan melihat bulunya yang pucat.
+a grendel far off noticed their lights.
+	grendel di kejauhan melihat cahayanya.
+they are hard of hearing, and missed something that was said.
+	pendengarannya kurang, dan ia melewatkan sesuatu yang diucapkan.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	matahari membuat kulitnya perih. Ia masih belajar mencari tempat teduh: bawa ia ke sana kalau mau.
+the sun has made them sore. They know to look for shade.
+	matahari membuat kulitnya perih. Ia sudah tahu harus mencari tempat teduh.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	kalian semua di mana?
@@ -2769,6 +2825,10 @@ Red tone
 	Rona merah
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Tak tampak kecuali bulunya monokrom. Dua salinan menghangatkan ronanya: hitam menjadi karat, cokelat tua menjadi cokelat muda, abu batu menjadi krem, abu menjadi warna pasir.
+Plain coat
+	Bulu biasa
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Bulunya hanya warna: tidak membawa kelebihan dan kekurangan yang bisa dimiliki bulu. Satu salinan sudah cukup.
 Rich milk
 	Susu bergizi
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail adalah aroma tiap makhluk sendiri, bukan untuk diberi nama
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Emasnya kusam: sakit atau sangat lapar
 Scorched by lightning: sooty and browned for a while
 	Hangus disambar petir: berjelaga dan kecokelatan untuk sementara
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Dari 100
 Each copy, in 100
 	Tiap salinan, dari 100
-{1}\nNeeds two copies to show.
-	{1}\nButuh dua salinan agar tampak.
-{1}\nShows with one copy.
-	{1}\nTampak dengan satu salinan.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nButuh dua salinan agar tampak.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nButuh dua salinan agar tampak.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nTampak dengan satu salinan.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nTampak dengan satu salinan.{2}
 Their details
 	Detailnya
 Tone genes
 	Gen rona
+Coat effects
+	Efek bulu
 their own
 	sendiri
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Seberapa tegas corak makhluk bertutul. Tak terlihat tanpanya.
 in between
 	di antaranya
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Bulu membawa kelebihan dan kekurangan ringan: arahkan penunjuk ke gen di atas untuk membacanya. Dengan gen Bulu biasa, bulu ras ini hanya warna, begitu juga bulu anak yang mewarisinya.
+none, only colours
+	tidak ada, hanya warna
 White patches
 	Bercak putih
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Aturan sendiri
 Colour morphs more common than usual: {1}
 	Varian warna lebih umum dari biasa: {1}
+Coats that are only colours
+	Bulu yang hanya warna
 Babies who live on milk alone
 	Bayi yang hidup dari susu saja
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Makhluk punya keunikan
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Jika dicentang, makhluk punya tingkah kecilnya sendiri: ada yang tergila-gila pada bola, ada yang benci basah, ada yang suka membereskan mainan.\nSebagian lahir dengannya, sebagian punya secara kebetulan, dan sebagian mempelajarinya dari pengalaman hidup.\nJika tidak dicentang, tidak ada yang bertindak menurut keunikannya, tetapi keunikan tetap ada dalam gen dan diwariskan. Untuk dunia ini. Lihat Bantuan > Keunikan.
+Coats have gifts and drawbacks
+	Bulu punya kelebihan dan kekurangan
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Jika dicentang, bulu lebih dari sekadar warna: kulit albino perih di bawah matahari terik dan ia belajar mencari tempat teduh, makhluk melanistik cepat pulih dari penyakit, dan yang bertutul sulit terlihat di antara tanaman.\nSemuanya ringan, dan tidak ada yang mati karena bulunya. Jika tidak dicentang, bulu hanya warna. Untuk dunia ini. Lihat Bantuan > Pembiakan dan telur.
 Cryolab active in every world
 	Lab Krio aktif di setiap dunia
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Keterangan objek
 Name what the hand rests on: a creature, or the kind of object
 	Sebut nama yang ditunjuk tangan: makhluk, atau jenis objek
+Colour-blind colours and marks
+	Warna dan tanda untuk buta warna
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Biru dan jingga sebagai ganti hijau dan merah di kit, dengan tanda di samping warnanya: + dan -, panah, garis-garis, lingkaran putus-putus, dan simbol di grafik serta peta. Cocok untuk semua jenis buta warna.\nUntuk semua dunia. Lihat Bantuan > Warna dan tanda untuk buta warna.
 Rooms layer
 	Lapisan ruangan
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Menggarisi ruangan penyusun dunia: putih untuk yang di bawah tangan, biru muda untuk yang tersambung dengannya, dan jingga untuk sisanya. Ini menunjukkan letak lantai dan dinding, terlihat atau tidak.\nFoto dan Pandangan Makhluk tidak menyertakannya.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Menggarisi ruangan penyusun dunia: merah muda untuk yang di bawah tangan, biru muda untuk yang tersambung dengannya, dan kuning untuk sisanya. Ini menunjukkan letak lantai dan dinding, terlihat atau tidak.\nFoto dan Pandangan Makhluk tidak menyertakannya.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Kuman
 Every strain
 	Semua galur
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Kuman semua galur di tiap ruangan: gua gelap menyimpannya, makanan busuk memberinya makan,\ncahaya membunuhnya, merembes lewat ambang pintu; makhluk sakit dan grendel menyebarkannya.\nDi peta, makhluk sakit dilingkari jingga dengan garis putus-putus
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Kuman semua galur di tiap ruangan: gua gelap menyimpannya, makanan busuk memberinya makan,\ncahaya membunuhnya, merembes lewat ambang pintu; makhluk sakit dan grendel menyebarkannya.\nDi peta, makhluk sakit dilingkari merah
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	{1} makanan di sini ({2})
 {1} things to eat here ({2})
 	{1} makanan di sini ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Jingga bergaris-garis: dua atau kurang makanan di bagian dunia itu.
 Red: two or fewer things to eat in that part of the world.
 	Merah: dua atau kurang makanan di bagian dunia itu.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	total {1} kali)
 Passed down by their parents. The Body page lists the genes.
 	Diwariskan orang tuanya. Halaman Tubuh mendaftar gennya.
+Coat trouble
+	Gangguan karena bulu
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Ini akibat bulunya. Gangguan ini akan berlalu, dan tidak pernah mematikan. Halaman Tubuh menjelaskan efek tiap bulu.
 Body temperature
 	Suhu tubuh
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Kekeringan
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Ia bernapas di air dan udara, tetapi mengering di darat: kering total setelah tiga hari, lalu pingsan.\nKolam, laut, banjir, atau hujan langsung membasahinya lagi; minum atau genangan hujan sedikit membantu.
+The longer, the stronger the need. Striped: urgent.
+	Makin panjang, makin kuat kebutuhannya. Bergaris-garis: mendesak.
 The longer and redder the bar, the stronger the need.
 	Makin panjang dan merah bilahnya, makin kuat kebutuhannya.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Sifat
 Inherited weakness
 	Kelemahan turunan
+Albino, out of the daylight
+	Albino, terlindung dari cahaya siang
 Brain's age
 	Usia otak
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Membawa {1} resesif: tidak terlihat, tetapi anaknya bisa menampakkannya.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Satu salinan gen resesif tidak terlihat. Dua pembawa punya sekitar satu dari empat bayi yang menampakkannya,\ndan satu pembawa dengan makhluk yang menampakkannya, sekitar satu dari dua.
+They are hard of hearing.
+	Pendengarannya kurang.
+They have learned to keep out of strong sun.
+	Ia sudah belajar menghindari matahari terik.
+They are learning to keep out of strong sun.
+	Ia sedang belajar menghindari matahari terik.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Bulu biasa: salah satu gennya membuat bulunya hanya warna, tanpa kelebihan atau kekurangan.
 Tint: none, the usual colour genes.
 	Rona: tidak ada, gen warna biasa.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	Turunkan 10 lapisan
 Lower 50 layers
 	Turunkan 50 lapisan
+Lock position (locked)
+	Kunci posisi (terkunci)
+Lock position (free)
+	Kunci posisi (bebas)
+Gravity toggle (it stays where you let go)
+	Aktif/nonaktifkan gravitasi (tetap di tempat dilepas)
+Gravity toggle (it falls when you let go)
+	Aktif/nonaktifkan gravitasi (jatuh saat dilepas)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	membela {1}
 to nurse
 	untuk menyusu
+shade from the sun
+	berteduh dari matahari
 a quirk of theirs: {1}
 	keunikannya: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	kamu menamparnya saat ia melakukannya
 you tickled them while they did it
 	kamu menggelitiknya saat ia melakukannya
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(di bawah bilah: panah biru ke bawah, mereda; panah jingga ke atas, naik)
 (under the bar: green eased, red grew)
 	(di bawah bilah: hijau mereda, merah naik)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Ia belum belajar apa pun dari pengalaman.
 (by themselves)
 	(sendiri)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Yang diharapkannya dari masing-masing, dibanding hasil biasanya: biru + lebih baik, jingga - lebih buruk. Ukuran titik: seberapa sering.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Yang diharapkannya dari masing-masing, dibanding hasil biasanya: hijau lebih baik, merah lebih buruk. Ukuran titik: seberapa sering.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Lingkaran: kamu pernah menggelitik (biru, utuh) atau menamparnya (jingga, putus-putus) karena itu.
 A ring: you have tickled (green) or slapped (red) them for it.
 	Lingkaran: kamu pernah menggelitik (hijau) atau menamparnya (merah) karena itu.
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	Tangan itu kamu: perasaanmu terhadap {1} terserah kamu.
 Click to select {1}
 	Klik untuk memilih {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Makin dekat: makin disukai; di tepi: belum bertemu. Garis: paruh dekat perasaan {1}, paruh jauh perasaan mereka; biru suka, jingga tidak suka, makin tebal makin akrab. Cincin luar utuh: pasangan; cincin putus-putus: ditakuti. Nama tampil untuk pasangan, yang ditakuti, dan yang paling disukai; arahkan penunjuk ke yang lain untuk melihat siapa. Tangan di bawah itu kamu. Roda atau cubit untuk zoom, seret untuk menggeser.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Makin dekat: makin disukai; di tepi: belum bertemu. Garis: paruh dekat perasaan {1}, paruh jauh perasaan mereka; biru suka, jingga tidak suka, makin tebal makin akrab. Cincin merah muda: pasangan; ungu: ditakuti. Nama tampil untuk pasangan, yang ditakuti, dan yang paling disukai; arahkan penunjuk ke yang lain untuk melihat siapa. Tangan di bawah itu kamu. Roda atau cubit untuk zoom, seret untuk menggeser.
 They feel

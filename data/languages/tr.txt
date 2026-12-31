@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Yünü boyalı
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Tek renkli bir bebek yumurtadan çıkar: her yeri doğal tek bir ton, uçları daha koyu, karnı daha açık.
+Made in the Shade
+	Gölgede keyif
+A creature who burns in the sun finds their way to shade.
+	Güneşte yanan bir yaratık gölgeyi bulur.
+Hidden in Plain Sight
+	Göz önünde gizli
+A grendel close by fails to notice a creature because of their coat.
+	Yakındaki bir grendel, kürkü sayesinde bir yaratığı fark etmez.
+A Light in the Dark
+	Karanlıkta bir ışık
+A starfreckled creature's glow comforts someone who is frightened.
+	Yıldız çilli bir yaratığın ışıltısı, korkmuş birini teselli eder.
+All That Glitters
+	Her parlayan
+A golden creature whose coat had dulled shines again.
+	Kürkü matlaşmış altın renkli bir yaratık yeniden parlar.
+Dark Horse
+	Kara at
+A dusky or melanistic creature gets over an illness.
+	Koyumsu veya melanistik bir yaratık bir hastalığı atlatır.
 A Shade of Their Own
 	Kendine has bir ton
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	erkek doğurgan değil
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	Parlak gün ışığında uzağı daha az görür; gölge bulmayı öğrenene kadar kuvvetli güneş canını yakar. Alacakaranlıkta, geceleyin ve mağaralarda canlıdır.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Sıcağı daha çabuk hisseder. Soğukta sıcak kalır, daha az hastalanır ve daha çabuk iyileşir. Koyumsu olanda bunların yarısı görülür.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Daha sakindir ve ele daha çabuk ısınır. Beyaz yüzlü olanın kulağı ağır işitebilir, söylenenlerin bir kısmını kaçırabilir.
+They catch the sun a little. Blows and falls hurt them less.
+	Güneşte biraz yanar. Darbeler ve düşmeler canını daha az yakar.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Sağlığı yerindeyken eş adaylarına çekici gelir. Hasta veya çok açken altın rengi matlaşır.
+They keep cooler in the heat. Grendels notice them from further away.
+	Sıcakta daha serin kalır. Grendeller onu daha uzaktan fark eder.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	Su ve kaya yakınında grendeller onu zor görür. Eş adayları da onu biraz daha az fark eder.
+Grendels hardly see them among plants while they keep still.
+	Kımıldamadan durdukça grendeller onu bitkilerin arasında zor görür.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Işığı karanlıkta başkalarını teselli eder, balıkları ve böcekleri çeker. Geceleyin saklanamaz: grendeller onu daha uzaktan fark eder.
+the daylight dazzles them, so they see less far.
+	gün ışığı gözlerini kamaştırıyor, bu yüzden uzağı daha az görüyor.
+their dark coat makes them hotter here.
+	koyu kürkü burada onu daha çok ısıtıyor.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	altın rengi matlaştı: hasta veya çok aç, eş adayları da bunu anlıyor.
+a grendel far off noticed their pale coat.
+	uzaktaki bir grendel açık renk kürkünü fark etti.
+a grendel far off noticed their lights.
+	uzaktaki bir grendel ışıklarını fark etti.
+they are hard of hearing, and missed something that was said.
+	kulağı ağır işitiyor, söylenen bir şeyi kaçırdı.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	güneş canını yaktı. Gölge bulmayı hâlâ öğreniyor: istersen onu bir gölgeye taşı.
+the sun has made them sore. They know to look for shade.
+	güneş canını yaktı. Gölge araması gerektiğini biliyor.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	neredesiniz hepiniz?
@@ -2769,6 +2825,10 @@ Red tone
 	Kızıl ton
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Kürk tek renk değilse görülmez. İki kopya tonu ısıtır: siyah pasa, çikolata açık kahveye, arduvaz kreme, kül kum rengine.
+Plain coat
+	Sade kürk
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Kürkü yalnızca bir renktir: bir kürkün getirebileceği artıların ve eksilerin hiçbirini getirmez. Tek kopya yeter.
 Rich milk
 	Besleyici süt
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail her yaratığın kendi kokusudur, ad olarak verilemez
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Altın rengi matlaşmış: hasta veya çok aç
 Scorched by lightning: sooty and browned for a while
 	Yıldırımdan kavrulmuş: bir süre isli ve kararmış
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	100'de
 Each copy, in 100
 	Her kopya, 100'de
-{1}\nNeeds two copies to show.
-	{1}\nGörünmesi için iki kopya gerekir.
-{1}\nShows with one copy.
-	{1}\nTek kopyayla görünür.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nGörünmesi için iki kopya gerekir.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nGörünmesi için iki kopya gerekir.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nTek kopyayla görünür.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nTek kopyayla görünür.{2}
 Their details
 	Ayrıntıları
 Tone genes
 	Ton genleri
+Coat effects
+	Kürk etkileri
 their own
 	kendi rengi
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Benekli bir yaratığın desenlerinin ne kadar belirgin olduğu. Benek yoksa görünmez.
 in between
 	ikisinin arası
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Kürkler hafif artılar ve eksiler getirir: okumak için yukarıdaki bir genin üzerine gel. Sade kürk geniyle bu ırkın kürkleri yalnızca renktir; bu geni alan yavrularınki de öyle.
+none, only colours
+	yok, yalnızca renk
 White patches
 	Beyaz lekeler
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Kendine özgü kurallar
 Colour morphs more common than usual: {1}
 	Olağandan sık görülen renk varyantları: {1}
+Coats that are only colours
+	Yalnızca renk olan kürkler
 Babies who live on milk alone
 	Yalnızca sütle yaşayan bebekler
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Yaratıkların huyları var
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	İşaretliyse yaratıkların kendilerine has küçük huyları olur: biri top delisidir, biri ıslanmaktan nefret eder, biri oyuncakları toplar.\nKimisi bunlarla doğar, kimisinde rastlantıyla çıkar, kimisi de yaşadıklarından öğrenir.\nİşaretli değilse kimse huyuna göre davranmaz, ama huylar genlerde kalır ve aktarılır. Bu dünya için. Bkz. Yardım > Huylar.
+Coats have gifts and drawbacks
+	Kürklerin artıları ve eksileri var
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	İşaretliyse kürk bir renkten fazlasıdır: albinoların canı kuvvetli güneşte yanar ve gölge bulmayı öğrenirler, melanistik yaratıklar hastalığı kolay atlatır, beneklileri bitkilerin arasında seçmek zordur.\nHepsi hafiftir, kimse kürkü yüzünden ölmez. İşaretli değilse kürkler yalnızca renktir. Bu dünya için. Bkz. Yardım > Üreme ve yumurtalar.
 Cryolab active in every world
 	Kriyolab her dünyada etkin
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Nesneler için bilgi kutuları
 Name what the hand rests on: a creature, or the kind of object
 	Elin üstünde durduğu şeyin adını göster: yaratık ya da nesne çeşidi
+Colour-blind colours and marks
+	Renk körlüğü renk ve işaretleri
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Kitlerde yeşil ve kırmızı yerine mavi ve turuncu; renklerin yanında da işaretler: + ve -, oklar, çizgiler, kesik halkalar, grafiklerde ve haritalarda simgeler. Her tür renk körlüğüne uygundur.\nTüm dünyalar için. Bkz. Yardım > Renk körlüğü renk ve işaretleri.
 Rooms layer
 	Oda katmanı
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Dünyayı oluşturan odaların sınırlarını çizer: elin altındaki beyaz, ona bağlı olanlar açık mavi, geri kalanı turuncu. Görünsün görünmesin zeminlerin ve duvarların nerede olduğunu gösterir.\nFotoğraflarda ve Yaratık Görüşü'nde yer almaz.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Dünyayı oluşturan odaların sınırlarını çizer: elin altındaki pembe, ona bağlı olanlar açık mavi, geri kalanı sarı. Görünsün görünmesin zeminlerin ve duvarların nerede olduğunu gösterir.\nFotoğraflarda ve Yaratık Görüşü'nde yer almaz.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Mikroplar
 Every strain
 	Tüm suşlar
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Her odadaki tüm suşların mikropları: karanlık mağaralar onları saklar, çürüyen yemek besler,\nışık öldürür, kapı boşluklarından sızarlar; hasta yaratıklar ve grendeller saçar.\nHaritada hasta yaratıklar kesik turuncu halkayla gösterilir
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Her odadaki tüm suşların mikropları: karanlık mağaralar onları saklar, çürüyen yemek besler,\nışık öldürür, kapı boşluklarından sızarlar; hasta yaratıklar ve grendeller saçar.\nHaritada hasta yaratıklar kırmızı halkayla gösterilir
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	burada {1} yiyecek ({2})
 {1} things to eat here ({2})
 	burada {1} yiyecek ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Turuncu ve çizgili: dünyanın o bölümünde yenecek iki ya da daha az şey var.
 Red: two or fewer things to eat in that part of the world.
 	Kırmızı: dünyanın o bölümünde yenecek iki ya da daha az şey var.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	toplam {1} kez)
 Passed down by their parents. The Body page lists the genes.
 	Anne babasından aktarıldı. Vücut sayfası genleri listeler.
+Coat trouble
+	Kürk sorunu
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Bunu ona kürkü yapıyor. Geçicidir, asla öldürmez. Her kürkün ne yaptığı Vücut sayfasında yazar.
 Body temperature
 	Vücut sıcaklığı
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Kuruluk
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Hem suda hem havada nefes alır, ama karada kurur: üç günde tamamen kurur ve bayılır.\nGölet, deniz, sel ya da yağmur onu hemen yeniden ıslatır; bir yudum su ya da yağmur birikintisi biraz yardım eder.
+The longer, the stronger the need. Striped: urgent.
+	Çubuk ne kadar uzunsa ihtiyaç o kadar güçlü. Çizgili: acil.
 The longer and redder the bar, the stronger the need.
 	Çubuk ne kadar uzun ve kırmızıysa ihtiyaç o kadar güçlü.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Özellikler
 Inherited weakness
 	Kalıtsal zayıflık
+Albino, out of the daylight
+	Albino, gün ışığından uzakta
 Brain's age
 	Beynin yaşı
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Çekinik {1} taşıyor: görünmez, ama yavrularında görülebilir.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Çekinik genin tek kopyası görünmez. İki taşıyıcının yaklaşık dört bebeğinden birinde,\nbir taşıyıcı ile geni gösteren bir yaratığın ise yaklaşık iki bebeğinden birinde görünür.
+They are hard of hearing.
+	Kulağı ağır işitiyor.
+They have learned to keep out of strong sun.
+	Kuvvetli güneşten uzak durmayı öğrendi.
+They are learning to keep out of strong sun.
+	Kuvvetli güneşten uzak durmayı öğreniyor.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Sade kürk: bir geni, kürkünü artısı da eksisi de olmayan bir renkten ibaret kılar.
 Tint: none, the usual colour genes.
 	Renk tonu: yok, olağan renk genleri.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	10 katman indir
 Lower 50 layers
 	50 katman indir
+Lock position (locked)
+	Konumu kilitle (kilitli)
+Lock position (free)
+	Konumu kilitle (serbest)
+Gravity toggle (it stays where you let go)
+	Yerçekimini aç/kapat (bıraktığın yerde kalır)
+Gravity toggle (it falls when you let go)
+	Yerçekimini aç/kapat (bırakınca düşer)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	{1} adlı yaratığı savunuyor
 to nurse
 	süt emmek için
+shade from the sun
+	güneşten korunacak bir gölge
 a quirk of theirs: {1}
 	bir huyu: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	bunu yaparken ona şaplak attın
 you tickled them while they did it
 	bunu yaparken onu gıdıkladın
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(çubuğun altında: aşağı mavi ok, azaldı; yukarı turuncu ok, arttı)
 (under the bar: green eased, red grew)
 	(çubuğun altında: yeşil azaldı, kırmızı arttı)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Henüz deneyimden bir şey öğrenmedi.
 (by themselves)
 	(kendi başına)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Her birinden, olağan sonucuna göre ne beklediği: mavi + daha iyi, turuncu - daha kötü. Nokta boyutu: ne sıklıkla.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Her birinden, olağan sonucuna göre ne beklediği: yeşil daha iyi, kırmızı daha kötü. Nokta boyutu: ne sıklıkla.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Halka: bunun için onu gıdıkladın (mavi, tam) ya da ona şaplak attın (turuncu, kesik).
 A ring: you have tickled (green) or slapped (red) them for it.
 	Halka: bunun için onu gıdıkladın (yeşil) ya da ona şaplak attın (kırmızı).
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	El sensin: {1} hakkında ne hissettiğin sana kalmış.
 Click to select {1}
 	{1} adlı yaratığı seçmek için tıkla
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Yakındaki: daha çok sevilen; kenardaki: tanışmamış. Çizgi: {1} tarafındaki yarı onun, diğer yarı karşısındakinin duygusu; mavi sevgi, turuncu hoşlanmama, kalınsa daha tanıdık. Tam dış halka: eş; kesik halka: korkulan. Eşlerin, korkulanların ve en sevilenlerin adı görünür; diğerlerinin kim olduğunu görmek için üzerine gel. Alttaki el sensin. Yakınlaştırmak için tekerlek veya iki parmak, gezinmek için sürükle.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Yakındaki: daha çok sevilen; kenardaki: tanışmamış. Çizgi: {1} tarafındaki yarı onun, diğer yarı karşısındakinin duygusu; mavi sevgi, turuncu hoşlanmama, kalınsa daha tanıdık. Pembe halka: eş; mor: korkulan. Eşlerin, korkulanların ve en sevilenlerin adı görünür; diğerlerinin kim olduğunu görmek için üzerine gel. Alttaki el sensin. Yakınlaştırmak için tekerlek veya iki parmak, gezinmek için sürükle.
 They feel

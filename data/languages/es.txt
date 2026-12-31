@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	De pura cepa
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Nace un bebé monocromo: un solo tono natural, más oscuro en las extremidades y más claro en el vientre.
+Made in the Shade
+	A buena sombra
+A creature who burns in the sun finds their way to shade.
+	Una criatura que se quema al sol encuentra el camino a la sombra.
+Hidden in Plain Sight
+	A la vista de todos
+A grendel close by fails to notice a creature because of their coat.
+	Un grendel cercano no se fija en una criatura gracias a su pelaje.
+A Light in the Dark
+	Una luz en la oscuridad
+A starfreckled creature's glow comforts someone who is frightened.
+	El brillo de una criatura con pecas estelares consuela a alguien que tiene miedo.
+All That Glitters
+	Todo lo que brilla
+A golden creature whose coat had dulled shines again.
+	Una criatura dorada cuyo pelaje se había apagado vuelve a brillar.
+Dark Horse
+	Contra todo pronóstico
+A dusky or melanistic creature gets over an illness.
+	Una criatura con oscurecimiento o melanismo supera una enfermedad.
 A Shade of Their Own
 	Un tono propio
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	él no es fértil
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	Ve menos lejos a plena luz del día, y el sol fuerte la deja dolorida hasta que aprende a buscar la sombra. Al atardecer, de noche y en las cuevas está llena de vida.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Nota antes el calor. Se mantiene caliente cuando hace frío, contrae menos enfermedades y las supera más rápido. Con oscurecimiento, todo esto se queda en la mitad.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Es más tranquila y toma cariño antes a la mano. Si tiene la cara blanca, puede ser dura de oído y perderse parte de lo que se le dice.
+They catch the sun a little. Blows and falls hurt them less.
+	Se quema un poco con el sol. Los golpes y las caídas le duelen menos.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Atrae a las posibles parejas mientras está sana. Cuando está enferma o tiene mucha hambre, su dorado se apaga.
+They keep cooler in the heat. Grendels notice them from further away.
+	Lleva mejor el calor. Los grendels la ven desde más lejos.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	Los grendels apenas la ven junto al agua y las rocas. Las posibles parejas también se fijan un poco menos en ella.
+Grendels hardly see them among plants while they keep still.
+	Los grendels apenas la ven entre las plantas mientras se queda quieta.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Su luz consuela a las demás en la oscuridad y atrae a peces e insectos. De noche no puede esconderse: los grendels la ven desde más lejos.
+the daylight dazzles them, so they see less far.
+	la luz del día la deslumbra y ve menos lejos.
+their dark coat makes them hotter here.
+	su pelaje oscuro le da más calor aquí.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	su dorado se ha apagado: está enferma o tiene mucha hambre, y las posibles parejas lo notan.
+a grendel far off noticed their pale coat.
+	un grendel vio de lejos su pelaje claro.
+a grendel far off noticed their lights.
+	un grendel vio de lejos sus luces.
+they are hard of hearing, and missed something that was said.
+	es dura de oído y se perdió algo de lo que se dijo.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	el sol la ha dejado dolorida. Aún está aprendiendo a buscar la sombra: llévala tú si quieres.
+the sun has made them sore. They know to look for shade.
+	el sol la ha dejado dolorida. Ya sabe que tiene que buscar la sombra.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	¿dónde están todos?
@@ -2769,6 +2825,10 @@ Red tone
 	Tono rojo
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	No se ve salvo que el pelaje sea monocromo. Dos copias dan calidez al tono: de negro a óxido, de chocolate a leonado, de pizarra a crema, de ceniza a arena.
+Plain coat
+	Pelaje simple
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Su pelaje es solo un color: no trae ninguna de las ventajas ni de los inconvenientes que puede tener un pelaje. Basta una copia.
 Rich milk
 	Leche nutritiva
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail es el olor propio de cada criatura, no uno que nombrar
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Dorado apagado: enferma o con mucha hambre
 Scorched by lightning: sooty and browned for a while
 	Chamuscada por un rayo: con hollín y tono pardo un rato
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	De 100
 Each copy, in 100
 	Cada copia, de 100
-{1}\nNeeds two copies to show.
-	{1}\nNecesita dos copias para verse.
-{1}\nShows with one copy.
-	{1}\nSe ve con una copia.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nNecesita dos copias para verse.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nNecesita dos copias para verse.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nSe ve con una copia.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nSe ve con una copia.{2}
 Their details
 	Sus detalles
 Tone genes
 	Genes de tono
+Coat effects
+	Efectos del pelaje
 their own
 	el suyo
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Lo marcado que es el estampado de una criatura moteada. No se ve sin él.
 in between
 	intermedio
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Los pelajes traen pequeñas ventajas e inconvenientes: señala un gen de arriba para leerlos. Con el gen Pelaje simple, los pelajes de esta raza son solo colores, y también los de las crías que lo hereden.
+none, only colours
+	ninguno, solo colores
 White patches
 	Manchas blancas
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Reglas propias
 Colour morphs more common than usual: {1}
 	Variantes de color más comunes de lo normal: {1}
+Coats that are only colours
+	Pelajes que son solo colores
 Babies who live on milk alone
 	Bebés que viven solo de leche
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Las criaturas tienen manías
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Si está marcada, las criaturas tienen sus pequeñas costumbres: una adora las pelotas, otra odia mojarse, otra recoge los juguetes.\nAlgunas nacen con ellas, otras las tienen por azar y otras las aprenden de lo que viven.\nSi no está marcada, nadie actúa según las suyas, pero siguen en los genes y se transmiten. Para este mundo. Mira Ayuda > Manías.
+Coats have gifts and drawbacks
+	Los pelajes tienen ventajas e inconvenientes
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Si está marcada, un pelaje es más que un color: las criaturas con albinismo acaban doloridas con el sol fuerte y aprenden a buscar la sombra, las que tienen melanismo superan antes las enfermedades y las moteadas son difíciles de ver entre las plantas.\nTodo es leve, y nadie muere por su pelaje. Si no está marcada, los pelajes son solo colores. Para este mundo. Mira Ayuda > Cría y huevos.
 Cryolab active in every world
 	Criolaboratorio activo en todos los mundos
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Descripciones de objetos
 Name what the hand rests on: a creature, or the kind of object
 	Nombrar lo que toca la mano: criatura u objeto
+Colour-blind colours and marks
+	Colores y marcas para daltonismo
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Azul y naranja en lugar de verde y rojo en los kits, con marcas junto a los colores: + y -, flechas, rayas, anillos discontinuos y símbolos en gráficos y mapas. Sirve para todos los tipos de daltonismo.\nPara todos los mundos. Mira Ayuda > Colores y marcas para daltonismo.
 Rooms layer
 	Capa de salas
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Perfila las salas que forman el mundo: blanco la que está bajo la mano, azul claro las unidas a ella y naranja las demás. Muestra dónde hay suelos y paredes, se vean o no.\nNo sale en las fotos ni en la Visión de la criatura.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Perfila las salas que forman el mundo: rosa la que está bajo la mano, azul claro las unidas a ella y amarillo las demás. Muestra dónde hay suelos y paredes, se vean o no.\nNo sale en las fotos ni en la Visión de la criatura.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Gérmenes
 Every strain
 	Todas las cepas
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Gérmenes de todas las cepas en cada sala: las cuevas oscuras los conservan, la comida podrida los alimenta,\nla luz los mata, se cuelan por las puertas; las criaturas enfermas y los grendels los sueltan.\nEn el mapa, las criaturas enfermas tienen un círculo naranja discontinuo
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Gérmenes de todas las cepas en cada sala: las cuevas oscuras los conservan, la comida podrida los alimenta,\nla luz los mata, se cuelan por las puertas; las criaturas enfermas y los grendels los sueltan.\nEn el mapa, las criaturas enfermas tienen un círculo rojo
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	{1} cosa para comer aquí ({2})
 {1} things to eat here ({2})
 	{1} cosas para comer aquí ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Naranja con rayas: dos cosas para comer o menos en esa parte del mundo.
 Red: two or fewer things to eat in that part of the world.
 	Rojo: dos cosas para comer o menos en esa parte del mundo.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	{1} veces en total)
 Passed down by their parents. The Body page lists the genes.
 	Heredado de sus progenitores. La página Cuerpo lista los genes.
+Coat trouble
+	Molestias del pelaje
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Esto se debe a su pelaje. Se pasa, y nunca mata. La página Cuerpo dice qué hace cada pelaje.
 Body temperature
 	Temperatura corporal
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Sequedad
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Respira agua y aire, pero se seca en tierra: del todo tras tres días, y entonces se desmaya.\nUn estanque, el mar, una inundación o la lluvia la mojan al momento; un trago o un charco ayudan un poco.
+The longer, the stronger the need. Striped: urgent.
+	Cuanto más larga, más fuerte la necesidad. Con rayas: urgente.
 The longer and redder the bar, the stronger the need.
 	Cuanto más larga y roja la barra, más fuerte la necesidad.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Rasgos
 Inherited weakness
 	Debilidad heredada
+Albino, out of the daylight
+	Albinismo, lejos de la luz del día
 Brain's age
 	Edad del cerebro
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Porta {1} recesivos: no se ven, pero sus crías pueden mostrarlos.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Una copia de un gen recesivo no se muestra. Dos portadores tienen un bebé de cada cuatro que lo muestra,\ny un portador con una criatura que lo muestra, uno de cada dos.
+They are hard of hearing.
+	Es dura de oído.
+They have learned to keep out of strong sun.
+	Ha aprendido a evitar el sol fuerte.
+They are learning to keep out of strong sun.
+	Está aprendiendo a evitar el sol fuerte.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Pelaje simple: uno de sus genes hace que su pelaje sea solo un color, sin ventajas ni inconvenientes.
 Tint: none, the usual colour genes.
 	Tinte: ninguno, los genes de color habituales.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	Bajar 10 capas
 Lower 50 layers
 	Bajar 50 capas
+Lock position (locked)
+	Bloquear posición (bloqueada)
+Lock position (free)
+	Bloquear posición (libre)
+Gravity toggle (it stays where you let go)
+	Alternar gravedad (se queda donde lo sueltas)
+Gravity toggle (it falls when you let go)
+	Alternar gravedad (cae cuando lo sueltas)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	defiende a {1}
 to nurse
 	para mamar
+shade from the sun
+	sombra para protegerse del sol
 a quirk of theirs: {1}
 	una de sus manías: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	le diste un manotazo mientras lo hacía
 you tickled them while they did it
 	le hiciste cosquillas mientras lo hacía
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(bajo la barra: flecha azul hacia abajo, bajó; flecha naranja hacia arriba, subió)
 (under the bar: green eased, red grew)
 	(bajo la barra: verde bajó, rojo subió)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Aún no ha aprendido nada por experiencia.
 (by themselves)
 	(por sí sola)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Lo que espera de cada uno, frente a su resultado habitual: azul + mejor, naranja - peor. Tamaño del punto: frecuencia.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Lo que espera de cada uno, frente a su resultado habitual: verde mejor, rojo peor. Tamaño del punto: frecuencia.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Un anillo: le has hecho cosquillas (azul, entero) o dado un manotazo (naranja, discontinuo) por ello.
 A ring: you have tickled (green) or slapped (red) them for it.
 	Un anillo: le has hecho cosquillas (verde) o dado un manotazo (rojo) por ello.
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	La mano eres tú: lo que sientas por {1} es cosa tuya.
 Click to select {1}
 	Haz clic para seleccionar a {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Más cerca: más querida; en el borde: sin conocer. Línea: la mitad cercana es lo que siente {1}, la lejana lo que siente la otra parte; azul agrado, naranja desagrado, más gruesa, más familiar. Anillo exterior entero: pareja; anillo discontinuo: temida. Se ven los nombres de las parejas, las temidas y las más queridas; señala cualquier otra para ver quién es. La mano de abajo eres tú. Rueda o pellizco para el zoom, arrastra para moverte.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Más cerca: más querida; en el borde: sin conocer. Línea: la mitad cercana es lo que siente {1}, la lejana lo que siente la otra parte; azul agrado, naranja desagrado, más gruesa, más familiar. Anillo rosa: pareja; morado: temida. Se ven los nombres de las parejas, las temidas y las más queridas; señala cualquier otra para ver quién es. La mano de abajo eres tú. Rueda o pellizco para el zoom, arrastra para moverte.
 They feel

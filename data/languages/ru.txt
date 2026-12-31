@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Крашеная шерсть
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Вылупляется одноцветный малыш: один природный тон по всему телу, темнее на кончиках и светлее на животе.
+Made in the Shade
+	В тенёчке
+A creature who burns in the sun finds their way to shade.
+	Существо, которое обгорает на солнце, само находит тень.
+Hidden in Plain Sight
+	На самом видном месте
+A grendel close by fails to notice a creature because of their coat.
+	Грендель совсем рядом не замечает существо благодаря его окрасу.
+A Light in the Dark
+	Свет во тьме
+A starfreckled creature's glow comforts someone who is frightened.
+	Свечение звёздно-веснушчатого существа успокаивает того, кому страшно.
+All That Glitters
+	Всё то золото, что блестит
+A golden creature whose coat had dulled shines again.
+	Потускневший окрас золотистого существа снова сияет.
+Dark Horse
+	Тёмная лошадка
+A dusky or melanistic creature gets over an illness.
+	Смуглое существо или меланист выздоравливает после болезни.
 A Shade of Their Own
 	Свой оттенок
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	самец не плодовит
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	При ярком дневном свете видит не так далеко, а на сильном солнце обгорает, пока не научится искать тень. В сумерках, ночью и в пещерах оживляется.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Быстрее перегревается. Зато не мёрзнет в холод, реже болеет и скорее выздоравливает. При смуглости всё это вполовину слабее.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Спокойнее других и быстрее привязывается к руке. Если морда белая, может плохо слышать и пропускать часть сказанного.
+They catch the sun a little. Blows and falls hurt them less.
+	Слегка обгорает на солнце. Удары и падения ранят меньше.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Здоровое существо привлекает партнёров. При болезни или сильном голоде золото тускнеет.
+They keep cooler in the heat. Grendels notice them from further away.
+	В жару меньше перегревается. Грендели замечают с большего расстояния.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	У воды и скал грендели его почти не видят. Партнёры тоже замечают чуть хуже.
+Grendels hardly see them among plants while they keep still.
+	Среди растений грендели его почти не видят, пока оно не двигается.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Его свет успокаивает других в темноте и приманивает рыб и насекомых. Ночью ему не спрятаться: грендели замечают с большего расстояния.
+the daylight dazzles them, so they see less far.
+	дневной свет слепит, и существо видит не так далеко.
+their dark coat makes them hotter here.
+	из-за тёмного окраса ему здесь жарче.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	золото потускнело: существо болеет или очень голодно, и партнёры это видят.
+a grendel far off noticed their pale coat.
+	грендель издалека заметил бледный окрас.
+a grendel far off noticed their lights.
+	грендель издалека заметил огоньки.
+they are hard of hearing, and missed something that was said.
+	плохо слышит и пропустило что-то из сказанного.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	обгорело на солнце, и ему больно. Оно ещё учится искать тень: если хотите, отнесите его туда.
+the sun has made them sore. They know to look for shade.
+	обгорело на солнце, и ему больно. Искать тень оно уже умеет.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	где вы все?
@@ -2769,6 +2825,10 @@ Red tone
 	Красный тон
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Виден только при монохроме. Две копии делают тон теплее: чёрный становится ржавым, шоколадный палевым, сланцевый кремовым, пепельный песочным.
+Plain coat
+	Простой окрас
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Окрас — это только цвет, без плюсов и минусов, которые он может давать. Достаточно одной копии.
 Rich milk
 	Жирное молоко
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail — это собственный запах каждого существа, а не название
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Золото потускнело: болезнь или сильный голод
 Scorched by lightning: sooty and browned for a while
 	Опалено молнией: на время в саже и бурых пятнах
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Из 100
 Each copy, in 100
 	Каждая копия, из 100
-{1}\nNeeds two copies to show.
-	{1}\nПроявляется только с двумя копиями.
-{1}\nShows with one copy.
-	{1}\nПроявляется с одной копией.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nПроявляется только с двумя копиями.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nПроявляется только с двумя копиями.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nПроявляется с одной копией.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nПроявляется с одной копией.{2}
 Their details
 	Подробности
 Tone genes
 	Гены тона
+Coat effects
+	Эффекты окраса
 their own
 	свои
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Насколько ярок крап у крапчатого существа. Без крапа не виден.
 in between
 	средне
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Окрасы дают небольшие плюсы и минусы: наведите указатель на ген выше, чтобы прочитать о них. С геном «Простой окрас» окрас этой породы — только цвет, как и у потомства, которое унаследует этот ген.
+none, only colours
+	никаких, только цвет
 White patches
 	Белые пятна
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Свои правила
 Colour morphs more common than usual: {1}
 	Варианты окраса чаще обычного: {1}
+Coats that are only colours
+	Окрас — это только цвет
 Babies who live on milk alone
 	Малыши живут только на молоке
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	У существ есть причуды
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	С флажком: у существ есть свои маленькие странности: одно без ума от мячей, другое терпеть не может мокнуть, третье убирает игрушки.\nС одними рождаются, другие достаются случайно, а некоторые приобретаются из пережитого.\nБез флажка никто им не следует, но они остаются в генах и передаются дальше. Для этого мира. См. «Справка > Причуды».
+Coats have gifts and drawbacks
+	У окраса есть плюсы и минусы
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	С флажком окрас — больше чем цвет: альбиносы обгорают на сильном солнце и учатся искать тень, меланисты легко справляются с болезнями, а крапчатых трудно заметить среди растений.\nВсё это в меру, и от окраса никто не умирает. Без флажка окрас — только цвет. Для этого мира. См. «Справка > Разведение и яйца».
 Cryolab active in every world
 	Криолаборатория работает во всех мирах
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Подсказки к объектам
 Name what the hand rests on: a creature, or the kind of object
 	Называть то, на чём рука: существо или вид объекта
+Colour-blind colours and marks
+	Цвета и метки для дальтоников
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Синий и оранжевый вместо зелёного и красного в наборах, а рядом с цветами метки: + и -, стрелки, штриховка, прерывистые кольца и символы на графиках и картах. Подходит при любом виде дальтонизма.\nДля всех миров. См. «Справка > Цвета и метки для дальтоников».
 Rooms layer
 	Слой комнат
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Обводит комнаты, из которых состоит мир: белым — ту, что под рукой, голубым — соединённые с ней, оранжевым — остальные. Видно, где полы и стены, видимые и нет.\nНа снимках и в окне «Глазами существа» его нет.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Обводит комнаты, из которых состоит мир: розовым — ту, что под рукой, голубым — соединённые с ней, жёлтым — остальные. Видно, где полы и стены, видимые и нет.\nНа снимках и в окне «Глазами существа» его нет.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Микробы
 Every strain
 	Все штаммы
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Микробы всех штаммов в комнатах: тёмные пещеры их хранят, гниющая еда кормит,\nсвет убивает, они проникают через проёмы; их разносят больные существа и грендели.\nНа карте больные существа обведены прерывистым оранжевым кольцом
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Микробы всех штаммов в комнатах: тёмные пещеры их хранят, гниющая еда кормит,\nсвет убивает, они проникают через проёмы; их разносят больные существа и грендели.\nНа карте больные существа обведены красным
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	Здесь съедобного: {1} ({2})
 {1} things to eat here ({2})
 	Здесь съедобного: {1} ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Оранжевым со штриховкой: в этой части мира два съедобных предмета или меньше.
 Red: two or fewer things to eat in that part of the world.
 	Красным: в этой части мира два съедобных предмета или меньше.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	всего раз: {1})
 Passed down by their parents. The Body page lists the genes.
 	Унаследовано от родителей. Гены перечислены на странице «Тело».
+Coat trouble
+	Проблемы из-за окраса
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Всё дело в окрасе. Это проходит и никогда не убивает. На странице «Тело» сказано, что даёт каждый окрас.
 Body temperature
 	Температура тела
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Сухость
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Дышит водой и воздухом, но на суше высыхает: полностью за три дня, и тогда наступает обморок.\nПруд, море, разлив или дождь сразу увлажняют; глоток воды или дождевая лужа помогают немного.
+The longer, the stronger the need. Striped: urgent.
+	Чем длиннее полоска, тем сильнее потребность. Со штриховкой: срочно.
 The longer and redder the bar, the stronger the need.
 	Чем длиннее и краснее полоска, тем сильнее потребность.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Черты
 Inherited weakness
 	Наследственная слабость
+Albino, out of the daylight
+	Альбинизм, вне дневного света
 Brain's age
 	Возраст мозга
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Несёт рецессивные признаки ({1}): не видны, но могут проявиться у потомства.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Одна копия рецессивного гена не проявляется. У двух носителей признак проявится примерно у одного малыша из четырёх,\nа у носителя и существа с этим признаком — примерно у одного из двух.
+They are hard of hearing.
+	Плохо слышит.
+They have learned to keep out of strong sun.
+	Уже умеет держаться подальше от сильного солнца.
+They are learning to keep out of strong sun.
+	Учится держаться подальше от сильного солнца.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Простой окрас: из-за одного из генов окрас — только цвет, без плюсов и минусов.
 Tint: none, the usual colour genes.
 	Оттенок: нет, обычные гены цвета.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	Опустить на 10 слоёв
 Lower 50 layers
 	Опустить на 50 слоёв
+Lock position (locked)
+	Закрепить на месте (закреплено)
+Lock position (free)
+	Закрепить на месте (свободно)
+Gravity toggle (it stays where you let go)
+	Вкл./выкл. гравитацию (остаётся там, где отпустите)
+Gravity toggle (it falls when you let go)
+	Вкл./выкл. гравитацию (падает, когда отпустите)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	заступается за существо {1}
 to nurse
 	чтобы попить молока
+shade from the sun
+	чтобы укрыться в тени
 a quirk of theirs: {1}
 	причуда: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	вы шлёпнули его за этим делом
 you tickled them while they did it
 	вы пощекотали его за этим делом
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(под полоской: синяя стрелка вниз — спад, оранжевая стрелка вверх — рост)
 (under the bar: green eased, red grew)
 	(под полоской: зелёное — спад, красное — рост)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Опыт пока ничему не научил.
 (by themselves)
 	(само по себе)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Чего существо ждёт от каждого по сравнению с обычным: синее с + — лучше, оранжевое с - — хуже. Размер точки: как часто.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Чего существо ждёт от каждого по сравнению с обычным: зелёное — лучше, красное — хуже. Размер точки: как часто.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Кольцо: за это вы щекотали (синее, сплошное) или шлёпали его (оранжевое, прерывистое).
 A ring: you have tickled (green) or slapped (red) them for it.
 	Кольцо: за это вы щекотали (зелёное) или шлёпали его (красное).
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	Рука — это вы: как относиться к существу {1}, решать вам.
 Click to select {1}
 	Щёлкните, чтобы выбрать: {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Чем ближе, тем больше симпатия; на краю: не знакомы. Линия: ближняя половина — чувство существа {1}, дальняя — ответное; синий: симпатия, оранжевый: неприязнь, толще: лучше знакомы. Сплошное внешнее кольцо: партнёр; прерывистое: страх. Подписаны партнёры, те, кого боятся, и любимцы; наведите на любого другого, чтобы узнать, кто это. Рука внизу — это вы. Колесо или щипок: масштаб, перетаскивание: движение.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Чем ближе, тем больше симпатия; на краю: не знакомы. Линия: ближняя половина — чувство существа {1}, дальняя — ответное; синий: симпатия, оранжевый: неприязнь, толще: лучше знакомы. Розовое кольцо: партнёр; фиолетовое: страх. Подписаны партнёры, те, кого боятся, и любимцы; наведите на любого другого, чтобы узнать, кто это. Рука внизу — это вы. Колесо или щипок: масштаб, перетаскивание: движение.
 They feel

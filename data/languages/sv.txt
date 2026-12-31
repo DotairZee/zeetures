@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Genomfärgad
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	En monokrom bebis kläcks: en naturlig ton överallt, mörkare i ytterdelarna och ljusare på magen.
+Made in the Shade
+	Svalt i skuggan
+A creature who burns in the sun finds their way to shade.
+	En varelse som bränner sig i solen hittar till skuggan.
+Hidden in Plain Sight
+	Gömd mitt framför ögonen
+A grendel close by fails to notice a creature because of their coat.
+	En grendel i närheten märker inte en varelse, tack vare pälsen.
+A Light in the Dark
+	Ett ljus i mörkret
+A starfreckled creature's glow comforts someone who is frightened.
+	Skenet från en stjärnfräknig varelse tröstar någon som är rädd.
+All That Glitters
+	Allt som glimmar
+A golden creature whose coat had dulled shines again.
+	En gyllene varelse vars päls hade mattats glänser igen.
+Dark Horse
+	Mörk men seg
+A dusky or melanistic creature gets over an illness.
+	En mörktonad eller melanistisk varelse blir frisk från en sjukdom.
 A Shade of Their Own
 	En egen nyans
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	han är inte fruktbar
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	Den ser inte lika långt i starkt dagsljus, och stark sol gör ont tills den lär sig att söka skugga. I skymningen, på natten och i grottor är den pigg.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Den blir varm fortare. Den håller värmen i kyla, blir sjuk mer sällan och blir frisk snabbare. En mörktonad varelse har hälften av allt detta.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Den är lugnare och fäster sig snabbare vid handen. Med vitt ansikte kan den höra dåligt och missa en del av det som sägs.
+They catch the sun a little. Blows and falls hurt them less.
+	Den bränner sig lite i solen. Slag och fall gör mindre ont.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Partner tycker att den är attraktiv så länge den mår bra. När den är sjuk eller mycket hungrig mattas guldet.
+They keep cooler in the heat. Grendels notice them from further away.
+	Den håller sig svalare i värme. Grendlar märker den på längre håll.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	Grendlar ser den knappt vid vatten och klippor. Partner lägger också märke till den lite mindre.
+Grendels hardly see them among plants while they keep still.
+	Grendlar ser den knappt bland växter så länge den är stilla.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Dess ljus tröstar andra i mörkret och lockar till sig fiskar och insekter. Den kan inte gömma sig på natten: grendlar märker den på längre håll.
+the daylight dazzles them, so they see less far.
+	dagsljuset bländar den, så den ser inte lika långt.
+their dark coat makes them hotter here.
+	den mörka pälsen gör att den är varmare här.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	guldet har mattats: den är sjuk eller mycket hungrig, och partner märker det.
+a grendel far off noticed their pale coat.
+	en grendel långt borta lade märke till den ljusa pälsen.
+a grendel far off noticed their lights.
+	en grendel långt borta lade märke till ljusen.
+they are hard of hearing, and missed something that was said.
+	den hör dåligt och missade något som sades.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	den har ont av solen. Den håller fortfarande på att lära sig söka skugga: bär den dit om du vill.
+the sun has made them sore. They know to look for shade.
+	den har ont av solen. Den vet att den ska söka skugga.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	var är ni allihop?
@@ -2769,6 +2825,10 @@ Red tone
 	Röd ton
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Syns bara om pälsen är monokrom. Två kopior gör tonen varmare: svart blir rost, choklad blir rådjursbrun, skiffer blir grädde, aska blir sandfärgad.
+Plain coat
+	Vanlig päls
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Pälsen är bara en färg: den ger inga av de för- och nackdelar som en päls kan ha. En kopia räcker.
 Rich milk
 	Närande mjölk
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail är varje varelses egen doft, inte en att namnge
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Matt guld: sjuk eller mycket hungrig
 Scorched by lightning: sooty and browned for a while
 	Svedd av blixten: sotig och brun ett tag
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Av 100
 Each copy, in 100
 	Varje kopia, av 100
-{1}\nNeeds two copies to show.
-	{1}\nKräver två kopior för att synas.
-{1}\nShows with one copy.
-	{1}\nSyns med en kopia.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nKräver två kopior för att synas.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nKräver två kopior för att synas.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nSyns med en kopia.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nSyns med en kopia.{2}
 Their details
 	Detaljer för dem
 Tone genes
 	Tongener
+Coat effects
+	Pälseffekter
 their own
 	egna
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Hur tydligt mönstret är på en spräcklig varelse. Syns inte utan det.
 in between
 	mittemellan
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Pälsar ger milda för- och nackdelar: peka på en gen ovan för att läsa om dem. Med genen Vanlig päls är rasens pälsar bara färger, och det gäller även alla ungar som ärver den.
+none, only colours
+	inga, bara färger
 White patches
 	Vita fläckar
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Egna regler
 Colour morphs more common than usual: {1}
 	Färgvarianter som är vanligare än vanligt: {1}
+Coats that are only colours
+	Pälsar som bara är färger
 Babies who live on milk alone
 	Bebisar som lever enbart på mjölk
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Varelser har egenheter
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Ikryssat: varelser har sina egna små sätt: en är tokig i bollar, en avskyr att bli blöt, en städar undan leksakerna.\nVissa föds med dem, vissa får dem av en slump och vissa lär sig dem av det de är med om.\nEj ikryssat: ingen handlar efter sina, men de finns kvar i generna och förs vidare. För den här världen. Se Hjälp > Egenheter.
+Coats have gifts and drawbacks
+	Pälsar har för- och nackdelar
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Ikryssat: en päls är mer än en färg. Albinor får ont av stark sol och lär sig att söka skugga, melanistiska varelser skakar av sig sjukdomar, och spräckliga är svåra att upptäcka bland växter.\nAllt är milt, och ingen dör av sin päls. Ej ikryssat: pälsar är bara färger. För den här världen. Se Hjälp > Avel och ägg.
 Cryolab active in every world
 	Kryolabbet aktivt i alla världar
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Verktygstips för objekt
 Name what the hand rests on: a creature, or the kind of object
 	Namnge det handen vilar på: en varelse eller sortens objekt
+Colour-blind colours and marks
+	Färger och tecken för färgblinda
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Blått och orange i stället för grönt och rött i kiten, med tecken bredvid färgerna: + och -, pilar, ränder, brutna ringar och symboler i diagram och på kartor. Passar alla slags färgblindhet.\nFör alla världar. Se Hjälp > Färger och tecken för färgblinda.
 Rooms layer
 	Rumslager
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Ritar konturer runt rummen som världen består av: vitt för det under handen, ljusblått för de angränsande och orange för resten. Visar var golv och väggar finns, synliga eller inte.\nFoton och Varelsens vy tar inte med dem.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Ritar konturer runt rummen som världen består av: rosa för det under handen, ljusblå för de angränsande och gul för resten. Visar var golv och väggar finns, synliga eller inte.\nFoton och Varelsens vy tar inte med dem.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Bakterier
 Every strain
 	Alla stammar
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Bakterier av alla stammar i varje rum: mörka grottor bevarar dem, ruttnande mat göder dem,\nljus dödar dem, de sipprar genom dörröppningar; sjuka varelser och grendlar sprider dem.\nPå kartan är sjuka varelser inringade i orange, med en bruten ring
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Bakterier av alla stammar i varje rum: mörka grottor bevarar dem, ruttnande mat göder dem,\nljus dödar dem, de sipprar genom dörröppningar; sjuka varelser och grendlar sprider dem.\nPå kartan är sjuka varelser inringade i rött
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	{1} sak att äta här ({2})
 {1} things to eat here ({2})
 	{1} saker att äta här ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Orange och randigt: högst två saker att äta i den delen av världen.
 Red: two or fewer things to eat in that part of the world.
 	Rött: högst två saker att äta i den delen av världen.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	{1} gånger totalt)
 Passed down by their parents. The Body page lists the genes.
 	Ärvt från föräldrarna. Sidan Kropp listar generna.
+Coat trouble
+	Besvär av pälsen
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Det beror på pälsen. Det går över och är aldrig dödligt. Sidan Kropp säger vad varje päls gör.
 Body temperature
 	Kroppstemperatur
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Uttorkning
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Andas både vatten och luft men torkar ut på land: helt torr efter tre dagar, då den svimmar.\nEn damm, havet, en översvämning eller regnet väter den direkt igen; en klunk eller en regnpöl hjälper lite.
+The longer, the stronger the need. Striped: urgent.
+	Ju längre, desto starkare behov. Randigt: brådskande.
 The longer and redder the bar, the stronger the need.
 	Ju längre och rödare stapel, desto starkare behov.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Egenskaper
 Inherited weakness
 	Ärftlig svaghet
+Albino, out of the daylight
+	Albino, inte i dagsljus
 Brain's age
 	Hjärnans ålder
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Bär på recessiva {1}: de syns inte, men ungarna kan visa dem.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	En kopia av en recessiv gen syns inte. Två bärare får ungefär en bebis av fyra som visar den,\noch en bärare med en varelse som visar den, ungefär en av två.
+They are hard of hearing.
+	Den hör dåligt.
+They have learned to keep out of strong sun.
+	Den har lärt sig att undvika stark sol.
+They are learning to keep out of strong sun.
+	Den håller på att lära sig att undvika stark sol.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Vanlig päls: en av generna gör pälsen till bara en färg, utan för- eller nackdelar.
 Tint: none, the usual colour genes.
 	Färgton: ingen, de vanliga färggenerna.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	Sänk 10 lager
 Lower 50 layers
 	Sänk 50 lager
+Lock position (locked)
+	Lås position (låst)
+Lock position (free)
+	Lås position (fritt)
+Gravity toggle (it stays where you let go)
+	Gravitation av/på (stannar där du släpper)
+Gravity toggle (it falls when you let go)
+	Gravitation av/på (faller när du släpper)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	försvarar {1}
 to nurse
 	för att ammas
+shade from the sun
+	skugga från solen
 a quirk of theirs: {1}
 	en egenhet: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	du daskade till den medan den gjorde det
 you tickled them while they did it
 	du kittlade den medan den gjorde det
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(under stapeln: blå pil nedåt, lindrades; orange pil uppåt, ökade)
 (under the bar: green eased, red grew)
 	(under stapeln: grönt lindrades, rött ökade)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Varelsen har inte lärt sig något av erfarenhet än.
 (by themselves)
 	(av sig själv)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Vad den väntar sig av vart och ett, jämfört med sitt vanliga resultat: blått + bättre, orange - sämre. Prickens storlek: hur ofta.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Vad den väntar sig av vart och ett, jämfört med sitt vanliga resultat: grönt bättre, rött sämre. Prickens storlek: hur ofta.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	En ring: du har kittlat (blå, hel) eller daskat till den (orange, bruten) för det.
 A ring: you have tickled (green) or slapped (red) them for it.
 	En ring: du har kittlat (grön) eller daskat till den (röd) för det.
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	Handen är du: vad du känner för {1} bestämmer du.
 Click to select {1}
 	Klicka för att välja {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Närmare: mer omtyckt; på kanten: inte träffat. Linje: nära halvan {1} känner, bortre halvan de andra; blå gillar, orange ogillar, tjockare mer bekant. Hel yttre ring: partner; bruten ring: fruktad. Namn visas för partner, fruktade och mest omtyckta; peka på andra för att se vilka de är. Handen längst ner är du. Zooma med hjulet eller nyp, dra för att flytta.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Närmare: mer omtyckt; på kanten: inte träffat. Linje: nära halvan {1} känner, bortre halvan de andra; blå gillar, orange ogillar, tjockare mer bekant. Rosa ring: partner; lila: fruktad. Namn visas för partner, fruktade och mest omtyckta; peka på andra för att se vilka de är. Handen längst ner är du. Zooma med hjulet eller nyp, dra för att flytta.
 They feel

@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	生まれつきの染め色
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	全身が自然な一色で、手足の先は濃く、おなかは薄い、単色の赤ちゃんがかえる。
+Made in the Shade
+	日陰ですずしい顔
+A creature who burns in the sun finds their way to shade.
+	日差しで肌を痛める生き物が、日陰を見つける。
+Hidden in Plain Sight
+	目の前にいるのに
+A grendel close by fails to notice a creature because of their coat.
+	毛並みのおかげで、生き物が近くのグレンデルに気づかれずにすむ。
+A Light in the Dark
+	闇の中の光
+A starfreckled creature's glow comforts someone who is frightened.
+	星そばかすの生き物の光が、こわがっている生き物を安心させる。
+All That Glitters
+	輝くものは金
+A golden creature whose coat had dulled shines again.
+	毛並みがくすんでいた黄金色の生き物が、また輝く。
+Dark Horse
+	ダークホース
+A dusky or melanistic creature gets over an illness.
+	くすんだ黒か黒化の生き物の病気が治る。
 A Shade of Their Own
 	自分だけの色合い
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	オスに繁殖力がない
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	昼の明るい光の中では遠くが見えにくく、強い日差しで肌が痛みます。やがて日陰を探すことを覚えます。夕暮れ、夜、洞窟では元気です。
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	暑さを早く感じます。寒くても体が冷えにくく、病気にかかりにくく、治るのも早くなります。くすんだ黒では、どれも半分の強さです。
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	穏やかで、手に早くなつきます。顔が白いと耳が聞こえにくく、言われたことを聞き逃すことがあります。
+They catch the sun a little. Blows and falls hurt them less.
+	少し日焼けします。たたかれたり落ちたりしても、あまり痛みません。
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	健康な間はパートナーに魅力的に見えます。病気のときや、とてもおなかがすいているときは、金色がくすみます。
+They keep cooler in the heat. Grendels notice them from further away.
+	暑くても体が熱くなりにくくなります。グレンデルに遠くから気づかれます。
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	水辺や岩場では、グレンデルにほとんど見つかりません。パートナーにも少し気づかれにくくなります。
+Grendels hardly see them among plants while they keep still.
+	植物の間でじっとしていれば、グレンデルにほとんど見つかりません。
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	その光は暗闇でほかの生き物を安心させ、魚や虫を引き寄せます。夜は隠れられず、グレンデルに遠くから気づかれます。
+the daylight dazzles them, so they see less far.
+	昼の光がまぶしくて、遠くが見えにくくなっています。
+their dark coat makes them hotter here.
+	暗い色の毛並みのせいで、ここでは余計に暑く感じています。
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	金色がくすんでいます。病気か、とてもおなかがすいていて、パートナーにもわかります。
+a grendel far off noticed their pale coat.
+	遠くのグレンデルが、淡い色の毛並みに気づきました。
+a grendel far off noticed their lights.
+	遠くのグレンデルが、体の光に気づきました。
+they are hard of hearing, and missed something that was said.
+	耳が聞こえにくく、言われたことを聞き逃しました。
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	日差しで肌が痛んでいます。日陰を探すことをまだ学んでいる途中です。よければ日陰に運んであげてください。
+the sun has made them sore. They know to look for shade.
+	日差しで肌が痛んでいます。日陰を探すことは知っています。
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	みんな、どこ？
@@ -2769,6 +2825,10 @@ Red tone
 	赤の色調
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	毛並みが単色でなければ見えません。コピー2つで色調が温かくなります：黒はさび色に、チョコレートは薄茶に、青灰色はクリームに、灰茶は砂色に。
+Plain coat
+	ただの毛並み
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	毛並みはただの色で、毛並みがもたらす長所も短所もありません。コピー1つで十分です。
 Rich milk
 	濃いミルク
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trailはどの生き物にもある自分のにおいで、名前を付けるものではない
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	金色がくすんでいる：病気か、とても空腹
 Scorched by lightning: sooty and browned for a while
 	雷で焦げて、しばらくすすけた茶色
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	100匹中
 Each copy, in 100
 	各コピー、100中
-{1}\nNeeds two copies to show.
-	{1}\n現れるには2コピーが必要です。
-{1}\nShows with one copy.
-	{1}\n1コピーで現れます。
+{1}\nNeeds two copies to show.\n{2}
+	{1}\n現れるには2コピーが必要です。\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\n現れるには2コピーが必要です。{2}
+{1}\nShows with one copy.\n{2}
+	{1}\n1コピーで現れます。\n{2}
+{1}\nShows with one copy.{2}
+	{1}\n1コピーで現れます。{2}
 Their details
 	詳細
 Tone genes
 	色調の遺伝子
+Coat effects
+	毛並みの効果
 their own
 	独自
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	斑点のある生き物の模様の濃さです。模様がなければ現れません。
 in between
 	中間
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	毛並みには、ささやかな長所と短所があります。上の遺伝子を指すと読めます。「ただの毛並み」の遺伝子があると、この品種の毛並みはただの色になり、受け継いだ子も同じです。
+none, only colours
+	なし、色だけ
 White patches
 	白いぶち
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	独自のルール
 Colour morphs more common than usual: {1}
 	通常より多い色変わり：{1}
+Coats that are only colours
+	色だけの毛並み
 Babies who live on milk alone
 	ミルクだけで育つ赤ちゃん
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	生き物にくせがある
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	オンにすると、生き物にちょっとしたくせが出ます。ボールに夢中な子、ぬれるのが大嫌いな子、おもちゃを片付ける子。\n生まれつきのもの、偶然のもの、経験から身につくものがあります。\nオフにすると、くせは行動に出ませんが、遺伝子には残って受け継がれます。このワールドの設定です。「ヘルプ > くせ」をご覧ください。
+Coats have gifts and drawbacks
+	毛並みに長所と短所がある
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	オンにすると、毛並みはただの色ではなくなります。アルビノは強い日差しで肌が痛み、日陰を探すことを覚えます。黒化の生き物は病気が早く治り、斑点のある生き物は植物の間で見つかりにくくなります。\nどれもささやかで、毛並みのせいで死ぬことはありません。オフにすると、毛並みはただの色です。このワールドの設定です。「ヘルプ > 繁殖と卵」をご覧ください。
 Cryolab active in every world
 	すべてのワールドで冷凍ラボを使う
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	物の説明を表示
 Name what the hand rests on: a creature, or the kind of object
 	手を置いた物の名前を表示（生き物、または物の種類）
+Colour-blind colours and marks
+	色覚サポートの色と印
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	キットの緑と赤を青とオレンジに替え、色の横に印を付けます：+と-、矢印、しま模様、途切れた輪、グラフやマップの記号。どのタイプの色覚にも対応します。\nすべてのワールドに共通です。「ヘルプ > 色覚サポートの色と印」をご覧ください。
 Rooms layer
 	部屋の区画を表示
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	ワールドを作る区画の輪郭を表示します。手の下の区画は白、つながる区画は水色、そのほかはオレンジです。床や壁の位置が、見えないものも含めてわかります。\n写真と生き物の視点には写りません。
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	ワールドを作る区画の輪郭を表示します。手の下の区画はピンク、つながる区画は水色、そのほかは黄色です。床や壁の位置が、見えないものも含めてわかります。\n写真と生き物の視点には写りません。
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	病原体
 Every strain
 	すべての株
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	各区画のすべての株の病原体。暗い洞窟で生き残り、腐った食べ物で増え、\n光で死に、出入口から染み出ます。病気の生き物とグレンデルがまき散らします。\nマップでは病気の生き物に、途切れたオレンジの輪が付きます
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	各区画のすべての株の病原体。暗い洞窟で生き残り、腐った食べ物で増え、\n光で死に、出入口から染み出ます。病気の生き物とグレンデルがまき散らします。\nマップでは病気の生き物に赤い輪が付きます
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	ここに食べ物{1}個（{2}）
 {1} things to eat here ({2})
 	ここに食べ物{1}個（{2}）
+Orange and striped: two or fewer things to eat in that part of the world.
+	オレンジのしま模様：その地域の食べ物は2個以下です。
 Red: two or fewer things to eat in that part of the world.
 	赤：その地域の食べ物は2個以下です。
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	全{1}回）
 Passed down by their parents. The Body page lists the genes.
 	親から受け継ぎました。遺伝子は「全身」ページにあります。
+Coat trouble
+	毛並みの問題
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	毛並みのせいで起きています。一時的なもので、死ぬことはありません。毛並みごとの影響は「全身」ページにあります。
 Body temperature
 	体温
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	乾き
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	水中でも空気中でも呼吸できますが、陸では乾きます。3日で完全に乾いて気を失います。\n池、海、洪水、雨ですぐに潤います。飲み物や雨の水たまりも少し助けになります。
+The longer, the stronger the need. Striped: urgent.
+	長いほど、欲求が強いです。しま模様：緊急。
 The longer and redder the bar, the stronger the need.
 	バーが長く赤いほど、欲求が強いです。
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	特徴
 Inherited weakness
 	受け継いだ弱点
+Albino, out of the daylight
+	アルビノ、日の光がない所
 Brain's age
 	脳の年齢
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	潜性の{1}を持っている：見えませんが、子に現れることがあります。
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	潜性の遺伝子は1コピーでは現れません。保因者同士では約4匹に1匹、\n保因者と現れている生き物では約2匹に1匹の赤ちゃんに現れます。
+They are hard of hearing.
+	耳が聞こえにくいです。
+They have learned to keep out of strong sun.
+	強い日差しを避けることを覚えました。
+They are learning to keep out of strong sun.
+	強い日差しを避けることを学んでいます。
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	ただの毛並み：遺伝子の働きで毛並みはただの色になり、長所も短所もありません。
 Tint: none, the usual colour genes.
 	色合い：なし、通常の色の遺伝子です。
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	10層下げる
 Lower 50 layers
 	50層下げる
+Lock position (locked)
+	位置をロック（ロック中）
+Lock position (free)
+	位置をロック（ロックなし）
+Gravity toggle (it stays where you let go)
+	重力の切り替え（放した所にとどまる）
+Gravity toggle (it falls when you let go)
+	重力の切り替え（放すと落ちる）
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	{1}を守っている
 to nurse
 	乳を飲むため
+shade from the sun
+	日差しを避けて日陰へ
 a quirk of theirs: {1}
 	くせ：{1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	そのとき、あなたがたたきました
 you tickled them while they did it
 	そのとき、あなたがくすぐりました
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	（バーの下：青の下矢印は軽減、オレンジの上矢印は増加）
 (under the bar: green eased, red grew)
 	（バーの下：緑は軽減、赤は増加）
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	まだ経験から何も学んでいません。
 (by themselves)
 	（自分から）
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	それぞれに期待する結果と、いつもの結果の比較：青の+は良い、オレンジの-は悪い。点の大きさ：回数。
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	それぞれに期待する結果と、いつもの結果の比較：緑は良い、赤は悪い。点の大きさ：回数。
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	輪は、そのことであなたがくすぐった（青、切れ目なし）、またはたたいた（オレンジ、途切れた輪）しるしです。
 A ring: you have tickled (green) or slapped (red) them for it.
 	輪は、そのことであなたがくすぐった（緑）、またはたたいた（赤）しるしです。
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	手はあなたです。{1}にどんな気持ちを持つかは、あなたしだいです。
 Click to select {1}
 	クリックで{1}を選びます
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	近いほど好かれています。外周はまだ会っていない相手です。線：近い半分は{1}の気持ち、遠い半分は相手の気持ち。青は好き、オレンジは嫌いで、太いほど親しい関係です。外側の切れ目のない輪はパートナー、途切れた輪はこわがっている相手です。名前はパートナー、こわい相手、特に好きな相手に表示されます。ほかは指すと分かります。下の手はあなたです。ホイールかピンチで拡大縮小、ドラッグで移動します。
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	近いほど好かれています。外周はまだ会っていない相手です。線：近い半分は{1}の気持ち、遠い半分は相手の気持ち。青は好き、橙は嫌いで、太いほど親しい関係です。ピンクの輪はパートナー、紫の輪はこわがっている相手です。名前はパートナー、こわい相手、特に好きな相手に表示されます。ほかは指すと分かります。下の手はあなたです。ホイールかピンチで拡大縮小、ドラッグで移動します。
 They feel

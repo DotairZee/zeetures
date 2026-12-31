@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Nhuộm tận sợi lông
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Nở một em bé đơn sắc: toàn thân một tông tự nhiên, đậm hơn ở các chóp và nhạt hơn ở bụng.
+Made in the Shade
+	Mát mày mát mặt
+A creature who burns in the sun finds their way to shade.
+	Một sinh vật dễ cháy nắng tìm được đến chỗ bóng râm.
+Hidden in Plain Sight
+	Ngay trước mắt mà không thấy
+A grendel close by fails to notice a creature because of their coat.
+	Nhờ bộ lông, một sinh vật không bị grendel ở gần phát hiện.
+A Light in the Dark
+	Ánh sáng trong bóng tối
+A starfreckled creature's glow comforts someone who is frightened.
+	Ánh sáng của một sinh vật có tàn nhang sao an ủi một con đang sợ.
+All That Glitters
+	Vàng thật lại sáng
+A golden creature whose coat had dulled shines again.
+	Một sinh vật vàng óng có bộ lông đã xỉn nay lại sáng lên.
+Dark Horse
+	Ngựa ô
+A dusky or melanistic creature gets over an illness.
+	Một sinh vật sẫm màu hoặc nhiễm hắc tố khỏi bệnh.
 A Shade of Their Own
 	Sắc màu riêng
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	con đực không sinh sản được
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	Không nhìn được xa khi trời sáng rõ, và nắng gắt làm da đau rát cho đến khi biết tìm bóng râm. Lúc chạng vạng, ban đêm và trong hang thì rất hoạt bát.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Mau thấy nóng hơn. Giữ ấm tốt khi trời lạnh, ít mắc bệnh và khỏi nhanh hơn. Con sẫm màu chỉ có một nửa những điều này.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Điềm tĩnh hơn và mau quý bàn tay hơn. Con mặt trắng có thể nghe kém, bỏ lỡ đôi điều được nói.
+They catch the sun a little. Blows and falls hurt them less.
+	Hơi bị cháy nắng. Bị đánh hay ngã thì ít đau hơn.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Hấp dẫn bạn đời khi khỏe mạnh. Khi bị bệnh hoặc đói lắm, sắc vàng xỉn đi.
+They keep cooler in the heat. Grendels notice them from further away.
+	Mát hơn khi trời nóng. Grendel nhận ra từ xa hơn.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	Grendel hầu như không thấy khi ở gần nước và đá. Bạn đời cũng ít để ý hơn một chút.
+Grendels hardly see them among plants while they keep still.
+	Grendel hầu như không thấy khi đứng yên giữa cây cối.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Ánh sáng của nó an ủi các con khác trong bóng tối, và thu hút cá cùng côn trùng. Ban đêm không trốn được: grendel nhận ra từ xa hơn.
+the daylight dazzles them, so they see less far.
+	ánh sáng ban ngày làm nó chói mắt, nên không nhìn được xa.
+their dark coat makes them hotter here.
+	bộ lông tối màu làm nó nóng hơn ở đây.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	sắc vàng đã xỉn: nó bị bệnh hoặc đói lắm, và bạn đời nhận ra được.
+a grendel far off noticed their pale coat.
+	một grendel ở xa đã nhận ra bộ lông nhạt màu của nó.
+a grendel far off noticed their lights.
+	một grendel ở xa đã nhận ra các đốm sáng của nó.
+they are hard of hearing, and missed something that was said.
+	nó nghe kém, và đã bỏ lỡ điều vừa được nói.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	nắng làm da nó đau rát. Nó còn đang học cách tìm bóng râm: bạn có thể bế nó đến đó nếu muốn.
+the sun has made them sore. They know to look for shade.
+	nắng làm da nó đau rát. Nó đã biết phải tìm bóng râm.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	tất cả đâu cả rồi?
@@ -2769,6 +2825,10 @@ Red tone
 	Tông đỏ
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Chỉ thấy được khi bộ lông đơn sắc. Hai bản sao làm tông màu ấm lên: đen thành nâu gỉ, sô cô la thành nâu hươu, xám đá thành kem, xám tro thành màu cát.
+Plain coat
+	Lông thường
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Bộ lông chỉ là màu sắc: không mang cái lợi hay cái hại nào mà một bộ lông có thể có. Một bản sao là đủ.
 Rich milk
 	Sữa giàu chất
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail là mùi riêng của mọi sinh vật, không phải mùi để đặt tên
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Sắc vàng xỉn đi: bị bệnh hoặc đói lắm
 Scorched by lightning: sooty and browned for a while
 	Bị sét đánh cháy xém: ám muội và sạm nâu một thời gian
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Trong 100
 Each copy, in 100
 	Mỗi bản sao, trong 100
-{1}\nNeeds two copies to show.
-	{1}\nCần hai bản sao mới lộ.
-{1}\nShows with one copy.
-	{1}\nMột bản sao là lộ.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nCần hai bản sao mới lộ.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nCần hai bản sao mới lộ.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nMột bản sao là lộ.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nMột bản sao là lộ.{2}
 Their details
 	Chi tiết
 Tone genes
 	Gen tông màu
+Coat effects
+	Tác dụng bộ lông
 their own
 	của riêng nó
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Vân của sinh vật đốm đậm đến đâu. Không đốm thì không thấy.
 in between
 	ở giữa
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Bộ lông mang lại những cái lợi và cái hại nhẹ: trỏ vào một gen ở trên để đọc. Với gen Lông thường, bộ lông của giống này chỉ là màu sắc, và con non nào được di truyền gen đó cũng vậy.
+none, only colours
+	không có, chỉ là màu
 White patches
 	Mảng trắng
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Quy tắc riêng
 Colour morphs more common than usual: {1}
 	Biến thể màu phổ biến hơn thường lệ: {1}
+Coats that are only colours
+	Bộ lông chỉ là màu sắc
 Babies who live on milk alone
 	Em bé chỉ sống bằng sữa
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Sinh vật có nét riêng
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Khi đánh dấu, sinh vật có những nét riêng nho nhỏ: con thì mê bóng, con ghét bị ướt, con lại hay dọn đồ chơi.\nCó con bẩm sinh đã vậy, có con tình cờ mà có, có con học được từ những gì đã trải qua.\nKhi bỏ dấu, không con nào làm theo nét riêng, nhưng chúng vẫn nằm trong gen và được truyền lại. Cho thế giới này. Xem Trợ giúp > Nét riêng.
+Coats have gifts and drawbacks
+	Bộ lông có lợi và có hại
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Khi đánh dấu, bộ lông không chỉ là màu sắc: con bạch tạng bị nắng gắt làm đau rát và học cách tìm bóng râm, con nhiễm hắc tố mau khỏi bệnh, còn con lông đốm khó bị phát hiện giữa cây cối.\nTất cả đều nhẹ, và không con nào chết vì bộ lông của mình. Khi bỏ dấu, bộ lông chỉ là màu sắc. Cho thế giới này. Xem Trợ giúp > Sinh sản và trứng.
 Cryolab active in every world
 	Phòng đông lạnh hoạt động ở mọi thế giới
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Chú thích cho vật thể
 Name what the hand rests on: a creature, or the kind of object
 	Gọi tên thứ bàn tay chạm vào: sinh vật hoặc loại vật thể
+Colour-blind colours and marks
+	Màu và dấu hiệu cho người mù màu
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Dùng xanh dương và cam thay cho xanh lá và đỏ trong các kit, kèm dấu hiệu bên cạnh màu: + và -, mũi tên, sọc, vòng nét đứt, và ký hiệu trên biểu đồ và bản đồ. Phù hợp với mọi dạng mù màu.\nCho mọi thế giới. Xem Trợ giúp > Màu và dấu hiệu cho người mù màu.
 Rooms layer
 	Lớp phòng
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Viền các phòng tạo nên thế giới: trắng là phòng dưới bàn tay, xanh nhạt là các phòng nối với nó, cam là còn lại. Cho thấy sàn và tường ở đâu, dù nhìn thấy hay không.\nẢnh và Góc nhìn sinh vật không có lớp này.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Viền các phòng tạo nên thế giới: hồng là phòng dưới bàn tay, xanh nhạt là các phòng nối với nó, vàng là còn lại. Cho thấy sàn và tường ở đâu, dù nhìn thấy hay không.\nẢnh và Góc nhìn sinh vật không có lớp này.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Mầm bệnh
 Every strain
 	Mọi chủng
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Mầm bệnh mọi chủng trong mỗi phòng: hang tối giữ chúng, đồ ăn thối nuôi chúng,\nánh sáng diệt chúng, chúng lan qua cửa; sinh vật bệnh và grendel phát tán chúng.\nTrên bản đồ, sinh vật bị bệnh được khoanh bằng vòng cam nét đứt
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Mầm bệnh mọi chủng trong mỗi phòng: hang tối giữ chúng, đồ ăn thối nuôi chúng,\nánh sáng diệt chúng, chúng lan qua cửa; sinh vật bệnh và grendel phát tán chúng.\nTrên bản đồ, sinh vật bị bệnh được khoanh đỏ
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	{1} món ăn ở đây ({2})
 {1} things to eat here ({2})
 	{1} món ăn ở đây ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Cam có sọc: vùng đó chỉ còn hai món ăn trở xuống.
 Red: two or fewer things to eat in that part of the world.
 	Đỏ: vùng đó chỉ còn hai món ăn trở xuống.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	tổng cộng {1} lần)
 Passed down by their parents. The Body page lists the genes.
 	Di truyền từ cha mẹ. Trang Cơ thể liệt kê các gen.
+Coat trouble
+	Rắc rối do bộ lông
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Bộ lông của nó gây ra điều này. Rồi sẽ qua, và không bao giờ gây chết. Trang Cơ thể cho biết mỗi bộ lông có tác dụng gì.
 Body temperature
 	Thân nhiệt
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Độ khô
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Thở được cả dưới nước lẫn trên không, nhưng bị khô khi ở cạn: sau ba ngày thì khô hẳn và ngất.\nAo, biển, lũ hay mưa làm ướt lại ngay; uống nước hoặc vũng mưa cũng đỡ phần nào.
+The longer, the stronger the need. Striped: urgent.
+	Càng dài, nhu cầu càng mạnh. Có sọc: cấp bách.
 The longer and redder the bar, the stronger the need.
 	Thanh càng dài và đỏ, nhu cầu càng mạnh.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Đặc tính
 Inherited weakness
 	Yếu di truyền
+Albino, out of the daylight
+	Bạch tạng, không có ánh ban ngày
 Brain's age
 	Tuổi của não
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Mang {1} lặn: không thấy, nhưng con của nó có thể biểu hiện.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Một bản sao của gen lặn không biểu hiện. Hai con mang gen thì khoảng một trong bốn em bé biểu hiện,\ncòn một con mang gen với một con đang biểu hiện thì khoảng một trong hai.
+They are hard of hearing.
+	Nó nghe kém.
+They have learned to keep out of strong sun.
+	Nó đã học được cách tránh nắng gắt.
+They are learning to keep out of strong sun.
+	Nó đang học cách tránh nắng gắt.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Lông thường: một gen của nó khiến bộ lông chỉ là màu sắc, không có lợi cũng không có hại.
 Tint: none, the usual colour genes.
 	Sắc màu: không, gen màu bình thường.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	Hạ 10 lớp
 Lower 50 layers
 	Hạ 50 lớp
+Lock position (locked)
+	Khóa vị trí (đang khóa)
+Lock position (free)
+	Khóa vị trí (không khóa)
+Gravity toggle (it stays where you let go)
+	Bật/tắt trọng lực (thả ra thì ở nguyên chỗ)
+Gravity toggle (it falls when you let go)
+	Bật/tắt trọng lực (thả ra thì rơi)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	đang bênh vực {1}
 to nurse
 	để bú
+shade from the sun
+	tìm bóng râm tránh nắng
 a quirk of theirs: {1}
 	một nét riêng của nó: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	bạn đã tát nó khi nó đang làm việc đó
 you tickled them while they did it
 	bạn đã cù nó khi nó đang làm việc đó
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(dưới thanh: mũi tên xanh dương chỉ xuống là dịu đi, mũi tên cam chỉ lên là tăng)
 (under the bar: green eased, red grew)
 	(dưới thanh: xanh là dịu đi, đỏ là tăng)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Nó chưa học được gì từ trải nghiệm.
 (by themselves)
 	(tự mình)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Điều nó mong đợi ở mỗi thứ, so với kết quả thường thấy: xanh dương + là tốt hơn, cam - là kém hơn. Cỡ chấm: mức thường xuyên.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Điều nó mong đợi ở mỗi thứ, so với kết quả thường thấy: xanh là tốt hơn, đỏ là kém hơn. Cỡ chấm: mức thường xuyên.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Vòng tròn: bạn đã cù (xanh dương, vòng liền) hoặc tát (cam, vòng nét đứt) nó vì việc đó.
 A ring: you have tickled (green) or slapped (red) them for it.
 	Vòng tròn: bạn đã cù (xanh lá) hoặc tát (đỏ) nó vì việc đó.
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	Bàn tay là bạn: cảm nhận về {1} thế nào là tùy bạn.
 Click to select {1}
 	Nhấp để chọn {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Càng gần: càng được quý; ở vành ngoài: chưa gặp. Đường nối: nửa gần là cảm xúc của {1}, nửa xa là của con kia; xanh dương là quý, cam là ghét, càng đậm càng quen. Vòng liền bên ngoài: bạn đời; vòng nét đứt: bị sợ. Tên hiện cho bạn đời, con bị sợ và con được quý nhất; trỏ vào con khác để xem là ai. Bàn tay ở dưới cùng là bạn. Con lăn hoặc chụm ngón để thu phóng, kéo để di chuyển.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Càng gần: càng được quý; ở vành ngoài: chưa gặp. Đường nối: nửa gần là cảm xúc của {1}, nửa xa là của con kia; xanh là quý, cam là ghét, càng đậm càng quen. Vòng hồng: bạn đời; tím: bị sợ. Tên hiện cho bạn đời, con bị sợ và con được quý nhất; trỏ vào con khác để xem là ai. Bàn tay ở dưới cùng là bạn. Con lăn hoặc chụm ngón để thu phóng, kéo để di chuyển.
 They feel

@@ -1554,6 +1554,26 @@ Dyed in the Wool
 	لون متأصل
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	يفقس رضيع أحادي اللون: درجة طبيعية واحدة في كل جسمه، أغمق في الأطراف وأفتح على البطن.
+Made in the Shade
+	في الظل الوارف
+A creature who burns in the sun finds their way to shade.
+	مخلوق تحرقه الشمس يجد طريقه إلى الظل.
+Hidden in Plain Sight
+	مختبئ على مرأى الجميع
+A grendel close by fails to notice a creature because of their coat.
+	غريندل قريب لا ينتبه لمخلوق بفضل فرائه.
+A Light in the Dark
+	نور في الظلام
+A starfreckled creature's glow comforts someone who is frightened.
+	وهج مخلوق منمش بالنجوم يواسي خائفا.
+All That Glitters
+	ليس كل ما يلمع
+A golden creature whose coat had dulled shines again.
+	مخلوق ذهبي بهت فراؤه يلمع من جديد.
+Dark Horse
+	الحصان الأسود
+A dusky or melanistic creature gets over an illness.
+	مخلوق داكن أو ذو اسوداد يتغلب على مرض.
 A Shade of Their Own
 	لون خاص به
 A baby hatches clearly tinted by their colour genes.
@@ -2247,6 +2267,42 @@ she is not fertile
 he is not fertile
 	هو غير خصب
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	يقصر مدى بصره في ضوء النهار الساطع، وتؤلمه الشمس القوية إلى أن يتعلم البحث عن الظل. وهو نشيط عند الغسق وفي الليل وفي الكهوف.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	يشعر بالحر أسرع. يبقى دافئا في البرد، وتصيبه أمراض أقل، ويتعافى منها أسرع. وللداكن نصف كل هذا.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	أهدأ، وأسرع تعلقا باليد. وقد يكون أبيض الوجه ضعيف السمع، فيفوته بعض ما يقال.
+They catch the sun a little. Blows and falls hurt them less.
+	تلسعه الشمس قليلا. وتؤلمه الضربات والسقطات أقل من غيره.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	يجذب الشركاء ما دام بصحة جيدة. وحين يمرض أو يشتد جوعه، يبهت لونه الذهبي.
+They keep cooler in the heat. Grendels notice them from further away.
+	يبقى أبرد في الحر. وتلاحظه الغريندل من مسافة أبعد.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	لا تكاد الغريندل تراه قرب الماء والصخر. ويقل قليلا انتباه الشركاء له أيضا.
+Grendels hardly see them among plants while they keep still.
+	لا تكاد الغريندل تراه بين النباتات ما دام ساكنا.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	ضوؤه يواسي الآخرين في الظلام، ويجذب الأسماك والحشرات. ولا يستطيع الاختباء ليلا: تلاحظه الغريندل من مسافة أبعد.
+the daylight dazzles them, so they see less far.
+	يبهره ضوء النهار، فيقصر مدى بصره.
+their dark coat makes them hotter here.
+	فراؤه الداكن يزيد شعوره بالحر هنا.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	بهت لونه الذهبي: هو مريض أو جائع جدا، والشركاء يلاحظون ذلك.
+a grendel far off noticed their pale coat.
+	لاحظ غريندل بعيد فراءه الشاحب.
+a grendel far off noticed their lights.
+	لاحظ غريندل بعيد أضواءه.
+they are hard of hearing, and missed something that was said.
+	سمعه ضعيف، وفاته شيء مما قيل.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	آلمته الشمس. ما زال يتعلم البحث عن الظل: احمله إلى مكان ظليل إن شئت.
+the sun has made them sore. They know to look for shade.
+	آلمته الشمس. وهو يعرف أن عليه البحث عن الظل.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	أين أنتم جميعا؟
@@ -2770,6 +2826,10 @@ Red tone
 	الدرجة الحمراء
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	لا تظهر إلا إذا كان الفراء أحادي اللون. نسختان تدفئان الدرجة: من الأسود إلى الصدئي، ومن الشوكولاتي إلى البني الفاتح، ومن الأردوازي إلى الكريمي، ومن الرمادي إلى الرملي.
+Plain coat
+	فراء عادي
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	فراؤه مجرد لون: لا يجلب أيا من المزايا والعيوب التي قد يجلبها الفراء. نسخة واحدة تكفي.
 Rich milk
 	حليب دسم
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4258,6 +4318,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail هي رائحة كل مخلوق نفسه، لا اسم تطلقه
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	ذهبي باهت: مريض أو جائع جدا
 Scorched by lightning: sooty and browned for a while
 	سفعه البرق: مغطى بالسخام ومائل إلى البني لفترة
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5294,14 +5356,20 @@ In 100
 	من 100
 Each copy, in 100
 	كل نسخة، من 100
-{1}\nNeeds two copies to show.
-	{1}\nيحتاج نسختين ليظهر.
-{1}\nShows with one copy.
-	{1}\nيظهر بنسخة واحدة.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nلا تظهر إلا بنسختين.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nلا تظهر إلا بنسختين.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nتظهر بنسخة واحدة.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nتظهر بنسخة واحدة.{2}
 Their details
 	تفاصيلها
 Tone genes
 	جينات الدرجة
+Coat effects
+	آثار الفراء
 their own
 	خاص بها
 any, as in the game
@@ -5328,6 +5396,10 @@ How bold a speckled creature's print is. Unseen without it.
 	مدى وضوح نقوش المخلوق المرقط. خفي بدونه.
 in between
 	بين ذلك
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	يجلب الفراء مزايا وعيوبا خفيفة: أشر إلى جين أعلاه لقراءتها. مع جين «فراء عادي» يكون فراء هذه السلالة مجرد لون، وكذلك فراء كل صغير يرثه.
+none, only colours
+	لا شيء، مجرد ألوان
 White patches
 	بقع بيضاء
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5558,6 +5630,8 @@ Rules of their own
 	قواعد خاصة بها
 Colour morphs more common than usual: {1}
 	طفرات لونية أكثر شيوعا من المعتاد: {1}
+Coats that are only colours
+	فراء مجرد لون
 Babies who live on milk alone
 	رضع يعيشون على الحليب وحده
 Hungry babies look for milk
@@ -9766,6 +9840,10 @@ Creatures have quirks
 	للمخلوقات خصال
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	عند التحديد: للمخلوقات طباعها الصغيرة: هذا مهووس بالكرات، وذاك يكره البلل، وآخر يرتب الألعاب.\nبعضها يولد بها، وبعضها يكتسبها بالصدفة، وبعضها يتعلمها مما يعيشه.\nبدون تحديد: لا أحد يتصرف حسب خصاله، لكنها تبقى في الجينات وتورث. يخص هذا العالم. انظر المساعدة > الخصال.
+Coats have gifts and drawbacks
+	للفراء مزايا وعيوب
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	عند التحديد: الفراء أكثر من لون: فالأمهق تؤلمه الشمس القوية ويتعلم البحث عن الظل، وذو الاسوداد يتغلب على المرض بسهولة، والمرقط تصعب رؤيته بين النباتات.\nكل ذلك خفيف، ولا يموت أحد بسبب فرائه. بدون تحديد: الفراء مجرد لون. يخص هذا العالم. انظر المساعدة > التكاثر والبيض.
 Cryolab active in every world
 	مختبر التجميد نشط في كل العوالم
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10020,8 +10098,14 @@ Tooltips for objects
 	تلميحات الأغراض
 Name what the hand rests on: a creature, or the kind of object
 	تسمية ما تحت اليد: مخلوق أو نوع الغرض
+Colour-blind colours and marks
+	ألوان وعلامات لعمى الألوان
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	الأزرق والبرتقالي بدلا من الأخضر والأحمر في الحقائب، مع علامات بجانب الألوان: + و-، وأسهم، وخطوط، وحلقات متقطعة، ورموز على الرسوم البيانية والخرائط. يناسب كل أنواع عمى الألوان.\nلكل العوالم. انظر المساعدة > ألوان وعلامات لعمى الألوان.
 Rooms layer
 	طبقة الغرف
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	تحدد إطارات الغرف التي يتكون منها العالم: أبيض للغرفة تحت اليد، وأزرق فاتح للمتصلة بها، وبرتقالي للباقي. تبين أماكن الأرضيات والجدران، ظاهرة كانت أو لا.\nلا تظهر في الصور ولا في منظور المخلوق.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	تحدد إطارات الغرف التي يتكون منها العالم: وردي للغرفة تحت اليد، وأزرق فاتح للمتصلة بها، وأصفر للباقي. تبين أماكن الأرضيات والجدران، ظاهرة كانت أو لا.\nلا تظهر في الصور ولا في منظور المخلوق.
 Full screen (F12)
@@ -10606,6 +10690,8 @@ Germs
 	الجراثيم
 Every strain
 	كل الأنماط
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	جراثيم كل الأنماط في كل غرفة: تحفظها الكهوف المظلمة، ويغذيها الطعام المتعفن،\nويقتلها الضوء، وتتسرب عبر الأبواب؛ وينشرها المرضى والغريندل.\nعلى الخريطة تحاط المخلوقات المريضة بحلقة برتقالية متقطعة
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	جراثيم كل الأنماط في كل غرفة: تحفظها الكهوف المظلمة، ويغذيها الطعام المتعفن،\nويقتلها الضوء، وتتسرب عبر الأبواب؛ وينشرها المرضى والغريندل.\nعلى الخريطة تحاط المخلوقات المريضة بدائرة حمراء
 {1}: antigen {2#}; lives on in dark caves
@@ -10718,6 +10804,8 @@ Food to eat: {1#}. Where it is, west to east:
 	للأكل هنا: {1} غرض ({2})
 {1} things to eat here ({2})
 	للأكل هنا: {1} من الأغراض ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	البرتقالي المخطط: غرضان للأكل أو أقل في ذلك الجزء من العالم.
 Red: two or fewer things to eat in that part of the world.
 	الأحمر: غرضان للأكل أو أقل في ذلك الجزء من العالم.
 When eaten
@@ -11294,6 +11382,10 @@ just now
 	عدد المرات إجمالا: {1})
 Passed down by their parents. The Body page lists the genes.
 	موروث من الوالدين. صفحة الجسم تسرد الجينات.
+Coat trouble
+	متاعب الفراء
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	هذا ما يفعله به فراؤه. وهو يزول، ولا يقتل أبدا. تذكر صفحة الجسم ما يفعله كل فراء.
 Body temperature
 	حرارة الجسم
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11334,6 +11426,8 @@ Dryness
 	الجفاف
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	يتنفس في الماء والهواء، لكنه يجف على اليابسة: يجف تماما بعد ثلاثة أيام فيغمى عليه.\nالبركة أو البحر أو الفيضان أو المطر ترطبه فورا؛ والشرب أو بركة المطر يفيدان قليلا.
+The longer, the stronger the need. Striped: urgent.
+	كلما طال الشريط، اشتدت الحاجة. وإن كان مخططا فهي ملحة.
 The longer and redder the bar, the stronger the need.
 	كلما طال الشريط واحمر، اشتدت الحاجة.
 How illness works, and how medicines help:
@@ -11356,6 +11450,8 @@ Traits
 	السمات
 Inherited weakness
 	ضعف موروث
+Albino, out of the daylight
+	أمهق، بعيدا عن ضوء النهار
 Brain's age
 	عمر الدماغ
 Wind at their back
@@ -11400,6 +11496,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	يحمل {1} المتنحية: لا تظهر، لكن قد تظهر في صغاره.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	نسخة واحدة من جين متنح لا تظهر. حاملان ينجبان رضيعا من كل أربعة يظهره،\nوحامل مع مخلوق يظهره نحو رضيع من كل اثنين.
+They are hard of hearing.
+	سمعه ضعيف.
+They have learned to keep out of strong sun.
+	تعلم أن يتجنب الشمس القوية.
+They are learning to keep out of strong sun.
+	يتعلم أن يتجنب الشمس القوية.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	فراء عادي: جين لديه يجعل فراءه مجرد لون، بلا مزايا ولا عيوب.
 Tint: none, the usual colour genes.
 	الصبغة: لا شيء، جينات اللون المعتادة.
 Tint: too slight to see.
@@ -11638,6 +11742,14 @@ Lower 10 layers
 	خفض 10 طبقات
 Lower 50 layers
 	خفض 50 طبقة
+Lock position (locked)
+	قفل الموضع (مقفل)
+Lock position (free)
+	قفل الموضع (حر)
+Gravity toggle (it stays where you let go)
+	تبديل الجاذبية (يبقى حيث تتركه)
+Gravity toggle (it falls when you let go)
+	تبديل الجاذبية (يسقط حين تتركه)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11802,6 +11914,8 @@ standing up for {1}
 	يدافع عن {1}
 to nurse
 	ليرضع
+shade from the sun
+	الاحتماء من الشمس بالظل
 a quirk of theirs: {1}
 	خصلة من خصاله: {1}
 something they feel like doing
@@ -11876,6 +11990,8 @@ you slapped them while they did it
 	صفعته وهو يفعل ذلك
 you tickled them while they did it
 	دغدغته وهو يفعل ذلك
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(تحت الشريط: سهم أزرق إلى أسفل، خفت؛ سهم برتقالي إلى أعلى، زادت)
 (under the bar: green eased, red grew)
 	(تحت الشريط: الأخضر خف، والأحمر زاد)
 They have not weighed it up yet.
@@ -11964,8 +12080,12 @@ They have not learned anything from experience yet.
 	لم يتعلم شيئا من التجربة بعد.
 (by themselves)
 	(من تلقاء نفسه)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	ما يتوقعه من كل منها مقارنة بنتيجته المعتادة: الأزرق + أفضل، والبرتقالي - أسوأ. حجم النقطة: التكرار.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	ما يتوقعه من كل منها مقارنة بنتيجته المعتادة: الأخضر أفضل، والأحمر أسوأ. حجم النقطة: التكرار.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	الحلقة: دغدغته (زرقاء كاملة) أو صفعته (برتقالية متقطعة) على ذلك.
 A ring: you have tickled (green) or slapped (red) them for it.
 	الحلقة: دغدغته (أخضر) أو صفعته (أحمر) على ذلك.
 {1} {2}: done {3} time
@@ -12876,6 +12996,8 @@ The hand is you: how you feel about {1} is up to you.
 	اليد هي أنت: شعورك تجاه {1} أمر يعود إليك.
 Click to select {1}
 	انقر لاختيار {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	الأقرب: أحب، وعلى الحافة: لم يلتقيا. الخط: نصفه القريب شعور {1} والبعيد شعورهم، الأزرق ود والبرتقالي نفور، وكلما غلظ زادت الألفة. حلقة خارجية كاملة: الشريك، وحلقة متقطعة: مهاب. تظهر أسماء الشركاء والمهابين والأكثر حبا، وأشر إلى غيرهم لمعرفتهم. اليد في الأسفل هي أنت. العجلة أو القرص للتكبير، والسحب للتنقل.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	الأقرب: أحب، وعلى الحافة: لم يلتقيا. الخط: نصفه القريب شعور {1} والبعيد شعورهم، الأزرق ود والبرتقالي نفور، وكلما غلظ زادت الألفة. الحلقة الوردية: الشريك، والبنفسجية: مهاب. تظهر أسماء الشركاء والمهابين والأكثر حبا، وأشر إلى غيرهم لمعرفتهم. اليد في الأسفل هي أنت. العجلة أو القرص للتكبير، والسحب للتنقل.
 They feel

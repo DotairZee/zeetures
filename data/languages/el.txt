@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Βαμμένο ως το κόκαλο
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Βγαίνει από το αυγό ένα μονόχρωμο μωρό: ένας φυσικός τόνος παντού, πιο σκούρος στις άκρες και πιο ανοιχτός στην κοιλιά.
+Made in the Shade
+	Παχύς ίσκιος
+A creature who burns in the sun finds their way to shade.
+	Ένα πλάσμα που καίγεται στον ήλιο βρίσκει τον δρόμο για τη σκιά.
+Hidden in Plain Sight
+	Κρυμμένο σε κοινή θέα
+A grendel close by fails to notice a creature because of their coat.
+	Ένα γκρέντελ εκεί κοντά δεν προσέχει ένα πλάσμα χάρη στο τρίχωμά του.
+A Light in the Dark
+	Φως στο σκοτάδι
+A starfreckled creature's glow comforts someone who is frightened.
+	Η λάμψη ενός πλάσματος με αστροφακίδες παρηγορεί κάποιο που φοβάται.
+All That Glitters
+	Ό,τι λάμπει
+A golden creature whose coat had dulled shines again.
+	Ένα χρυσαφένιο πλάσμα που είχε θαμπώσει λάμπει ξανά.
+Dark Horse
+	Σκούρο, γερό σκαρί
+A dusky or melanistic creature gets over an illness.
+	Ένα σκουρόχρωμο ή μελανιστικό πλάσμα ξεπερνάει μια ασθένεια.
 A Shade of Their Own
 	Δική του απόχρωση
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	το αρσενικό δεν είναι γόνιμο
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	Βλέπει λιγότερο μακριά στο έντονο φως της μέρας, και ο δυνατός ήλιος το πονάει ώσπου να μάθει να βρίσκει σκιά. Το σούρουπο, τη νύχτα και στις σπηλιές είναι ζωηρό.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Νιώθει πιο γρήγορα τη ζέστη. Μένει ζεστό στο κρύο, αρρωσταίνει λιγότερο και αναρρώνει πιο γρήγορα. Ένα σκουρόχρωμο έχει τα μισά από όλα αυτά.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Είναι πιο ήρεμο και συμπαθεί πιο γρήγορα το χέρι. Ένα με λευκό πρόσωπο μπορεί να είναι βαρήκοο και να χάνει κάποια από όσα λέγονται.
+They catch the sun a little. Blows and falls hurt them less.
+	Το καίει λίγο ο ήλιος. Τα χτυπήματα και οι πτώσεις το πονούν λιγότερο.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Τα ταίρια το βρίσκουν ελκυστικό όσο είναι καλά. Όταν είναι άρρωστο ή πεινάει πολύ, το χρυσό του θαμπώνει.
+They keep cooler in the heat. Grendels notice them from further away.
+	Μένει πιο δροσερό στη ζέστη. Τα γκρέντελ το προσέχουν από πιο μακριά.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	Τα γκρέντελ μόλις που το βλέπουν κοντά σε νερό και βράχια. Και τα ταίρια το προσέχουν λίγο λιγότερο.
+Grendels hardly see them among plants while they keep still.
+	Τα γκρέντελ μόλις που το βλέπουν ανάμεσα στα φυτά όσο μένει ακίνητο.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Το φως του παρηγορεί τα άλλα στο σκοτάδι και τραβάει ψάρια και έντομα. Τη νύχτα δεν μπορεί να κρυφτεί: τα γκρέντελ το προσέχουν από πιο μακριά.
+the daylight dazzles them, so they see less far.
+	το φως της μέρας θαμπώνει τα μάτια του, γι' αυτό βλέπει λιγότερο μακριά.
+their dark coat makes them hotter here.
+	το σκούρο τρίχωμά του το κάνει να ζεσταίνεται πιο πολύ εδώ.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	το χρυσό του θάμπωσε: είναι άρρωστο ή πεινάει πολύ, και τα ταίρια το καταλαβαίνουν.
+a grendel far off noticed their pale coat.
+	ένα γκρέντελ από μακριά πρόσεξε το ανοιχτόχρωμο τρίχωμά του.
+a grendel far off noticed their lights.
+	ένα γκρέντελ από μακριά πρόσεξε τα φωτάκια του.
+they are hard of hearing, and missed something that was said.
+	είναι βαρήκοο και έχασε κάτι που ειπώθηκε.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	ο ήλιος το έκανε να πονάει. Μαθαίνει ακόμα να βρίσκει σκιά: πήγαινέ το σε κάποια, αν θέλεις.
+the sun has made them sore. They know to look for shade.
+	ο ήλιος το έκανε να πονάει. Ξέρει να ψάξει για σκιά.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	πού είστε όλοι;
@@ -2769,6 +2825,10 @@ Red tone
 	Κόκκινος τόνος
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Δεν φαίνεται αν το τρίχωμα δεν είναι μονόχρωμο. Με δύο αντίγραφα ο τόνος ζεσταίνει: από μαύρο σε σκουριά, από σοκολατί σε καστανόξανθο, από γκρι σχιστόλιθου σε κρεμ, από σταχτί σε άμμου.
+Plain coat
+	Απλό τρίχωμα
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Το τρίχωμά του είναι μόνο χρώμα: δεν φέρνει κανένα από τα πλεονεκτήματα και τα μειονεκτήματα που μπορεί να έχει ένα τρίχωμα. Αρκεί ένα αντίγραφο.
 Rich milk
 	Πλούσιο γάλα
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	το own-trail είναι η μυρωδιά του κάθε πλάσματος, δεν μπαίνει ως όνομα
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Θαμπό χρυσό: άρρωστο ή πολύ πεινασμένο
 Scorched by lightning: sooty and browned for a while
 	Καψαλισμένο από κεραυνό: με καπνιά και καφετί για λίγο
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Στα 100
 Each copy, in 100
 	Κάθε αντίγραφο, στα 100
-{1}\nNeeds two copies to show.
-	{1}\nΘέλει δύο αντίγραφα για να φανεί.
-{1}\nShows with one copy.
-	{1}\nΦαίνεται με ένα αντίγραφο.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nΦαίνεται μόνο με δύο αντίγραφα.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nΦαίνεται μόνο με δύο αντίγραφα.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nΦαίνεται με ένα αντίγραφο.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nΦαίνεται με ένα αντίγραφο.{2}
 Their details
 	Λεπτομέρειες
 Tone genes
 	Γονίδια τόνου
+Coat effects
+	Επιδράσεις τριχώματος
 their own
 	δικά τους
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Πόσο έντονη είναι η στάμπα ενός πιτσιλωτού πλάσματος. Χωρίς αυτήν δεν φαίνεται.
 in between
 	ενδιάμεσα
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Το τρίχωμα φέρνει ήπια πλεονεκτήματα και μειονεκτήματα: δείξε ένα γονίδιο πιο πάνω για να τα διαβάσεις. Με το γονίδιο «Απλό τρίχωμα», το τρίχωμα αυτής της φυλής είναι μόνο χρώμα, και το ίδιο ισχύει για όσα μικρά το κληρονομούν.
+none, only colours
+	καμία, μόνο χρώματα
 White patches
 	Λευκές κηλίδες
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Δικοί τους κανόνες
 Colour morphs more common than usual: {1}
 	Χρωματικές παραλλαγές πιο συχνές από το συνηθισμένο: {1}
+Coats that are only colours
+	Τρίχωμα που είναι μόνο χρώμα
 Babies who live on milk alone
 	Μωρά που ζουν μόνο με γάλα
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Τα πλάσματα έχουν παραξενιές
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Αν είναι επιλεγμένο, τα πλάσματα έχουν τις δικές τους μικροσυνήθειες: ένα τρελαίνεται για μπάλες, ένα σιχαίνεται να βρέχεται, ένα μαζεύει τα παιχνίδια.\nΆλλα γεννιούνται με αυτές, άλλα τις έχουν τυχαία και άλλα τις μαθαίνουν από όσα ζουν.\nΑν δεν είναι επιλεγμένο, κανένα δεν τις ακολουθεί, αλλά μένουν στα γονίδια και κληροδοτούνται. Για αυτόν τον κόσμο. Δες Βοήθεια > Παραξενιές.
+Coats have gifts and drawbacks
+	Το τρίχωμα έχει πλεονεκτήματα και μειονεκτήματα
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Αν είναι επιλεγμένο, το τρίχωμα είναι κάτι παραπάνω από χρώμα: τα αλμπίνο πονούν στον δυνατό ήλιο και μαθαίνουν να βρίσκουν σκιά, τα μελανιστικά ξεπερνούν εύκολα τις ασθένειες και τα πιτσιλωτά δύσκολα ξεχωρίζουν ανάμεσα στα φυτά.\nΌλα είναι ήπια, και κανένα δεν πεθαίνει από το τρίχωμά του. Αν δεν είναι επιλεγμένο, το τρίχωμα είναι μόνο χρώμα. Για αυτόν τον κόσμο. Δες Βοήθεια > Αναπαραγωγή και αυγά.
 Cryolab active in every world
 	Κρυοεργαστήριο ενεργό σε κάθε κόσμο
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Επεξηγήσεις για αντικείμενα
 Name what the hand rests on: a creature, or the kind of object
 	Όνομα σε ό,τι ακουμπάει το χέρι: πλάσμα ή είδος αντικειμένου
+Colour-blind colours and marks
+	Χρώματα και σημάδια αχρωματοψίας
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Μπλε και πορτοκαλί στη θέση του πράσινου και του κόκκινου στα κιτ, με σημάδια δίπλα στα χρώματα: + και -, βέλη, ρίγες, διακεκομμένα δαχτυλίδια, και σύμβολα σε γραφήματα και χάρτες. Ταιριάζει σε κάθε είδος αχρωματοψίας.\nΓια όλους τους κόσμους. Δες Βοήθεια > Χρώματα και σημάδια αχρωματοψίας.
 Rooms layer
 	Στρώμα χώρων
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Δείχνει το περίγραμμα των χώρων του κόσμου: λευκό όποιον είναι κάτω από το χέρι, γαλάζιο όσους ενώνονται μαζί του και πορτοκαλί τους υπόλοιπους. Φαίνεται πού είναι πατώματα και τοίχοι, ορατοί ή όχι.\nΟι φωτογραφίες και η Οπτική πλάσματος δεν το δείχνουν.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Δείχνει το περίγραμμα των χώρων του κόσμου: ροζ όποιον είναι κάτω από το χέρι, γαλάζιο όσους ενώνονται μαζί του και κίτρινο τους υπόλοιπους. Φαίνεται πού είναι πατώματα και τοίχοι, ορατοί ή όχι.\nΟι φωτογραφίες και η Οπτική πλάσματος δεν το δείχνουν.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Μικρόβια
 Every strain
 	Όλα τα στελέχη
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Μικρόβια κάθε στελέχους σε κάθε χώρο: οι σκοτεινές σπηλιές τα διατηρούν, το σάπιο φαγητό τα τρέφει,\nτο φως τα σκοτώνει, περνούν από τις πόρτες. Τα σκορπίζουν άρρωστα πλάσματα και γκρέντελ.\nΣτον χάρτη, τα άρρωστα πλάσματα έχουν διακεκομμένο πορτοκαλί δαχτυλίδι
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Μικρόβια κάθε στελέχους σε κάθε χώρο: οι σκοτεινές σπηλιές τα διατηρούν, το σάπιο φαγητό τα τρέφει,\nτο φως τα σκοτώνει, περνούν από τις πόρτες. Τα σκορπίζουν άρρωστα πλάσματα και γκρέντελ.\nΣτον χάρτη, τα άρρωστα πλάσματα έχουν κόκκινο κύκλο
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	{1} φαγώσιμο εδώ ({2})
 {1} things to eat here ({2})
 	{1} φαγώσιμα εδώ ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Πορτοκαλί με ρίγες: δύο ή λιγότερα φαγώσιμα σε εκείνο το μέρος του κόσμου.
 Red: two or fewer things to eat in that part of the world.
 	Κόκκινο: δύο ή λιγότερα φαγώσιμα σε εκείνο το μέρος του κόσμου.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	{1} φορές συνολικά)
 Passed down by their parents. The Body page lists the genes.
 	Κληρονομικό από τους γονείς του. Η σελίδα Σώμα δείχνει τα γονίδια.
+Coat trouble
+	Προβλήματα τριχώματος
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Αυτό του το κάνει το τρίχωμά του. Περνάει, και ποτέ δεν σκοτώνει. Η σελίδα Σώμα λέει τι κάνει κάθε τρίχωμα.
 Body temperature
 	Θερμοκρασία σώματος
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Στέγνωμα
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Αναπνέει στο νερό και στον αέρα, αλλά στη στεριά στεγνώνει: εντελώς στεγνό μετά από τρεις μέρες, οπότε λιποθυμάει.\nΜια λίμνη, η θάλασσα, μια πλημμύρα ή η βροχή το βρέχουν ξανά αμέσως. Ένα ποτό ή μια λακκούβα βοηθούν λίγο.
+The longer, the stronger the need. Striped: urgent.
+	Όσο πιο μακριά η μπάρα, τόσο πιο δυνατή η ανάγκη. Με ρίγες: επείγουσα.
 The longer and redder the bar, the stronger the need.
 	Όσο πιο μακριά και κόκκινη η μπάρα, τόσο πιο δυνατή η ανάγκη.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Γνωρίσματα
 Inherited weakness
 	Κληρονομική αδυναμία
+Albino, out of the daylight
+	Αλμπίνο, μακριά από το φως της μέρας
 Brain's age
 	Ηλικία εγκεφάλου
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Φέρει υπολειπόμενα {1}: αθέατα, αλλά τα μικρά του μπορεί να τα δείξουν.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Ένα αντίγραφο υπολειπόμενου γονιδίου δεν φαίνεται. Δύο φορείς έχουν περίπου ένα μωρό στα τέσσερα που το δείχνει,\nκαι ένας φορέας με πλάσμα που το δείχνει, περίπου ένα στα δύο.
+They are hard of hearing.
+	Είναι βαρήκοο.
+They have learned to keep out of strong sun.
+	Έχει μάθει να αποφεύγει τον δυνατό ήλιο.
+They are learning to keep out of strong sun.
+	Μαθαίνει να αποφεύγει τον δυνατό ήλιο.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Απλό τρίχωμα: ένα γονίδιό του κάνει το τρίχωμά του μόνο χρώμα, χωρίς πλεονεκτήματα ή μειονεκτήματα.
 Tint: none, the usual colour genes.
 	Απόχρωση: καμία, τα συνηθισμένα γονίδια χρώματος.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	Κάθοδος κατά 10 επίπεδα
 Lower 50 layers
 	Κάθοδος κατά 50 επίπεδα
+Lock position (locked)
+	Κλείδωμα θέσης (κλειδωμένο)
+Lock position (free)
+	Κλείδωμα θέσης (ελεύθερο)
+Gravity toggle (it stays where you let go)
+	Εναλλαγή βαρύτητας (μένει εκεί που το αφήνεις)
+Gravity toggle (it falls when you let go)
+	Εναλλαγή βαρύτητας (πέφτει όταν το αφήνεις)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	υπερασπίζεται το πλάσμα {1}
 to nurse
 	για να θηλάσει
+shade from the sun
+	σκιά από τον ήλιο
 a quirk of theirs: {1}
 	μια παραξενιά του: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	το χαστούκισες ενώ το έκανε
 you tickled them while they did it
 	το γαργάλησες ενώ το έκανε
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(κάτω από την μπάρα: μπλε βέλος κάτω = μειώθηκε, πορτοκαλί βέλος πάνω = αυξήθηκε)
 (under the bar: green eased, red grew)
 	(κάτω από την μπάρα: πράσινο μειώθηκε, κόκκινο αυξήθηκε)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Δεν έχει μάθει τίποτα ακόμα από την πείρα.
 (by themselves)
 	(από μόνο του)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Τι περιμένει από το καθένα, σε σχέση με το συνηθισμένο αποτέλεσμα: μπλε + καλύτερα, πορτοκαλί - χειρότερα. Μέγεθος τελείας: πόσο συχνά.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Τι περιμένει από το καθένα, σε σχέση με το συνηθισμένο αποτέλεσμα: πράσινο καλύτερα, κόκκινο χειρότερα. Μέγεθος τελείας: πόσο συχνά.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Ο κύκλος: το έχεις γαργαλήσει (μπλε, ολόκληρος) ή χαστουκίσει (πορτοκαλί, διακεκομμένος) γι' αυτό.
 A ring: you have tickled (green) or slapped (red) them for it.
 	Ο κύκλος: το έχεις γαργαλήσει (πράσινος) ή χαστουκίσει (κόκκινος) γι' αυτό.
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	Το χέρι είσαι εσύ: το πώς νιώθεις για το πλάσμα {1} εξαρτάται από σένα.
 Click to select {1}
 	Κλικ για επιλογή: {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Πιο κοντά: πιο αγαπητό. Στο χείλος: δεν γνωρίζονται. Γραμμή: το κοντινό μισό είναι τα αισθήματα του πλάσματος {1}, το μακρινό τα δικά τους. Μπλε συμπάθεια, πορτοκαλί αντιπάθεια, πιο χοντρή σημαίνει πιο οικείο. Ολόκληρο εξωτερικό δαχτυλίδι: ταίρι, διακεκομμένο δαχτυλίδι: το φοβάται. Ονόματα φαίνονται για τα ταίρια, όσα φοβάται και όσα συμπαθεί πιο πολύ. Δείξε κάποιο άλλο για να δεις ποιο είναι. Το χέρι κάτω είσαι εσύ. Ροδέλα ή τσίμπημα για ζουμ, σύρε για μετακίνηση.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Πιο κοντά: πιο αγαπητό. Στο χείλος: δεν γνωρίζονται. Γραμμή: το κοντινό μισό είναι τα αισθήματα του πλάσματος {1}, το μακρινό τα δικά τους. Μπλε συμπάθεια, πορτοκαλί αντιπάθεια, πιο χοντρή σημαίνει πιο οικείο. Ροζ δαχτυλίδι: ταίρι, μοβ: το φοβάται. Ονόματα φαίνονται για τα ταίρια, όσα φοβάται και όσα συμπαθεί πιο πολύ. Δείξε κάποιο άλλο για να δεις ποιο είναι. Το χέρι κάτω είσαι εσύ. Ροδέλα ή τσίμπημα για ζουμ, σύρε για μετακίνηση.
 They feel

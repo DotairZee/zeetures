@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Tinta unita
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Nasce un cucciolo monocromo: un'unica tonalità naturale, più scura alle estremità e più chiara sulla pancia.
+Made in the Shade
+	Un posto all'ombra
+A creature who burns in the sun finds their way to shade.
+	Una creatura che si scotta al sole trova la strada per l'ombra.
+Hidden in Plain Sight
+	Sotto gli occhi di tutti
+A grendel close by fails to notice a creature because of their coat.
+	Un grendel vicino non si accorge di una creatura grazie al suo manto.
+A Light in the Dark
+	Una luce nel buio
+A starfreckled creature's glow comforts someone who is frightened.
+	Il bagliore di una creatura con le lentiggini di stelle conforta chi è spaventato.
+All That Glitters
+	Tutto ciò che luccica
+A golden creature whose coat had dulled shines again.
+	Una creatura dorata dal manto spento torna a splendere.
+Dark Horse
+	Contro ogni pronostico
+A dusky or melanistic creature gets over an illness.
+	Una creatura fosca o melanica guarisce da una malattia.
 A Shade of Their Own
 	Una sfumatura tutta sua
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	lui non è fertile
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	Vede meno lontano nella piena luce del giorno, e il sole forte le fa male alla pelle finché non impara a cercare l'ombra. Al crepuscolo, di notte e nelle grotte è piena di vita.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Sente prima il caldo. Con il freddo si mantiene calda, si ammala meno e guarisce più in fretta. Una creatura fosca ha metà di tutto questo.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	È più calma e si affeziona prima alla mano. Con il muso bianco può essere dura d'orecchi e perdersi parte di ciò che le si dice.
+They catch the sun a little. Blows and falls hurt them less.
+	Si scotta un po' al sole. Colpi e cadute le fanno meno male.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Finché sta bene, attira i possibili partner. Quando è malata o ha molta fame, il suo oro si spegne.
+They keep cooler in the heat. Grendels notice them from further away.
+	Resta più fresca con il caldo. I grendel la notano da più lontano.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	I grendel la vedono appena vicino all'acqua e alle rocce. Anche i possibili partner la notano un po' meno.
+Grendels hardly see them among plants while they keep still.
+	I grendel la vedono appena tra le piante finché resta ferma.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	La sua luce conforta gli altri nel buio e attira pesci e insetti. Di notte non può nascondersi: i grendel la notano da più lontano.
+the daylight dazzles them, so they see less far.
+	la luce del giorno la abbaglia, e vede meno lontano.
+their dark coat makes them hotter here.
+	qui il manto scuro le fa sentire più caldo.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	il suo oro si è spento: è malata o ha molta fame, e i possibili partner se ne accorgono.
+a grendel far off noticed their pale coat.
+	un grendel ha notato da lontano il suo manto chiaro.
+a grendel far off noticed their lights.
+	un grendel ha notato da lontano le sue luci.
+they are hard of hearing, and missed something that was said.
+	è dura d'orecchi e si è persa qualcosa che è stato detto.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	il sole le ha fatto male alla pelle. Sta ancora imparando a cercare l'ombra: se vuoi, portacela tu.
+the sun has made them sore. They know to look for shade.
+	il sole le ha fatto male alla pelle. Sa che deve cercare l'ombra.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	dove siete tutti?
@@ -2769,6 +2825,10 @@ Red tone
 	Tono rosso
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Si vede solo con il manto monocromo. Due copie scaldano il tono: da nero a ruggine, da cioccolato a fulvo, da ardesia a crema, da cenere a sabbia.
+Plain coat
+	Manto semplice
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Il suo manto è solo un colore: non porta nessuno dei pregi e dei difetti che un manto può avere. Basta una copia.
 Rich milk
 	Latte ricco
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail è l'odore proprio di ogni creatura, non un nome da assegnare
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Oro spento: malata o molto affamata
 Scorched by lightning: sooty and browned for a while
 	Bruciacchiata da un fulmine: per un po' coperta di fuliggine e brunita
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Su 100
 Each copy, in 100
 	Ogni copia, su 100
-{1}\nNeeds two copies to show.
-	{1}\nServono due copie perché si veda.
-{1}\nShows with one copy.
-	{1}\nSi vede con una copia.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nServono due copie perché si veda.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nServono due copie perché si veda.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nSi vede con una copia.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nSi vede con una copia.{2}
 Their details
 	I loro dettagli
 Tone genes
 	Geni del tono
+Coat effects
+	Effetti del manto
 their own
 	propri
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Quanto è marcato il disegno di una creatura maculata. Senza, non si vede.
 in between
 	a metà
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	I manti portano lievi pregi e difetti: punta un gene qui sopra per leggerli. Con il gene Manto semplice, i manti di questa razza sono solo colori, e così quelli dei piccoli che lo ereditano.
+none, only colours
+	nessuno, solo colori
 White patches
 	Macchie bianche
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Regole proprie
 Colour morphs more common than usual: {1}
 	Varianti di colore più comuni del solito: {1}
+Coats that are only colours
+	Manti che sono solo colori
 Babies who live on milk alone
 	I cuccioli che vivono di solo latte
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Le creature hanno dei vezzi
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Con la spunta, le creature hanno piccoli modi di fare tutti loro: una va matta per le palle, una odia bagnarsi, una riordina i giocattoli.\nAlcune ci nascono, altre li hanno per caso, altre li imparano da ciò che vivono.\nSenza la spunta, nessuna li mette in pratica, ma restano nei geni e si tramandano. Per questo mondo. Vedi Aiuto > Vezzi.
+Coats have gifts and drawbacks
+	I manti hanno pregi e difetti
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Con la spunta, un manto è più di un colore: al sole forte agli albini fa male la pelle, e imparano a cercare l'ombra; le creature melaniche si liberano presto delle malattie, e quelle maculate si vedono a fatica tra le piante.\nÈ tutto lieve, e nessuno muore per il suo manto. Senza la spunta, i manti sono solo colori. Per questo mondo. Vedi Aiuto > Riproduzione e uova.
 Cryolab active in every world
 	Criolab attivo in tutti i mondi
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Suggerimenti sugli oggetti
 Name what the hand rests on: a creature, or the kind of object
 	Nomina ciò su cui è la mano: creatura o tipo di oggetto
+Colour-blind colours and marks
+	Colori e segni per daltonici
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Blu e arancione al posto di verde e rosso nei kit, con segni accanto ai colori: + e -, frecce, strisce, anelli tratteggiati e simboli su grafici e mappe. Va bene per ogni tipo di daltonismo.\nPer ogni mondo. Vedi Aiuto > Colori e segni per daltonici.
 Rooms layer
 	Livello delle stanze
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Traccia il contorno delle stanze di cui è fatto il mondo: bianco quella sotto la mano, azzurro quelle collegate e arancione le altre. Mostra dove sono pavimenti e muri, visibili o no.\nFoto e Vista della creatura non lo includono.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Traccia il contorno delle stanze di cui è fatto il mondo: rosa quella sotto la mano, azzurro quelle collegate e giallo le altre. Mostra dove sono pavimenti e muri, visibili o no.\nFoto e Vista della creatura non lo includono.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Germi
 Every strain
 	Tutti i ceppi
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Germi di tutti i ceppi in ogni stanza: le grotte buie li conservano, il cibo marcio li nutre,\nla luce li uccide, filtrano dalle porte; li spargono le creature malate e i grendel.\nSulla mappa, le creature malate sono cerchiate di arancione, con un anello tratteggiato
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Germi di tutti i ceppi in ogni stanza: le grotte buie li conservano, il cibo marcio li nutre,\nla luce li uccide, filtrano dalle porte; li spargono le creature malate e i grendel.\nSulla mappa, le creature malate sono cerchiate di rosso
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	{1} cosa da mangiare qui ({2})
 {1} things to eat here ({2})
 	{1} cose da mangiare qui ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Arancione a strisce: due o meno cose da mangiare in quella parte del mondo.
 Red: two or fewer things to eat in that part of the world.
 	Rosso: due o meno cose da mangiare in quella parte del mondo.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	{1} volte in tutto)
 Passed down by their parents. The Body page lists the genes.
 	Ereditati dai genitori. La pagina Corpo elenca i geni.
+Coat trouble
+	Fastidi del manto
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	È il suo manto a farle questo. Passa, e non uccide mai. La pagina Corpo dice cosa fa ogni manto.
 Body temperature
 	Temperatura corporea
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Secchezza
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Respira in acqua e in aria, ma fuori si secca: del tutto dopo tre giorni, e allora sviene.\nUno stagno, il mare, un'alluvione o la pioggia la ribagnano subito; una bevuta o una pozzanghera aiutano un po'.
+The longer, the stronger the need. Striped: urgent.
+	Più è lunga, più forte è il bisogno. A strisce: urgente.
 The longer and redder the bar, the stronger the need.
 	Più la barra è lunga e rossa, più forte è il bisogno.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Tratti
 Inherited weakness
 	Debolezza ereditaria
+Albino, out of the daylight
+	Albino, lontano dalla luce del giorno
 Brain's age
 	Età del cervello
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Porta {1} recessivi: non si vedono, ma i piccoli possono mostrarli.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Una sola copia di un gene recessivo non si vede. Due portatori hanno circa un cucciolo su quattro che lo mostra,\ne un portatore con una creatura che lo mostra, circa uno su due.
+They are hard of hearing.
+	È dura d'orecchi.
+They have learned to keep out of strong sun.
+	Ha imparato a evitare il sole forte.
+They are learning to keep out of strong sun.
+	Sta imparando a evitare il sole forte.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Manto semplice: un suo gene rende il manto solo un colore, senza pregi né difetti.
 Tint: none, the usual colour genes.
 	Tinta: nessuna, i soliti geni del colore.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	Abbassa di 10 livelli
 Lower 50 layers
 	Abbassa di 50 livelli
+Lock position (locked)
+	Blocca posizione (bloccata)
+Lock position (free)
+	Blocca posizione (libera)
+Gravity toggle (it stays where you let go)
+	Gravità sì/no (resta dove lo lasci)
+Gravity toggle (it falls when you let go)
+	Gravità sì/no (cade quando lo lasci)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	difende {1}
 to nurse
 	per poppare
+shade from the sun
+	ombra per ripararsi dal sole
 a quirk of theirs: {1}
 	un suo vezzo: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	le hai dato uno schiaffo mentre lo faceva
 you tickled them while they did it
 	le hai fatto il solletico mentre lo faceva
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(sotto la barra: freccia blu in giù, calo; freccia arancione in su, aumento)
 (under the bar: green eased, red grew)
 	(sotto la barra: verde calo, rosso aumento)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Non ha ancora imparato niente dall'esperienza.
 (by themselves)
 	(da sé)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Cosa si aspetta da ognuna, rispetto al suo risultato solito: blu + meglio, arancione - peggio. Grandezza del punto: quanto spesso.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Cosa si aspetta da ognuna, rispetto al suo risultato solito: verde meglio, rosso peggio. Grandezza del punto: quanto spesso.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Un anello: per questo le hai fatto il solletico (blu, intero) o dato uno schiaffo (arancione, tratteggiato).
 A ring: you have tickled (green) or slapped (red) them for it.
 	Un anello: per questo le hai fatto il solletico (verde) o dato uno schiaffo (rosso).
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	La mano sei tu: cosa provi per {1} dipende da te.
 Click to select {1}
 	Clic per selezionare {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Più vicino: più simpatia; sul bordo: mai visti. Linea: metà vicina ciò che prova {1}, metà lontana ciò che prova l'altro; blu simpatia, arancione antipatia, più spessa più familiare. Anello esterno intero: partner; anello tratteggiato: fa paura. Nomi per partner, temuti e più amati; punta gli altri per vedere chi sono. La mano in basso sei tu. Rotellina o pizzico per lo zoom, trascina per spostarti.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Più vicino: più simpatia; sul bordo: mai visti. Linea: metà vicina ciò che prova {1}, metà lontana ciò che prova l'altro; blu simpatia, arancione antipatia, più spessa più familiare. Anello rosa: partner; viola: fa paura. Nomi per partner, temuti e più amati; punta gli altri per vedere chi sono. La mano in basso sei tu. Rotellina o pizzico per lo zoom, trascina per spostarti.
 They feel

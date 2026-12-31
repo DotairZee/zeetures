@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	天生本色
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	一个单色宝宝出生了：全身一种自然色调，末端较深，腹部较浅。
+Made in the Shade
+	大树底下好乘凉
+A creature who burns in the sun finds their way to shade.
+	一只怕晒的生物找到了阴凉处。
+Hidden in Plain Sight
+	视而不见
+A grendel close by fails to notice a creature because of their coat.
+	附近的格伦德尔因为一只生物的皮毛而没发现它。
+A Light in the Dark
+	黑暗中的光
+A starfreckled creature's glow comforts someone who is frightened.
+	一只星斑生物的光安慰了害怕的生物。
+All That Glitters
+	是金子总会发光
+A golden creature whose coat had dulled shines again.
+	一只皮毛变得暗淡的金色生物重新闪亮起来。
+Dark Horse
+	黑马
+A dusky or melanistic creature gets over an illness.
+	一只暗色或黑化的生物病好了。
 A Shade of Their Own
 	独有的色调
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	雄方不能生育
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	在明亮的日光下看不远，强烈的阳光会把它晒疼，直到它学会找阴凉。黄昏、夜里和洞穴中很活跃。
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	更容易觉得热。天冷时能保暖，较少生病，病也好得更快。暗色的只有一半效果。
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	性情更平静，也更快喜欢上手。白脸的可能听力不好，会漏听一些话。
+They catch the sun a little. Blows and falls hurt them less.
+	会稍微晒伤。挨打和摔落时伤得较轻。
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	健康时对伴侣很有吸引力。生病或非常饿时，金色会变暗淡。
+They keep cooler in the heat. Grendels notice them from further away.
+	天热时更凉快。格伦德尔从更远处就能发现它。
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	在水边和岩石旁，格伦德尔几乎看不见它。伴侣也稍微不容易注意到它。
+Grendels hardly see them among plants while they keep still.
+	在植物中间待着不动时，格伦德尔几乎看不见它。
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	它的光在黑暗中安慰其他生物，也引来鱼和昆虫。夜里无处藏身：格伦德尔从更远处就能发现它。
+the daylight dazzles them, so they see less far.
+	日光晃眼，它看不了那么远。
+their dark coat makes them hotter here.
+	深色皮毛让它在这里更热。
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	金色变暗淡了：它生病了或非常饿，伴侣也看得出来。
+a grendel far off noticed their pale coat.
+	远处的格伦德尔发现了它的浅色皮毛。
+a grendel far off noticed their lights.
+	远处的格伦德尔发现了它的光点。
+they are hard of hearing, and missed something that was said.
+	它听力不好，漏听了刚才的话。
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	它被太阳晒疼了。它还在学着找阴凉：愿意的话，可以把它带到阴凉处。
+the sun has made them sore. They know to look for shade.
+	它被太阳晒疼了。它知道要去找阴凉。
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	你们都在哪里？
@@ -2769,6 +2825,10 @@ Red tone
 	红色调
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	只有单色皮毛才看得出来。两个拷贝使色调变暖：黑变铁锈色，巧克力色变浅褐色，石板色变奶油色，灰烬色变沙色。
+Plain coat
+	普通皮毛
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	皮毛只是颜色：没有皮毛能带来的好处和坏处。一个拷贝就够。
 Rich milk
 	乳汁充沛
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail是每只生物自己的气味，不能用来命名
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	金色变暗淡：生病或非常饿
 Scorched by lightning: sooty and browned for a while
 	被闪电烧焦：一时间满身烟灰、发黑
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	每100
 Each copy, in 100
 	每100个拷贝
-{1}\nNeeds two copies to show.
-	{1}\n需两个拷贝才显现。
-{1}\nShows with one copy.
-	{1}\n一个拷贝即显现。
+{1}\nNeeds two copies to show.\n{2}
+	{1}\n需两个拷贝才显现。\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\n需两个拷贝才显现。{2}
+{1}\nShows with one copy.\n{2}
+	{1}\n一个拷贝即显现。\n{2}
+{1}\nShows with one copy.{2}
+	{1}\n一个拷贝即显现。{2}
 Their details
 	细节
 Tone genes
 	色调基因
+Coat effects
+	皮毛效果
 their own
 	各自不同
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	斑点生物的花纹有多醒目。没有斑点基因时不显现。
 in between
 	适中
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	皮毛会带来轻微的好处和坏处：指向上面的基因即可查看。有了“普通皮毛”基因，这个品种的皮毛就只是颜色，遗传到它的后代也一样。
+none, only colours
+	无，只是颜色
 White patches
 	白斑
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	独有规则
 Colour morphs more common than usual: {1}
 	比平常更常见的变色型：{1}
+Coats that are only colours
+	皮毛只是颜色
 Babies who live on milk alone
 	宝宝只靠乳汁生活
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	生物有怪癖
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	勾选后，生物会有自己的小脾性：有的迷球如命，有的讨厌被弄湿，有的爱把玩具收拾好。\n有些天生就有，有些偶然才有，有些是从经历中学来的。\n不勾选时，谁都不会照怪癖行事，但怪癖仍留在基因里并遗传下去。仅限本世界。见“帮助 > 怪癖”。
+Coats have gifts and drawbacks
+	皮毛有好处和坏处
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	勾选后，皮毛不只是颜色：白化生物会被强烈的阳光晒疼，并学会找阴凉；黑化生物病好得快；斑点生物在植物中间很难被发现。\n这些影响都很轻微，谁都不会因皮毛而死。不勾选时，皮毛只是颜色。仅限本世界。见“帮助 > 繁殖与蛋”。
 Cryolab active in every world
 	冷冻实验室在所有世界中启用
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	显示物体说明
 Name what the hand rests on: a creature, or the kind of object
 	显示手所指之物的名称：生物或物体种类
+Colour-blind colours and marks
+	色盲配色与标记
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	套件中用蓝色和橙色代替绿色和红色，并在颜色旁加上标记：+和-、箭头、条纹、断开的圆环，以及图表和地图上的符号。适合各种类型的色盲。\n适用于所有世界。见“帮助 > 色盲配色与标记”。
 Rooms layer
 	区域图层
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	勾出构成世界的各个区域：手下的为白色，与它相连的为浅蓝色，其余为橙色。可看出地板和墙在哪里，无论看不看得见。\n照片和生物视角里不显示。
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	勾出构成世界的各个区域：手下的为粉色，与它相连的为浅蓝色，其余为黄色。可看出地板和墙在哪里，无论看不看得见。\n照片和生物视角里不显示。
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	病菌
 Every strain
 	所有菌株
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	各区域所有菌株的病菌：阴暗洞穴使它存活，腐烂食物滋养它，\n光照杀死它，经门洞渗透；生病的生物和格伦德尔会散播。\n地图上生病的生物有断开的橙色圆环
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	各区域所有菌株的病菌：阴暗洞穴使它存活，腐烂食物滋养它，\n光照杀死它，经门洞渗透；生病的生物和格伦德尔会散播。\n地图上生病的生物有红圈
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	这里有{1}个可吃的（{2}）
 {1} things to eat here ({2})
 	这里有{1}个可吃的（{2}）
+Orange and striped: two or fewer things to eat in that part of the world.
+	橙色条纹：世界那一带可吃的东西不超过两个。
 Red: two or fewer things to eat in that part of the world.
 	红色：世界那一带可吃的东西不超过两个。
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	共{1}次）
 Passed down by their parents. The Body page lists the genes.
 	由父母遗传。“全身”页面列出基因。
+Coat trouble
+	皮毛问题
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	这是它的皮毛造成的。会过去的，绝不致命。“全身”页面说明每种皮毛的作用。
 Body temperature
 	体温
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	干燥度
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	能在水中和空气中呼吸，但在陆地上会变干：三天后完全干透，会晕倒。\n池塘、大海、洪水或雨能立刻让它重新湿润；喝水或雨水坑稍有帮助。
+The longer, the stronger the need. Striped: urgent.
+	条越长，需求越强。条纹：紧急。
 The longer and redder the bar, the stronger the need.
 	条越长越红，需求越强。
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	特征
 Inherited weakness
 	遗传缺陷
+Albino, out of the daylight
+	白化，不在日光下
 Brain's age
 	大脑年龄
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	携带隐性{1}：看不出来，但后代可能表现。
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	隐性基因只有一个拷贝时不表现。两个携带者约四分之一的宝宝表现，\n携带者与表现者则约二分之一。
+They are hard of hearing.
+	它听力不好。
+They have learned to keep out of strong sun.
+	它学会了避开强烈的阳光。
+They are learning to keep out of strong sun.
+	它正在学着避开强烈的阳光。
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	普通皮毛：它有一个基因使皮毛只是颜色，没有好处也没有坏处。
 Tint: none, the usual colour genes.
 	色调：无，为普通颜色基因。
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	下移10层
 Lower 50 layers
 	下移50层
+Lock position (locked)
+	锁定位置（已锁定）
+Lock position (free)
+	锁定位置（未锁定）
+Gravity toggle (it stays where you let go)
+	重力开关（松手后停在原处）
+Gravity toggle (it falls when you let go)
+	重力开关（松手后落下）
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	挺身保护{1}
 to nurse
 	要吃奶
+shade from the sun
+	找阴凉躲太阳
 a quirk of theirs: {1}
 	怪癖：{1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	它这样做时你拍打了它
 you tickled them while they did it
 	它这样做时你给它挠了痒
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	（条下方：蓝色向下箭头表示缓解，橙色向上箭头表示增加）
 (under the bar: green eased, red grew)
 	（条下方：绿色缓解，红色增加）
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	它还没有从经验中学到什么。
 (by themselves)
 	（独自）
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	与平常结果相比对各对象的预期：蓝色+更好，橙色-更差。圆点大小：频率。
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	与平常结果相比对各对象的预期：绿色更好，红色更差。圆点大小：频率。
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	圆环：你曾为此给它挠痒（蓝色，完整）或拍打它（橙色，断开）。
 A ring: you have tickled (green) or slapped (red) them for it.
 	圆环：你曾为此给它挠痒（绿色）或拍打它（红色）。
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	这只手就是你：你对{1}什么感觉，由你决定。
 Click to select {1}
 	点击选中{1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	越靠近中心越受喜欢；外圈表示没见过。连线：靠{1}的半段是它的感受，另半段是对方的；蓝色喜欢，橙色讨厌，越粗越熟悉。外侧完整圆环：伴侣；断开的圆环：害怕的对象。伴侣、害怕的和最喜欢的会显示名字；指向其他点可查看是谁。下端的手就是你。滚轮或双指缩放，拖动移动画面。
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	越靠近中心越受喜欢；外圈表示没见过。连线：靠{1}的半段是它的感受，另半段是对方的；蓝色喜欢，橙色讨厌，越粗越熟悉。粉色圈：伴侣；紫色：害怕的对象。伴侣、害怕的和最喜欢的会显示名字；指向其他点可查看是谁。下端的手就是你。滚轮或双指缩放，拖动移动画面。
 They feel

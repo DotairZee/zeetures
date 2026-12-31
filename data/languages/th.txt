@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	ย้อม​ถึง​เนื้อ​ขน
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	ฟัก​ทารก​สี​เดียว: โทน​ธรรมชาติ​ทั้ง​ตัว เข้ม​ที่​ปลาย​ส่วน​ต่างๆ และ​อ่อน​ที่​ท้อง
+Made in the Shade
+	ร่มเย็น​เป็น​สุข
+A creature who burns in the sun finds their way to shade.
+	สิ่ง​มี​ชีวิต​ที่​ผิว​ไหม้​แดด​ง่าย​หา​ทาง​ไป​ถึง​ร่ม​เงา​ได้
+Hidden in Plain Sight
+	ซ่อน​อยู่​ต่อ​หน้า​ต่อ​ตา
+A grendel close by fails to notice a creature because of their coat.
+	เกรน​เด​ล​ที่​อยู่​ใกล้ๆ ไม่​ทัน​เห็น​สิ่ง​มี​ชีวิต​เพราะ​สี​ขน​ของ​มัน
+A Light in the Dark
+	แสง​สว่าง​ใน​ความ​มืด
+A starfreckled creature's glow comforts someone who is frightened.
+	แสง​ของ​สิ่ง​มี​ชีวิต​ลาย​กระ​ดาว​ช่วย​ปลอบ​ตัว​ที่​กำลัง​กลัว
+All That Glitters
+	ทอง​แท้​ไม่​แพ้​ไฟ
+A golden creature whose coat had dulled shines again.
+	สิ่ง​มี​ชีวิต​สี​ทอง​ที่​ขน​เคย​หมอง​กลับ​มา​เปล่ง​ประกาย​อีก​ครั้ง
+Dark Horse
+	ม้ามืด
+A dusky or melanistic creature gets over an illness.
+	สิ่ง​มี​ชีวิต​สี​คล้ำ​หรือ​ดำ​เมลานิน​หาย​จาก​โรค
 A Shade of Their Own
 	เฉด​สี​ของ​ตัวเอง
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	ตัวผู้​มี​ลูก​ไม่​ได้​ตอน​นี้
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	มอง​เห็น​ได้​ไม่​ไกล​เมื่อ​แดด​จ้า และ​แดด​แรง​ทำให้​แสบ​ผิว​จน​กว่า​จะ​เรียนรู้​ที่​จะ​หา​ร่ม​เงา ตอน​พลบค่ำ กลางคืน และ​ใน​ถ้ำ​จะ​กระฉับกระเฉง
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	รู้สึก​ร้อน​เร็ว​กว่า แต่​อบอุ่น​อยู่​ได้​ใน​ที่​หนาว ติด​โรค​น้อย​กว่า และ​หาย​เร็ว​กว่า ตัว​สี​คล้ำ​ได้​ผล​ทั้งหมด​นี้​ครึ่ง​เดียว
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	สงบ​กว่า และ​ผูกพัน​กับ​มือ​เร็ว​กว่า ตัว​ที่​หน้า​ขาว​อาจ​หู​ตึง​และ​ไม่​ได้ยิน​คำ​พูด​บาง​ส่วน
+They catch the sun a little. Blows and falls hurt them less.
+	ผิว​ไหม้​แดด​เล็กน้อย ถูก​ตี​หรือ​ตก​จาก​ที่​สูง​แล้ว​เจ็บ​น้อย​กว่า
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	ดึงดูด​คู่​เมื่อ​สุขภาพ​ดี เวลา​ป่วย​หรือ​หิว​มาก สี​ทอง​จะ​หมอง​ลง
+They keep cooler in the heat. Grendels notice them from further away.
+	เย็น​สบาย​กว่า​เมื่อ​อากาศ​ร้อน เกรน​เด​ล​สังเกต​เห็น​ได้​จาก​ระยะ​ไกล​ขึ้น
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	เกรน​เด​ล​แทบ​มอง​ไม่​เห็น​เมื่อ​อยู่​ใกล้​น้ำ​และ​หิน คู่​ก็​สังเกต​เห็น​น้อย​ลง​นิดหน่อย​ด้วย
+Grendels hardly see them among plants while they keep still.
+	เกรน​เด​ล​แทบ​มอง​ไม่​เห็น​เมื่อ​อยู่​นิ่งๆ ท่ามกลาง​พืช
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	แสง​ของ​มัน​ช่วย​ปลอบ​ตัว​อื่น​ใน​ความ​มืด และ​ล่อ​ปลา​กับ​แมลง ตอน​กลางคืน​ซ่อน​ตัว​ไม่​ได้: เกรน​เด​ล​สังเกต​เห็น​ได้​จาก​ระยะ​ไกล​ขึ้น
+the daylight dazzles them, so they see less far.
+	แสง​แดด​จ้า​จน​ตา​พร่า จึง​มอง​เห็น​ได้​ไม่​ไกล
+their dark coat makes them hotter here.
+	ขน​สี​เข้ม​ทำให้​ร้อน​กว่า​เดิม​เมื่อ​อยู่​ตรง​นี้
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	สี​ทอง​หมอง​ลง: ป่วย​หรือ​หิว​มาก และ​คู่​ก็​ดู​ออก
+a grendel far off noticed their pale coat.
+	เกรน​เด​ล​ที่​อยู่​ไกล​สังเกต​เห็น​ขน​สี​ซีด​ของ​มัน
+a grendel far off noticed their lights.
+	เกรน​เด​ล​ที่​อยู่​ไกล​สังเกต​เห็น​แสง​ของ​มัน
+they are hard of hearing, and missed something that was said.
+	หู​ตึง จึง​ไม่​ได้ยิน​บาง​อย่าง​ที่​พูด​ไป
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	แดด​ทำให้​แสบ​ผิว มัน​ยัง​เรียนรู้​ที่​จะ​หา​ร่ม​เงา​อยู่: จะ​อุ้ม​ไป​ไว้​ใน​ที่​ร่ม​ก็​ได้
+the sun has made them sore. They know to look for shade.
+	แดด​ทำให้​แสบ​ผิว มัน​รู้​แล้ว​ว่า​ต้องหา​ร่ม​เงา
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	พวก​เรา​อยู่​ไหน​กัน​หมด?
@@ -2769,6 +2825,10 @@ Red tone
 	โทน​แดง
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	มอง​ไม่​เห็น​ถ้า​ขน​ไม่​ใช่​สี​เดียว 2 สำเนา​ทำให้​โทน​อุ่น​ขึ้น: ดำ​เป็น​สนิม ช็อกโกแลต​เป็น​ลูก​กวาง หิน​ชนวน​เป็น​ครีม เถ้า​เป็น​สี​ทราย
+Plain coat
+	ขน​ธรรมดา
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	ขน​เป็น​แค่​สี: ไม่​มี​ข้อ​ดี​หรือ​ข้อ​เสีย​อย่าง​ที่​สี​ขน​อาจ​มี สำเนา​เดียว​ก็​พอ
 Rich milk
 	นม​เข้มข้น
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail คือ​กลิ่น​ของ​สิ่ง​มี​ชีวิต​แต่ละ​ตัวเอง ใช้​ตั้ง​ชื่อ​กลิ่น​ไม่​ได้
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	สี​ทอง​หมอง​ลง: ป่วย​หรือ​หิว​มาก
 Scorched by lightning: sooty and browned for a while
 	ไหม้​เพราะ​ฟ้า​ผ่า: เปื้อน​เขม่า​และ​เกรียม​ไป​พัก​หนึ่ง
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	ใน 100
 Each copy, in 100
 	แต่ละ​สำเนา ใน 100
-{1}\nNeeds two copies to show.
-	{1}\nต้อง​มี​สอง​สำเนา​จึง​แสดงออก
-{1}\nShows with one copy.
-	{1}\nแสดงออก​ได้​ด้วย​สำเนา​เดียว
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nต้อง​มี​สอง​สำเนา​จึง​แสดงออก\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nต้อง​มี​สอง​สำเนา​จึง​แสดงออก{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nแสดงออก​ได้​ด้วย​สำเนา​เดียว\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nแสดงออก​ได้​ด้วย​สำเนา​เดียว{2}
 Their details
 	รายละเอียด​ของ​มัน
 Tone genes
 	ยีน​โทน​สี
+Coat effects
+	ผล​ของ​สี​ขน
 their own
 	ของ​มัน​เอง
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	ลาย​ของ​ตัว​ลาย​จุด​เด่น​ชัด​แค่​ไหน ถ้า​ไม่​มี​จะ​ซ่อน​อยู่
 in between
 	กลางๆ
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	สี​ขน​มี​ข้อ​ดี​และ​ข้อ​เสีย​เล็กๆ น้อยๆ: ชี้​ที่​ยีน​ด้าน​บน​เพื่อ​อ่าน ถ้า​มี​ยีน​ขน​ธรรมดา ขน​ของ​สาย​พันธุ์​นี้​จะ​เป็น​แค่​สี รวม​ถึง​ขน​ของ​ลูก​ที่​ได้​รับ​ยีน​นี้​ด้วย
+none, only colours
+	ไม่​มี เป็น​แค่​สี
 White patches
 	แต้ม​ขาว
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	กฎ​ของ​ตัวเอง
 Colour morphs more common than usual: {1}
 	สี​ผันแปร​ที่​พบ​บ่อย​กว่า​ปกติ: {1}
+Coats that are only colours
+	ขน​ที่​เป็น​แค่​สี
 Babies who live on milk alone
 	ทารก​ที่​กิน​นม​อย่าง​เดียว
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	สิ่ง​มี​ชีวิต​มี​นิสัย​เฉพาะ​ตัว
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	เมื่อ​ติ๊ก​ไว้ สิ่ง​มี​ชีวิต​จะ​มี​นิสัย​เฉพาะ​ของ​ตัวเอง ตัว​หนึ่ง​บ้า​ลูกบอล ตัว​หนึ่ง​เกลียด​การ​เปียก ตัว​หนึ่ง​ชอบ​เก็บ​ของเล่น\nบาง​ตัว​มี​มา​แต่​เกิด บาง​ตัว​ได้​มา​โดย​บังเอิญ และ​บาง​ตัว​เรียนรู้​จาก​สิ่ง​ที่​ได้​เจอ​ใน​ชีวิต\nเมื่อ​ไม่​ได้​ติ๊ก จะ​ไม่​มี​ตัว​ไหน​ทำ​ตาม​นิสัย​นั้น แต่​ยัง​อยู่​ใน​ยีน​และ​ถ่ายทอด​ต่อ​ได้ เฉพาะ​โลก​นี้ ดู​ที่ วิธี​ใช้ > นิสัย​เฉพาะ​ตัว
+Coats have gifts and drawbacks
+	สี​ขน​มี​ข้อ​ดี​และ​ข้อ​เสีย
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	เมื่อ​ติ๊ก​ไว้ ขน​เป็น​มาก​กว่า​สี: ตัว​เผือก​แสบ​ผิว​เมื่อ​เจอ​แดด​แรง​และ​เรียนรู้​ที่​จะ​หา​ร่ม​เงา ตัว​ดำ​เมลานิน​หาย​ป่วย​เร็ว และ​ตัว​ลาย​จุด​มอง​เห็น​ยาก​เมื่อ​อยู่​ท่ามกลาง​พืช\nทั้งหมด​นี้​มี​ผล​แค่​เล็กน้อย และ​ไม่​มี​ตัว​ไหน​ตาย​เพราะ​สี​ขน เมื่อ​ไม่​ได้​ติ๊ก ขน​เป็น​แค่​สี เฉพาะ​โลก​นี้ ดู​ที่ วิธี​ใช้ > การ​เพาะ​พันธุ์​และ​ไข่
 Cryolab active in every world
 	ใช้​แล็บ​แช่แข็ง​ได้​ใน​ทุก​โลก
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	คำ​อธิบาย​วัตถุ​เมื่อ​ชี้
 Name what the hand rests on: a creature, or the kind of object
 	บอก​ชื่อ​สิ่ง​ที่​มือ​วาง​อยู่ คือ​สิ่ง​มี​ชีวิต​หรือ​ชนิด​ของ​วัตถุ
+Colour-blind colours and marks
+	สี​และ​เครื่องหมาย​สำหรับ​คน​ตา​บอดสี
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	ใช้​สีน้ำ​เงิน​และ​สี​ส้ม​แทน​สี​เขียว​และ​สี​แดง​ใน​ชุด​เครื่องมือ พร้อม​เครื่องหมาย​ข้าง​สี: + และ - ลูกศร ลาย​ทาง วง​เส้น​ประ และ​สัญลักษณ์​บน​กราฟ​และ​แผนที่ เหมาะ​กับ​ตา​บอดสี​ทุก​แบบ\nใช้​กับ​ทุก​โลก ดู​ที่ วิธี​ใช้ > สี​และ​เครื่องหมาย​สำหรับ​คน​ตา​บอดสี
 Rooms layer
 	ชั้น​แสดง​ห้อง
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	วาด​เส้น​ขอบ​ห้อง​ที่​ประกอบ​เป็น​โลก สี​ขาว​คือ​ห้อง​ใต้​มือ สี​ฟ้า​อ่อน​คือ​ห้อง​ที่​เชื่อม​ต่อ​กัน และ​สี​ส้ม​คือ​ห้อง​ที่​เหลือ ช่วย​ให้​เห็น​ว่า​พื้น​และ​ผนัง​อยู่​ตรง​ไหน ไม่​ว่า​จะ​มอง​เห็น​หรือ​ไม่\nรูปถ่าย​และ​มุมมอง​ของ​สิ่ง​มี​ชีวิต​จะ​ไม่​มี​เส้น​เหล่า​นี้
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	วาด​เส้น​ขอบ​ห้อง​ที่​ประกอบ​เป็น​โลก สี​ชมพู​คือ​ห้อง​ใต้​มือ สี​ฟ้า​อ่อน​คือ​ห้อง​ที่​เชื่อม​ต่อ​กัน และ​สี​เหลือง​คือ​ห้อง​ที่​เหลือ ช่วย​ให้​เห็น​ว่า​พื้น​และ​ผนัง​อยู่​ตรง​ไหน ไม่​ว่า​จะ​มอง​เห็น​หรือ​ไม่\nรูปถ่าย​และ​มุมมอง​ของ​สิ่ง​มี​ชีวิต​จะ​ไม่​มี​เส้น​เหล่า​นี้
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	เชื้อโรค
 Every strain
 	ทุก​สาย​เชื้อ
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	เชื้อโรค​ทุก​สาย​เชื้อ​ใน​แต่ละ​ห้อง: ถ้ำ​มืด​เก็บ​ไว้ อาหาร​เน่า​เลี้ยง​เชื้อ\nแสง​ฆ่า​เชื้อ เชื้อ​ซึม​ผ่าน​ประตู สิ่ง​มี​ชีวิต​ที่​ป่วย​และ​เกรน​เด​ลแพร่เชื้อ\nบน​แผนที่ ตัว​ที่​ป่วย​จะ​มี​วง​เส้น​ประ​สี​ส้ม
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	เชื้อโรค​ทุก​สาย​เชื้อ​ใน​แต่ละ​ห้อง: ถ้ำ​มืด​เก็บ​ไว้ อาหาร​เน่า​เลี้ยง​เชื้อ\nแสง​ฆ่า​เชื้อ เชื้อ​ซึม​ผ่าน​ประตู สิ่ง​มี​ชีวิต​ที่​ป่วย​และ​เกรน​เด​ลแพร่เชื้อ\nบน​แผนที่ ตัว​ที่​ป่วย​จะ​มี​วง​สี​แดง
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	ตรง​นี้​มี​ของ​กิน {1} อย่าง ({2})
 {1} things to eat here ({2})
 	ตรง​นี้​มี​ของ​กิน {1} อย่าง ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	สี​ส้ม​ลาย​ทาง: ส่วน​นั้น​ของ​โลก​มี​ของ​กิน​ไม่​เกิน​สอง​อย่าง
 Red: two or fewer things to eat in that part of the world.
 	สี​แดง: ส่วน​นั้น​ของ​โลก​มี​ของ​กิน​ไม่​เกิน​สอง​อย่าง
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	รวม {1} ครั้ง)
 Passed down by their parents. The Body page lists the genes.
 	ได้​รับ​ถ่ายทอด​จาก​พ่อ​แม่ หน้า​ร่างกาย​แสดง​รายการ​ยีน
+Coat trouble
+	ปัญหา​จาก​สี​ขน
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	เป็น​ผล​จาก​สี​ขน​ของ​มัน เดี๋ยว​ก็​หาย และ​ไม่​ทำให้​ตาย หน้า​ร่างกาย​บอก​ว่า​สี​ขน​แต่ละ​แบบ​มี​ผล​อย่างไร
 Body temperature
 	อุณหภูมิ​ร่างกาย
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	ความ​แห้ง
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	หายใจ​ได้​ทั้ง​ใน​น้ำ​และ​อากาศ แต่​บน​บก​จะ​แห้ง: แห้ง​สนิท​หลัง​สาม​วัน​แล้ว​จะ​เป็นลม\nสระ ทะเล น้ำ​ท่วม หรือ​ฝน​ทำให้​เปียก​ใหม่​ทันที การ​ดื่ม​น้ำ​หรือ​แอ่ง​น้ำ​ฝน​ช่วย​ได้​นิดหน่อย
+The longer, the stronger the need. Striped: urgent.
+	ยิ่ง​ยาว ความ​ต้องการ​ยิ่ง​มาก ลาย​ทาง: เร่งด่วน
 The longer and redder the bar, the stronger the need.
 	แถบ​ยิ่ง​ยาว​และ​แดง ความ​ต้องการ​ยิ่ง​มาก
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	ลักษณะ
 Inherited weakness
 	ความ​อ่อนแอ​ที่​ได้​รับ​ถ่ายทอด
+Albino, out of the daylight
+	ตัว​เผือก หลบ​แสง​แดด​อยู่
 Brain's age
 	อายุ​ของ​สมอง
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	เป็น​พาหะ​ของ{1}ด้อย: มอง​ไม่​เห็น แต่​ลูก​อาจ​แสดงออก
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	ยีน​ด้อย 1 สำเนา​ไม่​แสดงออก พาหะ​สอง​ตัว​มี​ลูก​ที่​แสดงออก​ประมาณ​หนึ่ง​ใน​สี่\nและ​พาหะ​กับ​ตัว​ที่​แสดงออก​ประมาณ​หนึ่ง​ใน​สอง
+They are hard of hearing.
+	หู​ตึง
+They have learned to keep out of strong sun.
+	เรียนรู้​ที่​จะ​เลี่ยง​แดด​แรง​แล้ว
+They are learning to keep out of strong sun.
+	กำลัง​เรียนรู้​ที่​จะ​เลี่ยง​แดด​แรง
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	ขน​ธรรมดา: มี​ยีน​ที่​ทำให้​ขน​เป็น​แค่​สี ไม่​มี​ข้อ​ดี​หรือ​ข้อ​เสีย
 Tint: none, the usual colour genes.
 	สี​ย้อม: ไม่​มี เป็น​ยีน​สี​ปกติ
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	เลื่อน​ลง 10 ชั้น
 Lower 50 layers
 	เลื่อน​ลง 50 ชั้น
+Lock position (locked)
+	ล็อก​ตำแหน่ง (ล็อก​อยู่)
+Lock position (free)
+	ล็อก​ตำแหน่ง (ไม่​ได้​ล็อก)
+Gravity toggle (it stays where you let go)
+	เปิด/ปิด​แรง​โน้ม​ถ่วง (อยู่​ตรง​ที่​ปล่อย)
+Gravity toggle (it falls when you let go)
+	เปิด/ปิด​แรง​โน้ม​ถ่วง (ตก​เมื่อ​ปล่อย)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	ปกป้อง {1}
 to nurse
 	เพื่อ​กิน​นม
+shade from the sun
+	หา​ร่ม​หลบ​แดด
 a quirk of theirs: {1}
 	นิสัย​เฉพาะ​ตัว: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	คุณ​ตบ​มัน​ตอน​ที่​มัน​ทำ
 you tickled them while they did it
 	คุณ​จั๊กจี้​มัน​ตอน​ที่​มัน​ทำ
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(ใต้​แถบ: ลูกศร​สีน้ำ​เงิน​ชี้​ลง​คือ​ลด​ลง ลูกศร​สี​ส้ม​ชี้​ขึ้น​คือ​เพิ่ม​ขึ้น)
 (under the bar: green eased, red grew)
 	(ใต้​แถบ: เขียว​คือ​ลด​ลง แดง​คือ​เพิ่ม​ขึ้น)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	ยัง​ไม่​ได้​เรียนรู้​อะไร​จาก​ประสบการณ์
 (by themselves)
 	(ด้วย​ตัวเอง)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	ผล​ที่​คาด​จาก​แต่ละ​อย่าง​เทียบ​กับ​ผล​ปกติ: สีน้ำ​เงิน + คือ​ดี​กว่า สี​ส้ม - คือ​แย่​กว่า ขนาด​จุด: ความ​ถี่
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	ผล​ที่​คาด​จาก​แต่ละ​อย่าง​เทียบ​กับ​ผล​ปกติ: เขียว​คือ​ดี​กว่า แดง​คือ​แย่​กว่า ขนาด​จุด: ความ​ถี่
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	วงแหวน: คุณ​เคย​จั๊กจี้ (สีน้ำ​เงิน วง​เต็ม) หรือ​ตบ (สี​ส้ม วง​เส้น​ประ) มัน​เพราะ​เรื่อง​นี้
 A ring: you have tickled (green) or slapped (red) them for it.
 	วงแหวน: คุณ​เคย​จั๊กจี้ (สี​เขียว) หรือ​ตบ (สี​แดง) มัน​เพราะ​เรื่อง​นี้
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	มือ​ก็​คือ​คุณ: จะ​รู้สึก​กับ {1} อย่างไร​ก็​อยู่​ที่​คุณ
 Click to select {1}
 	คลิก​เพื่อ​เลือก {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	ยิ่ง​ใกล้​คือ​ยิ่ง​เป็น​ที่​ชอบ อยู่​ขอบ​คือ​ยัง​ไม่​เคย​เจอ เส้น: ครึ่ง​ฝั่ง​ใกล้​คือ​ความ​รู้สึก​ของ {1} ครึ่ง​ฝั่ง​ไกล​คือ​ของ​อีก​ฝ่าย สีน้ำ​เงิน​คือ​ชอบ สี​ส้ม​คือ​ไม่​ชอบ ยิ่ง​หนา​ยิ่ง​คุ้น​เคย วงนอก​เต็ม​เส้น: คู่ วง​เส้น​ประ: ตัว​ที่​ถูก​กลัว แสดง​ชื่อ​ของ​คู่ ตัว​ที่​ถูก​กลัว และ​ตัว​ที่​ชอบ​ที่สุด ชี้​ตัว​อื่น​เพื่อ​ดู​ว่า​เป็น​ใคร มือ​ที่​อยู่​ล่าง​สุด​คือ​คุณ หมุน​ลูกล้อ​หรือ​หุบ​หรือ​กาง​นิ้ว​เพื่อ​ซูม ลาก​เพื่อ​เลื่อน​ดู
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	ยิ่ง​ใกล้​คือ​ยิ่ง​เป็น​ที่​ชอบ อยู่​ขอบ​คือ​ยัง​ไม่​เคย​เจอ เส้น: ครึ่ง​ฝั่ง​ใกล้​คือ​ความ​รู้สึก​ของ {1} ครึ่ง​ฝั่ง​ไกล​คือ​ของ​อีก​ฝ่าย สีน้ำ​เงิน​คือ​ชอบ สี​ส้ม​คือ​ไม่​ชอบ ยิ่ง​หนา​ยิ่ง​คุ้น​เคย วง​สี​ชมพู: คู่ สี​ม่วง: ตัว​ที่​ถูก​กลัว แสดง​ชื่อ​ของ​คู่ ตัว​ที่​ถูก​กลัว และ​ตัว​ที่​ชอบ​ที่สุด ชี้​ตัว​อื่น​เพื่อ​ดู​ว่า​เป็น​ใคร มือ​ที่​อยู่​ล่าง​สุด​คือ​คุณ หมุน​ลูกล้อ​หรือ​หุบ​หรือ​กาง​นิ้ว​เพื่อ​ซูม ลาก​เพื่อ​เลื่อน​ดู
 They feel

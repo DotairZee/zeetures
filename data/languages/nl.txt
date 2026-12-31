@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Door de wol geverfd
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Er komt een monochrome baby uit: overal één natuurlijke tint, donkerder aan de uiteinden en lichter op de buik.
+Made in the Shade
+	Lekker in de schaduw
+A creature who burns in the sun finds their way to shade.
+	Een wezen dat in de zon verbrandt, vindt zelf de schaduw.
+Hidden in Plain Sight
+	Verstopt in het volle zicht
+A grendel close by fails to notice a creature because of their coat.
+	Een grendel vlakbij merkt een wezen niet op, dankzij de vacht.
+A Light in the Dark
+	Een lichtje in het donker
+A starfreckled creature's glow comforts someone who is frightened.
+	De gloed van een wezen met sterrensproeten troost iemand die bang is.
+All That Glitters
+	Al wat blinkt
+A golden creature whose coat had dulled shines again.
+	Een goudkleurig wezen met een dof geworden vacht glanst weer.
+Dark Horse
+	Donker maar taai
+A dusky or melanistic creature gets over an illness.
+	Een schemerdonker of melanistisch wezen komt over een ziekte heen.
 A Shade of Their Own
 	Een eigen tint
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	hij is niet vruchtbaar
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	Ziet minder ver in fel daglicht, en felle zon doet pijn tot het wezen leert de schaduw op te zoeken. In de schemering, 's nachts en in grotten is het levendig.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Heeft het sneller warm. Blijft warm in de kou, wordt minder vaak ziek en geneest sneller. Een schemerdonker wezen heeft van dit alles de helft.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Is kalmer en raakt sneller gesteld op de hand. Met een wit gezicht is het wezen misschien slechthorend en mist het soms wat er gezegd wordt.
+They catch the sun a little. Blows and falls hurt them less.
+	Verbrandt een beetje in de zon. Klappen en vallen doen minder pijn.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Partners vinden het wezen aantrekkelijk zolang het gezond is. Bij ziekte of erge honger wordt het goud dof.
+They keep cooler in the heat. Grendels notice them from further away.
+	Blijft koeler in de hitte. Grendels merken het wezen van verder weg op.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	Grendels zien het wezen nauwelijks bij water en rotsen. Ook partners merken het iets minder op.
+Grendels hardly see them among plants while they keep still.
+	Grendels zien het wezen nauwelijks tussen planten, zolang het stilzit.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Het licht troost anderen in het donker en trekt vissen en insecten aan. 's Nachts kan het wezen zich niet verstoppen: grendels merken het van verder weg op.
+the daylight dazzles them, so they see less far.
+	het daglicht verblindt het wezen, dus het ziet minder ver.
+their dark coat makes them hotter here.
+	door de donkere vacht heeft het wezen het hier warmer.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	het goud is dof geworden: het wezen is ziek of heeft erge honger, en partners zien dat.
+a grendel far off noticed their pale coat.
+	een grendel in de verte heeft de lichte vacht opgemerkt.
+a grendel far off noticed their lights.
+	een grendel in de verte heeft de lichtjes opgemerkt.
+they are hard of hearing, and missed something that was said.
+	het wezen is slechthorend en heeft iets gemist dat werd gezegd.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	de zon heeft het wezen pijn gedaan. Het leert nog om schaduw te zoeken: draag het erheen als je wilt.
+the sun has made them sore. They know to look for shade.
+	de zon heeft het wezen pijn gedaan. Het weet dat het schaduw moet zoeken.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	waar zijn jullie allemaal?
@@ -2769,6 +2825,10 @@ Red tone
 	Rode tint
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Onzichtbaar tenzij de vacht monochroom is. Twee kopieën maken de tint warmer: zwart wordt roest, chocolade reebruin, leisteen crème, as zandkleurig.
+Plain coat
+	Gewone vacht
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	De vacht is alleen een kleur: zonder de voor- en nadelen die een vacht kan hebben. Eén kopie is genoeg.
 Rich milk
 	Voedzame melk
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail is de eigen geur van elk wezen, niet om te benoemen
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Dof goud: ziek of erge honger
 Scorched by lightning: sooty and browned for a while
 	Verzengd door de bliksem: een tijdje vol roet en bruin
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Van 100
 Each copy, in 100
 	Per kopie, van 100
-{1}\nNeeds two copies to show.
-	{1}\nPas zichtbaar met twee kopieën.
-{1}\nShows with one copy.
-	{1}\nAl zichtbaar met één kopie.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nPas zichtbaar met twee kopieën.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nPas zichtbaar met twee kopieën.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nAl zichtbaar met één kopie.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nAl zichtbaar met één kopie.{2}
 Their details
 	Hun details
 Tone genes
 	Tintgenen
+Coat effects
+	Vachteffecten
 their own
 	eigen
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Hoe opvallend het patroon van een gespikkeld wezen is. Zonder spikkels niet te zien.
 in between
 	ertussenin
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Vachten brengen milde voor- en nadelen mee: wijs hierboven een gen aan om ze te lezen. Met het gen Gewone vacht zijn de vachten van dit ras alleen kleuren, en ook die van alle jongen die het erven.
+none, only colours
+	geen, alleen kleuren
 White patches
 	Witte vlekken
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Eigen regels
 Colour morphs more common than usual: {1}
 	Kleurvarianten die vaker voorkomen dan gewoonlijk: {1}
+Coats that are only colours
+	Vachten die alleen kleuren zijn
 Babies who live on milk alone
 	Baby's die alleen van melk leven
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Wezens hebben trekjes
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Aangevinkt: wezens hebben eigen trekjes: de een is gek op ballen, de ander haat nat worden, weer een ander ruimt het speelgoed op.\nSommige zijn aangeboren, sommige toeval en sommige geleerd door wat ze meemaken.\nUitgevinkt: niemand handelt ernaar, maar ze blijven in de genen en worden doorgegeven. Voor deze wereld. Zie Help > Trekjes.
+Coats have gifts and drawbacks
+	Vachten hebben voor- en nadelen
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Aangevinkt: een vacht is meer dan een kleur. Albino's krijgen pijn van felle zon en leren schaduw te zoeken, melanistische wezens komen makkelijker over een ziekte heen, en gespikkelde vallen tussen planten nauwelijks op.\nHet is allemaal mild, en niemand gaat dood aan zijn vacht. Uitgevinkt: vachten zijn alleen kleuren. Voor deze wereld. Zie Help > Voortplanting en eieren.
 Cryolab active in every world
 	Cryolab actief in elke wereld
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Tooltips bij objecten
 Name what the hand rests on: a creature, or the kind of object
 	Benoemen waar de hand op rust: een wezen of het soort object
+Colour-blind colours and marks
+	Kleuren voor kleurenblinden
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Blauw en oranje in plaats van groen en rood in de kits, met tekens naast de kleuren: + en -, pijlen, strepen, onderbroken ringen, en symbolen in grafieken en op kaarten. Geschikt voor elke soort kleurenblindheid.\nVoor elke wereld. Zie Help > Kleuren voor kleurenblinden.
 Rooms layer
 	Ruimtelaag
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Omlijnt de ruimtes waaruit de wereld bestaat: wit voor die onder de hand, lichtblauw voor de aangrenzende en oranje voor de rest. Zo zie je waar vloeren en muren zijn, zichtbaar of niet.\nFoto's en de Wezenblik laten de lijnen weg.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Omlijnt de ruimtes waaruit de wereld bestaat: roze voor die onder de hand, lichtblauw voor de aangrenzende en geel voor de rest. Zo zie je waar vloeren en muren zijn, zichtbaar of niet.\nFoto's en de Wezenblik laten de lijnen weg.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Ziektekiemen
 Every strain
 	Elke stam
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Ziektekiemen van elke stam in elke ruimte: donkere grotten bewaren ze, rottend voedsel voedt ze,\nlicht doodt ze, ze sijpelen door doorgangen; zieke wezens en grendels verspreiden ze.\nOp de kaart hebben zieke wezens een oranje, onderbroken kring
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Ziektekiemen van elke stam in elke ruimte: donkere grotten bewaren ze, rottend voedsel voedt ze,\nlicht doodt ze, ze sijpelen door doorgangen; zieke wezens en grendels verspreiden ze.\nOp de kaart hebben zieke wezens een rode kring
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	{1} eetbaar ding hier ({2})
 {1} things to eat here ({2})
 	{1} eetbare dingen hier ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Oranje en gestreept: twee of minder eetbare dingen in dat deel van de wereld.
 Red: two or fewer things to eat in that part of the world.
 	Rood: twee of minder eetbare dingen in dat deel van de wereld.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	{1} keer in totaal)
 Passed down by their parents. The Body page lists the genes.
 	Doorgegeven door de ouders. De pagina Lichaam toont de genen.
+Coat trouble
+	Last van de vacht
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Dit komt door de vacht. Het gaat voorbij en is nooit dodelijk. De pagina Lichaam zegt wat elke vacht doet.
 Body temperature
 	Lichaamstemperatuur
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Uitdroging
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Ze ademen water en lucht, maar drogen uit op het land: na drie dagen helemaal droog, en dan vallen ze flauw.\nEen vijver, de zee, een overstroming of de regen maakt ze meteen weer nat; drinken of een regenplas helpt een beetje.
+The longer, the stronger the need. Striped: urgent.
+	Hoe langer, hoe sterker de behoefte. Gestreept: dringend.
 The longer and redder the bar, the stronger the need.
 	Hoe langer en roder de balk, hoe sterker de behoefte.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Eigenschappen
 Inherited weakness
 	Erfelijke zwakte
+Albino, out of the daylight
+	Albino, uit het daglicht
 Brain's age
 	Leeftijd van het brein
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Draagt recessief {1}: ongezien, maar de jongen kunnen ze tonen.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Eén kopie van een recessief gen zie je niet. Bij twee dragers toont ongeveer een op de vier baby's het,\nbij een drager en een wezen dat het toont ongeveer een op de twee.
+They are hard of hearing.
+	Het wezen is slechthorend.
+They have learned to keep out of strong sun.
+	Het wezen heeft geleerd felle zon te mijden.
+They are learning to keep out of strong sun.
+	Het wezen leert felle zon te mijden.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Gewone vacht: door een van de genen is de vacht alleen een kleur, zonder voor- of nadelen.
 Tint: none, the usual colour genes.
 	Tint: geen, de gewone kleurgenen.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	10 lagen omlaag
 Lower 50 layers
 	50 lagen omlaag
+Lock position (locked)
+	Positie vergrendelen (vergrendeld)
+Lock position (free)
+	Positie vergrendelen (vrij)
+Gravity toggle (it stays where you let go)
+	Zwaartekracht aan/uit (blijft waar je loslaat)
+Gravity toggle (it falls when you let go)
+	Zwaartekracht aan/uit (valt als je loslaat)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	komt op voor {1}
 to nurse
 	om melk te drinken
+shade from the sun
+	schaduw tegen de zon
 a quirk of theirs: {1}
 	een van zijn trekjes: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	je gaf een tik terwijl het dat deed
 you tickled them while they did it
 	je kietelde het terwijl het dat deed
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(onder de balk: blauwe pijl omlaag, verlicht; oranje pijl omhoog, gegroeid)
 (under the bar: green eased, red grew)
 	(onder de balk: groen verlicht, rood gegroeid)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Het wezen heeft nog niets uit ervaring geleerd.
 (by themselves)
 	(uit zichzelf)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Wat het van elk verwacht, tegenover het gewone resultaat: blauw + beter, oranje - slechter. Stipgrootte: hoe vaak.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Wat het van elk verwacht, tegenover het gewone resultaat: groen beter, rood slechter. Stipgrootte: hoe vaak.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Een ring: je hebt het hiervoor gekieteld (blauw, heel) of een tik gegeven (oranje, onderbroken).
 A ring: you have tickled (green) or slapped (red) them for it.
 	Een ring: je hebt het hiervoor gekieteld (groen) of een tik gegeven (rood).
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	De hand ben jij: wat je van {1} vindt, bepaal je zelf.
 Click to select {1}
 	Klik om {1} te selecteren
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Dichterbij: meer geliefd; op de rand: niet ontmoet. Lijn: de helft bij {1} is het gevoel van {1}, de verre helft dat van de ander; blauw is aardig vinden, oranje een hekel, dikker is vertrouwder. Hele buitenste ring: partner; onderbroken ring: gevreesd. Namen staan bij partners, gevreesden en de meest geliefden; wijs een andere aan om te zien wie het is. De hand onderaan ben jij. Scrol of knijp om te zoomen, sleep om te verschuiven.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Dichterbij: meer geliefd; op de rand: niet ontmoet. Lijn: de helft bij {1} is het gevoel van {1}, de verre helft dat van de ander; blauw is aardig vinden, oranje een hekel, dikker is vertrouwder. Roze ring: partner; paars: gevreesd. Namen staan bij partners, gevreesden en de meest geliefden; wijs een andere aan om te zien wie het is. De hand onderaan ben jij. Scrol of knijp om te zoomen, sleep om te verschuiven.
 They feel

@@ -704,7 +704,7 @@ def help_faults(eng, t, ui):
         yield "an en-dash"
     if re.search(r"\]\][A-Za-z]", t) and not re.search(r"\]\][A-Za-z]", eng):
         yield "letters joined to a link"
-    if len(t) > 33 and len(eng) <= 33 and eng in topic_titles():
+    if len(t.replace("\u200b", "")) > 33 and len(eng) <= 33 and eng in topic_titles():
         yield "too long for the list of topics"
     # what the English names as the window does (in bold, or "File > Save")
     # is to be named as the translated window does

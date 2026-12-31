@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Gennemfarvet
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	En ensfarvet baby klækkes: én naturlig tone overalt, mørkere på spidserne og lysere på maven.
+Made in the Shade
+	Skøn skygge
+A creature who burns in the sun finds their way to shade.
+	Et væsen, der bliver skoldet af solen, finder ind i skyggen.
+Hidden in Plain Sight
+	Skjult for øjnene af alle
+A grendel close by fails to notice a creature because of their coat.
+	En grendel tæt på overser et væsen takket være pelsen.
+A Light in the Dark
+	Et lys i mørket
+A starfreckled creature's glow comforts someone who is frightened.
+	Skæret fra et stjernefregnet væsen trøster en, der er bange.
+All That Glitters
+	Alt, hvad der glimter
+A golden creature whose coat had dulled shines again.
+	Et gyldent væsen, hvis pels var blevet mat, skinner igen.
+Dark Horse
+	Mørk, men sej
+A dusky or melanistic creature gets over an illness.
+	Et mørktonet eller melanistisk væsen kommer over en sygdom.
 A Shade of Their Own
 	Sin egen nuance
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	han er ikke frugtbar
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	Væsnet ser ikke så langt i skarpt dagslys, og stærk sol gør ondt, til det lærer at finde skygge. I skumringen, om natten og i huler er det livligt.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Væsnet får det hurtigere for varmt. Det holder varmen i kulde, bliver sjældnere sygt og kommer sig hurtigere. Et mørktonet væsen har det halve af alt dette.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Væsnet er roligere og kommer hurtigere til at holde af hånden. Med et hvidt ansigt hører det måske dårligt og går glip af noget af det, der bliver sagt.
+They catch the sun a little. Blows and falls hurt them less.
+	Væsnet bliver lidt solskoldet. Slag og fald gør mindre ondt.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Mager finder væsnet tiltrækkende, så længe det har det godt. Når det er sygt eller meget sultent, bliver guldet mat.
+They keep cooler in the heat. Grendels notice them from further away.
+	Væsnet holder sig køligere i varmen. Grendler får øje på det på længere afstand.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	Grendler ser næsten ikke væsnet ved vand og klipper. Mager lægger også lidt mindre mærke til det.
+Grendels hardly see them among plants while they keep still.
+	Grendler ser næsten ikke væsnet blandt planter, så længe det holder sig i ro.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Lyset trøster andre i mørket og tiltrækker fisk og insekter. Væsnet kan ikke skjule sig om natten: grendler får øje på det på længere afstand.
+the daylight dazzles them, so they see less far.
+	dagslyset blænder væsnet, så det ikke ser så langt.
+their dark coat makes them hotter here.
+	den mørke pels gør, at væsnet har det varmere her.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	guldet er blevet mat: væsnet er sygt eller meget sultent, og mager kan se det.
+a grendel far off noticed their pale coat.
+	en grendel langt væk har fået øje på den lyse pels.
+a grendel far off noticed their lights.
+	en grendel langt væk har fået øje på lysene.
+they are hard of hearing, and missed something that was said.
+	væsnet hører dårligt og gik glip af noget, der blev sagt.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	væsnet har ondt af solen. Det er stadig ved at lære at finde skygge: bær det derhen, hvis du vil.
+the sun has made them sore. They know to look for shade.
+	væsnet har ondt af solen. Det ved, at det skal finde skygge.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	hvor er I alle sammen?
@@ -2769,6 +2825,10 @@ Red tone
 	Rød tone
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Ses kun, hvis pelsen er ensfarvet. To kopier gør tonen varmere: sort til rust, chokolade til rådyrbrun, skifer til fløde, aske til sand.
+Plain coat
+	Almindelig pels
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Pelsen er kun en farve: den giver ingen af de fordele og ulemper, en pels kan have. Én kopi er nok.
 Rich milk
 	Nærende mælk
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail er hvert væsens egen duft, ikke en, der skal navngives
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Mat guld: syg eller meget sulten
 Scorched by lightning: sooty and browned for a while
 	Afsvedet af lynet: sodet og brunet et stykke tid
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Ud af 100
 Each copy, in 100
 	Hver kopi, ud af 100
-{1}\nNeeds two copies to show.
-	{1}\nKræver to kopier for at vise sig.
-{1}\nShows with one copy.
-	{1}\nViser sig med én kopi.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nKræver to kopier for at vise sig.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nKræver to kopier for at vise sig.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nViser sig med én kopi.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nViser sig med én kopi.{2}
 Their details
 	Deres detaljer
 Tone genes
 	Tonegener
+Coat effects
+	Pelsens virkning
 their own
 	deres egne
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Hvor tydeligt et plettet væsens mønster er. Ses ikke uden det.
 in between
 	midt imellem
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Pelse giver milde fordele og ulemper: peg på et gen ovenfor for at læse om dem. Med genet Almindelig pels er racens pelse kun farver, og det samme gælder alle unger, der arver det.
+none, only colours
+	ingen, kun farver
 White patches
 	Hvide pletter
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Deres egne regler
 Colour morphs more common than usual: {1}
 	Farvevarianter mere almindelige end normalt: {1}
+Coats that are only colours
+	Pelse, der kun er farver
 Babies who live on milk alone
 	Babyer, der kun lever af mælk
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Væsner har særheder
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Med flueben: væsner har deres egne små vaner: ét er vild med bolde, ét hader at blive vådt, ét rydder legetøjet væk.\nNogle er født til dem, nogle har dem ved et tilfælde, og nogle lærer dem af det, de oplever.\nUden flueben: ingen handler på sine, men de bliver i generne og gives videre. For denne verden. Se Hjælp > Særheder.
+Coats have gifts and drawbacks
+	Pelse har fordele og ulemper
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Med flueben: en pels er mere end en farve. Albinoer får ondt af stærk sol og lærer at finde skygge, melanistiske væsner ryster sygdomme af sig, og plettede er svære at få øje på blandt planter.\nDet er mildt alt sammen, og ingen dør af sin pels. Uden flueben: pelse er kun farver. For denne verden. Se Hjælp > Avl og æg.
 Cryolab active in every world
 	Kryolab aktivt i alle verdener
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Værktøjstip til objekter
 Name what the hand rests on: a creature, or the kind of object
 	Vis navnet på det, hånden hviler på: et væsen eller slags objekt
+Colour-blind colours and marks
+	Farver og tegn til farveblinde
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Blå og orange i stedet for grøn og rød i kittene, med tegn ved siden af farverne: + og -, pile, striber, brudte ringe og symboler på grafer og kort. Passer til alle former for farveblindhed.\nFor alle verdener. Se Hjælp > Farver og tegn til farveblinde.
 Rooms layer
 	Rumlag
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Tegner omridset af de rum, verdenen består af: hvid for det under hånden, lyseblå for dem, der hænger sammen med det, og orange for resten. Det viser, hvor gulve og vægge er, synlige eller ej.\nFotos og Væsnets blik udelader det.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Tegner omridset af de rum, verdenen består af: pink for det under hånden, lyseblå for dem, der hænger sammen med det, og gul for resten. Det viser, hvor gulve og vægge er, synlige eller ej.\nFotos og Væsnets blik udelader det.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Bakterier
 Every strain
 	Alle stammer
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Bakterier af alle stammer i hvert rum: mørke huler bevarer dem, rådnende mad nærer dem,\nlys dræber dem, de siver gennem døråbninger; syge væsner og grendler spreder dem.\nPå kortet har syge væsner en brudt orange ring
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Bakterier af alle stammer i hvert rum: mørke huler bevarer dem, rådnende mad nærer dem,\nlys dræber dem, de siver gennem døråbninger; syge væsner og grendler spreder dem.\nPå kortet har syge væsner en rød ring
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	{1} ting at spise her ({2})
 {1} things to eat here ({2})
 	{1} ting at spise her ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Orange og stribet: to eller færre ting at spise i den del af verdenen.
 Red: two or fewer things to eat in that part of the world.
 	Rød: to eller færre ting at spise i den del af verdenen.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	{1} gange i alt)
 Passed down by their parents. The Body page lists the genes.
 	Givet videre fra forældrene. Siden Krop viser generne.
+Coat trouble
+	Besvær med pelsen
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Det skyldes pelsen. Det går over og er aldrig dødeligt. Siden Krop viser, hvad hver pels gør.
 Body temperature
 	Kropstemperatur
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Udtørring
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Væsnet ånder i vand og luft, men tørrer ud på land: helt tørt efter tre dage, hvor det besvimer.\nEn dam, havet, en oversvømmelse eller regnen gør det vådt igen med det samme; en drik eller en regnpyt hjælper lidt.
+The longer, the stronger the need. Striped: urgent.
+	Jo længere, jo stærkere er behovet. Stribet: det haster.
 The longer and redder the bar, the stronger the need.
 	Jo længere og rødere søjlen er, jo stærkere er behovet.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Egenskaber
 Inherited weakness
 	Arvelig svaghed
+Albino, out of the daylight
+	Albino, uden for dagslyset
 Brain's age
 	Hjernens alder
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Bærer recessivt: {1}. Usynligt, men ungerne kan vise dem.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Én kopi af et recessivt gen viser sig ikke. To bærere får cirka hver fjerde baby, der viser det,\nog en bærer med et væsen, der viser det, cirka hver anden.
+They are hard of hearing.
+	Væsnet hører dårligt.
+They have learned to keep out of strong sun.
+	Væsnet har lært at holde sig fra stærk sol.
+They are learning to keep out of strong sun.
+	Væsnet er ved at lære at holde sig fra stærk sol.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Almindelig pels: et af generne gør pelsen til kun en farve uden fordele eller ulemper.
 Tint: none, the usual colour genes.
 	Tone: ingen, de sædvanlige farvegener.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	10 lag ned
 Lower 50 layers
 	50 lag ned
+Lock position (locked)
+	Lås positionen (låst)
+Lock position (free)
+	Lås positionen (fri)
+Gravity toggle (it stays where you let go)
+	Tyngdekraft til/fra (bliver, hvor du slipper)
+Gravity toggle (it falls when you let go)
+	Tyngdekraft til/fra (falder, når du slipper)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	forsvarer {1}
 to nurse
 	for at die
+shade from the sun
+	skygge for solen
 a quirk of theirs: {1}
 	en af væsnets særheder: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	du daskede til det, mens det gjorde det
 you tickled them while they did it
 	du kildede det, mens det gjorde det
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(under søjlen: blå pil ned, lindret; orange pil op, vokset)
 (under the bar: green eased, red grew)
 	(under søjlen: grøn lindret, rød vokset)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Væsnet har ikke lært noget af erfaring endnu.
 (by themselves)
 	(af sig selv)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Hvad væsnet forventer af hver, mod dets sædvanlige udbytte: blå + bedre, orange - værre. Prikkens størrelse: hvor tit.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Hvad væsnet forventer af hver, mod dets sædvanlige udbytte: grøn bedre, rød værre. Prikkens størrelse: hvor tit.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	En ring: du har kildet det (blå, hel) eller givet det et dask (orange, brudt) for det.
 A ring: you have tickled (green) or slapped (red) them for it.
 	En ring: du har kildet det (grøn) eller givet det et dask (rød) for det.
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	Hånden er dig: hvad du føler for {1}, bestemmer du selv.
 Click to select {1}
 	Klik for at vælge {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Tættere på: bedre lidt; på kanten: ikke mødt. Stregen: den nære halvdel er følelsen hos {1}, den fjerne halvdel den andens; blå er sympati, orange uvilje, tykkere mere fortrolig. Hel yderste ring: mage; brudt ring: frygtet. Navne vises for mager, de frygtede og de bedst lidte; peg på de andre for at se, hvem de er. Hånden nederst er dig. Brug hjulet eller knib for at zoome, træk for at flytte.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Tættere på: bedre lidt; på kanten: ikke mødt. Stregen: den nære halvdel er følelsen hos {1}, den fjerne halvdel den andens; blå er sympati, orange uvilje, tykkere mere fortrolig. Lyserød ring: mage; lilla: frygtet. Navne vises for mager, de frygtede og de bedst lidte; peg på de andre for at se, hvem de er. Hånden nederst er dig. Brug hjulet eller knib for at zoome, træk for at flytte.
 They feel

@@ -376,18 +376,18 @@ Their sight reddens and doubles when they are hurt or ill, and ripples under wat
 # Preferences
 Preferences
 	首选项
-File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
-	文件 > 首选项把设置集中在一个窗口里，分为九个部分。每项设置立即生效，并随正在玩的世界一起记住：每个世界保留自己的设置。新世界一开始全部使用默认设置，除非你按了窗口底部的**用于新世界**：那样新世界就会沿用当前世界的首选项（“使用默认设置”则改回游戏本来的默认值）。用基础世界创建的世界沿用该基础世界的首选项。无论哪种情况，“新建世界”窗口都可以改用别的设置。旁边的**复制到...**可以把当前世界的首选项给另一个世界，或给所有其他世界。**保存到文件...**把它们（包括按键）存成一个文件，你可以自己命名、放在任何地方（备份盘，或为每位玩家各存一个）；**从文件载入...**经询问后把它们应用到当前世界，然后世界保存并带着这些设置重新打开。只有启动时打开哪个世界、更新、词语是否在所有世界通用，以及启动时的每日提示，是所有世界共用的。
-**Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-	**显示：**世界里的文字（见[[Words and languages|词语与语言]]）、生物帧率和天气帧率、平滑滚动、画面如何跟随生物（仅在接近边缘时移动，或让它保持在中央）、滚动条、物体说明、全屏、工具栏及其文字标签，以及启动时的每日提示。
+File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
+	文件 > 首选项把设置集中在一个窗口里，分为九个部分。每项设置立即生效，并随正在玩的世界一起记住：每个世界保留自己的设置。新世界一开始全部使用默认设置，除非你按了窗口底部的**用于新世界**：那样新世界就会沿用当前世界的首选项（“使用默认设置”则改回游戏本来的默认值）。用基础世界创建的世界沿用该基础世界的首选项。无论哪种情况，“新建世界”窗口都可以改用别的设置。旁边的**复制到...**可以把当前世界的首选项给另一个世界，或给所有其他世界。**保存到文件...**把它们（包括按键）存成一个文件，你可以自己命名、放在任何地方（备份盘，或为每位玩家各存一个）；**从文件载入...**经询问后把它们应用到当前世界，然后世界保存并带着这些设置重新打开。只有启动时打开哪个世界、更新、词语是否在所有世界通用、色盲配色与标记，以及启动时的每日提示，是所有世界共用的。
+**Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+	**显示：**世界里的文字（见[[Words and languages|词语与语言]]）、生物帧率和天气帧率、平滑滚动、画面如何跟随生物（仅在接近边缘时移动，或让它保持在中央）、滚动条、色盲配色与标记（见[[Colour-blind colours and marks|色盲配色与标记]]）、物体说明、全屏、工具栏及其文字标签，以及启动时的每日提示。
 **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 	**声音：**环境音乐、世界音效（机器、物体和生物发出的响动）和咿呀语（生物说话声）：分别设定是否播放以及音量。
 **Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 	**生物：**对话气泡和想法气泡；共享蜂巢思维的生物头上的标记；生物视角：眼睑（眨眼；不眨眼，只在困倦和睡觉时耷拉与合上；或一直睁着）、是否显示生物自己、它自己的气泡和标题中的名字，以及视角窗口的大小；头是否会转向手，新生儿是否颜色更鲜艳（默认开启，除非取消勾选：宝宝在长成儿童之前按两倍饱和度绘制），是否按颜色基因着色（默认开启，除非取消勾选；见[[Breeding and eggs|繁殖与蛋]]），宝宝是否会说出第一个词，以及还没学会的词是否说得有点走样（见[[Talking to creatures|与生物交谈]]）；还有词语是否会被忘记（见[[Learning to talk|学说话]]）。
 **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 	**词语：**生物学习、教学电脑显示的那些词语。见[[Words and languages|词语与语言]]。
-**World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
-	**世界：**世界多久自动保存一次；启动时是否打开这个世界；在这个世界中，手能否移动机器等固定物体（见[[The hand|手]]）、哪些种族可生育、蛋能否在水中发育和孵化、生物是否会游泳（除非更改，否则处于勾选状态）、会飞（见[[Flying|飞行]]）或蹦跳（见[[Hopping|蹦跳]]）、哪些种族给宝宝哺乳、艾丁是否保留经典嗓音（见[[Talking to creatures|与生物交谈]]）、生物是否有怪癖（见[[Quirks|怪癖]]）、生物数量上限、格伦德尔和艾丁的性格（勾选时：每个种族各有自己的行事方式；不勾选时：保持游戏原本的设定；见[[Grendel and ettin personalities|格伦德尔和艾丁的性格]]），以及游戏会孵化多少格伦德尔和艾丁；天气、闪电是否有奇异效果、天黑后物体是否发光；还有Zeetures推荐的品种包。
+**World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+	**世界：**世界多久自动保存一次；启动时是否打开这个世界；在这个世界中，手能否移动机器等固定物体（见[[The hand|手]]）、哪些种族可生育、蛋能否在水中发育和孵化、生物是否会游泳（除非更改，否则处于勾选状态）、会飞（见[[Flying|飞行]]）或蹦跳（见[[Hopping|蹦跳]]）、哪些种族给宝宝哺乳、艾丁是否保留经典嗓音（见[[Talking to creatures|与生物交谈]]）、生物是否有怪癖（见[[Quirks|怪癖]]）、皮毛是否有好处和坏处（见[[Breeding and eggs|繁殖与蛋]]）、生物数量上限、格伦德尔和艾丁的性格（勾选时：每个种族各有自己的行事方式；不勾选时：保持游戏原本的设定；见[[Grendel and ettin personalities|格伦德尔和艾丁的性格]]），以及游戏会孵化多少格伦德尔和艾丁；天气、闪电是否有奇异效果、天黑后物体是否发光；还有Zeetures推荐的品种包。
 **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 	**状态栏：**是否显示状态栏、显示其中哪些部分，以及哪些事件以通知形式显示在上面。
 **Keys:** which key does what, whether W, A, S, and D move the view, and what the mouse wheel does. Each world keeps its own.
@@ -398,6 +398,32 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 	**更新：**检查新版本并自动安装，还有一个立即检查的按钮。
 The toolbars, bubbles, and full screen stay in their menus, too, to flip while you play; the halo is on the toolbar and in the Camera menu, and the sounds can be turned on and off under File > Sound, too.
 	工具栏、气泡和全屏仍保留在各自的菜单里，方便游玩时随时切换；光环在工具栏上和“镜头”菜单里，声音也可以在文件 > 声音中开关。
+
+# Colour-blind colours and marks
+Colour-blind colours and marks
+	色盲配色与标记
+Tick **Colour-blind colours and marks** in File > Preferences > Display if green and red, or any other colours in the kits, are hard for you to tell apart. One set of colours suits every kind of colour blindness, so there is nothing else to choose, and marks beside the colours say the same without any colour. It is the same for every world. Where the Help names green or red, read these instead:
+	如果你难以分辨绿色和红色，或套件中的其他颜色，请在文件 > 首选项 > 显示中勾选**色盲配色与标记**。一套颜色适合各种类型的色盲，所以不需要再选别的；颜色旁的标记不靠颜色也能表达同样的意思。这项设置在所有世界通用。帮助里提到绿色或红色的地方，请改按下面的说明理解：
+**Blue is good, pale gold is in between, and orange is bad,** wherever the kits had green, amber, and red.
+	**蓝色表示好，淡金色表示居中，橙色表示差，**套件中原来用绿色、琥珀色和红色的地方都是如此。
+**Bars:** diagonal stripes on the orange ones.
+	**条：**橙色的条上有斜条纹。
+**The Mind Kit's Learned page:** a + in the dots of what turned out better, and a - in those that turned out worse. A whole ring: you have tickled them for it. A broken ring: you have slapped them.
+	**心智套件的“所学”页面：**结果较好的，圆点里有+；结果较差的，圆点里有-。完整的圆环：你曾为此给它挠痒。断开的圆环：你曾为此拍打它。
+**Under each choice that has turned out:** an arrow down before a need that eased, and an arrow up before one that grew.
+	**每个已有结果的选择下方：**缓解的需求前面是向下箭头，增加的需求前面是向上箭头。
+**Graphs, kinds of need, and pinned rooms:** each has a symbol of its own, such as a circle, a square, or a triangle, on its line and in the list.
+	**图表、需求种类和固定的区域：**各有自己的符号，例如圆形、方形或三角形，标在线条上和列表中。
+**The Ecology Kit's map:** the scale runs from dark blue, the lowest, to yellow, the highest. Norns are round, ettins square, and grendels triangles; a broken orange ring means ill.
+	**生态套件的地图：**色阶从最低的深蓝色到最高的黄色。诺恩是圆形，艾丁是方形，格伦德尔是三角形；断开的橙色圆环表示生病。
+**The Relationships map:** a broken ring means feared, and a whole outer ring means mate.
+	**“关系”图：**断开的圆环表示害怕的对象，外侧完整的圆环表示伴侣。
+**The hand's Lock position and Gravity toggle lamps:** orange with a bar across means locked, or staying where you let go. Blue means free, and an arrow down, falling.
+	**手的“锁定位置”和“重力开关”指示灯：**橙色带横杠表示已锁定，或松手后停在原处。蓝色表示未锁定，向下箭头表示会落下。
+**The Rooms layer:** white for the room under the hand, light blue for those joined to it, and orange for the rest.
+	**“区域图层”：**手下的区域为白色，与它相连的为浅蓝色，其余为橙色。
+The game's own pictures, such as fruit, eggs, and the lamps on machines, keep their colours.
+	游戏自带的图像，例如水果、蛋和机器上的灯，颜色保持不变。
 
 # Words and languages
 Words and languages
@@ -1394,6 +1420,40 @@ The colour morphs, such as albino and speckled, are other genes, and show over t
 	白化和斑点之类的变色型由另外的基因决定，会盖在色调之上显现。
 To see every creature in their breed's own colours instead, untick "Creatures are tinted by their colour genes" in File > Preferences > Creatures. The genes are inherited all the same.
 	如果想让所有生物都按品种本来的颜色显示，请在文件 > 首选项 > 生物中取消勾选“生物按颜色基因着色”。这些基因照样遗传。
+What coats do
+	皮毛的作用
+A coat can be more than a colour. Each brings something good, something awkward, or both, and all of it is mild: nobody dies of their coat.
+	皮毛可以不只是颜色。每种皮毛都带来一些好处、一些麻烦，或两者都有，而且都很轻微：谁都不会因皮毛而死。
+**Albino:** they see less far in bright daylight, and strong sun makes them sore. They learn from it, and after a few times they go and find shade before it hurts. At dusk, at night, and in caves they are lively.
+	**白化：**在明亮的日光下看不远，强烈的阳光会把它晒疼。它会从中学习，几次之后，不等晒疼就会去找阴凉。黄昏、夜里和洞穴中很活跃。
+**Melanistic:** they feel the heat sooner, but they keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky creature, with one copy of the gene, has half of all this.
+	**黑化：**更容易觉得热，但天冷时能保暖，较少生病，病也好得更快。只有一个基因拷贝的暗色生物，这些效果都减半。
+**Piebald:** calmer, and quicker to grow fond of the hand. About half of those with a white face are hard of hearing, and miss some of what is said to them. Say it again.
+	**花斑：**性情更平静，也更快喜欢上手。白脸的约有一半听力不好，会漏听一些对它说的话。再说一遍就好。
+**Erythristic:** they catch the sun a little, and blows and falls hurt them less.
+	**红化：**会稍微晒伤，但挨打和摔落时伤得较轻。
+**Xanthic:** mates find them attractive while they are well. When they are ill or very hungry, their gold dulls until they are better.
+	**黄化：**健康时对伴侣很有吸引力。生病或非常饿时，金色会变暗淡，直到好转为止。
+**Leucistic:** they keep cooler in the heat, but grendels notice them from further away.
+	**白变：**天热时更凉快，但格伦德尔从更远处就能发现它。
+**Axanthic:** grendels hardly see them by water and rock, and mates notice them a little less too.
+	**缺黄：**在水边和岩石旁，格伦德尔几乎看不见它，伴侣也稍微不容易注意到它。
+**Speckled:** grendels hardly see them among plants while they keep still.
+	**斑点：**在植物中间待着不动时，格伦德尔几乎看不见它。
+**Starfreckle:** their light comforts others in the dark, and draws fish and insects. At night they cannot hide, and grendels notice them from further away.
+	**星斑：**它的光在黑暗中安慰其他生物，也引来鱼和昆虫。夜里它无处藏身，格伦德尔从更远处就能发现它。
+**Monochrome:** nothing. It is only a colour.
+	**单色：**没有作用，只是颜色。
+Only a coat that shows does anything. One hidden under another, or carried in a single copy, does nothing, except in a dusky creature.
+	只有显现出来的皮毛才起作用。被另一种皮毛掩盖的，或只携带一个拷贝的，都没有作用，暗色生物除外。
+The Body page of the [[Health Kit]] says what a creature's coat does, and the Fitness page says when it is troubling them.
+	[[Health Kit]]的“全身”页面说明生物的皮毛有什么作用，“身体状况”页面会在皮毛造成麻烦时提示你。
+It is all inherited with the coat, and goes with a creature you export.
+	这一切都随皮毛一起遗传，也会跟着你导出的生物一起走。
+**Plain coat** is a rare gene that makes a coat only a colour. The [[Breed Builder]] can give it to a breed.
+	**普通皮毛**是一种罕见的基因，它使皮毛只是颜色。可以用[[Breed Builder]]把它赋予一个品种。
+To make every coat in this world only a colour, untick "Coats have gifts and drawbacks" in File > Preferences > World.
+	要让这个世界里的所有皮毛都只是颜色，请在文件 > 首选项 > 世界中取消勾选“皮毛有好处和坏处”。
 Inbreeding
 	近亲繁殖
 A child whose parents are kin may pay for it, and it gets worse with every generation of close breeding.

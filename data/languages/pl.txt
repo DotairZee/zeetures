@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Barwione w przędzy
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Wykluwa się niemowlę jednobarwne: jeden naturalny odcień na całym ciele, ciemniejszy na końcówkach i jaśniejszy na brzuchu.
+Made in the Shade
+	W cieniu najlepiej
+A creature who burns in the sun finds their way to shade.
+	Stworzenie, które parzy słońce, samo znajduje cień.
+Hidden in Plain Sight
+	Najciemniej pod latarnią
+A grendel close by fails to notice a creature because of their coat.
+	Grendel tuż obok nie zauważa stworzenia dzięki jego sierści.
+A Light in the Dark
+	Światło w ciemności
+A starfreckled creature's glow comforts someone who is frightened.
+	Blask stworzenia z gwiezdnymi piegami dodaje otuchy komuś, kto się boi.
+All That Glitters
+	Wszystko złoto, co się świeci
+A golden creature whose coat had dulled shines again.
+	Zmatowiała sierść złotego stworzenia znów lśni.
+Dark Horse
+	Czarny koń
+A dusky or melanistic creature gets over an illness.
+	Smoliste lub melanistyczne stworzenie wychodzi z choroby.
 A Shade of Their Own
 	Własny odcień
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	samiec nie jest płodny
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	W jasnym świetle dnia nie widzi tak daleko, a mocne słońce je parzy, dopóki nie nauczy się szukać cienia. O zmierzchu, nocą i w jaskiniach jest pełne życia.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Szybciej się przegrzewa. Za to nie marznie na zimnie, rzadziej choruje i szybciej zdrowieje. U smolistego wszystko to jest o połowę słabsze.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	Jest spokojniejsze i szybciej przywiązuje się do ręki. Z białym pyskiem może niedosłyszeć i nie wychwytywać części słów.
+They catch the sun a little. Blows and falls hurt them less.
+	Słońce trochę je parzy. Uderzenia i upadki mniej bolą.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Kiedy jest zdrowe, podoba się partnerom. W chorobie lub przy dużym głodzie jego złoto matowieje.
+They keep cooler in the heat. Grendels notice them from further away.
+	W upale mniej się przegrzewa. Grendele zauważają je z większej odległości.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	Przy wodzie i skałach grendele prawie go nie widzą. Partnerzy też zauważają je trochę słabiej.
+Grendels hardly see them among plants while they keep still.
+	Wśród roślin grendele prawie go nie widzą, dopóki się nie rusza.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Jego światło dodaje innym otuchy w ciemności i przyciąga ryby oraz owady. Nocą się nie ukryje: grendele zauważają je z większej odległości.
+the daylight dazzles them, so they see less far.
+	światło dnia je oślepia, więc nie widzi tak daleko.
+their dark coat makes them hotter here.
+	przez ciemną sierść jest mu tu goręcej.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	złoto zmatowiało: to choroba albo duży głód, i partnerzy to widzą.
+a grendel far off noticed their pale coat.
+	grendel z daleka zauważył jasną sierść.
+a grendel far off noticed their lights.
+	grendel z daleka zauważył światełka.
+they are hard of hearing, and missed something that was said.
+	niedosłyszy i umknęło mu coś, co powiedziano.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	słońce je poparzyło i teraz boli. Wciąż uczy się szukać cienia: jeśli chcesz, zanieś je tam.
+the sun has made them sore. They know to look for shade.
+	słońce je poparzyło i teraz boli. Umie już szukać cienia.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	gdzie wszyscy jesteście?
@@ -2769,6 +2825,10 @@ Red tone
 	Czerwony odcień
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Niewidoczny bez sierści monochromatycznej. Dwie kopie ocieplają odcień: z czarnego rdzawy, z czekoladowego płowy, z łupkowego kremowy, z popielatego piaskowy.
+Plain coat
+	Zwykła sierść
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Sierść to tylko kolor, bez zalet i wad, jakie może mieć. Wystarczy jedna kopia.
 Rich milk
 	Pożywne mleko
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail to własny zapach każdego stworzenia, nie nadawaj tej nazwy
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Zmatowiałe złoto: choroba albo duży głód
 Scorched by lightning: sooty and browned for a while
 	Osmalone przez piorun: przez chwilę usmolone i przybrązowione
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Na 100
 Each copy, in 100
 	Każda kopia, na 100
-{1}\nNeeds two copies to show.
-	{1}\nWidać dopiero przy dwóch kopiach.
-{1}\nShows with one copy.
-	{1}\nWidać już przy jednej kopii.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nWidać dopiero przy dwóch kopiach.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nWidać dopiero przy dwóch kopiach.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nWidać już przy jednej kopii.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nWidać już przy jednej kopii.{2}
 Their details
 	Szczegóły
 Tone genes
 	Geny odcienia
+Coat effects
+	Efekty sierści
 their own
 	własne
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Jak wyraźny jest wzór cętkowanego stworzenia. Bez cętek go nie widać.
 in between
 	pośrednie
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Sierść ma drobne zalety i wady: wskaż gen powyżej, żeby o nich przeczytać. Z genem „Zwykła sierść” sierść tej rasy to tylko kolor, tak samo jak u potomstwa, które odziedziczy ten gen.
+none, only colours
+	żadne, tylko kolor
 White patches
 	Białe łaty
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Własne zasady
 Colour morphs more common than usual: {1}
 	Odmiany barwne częstsze niż zwykle: {1}
+Coats that are only colours
+	Sierść to tylko kolor
 Babies who live on milk alone
 	Niemowlęta żyjące na samym mleku
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Stworzenia mają dziwactwa
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Zaznaczone: stworzenia mają swoje małe zwyczaje: jedno szaleje za piłkami, inne nie znosi moknąć, jeszcze inne sprząta zabawki.\nNiektóre się z nimi rodzą, niektórym trafiają się przypadkiem, a niektóre nabywają je z tego, co przeżyją.\nNiezaznaczone: nikt nie działa według swoich, ale zostają w genach i są przekazywane potomstwu. Dla tego świata. Zobacz Pomoc > Dziwactwa.
+Coats have gifts and drawbacks
+	Sierść ma zalety i wady
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Zaznaczone: sierść to więcej niż kolor. Albinosy parzy mocne słońce, więc uczą się szukać cienia, melanistyczne stworzenia łatwo zwalczają choroby, a cętkowane trudno dostrzec wśród roślin.\nWszystko to jest łagodne i nikt nie umiera przez swoją sierść. Niezaznaczone: sierść to tylko kolor. Dla tego świata. Zobacz Pomoc > Rozmnażanie i jajka.
 Cryolab active in every world
 	Kriolab aktywny w każdym świecie
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Podpowiedzi przy obiektach
 Name what the hand rests on: a creature, or the kind of object
 	Nazywaj to, nad czym jest ręka: stworzenie lub rodzaj obiektu
+Colour-blind colours and marks
+	Kolory i znaki dla daltonistów
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Niebieski i pomarańczowy zamiast zielonego i czerwonego w zestawach, a przy kolorach znaki: + i -, strzałki, kreskowanie, przerywane pierścienie oraz symbole na wykresach i mapach. Pasuje do każdego rodzaju daltonizmu.\nDla każdego świata. Zobacz Pomoc > Kolory i znaki dla daltonistów.
 Rooms layer
 	Warstwa pomieszczeń
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Obrysowuje pomieszczenia, z których składa się świat: biało to pod ręką, jasnoniebiesko sąsiednie, a pomarańczowo resztę. Pokazuje, gdzie są podłogi i ściany, widoczne lub nie.\nZdjęcia i okno „Oczami stworzenia” jej nie pokazują.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Obrysowuje pomieszczenia, z których składa się świat: różowo to pod ręką, jasnoniebiesko sąsiednie, a żółto resztę. Pokazuje, gdzie są podłogi i ściany, widoczne lub nie.\nZdjęcia i okno „Oczami stworzenia” jej nie pokazują.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Zarazki
 Every strain
 	Wszystkie szczepy
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Zarazki wszystkich szczepów w każdym pomieszczeniu: trzymają je ciemne jaskinie, karmi gnijące jedzenie,\nzabija światło, przenikają przez drzwi; rozsiewają je chore stworzenia i grendele.\nNa mapie chore stworzenia mają przerywaną pomarańczową obwódkę
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Zarazki wszystkich szczepów w każdym pomieszczeniu: trzymają je ciemne jaskinie, karmi gnijące jedzenie,\nzabija światło, przenikają przez drzwi; rozsiewają je chore stworzenia i grendele.\nNa mapie chore stworzenia mają czerwoną obwódkę
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	tu do jedzenia: {1} ({2})
 {1} things to eat here ({2})
 	tu do jedzenia: {1} ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Pomarańczowe, kreskowane: w tej części świata co najwyżej dwie rzeczy do jedzenia.
 Red: two or fewer things to eat in that part of the world.
 	Czerwone: w tej części świata co najwyżej dwie rzeczy do jedzenia.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	w sumie razy: {1})
 Passed down by their parents. The Body page lists the genes.
 	Przekazane przez rodziców. Geny są wymienione na stronie Ciało.
+Coat trouble
+	Kłopoty z sierścią
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	To przez sierść. Przechodzi i nigdy nie zabija. Strona Ciało mówi, co daje każda sierść.
 Body temperature
 	Temperatura ciała
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Wysuszenie
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	Oddycha w wodzie i powietrzu, ale na lądzie wysycha: po trzech dniach całkiem, i mdleje.\nStaw, morze, powódź lub deszcz od razu je nawilżają; picie lub kałuża trochę pomagają.
+The longer, the stronger the need. Striped: urgent.
+	Im dłuższy pasek, tym silniejsza potrzeba. Kreskowany: pilna.
 The longer and redder the bar, the stronger the need.
 	Im dłuższy i czerwieńszy pasek, tym silniejsza potrzeba.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Cechy
 Inherited weakness
 	Dziedziczna słabość
+Albino, out of the daylight
+	Albinos, poza światłem dnia
 Brain's age
 	Wiek mózgu
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Nosi recesywne: {1}. Nie widać ich, ale potomstwo może je pokazać.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Jedna kopia genu recesywnego się nie ujawnia. Dwaj nosiciele mają mniej więcej jedno niemowlę na cztery z tą cechą,\na nosiciel ze stworzeniem, które ją pokazuje, mniej więcej jedno na dwa.
+They are hard of hearing.
+	Niedosłyszy.
+They have learned to keep out of strong sun.
+	Umie już unikać mocnego słońca.
+They are learning to keep out of strong sun.
+	Uczy się unikać mocnego słońca.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Zwykła sierść: przez jeden z genów sierść to tylko kolor, bez zalet i wad.
 Tint: none, the usual colour genes.
 	Zabarwienie: brak, zwykłe geny koloru.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	Obniż o 10 warstw
 Lower 50 layers
 	Obniż o 50 warstw
+Lock position (locked)
+	Zablokuj położenie (zablokowane)
+Lock position (free)
+	Zablokuj położenie (wolne)
+Gravity toggle (it stays where you let go)
+	Przełącz grawitację (zostaje tam, gdzie puścisz)
+Gravity toggle (it falls when you let go)
+	Przełącz grawitację (spada, gdy puścisz)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	staje w obronie stworzenia {1}
 to nurse
 	żeby napić się mleka
+shade from the sun
+	żeby schować się w cieniu
 a quirk of theirs: {1}
 	dziwactwo: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	dostało od ciebie klapsa, gdy to robiło
 you tickled them while they did it
 	dostało od ciebie łaskotki, gdy to robiło
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(pod paskiem: niebieska strzałka w dół to spadek, pomarańczowa w górę wzrost)
 (under the bar: green eased, red grew)
 	(pod paskiem: zielone to spadek, czerwone wzrost)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Niczego jeszcze nie nauczyło się z doświadczenia.
 (by themselves)
 	(samodzielnie)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Czego oczekuje po każdym w porównaniu ze zwykłym skutkiem: niebieskie z + lepiej, pomarańczowe z - gorzej. Wielkość kropki: jak często.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Czego oczekuje po każdym w porównaniu ze zwykłym skutkiem: zielone lepiej, czerwone gorzej. Wielkość kropki: jak często.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Obwódka: stworzenie dostało za to od ciebie łaskotki (niebieska, ciągła) albo klapsa (pomarańczowa, przerywana).
 A ring: you have tickled (green) or slapped (red) them for it.
 	Obwódka: stworzenie dostało za to od ciebie łaskotki (zielona) albo klapsa (czerwona).
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	Ręka to ty: to, co czujesz do stworzenia {1}, zależy od ciebie.
 Click to select {1}
 	Kliknij, aby wybrać: {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Bliżej środka: większa sympatia; na obwodzie: brak spotkania. Linia: bliższa połowa to uczucia stworzenia {1}, dalsza to uczucia drugiej strony; niebieski: lubi, pomarańczowy: nie lubi, grubsza: lepsza znajomość. Ciągły pierścień zewnętrzny: partner; przerywany: budzi strach. Imiona widać przy partnerach, budzących strach i najbardziej lubianych; najedź na inny punkt, aby zobaczyć, kto to. Ręka na dole to ty. Kółko lub uszczypnięcie: powiększenie; przeciąganie: przesuwanie.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Bliżej środka: większa sympatia; na obwodzie: brak spotkania. Linia: bliższa połowa to uczucia stworzenia {1}, dalsza to uczucia drugiej strony; niebieski: lubi, pomarańczowy: nie lubi, grubsza: lepsza znajomość. Różowy pierścień: partner; fioletowy: budzi strach. Imiona widać przy partnerach, budzących strach i najbardziej lubianych; najedź na inny punkt, aby zobaczyć, kto to. Ręka na dole to ty. Kółko lub uszczypnięcie: powiększenie; przeciąganie: przesuwanie.
 They feel

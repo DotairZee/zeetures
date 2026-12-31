@@ -1553,6 +1553,26 @@ Dyed in the Wool
 	Läpivärjätty
 A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.
 	Kuoriutuu yksivärinen vauva: kauttaaltaan yksi luonnollinen sävy, kärjistä tummempi ja vatsasta vaaleampi.
+Made in the Shade
+	Varjossa on hyvä olla
+A creature who burns in the sun finds their way to shade.
+	Auringossa palava olento löytää tiensä varjoon.
+Hidden in Plain Sight
+	Piilossa kaikkien silmien edessä
+A grendel close by fails to notice a creature because of their coat.
+	Lähellä oleva grendel ei huomaa olentoa turkin ansiosta.
+A Light in the Dark
+	Valo pimeässä
+A starfreckled creature's glow comforts someone who is frightened.
+	Tähtipisamaisen olennon hehku lohduttaa jotakuta, joka on peloissaan.
+All That Glitters
+	Kaikki, mikä kiiltää
+A golden creature whose coat had dulled shines again.
+	Kultainen olento, jonka turkki oli himmennyt, loistaa taas.
+Dark Horse
+	Musta hevonen
+A dusky or melanistic creature gets over an illness.
+	Tummahko tai melanistinen olento paranee sairaudesta.
 A Shade of Their Own
 	Oma sävynsä
 A baby hatches clearly tinted by their colour genes.
@@ -2246,6 +2266,42 @@ she is not fertile
 he is not fertile
 	uros ei ole hedelmällinen
 
+# src/openc2e/creatures/CoatEffects.cpp
+They see less far in bright daylight, and strong sun makes them sore until they learn to find shade. At dusk, at night, and in caves they are lively.
+	Ei näe kirkkaassa päivänvalossa yhtä kauas, ja voimakas aurinko polttaa ihon araksi, kunnes hän oppii etsimään varjoa. Hämärässä, öisin ja luolissa hän on virkeä.
+They feel the heat sooner. They keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky one has half of all this.
+	Tuntee kuumuuden aiemmin. Pysyy lämpimänä kylmässä, sairastuu harvemmin ja paranee nopeammin. Tummahkolla kaikkea tätä on puolet.
+They are calmer, and quicker to grow fond of the hand. One with a white face may be hard of hearing, and miss some of what is said.
+	On rauhallisempi ja kiintyy käteen nopeammin. Valkokasvoinen voi olla huonokuuloinen, ja osa puheesta voi jäädä kuulematta.
+They catch the sun a little. Blows and falls hurt them less.
+	Palaa hieman auringossa. Iskut ja putoamiset satuttavat vähemmän.
+Mates find them attractive while they are well. When they are ill or very hungry, their gold dulls.
+	Viehättää kumppaneita, kun voi hyvin. Kun hän on sairas tai hyvin nälkäinen, kulta himmenee.
+They keep cooler in the heat. Grendels notice them from further away.
+	Pysyy helteessä viileämpänä. Grendelit huomaavat hänet kauempaa.
+Grendels hardly see them by water and rock. Mates notice them a little less too.
+	Grendelit tuskin näkevät häntä veden ja kallion luona. Kumppanitkin huomaavat hänet hieman huonommin.
+Grendels hardly see them among plants while they keep still.
+	Grendelit tuskin näkevät häntä kasvien seassa, kun hän pysyy paikallaan.
+Their light comforts others in the dark, and draws fish and insects. They cannot hide at night: grendels notice them from further away.
+	Valo lohduttaa muita pimeässä ja houkuttelee kaloja ja hyönteisiä. Yöllä hän ei voi piiloutua: grendelit huomaavat hänet kauempaa.
+the daylight dazzles them, so they see less far.
+	päivänvalo häikäisee, joten hän ei näe yhtä kauas.
+their dark coat makes them hotter here.
+	tumma turkki tekee hänen olostaan täällä kuumemman.
+their gold has dulled: they are ill or very hungry, and mates can tell.
+	kulta on himmennyt: hän on sairas tai hyvin nälkäinen, ja kumppanit huomaavat sen.
+a grendel far off noticed their pale coat.
+	kaukana oleva grendel huomasi vaalean turkin.
+a grendel far off noticed their lights.
+	kaukana oleva grendel huomasi hänen valonsa.
+they are hard of hearing, and missed something that was said.
+	hän on huonokuuloinen, ja jotain sanottua jäi kuulematta.
+the sun has made them sore. They are still learning to find shade: carry them to some if you like.
+	aurinko on polttanut ihon araksi. Hän opettelee vielä etsimään varjoa: kanna hänet varjoon, jos haluat.
+the sun has made them sore. They know to look for shade.
+	aurinko on polttanut ihon araksi. Hän osaa etsiä varjoa.
+
 # src/openc2e/creatures/Collective.cpp
 where are you all?
 	missä te kaikki olette?
@@ -2769,6 +2825,10 @@ Red tone
 	Punainen sävy
 Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.
 	Näkyy vain yksivärisessä turkissa. Kaksi kopiota lämmittää sävyn: mustasta ruoste, suklaasta kellanruskea, liuskeesta kerma, tuhkasta hiekka.
+Plain coat
+	Tavallinen turkki
+Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.
+	Turkki on vain väri: se ei tuo mitään niistä eduista ja haitoista, joita turkilla voi olla. Yksi kopio riittää.
 Rich milk
 	Ravitseva maito
 How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.
@@ -4257,6 +4317,8 @@ own-trail is every creature's own scent, not one to name
 	own-trail on jokaisen olennon oma tuoksu, ei nimettävä
 
 # src/openc2e/creatures/SkeletalCreature.cpp
+Gold gone dull: ill or very hungry
+	Kulta himmennyt: sairas tai hyvin nälkäinen
 Scorched by lightning: sooty and browned for a while
 	Salaman kärventämä: hetken noessa ja ruskistunut
 Glowing from lightning: violet lightning patterns on the body for a night
@@ -5293,14 +5355,20 @@ In 100
 	Sadasta
 Each copy, in 100
 	Kopio, sadasta
-{1}\nNeeds two copies to show.
-	{1}\nNäkyy vain kahtena kopiona.
-{1}\nShows with one copy.
-	{1}\nNäkyy yhtenä kopiona.
+{1}\nNeeds two copies to show.\n{2}
+	{1}\nNäkyy vain kahtena kopiona.\n{2}
+{1}\nNeeds two copies to show.{2}
+	{1}\nNäkyy vain kahtena kopiona.{2}
+{1}\nShows with one copy.\n{2}
+	{1}\nNäkyy yhtenä kopiona.\n{2}
+{1}\nShows with one copy.{2}
+	{1}\nNäkyy yhtenä kopiona.{2}
 Their details
 	Yksityiskohdat
 Tone genes
 	Sävygeenit
+Coat effects
+	Turkin vaikutukset
 their own
 	oma
 any, as in the game
@@ -5327,6 +5395,10 @@ How bold a speckled creature's print is. Unseen without it.
 	Kuinka voimakas pilkullisen olennon kuviointi on. Ei näy ilman sitä.
 in between
 	siltä väliltä
+Coats bring mild gifts and drawbacks: point at a gene above to read them. With the Plain coat gene, this breed's coats are only colours, and so are those of any young who inherit it.
+	Turkit tuovat lieviä etuja ja haittoja: osoita yllä olevaa geeniä, niin voit lukea ne. Kun rodulla on geeni Tavallinen turkki, sen turkit ovat vain värejä, ja niin ovat myös geenin perivien jälkeläisten turkit.
+none, only colours
+	ei mitään, vain värejä
 White patches
 	Valkoiset läikät
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
@@ -5557,6 +5629,8 @@ Rules of their own
 	Omat säännöt
 Colour morphs more common than usual: {1}
 	Tavallista yleisemmät värimuunnokset: {1}
+Coats that are only colours
+	Turkit, jotka ovat vain värejä
 Babies who live on milk alone
 	Vauvat, jotka elävät pelkällä maidolla
 Hungry babies look for milk
@@ -9765,6 +9839,10 @@ Creatures have quirks
 	Olennoilla on oikkuja
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 	Rastitettuna: olennoilla on pieniä omia tapojaan. Joku on pallohullu, joku inhoaa kastumista, joku siivoaa lelut pois.\nOsa syntyy niiden kanssa, osa saa niitä sattumalta ja osa oppii ne kokemustensa myötä.\nRastittamatta: kukaan ei toimi oikkujensa mukaan, mutta ne säilyvät geeneissä ja periytyvät. Koskee tätä maailmaa. Katso Ohje > Oikut.
+Coats have gifts and drawbacks
+	Turkeilla on etuja ja haittoja
+Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.
+	Rastitettuna: turkki on enemmän kuin väri. Albiinojen iho palaa voimakkaassa auringossa araksi, ja he oppivat etsimään varjoa, melanistiset olennot toipuvat sairauksista nopeasti ja pilkullisia on vaikea erottaa kasvien seasta.\nKaikki tämä on lievää, eikä kukaan kuole turkkiinsa. Rastittamatta: turkit ovat vain värejä. Tälle maailmalle. Katso Ohje > Lisääntyminen ja munat.
 Cryolab active in every world
 	Kryolabra käytössä joka maailmassa
 You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.
@@ -10019,8 +10097,14 @@ Tooltips for objects
 	Objektien vihjetekstit
 Name what the hand rests on: a creature, or the kind of object
 	Nimeä se, minkä päällä käsi on: olento tai objektin laji
+Colour-blind colours and marks
+	Värit ja merkit värisokeille
+Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
+	Sininen ja oranssi vihreän ja punaisen tilalla pakeissa sekä merkkejä värien vieressä: + ja -, nuolia, raitoja, katkonaisia renkaita ja symboleja kaavioissa ja kartoissa. Sopii kaikenlaiseen värisokeuteen.\nKaikille maailmoille. Katso Ohje > Värit ja merkit värisokeille.
 Rooms layer
 	Huonetaso
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
+	Piirtää maailman huoneiden ääriviivat: käden alla oleva valkoisella, siihen liittyvät vaaleansinisellä ja muut oranssilla. Näin näkee, missä lattiat ja seinät ovat, näkyivätpä ne tai eivät.\nValokuvat ja Olentonäkymä jättävät ne pois.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 	Piirtää maailman huoneiden ääriviivat: käden alla oleva vaaleanpunaisella, siihen liittyvät vaaleansinisellä ja muut keltaisella. Näin näkee, missä lattiat ja seinät ovat, näkyivätpä ne tai eivät.\nValokuvat ja Olentonäkymä jättävät ne pois.
 Full screen (F12)
@@ -10605,6 +10689,8 @@ Germs
 	Pöpöt
 Every strain
 	Kaikki kannat
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
+	Kaikkien kantojen pöpöt kussakin huoneessa: pimeät luolat säilyttävät niitä, mätänevä ruoka ruokkii niitä,\nvalo tappaa ne ja ne valuvat oviaukoista; sairaat olennot ja grendelit levittävät niitä.\nKartalla sairaat olennot on ympyröity oranssilla, katkonaisella renkaalla
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 	Kaikkien kantojen pöpöt kussakin huoneessa: pimeät luolat säilyttävät niitä, mätänevä ruoka ruokkii niitä,\nvalo tappaa ne ja ne valuvat oviaukoista; sairaat olennot ja grendelit levittävät niitä.\nKartalla sairaat olennot on ympyröity punaisella
 {1}: antigen {2#}; lives on in dark caves
@@ -10717,6 +10803,8 @@ Food to eat: {1#}. Where it is, west to east:
 	{1} syötävä asia täällä ({2})
 {1} things to eat here ({2})
 	{1} syötävää asiaa täällä ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
+	Oranssi ja raidallinen: enintään kaksi syötävää asiaa siinä maailman osassa.
 Red: two or fewer things to eat in that part of the world.
 	Punainen: enintään kaksi syötävää asiaa siinä maailman osassa.
 When eaten
@@ -11293,6 +11381,10 @@ just now
 	yhteensä {1} kertaa)
 Passed down by their parents. The Body page lists the genes.
 	Peritty vanhemmilta. Geenit on lueteltu Vartalo-sivulla.
+Coat trouble
+	Turkin aiheuttama vaiva
+Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+	Tämä johtuu turkista. Se menee ohi eikä koskaan tapa. Vartalo-sivu kertoo, mitä kukin turkki tekee.
 Body temperature
 	Ruumiinlämpö
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -11333,6 +11425,8 @@ Dryness
 	Kuivuus
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 	He hengittävät vettä ja ilmaa, mutta kuivuvat maalla: kolmessa päivässä täysin kuiviksi, jolloin he pyörtyvät.\nLampi, meri, tulva tai sade kastelee heidät heti taas; juoma tai sadelätäkkö auttaa hieman.
+The longer, the stronger the need. Striped: urgent.
+	Mitä pidempi, sitä voimakkaampi tarve. Raidallinen: kiireellinen.
 The longer and redder the bar, the stronger the need.
 	Mitä pidempi ja punaisempi palkki, sitä voimakkaampi tarve.
 How illness works, and how medicines help:
@@ -11355,6 +11449,8 @@ Traits
 	Piirteet
 Inherited weakness
 	Perinnöllinen heikkous
+Albino, out of the daylight
+	Albiino, poissa päivänvalosta
 Brain's age
 	Aivojen ikä
 Wind at their back
@@ -11399,6 +11495,14 @@ Carries recessive {1}: unseen, but their young may show them.
 	Kantaa resessiivisinä: {1}. Eivät näy hänessä, mutta voivat näkyä jälkeläisissä.
 One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.
 	Resessiivisen geenin yksi kopio ei näy. Kahden kantajan vauvoista noin yhdellä neljästä se näkyy,\nja kantajan ja sitä näyttävän olennon vauvoista noin yhdellä kahdesta.
+They are hard of hearing.
+	Hän on huonokuuloinen.
+They have learned to keep out of strong sun.
+	Hän on oppinut pysymään poissa voimakkaasta auringosta.
+They are learning to keep out of strong sun.
+	Hän opettelee pysymään poissa voimakkaasta auringosta.
+Plain coat: a gene of theirs makes their coat only a colour, without gifts or drawbacks.
+	Tavallinen turkki: tämä geeni tekee turkista pelkän värin, jolla ei ole etuja eikä haittoja.
 Tint: none, the usual colour genes.
 	Sävytys: ei ole, tavalliset värigeenit.
 Tint: too slight to see.
@@ -11637,6 +11741,14 @@ Lower 10 layers
 	Laske 10 tasoa
 Lower 50 layers
 	Laske 50 tasoa
+Lock position (locked)
+	Lukitse paikka (lukittu)
+Lock position (free)
+	Lukitse paikka (vapaa)
+Gravity toggle (it stays where you let go)
+	Painovoima päälle/pois (jää siihen, mihin päästät)
+Gravity toggle (it falls when you let go)
+	Painovoima päälle/pois (putoaa, kun päästät)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -11801,6 +11913,8 @@ standing up for {1}
 	puolustaa: {1}
 to nurse
 	imemään maitoa
+shade from the sun
+	varjoa auringolta
 a quirk of theirs: {1}
 	oma oikku: {1}
 something they feel like doing
@@ -11875,6 +11989,8 @@ you slapped them while they did it
 	läpsäytit häntä, kun hän teki sitä
 you tickled them while they did it
 	kutitit häntä, kun hän teki sitä
+(under the bar: a blue arrow down, eased; an orange arrow up, grew)
+	(palkin alla: sininen nuoli alas, helpotti; oranssi nuoli ylös, kasvoi)
 (under the bar: green eased, red grew)
 	(palkin alla: vihreä helpotti, punainen kasvoi)
 They have not weighed it up yet.
@@ -11963,8 +12079,12 @@ They have not learned anything from experience yet.
 	Hän ei ole vielä oppinut mitään kokemuksesta.
 (by themselves)
 	(itsekseen)
+What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
+	Mitä hän odottaa kustakin verrattuna tavalliseen tulokseensa: sininen + parempi, oranssi - huonompi. Pisteen koko: kuinka usein.
 What they expect from each, against their usual result: green better, red worse. Dot size: how often.
 	Mitä hän odottaa kustakin verrattuna tavalliseen tulokseensa: vihreä parempi, punainen huonompi. Pisteen koko: kuinka usein.
+A ring: you have tickled (blue, whole) or slapped (orange, broken) them for it.
+	Rengas: olet kutittanut (sininen, kokonainen) tai läpsäyttänyt (oranssi, katkonainen) häntä siitä.
 A ring: you have tickled (green) or slapped (red) them for it.
 	Rengas: olet kutittanut (vihreä) tai läpsäyttänyt (punainen) häntä siitä.
 {1} {2}: done {3} time
@@ -12875,6 +12995,8 @@ The hand is you: how you feel about {1} is up to you.
 	Käsi olet sinä: omat tunteesi päätät itse (kohde: {1}).
 Click to select {1}
 	Valitse klikkaamalla: {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
+	Lähempänä: pidetympi; kehällä: ei tavattu. Viiva: lähipuoliskossa tunne ({1}), kaukopuoliskossa toisen; sininen pitäminen, oranssi vastenmielisyys, paksumpi tutumpi. Kokonainen ulkorengas: kumppani; katkonainen rengas: pelätty. Nimet näkyvät kumppaneille, pelätyille ja pidetyimmille; osoita muuta nähdäksesi, kuka hän on. Alareunan käsi olet sinä. Zoomaa rullalla tai nipistämällä, siirrä raahaamalla.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 	Lähempänä: pidetympi; kehällä: ei tavattu. Viiva: lähipuoliskossa tunne ({1}), kaukopuoliskossa toisen; sininen pitäminen, oranssi vastenmielisyys, paksumpi tutumpi. Vaaleanpunainen rengas: kumppani; violetti: pelätty. Nimet näkyvät kumppaneille, pelätyille ja pidetyimmille; osoita muuta nähdäksesi, kuka hän on. Alareunan käsi olet sinä. Zoomaa rullalla tai nipistämällä, siirrä raahaamalla.
 They feel
