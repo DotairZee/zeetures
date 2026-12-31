@@ -574,6 +574,8 @@ bool Catalogue::load(std::string_view file, std::vector<std::string>* errors) {
 			m_name = std::string(l.substr(6));
 			continue;
 		}
+		if (m_size == 0 && l.substr(0, 11) == "direction: ") // (UiLanguage.cpp reads it)
+			continue;
 		if (m_size == 0 && l.substr(0, 9) == "plurals: ") {
 			m->rule = std::string(l.substr(9));
 			continue;

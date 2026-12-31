@@ -4608,6 +4608,21 @@ static int InputTextMenuDraw(ImGuiID popup_id, const ImGuiInputTextState* state,
     return chosen;
 }
 
+// [ZEETURES] whether the first letter or digit of a text is of a left-to-right alphabet
+static bool StartsLeftToRight(const char* s)
+{
+    while (s && *s)
+    {
+        unsigned int c = 0;
+        s += ImMax(1, ImTextCharFromUtf8(&c, s, NULL));
+        if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= 0xC0 && c < 0x590) || (c >= 0x900 && c < 0x2000) || (c >= 0x2E80 && c < 0xFB00))
+            return true;
+        if ((c >= 0x590 && c < 0x900) || (c >= 0xFB1D && c < 0xFF00))
+            return false;
+    }
+    return false;
+}
+
 // Edit a string of text
 // - buf_size account for the zero-terminator, so a buf_size of 6 can hold "Hello" but not "Hello!".
 //   This is so we can easily call InputText() on static arrays using ARRAYSIZE() and to match
@@ -4913,7 +4928,9 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
         g.ActiveIdAllowOverlap = !io.MouseDown[0];
 
         // Edit in progress
-        const float mouse_x = (io.MousePos.x - frame_bb.Min.x - style.FramePadding.x) + state->Scroll.x;
+        const bool kept = g_Mirrored && StartsLeftToRight(state->TextA.Data); // [ZEETURES]
+        const float mouse_px = kept && window->DrawList != NULL && IsMirroredHere(window->DrawList) ? frame_bb.Min.x * 2.0f + inner_size.x - io.MousePos.x : io.MousePos.x;
+        const float mouse_x = (mouse_px - frame_bb.Min.x - style.FramePadding.x) + state->Scroll.x;
         const float mouse_y = (is_multiline ? (io.MousePos.y - draw_window->DC.CursorPos.y) : (g.FontSize * 0.5f));
 
         if (select_all)
@@ -5055,8 +5072,9 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
 
         // FIXME: Should use more Shortcut() and reduce IsKeyPressed()+SetKeyOwner(), but requires modifiers combination to be taken account of.
         // FIXME-OSX: Missing support for Alt(option)+Right/Left = go to end of line, or next line if already in end of line.
-        if (IsKeyPressed(ImGuiKey_LeftArrow))                        { state->OnKeyPressed((is_startend_key_down ? STB_TEXTEDIT_K_LINESTART : is_wordmove_key_down ? STB_TEXTEDIT_K_WORDLEFT : STB_TEXTEDIT_K_LEFT) | k_mask); }
-        else if (IsKeyPressed(ImGuiKey_RightArrow))                  { state->OnKeyPressed((is_startend_key_down ? STB_TEXTEDIT_K_LINEEND : is_wordmove_key_down ? STB_TEXTEDIT_K_WORDRIGHT : STB_TEXTEDIT_K_RIGHT) | k_mask); }
+        const bool from_right = g_Mirrored && !StartsLeftToRight(state->TextA.Data); // [ZEETURES] (the arrow keys go where they point)
+        if (IsKeyPressed(from_right ? ImGuiKey_RightArrow : ImGuiKey_LeftArrow)) { state->OnKeyPressed((is_startend_key_down ? STB_TEXTEDIT_K_LINESTART : is_wordmove_key_down ? STB_TEXTEDIT_K_WORDLEFT : STB_TEXTEDIT_K_LEFT) | k_mask); }
+        else if (IsKeyPressed(from_right ? ImGuiKey_LeftArrow : ImGuiKey_RightArrow)) { state->OnKeyPressed((is_startend_key_down ? STB_TEXTEDIT_K_LINEEND : is_wordmove_key_down ? STB_TEXTEDIT_K_WORDRIGHT : STB_TEXTEDIT_K_RIGHT) | k_mask); }
         else if (IsKeyPressed(ImGuiKey_UpArrow) && is_multiline)     { if (io.KeyCtrl) SetScrollY(draw_window, ImMax(draw_window->Scroll.y - g.FontSize, 0.0f)); else state->OnKeyPressed((is_startend_key_down ? STB_TEXTEDIT_K_TEXTSTART : STB_TEXTEDIT_K_UP) | k_mask); }
         else if (IsKeyPressed(ImGuiKey_DownArrow) && is_multiline)   { if (io.KeyCtrl) SetScrollY(draw_window, ImMin(draw_window->Scroll.y + g.FontSize, GetScrollMaxY())); else state->OnKeyPressed((is_startend_key_down ? STB_TEXTEDIT_K_TEXTEND : STB_TEXTEDIT_K_DOWN) | k_mask); }
         else if (IsKeyPressed(ImGuiKey_PageUp) && is_multiline)      { state->OnKeyPressed(STB_TEXTEDIT_K_PGUP | k_mask); scroll_y -= row_count_per_page * g.FontSize; }
@@ -5392,6 +5410,9 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
         PassText(&buf_display, &buf_display_end); // [ZEETURES]
     }
     g_TextAsIs++; // [ZEETURES] (what the player types is shown as it is)
+    KeepLeftToRight kept_text;
+    if (g_Mirrored && !is_displaying_hint && StartsLeftToRight(buf_display))
+        kept_text.Begin(draw_window->DrawList, frame_bb.Min.x, frame_bb.Min.x + inner_size.x, false);
 
     // Render text. We currently only render selection when the widget is active or while scrolling.
     // FIXME: We could remove the '&& render_cursor' to keep rendering selection when inactive.
@@ -5601,7 +5622,8 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
         }
     }
 
-    g_TextAsIs--; // [ZEETURES]
+    kept_text.End(); // [ZEETURES]
+    g_TextAsIs--;
     if (is_password && !is_displaying_hint)
         PopFont();
 

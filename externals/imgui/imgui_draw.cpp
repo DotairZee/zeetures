@@ -1715,7 +1715,10 @@ void ImDrawList::AddImage(ImTextureID user_texture_id, const ImVec2& p_min, cons
         PushTextureID(user_texture_id);
 
     PrimReserve(6, 4);
-    PrimRectUV(p_min, p_max, uv_min, uv_max, col);
+    if (ImGui::IsMirroredHere(this)) // [ZEETURES]
+        PrimRectUV(p_min, p_max, ImVec2(uv_max.x, uv_min.y), ImVec2(uv_min.x, uv_max.y), col);
+    else
+        PrimRectUV(p_min, p_max, uv_min, uv_max, col);
 
     if (push_texture_id)
         PopTextureID();
@@ -1757,7 +1760,10 @@ void ImDrawList::AddImageRounded(ImTextureID user_texture_id, const ImVec2& p_mi
     PathRect(p_min, p_max, rounding, flags);
     PathFillConvex(col);
     int vert_end_idx = VtxBuffer.Size;
-    ImGui::ShadeVertsLinearUV(this, vert_start_idx, vert_end_idx, p_min, p_max, uv_min, uv_max, true);
+    if (ImGui::IsMirroredHere(this)) // [ZEETURES]
+        ImGui::ShadeVertsLinearUV(this, vert_start_idx, vert_end_idx, p_min, p_max, ImVec2(uv_max.x, uv_min.y), ImVec2(uv_min.x, uv_max.y), true);
+    else
+        ImGui::ShadeVertsLinearUV(this, vert_start_idx, vert_end_idx, p_min, p_max, uv_min, uv_max, true);
 
     if (push_texture_id)
         PopTextureID();
@@ -4153,7 +4159,8 @@ void ImFont::RenderChar(ImDrawList* draw_list, float size, const ImVec2& pos, Im
     float x = IM_TRUNC(pos.x);
     float y = IM_TRUNC(pos.y);
     draw_list->PrimReserve(6, 4);
-    draw_list->PrimRectUV(ImVec2(x + glyph->X0 * scale, y + glyph->Y0 * scale), ImVec2(x + glyph->X1 * scale, y + glyph->Y1 * scale), ImVec2(glyph->U0, glyph->V0), ImVec2(glyph->U1, glyph->V1), col);
+    const bool turned = ImGui::IsMirroredHere(draw_list); // [ZEETURES]
+    draw_list->PrimRectUV(ImVec2(x + glyph->X0 * scale, y + glyph->Y0 * scale), ImVec2(x + glyph->X1 * scale, y + glyph->Y1 * scale), ImVec2(turned ? glyph->U1 : glyph->U0, glyph->V0), ImVec2(turned ? glyph->U0 : glyph->U1, glyph->V1), col);
 }
 
 // Note: as with every ImDrawList drawing function, this expects that the font atlas texture is bound.
@@ -4170,6 +4177,39 @@ void ImFont::RenderText(ImDrawList* draw_list, float size, const ImVec2& pos, Im
 
     const float scale = size / FontSize;
     const float line_height = FontSize * scale;
+
+    // [ZEETURES] each line in the order its letters are laid
+    const bool turned = ImGui::IsMirroredHere(draw_list);
+    static bool in_line = false;
+    if (ImGui::g_Mirrored && ImGui::g_TextLine && !in_line)
+    {
+        in_line = true;
+        for (const char* s = text_begin; s < text_end && y <= clip_rect.w; y += line_height)
+        {
+            const char* line_end = (const char*)memchr(s, '\n', text_end - s);
+            if (line_end == NULL)
+                line_end = text_end;
+            const char* eol = line_end;
+            if (wrap_width > 0.0f)
+                eol = CalcWordWrapPositionA(scale, s, line_end, wrap_width);
+            if (eol == s && eol < line_end)
+            {
+                unsigned int c;
+                eol = ImMin(line_end, s + ImMax(1, ImTextCharFromUtf8(&c, s, line_end)));
+            }
+            if (y + line_height >= clip_rect.y && eol > s)
+            {
+                const char* line = s;
+                const char* laid_end = eol;
+                ImGui::g_TextLine(&line, &laid_end, !turned);
+                RenderText(draw_list, size, ImVec2(x, y), col, clip_rect, line, laid_end, 0.0f, cpu_fine_clip);
+            }
+            s = eol < line_end ? CalcWordWrapNextLineStartA(eol, text_end) : ImMin(line_end + 1, text_end);
+        }
+        in_line = false;
+        return;
+    }
+
     const float origin_x = x;
     const bool word_wrap_enabled = (wrap_width > 0.0f);
 
@@ -4314,6 +4354,9 @@ void ImFont::RenderText(ImDrawList* draw_list, float size, const ImVec2& pos, Im
                     }
                 }
 
+                if (turned) // [ZEETURES]
+                    ImSwap(u1, u2);
+
                 // Support for untinted glyphs
                 ImU32 glyph_col = glyph->Colored ? col_untinted : col;
 
@@ -4399,6 +4442,7 @@ void ImGui::RenderBullet(ImDrawList* draw_list, ImVec2 pos, ImU32 col)
 
 void ImGui::RenderCheckMark(ImDrawList* draw_list, ImVec2 pos, ImU32 col, float sz)
 {
+    KeepLeftToRight kept(draw_list, pos.x, pos.x + sz, false); // [ZEETURES]
     float thickness = ImMax(sz / 5.0f, 1.0f);
     sz -= thickness * 0.5f;
     pos += ImVec2(thickness * 0.25f, thickness * 0.25f);

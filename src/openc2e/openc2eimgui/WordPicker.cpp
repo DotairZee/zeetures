@@ -1,6 +1,7 @@
 // The teaching computers' word list (WordPicker.h).
 
 #include "WordPicker.h"
+#include "ImGuiUtils.h"
 
 #include "Blackboard.h"
 #include "Camera.h"
@@ -110,7 +111,7 @@ void DrawWordPicker() {
 		}
 	}
 	if (s_has_at && engine.camera)
-		ImGui::SetNextWindowPos(ImVec2((s_wx - engine.camera->getX()) * engine.zoom + 8, (s_wy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop() + 8));
+		ImGui::SetNextWindowPos(ImVec2(ImGuiUtils::WindowX((s_wx - engine.camera->getX()) * engine.zoom) + 8, (s_wy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop() + 8));
 	if (!ImGui::BeginPopup("TeachingComputerWords"))
 		return;
 	auto* b = dynamic_cast<Blackboard*>(s_machine.get());

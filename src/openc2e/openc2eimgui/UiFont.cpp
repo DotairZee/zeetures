@@ -241,6 +241,10 @@ void UiFontNeedAll(std::string_view utf8) {
 }
 
 std::string UiShown(const std::string& utf8) {
+	if (ImGui::g_Mirrored) { // (each line is put in order where it is drawn)
+		UiFontNeed(PixelText::encode(PixelText::joined(PixelText::decode(utf8))));
+		return utf8;
+	}
 	std::string shown = PixelText::encode(PixelText::visualOrder(PixelText::decode(utf8)));
 	UiFontNeed(shown);
 	return shown;

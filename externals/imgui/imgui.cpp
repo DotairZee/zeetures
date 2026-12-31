@@ -3627,6 +3627,69 @@ int ImGui::g_TextAsIs = 0;
 ImGui::TextCutFn ImGui::g_TextCut = NULL;
 ImGui::TextDrawnFn ImGui::g_TextDrawn = NULL;
 ImGui::ItemPlacedFn ImGui::g_ItemPlaced = NULL;
+bool ImGui::g_Mirrored = false;
+ImGui::TextLineFn ImGui::g_TextLine = NULL;
+static ImGui::KeepLeftToRight* g_Kept = NULL;
+
+static void TurnMouse(float sum)
+{
+    ImGuiIO& io = ImGui::GetIO();
+    if (ImGui::IsMousePosValid(&io.MousePos))
+        io.MousePos.x = sum - io.MousePos.x;
+    if (ImGui::IsMousePosValid(&io.MousePosPrev))
+        io.MousePosPrev.x = sum - io.MousePosPrev.x;
+    io.MouseDelta.x = -io.MouseDelta.x;
+    for (ImVec2& p : io.MouseClickedPos)
+        p.x = sum - p.x;
+}
+
+void ImGui::KeepLeftToRight::Begin(ImDrawList* list, float x0, float x1, bool with_mouse)
+{
+    if (!g_Mirrored || g_Kept)
+        return;
+    g_Kept = this;
+    List = list;
+    Start = list->VtxBuffer.Size;
+    Sum = x0 + x1;
+    Mouse = with_mouse;
+    if (Mouse)
+        TurnMouse(Sum);
+}
+
+ImGui::KeepLeftToRight::KeepLeftToRight(float x0, float x1, bool on)
+{
+    if (on && g_Mirrored)
+        Begin(GetWindowDrawList(), x0, x1, true);
+}
+
+ImGui::KeepLeftToRight::KeepLeftToRight(ImDrawList* list, float x0, float x1, bool with_mouse)
+{
+    Begin(list, x0, x1, with_mouse);
+}
+
+void ImGui::KeepLeftToRight::End()
+{
+    if (g_Kept != this)
+        return;
+    g_Kept = NULL;
+    for (int i = Start; i < List->VtxBuffer.Size; i++)
+        List->VtxBuffer[i].pos.x = Sum - List->VtxBuffer[i].pos.x;
+    if (Mouse)
+        TurnMouse(Sum);
+}
+
+bool ImGui::IsMirroredHere(const ImDrawList* list)
+{
+    return g_Mirrored && !(g_Kept && g_Kept->List == list);
+}
+
+ImVec2 ImGui::ScreenMousePos()
+{
+    ImVec2 p = GetIO().MousePos;
+    if (g_Kept && g_Kept->Mouse && IsMousePosValid(&p))
+        p.x = g_Kept->Sum - p.x;
+    return p;
+}
 
 const char* ImGui::FindRenderedTextEnd(const char* text, const char* text_end)
 {
@@ -6013,6 +6076,21 @@ void ImGui::Render()
         for (ImDrawList* draw_list : draw_data->CmdLists)
             draw_list->_PopUnusedDrawCmd();
 
+        if (g_Mirrored) // [ZEETURES]
+        {
+            const float sum = draw_data->DisplayPos.x * 2.0f + draw_data->DisplaySize.x;
+            for (ImDrawList* draw_list : draw_data->CmdLists)
+            {
+                for (ImDrawVert& v : draw_list->VtxBuffer)
+                    v.pos.x = sum - v.pos.x;
+                for (ImDrawCmd& cmd : draw_list->CmdBuffer)
+                {
+                    const float x0 = cmd.ClipRect.x;
+                    cmd.ClipRect.x = sum - cmd.ClipRect.z;
+                    cmd.ClipRect.z = sum - x0;
+                }
+            }
+        }
         g.IO.MetricsRenderVertices += draw_data->TotalVtxCount;
         g.IO.MetricsRenderIndices += draw_data->TotalIdxCount;
     }
@@ -12174,7 +12252,7 @@ void ImGui::OpenPopupEx(ImGuiID id, ImGuiPopupFlags popup_flags)
     popup_ref.OpenFrameCount = g.FrameCount;
     popup_ref.OpenParentId = parent_window->IDStack.back();
     popup_ref.OpenPopupPos = NavCalcPreferredRefPos();
-    popup_ref.OpenMousePos = IsMousePosValid(&g.IO.MousePos) ? g.IO.MousePos : popup_ref.OpenPopupPos;
+    popup_ref.OpenMousePos = IsMousePosValid(&g.IO.MousePos) ? ScreenMousePos() : popup_ref.OpenPopupPos;
 
     IMGUI_DEBUG_LOG_POPUP("[popup] OpenPopupEx(0x%08X)\n", id);
     if (g.OpenPopupStack.Size < current_stack_size + 1)
@@ -13564,7 +13642,7 @@ static ImVec2 ImGui::NavCalcPreferredRefPos()
         // Mouse (we need a fallback in case the mouse becomes invalid after being used)
         // The +1.0f offset when stored by OpenPopupEx() allows reopening this or another popup (same or another mouse button) while not moving the mouse, it is pretty standard.
         // In theory we could move that +1.0f offset in OpenPopupEx()
-        ImVec2 p = IsMousePosValid(&g.IO.MousePos) ? g.IO.MousePos : g.MouseLastValidPos;
+        ImVec2 p = IsMousePosValid(&g.IO.MousePos) ? ScreenMousePos() : g.MouseLastValidPos; // [ZEETURES]
         return ImVec2(p.x + 1.0f, p.y);
     }
     else

@@ -304,7 +304,7 @@ void tick() {
 						out << fmt::format("{}\t{:.0f}\t{:.0f}\t{}\n", t.window->Name, t.at.x, t.at.y, t.text);
 			}
 			if (all.Min.x < all.Max.x)
-				fmt::print("* Tour picture: {} {:.0f} {:.0f} {:.0f} {:.0f}\n", rest, all.Min.x, all.Min.y, all.GetWidth(), all.GetHeight());
+				fmt::print("* Tour picture: {} {:.0f} {:.0f} {:.0f} {:.0f}\n", rest, ImGui::g_Mirrored ? io.DisplaySize.x - all.Max.x : all.Min.x, all.Min.y, all.GetWidth(), all.GetHeight());
 			done(2);
 		}
 	} else if (cmd == "quit") {

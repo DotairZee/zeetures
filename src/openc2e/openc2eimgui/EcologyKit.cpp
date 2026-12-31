@@ -1519,7 +1519,7 @@ static void AnalysePage() {
 			if (under && under != hand && !dynamic_cast<CreatureAgent*>(under)) {
 				ImVec2 m = ImGui::GetMousePos();
 				float sc = engine.zoom / std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
-				ImVec2 a0(m.x + (under->x - px) * sc, m.y + (under->y - py) * sc);
+				ImVec2 a0(m.x + (ImGui::g_Mirrored ? px - under->x - (float)under->getWidth() : under->x - px) * sc, m.y + (under->y - py) * sc);
 				ImVec2 a1(a0.x + under->getWidth() * sc, a0.y + under->getHeight() * sc);
 				ImDrawList* fg = ImGui::GetForegroundDrawList();
 				fg->AddRect(a0 - ImVec2(3, 3), a1 + ImVec2(3, 3), IM_COL32(0, 0, 0, 160), 4, 0, 4);

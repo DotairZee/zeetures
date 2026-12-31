@@ -1,6 +1,7 @@
 #include "UiLanguage.h"
 
 #include "DataFolder.h"
+#include "PixelText.h"
 #include "common/devenv.h"
 #include "creatures/CreatureSpeech.h" // readPlayerSetting
 #include "openc2eimgui/UiFont.h"
@@ -78,6 +79,38 @@ std::string_view windowNow() {
 	return g && g->CurrentWindow ? windowName(g->CurrentWindow) : std::string_view();
 }
 
+// right-to-left windows (ImGui::g_Mirrored; Arabic, Hebrew)
+bool s_mirror = false;
+Shown s_joined; // (a translation, and its letters joined)
+Shown s_laid[2]; // (a line, and its letters in the order they are laid; [1]: in a part kept from left to right)
+
+void layLine(const char** text, const char** text_end, bool kept) {
+	const std::string_view line(*text, (size_t)(*text_end - *text));
+	Shown& all = s_laid[kept];
+	auto it = all.find(line);
+	if (it == all.end()) {
+		if (all.size() > 20000)
+			s_forget = true;
+		std::u32string s = PixelText::lineOrder(PixelText::decode(line), !kept);
+		if (!kept)
+			s = PixelText::turnedRound(s);
+		std::string laid = PixelText::encode(s);
+		Openc2eImgui::UiFontNeed(laid);
+		it = all.emplace(std::string(line), std::move(laid)).first;
+	}
+	*text = it->second.data();
+	*text_end = it->second.data() + it->second.size();
+}
+
+const std::string& joined(const std::string& s) {
+	if (!s_mirror)
+		return s;
+	auto it = s_joined.find(s);
+	if (it == s_joined.end())
+		it = s_joined.emplace(s, PixelText::encode(PixelText::joined(PixelText::decode(s)))).first;
+	return it->second;
+}
+
 const std::string& lookUp(std::string_view english, std::string_view window) {
 	auto w = s_shown.find(window);
 	if (w == s_shown.end())
@@ -102,7 +135,7 @@ void showText(const char** text, const char** text_end) {
 		letters = ((c[0] | 0x20) >= 'a' && (c[0] | 0x20) <= 'z') && ((c[1] | 0x20) >= 'a' && (c[1] | 0x20) <= 'z');
 	if (!letters || end - *text > 20000 || (end - *text > 2 && (*text)[0] == '#' && (*text)[1] == '#')) // ("##name": nothing is shown)
 		return;
-	const std::string& s = lookUp(std::string_view(*text, (size_t)(end - *text)), windowNow());
+	const std::string& s = joined(lookUp(std::string_view(*text, (size_t)(end - *text)), windowNow()));
 	*text = s.c_str();
 	*text_end = s.c_str() + s.size();
 }
@@ -126,7 +159,9 @@ void use(const std::string& code, bool gameKnown = true) {
 	s_shown.clear();
 	s_shownSize = 0;
 	s_catalogue.reset();
+	s_joined.clear();
 	s_current = "en";
+	bool mirror = false;
 	if (code != "en" && !code.empty()) {
 		auto bytes = EmbeddedLanguage(code + ".txt");
 		std::string file; // (a translator's, or a check's: not built in)
@@ -144,13 +179,19 @@ void use(const std::string& code, bool gameKnown = true) {
 			if (gameKnown)
 				for (auto& [english, translation] : gameTexts(code))
 					s_catalogue->addFromGame(english, translation), Openc2eImgui::UiFontNeedAll(translation);
-			Openc2eImgui::UiFontNeedAll(std::string_view((const char*)bytes.data(), bytes.size()));
+			const std::string_view all((const char*)bytes.data(), bytes.size());
+			Openc2eImgui::UiFontNeedAll(all);
+			const size_t direction = all.find("\ndirection: rtl"); // (among the file's first lines)
+			mirror = direction != all.npos && direction < 2000;
+			if (mirror)
+				Openc2eImgui::UiFontNeedAll(PixelText::encode(PixelText::joined(PixelText::decode(all))));
 			for (auto& [name, first] : s_names)
 				s_catalogue->addName(name, first);
 			s_current = code;
 		} else
 			fmt::print("* Language {}: not in this version, so English\n", code);
 	}
+	s_mirror = mirror; // (the windows turn round with the next frame: tick())
 	ImGui::g_TextShown = s_catalogue ? showText : nullptr;
 	// (the system's title bars, of kits in their own windows, are written
 	// again only when their name changes)
@@ -230,8 +271,12 @@ void startEarly(const std::filesystem::path& settings) {
 
 void tick() {
 	s_frame++;
+	ImGui::g_Mirrored = s_mirror;
+	ImGui::g_TextLine = s_mirror ? layLine : nullptr;
 	if (s_forget) {
 		s_forget = false;
+		s_joined.clear();
+		s_laid[0].clear(), s_laid[1].clear();
 		s_shown.clear();
 		s_shownSize = 0;
 	}

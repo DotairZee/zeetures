@@ -157,6 +157,10 @@ void EndWindow() {
 	return ImGui::End();
 }
 
+float WindowX(float x) {
+	return ImGui::g_Mirrored ? ImGui::GetIO().DisplaySize.x - x : x;
+}
+
 ImVec2 GameWindowPos() {
 	return ImGui::GetMainViewport()->Pos;
 }

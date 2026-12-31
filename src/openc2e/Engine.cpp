@@ -1024,7 +1024,7 @@ void Engine::update() {
 				// (it closes open popups: the word list must survive it)
 				if (e.button == buttonright && camera) {
 					ImGuiIO& io = ImGui::GetIO();
-					io.AddMousePosEvent((cx - camera->getX()) * zoom, (cy - camera->getY()) * zoom + Openc2eImGui::GetViewportOffsetTop());
+					io.AddMousePosEvent(ImGuiUtils::WindowX((cx - camera->getX()) * zoom), (cy - camera->getY()) * zoom + Openc2eImGui::GetViewportOffsetTop());
 					io.AddMouseButtonEvent(1, true);
 					io.AddMouseButtonEvent(1, false);
 				}
@@ -3327,7 +3327,7 @@ static void runDirector() {
 				auto* hand = dynamic_cast<PointerAgent*>(world.hand());
 				hand->moveTo(hx - (hand->pointerX() - hand->x), hy - (hand->pointerY() - hand->y));
 				float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
-				ImGui::GetIO().AddMousePosEvent((hx - engine.camera->getX()) * engine.zoom / fb, ((hy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop()) / fb);
+				ImGui::GetIO().AddMousePosEvent(ImGuiUtils::WindowX((hx - engine.camera->getX()) * engine.zoom / fb), ((hy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop()) / fb);
 			}
 		} else if (cmd == "clickmap") { // "clickmap X0 Y0 X1 Y1": what a left click hits over that much of the world, a character for each 2 px (C a creature, a digit an object's part, . nothing)
 			int x0, y0, x1, y1;
@@ -3397,7 +3397,7 @@ static void runDirector() {
 				// (with kits in their own windows the pointer is in desktop
 				// coordinates: the game window's own corner is added)
 				const ImVec2 corner = (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable) ? ImGui::GetMainViewport()->Pos : ImVec2(0, 0);
-				ImGui::GetIO().AddMousePosEvent(corner.x + ux / fb, corner.y + uy / fb);
+				ImGui::GetIO().AddMousePosEvent(ImGuiUtils::WindowX(corner.x + ux / fb), corner.y + uy / fb);
 				const int button = cmd == "uirclick" ? 1 : 0;
 				ImGui::GetIO().AddMouseButtonEvent(button, true);
 				ImGui::GetIO().AddMouseButtonEvent(button, false);

@@ -150,11 +150,14 @@ void DrawC2ScrollBars() {
 	ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(1, 1));
 
 	// vertical, along the right edge of the world view
-	ImGui::SetNextWindowPos(o + ImVec2(right - BAR, top));
+	// (windows turned round for a right-to-left language: the world is not, so
+	// its bars stay where they are: the first's place is the layout's left)
+	const float vx = ImGui::g_Mirrored ? 0.0f : right - BAR, hx = ImGui::g_Mirrored ? BAR : 0.0f;
+	ImGui::SetNextWindowPos(o + ImVec2(vx, top));
 	ImGui::SetNextWindowSize(ImVec2(BAR, bottom - BAR - top));
 	ImGuiUtils::KeepInGameWindow();
 	if (ImGui::Begin("##c2vscroll", nullptr, flags)) {
-		newy = ScrollBar("v", true, o + ImVec2(right - BAR, top), bottom - BAR - top, camy, camh, (int)m->y(), (int)m->reachHeight());
+		newy = ScrollBar("v", true, o + ImVec2(vx, top), bottom - BAR - top, camy, camh, (int)m->y(), (int)m->reachHeight());
 	}
 	ImGui::End();
 
@@ -163,7 +166,8 @@ void DrawC2ScrollBars() {
 	ImGui::SetNextWindowSize(ImVec2(right, BAR));
 	ImGuiUtils::KeepInGameWindow();
 	if (ImGui::Begin("##c2hscroll", nullptr, flags)) {
-		newx = ScrollBar("h", false, o + ImVec2(0, bottom - BAR), right - BAR, camx, camw, (int)m->x(), (int)m->width(), m->wraparound());
+		ImGui::KeepLeftToRight kept(o.x + hx, o.x + right);
+		newx = ScrollBar("h", false, o + ImVec2(hx, bottom - BAR), right - BAR, camx, camw, (int)m->x(), (int)m->width(), m->wraparound());
 	}
 	ImGui::End();
 

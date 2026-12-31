@@ -65,7 +65,7 @@ void DrawLayerTools() {
 	const float pad = std::round(cell * 0.13f);
 	// (two world pixels in from the sprite's top left, as the mockup)
 	// (ImGui works in the window's logical pixels, as the world view does)
-	ImVec2 at((a->x + 2 - engine.camera->getX()) * engine.zoom, (a->y + 2 - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop());
+	ImVec2 at(ImGuiUtils::WindowX((a->x + (ImGui::g_Mirrored ? (float)a->getWidth() - 2 : 2) - engine.camera->getX()) * engine.zoom), (a->y + 2 - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop());
 	ImGui::SetNextWindowPos(at);
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(pad, pad));
 	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));

@@ -634,7 +634,7 @@ def read_language(code):
                 continue
             elif l.startswith("@"):
                 window = l[1:].strip()
-            elif re.match(r"(name|plurals): ", l) and not out:
+            elif re.match(r"(name|plurals|direction): ", l) and not out:
                 head.append(l)
             else:
                 eng = unesc(l)

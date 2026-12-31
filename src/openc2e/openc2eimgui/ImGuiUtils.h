@@ -44,6 +44,11 @@ std::vector<Texture> LoadImageWithTransparentTopLeft(const std::string& name);
 
 bool BeginWindow(const char* title, bool* is_open, ImGuiWindowFlags flags = ImGuiWindowFlags_None);
 
+// a place across the game window (the world is never turned round) as the
+// windows have it: the same, but from the other side in a right-to-left
+// language (ImGui::g_Mirrored)
+float WindowX(float x);
+
 // Kits in their own windows (experimental): with ImGui's multi-viewports on,
 // window places are the desktop's, so a place in the game window is offset
 // by the game window's corner (0,0 otherwise)

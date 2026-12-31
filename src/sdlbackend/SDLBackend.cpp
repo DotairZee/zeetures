@@ -237,12 +237,13 @@ static void bringLostWindowsHome() {
 // Sets ImGui's flags to match SDLBackend::ui_windows, between frames.
 // Turned off, every window left outside comes back into the game window.
 static void applyUiWindows(SDLBackend& b) {
-	if (b.ui_windows_applied == b.ui_windows && ImGui::GetFrameCount() > 0)
+	const bool wanted = b.ui_windows && !ImGui::g_Mirrored; // (windows turned round, imgui.h, have the game window's sides only)
+	if (b.ui_windows_applied == wanted && ImGui::GetFrameCount() > 0)
 		return;
 	ImGuiIO& io = ImGui::GetIO();
 	// (no docking: kits tabbed or tiled together lost their sizes and soon
 	// made a muddle; owner, 2026-11-23)
-	if (b.ui_windows) {
+	if (wanted) {
 		if (io.BackendFlags & ImGuiBackendFlags_PlatformHasViewports)
 			io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 	} else if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable) {
@@ -271,7 +272,7 @@ static void applyUiWindows(SDLBackend& b) {
 		}
 		io.ConfigFlags &= ~ImGuiConfigFlags_ViewportsEnable;
 	}
-	b.ui_windows_applied = b.ui_windows;
+	b.ui_windows_applied = wanted;
 }
 
 void SDLBackend::init(const std::string& name, int32_t width, int32_t height) {
