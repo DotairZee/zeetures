@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **เลิก​ป้องกัน:** เอา​รหัส​ผ่าน​ออก หลัง​จาก​พิมพ์​รหัส​ผ่าน​แล้ว
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **ลบ:** ย้าย​โลก​ไป​ที่​ถัง​ขยะ (ถัง​รีไซเคิล​บน Windows) พร้อม​ไฟล์​บันทึก ภาพถ่าย และ​การ​ตั้ง​ค่า โดย​จะ​ถาม​ก่อน และ​กู้​กลับ​จาก​ที่​นั่น​ได้ โลก​ที่​กำลัง​เล่น​อยู่​ลบ​ไม่​ได้: เปิด​โลก​อื่น​ก่อน
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **ใน​หน้าต่าง​แรก** (เลือก​โลก) มี​ปุ่ม​เดียวกัน​อยู่​ใต้​รายการ และ​มี​เพิ่ม​อีก​ปุ่ม: **คัด​ลอก** สร้าง​โลก​ที่​สอง​ที่​เหมือน​โลก​ที่​เลือก​ทุก​อย่าง โดย​มี​ชื่อ​ของ​ตัวเอง
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**เปิด​โลก​นี้​ทุก​ครั้ง​ที่​เริ่ม​เกม:** ช่อง​ติ๊ก​ใน​หน้าต่าง​แรก และ​ใน ไฟล์ > การ​ตั้ง​ค่า > โลก แล้ว Zeetures จะ​เริ่ม​ใน​โลก​นั้น​โดย​ไม่​ถาม เอา​ติ๊ก​ออก​ถ้า​อยาก​ให้​ถาม​อีก ถ้า​ครั้ง​ก่อน Zeetures ปิด​ไป​ขณะ​กำลัง​เปิด​โลก​นั้น เกม​จะ​ถาม คุณ​จึง​ไม่​มี​ทาง​ติด​อยู่
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	สิ่ง​ที่​ให้​ทำ​และ​ให้​ดู​กว่า 100 อย่าง ตั้งแต่​การ​ฟัก​ครั้ง​แรก​ไป​จน​ถึง​ตระกูล​ที่​สืบ​ต่อ​กัน 20 รุ่น แบ่ง​เป็น 10 ประเภท: การ​ดูแล การ​เพาะ​พันธุ์ ชีวิต คำ สถานที่ นิเวศวิทยา ชุด​เครื่องมือ เกรน​เด​ลและเอ็ททิน เหตุการณ์​หา​ยาก และ​เส้นทาง​ระยะ​ยาว เปิด​ได้​จาก​เหรียญ​บน​แถบ​เครื่องมือ พิเศษ หรือ เครื่องมือ > ชุด​ความ​สำเร็จ
 This world
 	โลก​นี้
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	แต่ละ​โลก​เก็บ​ความ​สำเร็จ​ของ​ตัวเอง: ได้​อัน​ไหน​แล้ว ได้​เมื่อไร และ​ใคร​ทำ​ได้ คลิก​ชื่อ​สิ่ง​มี​ชีวิต​เพื่อ​ไป​หา​มัน
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	แต่ละ​โลก​เก็บ​ความ​สำเร็จ​ของ​ตัวเอง: ได้​อัน​ไหน​แล้ว ได้​เมื่อไร และ​ใคร​ทำ​ได้ คลิก​ความ​สำเร็จ​ที่​สิ่ง​มี​ชีวิต​ใน​โลก​นี้​ทำ​ได้​เพื่อ​ไป​หา​มัน
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**เครื่องหมาย:** ดาว​สี​ทอง​คือ​ได้​แล้ว เครื่องหมาย​ถูก​สี​ทอง​คือ​เป็น​จริง​อยู่​แล้ว​ตอน​ที่​ความ​สำเร็จ​ของ​โลก​นี้​เริ่ม​นับ เครื่องหมาย​คำ​ถาม​สี​เทา​คือ​ความ​ลับ และ​วงแหวน​เปล่า​คือ​ยัง​ไม่​ได้
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	โลก​เก่า
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	โลก​ที่​เปิด​ครั้ง​แรก​หลัง​จาก​มี​ระบบ​ความ​สำเร็จ​แล้ว จะ​มี​ความ​สำเร็จ​ตั้งแต่​ตอน​นั้น สิ่ง​ที่​เกิด​ก่อนหน้า​ไม่​หาย​ไป​ไหน แต่​ก็​ไม่​มี​การ​เดา​เอา​เอง: สิ่ง​ที่​บันทึก​ของ​โลก​ยัง​แสดง​อยู่ (สำมะโน สถิติ บันทึก​ชีวิต เรื่องราว​ชีวิต​ของ​สิ่ง​มี​ชีวิต ปี​ของ​โลก) จะ​นับ​ให้​ทันที มี​เครื่องหมาย “สำเร็จ​อยู่​แล้ว” และ​แจ้ง​เตือน​ครั้ง​เดียว​รวม​ทั้งหมด สิ่ง​มี​ชีวิต​ที่​นำ​เข้า​จาก​โลก​อื่น​ไม่​ได้​พา​ความ​สำเร็จ​มา​ด้วย แต่​สิ่ง​ที่​มัน​ทำ​ใน​โลก​นี้​จะ​นับ
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	การ​แจ้ง​เตือน​ความ​สำเร็จ​จะ​เปิด​ชุด​เครื่องมือ​ตรง​ความ​สำเร็จ​นั้น ถ้า​จะ​ซ่อน​การ​แจ้ง​เตือน ให้​เอา​ติ๊ก​ที่ **ความ​สำเร็จ** ออก​ใน ไฟล์ > การ​ตั้ง​ค่า > แถบ​สถานะ
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	การ​แจ้ง​เตือน​ความ​สำเร็จ​จะ​เปิด​ชุด​เครื่องมือ​ตรง​ความ​สำเร็จ​นั้น และ​ไป​หา​สิ่ง​มี​ชีวิต​ที่​ทำ​ได้ ถ้า​จะ​ซ่อน​การ​แจ้ง​เตือน ให้​เอา​ติ๊ก​ที่ **ความ​สำเร็จ** ออก​ใน ไฟล์ > การ​ตั้ง​ค่า > แถบ​สถานะ
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	รายการ​ความ​สำเร็จ​จาก​ทุก​โลก​เป็น​ไฟล์ achievements.txt ใน​โฟลเดอร์​ผู้​ใช้​ของ​เกม (ดู [[Where things are kept]])
 

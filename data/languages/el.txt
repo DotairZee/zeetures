@@ -4101,8 +4101,8 @@ An echo of their father's
 	Απόηχος από τον πατέρα του
 An echo of their mother's
 	Απόηχος από τη μητέρα του
-Their own
-	Δικό του
+Born with it
+	Από γεννησιμιού του
 From both parents
 	Και από τους δύο γονείς
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Ισχύει ήδη
 Found in this world's records when its achievements began
 	Βρέθηκε στα αρχεία του κόσμου όταν ξεκίνησαν τα επιτεύγματά του
-Click to go to them
-	Κάνε κλικ για να πας σε αυτό
 Earned in {1}
 	Κερδήθηκε στον κόσμο {1}
+Click to go to them
+	Κάνε κλικ για να πας σε αυτό
 Achievements are kept for each world: open one to see its own.
 	Τα επιτεύγματα κρατιούνται για κάθε κόσμο: άνοιξε έναν για να δεις τα δικά του.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	Για να πεις κάτι που αρχίζει με W, A, S ή D, πάτα πρώτα Enter. Κάθε άλλο γράμμα αρχίζει ακόμα ομιλία μόνο του.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1}: μόνο του είναι για την ομιλία του χεριού. Κράτα πατημένο και το Ctrl.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Αυτό το πλήκτρο δεν γίνεται συντόμευση. Διάλεξε ένα γράμμα ή έναν αριθμό με Ctrl, ή ένα πλήκτρο λειτουργίας.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Κάθε πλήκτρο κάνει την ενέργεια δίπλα του. Κάνε κλικ σε πλήκτρο για να πατήσεις νέο, ή σε ενέργεια για να διαλέξεις άλλη.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Διάλεξε ενέργεια
 Search the actions...
 	Αναζήτηση ενεργειών...
-Remove this shortcut
-	Αφαίρεση αυτής της συντόμευσης
 Press the new key (Esc: keep the old one).
 	Πάτα το νέο πλήκτρο (Esc: κρατάς το παλιό).
+Remove this shortcut
+	Αφαίρεση αυτής της συντόμευσης
 Add a shortcut
 	Προσθήκη συντόμευσης
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	δεν έφτασε ως εκεί
 {1} grew too strong
 	{1}: δυνάμωσε πολύ
+{1} ago, for {2}; {3}
+	πριν από {1}, διάρκεια {2}, {3}
 How their last choices turned out
 	Πώς βγήκαν οι τελευταίες επιλογές του
 Nothing has finished yet.
 	Τίποτα δεν έχει τελειώσει ακόμα.
-{1} ago, for {2}; {3}
-	πριν από {1}, διάρκεια {2}, {3}
 no change
 	καμία αλλαγή
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Έκανε ό,τι του είπες.
 You told them "{1=}" {2} ago. {3}
 	Του είπες «{1}» πριν από {2}. {3}
-They have not chosen anything yet.
-	Δεν έχει διαλέξει τίποτα ακόμα.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Τι ζύγισε στην τελευταία του επιλογή (πριν από {1}) και πόσο θα μείωνε τις ανάγκες του το καθένα:
 you told them to
 	επειδή του το είπες
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	δοκιμάστηκε {1} φορά. Λίγο το κέρδος
 tried {1} times; little to gain
 	δοκιμάστηκε {1} φορές. Λίγο το κέρδος
+They have not chosen anything yet.
+	Δεν έχει διαλέξει τίποτα ακόμα.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Τι ζύγισε στην τελευταία του επιλογή (πριν από {1}) και πόσο θα μείωνε τις ανάγκες του το καθένα:
 eases {1}: {2#}
 	μειώνει {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Προτιμήσεις αποθηκευμένες με Αρχείο > Προτιμήσεις > Αποθήκευση σε αρχείο.
 Create World
 	Δημιουργία κόσμου
-World Picker
-	Επιλογή κόσμου
-Your worlds:
-	Οι κόσμοι σου:
-(open now)
-	(ανοιχτός τώρα)
-(opens at launch)
-	(ανοίγει στην εκκίνηση)
-This is the world you are playing.
-	Αυτός είναι ο κόσμος που παίζεις.
-Saves this world and opens that one (Zeetures starts again in it).
-	Αποθηκεύει αυτόν τον κόσμο και ανοίγει εκείνον (το Zeetures ξεκινάει ξανά μέσα του).
 Change Password...
 	Αλλαγή κωδικού...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	Ο κόσμος {1} είναι στον Κάδο.
 Couldn't move it to the Trash.
 	Δεν μπόρεσε να μπει στον Κάδο.
+World Picker
+	Επιλογή κόσμου
+Your worlds:
+	Οι κόσμοι σου:
+(open now)
+	(ανοιχτός τώρα)
+(opens at launch)
+	(ανοίγει στην εκκίνηση)
+This is the world you are playing.
+	Αυτός είναι ο κόσμος που παίζεις.
+Saves this world and opens that one (Zeetures starts again in it).
+	Αποθηκεύει αυτόν τον κόσμο και ανοίγει εκείνον (το Zeetures ξεκινάει ξανά μέσα του).
 Choose a World
 	Επιλογή κόσμου
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Άνοιγμα αυτού του κόσμου σε κάθε εκκίνηση
 Skips this window from now on.\nPreferences > World turns it off again.
 	Παραλείπει αυτό το παράθυρο από τώρα και στο εξής.\nΤο Προτιμήσεις > Κόσμος το απενεργοποιεί ξανά.
-{1} is protected. Its password:
-	Ο κόσμος {1} είναι προστατευμένος. Ο κωδικός του:
 Welcome! Name your first world.
 	Καλώς ήρθες! Δώσε όνομα στον πρώτο σου κόσμο.
 New world

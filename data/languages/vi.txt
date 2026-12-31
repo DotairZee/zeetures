@@ -4101,8 +4101,8 @@ An echo of their father's
 	Dư âm từ cha
 An echo of their mother's
 	Dư âm từ mẹ
-Their own
-	Của riêng nó
+Born with it
+	Bẩm sinh
 From both parents
 	Từ cả cha lẫn mẹ
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Đã đạt từ trước
 Found in this world's records when its achievements began
 	Tìm thấy trong hồ sơ của thế giới này khi bắt đầu tính thành tựu
-Click to go to them
-	Nhấp để đến chỗ sinh vật
 Earned in {1}
 	Đạt được ở {1}
+Click to go to them
+	Nhấp để đến chỗ sinh vật
 Achievements are kept for each world: open one to see its own.
 	Thành tựu được lưu riêng cho từng thế giới: mở thế giới nào để xem của thế giới đó.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	Để nói câu bắt đầu bằng W, A, S hoặc D, nhấn Enter trước. Các chữ khác vẫn tự bắt đầu lời nói.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} một mình dành cho lời nói của bàn tay: giữ thêm Ctrl.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Phím đó không thể làm phím tắt. Hãy chọn một chữ cái hoặc chữ số cùng với Ctrl, hoặc một phím chức năng.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Mỗi phím làm thao tác bên cạnh. Nhấp một phím để nhấn phím mới; nhấp một thao tác để chọn thao tác khác.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Chọn thao tác
 Search the actions...
 	Tìm thao tác...
-Remove this shortcut
-	Gỡ phím tắt này
 Press the new key (Esc: keep the old one).
 	Nhấn phím mới (Esc: giữ phím cũ).
+Remove this shortcut
+	Gỡ phím tắt này
 Add a shortcut
 	Thêm phím tắt
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	không đến được đó
 {1} grew too strong
 	{1} tăng quá mạnh
+{1} ago, for {2}; {3}
+	{1} trước, trong {2}; {3}
 How their last choices turned out
 	Kết quả các lựa chọn gần đây
 Nothing has finished yet.
 	Chưa việc gì xong.
-{1} ago, for {2}; {3}
-	{1} trước, trong {2}; {3}
 no change
 	không đổi
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Nó đã làm theo lời bạn.
 You told them "{1=}" {2} ago. {3}
 	Bạn đã bảo nó “{1}” cách đây {2}. {3}
-They have not chosen anything yet.
-	Nó chưa chọn gì.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Những gì nó cân nhắc ở lần chọn gần nhất ({1} trước), và mỗi việc sẽ làm dịu nhu cầu bao nhiêu:
 you told them to
 	bạn bảo nó làm
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	đã thử {1} lần; chẳng được mấy
 tried {1} times; little to gain
 	đã thử {1} lần; chẳng được mấy
+They have not chosen anything yet.
+	Nó chưa chọn gì.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Những gì nó cân nhắc ở lần chọn gần nhất ({1} trước), và mỗi việc sẽ làm dịu nhu cầu bao nhiêu:
 eases {1}: {2#}
 	làm dịu {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Tùy chọn đã lưu bằng Tệp > Tùy chọn > Lưu ra tệp.
 Create World
 	Tạo thế giới
-World Picker
-	Bảng chọn thế giới
-Your worlds:
-	Thế giới của bạn:
-(open now)
-	(đang mở)
-(opens at launch)
-	(mở khi khởi động)
-This is the world you are playing.
-	Đây là thế giới bạn đang chơi.
-Saves this world and opens that one (Zeetures starts again in it).
-	Lưu thế giới này và mở thế giới kia (Zeetures khởi động lại trong đó).
 Change Password...
 	Đổi mật khẩu...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1} đã vào Thùng rác.
 Couldn't move it to the Trash.
 	Không chuyển được vào Thùng rác.
+World Picker
+	Bảng chọn thế giới
+Your worlds:
+	Thế giới của bạn:
+(open now)
+	(đang mở)
+(opens at launch)
+	(mở khi khởi động)
+This is the world you are playing.
+	Đây là thế giới bạn đang chơi.
+Saves this world and opens that one (Zeetures starts again in it).
+	Lưu thế giới này và mở thế giới kia (Zeetures khởi động lại trong đó).
 Choose a World
 	Chọn thế giới
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Luôn mở thế giới này khi khởi động
 Skips this window from now on.\nPreferences > World turns it off again.
 	Từ giờ bỏ qua cửa sổ này.\nTùy chọn > Thế giới để tắt việc bỏ qua.
-{1} is protected. Its password:
-	{1} được bảo vệ. Mật khẩu:
 Welcome! Name your first world.
 	Chào mừng bạn! Đặt tên cho thế giới đầu tiên.
 New world

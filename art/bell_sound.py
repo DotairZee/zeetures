@@ -39,7 +39,42 @@ PARTIALS = [
 ]
 
 
+# How loud each is, as the ear hears it (dBA of its loudest 0.3 s; the
+# game's own sounds: half between -25 and -18, the loudest -11). The bell was
+# "a little quiet" (owner, 2026-12-31): the ring was -21, the tones -23 to
+# -18, the soft one -29, the echo -35.
+LOUDNESS = {'ring': -15.0, 'soft': -23.0, 'echo': -29.0}
+CEILING = 0.94  # (its peak, about -0.5 dB)
+MOST = 4.5  # turned up at most this much past that, in dB: more, and the long fade goes flat
+
+
 TONE_NOTES = [293.66, 349.23, 440.0, 493.88, 587.33]  # D4 F4 A4 B4 D5: the strike notes (the nominal, 4 x the hum)
+
+
+def loudness(x):
+    f = np.maximum(np.fft.rfftfreq(len(x), 1 / RATE), 1.0) ** 2
+    a = 1.2589 * 12194**2 * f * f / ((f + 20.6**2) * np.sqrt((f + 107.7**2) * (f + 737.9**2)) * (f + 12194**2))
+    c = np.cumsum(np.r_[0, np.fft.irfft(np.fft.rfft(x) * a, len(x)) ** 2])
+    k = int(0.3 * RATE)
+    return 10 * np.log10(np.max(c[k:] - c[:-k]) / k)
+
+
+def held(x):
+    """x with its peaks held under the ceiling by turning it down smoothly
+    around them (over 25 ms), not by clipping them."""
+    half = int(0.025 * RATE)
+    need = np.minimum(1.0, CEILING / np.maximum(np.abs(x), 1e-9))
+    low = np.min(np.lib.stride_tricks.sliding_window_view(np.pad(need, half, constant_values=1.0), 2 * half + 1), axis=1)
+    smooth = np.hanning(2 * half + 3)[1:-1]
+    return x * np.convolve(np.pad(low, half, mode='edge'), smooth / smooth.sum(), mode='valid')
+
+
+def at_loudness(x, target):
+    gain = 1.0
+    for _ in range(12):
+        y = held(x * gain)
+        gain = min(gain * 10 ** ((target - loudness(y)) / 20), 10 ** (MOST / 20))
+    return held(x * gain)
 
 
 def make(kind='ring', hum=HUM):
@@ -47,7 +82,6 @@ def make(kind='ring', hum=HUM):
         return make('ring', TONE_NOTES[int(kind[4:])] / 4.0)
     upper = {'ring': 1.0, 'soft': 0.45, 'echo': 0.2}[kind]
     clank_level = {'ring': 0.35, 'soft': 0.08, 'echo': 0.0}[kind]
-    peak = {'ring': 0.7, 'soft': 0.3, 'echo': 0.16}[kind]
     attack_s = {'ring': 0.004, 'soft': 0.01, 'echo': 0.12}[kind]
     t = np.arange(int(RATE * LENGTH)) / RATE
     rng = np.random.default_rng(1998)
@@ -68,7 +102,7 @@ def make(kind='ring', hum=HUM):
     out[:a] *= np.linspace(0, 1, a)
     f = int(0.5 * RATE)
     out[-f:] *= np.linspace(1, 0, f) ** 2
-    out *= peak / np.max(np.abs(out))   # the ring about -3 dB
+    out = at_loudness(out / np.max(np.abs(out)), LOUDNESS[kind])
     return (out * 32767).astype('<i2')
 
 

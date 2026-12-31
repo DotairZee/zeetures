@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **取消保护：**输入密码后即可取消。
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **删除：**经询问确认后，把这个世界连同存档、照片和设置移到回收站（Mac上叫废纸篓）；之后可以从那里还原。正在玩的世界不能删除：请先打开另一个。
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **在第一个窗口**（选择世界）中，列表下方有同样的按钮，还多了一个：**复制**会创建第二个世界，与所选的世界完全相同，但有自己的名字。
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**启动时总是打开这个世界：**第一个窗口以及文件 > 首选项 > 世界中的复选框。勾选后，Zeetures启动时直接进入这个世界，不再询问。想让它重新询问，就取消勾选。如果上次Zeetures在打开这个世界时关闭了，它会先询问，这样你绝不会被卡住。
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	一百多件可做、可见的事，从第一次孵化到绵延二十代的王朝，分为十类：照料、繁殖、生活、词语、地点、生态、套件、格伦德尔和艾丁、稀有事件，以及长期目标。可从特殊工具栏上的奖章打开，或选择工具 > 成就套件。
 This world
 	本世界
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	每个世界单独记录：哪些成就已获得、何时获得、由谁获得。点击生物的名字可前往它身边。
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	每个世界单独记录：哪些成就已获得、何时获得、由谁获得。点击这里的生物获得的成就，可前往它身边。
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**徽章：**金色星星表示已获得，金色对勾表示世界开始记录成就时就已达成，灰色问号表示秘密成就，空心圆环表示尚未获得。
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	旧世界
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	在成就功能加入后首次打开的世界，从那时起就有成就。之前发生的事不会丢失，但也不会凭空猜测：记录中仍能看出的内容（普查、纪录、生平记录、生物的生平、世界的年份）会立即计入，标为“早已达成”，并合并成一条通知。从别的世界带来的生物不会带来成就；它在这里做的事才算数。
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	点击成就通知会打开套件并定位到该成就。要隐藏这类通知，请在文件 > 首选项 > 状态栏中取消勾选**成就**。
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	点击成就通知会打开套件并定位到该成就，同时前往获得它的生物身边。要隐藏这类通知，请在文件 > 首选项 > 状态栏中取消勾选**成就**。
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	所有世界的成就清单是游戏用户文件夹中的一个文件achievements.txt（见[[Where things are kept]]）。
 

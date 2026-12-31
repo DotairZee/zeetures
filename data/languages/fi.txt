@@ -4101,8 +4101,8 @@ An echo of their father's
 	Kaiku isän oikusta
 An echo of their mother's
 	Kaiku äidin oikusta
-Their own
-	Oma
+Born with it
+	Synnynnäinen
 From both parents
 	Molemmilta vanhemmilta
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Jo täyttynyt
 Found in this world's records when its achievements began
 	Löytyi maailman tiedoista, kun sen saavutukset aloitettiin
-Click to go to them
-	Siirry niihin klikkaamalla
 Earned in {1}
 	Ansaittu maailmassa {1}
+Click to go to them
+	Siirry niihin klikkaamalla
 Achievements are kept for each world: open one to see its own.
 	Saavutukset ovat maailmakohtaisia: avaa maailma nähdäksesi sen saavutukset.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	Jos haluat sanoa jotain, joka alkaa W:llä, A:lla, S:llä tai D:llä, paina ensin Enter. Muut kirjaimet aloittavat puheen yhä itsestään.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} yksinään kuuluu käden puheeseen: pidä Ctrl painettuna sen kanssa.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Tämä näppäin ei käy pikanäppäimeksi. Valitse kirjain tai numero Ctrl-näppäimen kanssa tai funktionäppäin.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Kukin näppäin tekee vieressä olevan toiminnon. Klikkaa näppäintä painaaksesi uuden; klikkaa toimintoa valitaksesi toisen.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Valitse toiminto
 Search the actions...
 	Etsi toimintoja...
-Remove this shortcut
-	Poista tämä pikanäppäin
 Press the new key (Esc: keep the old one).
 	Paina uutta näppäintä (Esc: pidä vanha).
+Remove this shortcut
+	Poista tämä pikanäppäin
 Add a shortcut
 	Lisää pikanäppäin
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	ei päässyt perille
 {1} grew too strong
 	{1} kävi liian voimakkaaksi
+{1} ago, for {2}; {3}
+	{1} sitten, kesto {2}; {3}
 How their last choices turned out
 	Miten viime valinnat onnistuivat
 Nothing has finished yet.
 	Mitään ei ole vielä päättynyt.
-{1} ago, for {2}; {3}
-	{1} sitten, kesto {2}; {3}
 no change
 	ei muutosta
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Hän teki niin kuin käskettiin.
 You told them "{1=}" {2} ago. {3}
 	Sanoit hänelle ”{1}” {2} sitten. {3}
-They have not chosen anything yet.
-	Hän ei ole vielä valinnut mitään.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Mitä hän punnitsi viime valinnassaan ({1} sitten) ja kuinka paljon kunkin pitäisi helpottaa tarpeita:
 you told them to
 	käskit tekemään niin
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	kokeiltu {1} kerta; vähän saatavaa
 tried {1} times; little to gain
 	kokeiltu {1} kertaa; vähän saatavaa
+They have not chosen anything yet.
+	Hän ei ole vielä valinnut mitään.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Mitä hän punnitsi viime valinnassaan ({1} sitten) ja kuinka paljon kunkin pitäisi helpottaa tarpeita:
 eases {1}: {2#}
 	helpottaa: {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Asetukset, jotka on tallennettu valinnalla Tiedosto > Asetukset > Tallenna tiedostoon.
 Create World
 	Luo maailma
-World Picker
-	Maailman valinta
-Your worlds:
-	Maailmasi:
-(open now)
-	(nyt auki)
-(opens at launch)
-	(avautuu käynnistyksessä)
-This is the world you are playing.
-	Tätä maailmaa pelaat nyt.
-Saves this world and opens that one (Zeetures starts again in it).
-	Tallentaa tämän maailman ja avaa tuon (Zeetures käynnistyy siinä uudelleen).
 Change Password...
 	Vaihda salasana...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1} on roskakorissa.
 Couldn't move it to the Trash.
 	Siirtäminen roskakoriin ei onnistunut.
+World Picker
+	Maailman valinta
+Your worlds:
+	Maailmasi:
+(open now)
+	(nyt auki)
+(opens at launch)
+	(avautuu käynnistyksessä)
+This is the world you are playing.
+	Tätä maailmaa pelaat nyt.
+Saves this world and opens that one (Zeetures starts again in it).
+	Tallentaa tämän maailman ja avaa tuon (Zeetures käynnistyy siinä uudelleen).
 Choose a World
 	Valitse maailma
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Avaa aina tämä maailma käynnistyksessä
 Skips this window from now on.\nPreferences > World turns it off again.
 	Ohittaa tämän ikkunan jatkossa.\nAsetukset > Maailma ottaa sen taas käyttöön.
-{1} is protected. Its password:
-	{1} on suojattu. Salasana:
 Welcome! Name your first world.
 	Tervetuloa! Anna ensimmäiselle maailmallesi nimi.
 New world

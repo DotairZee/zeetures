@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **הסרת ההגנה:** מסירה את הסיסמה, אחרי שמקלידים אותה.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **מחיקה:** מעבירה את העולם לאשפה (סל המיחזור ב-Windows), עם קובץ השמירה, התמונות וההגדרות שלו, אחרי שאלה; אפשר לשחזר אותו משם. אי אפשר למחוק את העולם שבו משחקים: קודם פותחים עולם אחר.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **בחלון הראשון** (בחירת עולם) אותם כפתורים נמצאים מתחת לרשימה, ועוד אחד: **העתקה** יוצרת עולם שני זהה לעולם שנבחר, בשם משלו.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**פתיחת העולם הזה בכל הפעלה:** תיבת סימון בחלון הראשון, וגם בקובץ > העדפות > עולם. אז Zeetures עולה ישר בעולם הזה בלי לשאול. ביטול הסימון גורם לו לשאול שוב. אם Zeetures נסגר בזמן פתיחת העולם בפעם הקודמת, הוא שואל, כדי שאף פעם לא ייווצר מצב של תקיעה.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	יותר ממאה דברים לעשות ולראות, מבקיעה ראשונה ועד שושלת של עשרים דורות, בעשרה סוגים: טיפול, רבייה, חיים, מילים, מקומות, אקולוגיה, ערכות, גרנדלים ואטינים, מאורעות נדירים והדרך הארוכה. פותחים אותה מהמדליה בסרגל הכלים ”מיוחד”, או דרך כלים > ערכת ההישגים.
 This world
 	העולם הזה
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	כל עולם שומר את שלו: אילו הישגים הושגו, מתי ועל ידי מי. לחיצה על שם של יצור עוברת אליו.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	כל עולם שומר את שלו: אילו הישגים הושגו, מתי ועל ידי מי. לחיצה על הישג שהשיג יצור שנמצא כאן עוברת אליו.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**התגים:** כוכב זהב להישג שהושג, סימן וי זהוב למה שנמצא שכבר התקיים כשההישגים של העולם התחילו, סימן שאלה אפור לסוד, וטבעת ריקה למה שעוד לא הושג.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	עולמות ישנים
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	לעולם שנפתח לראשונה מאז שנוספו ההישגים יש אותם מאז והלאה. שום דבר שקרה קודם לא אבד, אבל גם לא מנחשים כלום: מה שהרשומות שלו עדיין מראות (המפקד שלו, השיאים שלו, יומן החיים שלו, סיפורי החיים של היצורים, השנה שלו) מוענק מיד, מסומן ”כבר מתקיים”, עם הודעה אחת על כולם. יצור שהובא מעולם אחר לא מביא איתו הישגים; מה שהוא עושה כאן נחשב.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	הודעה על הישג פותחת את הערכה בנקודה שלו. להסתרת ההודעות, מבטלים את הסימון של **הישגים** בקובץ > העדפות > שורת המצב.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	הודעה על הישג פותחת את הערכה בנקודה שלו, ועוברת אל היצור שהשיג אותו. להסתרת ההודעות, מבטלים את הסימון של **הישגים** בקובץ > העדפות > שורת המצב.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	הרשימה של כל העולמות היא קובץ בתיקיית המשתמש של המשחק, achievements.txt (ראו [[Where things are kept]]).
 

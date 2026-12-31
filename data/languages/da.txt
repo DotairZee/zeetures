@@ -4101,8 +4101,8 @@ An echo of their father's
 	Et ekko af farens
 An echo of their mother's
 	Et ekko af morens
-Their own
-	Helt egen
+Born with it
+	Medfødt
 From both parents
 	Fra begge forældre
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Allerede opfyldt
 Found in this world's records when its achievements began
 	Fandtes i verdenens optegnelser, da dens præstationer begyndte
-Click to go to them
-	Klik for at gå til dem
 Earned in {1}
 	Opnået i {1}
+Click to go to them
+	Klik for at gå til dem
 Achievements are kept for each world: open one to see its own.
 	Præstationer gemmes for hver verden: åbn en for at se dens egne.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	For at sige noget, der begynder med W, A, S eller D, skal du først trykke på Enter. Alle andre bogstaver starter stadig talen af sig selv.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} alene bruges til håndens tale: hold Ctrl nede sammen med den.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Den tast kan ikke være en genvej. Vælg et bogstav eller et tal med Ctrl, eller en funktionstast.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Hver tast udfører handlingen ved siden af. Klik på en tast for at trykke en ny; klik på en handling for at vælge en anden.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Vælg en handling
 Search the actions...
 	Søg i handlingerne...
-Remove this shortcut
-	Fjern denne genvej
 Press the new key (Esc: keep the old one).
 	Tryk på den nye tast (Esc: behold den gamle).
+Remove this shortcut
+	Fjern denne genvej
 Add a shortcut
 	Tilføj en genvej
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	nåede ikke derhen
 {1} grew too strong
 	{1} blev for stærk
+{1} ago, for {2}; {3}
+	for {1} siden, i {2}; {3}
 How their last choices turned out
 	Sådan gik de seneste valg
 Nothing has finished yet.
 	Intet er afsluttet endnu.
-{1} ago, for {2}; {3}
-	for {1} siden, i {2}; {3}
 no change
 	ingen ændring
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Væsnet gjorde, hvad der blev sagt.
 You told them "{1=}" {2} ago. {3}
 	Du sagde »{1}« til væsnet for {2} siden. {3}
-They have not chosen anything yet.
-	Væsnet har ikke valgt noget endnu.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Det vejede væsnet ved sit sidste valg (for {1} siden), og hvor meget hvert burde lindre behovene:
 you told them to
 	fordi du sagde det
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	prøvet {1} gang; lidt at vinde
 tried {1} times; little to gain
 	prøvet {1} gange; lidt at vinde
+They have not chosen anything yet.
+	Væsnet har ikke valgt noget endnu.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Det vejede væsnet ved sit sidste valg (for {1} siden), og hvor meget hvert burde lindre behovene:
 eases {1}: {2#}
 	lindrer {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Indstillinger gemt med Fil > Indstillinger > Gem til en fil.
 Create World
 	Opret verden
-World Picker
-	Verdensvælger
-Your worlds:
-	Dine verdener:
-(open now)
-	(åben nu)
-(opens at launch)
-	(åbnes ved start)
-This is the world you are playing.
-	Det er den verden, du spiller i.
-Saves this world and opens that one (Zeetures starts again in it).
-	Gemmer denne verden og åbner den anden (Zeetures starter igen i den).
 Change Password...
 	Skift adgangskode...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1} ligger i papirkurven.
 Couldn't move it to the Trash.
 	Kunne ikke flytte den til papirkurven.
+World Picker
+	Verdensvælger
+Your worlds:
+	Dine verdener:
+(open now)
+	(åben nu)
+(opens at launch)
+	(åbnes ved start)
+This is the world you are playing.
+	Det er den verden, du spiller i.
+Saves this world and opens that one (Zeetures starts again in it).
+	Gemmer denne verden og åbner den anden (Zeetures starter igen i den).
 Choose a World
 	Vælg en verden
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Åbn altid denne verden ved start
 Skips this window from now on.\nPreferences > World turns it off again.
 	Springer dette vindue over fremover.\nIndstillinger > Verden slår det fra igen.
-{1} is protected. Its password:
-	{1} er beskyttet. Adgangskode:
 Welcome! Name your first world.
 	Velkommen! Giv din første verden et navn.
 New world

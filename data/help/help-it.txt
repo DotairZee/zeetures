@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Rimuovi protezione:** toglie la password, dopo che l'hai digitata.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Elimina:** sposta il mondo nel Cestino, con salvataggio, foto e impostazioni, dopo aver chiesto conferma; da lì si può recuperare. Il mondo in cui stai giocando non si può eliminare: prima aprine un altro.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **Nella prima finestra** (Scegli un mondo) gli stessi pulsanti sono sotto l'elenco, con uno in più: **Copia** crea un secondo mondo identico a quello scelto, con un nome suo.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Apri sempre questo mondo all'avvio:** una casella nella prima finestra e in File > Preferenze > Mondo. Zeetures allora parte in quel mondo senza chiedere. Togli la spunta perché te lo chieda di nuovo. Se l'ultima volta Zeetures si è chiuso mentre apriva il mondo, te lo chiede, così non resti mai bloccato.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Più di cento cose da fare e da vedere, dalla prima schiusa a una dinastia di venti generazioni, divise in dieci categorie: cure, riproduzione, vita, parole, luoghi, ecologia, kit, grendel ed ettin, avvenimenti rari e imprese di lungo corso. Aprilo dalla medaglia sulla barra strumenti Speciali, oppure da Strumenti > Kit Obiettivi.
 This world
 	Questo mondo
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Ogni mondo ha i suoi: quali sono stati raggiunti, quando e da chi. Fai clic sul nome di una creatura per raggiungerla.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Ogni mondo ha i suoi: quali sono stati raggiunti, quando e da chi. Fai clic su uno raggiunto da una creatura che è qui per andare da lei.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**I distintivi:** una stella d'oro per un obiettivo raggiunto, una spunta d'oro per uno che risultava già vero quando gli obiettivi del mondo sono iniziati, un punto interrogativo grigio per un segreto e un cerchio vuoto per uno non ancora raggiunto.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Mondi già esistenti
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Un mondo aperto per la prima volta dopo l'arrivo degli obiettivi li ha da quel momento in poi. Niente di ciò che è successo prima va perso, ma niente viene nemmeno tirato a indovinare: quello che le sue registrazioni mostrano ancora (il censimento, i primati, il diario di vita, le storie delle creature, l'anno) viene riconosciuto subito, segnato come “Già avvenuto”, con un unico avviso per tutto. Una creatura portata da un altro mondo non porta con sé obiettivi; conta quello che fa qui.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	L'avviso di un obiettivo apre il kit in quel punto. Per nascondere gli avvisi, togli la spunta a **Obiettivi** in File > Preferenze > Barra di stato.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	L'avviso di un obiettivo apre il kit in quel punto e va dalla creatura che l'ha raggiunto. Per nascondere gli avvisi, togli la spunta a **Obiettivi** in File > Preferenze > Barra di stato.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	L'elenco di quelli di tutti i mondi è un file nella cartella utente del gioco, achievements.txt (vedi [[Where things are kept]]).
 

@@ -4101,8 +4101,8 @@ An echo of their father's
 	父亲怪癖的影子
 An echo of their mother's
 	母亲怪癖的影子
-Their own
-	自己独有
+Born with it
+	天生如此
 From both parents
 	来自父母双方
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	早已达成
 Found in this world's records when its achievements began
 	这个世界开始记录成就时，从记录中找到的
-Click to go to them
-	点击前往
 Earned in {1}
 	达成于{1}
+Click to go to them
+	点击前往
 Achievements are kept for each world: open one to see its own.
 	成就按世界分别保存：打开一个世界即可查看。
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	要说以W、A、S或D开头的话，先按Enter。其他字母仍会直接开始说话。
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1}单独按用于手说话：请同时按住Ctrl。
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	这个键不能用作快捷键。请选择Ctrl加字母或数字，或者一个功能键。
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	每个按键执行旁边的操作。点击按键可改按新键；点击操作可另选。
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	选择操作
 Search the actions...
 	搜索操作...
-Remove this shortcut
-	移除此快捷键
 Press the new key (Esc: keep the old one).
 	按新键（Esc：保留原键）。
+Remove this shortcut
+	移除此快捷键
 Add a shortcut
 	添加快捷键
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	没有走到
 {1} grew too strong
 	{1}变得太强烈
+{1} ago, for {2}; {3}
+	{1}前，持续{2}；{3}
 How their last choices turned out
 	最近的选择结果如何
 Nothing has finished yet.
 	还没有做完任何事。
-{1} ago, for {2}; {3}
-	{1}前，持续{2}；{3}
 no change
 	没有变化
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	它照你说的做了。
 You told them "{1=}" {2} ago. {3}
 	{2}前你对它说了“{1}”。{3}
-They have not chosen anything yet.
-	它还什么都没选。
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	上次选择时（{1}前）权衡的选项，以及各自预计能缓解多少需求：
 you told them to
 	你让它这么做的
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	试过{1}次；收获不大
 tried {1} times; little to gain
 	试过{1}次；收获不大
+They have not chosen anything yet.
+	它还什么都没选。
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	上次选择时（{1}前）权衡的选项，以及各自预计能缓解多少需求：
 eases {1}: {2#}
 	缓解{1}：{2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	用“文件 > 首选项 > 保存到文件”保存的首选项。
 Create World
 	创建世界
-World Picker
-	世界选择
-Your worlds:
-	你的世界：
-(open now)
-	（当前打开）
-(opens at launch)
-	（启动时打开）
-This is the world you are playing.
-	这是你正在玩的世界。
-Saves this world and opens that one (Zeetures starts again in it).
-	保存当前世界并打开那个世界（Zeetures会重新启动进入它）。
 Change Password...
 	更改密码...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1}已移到回收站。
 Couldn't move it to the Trash.
 	无法移到回收站。
+World Picker
+	世界选择
+Your worlds:
+	你的世界：
+(open now)
+	（当前打开）
+(opens at launch)
+	（启动时打开）
+This is the world you are playing.
+	这是你正在玩的世界。
+Saves this world and opens that one (Zeetures starts again in it).
+	保存当前世界并打开那个世界（Zeetures会重新启动进入它）。
 Choose a World
 	选择世界
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	启动时总是打开这个世界
 Skips this window from now on.\nPreferences > World turns it off again.
 	今后跳过此窗口。\n在“首选项 > 世界”中可重新显示。
-{1} is protected. Its password:
-	{1}已受保护。请输入密码：
 Welcome! Name your first world.
 	欢迎！请给第一个世界起名。
 New world

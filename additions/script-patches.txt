@@ -699,3 +699,31 @@ replace doif grav eq 0 setv velx 2 setv vely -12 endi
 scrp 2 18 9 9
 find setv velx -2 setv vely -12
 replace doif grav eq 0 setv velx -2 setv vely -12 endi
+
+* Caterpillars (2 18 1 and 2 18 6) no longer hang in the air (owner,
+* 2026-12-31, a marked screenshot of one beside the temple: "little worm
+* randomly resting in the air"; five of the 13 in that world hung so). One
+* leaving a plant put its weight back by adding 128 to ATTR. If that script
+* was cut off after the adding, the next one added it again: 195 + 128 is
+* 323, which has no 128 (weight) in it, and it stayed wherever it was for
+* good. ATTR is set whole now (195 with its weight, 67 without, on a plant),
+* and one already hanging (ATTR over 255) falls at its next timer.
+scrp 2 18 1 9
+find gsub watr doif ov03 eq 0
+replace gsub watr doif attr gt 255 setv attr 195 setv grav 1 doif ov03 eq 0 setv ov04 2 endi endi doif ov03 eq 0
+find setv ov04 1 subv attr 128
+replace setv ov04 1 setv attr 67
+find setv ov02 1 addv attr 128
+replace setv ov02 1 setv attr 195
+find pose 0 addv attr 128 setv grav 1
+replace pose 0 setv attr 195 setv grav 1
+
+scrp 2 18 6 9
+find gsub watr doif ov03 eq 0
+replace gsub watr doif attr gt 255 setv attr 195 setv grav 1 doif ov03 eq 0 setv ov04 2 endi endi doif ov03 eq 0
+find setv ov04 1 subv attr 128
+replace setv ov04 1 setv attr 67
+find setv ov02 1 addv attr 128
+replace setv ov02 1 setv attr 195
+find pose 0 addv attr 128 setv grav 1
+replace pose 0 setv attr 195 setv grav 1

@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Vrijgeven:** haalt het wachtwoord weg, nadat je het hebt ingetypt.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Verwijderen:** verplaatst de wereld, na een vraag om bevestiging, naar de Prullenbak, met zijn opgeslagen spel, foto's en instellingen; daaruit kun je hem terugzetten. De wereld die je speelt, kan niet worden verwijderd: open eerst een andere.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **In het eerste venster** (Kies een wereld) staan dezelfde knoppen onder de lijst, met één extra: **Kopiëren** maakt een tweede wereld die precies gelijk is aan de gekozen wereld, met een eigen naam.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Deze wereld altijd openen bij het starten:** een vakje in het eerste venster en in Bestand > Voorkeuren > Wereld. Zeetures start dan in die wereld zonder iets te vragen. Vink het uit om de vraag weer te krijgen. Als Zeetures de vorige keer is gesloten tijdens het openen van de wereld, vraagt het toch, zodat je nooit vastloopt.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Meer dan honderd dingen om te doen en te zien, van een eerste uitgekomen ei tot een dynastie van twintig generaties, in tien categorieën: verzorging, voortplanting, leven, woorden, plekken, ecologie, kits, grendels en ettins, zeldzame gebeurtenissen en de lange adem. Open de kit met de medaille op de werkbalk Speciaal, of via Hulpmiddelen > Prestatiekit.
 This world
 	Deze wereld
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Elke wereld houdt zijn eigen prestaties bij: welke zijn behaald, wanneer en door wie. Klik op de naam van een wezen om ernaartoe te gaan.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Elke wereld houdt zijn eigen prestaties bij: welke zijn behaald, wanneer en door wie. Klik op een prestatie die een wezen hier heeft behaald om ernaartoe te gaan.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**De insignes:** een gouden ster voor een behaalde prestatie, een gouden vinkje voor een die al waar bleek toen de prestaties van de wereld begonnen, een grijs vraagteken voor een geheim en een lege ring voor een die nog niet is behaald.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Oude werelden
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Een wereld die voor het eerst wordt geopend sinds er prestaties zijn, heeft ze vanaf dat moment. Niets van wat eerder gebeurde gaat verloren, maar er wordt ook niets geraden: wat de eigen gegevens van de wereld nog laten zien (de telling, de records, het levenslogboek, de levensverhalen van de wezens, het jaar) wordt meteen toegekend, gemarkeerd als “Eerder behaald”, met één melding voor alles samen. Een wezen dat uit een andere wereld wordt binnengebracht, brengt geen prestaties mee; wat het hier doet, telt wel.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	De melding van een prestatie opent de kit op die plek. Wil je de meldingen verbergen, vink dan **Prestaties** uit in Bestand > Voorkeuren > Statusbalk.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	De melding van een prestatie opent de kit op die plek en gaat naar het wezen dat haar heeft behaald. Wil je de meldingen verbergen, vink dan **Prestaties** uit in Bestand > Voorkeuren > Statusbalk.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	De lijst van alle werelden is een bestand in de gebruikersmap van het spel, achievements.txt (zie [[Where things are kept]]).
 

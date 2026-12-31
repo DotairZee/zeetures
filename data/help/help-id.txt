@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Lepas perlindungan:** melepas kata sandi, setelah kamu mengetiknya.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Hapus:** memindahkan dunia ke Sampah (Recycle Bin di Windows), beserta data simpanan, foto, dan pengaturannya, setelah bertanya dulu; dunia bisa dikembalikan dari sana. Dunia yang sedang kamu mainkan tidak bisa dihapus: buka yang lain dulu.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **Di jendela pertama** (Pilih dunia), tombol-tombol yang sama ada di bawah daftar, ditambah satu lagi: **Salin** membuat dunia kedua yang persis seperti dunia yang dipilih, dengan namanya sendiri.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Selalu buka dunia ini saat mulai:** kotak centang di jendela pertama, dan di File > Preferensi > Dunia. Zeetures lalu mulai di dunia itu tanpa bertanya. Hapus centangnya supaya ditanya lagi. Jika Zeetures tertutup saat membuka dunia itu terakhir kali, Zeetures akan bertanya, supaya kamu tidak pernah terjebak.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Lebih dari seratus hal untuk dilakukan dan disaksikan, dari tetasan pertama sampai dinasti sedalam dua puluh generasi, dalam sepuluh jenis: perawatan, pembiakan, kehidupan, kata, tempat, ekologi, kit, grendel dan ettin, kejadian langka, dan perjuangan panjang. Buka lewat medali di bilah alat Khusus, atau Alat > Kit Pencapaian.
 This world
 	Dunia ini
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Tiap dunia mencatat miliknya sendiri: mana yang sudah diraih, kapan, dan oleh siapa. Klik nama makhluk untuk pergi ke tempatnya.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Tiap dunia mencatat miliknya sendiri: mana yang sudah diraih, kapan, dan oleh siapa. Klik pencapaian yang diraih makhluk di sini untuk pergi ke tempatnya.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Lencana:** bintang emas untuk yang sudah diraih, centang emas untuk yang ternyata sudah terpenuhi saat pencapaian dunia itu dimulai, tanda tanya abu-abu untuk rahasia, dan lingkaran kosong untuk yang belum diraih.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Dunia lama
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Dunia yang baru pertama kali dibuka sejak ada pencapaian akan memilikinya mulai saat itu. Tidak ada kejadian sebelumnya yang hilang, tetapi tidak ada pula yang ditebak-tebak: apa yang masih tercatat (sensusnya, rekornya, catatan hidupnya, kisah hidup makhluknya, tahunnya) langsung dihitung, ditandai “Sudah tercapai”, dengan satu pemberitahuan untuk semuanya. Makhluk yang dibawa dari dunia lain tidak membawa pencapaian; apa yang dilakukannya di sini dihitung.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	Pemberitahuan pencapaian membuka kit tepat pada pencapaian itu. Untuk menyembunyikan pemberitahuannya, hapus centang **Pencapaian** di File > Preferensi > Bilah status.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	Pemberitahuan pencapaian membuka kit tepat pada pencapaian itu, dan pergi ke makhluk yang meraihnya. Untuk menyembunyikan pemberitahuannya, hapus centang **Pencapaian** di File > Preferensi > Bilah status.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	Daftar pencapaian dari semua dunia disimpan dalam sebuah file di folder pengguna game, achievements.txt (lihat [[Where things are kept]]).
 

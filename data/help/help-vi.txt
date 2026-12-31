@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Bỏ bảo vệ:** gỡ mật khẩu, sau khi bạn gõ đúng nó.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Xóa:** hỏi lại, rồi đưa thế giới vào Thùng rác (Recycle Bin trên Windows), cùng bản lưu, ảnh và thiết lập; có thể khôi phục từ đó. Không xóa được thế giới đang chơi: hãy mở thế giới khác trước.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **Ở cửa sổ đầu tiên** (Chọn thế giới), các nút tương tự nằm dưới danh sách, và có thêm một nút: **Sao chép** tạo một thế giới thứ hai giống hệt thế giới đang chọn, với tên riêng.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Luôn mở thế giới này khi khởi động:** một ô đánh dấu ở cửa sổ đầu tiên, và trong Tệp > Tùy chọn > Thế giới. Khi đó Zeetures vào thẳng thế giới này mà không hỏi. Bỏ dấu để được hỏi lại. Nếu lần trước Zeetures bị đóng trong lúc đang mở thế giới, game sẽ hỏi, để bạn không bao giờ bị kẹt.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Hơn một trăm việc để làm và để chứng kiến, từ lần ấp nở đầu tiên đến một dòng họ sâu hai mươi đời, chia làm mười loại: chăm sóc, sinh sản, sự sống, từ vựng, địa điểm, sinh thái, kit, grendel và ettin, chuyện hiếm gặp, và chặng đường dài. Mở từ chiếc huy chương trên thanh “Đặc biệt”, hoặc Công cụ > Kit Thành tựu.
 This world
 	Thế giới này
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Mỗi thế giới giữ thành tựu riêng: cái nào đã đạt, khi nào và do ai. Nhấp vào tên một sinh vật để đi đến nó.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Mỗi thế giới giữ thành tựu riêng: cái nào đã đạt, khi nào và do ai. Nhấp vào một thành tựu mà một sinh vật ở đây đã đạt để đi đến nó.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Huy hiệu:** sao vàng là đã đạt, dấu kiểm vàng là điều đã đúng sẵn khi thế giới bắt đầu có thành tựu, dấu hỏi xám là bí mật, và vòng tròn rỗng là chưa đạt.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Thế giới cũ
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Thế giới được mở lần đầu từ khi có thành tựu thì có thành tựu từ lúc đó. Không gì xảy ra trước đó bị mất, nhưng cũng không đoán mò: những gì hồ sơ của nó còn ghi (kiểm đếm, kỷ lục, nhật ký đời, chuyện đời các sinh vật, năm của nó) được công nhận ngay, ghi là “Đã đạt từ trước”, với một thông báo chung cho tất cả. Sinh vật đưa từ thế giới khác sang không mang theo thành tựu; những gì nó làm ở đây mới được tính.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	Nhấp vào thông báo thành tựu sẽ mở kit đúng tại thành tựu đó. Để ẩn các thông báo, bỏ dấu **Thành tựu** trong Tệp > Tùy chọn > Thanh trạng thái.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	Nhấp vào thông báo thành tựu sẽ mở kit đúng tại thành tựu đó và đi đến sinh vật đã đạt được nó. Để ẩn các thông báo, bỏ dấu **Thành tựu** trong Tệp > Tùy chọn > Thanh trạng thái.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	Danh sách thành tựu của mọi thế giới là một tệp trong thư mục người dùng của game, achievements.txt (xem [[Where things are kept]]).
 

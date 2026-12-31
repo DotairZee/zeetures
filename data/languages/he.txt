@@ -4102,8 +4102,8 @@ An echo of their father's
 	הד של האבא
 An echo of their mother's
 	הד של האימא
-Their own
-	שלו
+Born with it
+	מלידה
 From both parents
 	משני ההורים
 From their mother
@@ -4422,10 +4422,10 @@ Already true
 	כבר מתקיים
 Found in this world's records when its achievements began
 	נמצא ברשומות העולם הזה כשההישגים בו התחילו
-Click to go to them
-	לחיצה תעביר אליו
 Earned in {1}
 	הושג ב-{1}
+Click to go to them
+	לחיצה תעביר אליו
 Achievements are kept for each world: open one to see its own.
 	ההישגים נשמרים לכל עולם בנפרד: פותחים עולם כדי לראות את שלו.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9618,6 +9618,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	כדי לומר משהו שמתחיל ב-W, A, S או D, לוחצים קודם על Enter. כל אות אחרת עדיין פותחת דיבור מעצמה.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} לבדו שמור לדיבור של היד: מחזיקים איתו את Ctrl.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	המקש הזה לא יכול לשמש קיצור. בוחרים אות או ספרה עם Ctrl, או מקש פונקציה.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	כל מקש עושה את הפעולה שלידו. לחיצה על מקש מאפשרת להקיש מקש חדש; לחיצה על פעולה מאפשרת לבחור אחרת.
 Key
@@ -9628,10 +9630,10 @@ Choose an action
 	בחירת פעולה
 Search the actions...
 	חיפוש בפעולות...
-Remove this shortcut
-	הסרת הקיצור הזה
 Press the new key (Esc: keep the old one).
 	לוחצים על המקש החדש (Esc: להשאיר את הישן).
+Remove this shortcut
+	הסרת הקיצור הזה
 Add a shortcut
 	הוספת קיצור
 Back to the usual keys
@@ -11836,12 +11838,12 @@ did not get there
 	לא הגיע לשם
 {1} grew too strong
 	{1} התחזק מדי
+{1} ago, for {2}; {3}
+	לפני {1}, במשך {2}; {3}
 How their last choices turned out
 	מה יצא מההחלטות האחרונות
 Nothing has finished yet.
 	עדיין שום דבר לא הסתיים.
-{1} ago, for {2}; {3}
-	לפני {1}, במשך {2}; {3}
 no change
 	בלי שינוי
 a little better
@@ -11872,10 +11874,6 @@ They did as they were told.
 	הוא עשה מה שאמרו לו.
 You told them "{1=}" {2} ago. {3}
 	אמרת לו ”{1}” לפני {2}. {3}
-They have not chosen anything yet.
-	עדיין לא בחר כלום.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	מה נשקל בהחלטה האחרונה (לפני {1}), וכמה כל אפשרות צפויה להקל על הצרכים:
 you told them to
 	אמרת לו לעשות את זה
 following the scent of {1}
@@ -11906,6 +11904,10 @@ tried {1} time; little to gain
 	נוסה פעם {1}; אין מה להרוויח
 tried {1} times; little to gain
 	נוסה {1} פעמים; אין מה להרוויח
+They have not chosen anything yet.
+	עדיין לא בחר כלום.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	מה נשקל בהחלטה האחרונה (לפני {1}), וכמה כל אפשרות צפויה להקל על הצרכים:
 eases {1}: {2#}
 	מקל על {1}: {2}
 curiosity: {1#}
@@ -13226,18 +13228,6 @@ Preferences saved with File > Preferences > Save to a file.
 	העדפות שנשמרו בעזרת ”קובץ > העדפות > שמירה לקובץ”.
 Create World
 	יצירת עולם
-World Picker
-	בורר העולמות
-Your worlds:
-	העולמות שלך:
-(open now)
-	(פתוח עכשיו)
-(opens at launch)
-	(נפתח בהפעלה)
-This is the world you are playing.
-	זה העולם שבו משחקים עכשיו.
-Saves this world and opens that one (Zeetures starts again in it).
-	שומר את העולם הזה ופותח את ההוא (Zeetures מופעל מחדש בתוכו).
 Change Password...
 	שינוי סיסמה...
 Protect...
@@ -13288,6 +13278,18 @@ Couldn't unprotect it.
 	{1} נמצא באשפה.
 Couldn't move it to the Trash.
 	לא ניתן היה להעביר אותו לאשפה.
+World Picker
+	בורר העולמות
+Your worlds:
+	העולמות שלך:
+(open now)
+	(פתוח עכשיו)
+(opens at launch)
+	(נפתח בהפעלה)
+This is the world you are playing.
+	זה העולם שבו משחקים עכשיו.
+Saves this world and opens that one (Zeetures starts again in it).
+	שומר את העולם הזה ופותח את ההוא (Zeetures מופעל מחדש בתוכו).
 Choose a World
 	בחירת עולם
 {1} could not be opened.
@@ -13302,8 +13304,6 @@ Always open this world at launch
 	פתיחת העולם הזה בכל הפעלה
 Skips this window from now on.\nPreferences > World turns it off again.
 	מדלג על החלון הזה מעכשיו.\nהעדפות > עולם מבטל את זה.
-{1} is protected. Its password:
-	{1} מוגן. הסיסמה שלו:
 Welcome! Name your first world.
 	ברוכים הבאים! צריך לתת שם לעולם הראשון.
 New world

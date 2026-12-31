@@ -4101,8 +4101,8 @@ An echo of their father's
 	Een echo van de vader
 An echo of their mother's
 	Een echo van de moeder
-Their own
-	Helemaal eigen
+Born with it
+	Aangeboren
 From both parents
 	Van beide ouders
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Eerder behaald
 Found in this world's records when its achievements began
 	Bij de start van de prestaties al gevonden in de gegevens van deze wereld
-Click to go to them
-	Klik om erheen te gaan
 Earned in {1}
 	Behaald in {1}
+Click to go to them
+	Klik om erheen te gaan
 Achievements are kept for each world: open one to see its own.
 	Prestaties worden per wereld bijgehouden: open een wereld om de prestaties ervan te zien.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	Om iets te zeggen dat met W, A, S of D begint, druk je eerst op Enter. Elke andere letter begint nog vanzelf met praten.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} alleen is voor de spraak van de hand: houd er Ctrl bij ingedrukt.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Die toets kan geen sneltoets zijn. Kies een letter of cijfer met Ctrl, of een functietoets.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Elke toets doet de actie ernaast. Klik op een toets om een nieuwe in te drukken; klik op een actie om een andere te kiezen.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Kies een actie
 Search the actions...
 	Zoek in de acties...
-Remove this shortcut
-	Deze sneltoets verwijderen
 Press the new key (Esc: keep the old one).
 	Druk op de nieuwe toets (Esc: de oude houden).
+Remove this shortcut
+	Deze sneltoets verwijderen
 Add a shortcut
 	Sneltoets toevoegen
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	kwam er niet
 {1} grew too strong
 	{1} werd te sterk
+{1} ago, for {2}; {3}
+	{1} geleden, {2} lang; {3}
 How their last choices turned out
 	Hoe de laatste keuzes uitpakten
 Nothing has finished yet.
 	Nog niets afgerond.
-{1} ago, for {2}; {3}
-	{1} geleden, {2} lang; {3}
 no change
 	geen verandering
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Het wezen deed wat je zei.
 You told them "{1=}" {2} ago. {3}
 	Je zei {2} geleden “{1}” tegen het wezen. {3}
-They have not chosen anything yet.
-	Het wezen heeft nog niets gekozen.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Wat het bij de laatste keuze afwoog ({1} geleden), en hoeveel elk de behoeften zou moeten verlichten:
 you told them to
 	omdat jij het zei
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	{1} keer geprobeerd; weinig te winnen
 tried {1} times; little to gain
 	{1} keer geprobeerd; weinig te winnen
+They have not chosen anything yet.
+	Het wezen heeft nog niets gekozen.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Wat het bij de laatste keuze afwoog ({1} geleden), en hoeveel elk de behoeften zou moeten verlichten:
 eases {1}: {2#}
 	verlicht {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Voorkeuren die zijn opgeslagen met Bestand > Voorkeuren > Opslaan in bestand.
 Create World
 	Wereld maken
-World Picker
-	Wereldkiezer
-Your worlds:
-	Je werelden:
-(open now)
-	(nu open)
-(opens at launch)
-	(opent bij het starten)
-This is the world you are playing.
-	Dit is de wereld die je speelt.
-Saves this world and opens that one (Zeetures starts again in it).
-	Slaat deze wereld op en opent die (Zeetures start daarin opnieuw).
 Change Password...
 	Wachtwoord wijzigen...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1} staat in de prullenbak.
 Couldn't move it to the Trash.
 	Kon niet naar de prullenbak verplaatsen.
+World Picker
+	Wereldkiezer
+Your worlds:
+	Je werelden:
+(open now)
+	(nu open)
+(opens at launch)
+	(opent bij het starten)
+This is the world you are playing.
+	Dit is de wereld die je speelt.
+Saves this world and opens that one (Zeetures starts again in it).
+	Slaat deze wereld op en opent die (Zeetures start daarin opnieuw).
 Choose a World
 	Kies een wereld
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Deze wereld altijd openen bij het starten
 Skips this window from now on.\nPreferences > World turns it off again.
 	Slaat dit venster voortaan over.\nMet Voorkeuren > Wereld zet je het weer uit.
-{1} is protected. Its password:
-	{1} is beveiligd. Het wachtwoord:
 Welcome! Name your first world.
 	Welkom! Geef je eerste wereld een naam.
 New world

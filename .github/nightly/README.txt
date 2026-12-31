@@ -42,13 +42,14 @@ From a terminal, -d still gives the folder directly:
 The creatures use Zeetures's own mind (--mind original gives them
 openC2e's unfinished copy of the original brain, which does very little).
 
-Two breed packs are fetched on your machine the first time a Creatures 2
+Ten breed packs are fetched on your machine the first time a Creatures 2
 world runs (with curl, from the Eem Foo archive, which already hosts
-them) and imported: Boney Grendels (Creature Labs) and Frog Norns V3 (by
-Alex of Norns of the Round Table, from Nornenmeister's V2), which takes
-the place of the game's own frog norn. Zeetures does not carry them. To
-skip this, put the line "breed-packs off" in your user folder's
-settings.txt.
+them) and imported; Zeetures does not carry them. The project's page
+names each one and its makers. To skip this, put the line "breed-packs
+off" in your user folder's settings.txt.
+
+Zeetures can be played in 25 languages: choose yours at the first start,
+or in File > Preferences > Display.
 
 Zeetures's world additions are built in and applied to every Creatures 2
 world: all 42 of them. The pictures Zeetures draws itself are in the

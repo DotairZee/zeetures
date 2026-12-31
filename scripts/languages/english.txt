@@ -2110,7 +2110,7 @@ Since a lonely childhood
 Given in the Cryolab
 An echo of their father's
 An echo of their mother's
-Their own
+Born with it
 From both parents
 From their mother
 From their father
@@ -2280,8 +2280,8 @@ Takes days, or luck
 Rare, or long-haul
 Already true
 Found in this world's records when its achievements began
-Click to go to them
 Earned in {1}
+Click to go to them
 Achievements are kept for each world: open one to see its own.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
 {1#} of {2#} earned here; {3#} in all your worlds.
@@ -4901,13 +4901,14 @@ W, A, S, D, and the arrow keys
 Moved by
 To say something that starts with W, A, S, or D, press Return first. Any other letter still starts speech by itself.
 {1} on its own is for the hand's speech: hold Ctrl with it.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 Key
 Press a key...
 Choose an action
 Search the actions...
-Remove this shortcut
 Press the new key (Esc: keep the old one).
+Remove this shortcut
 Add a shortcut
 Back to the usual keys
 Display
@@ -6733,12 +6734,6 @@ Preferences:
 From a file...
 Preferences saved with File > Preferences > Save to a file.
 Create World
-World Picker
-Your worlds:
-(open now)
-(opens at launch)
-This is the world you are playing.
-Saves this world and opens that one (Zeetures starts again in it).
 Change Password...
 Protect...
 A password asked before the world opens here, is deleted, or is unprotected.\nIt keeps it from being opened in Zeetures; its files are not encrypted.
@@ -6764,6 +6759,12 @@ Couldn't protect it.
 Couldn't unprotect it.
 {1} is in the Trash.
 Couldn't move it to the Trash.
+World Picker
+Your worlds:
+(open now)
+(opens at launch)
+This is the world you are playing.
+Saves this world and opens that one (Zeetures starts again in it).
 Choose a World
 {1} could not be opened.
 There is something in its world file that Zeetures cannot use. The file has not been changed. You can open another world, or start a new one.
@@ -6771,7 +6772,6 @@ Details: {1}
 {1} was not opened by itself this time, as Zeetures closed while opening it the last time.
 Always open this world at launch
 Skips this window from now on.\nPreferences > World turns it off again.
-{1} is protected. Its password:
 Welcome! Name your first world.
 New world
 

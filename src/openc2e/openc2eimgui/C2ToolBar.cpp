@@ -2301,6 +2301,8 @@ const Reserved kReserved[] = {
 
 int s_capturing = -1; // the row waiting for its key
 std::string s_keysNote; // a refusal, or a key taken from another action
+int s_noteRow = -1; // the row that is about, shown in it (-1: over the list)
+int s_keysDrawn = -10; // the frame the Keys tab was last drawn in
 
 std::vector<Binding>& bindings() {
 	static std::vector<Binding> b;
@@ -2437,12 +2439,23 @@ bool ShortcutAllowed(int key, bool ctrl, bool shift) {
 	return true;
 }
 
+// (Preferences closed, or another tab opened, while a row waited for its key:
+// it waits no more. It went on waiting before, and no shortcut, W, A, S or D,
+// or typing did anything until the tab was opened again; found 2026-12-31,
+// after late's "i don't seem able to define new keys at all")
 bool CapturingShortcut() {
+	if (s_capturing >= 0 && ImGui::GetFrameCount() > s_keysDrawn + 2) {
+		auto& rows = bindings();
+		if (s_capturing < (int)rows.size() && rows[s_capturing].key < 0)
+			rows.erase(rows.begin() + s_capturing);
+		s_capturing = s_noteRow = -1;
+		s_keysNote.clear();
+	}
 	return s_capturing >= 0;
 }
 
 bool RunShortcut(int key, bool ctrl, bool shift) {
-	if (s_capturing >= 0)
+	if (CapturingShortcut())
 		return true; // (the key is being chosen in Preferences: nothing else)
 	if (!ShortcutAllowed(key, ctrl, shift))
 		return false;
@@ -2472,7 +2485,7 @@ std::string ShortcutText(const char* action) {
 // the function keys (F1 opened Help from a box before)
 static void ShortcutsInWindows() {
 	ImGuiIO& io = ImGui::GetIO();
-	if (s_capturing >= 0 || !io.WantCaptureKeyboard)
+	if (CapturingShortcut() || !io.WantCaptureKeyboard)
 		return;
 	for (auto& b : bindings()) {
 		const KeyDef* k = keyByCode(b.key);
@@ -2570,6 +2583,9 @@ static void DrawViewKeysPreferences() {
 static void DrawKeysPreferences() {
 	auto& rows = bindings();
 	const auto& acts = actionDefs();
+	s_keysDrawn = ImGui::GetFrameCount();
+	static int toRow = 0; // (frames left of scrolling to the row with something to say)
+	bool pressed = false; // (a key that can be one was)
 	// choosing a key: the next key pressed (Esc: keep the old one)
 	if (s_capturing >= (int)rows.size())
 		s_capturing = -1;
@@ -2585,6 +2601,9 @@ static void DrawKeysPreferences() {
 			for (auto& k : keyDefs()) {
 				if (!ImGui::IsKeyPressed(k.imkey, false))
 					continue;
+				pressed = true;
+				s_noteRow = s_capturing;
+				toRow = 3;
 				if (!ShortcutAllowed(k.code, io.KeyCtrl, io.KeyShift)) {
 					s_keysNote = fmt::format("{} on its own is for the hand's speech: hold Ctrl with it.", k.name);
 					break;
@@ -2607,13 +2626,30 @@ static void DrawKeysPreferences() {
 						break;
 					}
 				rows[s_capturing] = nb;
+				s_noteRow = s_capturing;
 				s_capturing = -1;
 				saveBindings();
+				break;
+			}
+			// any other key (a comma, an arrow, the number pad): said, not
+			// passed over in silence
+			for (int k = ImGuiKey_NamedKey_BEGIN; k < ImGuiKey_GamepadStart && !pressed; k++) {
+				if ((k >= ImGuiKey_LeftCtrl && k <= ImGuiKey_RightSuper) || !ImGui::IsKeyPressed((ImGuiKey)k, false))
+					continue;
+				s_noteRow = s_capturing;
+				toRow = 3;
+				s_keysNote = "That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.";
 				break;
 			}
 		}
 	}
 	ImGui::TextWrapped("Each key does the action beside it. Click a key to press a new one; click an action to choose another.");
+	const ImVec4 noteColour(1.0f, 0.8f, 0.3f, 1.0f);
+	if (!s_keysNote.empty() && (s_noteRow < 0 || s_noteRow >= (int)rows.size())) {
+		ImGui::PushStyleColor(ImGuiCol_Text, noteColour);
+		ImGui::TextWrapped("%s", s_keysNote.c_str());
+		ImGui::PopStyleColor();
+	}
 	// (all of it: the tab itself scrolls, 2026-12-30)
 	if (ImGui::BeginTable("keys", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit)) {
 		ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 120);
@@ -2639,6 +2675,8 @@ static void DrawKeysPreferences() {
 				ImGui::PopStyleColor();
 			} else if (ImGui::Button(keyText(r).c_str(), ImVec2(-FLT_MIN, 0))) {
 				s_capturing = i;
+				toRow = 3;
+				s_noteRow = -1;
 				s_keysNote.clear();
 			}
 			ImGui::TableNextColumn();
@@ -2707,6 +2745,22 @@ static void DrawKeysPreferences() {
 				ImGui::EndChild();
 				ImGui::EndPopup();
 			}
+			// what it waits for, or why a key was not taken, or which it was
+			// taken from: in the row itself (it was under the list, out of
+			// sight with more than a few rows, so a refused key looked as if
+			// nothing had happened; 2026-12-31)
+			ImGui::PushStyleColor(ImGuiCol_Text, noteColour);
+			const bool note = s_noteRow == i && !s_keysNote.empty();
+			if (note)
+				ImGui::TextWrapped("%s", s_keysNote.c_str());
+			else if (s_capturing == i)
+				ImGui::TextWrapped("Press the new key (Esc: keep the old one).");
+			ImGui::PopStyleColor();
+			// (all of it in sight, also in the last row)
+			if ((note || s_capturing == i) && toRow > 0) {
+				ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleEdgeY);
+				toRow--;
+			}
 			ImGui::TableNextColumn();
 			if (ImGui::SmallButton("x"))
 				remove = i;
@@ -2716,6 +2770,8 @@ static void DrawKeysPreferences() {
 		}
 		if (remove >= 0) {
 			rows.erase(rows.begin() + remove);
+			s_noteRow = -1;
+			s_keysNote.clear();
 			if (s_capturing == remove)
 				s_capturing = -1;
 			else if (s_capturing > remove)
@@ -2724,10 +2780,6 @@ static void DrawKeysPreferences() {
 		}
 		ImGui::EndTable();
 	}
-	if (s_capturing >= 0)
-		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "Press the new key (Esc: keep the old one).");
-	if (!s_keysNote.empty())
-		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "%s", s_keysNote.c_str());
 	if (ImGui::Button("Add a shortcut")) {
 		// the first action with no key yet
 		std::string id = acts[0].id;
@@ -2742,7 +2794,9 @@ static void DrawKeysPreferences() {
 		}
 		rows.push_back({-1, false, false, id});
 		s_capturing = (int)rows.size() - 1;
+		s_noteRow = -1;
 		s_keysNote.clear();
+		toRow = 3;
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Back to the usual keys")) {

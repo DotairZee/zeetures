@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Ta bort skydd:** tar bort lösenordet, när du har skrivit det.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Radera:** lägger världen i papperskorgen, med sparfil, foton och inställningar, efter att ha frågat. Den kan återställas därifrån. Världen du spelar går inte att radera: öppna en annan först.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **I det första fönstret** (Välj en värld) finns samma knappar under listan, och en till: **Kopiera** gör en andra värld som är precis likadan som den valda, med ett eget namn.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Öppna alltid den här världen vid start:** en kryssruta i det första fönstret och i Arkiv > Inställningar > Värld. Zeetures startar då i den världen utan att fråga. Kryssa ur för att få frågan igen. Om Zeetures stängdes medan världen öppnades förra gången frågar det, så att du aldrig fastnar.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Över hundra saker att göra och se, från en första kläckning till en dynasti som sträcker sig tjugo generationer, i tio sorter: omsorg, avel, liv, ord, platser, ekologi, kit, grendlar och ettiner, ovanliga händelser och det långa loppet. Öppna kitet med medaljen i verktygsfältet Special, eller Verktyg > Prestationskit.
 This world
 	Den här världen
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Varje värld har sina egna: vilka som har uppnåtts, när och av vem. Klicka på en varelses namn för att gå till den.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Varje värld har sina egna: vilka som har uppnåtts, när och av vem. Klicka på en som en varelse här har uppnått för att gå till den.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Märkena:** en guldstjärna för en uppnådd prestation, en guldbock för en som redan var uppfylld när världens prestationer började, ett grått frågetecken för en hemlighet och en tom ring för en som inte är uppnådd än.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Gamla världar
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	En värld som öppnas för första gången efter att prestationerna har införts har dem från och med då. Inget som hände tidigare går förlorat, men inget gissas heller: det som världens uppgifter fortfarande visar (folkräkningen, rekorden, livsloggen, varelsernas livshistorier, året) räknas direkt, märkt ”Redan uppfyllt”, med ett enda meddelande för allihop. En varelse som hämtas från en annan värld tar inga prestationer med sig; det den gör här räknas.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	Meddelandet om en prestation öppnar kitet vid den. Kryssa ur **Prestationer** i Arkiv > Inställningar > Statusfält för att dölja meddelandena.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	Meddelandet om en prestation öppnar kitet vid den och går till varelsen som uppnådde den. Kryssa ur **Prestationer** i Arkiv > Inställningar > Statusfält för att dölja meddelandena.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	Listan för alla världar är en fil i spelets användarmapp, achievements.txt (se [[Where things are kept]]).
 

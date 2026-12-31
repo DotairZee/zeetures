@@ -623,8 +623,13 @@ static void followEntry(const lifeLogEntry& e) {
 			OpenC2KitAt("chronicles", "History");
 		return;
 	}
-	// an achievement: the Achievements Kit, at it
+	// an achievement: the creature that earned it, if it is still here
+	// (late, 2026-12-31: "how would you feel about clicking an achievement
+	// taking you to the creature in question?"), and the Achievements Kit,
+	// at it
 	if (e.kind == lifeLogEntry::achievement) {
+		if (auto body = entryBody(e))
+			KitGoTo(body);
 		Achievements::openKitAt(e.child);
 		return;
 	}

@@ -4102,8 +4102,8 @@ An echo of their father's
 	صدى لما عند أبيه
 An echo of their mother's
 	صدى لما عند أمه
-Their own
-	خاصة به
+Born with it
+	وُلد بها
 From both parents
 	من الوالدين
 From their mother
@@ -4422,10 +4422,10 @@ Already true
 	متحقق من قبل
 Found in this world's records when its achievements began
 	وجد في سجلات هذا العالم عند بدء إنجازاته
-Click to go to them
-	انقر للذهاب إليه
 Earned in {1}
 	تحقق في {1}
+Click to go to them
+	انقر للذهاب إليه
 Achievements are kept for each world: open one to see its own.
 	الإنجازات محفوظة لكل عالم: افتح عالما لترى إنجازاته.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9618,6 +9618,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	لقول شيء يبدأ بحرف W أو A أو S أو D، اضغط على Enter أولا. وأي حرف آخر ما يزال يبدأ الكلام وحده.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} وحده مخصص لكلام اليد: اضغط معه مطولا على Ctrl.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	لا يصلح هذا المفتاح اختصارا. اختر حرفا أو رقما مع Ctrl، أو مفتاحا من مفاتيح الوظائف.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	كل مفتاح ينفذ الإجراء الذي بجانبه. انقر على مفتاح لضغط مفتاح جديد، وعلى إجراء لاختيار غيره.
 Key
@@ -9628,10 +9630,10 @@ Choose an action
 	اختيار إجراء
 Search the actions...
 	البحث في الإجراءات...
-Remove this shortcut
-	إزالة هذا الاختصار
 Press the new key (Esc: keep the old one).
 	اضغط على المفتاح الجديد (Esc: إبقاء القديم).
+Remove this shortcut
+	إزالة هذا الاختصار
 Add a shortcut
 	إضافة اختصار
 Back to the usual keys
@@ -11836,12 +11838,12 @@ did not get there
 	لم يصل
 {1} grew too strong
 	اشتد {1} كثيرا
+{1} ago, for {2}; {3}
+	منذ {1}، لمدة {2}؛ {3}
 How their last choices turned out
 	نتائج خياراته الأخيرة
 Nothing has finished yet.
 	لم ينته شيء بعد.
-{1} ago, for {2}; {3}
-	منذ {1}، لمدة {2}؛ {3}
 no change
 	لا تغيير
 a little better
@@ -11872,10 +11874,6 @@ They did as they were told.
 	فعل ما طلب منه.
 You told them "{1=}" {2} ago. {3}
 	قلت له «{1}» منذ {2}. {3}
-They have not chosen anything yet.
-	لم يختر شيئا بعد.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	ما وازن بينه في آخر اختيار (منذ {1})، ومقدار ما يخففه كل منها من حاجاته:
 you told them to
 	طلبت منه ذلك
 following the scent of {1}
@@ -11906,6 +11904,10 @@ tried {1} time; little to gain
 	جربه {1} مرة؛ لا فائدة تذكر
 tried {1} times; little to gain
 	جربه (المرات: {1})؛ لا فائدة تذكر
+They have not chosen anything yet.
+	لم يختر شيئا بعد.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	ما وازن بينه في آخر اختيار (منذ {1})، ومقدار ما يخففه كل منها من حاجاته:
 eases {1}: {2#}
 	يخفف {1}: {2}
 curiosity: {1#}
@@ -13226,18 +13228,6 @@ Preferences saved with File > Preferences > Save to a file.
 	تفضيلات محفوظة من ملف > التفضيلات > حفظ في ملف.
 Create World
 	إنشاء العالم
-World Picker
-	منتقي العوالم
-Your worlds:
-	عوالمك:
-(open now)
-	(مفتوح الآن)
-(opens at launch)
-	(يفتح عند بدء التشغيل)
-This is the world you are playing.
-	هذا هو العالم الذي تلعب فيه.
-Saves this world and opens that one (Zeetures starts again in it).
-	يحفظ هذا العالم ويفتح ذاك (يبدأ Zeetures من جديد فيه).
 Change Password...
 	تغيير كلمة المرور...
 Protect...
@@ -13288,6 +13278,18 @@ Couldn't unprotect it.
 	{1} في المهملات.
 Couldn't move it to the Trash.
 	تعذر نقله إلى المهملات.
+World Picker
+	منتقي العوالم
+Your worlds:
+	عوالمك:
+(open now)
+	(مفتوح الآن)
+(opens at launch)
+	(يفتح عند بدء التشغيل)
+This is the world you are playing.
+	هذا هو العالم الذي تلعب فيه.
+Saves this world and opens that one (Zeetures starts again in it).
+	يحفظ هذا العالم ويفتح ذاك (يبدأ Zeetures من جديد فيه).
 Choose a World
 	اختيار عالم
 {1} could not be opened.
@@ -13302,8 +13304,6 @@ Always open this world at launch
 	فتح هذا العالم دائما عند بدء التشغيل
 Skips this window from now on.\nPreferences > World turns it off again.
 	يتخطى هذه النافذة من الآن.\nويمكن تعطيل ذلك من التفضيلات > العالم.
-{1} is protected. Its password:
-	{1} محمي. كلمة مروره:
 Welcome! Name your first world.
 	أهلا! اختر اسما لعالمك الأول.
 New world

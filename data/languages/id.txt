@@ -4101,8 +4101,8 @@ An echo of their father's
 	Gema dari ayahnya
 An echo of their mother's
 	Gema dari ibunya
-Their own
-	Miliknya sendiri
+Born with it
+	Bawaan lahir
 From both parents
 	Dari kedua orang tua
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Sudah tercapai
 Found in this world's records when its achievements began
 	Ditemukan di catatan dunia ini saat pencapaiannya mulai dicatat
-Click to go to them
-	Klik untuk menuju ke sana
 Earned in {1}
 	Diraih di {1}
+Click to go to them
+	Klik untuk menuju ke sana
 Achievements are kept for each world: open one to see its own.
 	Pencapaian disimpan per dunia: buka sebuah dunia untuk melihat miliknya.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	Untuk mengucapkan sesuatu yang diawali W, A, S, atau D, tekan Enter dulu. Huruf lain tetap langsung memulai ucapan.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} sendirian dipakai untuk ucapan tangan: tahan Ctrl bersamanya.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Tombol itu tidak bisa jadi pintasan. Pilih huruf atau angka dengan Ctrl, atau tombol fungsi.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Tiap tombol menjalankan aksi di sebelahnya. Klik tombol untuk menekan yang baru; klik aksi untuk memilih yang lain.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Pilih aksi
 Search the actions...
 	Cari aksi...
-Remove this shortcut
-	Hapus pintasan ini
 Press the new key (Esc: keep the old one).
 	Tekan tombol baru (Esc: tetap yang lama).
+Remove this shortcut
+	Hapus pintasan ini
 Add a shortcut
 	Tambah pintasan
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	tidak sampai ke sana
 {1} grew too strong
 	{1} jadi terlalu kuat
+{1} ago, for {2}; {3}
+	{1} lalu, selama {2}; {3}
 How their last choices turned out
 	Hasil pilihan terakhirnya
 Nothing has finished yet.
 	Belum ada yang selesai.
-{1} ago, for {2}; {3}
-	{1} lalu, selama {2}; {3}
 no change
 	tidak berubah
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Ia melakukan yang kamu suruh.
 You told them "{1=}" {2} ago. {3}
 	Kamu berkata “{1}” kepadanya {2} lalu. {3}
-They have not chosen anything yet.
-	Ia belum memilih apa pun.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Yang ditimbangnya pada pilihan terakhir ({1} lalu), dan seberapa besar masing-masing diperkirakan meredakan kebutuhannya:
 you told them to
 	kamu menyuruhnya
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	dicoba {1} kali; sedikit hasilnya
 tried {1} times; little to gain
 	dicoba {1} kali; sedikit hasilnya
+They have not chosen anything yet.
+	Ia belum memilih apa pun.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Yang ditimbangnya pada pilihan terakhir ({1} lalu), dan seberapa besar masing-masing diperkirakan meredakan kebutuhannya:
 eases {1}: {2#}
 	meredakan {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Preferensi yang disimpan dengan File > Preferensi > Simpan ke file.
 Create World
 	Buat dunia
-World Picker
-	Pemilih Dunia
-Your worlds:
-	Duniamu:
-(open now)
-	(sedang dibuka)
-(opens at launch)
-	(dibuka saat mulai)
-This is the world you are playing.
-	Ini dunia yang sedang kamu mainkan.
-Saves this world and opens that one (Zeetures starts again in it).
-	Menyimpan dunia ini dan membuka yang itu (Zeetures mulai ulang di sana).
 Change Password...
 	Ubah sandi...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1} ada di Sampah.
 Couldn't move it to the Trash.
 	Gagal memindahkannya ke Sampah.
+World Picker
+	Pemilih Dunia
+Your worlds:
+	Duniamu:
+(open now)
+	(sedang dibuka)
+(opens at launch)
+	(dibuka saat mulai)
+This is the world you are playing.
+	Ini dunia yang sedang kamu mainkan.
+Saves this world and opens that one (Zeetures starts again in it).
+	Menyimpan dunia ini dan membuka yang itu (Zeetures mulai ulang di sana).
 Choose a World
 	Pilih dunia
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Selalu buka dunia ini saat mulai
 Skips this window from now on.\nPreferences > World turns it off again.
 	Lewati jendela ini mulai sekarang.\nPreferensi > Dunia menonaktifkannya lagi.
-{1} is protected. Its password:
-	{1} dilindungi. Sandinya:
 Welcome! Name your first world.
 	Selamat datang! Beri nama dunia pertamamu.
 New world

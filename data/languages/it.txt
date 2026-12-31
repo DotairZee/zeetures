@@ -4101,8 +4101,8 @@ An echo of their father's
 	Un'eco del padre
 An echo of their mother's
 	Un'eco della madre
-Their own
-	Tutto suo
+Born with it
+	Dalla nascita
 From both parents
 	Da entrambi i genitori
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Già avvenuto
 Found in this world's records when its achievements began
 	Già nei registri di questo mondo quando sono nati i suoi obiettivi
-Click to go to them
-	Fai clic per andarci
 Earned in {1}
 	Raggiunto in {1}
+Click to go to them
+	Fai clic per andarci
 Achievements are kept for each world: open one to see its own.
 	Gli obiettivi si conservano per ogni mondo: aprine uno per vedere i suoi.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	Per dire qualcosa che inizia con W, A, S o D, premi prima Invio. Ogni altra lettera avvia la frase da sola.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} da solo serve per le frasi della mano: tieni premuto Ctrl insieme.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Quel tasto non può essere una scorciatoia. Scegli una lettera o un numero con Ctrl, oppure un tasto funzione.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Ogni tasto fa l'azione accanto. Fai clic su un tasto per premerne uno nuovo; su un'azione per sceglierne un'altra.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Scegli un'azione
 Search the actions...
 	Cerca tra le azioni...
-Remove this shortcut
-	Rimuovi scorciatoia
 Press the new key (Esc: keep the old one).
 	Premi il nuovo tasto (Esc: tieni quello vecchio).
+Remove this shortcut
+	Rimuovi scorciatoia
 Add a shortcut
 	Aggiungi scorciatoia
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	non ci è arrivata
 {1} grew too strong
 	bisogno diventato troppo forte: {1}
+{1} ago, for {2}; {3}
+	{1} fa, per {2}; {3}
 How their last choices turned out
 	Esito delle ultime scelte
 Nothing has finished yet.
 	Ancora niente di concluso.
-{1} ago, for {2}; {3}
-	{1} fa, per {2}; {3}
 no change
 	nessun cambiamento
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Ha fatto ciò che le hai chiesto.
 You told them "{1=}" {2} ago. {3}
 	Le hai detto “{1}” {2} fa. {3}
-They have not chosen anything yet.
-	Non ha ancora scelto niente.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Cosa ha soppesato nell'ultima scelta ({1} fa), e quanto ognuna dovrebbe calmare i bisogni:
 you told them to
 	gliel'hai chiesto tu
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	provato {1} volta; poco da guadagnare
 tried {1} times; little to gain
 	provato {1} volte; poco da guadagnare
+They have not chosen anything yet.
+	Non ha ancora scelto niente.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Cosa ha soppesato nell'ultima scelta ({1} fa), e quanto ognuna dovrebbe calmare i bisogni:
 eases {1}: {2#}
 	calma {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Preferenze salvate con File > Preferenze > Salva su file.
 Create World
 	Crea mondo
-World Picker
-	Scelta del mondo
-Your worlds:
-	I tuoi mondi:
-(open now)
-	(aperto ora)
-(opens at launch)
-	(si apre all'avvio)
-This is the world you are playing.
-	È il mondo in cui stai giocando.
-Saves this world and opens that one (Zeetures starts again in it).
-	Salva questo mondo e apre l'altro (Zeetures si riavvia in quello).
 Change Password...
 	Cambia password...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1} è nel Cestino.
 Couldn't move it to the Trash.
 	Impossibile spostarlo nel Cestino.
+World Picker
+	Scelta del mondo
+Your worlds:
+	I tuoi mondi:
+(open now)
+	(aperto ora)
+(opens at launch)
+	(si apre all'avvio)
+This is the world you are playing.
+	È il mondo in cui stai giocando.
+Saves this world and opens that one (Zeetures starts again in it).
+	Salva questo mondo e apre l'altro (Zeetures si riavvia in quello).
 Choose a World
 	Scegli un mondo
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Apri sempre questo mondo all'avvio
 Skips this window from now on.\nPreferences > World turns it off again.
 	D'ora in poi salta questa finestra.\nPreferenze > Mondo la riattiva.
-{1} is protected. Its password:
-	{1} è protetto. La sua password:
 Welcome! Name your first world.
 	Ciao! Dai un nome al tuo primo mondo.
 New world

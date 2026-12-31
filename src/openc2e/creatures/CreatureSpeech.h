@@ -212,7 +212,7 @@ int populationLimit();
 void setPopulationLimit(int norns);
 
 // Speech History (the toolbar's list): the last things the hand said,
-// newest first, each once (the newest is what Ctrl+S says again).
+// newest first, each once (the newest is what Ctrl+R says again).
 struct SpokenLine {
 	AgentRef speaker; // a creature, or the hand
 	std::string text; // as shown
@@ -223,7 +223,7 @@ void recordSpeech(Agent* speaker, const std::string& text);
 // The hand says a line again (Speech History's "say" button): a bubble, and
 // creatures in earshot hear it (HEAR_HAND).
 void handSays(const std::string& text);
-// the last line the hand said (Ctrl+S, as in C2); nothing if none yet
+// the last line the hand said (Ctrl+R; Ctrl+S in C2); nothing if none yet
 void handSaysAgain();
 // The hand has said something: creatures in earshot, or those it names, turn
 // to the hand (or to a thing it names that they know the word for), weigh a

@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Desproteger:** quita la contraseña, una vez que la hayas escrito.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Eliminar:** manda el mundo a la papelera (la Papelera de reciclaje en Windows), con su partida guardada, sus fotos y sus ajustes, después de preguntar; puedes recuperarlo de allí. El mundo que estás jugando no se puede eliminar: abre otro antes.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **En la primera ventana** (Elegir un mundo), los mismos botones están debajo de la lista, con uno más: **Copiar** crea un segundo mundo igual que el elegido, con su propio nombre.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Abrir siempre este mundo al iniciar:** una casilla en la primera ventana y en Archivo > Preferencias > Mundo. Así Zeetures empieza en ese mundo sin preguntar. Desmárcala para que vuelva a preguntar. Si Zeetures se cerró la última vez mientras abría el mundo, pregunta, para que nunca te quedes sin salida.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Más de cien cosas que hacer y ver, desde un primer nacimiento hasta una dinastía de veinte generaciones, en diez categorías: cuidados, cría, vida, palabras, lugares, ecología, kits, grendels y ettins, sucesos raros y el largo recorrido. Se abre desde la medalla de la barra de herramientas Especial, o en Herramientas > Kit de logros.
 This world
 	Este mundo
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Cada mundo lleva los suyos: cuáles se han conseguido, cuándo y quién. Haz clic en el nombre de una criatura para ir a verla.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Cada mundo lleva los suyos: cuáles se han conseguido, cuándo y quién. Haz clic en uno que haya conseguido una criatura de aquí para ir a verla.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Las insignias:** una estrella dorada para uno conseguido, una marca dorada para uno que ya estaba cumplido cuando empezaron los logros del mundo, un signo de interrogación gris para un secreto y un aro vacío para uno aún sin conseguir.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Mundos antiguos
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Un mundo que se abre por primera vez desde que existen los logros los tiene a partir de entonces. Nada de lo ocurrido antes se pierde, pero tampoco se adivina nada: lo que sus registros todavía muestran (su censo, sus récords, su registro de vida, las historias de vida de sus criaturas, su año) se reconoce de inmediato, marcado como “Ya cumplido”, con un solo aviso para todos. Una criatura traída de otro mundo no trae logros consigo; lo que haga aquí sí cuenta.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	El aviso de un logro abre el kit por ese logro. Para ocultar los avisos, desmarca **Logros** en Archivo > Preferencias > Barra de estado.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	El aviso de un logro abre el kit por ese logro y va a la criatura que lo consiguió. Para ocultar los avisos, desmarca **Logros** en Archivo > Preferencias > Barra de estado.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	La lista de los logros de todos los mundos es un archivo de la carpeta de usuario del juego, achievements.txt (consulta [[Where things are kept]]).
 

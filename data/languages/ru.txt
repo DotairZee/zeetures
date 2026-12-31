@@ -4101,8 +4101,8 @@ An echo of their father's
 	Эхо отцовской черты
 An echo of their mother's
 	Эхо материнской черты
-Their own
-	Своё собственное
+Born with it
+	Врождённое
 From both parents
 	От обоих родителей
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Уже выполнено
 Found in this world's records when its achievements began
 	Найдено в записях этого мира, когда в нём появились достижения
-Click to go to them
-	Щёлкните, чтобы перейти к ним
 Earned in {1}
 	Получено: {1}
+Click to go to them
+	Щёлкните, чтобы перейти к ним
 Achievements are kept for each world: open one to see its own.
 	Достижения ведутся в каждом мире отдельно: откройте мир, чтобы увидеть его достижения.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	Чтобы сказать что-то, что начинается с W, A, S или D, сначала нажмите Enter. Любая другая буква по-прежнему сразу начинает речь.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	Клавиша {1} сама по себе идёт в речь руки: удерживайте с ней Ctrl.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Эта клавиша не подходит для сочетания. Выберите букву или цифру с Ctrl либо функциональную клавишу.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Каждая клавиша делает то, что указано рядом. Щёлкните по клавише, чтобы нажать новую; по действию, чтобы выбрать другое.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Выберите действие
 Search the actions...
 	Поиск действий...
-Remove this shortcut
-	Убрать это сочетание
 Press the new key (Esc: keep the old one).
 	Нажмите новую клавишу (Esc: оставить прежнюю).
+Remove this shortcut
+	Убрать это сочетание
 Add a shortcut
 	Добавить сочетание
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	не добралось туда
 {1} grew too strong
 	пересилила потребность: {1}
+{1} ago, for {2}; {3}
+	{1} назад, длилось {2}; {3}
 How their last choices turned out
 	Чем обернулись последние решения
 Nothing has finished yet.
 	Пока ничего не завершено.
-{1} ago, for {2}; {3}
-	{1} назад, длилось {2}; {3}
 no change
 	без изменений
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Оно сделало, как вы сказали.
 You told them "{1=}" {2} ago. {3}
 	Вы сказали существу «{1}» {2} назад. {3}
-They have not chosen anything yet.
-	Пока ничего не выбрано.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Что взвешивалось при последнем выборе ({1} назад) и насколько каждое должно ослабить потребности:
 you told them to
 	вы так сказали
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	пробовало {1} {1?раз|раза|раз}; толку мало
 tried {1} times; little to gain
 	пробовало {1} {1?раз|раза|раз}; толку мало
+They have not chosen anything yet.
+	Пока ничего не выбрано.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Что взвешивалось при последнем выборе ({1} назад) и насколько каждое должно ослабить потребности:
 eases {1}: {2#}
 	ослабляет {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Настройки, сохранённые через «Файл > Настройки > Сохранить в файл».
 Create World
 	Создать мир
-World Picker
-	Выбор мира
-Your worlds:
-	Ваши миры:
-(open now)
-	(сейчас открыт)
-(opens at launch)
-	(открывается при запуске)
-This is the world you are playing.
-	Это мир, в который вы играете.
-Saves this world and opens that one (Zeetures starts again in it).
-	Сохраняет этот мир и открывает тот (Zeetures перезапустится в нём).
 Change Password...
 	Сменить пароль...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	Мир {1} в Корзине.
 Couldn't move it to the Trash.
 	Не удалось переместить мир в Корзину.
+World Picker
+	Выбор мира
+Your worlds:
+	Ваши миры:
+(open now)
+	(сейчас открыт)
+(opens at launch)
+	(открывается при запуске)
+This is the world you are playing.
+	Это мир, в который вы играете.
+Saves this world and opens that one (Zeetures starts again in it).
+	Сохраняет этот мир и открывает тот (Zeetures перезапустится в нём).
 Choose a World
 	Выбор мира
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Всегда открывать этот мир при запуске
 Skips this window from now on.\nPreferences > World turns it off again.
 	Дальше это окно пропускается.\nВернуть можно в «Настройки > Мир».
-{1} is protected. Its password:
-	Мир {1} защищён. Пароль:
 Welcome! Name your first world.
 	Добро пожаловать! Назовите свой первый мир.
 New world

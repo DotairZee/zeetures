@@ -4101,8 +4101,8 @@ An echo of their father's
 	Babasınınkinin bir yankısı
 An echo of their mother's
 	Annesininkinin bir yankısı
-Their own
-	Kendine özgü
+Born with it
+	Doğuştan
 From both parents
 	Her iki ebeveynden
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Zaten gerçekleşmiş
 Found in this world's records when its achievements began
 	Başarımları başladığında bu dünyanın kayıtlarında bulundu
-Click to go to them
-	Yanlarına gitmek için tıkla
 Earned in {1}
 	Kazanıldığı dünya: {1}
+Click to go to them
+	Yanlarına gitmek için tıkla
 Achievements are kept for each world: open one to see its own.
 	Başarımlar her dünya için ayrı tutulur: birininkileri görmek için o dünyayı aç.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	W, A, S veya D ile başlayan bir şey söylemek için önce Enter tuşuna bas. Diğer harfler konuşmayı yine kendiliğinden başlatır.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} tek başına elin konuşması içindir: onunla birlikte Ctrl tuşunu basılı tut.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Bu tuş kısayol olamaz. Ctrl ile bir harf veya rakam ya da bir işlev tuşu seç.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Her tuş yanındaki eylemi yapar. Yeni bir tuşa basmak için tuşa, başka bir eylem seçmek için eyleme tıkla.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Bir eylem seç
 Search the actions...
 	Eylemlerde ara...
-Remove this shortcut
-	Bu kısayolu kaldır
 Press the new key (Esc: keep the old one).
 	Yeni tuşa bas (Esc: eskisi kalsın).
+Remove this shortcut
+	Bu kısayolu kaldır
 Add a shortcut
 	Kısayol ekle
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	oraya ulaşamadı
 {1} grew too strong
 	{1} ağır bastı
+{1} ago, for {2}; {3}
+	{1} önce, süre: {2}; {3}
 How their last choices turned out
 	Son seçimlerinin sonuçları
 Nothing has finished yet.
 	Henüz biten bir şey yok.
-{1} ago, for {2}; {3}
-	{1} önce, süre: {2}; {3}
 no change
 	değişiklik yok
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Söyleneni yaptı.
 You told them "{1=}" {2} ago. {3}
 	Ona {2} önce “{1}” dedin. {3}
-They have not chosen anything yet.
-	Henüz hiçbir şey seçmedi.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Son seçiminde ({1} önce) neleri tarttığı ve her birinin ihtiyaçlarını ne kadar azaltması gerektiği:
 you told them to
 	sen söylediğin için
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	{1} kez denedi; kazanç az
 tried {1} times; little to gain
 	{1} kez denedi; kazanç az
+They have not chosen anything yet.
+	Henüz hiçbir şey seçmedi.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Son seçiminde ({1} önce) neleri tarttığı ve her birinin ihtiyaçlarını ne kadar azaltması gerektiği:
 eases {1}: {2#}
 	azalttığı: {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Dosya > Tercihler > Dosyaya kaydet ile kaydedilmiş tercihler.
 Create World
 	Dünya oluştur
-World Picker
-	Dünya Seçici
-Your worlds:
-	Dünyaların:
-(open now)
-	(şu an açık)
-(opens at launch)
-	(açılışta açılır)
-This is the world you are playing.
-	Şu an oynadığın dünya bu.
-Saves this world and opens that one (Zeetures starts again in it).
-	Bu dünyayı kaydeder ve onu açar (Zeetures o dünyada yeniden başlar).
 Change Password...
 	Parolayı değiştir...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1} Çöp Kutusu'nda.
 Couldn't move it to the Trash.
 	Çöp Kutusu'na taşınamadı.
+World Picker
+	Dünya Seçici
+Your worlds:
+	Dünyaların:
+(open now)
+	(şu an açık)
+(opens at launch)
+	(açılışta açılır)
+This is the world you are playing.
+	Şu an oynadığın dünya bu.
+Saves this world and opens that one (Zeetures starts again in it).
+	Bu dünyayı kaydeder ve onu açar (Zeetures o dünyada yeniden başlar).
 Choose a World
 	Bir dünya seç
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Açılışta hep bu dünyayı aç
 Skips this window from now on.\nPreferences > World turns it off again.
 	Bundan böyle bu pencereyi atlar.\nTercihler > Dünya sayfasından yeniden kapatılabilir.
-{1} is protected. Its password:
-	{1} korunuyor. Parolası:
 Welcome! Name your first world.
 	Hoş geldin! İlk dünyana bir ad ver.
 New world

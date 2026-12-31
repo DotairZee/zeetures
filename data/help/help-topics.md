@@ -78,6 +78,7 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
   - **Protect:** gives it a password, asked before it opens (here, in the first window, or at launch), before it is deleted, and before the password is taken off or changed. It keeps the world from being opened in Zeetures; its files are not encrypted. Forgotten, the password cannot be found again: keep it somewhere safe.
   - **Unprotect:** takes the password off, once you have typed it.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
 - **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 
 ### What is saved
@@ -1912,7 +1913,7 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 
 ### This world
 
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
 
 - **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 - **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -1932,7 +1933,7 @@ A world first opened since achievements came in has them from then on. Nothing t
 
 ### Good to know
 
-- An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+- An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
 - The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 
 ## Cryolab

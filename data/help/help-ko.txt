@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **보호 해제:** 암호를 입력하면 암호를 없애요.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **삭제:** 확인을 거친 뒤 월드를 저장 파일, 사진, 설정과 함께 휴지통으로 보내요. 거기서 되돌릴 수 있어요. 플레이 중인 월드는 삭제할 수 없으니 먼저 다른 월드를 여세요.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **첫 창**(월드 선택)에서는 같은 버튼이 목록 아래에 있고, 하나가 더 있어요. **복사**는 고른 월드와 똑같은 월드를 다른 이름으로 하나 더 만들어요.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**시작할 때 항상 이 월드 열기:** 첫 창과 파일 > 환경 설정 > 월드에 있는 확인란이에요. 선택하면 Zeetures가 묻지 않고 그 월드로 시작해요. 다시 물어보게 하려면 선택을 해제하세요. 지난번에 월드를 여는 도중 Zeetures가 꺼졌다면 다시 물어보니, 막혀 버릴 일은 없어요.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	첫 부화부터 20세대에 이르는 가문까지, 하고 볼 거리가 100가지 넘게 있어요. 돌봄, 번식, 삶, 단어, 장소, 생태, 키트, 그렌델과 에틴, 드문 사건, 긴 여정의 10가지로 나뉘어요. 특별 도구 모음의 메달, 또는 도구 > 업적 키트에서 열어요.
 This world
 	이 월드
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	월드마다 따로 기록해요. 어떤 업적을 언제, 누가 달성했는지예요. 생물의 이름을 클릭하면 그 생물에게 가요.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	월드마다 따로 기록해요. 어떤 업적을 언제, 누가 달성했는지예요. 여기 있는 생물이 달성한 업적을 클릭하면 그 생물에게 가요.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**배지:** 달성한 업적은 금별, 월드의 업적 기록이 시작될 때 이미 이뤄져 있던 것은 금색 체크, 비밀은 회색 물음표, 아직 달성하지 못한 것은 빈 고리예요.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	예전 월드
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	업적 기능이 생긴 뒤 처음 연 월드는 그때부터 업적을 기록해요. 전에 일어난 일이 사라지지는 않지만 추측하지도 않아요. 기록에 남아 있는 것(개체 조사, 기록, 생애 기록, 생물의 생애, 연도)은 바로 인정되어 “이미 달성”으로 표시되고, 알림 하나로 한꺼번에 알려 줘요. 다른 월드에서 데려온 생물은 업적을 가져오지 않고, 여기서 하는 일이 인정돼요.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	업적 알림을 누르면 키트의 해당 업적이 열려요. 알림을 숨기려면 파일 > 환경 설정 > 상태 표시줄에서 **업적**의 선택을 해제하세요.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	업적 알림을 누르면 키트의 해당 업적이 열리고, 업적을 달성한 생물에게 가요. 알림을 숨기려면 파일 > 환경 설정 > 상태 표시줄에서 **업적**의 선택을 해제하세요.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	모든 월드의 업적 목록은 게임의 사용자 폴더에 있는 achievements.txt 파일이에요([[Where things are kept]] 참고).
 

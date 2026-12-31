@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Korumayı kaldır:** parolayı yazdıktan sonra kaldırır.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Sil:** sorduktan sonra dünyayı kaydı, fotoğrafları ve ayarlarıyla birlikte Çöp'e (Windows'ta Geri Dönüşüm Kutusu) atar; oradan geri alınabilir. Oynadığın dünya silinemez: önce başka birini aç.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **İlk pencerede** (Bir dünya seç) aynı düğmeler listenin altındadır, bir de fazlası vardır: **Kopyala**, seçilen dünyanın tıpatıp aynısı olan ikinci bir dünyayı kendi adıyla oluşturur.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Açılışta hep bu dünyayı aç:** ilk pencerede ve Dosya > Tercihler > Dünya sayfasında bir onay kutusu. İşaretliyse Zeetures sormadan o dünyayla başlar. Yeniden sorulması için işaretini kaldır. Zeetures son seferde dünyayı açarken kapandıysa sorar, böylece hiç takılıp kalmazsın.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	İlk yumurtadan çıkarıştan yirmi kuşaklık bir hanedana uzanan, yapılacak ve görülecek yüzden fazla şey, on çeşit altında: bakım, üreme, yaşam, kelimeler, yerler, ekoloji, kitler, grendeller ve ettinler, nadir olaylar ve uzun soluklu işler. “Özel” araç çubuğundaki madalyadan ya da Araçlar > Başarım Kiti yoluyla aç.
 This world
 	Bu dünya
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Her dünya kendi başarımlarını tutar: hangileri, ne zaman ve kim tarafından kazanıldı. Bir yaratığın yanına gitmek için adına tıkla.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Her dünya kendi başarımlarını tutar: hangileri, ne zaman ve kim tarafından kazanıldı. Buradaki bir yaratığın kazandığı bir başarıma tıklarsan onun yanına gidersin.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Rozetler:** kazanılan için altın yıldız, dünyanın başarımları başladığında zaten gerçekleşmiş olduğu görülen için altın onay işareti, sır için gri soru işareti, henüz kazanılmayan için boş halka.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Eski dünyalar
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Başarımlar geldikten sonra ilk kez açılan bir dünyada o andan itibaren başarımlar olur. Önceden olanların hiçbiri kaybolmaz, ama hiçbir şey tahmin de edilmez: kayıtlarının hâlâ gösterdiği her şey (sayımı, rekorları, yaşam günlüğü, yaratıklarının yaşam öyküleri, yılı) hemen sayılır, “Zaten gerçekleşmiş” diye işaretlenir ve hepsi için tek bir bildirim çıkar. Başka bir dünyadan getirilen yaratık yanında başarım getirmez; burada yaptıkları sayılır.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	Bir başarımın bildirimi kiti o başarımda açar. Bildirimleri gizlemek için Dosya > Tercihler > Durum çubuğu sayfasında **Başarımlar** işaretini kaldır.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	Bir başarımın bildirimi kiti o başarımda açar ve onu kazanan yaratığın yanına gider. Bildirimleri gizlemek için Dosya > Tercihler > Durum çubuğu sayfasında **Başarımlar** işaretini kaldır.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	Her dünyanın listesi, oyunun kullanıcı klasöründeki achievements.txt dosyasıdır (bkz. [[Where things are kept]]).
 

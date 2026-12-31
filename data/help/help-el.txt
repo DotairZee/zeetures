@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Άρση προστασίας:** αφαιρεί τον κωδικό, αφού τον γράψεις.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Διαγραφή:** βάζει τον κόσμο στον Κάδο (στον Κάδο Ανακύκλωσης στα Windows), μαζί με την αποθήκευσή του, τις φωτογραφίες και τις ρυθμίσεις του, αφού σε ρωτήσει. Μπορείς να τον επαναφέρεις από εκεί. Ο κόσμος που παίζεις δεν διαγράφεται: άνοιξε πρώτα άλλον.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **Στο πρώτο παράθυρο** (Επιλογή κόσμου) υπάρχουν τα ίδια κουμπιά κάτω από τη λίστα, και ένα ακόμη: η **Αντιγραφή** φτιάχνει έναν δεύτερο κόσμο ίδιο με τον επιλεγμένο, με δικό του όνομα.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Άνοιγμα αυτού του κόσμου σε κάθε εκκίνηση:** ένα πλαίσιο στο πρώτο παράθυρο και στο Αρχείο > Προτιμήσεις > Κόσμος. Τότε το Zeetures ξεκινάει σε αυτόν τον κόσμο χωρίς να ρωτήσει. Αποεπίλεξέ το για να σε ρωτάει ξανά. Αν το Zeetures έκλεισε την τελευταία φορά ενώ άνοιγε τον κόσμο, ρωτάει, ώστε να μην κολλήσεις ποτέ.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Πάνω από εκατό πράγματα να κάνεις και να δεις, από την πρώτη εκκόλαψη ως μια δυναστεία είκοσι γενιών, σε δέκα κατηγορίες: φροντίδα, αναπαραγωγή, ζωή, λέξεις, μέρη, οικολογία, κιτ, γκρέντελ και έτιν, σπάνια συμβάντα και μακροχρόνιοι στόχοι. Άνοιξέ το από το μετάλλιο στη γραμμή εργαλείων «Ειδικά» ή από Εργαλεία > Κιτ επιτευγμάτων.
 This world
 	Αυτός ο κόσμος
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Κάθε κόσμος κρατάει τα δικά του: ποια έχουν κερδηθεί, πότε και από ποιο πλάσμα. Κάνε κλικ στο όνομα ενός πλάσματος για να πας κοντά του.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Κάθε κόσμος κρατάει τα δικά του: ποια έχουν κερδηθεί, πότε και από ποιο πλάσμα. Κάνε κλικ σε ένα που κέρδισε κάποιο πλάσμα εδώ για να πας κοντά του.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Τα σήματα:** χρυσό αστέρι για όποιο κερδήθηκε, χρυσό τικ για όποιο ίσχυε ήδη όταν άρχισαν τα επιτεύγματα του κόσμου, γκρίζο ερωτηματικό για μυστικό και άδειος κύκλος για όποιο δεν έχει κερδηθεί ακόμα.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Παλιοί κόσμοι
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Ένας κόσμος που ανοίγει για πρώτη φορά αφότου προστέθηκαν τα επιτεύγματα τα έχει από τότε και μετά. Τίποτα από όσα έγιναν πριν δεν χάνεται, αλλά και τίποτα δεν μαντεύεται: ό,τι δείχνουν ακόμα τα αρχεία του (η απογραφή του, τα ρεκόρ του, το ημερολόγιο ζωής του, οι ιστορίες ζωής των πλασμάτων του, η χρονιά του) πιστώνεται αμέσως, με τη σήμανση «Ισχύει ήδη» και μία ειδοποίηση για όλα μαζί. Ένα πλάσμα που έρχεται από άλλο κόσμο δεν φέρνει μαζί του επιτεύγματα. Μετράει ό,τι κάνει εδώ.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	Η ειδοποίηση ενός επιτεύγματος ανοίγει το κιτ σε αυτό. Για να κρύψεις τις ειδοποιήσεις, αποεπίλεξε το **Επιτεύγματα** στο Αρχείο > Προτιμήσεις > Γραμμή κατάστασης.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	Η ειδοποίηση ενός επιτεύγματος ανοίγει το κιτ σε αυτό και πηγαίνει στο πλάσμα που το κέρδισε. Για να κρύψεις τις ειδοποιήσεις, αποεπίλεξε το **Επιτεύγματα** στο Αρχείο > Προτιμήσεις > Γραμμή κατάστασης.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	Η λίστα με τα επιτεύγματα όλων των κόσμων είναι ένα αρχείο στον φάκελο χρήστη του παιχνιδιού, το achievements.txt (δες [[Where things are kept]]).
 

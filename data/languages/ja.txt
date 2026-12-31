@@ -4101,8 +4101,8 @@ An echo of their father's
 	父親のくせの名残
 An echo of their mother's
 	母親のくせの名残
-Their own
-	自分だけのもの
+Born with it
+	生まれつき
 From both parents
 	両親から
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	すでに達成
 Found in this world's records when its achievements began
 	実績の記録を始めたとき、このワールドの記録にあった
-Click to go to them
-	クリックするとその場へ移動します
 Earned in {1}
 	{1}で獲得
+Click to go to them
+	クリックするとその場へ移動します
 Achievements are kept for each world: open one to see its own.
 	実績はワールドごとに記録されます。ワールドを開くと、そのワールドの実績が見られます。
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	W、A、S、Dで始まる言葉を言うには、先にEnterを押してください。ほかの文字は押すだけで発言が始まります。
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1}だけだと手の発言になります。Ctrlを押したまま使ってください。
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	そのキーはショートカットにできません。Ctrlと文字か数字の組み合わせ、またはファンクションキーを選んでください。
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	各キーは横の操作を行います。キーをクリックすると新しいキーを押せます。操作をクリックすると別の操作を選べます。
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	操作を選ぶ
 Search the actions...
 	操作を検索...
-Remove this shortcut
-	このショートカットを取り除く
 Press the new key (Esc: keep the old one).
 	新しいキーを押してください（Esc：今のまま）。
+Remove this shortcut
+	このショートカットを取り除く
 Add a shortcut
 	ショートカットを追加
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	たどり着けなかった
 {1} grew too strong
 	{1}が強くなりすぎた
+{1} ago, for {2}; {3}
+	{1}前、{2}間。{3}
 How their last choices turned out
 	最近の選択の結果
 Nothing has finished yet.
 	まだ何も終わっていません。
-{1} ago, for {2}; {3}
-	{1}前、{2}間。{3}
 no change
 	変化なし
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	言われたとおりにしました。
 You told them "{1=}" {2} ago. {3}
 	{2}前に「{1}」と言いました。{3}
-They have not chosen anything yet.
-	まだ何も選んでいません。
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	前回の選択（{1}前）で比べた内容と、それぞれが欲求をやわらげる見込み：
 you told them to
 	あなたにそう言われたから
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	{1}回試した。得るものは少ない
 tried {1} times; little to gain
 	{1}回試した。得るものは少ない
+They have not chosen anything yet.
+	まだ何も選んでいません。
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	前回の選択（{1}前）で比べた内容と、それぞれが欲求をやわらげる見込み：
 eases {1}: {2#}
 	{1}をやわらげる：{2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	ファイル > 環境設定の「ファイルに保存」で保存した環境設定。
 Create World
 	ワールドを作成
-World Picker
-	ワールド選択
-Your worlds:
-	自分のワールド：
-(open now)
-	（開いている）
-(opens at launch)
-	（起動時に開く）
-This is the world you are playing.
-	今遊んでいるワールドです。
-Saves this world and opens that one (Zeetures starts again in it).
-	このワールドを保存して、そのワールドを開きます（Zeeturesはそのワールドで再起動します）。
 Change Password...
 	パスワードを変更...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1}はごみ箱に移しました。
 Couldn't move it to the Trash.
 	ごみ箱に移せませんでした。
+World Picker
+	ワールド選択
+Your worlds:
+	自分のワールド：
+(open now)
+	（開いている）
+(opens at launch)
+	（起動時に開く）
+This is the world you are playing.
+	今遊んでいるワールドです。
+Saves this world and opens that one (Zeetures starts again in it).
+	このワールドを保存して、そのワールドを開きます（Zeeturesはそのワールドで再起動します）。
 Choose a World
 	ワールドを選択
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	起動時にいつもこのワールドを開く
 Skips this window from now on.\nPreferences > World turns it off again.
 	今後このウィンドウを表示しません。\n環境設定 > ワールドで元に戻せます。
-{1} is protected. Its password:
-	{1}は保護されています。パスワード：
 Welcome! Name your first world.
 	ようこそ！最初のワールドに名前を付けてください。
 New world

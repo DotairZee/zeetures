@@ -3476,6 +3476,9 @@ static void runDirector() {
 					k = w;
 			}
 			ImGuiKey key = k == "esc" ? ImGuiKey_Escape : k.size() == 1 && std::isalpha((unsigned char)k[0]) ? (ImGuiKey)(ImGuiKey_A + (std::toupper((unsigned char)k[0]) - 'A')) : ImGuiKey_None;
+			for (int i = ImGuiKey_NamedKey_BEGIN; i < ImGuiKey_NamedKey_END && key == ImGuiKey_None; i++)
+				if (k == ImGui::GetKeyName((ImGuiKey)i)) // (any other by its name: "uikey Comma", "uikey F5")
+					key = (ImGuiKey)i;
 			if (key != ImGuiKey_None) {
 				ImGuiIO& io = ImGui::GetIO();
 				if (ctrl)

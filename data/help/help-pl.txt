@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Zdejmij ochronę:** usuwa hasło, po jego wpisaniu.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Skasuj:** po potwierdzeniu przenosi świat do Kosza, razem z zapisaną grą, zdjęciami i ustawieniami; można go stamtąd przywrócić. Bieżącego świata nie da się skasować: najpierw otwórz inny.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **W pierwszym oknie** (Wybierz świat) te same przyciski są pod listą, a do tego jeszcze jeden: **Kopiuj** tworzy drugi świat, taki sam jak wybrany, z własną nazwą.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Zawsze otwieraj ten świat przy starcie:** pole wyboru w pierwszym oknie oraz w menu Plik > Ustawienia > Świat. Zeetures uruchamia się wtedy w tym świecie bez pytania. Odznacz je, żeby znów pojawiało się pytanie. Jeśli ostatnim razem Zeetures zamknęło się podczas otwierania świata, pytanie się pojawi, więc nie da się utknąć.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Ponad sto rzeczy do zrobienia i zobaczenia, od pierwszego wyklucia po dynastię sięgającą dwudziestu pokoleń, w dziesięciu rodzajach: opieka, rozmnażanie, życie, słowa, miejsca, ekologia, zestawy, grendele i ettiny, rzadkie zdarzenia i długa droga. Zestaw otwiera medal na pasku narzędzi „Specjalny” albo Narzędzia > Zestaw osiągnięć.
 This world
 	Ten świat
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Każdy świat prowadzi własne: które zdobyto, kiedy i kto to zrobił. Kliknij imię stworzenia, żeby się do niego przenieść.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Każdy świat prowadzi własne: które zdobyto, kiedy i kto to zrobił. Kliknij osiągnięcie zdobyte przez stworzenie, które tu jest, żeby się do niego przenieść.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Odznaki:** złota gwiazdka oznacza zdobyte osiągnięcie, złoty haczyk takie, które było już spełnione, gdy w świecie zaczęły się osiągnięcia, szary znak zapytania sekret, a pusty pierścień jeszcze niezdobyte.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Starsze światy
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Świat otwarty po raz pierwszy od pojawienia się osiągnięć ma je od tej chwili. Nic z tego, co zdarzyło się wcześniej, nie przepada, ale też nic nie jest zgadywane: to, co nadal widać w jego zapisach (spis, rekordy, dziennik życia, historie życia stworzeń, rok), zostaje zaliczone od razu, z dopiskiem „Już spełnione” i jednym powiadomieniem dla wszystkich. Stworzenie sprowadzone z innego świata nie przynosi ze sobą osiągnięć; liczy się to, co robi tutaj.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	Powiadomienie o osiągnięciu otwiera zestaw w tym miejscu. Żeby ukryć powiadomienia, odznacz **Osiągnięcia** w menu Plik > Ustawienia > Pasek stanu.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	Powiadomienie o osiągnięciu otwiera zestaw w tym miejscu i przenosi do stworzenia, które je zdobyło. Żeby ukryć powiadomienia, odznacz **Osiągnięcia** w menu Plik > Ustawienia > Pasek stanu.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	Lista osiągnięć ze wszystkich światów to plik w folderze użytkownika gry, achievements.txt (zobacz: [[Where things are kept]]).
 

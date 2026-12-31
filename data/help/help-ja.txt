@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **保護を解除：**パスワードを入力すると、外せます。
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **削除：**確認のうえ、ワールドをセーブデータ、写真、設定と一緒にごみ箱に入れます。そこから元に戻せます。今遊んでいるワールドは削除できません。先にほかのワールドを開いてください。
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **最初のウィンドウ**（ワールドを選択）では、同じボタンが一覧の下にあり、もう1つ増えています。**コピー**は、選んだワールドとそっくり同じワールドを、別の名前でもう1つ作ります。
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**起動時にいつもこのワールドを開く：**最初のウィンドウと、ファイル > 環境設定 > ワールドにあるチェックボックスです。オンにすると、Zeeturesは聞かずにそのワールドで始まります。また聞いてほしいときはオフにします。前回ワールドを開いている途中でZeeturesが閉じた場合は、身動きが取れなくならないように、どれを開くかを聞きます。
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	やってみることや見ることが100以上あり、初めてのふ化から20世代も続く一族まで、世話、繁殖、生活、言葉、場所、生態、キット、グレンデルとエティン、珍しい出来事、長い道のりの10種類に分かれています。特殊ツールバーのメダルか、ツール > 実績キットから開きます。
 This world
 	このワールド
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	実績はワールドごとに記録されます。どれを、いつ、誰が達成したかがわかります。生き物の名前をクリックすると、その生き物の所へ移動します。
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	実績はワールドごとに記録されます。どれを、いつ、誰が達成したかがわかります。ここにいる生き物が達成した実績をクリックすると、その生き物の所へ移動します。
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**バッジ：**金色の星は達成、金色のチェックはそのワールドで実績が始まった時点ですでに満たしていたもの、灰色の疑問符は秘密、空の輪は未達成です。
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	以前からのワールド
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	実績機能が加わってから初めて開いたワールドでは、その時点から実績が有効になります。それ以前の出来事は失われませんが、推測もしません。記録（個体調査、各種の記録、生涯の記録、生き物の生涯の歩み、ワールドの年）から今もわかるものは、「すでに達成」としてすぐに認められ、通知はまとめて1つです。別のワールドから連れてきた生き物は実績を持ち込みません。このワールドでしたことは数えられます。
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	実績の通知を開くと、キットのその実績が表示されます。通知を隠すには、ファイル > 環境設定 > ステータスバーで**実績**をオフにします。
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	実績の通知を開くと、キットのその実績が表示され、達成した生き物の所へ移動します。通知を隠すには、ファイル > 環境設定 > ステータスバーで**実績**をオフにします。
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	全ワールドの一覧は、ゲームのユーザーフォルダーにあるachievements.txtというファイルです（[[Where things are kept]]を参照）。
 

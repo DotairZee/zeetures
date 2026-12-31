@@ -4101,8 +4101,8 @@ An echo of their father's
 	เงา​สะท้อน​จาก​พ่อ
 An echo of their mother's
 	เงา​สะท้อน​จาก​แม่
-Their own
-	เป็น​ของ​ตัวเอง
+Born with it
+	เป็น​มา​แต่​เกิด
 From both parents
 	จาก​ทั้ง​พ่อ​และ​แม่
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	สำเร็จ​อยู่​แล้ว
 Found in this world's records when its achievements began
 	พบ​ใน​บันทึก​ของ​โลก​นี้​ตอน​เริ่ม​เก็บ​ความ​สำเร็จ
-Click to go to them
-	คลิก​เพื่อ​ไป​หา
 Earned in {1}
 	ได้​ใน {1}
+Click to go to them
+	คลิก​เพื่อ​ไป​หา
 Achievements are kept for each world: open one to see its own.
 	ความ​สำเร็จ​เก็บ​แยก​แต่ละ​โลก: เปิด​โลก​เพื่อ​ดู​ของ​โลก​นั้น
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	ถ้า​จะ​พูด​คำ​ที่​ขึ้น​ต้น​ด้วย W, A, S หรือ D ให้​กด Return ก่อน ตัว​อักษร​อื่น​ยัง​เริ่ม​พูด​ได้​เลย
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} เดี่ยวๆ ใช้​กับ​การ​พูด​ของ​มือ: ต้อง​กด Ctrl ค้าง​ด้วย
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	ปุ่ม​นั้น​ใช้​เป็น​ปุ่ม​ลัด​ไม่​ได้ เลือก​ตัว​อักษร​หรือ​ตัวเลข​พร้อม Ctrl หรือ​ปุ่ม​ฟังก์ชัน
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	ปุ่ม​แต่ละ​ปุ่ม​ทำ​คำ​สั่ง​ที่​อยู่​ข้างๆ คลิก​ปุ่ม​เพื่อ​กด​ปุ่ม​ใหม่ คลิก​คำ​สั่ง​เพื่อ​เลือก​อย่าง​อื่น
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	เลือก​คำ​สั่ง
 Search the actions...
 	ค้น​หา​คำ​สั่ง...
-Remove this shortcut
-	เอา​ปุ่ม​ลัด​นี้​ออก
 Press the new key (Esc: keep the old one).
 	กด​ปุ่ม​ใหม่ (Esc: ใช้​ปุ่ม​เดิม)
+Remove this shortcut
+	เอา​ปุ่ม​ลัด​นี้​ออก
 Add a shortcut
 	เพิ่ม​ปุ่ม​ลัด
 Back to the usual keys
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	การ​ตั้ง​ค่า​ที่​บันทึก​ด้วย ไฟล์ > การ​ตั้ง​ค่า > บันทึก​เป็น​ไฟล์
 Create World
 	สร้าง​โลก
-World Picker
-	หน้า​เลือก​โลก
-Your worlds:
-	โลก​ของ​คุณ:
-(open now)
-	(เปิด​อยู่)
-(opens at launch)
-	(เปิด​เมื่อ​เริ่ม​เกม)
-This is the world you are playing.
-	นี่​คือ​โลก​ที่​กำลัง​เล่น​อยู่
-Saves this world and opens that one (Zeetures starts again in it).
-	บันทึก​โลก​นี้​แล้ว​เปิด​โลก​นั้น (Zeetures จะ​เริ่ม​ใหม่​ใน​โลก​นั้น)
 Change Password...
 	เปลี่ยน​รหัส​ผ่าน...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1} อยู่​ใน​ถัง​ขยะ​แล้ว
 Couldn't move it to the Trash.
 	ย้าย​ไป​ถัง​ขยะ​ไม่​ได้
+World Picker
+	หน้า​เลือก​โลก
+Your worlds:
+	โลก​ของ​คุณ:
+(open now)
+	(เปิด​อยู่)
+(opens at launch)
+	(เปิด​เมื่อ​เริ่ม​เกม)
+This is the world you are playing.
+	นี่​คือ​โลก​ที่​กำลัง​เล่น​อยู่
+Saves this world and opens that one (Zeetures starts again in it).
+	บันทึก​โลก​นี้​แล้ว​เปิด​โลก​นั้น (Zeetures จะ​เริ่ม​ใหม่​ใน​โลก​นั้น)
 Choose a World
 	เลือก​โลก
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	เปิด​โลก​นี้​ทุก​ครั้ง​ที่​เริ่ม​เกม
 Skips this window from now on.\nPreferences > World turns it off again.
 	ต่อ​ไป​จะ​ข้าม​หน้าต่าง​นี้\nปิด​ตัว​เลือก​นี้​ได้​ที่ การ​ตั้ง​ค่า > โลก
-{1} is protected. Its password:
-	{1} ป้องกัน​อยู่ รหัส​ผ่าน:
 Welcome! Name your first world.
 	ยินดี​ต้อนรับ! ตั้ง​ชื่อ​โลก​แรก​ของ​คุณ
 New world

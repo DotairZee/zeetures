@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Poista suojaus:** poistaa salasanan, kun olet kirjoittanut sen.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Poista:** siirtää maailman tallennuksineen, valokuvineen ja asetuksineen roskakoriin kysyttyään ensin; sen voi palauttaa sieltä. Pelaamaasi maailmaa ei voi poistaa: avaa ensin jokin toinen.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **Ensimmäisessä ikkunassa** (Valitse maailma) samat painikkeet ovat luettelon alla ja lisäksi yksi muu: **Kopioi** tekee toisen maailman, joka on aivan kuin valittu, omalla nimellään.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Avaa aina tämä maailma käynnistyksessä:** valintaruutu ensimmäisessä ikkunassa ja kohdassa Tiedosto > Asetukset > Maailma. Silloin Zeetures käynnistyy suoraan siihen maailmaan kysymättä. Poista rasti, niin sinulta kysytään taas. Jos Zeetures sulkeutui viime kerralla maailmaa avatessaan, se kysyy, joten et koskaan jää jumiin.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Yli sata tehtävää ja nähtävää, ensimmäisestä kuoriutumisesta kahdenkymmenen sukupolven syvyiseen sukudynastiaan, kymmenessä ryhmässä: hoiva, lisääntyminen, elämä, sanat, paikat, ekologia, pakit, grendelit ja ettinit, harvinaiset tapahtumat ja pitkä taival. Avaa pakki Erikoiset-työkalurivin mitalista tai valikosta Työkalut > Saavutuspakki.
 This world
 	Tämä maailma
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Jokaisella maailmalla on omansa: mitkä on ansaittu, milloin ja kuka ne ansaitsi. Klikkaa olennon nimeä, niin pääset hänen luokseen.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Jokaisella maailmalla on omansa: mitkä on ansaittu, milloin ja kuka ne ansaitsi. Klikkaa saavutusta, jonka jokin täällä oleva olento on ansainnut, niin pääset hänen luokseen.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Merkit:** kultainen tähti ansaitulle, kultainen väkänen sellaiselle, joka oli jo täyttynyt, kun maailman saavutukset alkoivat, harmaa kysymysmerkki salaisuudelle ja tyhjä rengas vielä ansaitsemattomalle.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Vanhat maailmat
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Maailmalla, joka avataan ensimmäisen kerran saavutusten tulon jälkeen, on ne siitä lähtien. Mitään aiemmin tapahtunutta ei menetetä, mutta mitään ei myöskään arvailla: se, mitä maailman tiedot yhä osoittavat (sen laskenta, ennätykset, elämänloki, olentojen elämäntarinat ja sen vuosi), hyvitetään heti merkinnällä ”Jo täyttynyt”, ja niistä kaikista tulee yksi yhteinen ilmoitus. Toisesta maailmasta tuotu olento ei tuo mukanaan saavutuksia; se, mitä hän tekee täällä, lasketaan.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	Saavutuksen ilmoitus avaa pakin kyseisen saavutuksen kohdalta. Voit piilottaa ilmoitukset poistamalla rastin kohdasta **Saavutukset** valikossa Tiedosto > Asetukset > Tilarivi.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	Saavutuksen ilmoitus avaa pakin kyseisen saavutuksen kohdalta ja siirtyy sen ansainneen olennon luo. Voit piilottaa ilmoitukset poistamalla rastin kohdasta **Saavutukset** valikossa Tiedosto > Asetukset > Tilarivi.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	Kaikkien maailmojen saavutusten luettelo on pelin käyttäjäkansiossa tiedostossa achievements.txt (katso [[Where things are kept]]).
 

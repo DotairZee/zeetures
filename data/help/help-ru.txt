@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Снять защиту:** убирает пароль, когда вы его введёте.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Удалить:** после подтверждения отправляет мир вместе с сохранением, фотографиями и настройками в Корзину; оттуда его можно вернуть. Мир, в который вы играете, удалить нельзя: сначала откройте другой.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **В первом окне** («Выбор мира») под списком те же кнопки и ещё одна: **Скопировать** создаёт второй мир, точно такой же, как выбранный, под своим именем.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Всегда открывать этот мир при запуске:** флажок в первом окне и в меню «Файл > Настройки > Мир». Тогда Zeetures запускается сразу в этом мире, ничего не спрашивая. Снимите флажок, чтобы вас снова спрашивали. Если в прошлый раз Zeetures закрылась во время открытия мира, она спросит, так что вы никогда не застрянете.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Больше сотни дел и зрелищ, от первого вылупления до династии в двадцать поколений, в десяти разделах: забота, разведение, жизнь, слова, места, экология, наборы, грендели и эттины, редкие события и долгий путь. Откройте набор медалью на панели «Особые» или через «Инструменты > Набор достижений».
 This world
 	Этот мир
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	В каждом мире свой счёт: что получено, когда и кем. Щёлкните по имени существа, чтобы перейти к нему.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	В каждом мире свой счёт: что получено, когда и кем. Щёлкните достижение, которое получило существо из этого мира, чтобы перейти к нему.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Значки:** золотая звезда — достижение получено, золотая галочка — оно уже было выполнено, когда в мире появились достижения, серый знак вопроса — тайна, а пустое кольцо — ещё не получено.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Старые миры
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Мир, впервые открытый после появления достижений, получает их с этого момента. Ничто из прежнего не пропадает, но и не угадывается: то, что ещё видно по записям мира (перепись, рекорды, дневник жизни, истории жизни существ, его год), засчитывается сразу с пометкой «Уже выполнено» и одним общим уведомлением. Существо, перенесённое из другого мира, не приносит с собой достижений; засчитывается то, что оно делает здесь.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	Уведомление о достижении открывает набор на нём. Чтобы скрыть уведомления, снимите флажок **Достижения** в «Файл > Настройки > Строка состояния».
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	Уведомление о достижении открывает набор на нём и переходит к существу, которое его получило. Чтобы скрыть уведомления, снимите флажок **Достижения** в «Файл > Настройки > Строка состояния».
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	Список достижений всех миров хранится в файле achievements.txt в пользовательской папке игры (см. [[Where things are kept]]).
 

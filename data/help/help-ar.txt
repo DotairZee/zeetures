@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **إلغاء الحماية:** تزيل كلمة المرور، بعد أن تكتبها.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **حذف:** ينقل العالم إلى المهملات (سلة المحذوفات على Windows)، مع ملف حفظه وصوره وإعداداته، بعد أن يسأل؛ ويمكن استعادته من هناك. ولا يمكن حذف العالم الذي تلعبه: افتح عالما آخر أولا.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **في النافذة الأولى** (اختيار عالم) تجد الأزرار نفسها تحت القائمة، ومعها زر إضافي: **نسخ** ينشئ عالما ثانيا مطابقا للعالم المختار، باسم خاص به.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**فتح هذا العالم دائما عند بدء التشغيل:** مربع اختيار في النافذة الأولى، وفي ملف > التفضيلات > العالم. وعندئذ يبدأ Zeetures في ذلك العالم دون أن يسأل. ألغ تحديده ليسألك من جديد. وإذا أغلق Zeetures أثناء فتح العالم في المرة الأخيرة، فإنه يسأل، حتى لا تعلق أبدا.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	أكثر من مئة شيء تفعله وتراه، من أول فقس إلى سلالة حاكمة تمتد عشرين جيلا، في عشرة أصناف: الرعاية، والتكاثر، والحياة، والكلمات، والأماكن، والبيئة، والحقائب، والغريندل والإتن، والأحداث النادرة، والمشوار الطويل. افتحها من الميدالية في شريط الأدوات «خاص»، أو من الأدوات > حقيبة الإنجازات.
 This world
 	هذا العالم
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	لكل عالم إنجازاته: ما تحقق منها، ومتى، وعلى يد من. انقر على اسم مخلوق للانتقال إليه.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	لكل عالم إنجازاته: ما تحقق منها، ومتى، وعلى يد من. انقر على إنجاز حققه مخلوق موجود هنا للانتقال إليه.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**الشارات:** نجمة ذهبية لما تحقق، وعلامة صح ذهبية لما وجد متحققا من قبل عند بدء إنجازات العالم، وعلامة استفهام رمادية للسر، وحلقة فارغة لما لم يتحقق بعد.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	العوالم القديمة
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	العالم الذي يفتح لأول مرة منذ وصلت الإنجازات تكون له من ذلك الحين. لا يضيع شيء مما حدث قبلها، ولا يخمن شيء أيضا: فما لا تزال سجلاته تبينه (تعداده، وسجلاته، وسجل الحياة فيه، وقصص حياة مخلوقاته، وسنته) يحتسب فورا، وعليه «متحقق من قبل»، مع إشعار واحد للجميع. والمخلوق القادم من عالم آخر لا يأتي بإنجازات معه؛ وما يفعله هنا يحتسب.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	إشعار الإنجاز يفتح الحقيبة عنده. لإخفاء الإشعارات، ألغ تحديد **الإنجازات** في ملف > التفضيلات > شريط الحالة.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	إشعار الإنجاز يفتح الحقيبة عنده، وينتقل إلى المخلوق الذي حققه. لإخفاء الإشعارات، ألغ تحديد **الإنجازات** في ملف > التفضيلات > شريط الحالة.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	قائمة إنجازات كل العوالم ملف في مجلد المستخدم الخاص باللعبة، achievements.txt (انظر [[Where things are kept]]).
 

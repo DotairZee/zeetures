@@ -4101,8 +4101,8 @@ An echo of their father's
 	Відлуння батькової риси
 An echo of their mother's
 	Відлуння материної риси
-Their own
-	Власна риса
+Born with it
+	Вроджене
 From both parents
 	Від обох батьків
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Уже виконано
 Found in this world's records when its achievements began
 	Знайдено в записах цього світу, коли почався облік досягнень
-Click to go to them
-	Клацніть, щоб перейти до них
 Earned in {1}
 	Здобуто у світі {1}
+Click to go to them
+	Клацніть, щоб перейти до них
 Achievements are kept for each world: open one to see its own.
 	Досягнення рахуються окремо для кожного світу: відкрийте світ, щоб побачити його досягнення.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	Щоб сказати щось, що починається з W, A, S чи D, спершу натисніть Enter. Будь-яка інша літера починає репліку сама.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	Клавіша {1} сама по собі служить для мовлення руки: утримуйте з нею Ctrl.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Ця клавіша не підходить для сполучення. Виберіть літеру чи цифру з Ctrl або функціональну клавішу.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Кожна клавіша виконує дію поруч. Клацніть клавішу, щоб натиснути нову; клацніть дію, щоб вибрати іншу.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Виберіть дію
 Search the actions...
 	Пошук дій...
-Remove this shortcut
-	Прибрати це сполучення клавіш
 Press the new key (Esc: keep the old one).
 	Натисніть нову клавішу (Esc: залишити стару).
+Remove this shortcut
+	Прибрати це сполучення клавіш
 Add a shortcut
 	Додати сполучення клавіш
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	не дісталася туди
 {1} grew too strong
 	{1}: стало занадто сильним
+{1} ago, for {2}; {3}
+	{1} тому, тривало {2}; {3}
 How their last choices turned out
 	Чим обернулися останні рішення
 Nothing has finished yet.
 	Ще нічого не завершено.
-{1} ago, for {2}; {3}
-	{1} тому, тривало {2}; {3}
 no change
 	без змін
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Вона зробила, як ви сказали.
 You told them "{1=}" {2} ago. {3}
 	Ви сказали істоті «{1}» {2} тому. {3}
-They have not chosen anything yet.
-	Вона ще нічого не вибирала.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Що вона зважувала під час останнього вибору ({1} тому) і наскільки кожне мало б послабити її потреби:
 you told them to
 	ви так сказали
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	пробувала разів: {1}; мало користі
 tried {1} times; little to gain
 	пробувала разів: {1}; мало користі
+They have not chosen anything yet.
+	Вона ще нічого не вибирала.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Що вона зважувала під час останнього вибору ({1} тому) і наскільки кожне мало б послабити її потреби:
 eases {1}: {2#}
 	послаблює ({1}): {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Налаштування, збережені через Файл > Налаштування > Зберегти у файл.
 Create World
 	Створити світ
-World Picker
-	Вибір світу
-Your worlds:
-	Ваші світи:
-(open now)
-	(відкритий зараз)
-(opens at launch)
-	(відкривається при запуску)
-This is the world you are playing.
-	Це світ, у якому ви зараз граєте.
-Saves this world and opens that one (Zeetures starts again in it).
-	Зберігає цей світ і відкриває той (Zeetures перезапуститься в ньому).
 Change Password...
 	Змінити пароль...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	Світ {1} у Кошику.
 Couldn't move it to the Trash.
 	Не вдалося перенести в Кошик.
+World Picker
+	Вибір світу
+Your worlds:
+	Ваші світи:
+(open now)
+	(відкритий зараз)
+(opens at launch)
+	(відкривається при запуску)
+This is the world you are playing.
+	Це світ, у якому ви зараз граєте.
+Saves this world and opens that one (Zeetures starts again in it).
+	Зберігає цей світ і відкриває той (Zeetures перезапуститься в ньому).
 Choose a World
 	Виберіть світ
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Завжди відкривати цей світ під час запуску
 Skips this window from now on.\nPreferences > World turns it off again.
 	Надалі пропускати це вікно.\nНалаштування > Світ поверне його.
-{1} is protected. Its password:
-	Світ {1} захищено. Пароль:
 Welcome! Name your first world.
 	Вітаємо! Назвіть свій перший світ.
 New world

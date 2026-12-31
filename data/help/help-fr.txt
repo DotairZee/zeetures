@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Déprotéger :** retire le mot de passe, une fois que tu l'as tapé.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Supprimer :** met le monde à la corbeille, avec sa sauvegarde, ses photos et ses réglages, après confirmation ; on peut l'en ressortir. Le monde auquel tu joues ne peut pas être supprimé : ouvres-en d'abord un autre.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **Dans la première fenêtre** (Choisir un monde), les mêmes boutons sont sous la liste, avec un de plus : **Copier** crée un second monde identique à celui choisi, sous son propre nom.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Toujours ouvrir ce monde au démarrage :** une case à cocher dans la première fenêtre, et dans Fichier > Préférences > Monde. Zeetures démarre alors dans ce monde sans rien demander. Décoche-la pour qu'on te le redemande. Si Zeetures s'est fermé pendant l'ouverture du monde la dernière fois, il demande, pour que tu ne restes jamais coincé.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Plus d'une centaine de choses à faire et à voir, d'une première éclosion à une dynastie de vingt générations, en dix catégories : soins, reproduction, vie, mots, lieux, écologie, kits, grendels et ettins, événements rares et longue haleine. Ouvre-le avec la médaille de la barre d'outils Spécial, ou par Outils > Kit des succès.
 This world
 	Ce monde
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Chaque monde tient les siens : lesquels ont été obtenus, quand et par qui. Clique sur le nom d'une créature pour aller la voir.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Chaque monde tient les siens : lesquels ont été obtenus, quand et par qui. Clique sur un succès obtenu par une créature d'ici pour aller la voir.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Les insignes :** une étoile dorée pour un succès obtenu, une coche dorée pour un succès déjà réalisé quand les succès du monde ont commencé, un point d'interrogation gris pour un secret, et un anneau vide pour un succès pas encore obtenu.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Anciens mondes
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Un monde ouvert pour la première fois depuis l'arrivée des succès les possède à partir de ce moment. Rien de ce qui s'est passé avant n'est perdu, mais rien n'est deviné non plus : ce que ses archives montrent encore (son recensement, ses records, son journal de vie, les histoires de vie de ses créatures, son année) est crédité d'un coup, avec la mention « Déjà acquis » et une seule notification pour tous. Une créature venue d'un autre monde n'apporte pas de succès avec elle ; ce qu'elle fait ici compte.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	La notification d'un succès ouvre le kit à cet endroit. Pour masquer les notifications, décoche **Succès** dans Fichier > Préférences > Barre d'état.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	La notification d'un succès ouvre le kit à cet endroit et va à la créature qui l'a obtenu. Pour masquer les notifications, décoche **Succès** dans Fichier > Préférences > Barre d'état.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	La liste des succès de tous les mondes est un fichier du dossier utilisateur du jeu, achievements.txt (voir [[Where things are kept]]).
 

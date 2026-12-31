@@ -4101,8 +4101,8 @@ An echo of their father's
 	아버지의 버릇을 닮음
 An echo of their mother's
 	어머니의 버릇을 닮음
-Their own
-	스스로 생긴 버릇
+Born with it
+	타고난 버릇
 From both parents
 	부모 모두에게서
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	이미 달성
 Found in this world's records when its achievements began
 	업적 기록을 시작할 때 이 월드의 기록에 이미 있었음
-Click to go to them
-	클릭하면 찾아가요
 Earned in {1}
 	달성: {1}
+Click to go to them
+	클릭하면 찾아가요
 Achievements are kept for each world: open one to see its own.
 	업적은 월드마다 따로 기록돼요. 월드를 열면 그 월드의 업적을 볼 수 있어요.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	W, A, S, D로 시작하는 말을 하려면 먼저 Enter를 누르세요. 다른 글자는 그냥 입력하면 말이 시작돼요.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} 키만 누르면 손의 말에 쓰여요. 단축키로 쓰려면 Ctrl을 함께 누르세요.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	그 키는 단축키로 쓸 수 없어요. Ctrl과 함께 누를 글자나 숫자, 또는 기능 키를 고르세요.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	각 키는 옆의 동작을 해요. 키를 클릭하면 새 키를 누를 수 있고, 동작을 클릭하면 다른 동작을 고를 수 있어요.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	동작 선택
 Search the actions...
 	동작 찾기...
-Remove this shortcut
-	이 단축키 제거
 Press the new key (Esc: keep the old one).
 	새 키를 누르세요(Esc: 기존 키 유지).
+Remove this shortcut
+	이 단축키 제거
 Add a shortcut
 	단축키 추가
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	도착하지 못함
 {1} grew too strong
 	{1}이(가) 너무 강해짐
+{1} ago, for {2}; {3}
+	{1} 전, {2} 동안, {3}
 How their last choices turned out
 	최근 선택의 결과
 Nothing has finished yet.
 	아직 끝난 것이 없어요.
-{1} ago, for {2}; {3}
-	{1} 전, {2} 동안, {3}
 no change
 	변화 없음
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	시킨 대로 했어요.
 You told them "{1=}" {2} ago. {3}
 	{2} 전에 “{1}”(이)라고 말했어요. {3}
-They have not chosen anything yet.
-	아직 아무것도 선택하지 않았어요.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	마지막 선택({1} 전) 때 견준 것과, 각각이 욕구를 덜어 줄 정도:
 you told them to
 	내가 시켜서
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	{1}번 해 봄, 얻을 게 적음
 tried {1} times; little to gain
 	{1}번 해 봄, 얻을 게 적음
+They have not chosen anything yet.
+	아직 아무것도 선택하지 않았어요.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	마지막 선택({1} 전) 때 견준 것과, 각각이 욕구를 덜어 줄 정도:
 eases {1}: {2#}
 	{1} 완화: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	파일 > 환경 설정 > “파일로 저장”으로 저장한 환경 설정.
 Create World
 	월드 만들기
-World Picker
-	월드 선택
-Your worlds:
-	내 월드:
-(open now)
-	(지금 열림)
-(opens at launch)
-	(시작할 때 열림)
-This is the world you are playing.
-	지금 플레이 중인 월드예요.
-Saves this world and opens that one (Zeetures starts again in it).
-	이 월드를 저장하고 그 월드를 열어요 (Zeetures가 그 월드로 다시 시작해요).
 Change Password...
 	비밀번호 바꾸기...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1}이(가) 휴지통에 있어요.
 Couldn't move it to the Trash.
 	휴지통으로 옮기지 못했어요.
+World Picker
+	월드 선택
+Your worlds:
+	내 월드:
+(open now)
+	(지금 열림)
+(opens at launch)
+	(시작할 때 열림)
+This is the world you are playing.
+	지금 플레이 중인 월드예요.
+Saves this world and opens that one (Zeetures starts again in it).
+	이 월드를 저장하고 그 월드를 열어요 (Zeetures가 그 월드로 다시 시작해요).
 Choose a World
 	월드 선택
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	시작할 때 항상 이 월드 열기
 Skips this window from now on.\nPreferences > World turns it off again.
 	앞으로 이 창을 건너뛰어요.\n환경 설정 > 월드에서 다시 끌 수 있어요.
-{1} is protected. Its password:
-	{1}은(는) 보호되어 있어요. 비밀번호:
 Welcome! Name your first world.
 	환영합니다! 첫 월드의 이름을 지어 주세요.
 New world

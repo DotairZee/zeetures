@@ -4101,8 +4101,8 @@ An echo of their father's
 	Ozvěna po otci
 An echo of their mother's
 	Ozvěna po matce
-Their own
-	Jeho vlastní
+Born with it
+	Má to od narození
 From both parents
 	Po obou rodičích
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Už splněno
 Found in this world's records when its achievements began
 	Nalezeno v záznamech tohoto světa, když se začaly zapisovat jeho úspěchy
-Click to go to them
-	Kliknutím k nim přejdeš
 Earned in {1}
 	Získáno ve světě {1}
+Click to go to them
+	Kliknutím k nim přejdeš
 Achievements are kept for each world: open one to see its own.
 	Úspěchy se vedou pro každý svět zvlášť: otevři svět a uvidíš ty jeho.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	Chceš-li říct něco, co začíná na W, A, S nebo D, stiskni nejdřív Enter. Jiné písmeno spustí řeč samo.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} samotné patří řeči ruky: podrž k němu Ctrl.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Tahle klávesa nemůže být zkratkou. Zvol písmeno nebo číslici s Ctrl, nebo funkční klávesu.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Každá klávesa dělá akci vedle ní. Klikni na klávesu a stiskni novou; klikni na akci a vyber jinou.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Vyber akci
 Search the actions...
 	Hledat akce...
-Remove this shortcut
-	Odebrat tuto zkratku
 Press the new key (Esc: keep the old one).
 	Stiskni novou klávesu (Esc: nechat starou).
+Remove this shortcut
+	Odebrat tuto zkratku
 Add a shortcut
 	Přidat zkratku
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	nedostal se tam
 {1} grew too strong
 	potřeba {1} moc zesílila
+{1} ago, for {2}; {3}
+	{1} zpátky, trvalo {2}; {3}
 How their last choices turned out
 	Jak dopadla poslední rozhodnutí
 Nothing has finished yet.
 	Zatím se nic nedokončilo.
-{1} ago, for {2}; {3}
-	{1} zpátky, trvalo {2}; {3}
 no change
 	beze změny
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Udělal, co mu bylo řečeno.
 You told them "{1=}" {2} ago. {3}
 	Uslyšel od tebe „{1}“ ({2} zpátky). {3}
-They have not chosen anything yet.
-	Zatím si nic nevybral.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Co zvažoval při posledním rozhodnutí ({1} zpátky) a jak moc by co mělo zmírnit jeho potřeby:
 you told them to
 	na tvůj pokyn
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	zkusil {1}krát; moc to nepřinese
 tried {1} times; little to gain
 	zkusil {1}krát; moc to nepřinese
+They have not chosen anything yet.
+	Zatím si nic nevybral.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Co zvažoval při posledním rozhodnutí ({1} zpátky) a jak moc by co mělo zmírnit jeho potřeby:
 eases {1}: {2#}
 	zmírňuje {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Nastavení uložené přes Soubor > Nastavení > Uložit do souboru.
 Create World
 	Vytvořit svět
-World Picker
-	Výběr světa
-Your worlds:
-	Tvoje světy:
-(open now)
-	(právě otevřený)
-(opens at launch)
-	(otevře se při spuštění)
-This is the world you are playing.
-	Tohle je svět, ve kterém právě hraješ.
-Saves this world and opens that one (Zeetures starts again in it).
-	Uloží tento svět a otevře ten druhý (Zeetures se v něm spustí znovu).
 Change Password...
 	Změnit heslo...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	Svět {1} je v Koši.
 Couldn't move it to the Trash.
 	Do Koše se přesunout nepodařilo.
+World Picker
+	Výběr světa
+Your worlds:
+	Tvoje světy:
+(open now)
+	(právě otevřený)
+(opens at launch)
+	(otevře se při spuštění)
+This is the world you are playing.
+	Tohle je svět, ve kterém právě hraješ.
+Saves this world and opens that one (Zeetures starts again in it).
+	Uloží tento svět a otevře ten druhý (Zeetures se v něm spustí znovu).
 Choose a World
 	Vyber svět
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Při spuštění vždy otevřít tento svět
 Skips this window from now on.\nPreferences > World turns it off again.
 	Toto okno se odteď přeskočí.\nNastavení > Svět to zase vypne.
-{1} is protected. Its password:
-	Svět {1} je chráněný. Heslo:
 Welcome! Name your first world.
 	Vítej! Pojmenuj svůj první svět.
 New world

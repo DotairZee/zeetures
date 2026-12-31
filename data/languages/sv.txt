@@ -4101,8 +4101,8 @@ An echo of their father's
 	Ett eko av faderns
 An echo of their mother's
 	Ett eko av moderns
-Their own
-	Dess egen
+Born with it
+	Medfött
 From both parents
 	Från båda föräldrarna
 From their mother
@@ -4421,10 +4421,10 @@ Already true
 	Redan uppfyllt
 Found in this world's records when its achievements began
 	Fanns i världens uppgifter när prestationerna började
-Click to go to them
-	Klicka för att gå dit
 Earned in {1}
 	Uppnådd i {1}
+Click to go to them
+	Klicka för att gå dit
 Achievements are kept for each world: open one to see its own.
 	Prestationer sparas för varje värld: öppna en för att se dess egna.
 {1#} of {2#} earned here ({3} already true); {4#} in all your worlds.
@@ -9617,6 +9617,8 @@ To say something that starts with W, A, S, or D, press Return first. Any other l
 	Börjar det du vill säga med W, A, S eller D, tryck först på Enter. Andra bokstäver startar fortfarande tal direkt.
 {1} on its own is for the hand's speech: hold Ctrl with it.
 	{1} ensam hör till handens tal: håll ner Ctrl samtidigt.
+That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.
+	Den tangenten kan inte vara en genväg. Välj en bokstav eller siffra med Ctrl, eller en funktionstangent.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Varje tangent utför åtgärden bredvid. Klicka på en tangent för att trycka in en ny, klicka på en åtgärd för att välja en annan.
 Key
@@ -9627,10 +9629,10 @@ Choose an action
 	Välj en åtgärd
 Search the actions...
 	Sök bland åtgärderna...
-Remove this shortcut
-	Ta bort genvägen
 Press the new key (Esc: keep the old one).
 	Tryck på den nya tangenten (Esc: behåll den gamla).
+Remove this shortcut
+	Ta bort genvägen
 Add a shortcut
 	Lägg till en genväg
 Back to the usual keys
@@ -11835,12 +11837,12 @@ did not get there
 	kom inte fram
 {1} grew too strong
 	{1} tog överhand
+{1} ago, for {2}; {3}
+	för {1} sedan, i {2}; {3}
 How their last choices turned out
 	Så gick de senaste valen
 Nothing has finished yet.
 	Inget är avslutat än.
-{1} ago, for {2}; {3}
-	för {1} sedan, i {2}; {3}
 no change
 	ingen ändring
 a little better
@@ -11871,10 +11873,6 @@ They did as they were told.
 	Varelsen gjorde som den blev tillsagd.
 You told them "{1=}" {2} ago. {3}
 	Du sa ”{1}” till varelsen för {2} sedan. {3}
-They have not chosen anything yet.
-	Varelsen har inte valt något än.
-What they weighed at their last choice ({1} ago), and how much each should ease their needs:
-	Vad som vägdes vid det senaste valet (för {1} sedan), och hur mycket vart och ett borde lindra behoven:
 you told them to
 	du sa åt den att göra det
 following the scent of {1}
@@ -11905,6 +11903,10 @@ tried {1} time; little to gain
 	provat {1} gång; lite att vinna
 tried {1} times; little to gain
 	provat {1} gånger; lite att vinna
+They have not chosen anything yet.
+	Varelsen har inte valt något än.
+What they weighed at their last choice ({1} ago), and how much each should ease their needs:
+	Vad som vägdes vid det senaste valet (för {1} sedan), och hur mycket vart och ett borde lindra behoven:
 eases {1}: {2#}
 	lindrar {1}: {2}
 curiosity: {1#}
@@ -13225,18 +13227,6 @@ Preferences saved with File > Preferences > Save to a file.
 	Inställningar sparade med Arkiv > Inställningar > Spara till en fil.
 Create World
 	Skapa värld
-World Picker
-	Världsväljare
-Your worlds:
-	Dina världar:
-(open now)
-	(öppen nu)
-(opens at launch)
-	(öppnas vid start)
-This is the world you are playing.
-	Det här är världen du spelar i.
-Saves this world and opens that one (Zeetures starts again in it).
-	Sparar den här världen och öppnar den andra (Zeetures startar om i den).
 Change Password...
 	Byt lösenord...
 Protect...
@@ -13287,6 +13277,18 @@ Couldn't unprotect it.
 	{1} ligger i papperskorgen.
 Couldn't move it to the Trash.
 	Det gick inte att flytta den till papperskorgen.
+World Picker
+	Världsväljare
+Your worlds:
+	Dina världar:
+(open now)
+	(öppen nu)
+(opens at launch)
+	(öppnas vid start)
+This is the world you are playing.
+	Det här är världen du spelar i.
+Saves this world and opens that one (Zeetures starts again in it).
+	Sparar den här världen och öppnar den andra (Zeetures startar om i den).
 Choose a World
 	Välj en värld
 {1} could not be opened.
@@ -13301,8 +13303,6 @@ Always open this world at launch
 	Öppna alltid den här världen vid start
 Skips this window from now on.\nPreferences > World turns it off again.
 	Hoppar över det här fönstret framöver.\nInställningar > Värld slår på det igen.
-{1} is protected. Its password:
-	{1} är skyddad. Lösenord:
 Welcome! Name your first world.
 	Välkommen! Namnge din första värld.
 New world

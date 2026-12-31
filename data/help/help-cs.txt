@@ -134,6 +134,8 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
 	  - **Zrušit ochranu:** po zadání hesla ho odebere.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
 	  - **Smazat:** po potvrzení přesune svět i s uloženou hrou, fotkami a nastavením do koše (ve Windows do Koše); odtud se dá obnovit. Rozehraný svět smazat nejde: nejdřív otevři jiný.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
+	  - **V prvním okně** (Vyber svět) jsou pod seznamem stejná tlačítka a jedno navíc: **Zkopírovat** vytvoří druhý svět, úplně stejný jako ten vybraný, s vlastním jménem.
 **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 	**Při spuštění vždy otevřít tento svět:** zaškrtávací políčko v prvním okně a v Soubor > Nastavení > Svět. Zeetures pak spustí rovnou tento svět bez ptaní. Zrušíš-li zaškrtnutí, bude se ptát znovu. Když se hra Zeetures minule zavřela během otevírání světa, zeptá se, ať nikdy neuvázneš.
 What is saved
@@ -2668,8 +2670,8 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 	Víc než sto věcí k udělání a k vidění, od prvního vylíhnutí po dynastii hlubokou dvacet generací, v deseti typech: péče, chov, život, slova, místa, ekologie, kity, grendelové a ettinové, vzácné události a dlouhá trať. Kit otevřeš medailí na panelu nástrojů Speciální nebo přes Nástroje > Kit úspěchů.
 This world
 	Tento svět
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
-	Každý svět má vlastní úspěchy: které byly získány, kdy a kým. Kliknutím na jméno tvora k němu přejdeš.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
+	Každý svět má vlastní úspěchy: které byly získány, kdy a kým. Kliknutím na úspěch, který získal některý zdejší tvor, k němu přejdeš.
 **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 	**Odznaky:** zlatá hvězda u získaného úspěchu, zlatá fajfka u toho, co už platilo ve chvíli, kdy v tomto světě úspěchy začaly, šedý otazník u tajného a prázdný kroužek u dosud nezískaného.
 **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -2692,8 +2694,8 @@ Old worlds
 	Staré světy
 A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
 	Svět poprvé otevřený po zavedení úspěchů je má od té chvíle. Nic z dřívějška se neztratí, ale ani se nic nehádá: co dokládají jeho záznamy (sčítání, rekordy, deník života, životní příběhy tvorů, jeho rok), se připíše hned s označením „Už splněno“ a jedním společným oznámením. Tvor přenesený z jiného světa s sebou žádné úspěchy nenese. Počítá se to, co udělá tady.
-An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
-	Oznámení o úspěchu otevře kit přímo na něm. Chceš-li oznámení skrýt, zruš zaškrtnutí u volby **Úspěchy** v Soubor > Nastavení > Stavový řádek.
+An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+	Oznámení o úspěchu otevře kit přímo na něm a přejde k tvorovi, který ho získal. Chceš-li oznámení skrýt, zruš zaškrtnutí u volby **Úspěchy** v Soubor > Nastavení > Stavový řádek.
 The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 	Seznam úspěchů ze všech světů je v souboru achievements.txt v uživatelské složce hry (viz [[Where things are kept]]).
 

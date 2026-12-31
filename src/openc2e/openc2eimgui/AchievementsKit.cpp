@@ -22,6 +22,7 @@
 #include <cstring>
 #include <fmt/format.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 #include <string>
 #include <vector>
 
@@ -179,6 +180,13 @@ void list(bool allWorlds) {
 				continue;
 		}
 		ImGui::TableNextRow();
+		// (one a creature here earned: a click anywhere on it goes to them,
+		// not only on the name; late, 2026-12-31)
+		auto body = e && !e->moniker.empty() ? bodyOf(e->moniker) : nullptr;
+		const bool over = body && ImGui::IsWindowHovered() && ImGui::TableGetHoveredRow() == ImGui::TableGetRowIndex();
+		if (over)
+			ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg1, ImGui::GetColorU32(ImGuiCol_HeaderHovered, 0.45f));
+		bool tipShown = false, nameClicked = false;
 		ImGui::TableNextColumn();
 		badge(done ? (e && e->alreadyTrue ? 1 : 0) : hidden ? 2 : 3);
 		if (scrollTo == d.key) {
@@ -198,7 +206,7 @@ void list(bool allWorlds) {
 				ImGui::TextUnformatted(d.name);
 			ImGui::SameLine();
 			ImGui::TextDisabled("%s", std::string(d.stars, '*').c_str());
-			if (ImGui::IsItemHovered())
+			if ((tipShown = ImGui::IsItemHovered()))
 				ImGuiUtils::SetTooltip("%s", d.stars == 1 ? "Easy" : d.stars == 2 ? "Takes a while" : d.stars == 3 ? "Takes days, or luck" : "Rare, or long-haul");
 			if (!done)
 				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
@@ -217,20 +225,18 @@ void list(bool allWorlds) {
 		} else if (e) {
 			if (e->alreadyTrue) {
 				ImGui::TextColored(ImVec4(0.75f, 0.63f, 0.35f, 1), "Already true");
-				if (ImGui::IsItemHovered())
+				if (ImGui::IsItemHovered() && (tipShown = true))
 					ImGuiUtils::SetTooltip("Found in this world's records when its achievements began");
 			} else
 				ImGui::TextWrapped("%s", KitDateText(e->tick).c_str());
 			if (!e->moniker.empty()) {
 				std::string who = nameOf(e->moniker) + (e->detail.empty() ? "" : " (" + e->detail + ")");
-				auto body = bodyOf(e->moniker);
 				ImGui::PushStyleColor(ImGuiCol_Text, body ? LINK : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
 				ImGui::TextUnformatted(who.c_str());
 				ImGui::PopStyleColor();
-				if (body && ImGui::IsItemClicked())
-					KitGoTo(body);
-				if (body && ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Click to go to them");
+				// (the row under the pointer is known a frame late: a tap on a
+				// touch screen would miss it, so the name takes its own)
+				nameClicked = body && ImGui::IsItemClicked();
 			} else if (!e->detail.empty() && e->detail != "a test")
 				ImGui::TextDisabled("%s", e->detail.c_str());
 		} else if (d.needs != Achievements::Needs::NONE && !Achievements::needsMet(d.needs)) {
@@ -241,6 +247,13 @@ void list(bool allWorlds) {
 		} else if (inBook != book.end()) {
 			ImGui::TextDisabled("Earned in %s", inBook->second.world.c_str());
 		}
+		if (over) {
+			ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+			if (!tipShown)
+				ImGuiUtils::SetTooltip("Click to go to them");
+		}
+		if (nameClicked || (over && ImGui::IsMouseClicked(0)))
+			KitGoTo(body);
 	}
 	ImGui::EndTable();
 }
