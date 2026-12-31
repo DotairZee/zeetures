@@ -85,7 +85,7 @@ const char* ZeeturesVersion(); // (C2ToolBar.cpp)
 namespace {
 
 const char* const kReleaseUrl = "https://github.com/DotairZee/zeetures/releases/download/nightly/";
-const char* const kPageUrl = "https://github.com/DotairZee/zeetures/releases/tag/nightly";
+const char* const kPageUrl = "https://github.com/DotairZee/zeetures/releases";
 const char* const kChangesUrl = "https://github.com/DotairZee/zeetures/blob/creature-mind/CHANGELOG.md";
 const double kEvery = 6 * 3600.0; // seconds between checks
 

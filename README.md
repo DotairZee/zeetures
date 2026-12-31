@@ -4,7 +4,7 @@
 
 <h1><img src="art/logo/zeetures.png" alt="Zeetures: a labor of love by DotairZee" width="720"></h1>
 
-> **Zeetures: a fan fork of openC2e, focused on Creatures 2** (forked from openC2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2), 7 October 2026). It adds an original creature mind (the "homeostat" mind), a C2-style interface with the kits, world saving, scents, and many fixes; see the `creature-mind` branch. Nightly builds are under [Releases](../../releases/tag/nightly) (they contain no game data: you need your own copy of Creatures 2). A noncommercial labor of love by an old fan, developed alongside Claude (Anthropic's AI), not affiliated with Gameware Europe or the openC2e developers. Every change is in the [changelog](CHANGELOG.md). See [Built on openC2e](#built-on-openc2e) below.
+> **Zeetures: a fan fork of openC2e, focused on Creatures 2** (forked from openC2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2), 7 October 2026). It adds an original creature mind (the "homeostat" mind), a C2-style interface with the kits, world saving, scents, and many fixes; see the `creature-mind` branch. The newest version is under [Releases](../../releases) (it contains no game data: you need your own copy of Creatures 2). A noncommercial labor of love by an old fan, developed alongside Claude (Anthropic's AI), not affiliated with Gameware Europe or the openC2e developers. Every change is in the [changelog](CHANGELOG.md). See [Built on openC2e](#built-on-openc2e) below.
 
 ## What you need
 
@@ -14,7 +14,7 @@
 
 ## Download and play
 
-Download the file for your system from the [nightly release](../../releases/tag/nightly) (the newest build), then follow its one-time steps. No command line is needed.
+Download the file for your system from the [latest update](../../releases), then follow its one-time steps. No command line is needed.
 
 | System | Download |
 | --- | --- |
@@ -68,7 +68,7 @@ Linux is where Zeetures is played and tested every day; the Windows and macOS bu
 
 ## Status
 
-Zeetures is at version 0.109.1 (shown in Help > About), after about 460 hours of work (since 7 November 2026). It is made by DotairZee alongside Claude, Anthropic's AI. It is a work in progress, but Creatures 2 is playable from start to finish: creatures hatch, eat, learn, talk, breed, grow old, and die, and worlds are saved. The published research behind the creatures' mind and behaviors is listed in [CITATIONS.md](CITATIONS.md) (also in Help > About).
+Zeetures is at version 0.109.3 (shown in Help > About), after about 470 hours of work (since 7 November 2026). It is made by DotairZee alongside Claude, Anthropic's AI. It is a work in progress, but Creatures 2 is playable from start to finish: creatures hatch, eat, learn, talk, breed, grow old, and die, and worlds are saved. The published research behind the creatures' mind and behaviors is listed in [CITATIONS.md](CITATIONS.md) (also in Help > About).
 
 ### What works
 

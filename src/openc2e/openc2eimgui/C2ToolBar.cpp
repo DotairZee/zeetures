@@ -358,7 +358,7 @@ static const char* GenusName(int genus) {
 // 0.5.0 (2026-11-14, night): every object kept between launches (stage 3).
 // 0.6.0 (2026-11-14, night): signature scents; the hand takes things from
 // creatures and keeps its mode; the gene lab's east end sealed.
-#define OPENC2E_FORK_VERSION "0.109.1"
+#define OPENC2E_FORK_VERSION "0.109.3"
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
@@ -910,8 +910,8 @@ static bool s_set_aside_was_paused = false;
 		ImGui::TextUnformatted("by DotairZee, developed alongside Claude (Anthropic's AI)");
 		// (owner, 2026-12-03)
 		ImGui::TextUnformatted("Lead playtester: Caitlin Koi");
-		// (owner, 2026-12-17: "credit \"Plague Bunni\" as a playtester")
-		ImGui::TextUnformatted("Playtester: Plague Bunni");
+		// (owner, 2026-12-17 and 2026-12-31; "late" is lower-case)
+		ImGui::TextUnformatted("Playtesters: Plague Bunni, late");
 		// (owner, 2026-11-15: "this build is a labor of love by an old fan";
 		// British spelling, as all the game's own text)
 		ImGui::TextUnformatted("A labour of love by an old fan.");

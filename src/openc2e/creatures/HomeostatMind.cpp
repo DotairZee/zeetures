@@ -347,12 +347,19 @@ struct Params {
 	int lookTicks = 30;
 	float lookBreak = 0.6f; // (pain, fear, or no breath)
 	float lookBreakSlow = 0.9f; // (hunger and the rest, which can wait 12 s: at 0.6, most of a day's creatures looked for 3 s; Caitlin, 2026-12-27)
-	float obey = 0.15f;
+	// (0.15 until 2026-12-30: everyday wants had grown past it, and creatures
+	// did as told 1 time in 5, the grown 1 in 14; a playtester)
+	float obey = 0.3f;
+	float toldReluctance = 0.4f; // of its own dislike of what it is told to do, how much still counts (all of it, where it expects pain or fear)
+	float toldFloor = 0.5f; // never slapped for it, obeying fades no further than this share of its inborn strength
 	// imprinted on the hand as a baby (MindPerception::imprinted): what the
 	// hand says and calls it to weighs this much more, for life (Caitlin,
 	// 2026-12-04: "far more suggestible", as a young animal to a parent)
 	float imprintObey = 1.75f;
 	int heardTicks = 24; // about 10 s
+	// a new order it knows ends what it is doing, as a call does, so it is
+	// weighed while still fresh (0: only once it next chooses)
+	float toldInterrupts = 1.0f;
 	// "stay" (verb 0; Caitlin, 2026-12-14: in the word list but never
 	// taught, and meaning nothing): stand still where it is, watching what
 	// it watches (C2's quiescent action, decision 0), for about 16 s at
@@ -361,7 +368,7 @@ struct Params {
 	// as its own obedience to the other verbs (applyInstinct), praised and
 	// slapped as they are; one with no obedience instincts ignores it.
 	int stayTicks = 40;
-	float stayObey = 2.0f; // its pull, against obey's
+	float stayObey = 1.0f; // its pull, against obey's
 	// "fly" and "swim" (verbs 14 and 15; owner, 2026-12-23: NewVerbs.h): as
 	// "stay", each creature has them as strongly as its obedience to the
 	// other verbs. Told to fly, one that can sets off: to the thing named,
@@ -370,7 +377,7 @@ struct Params {
 	// too (it floats, if badly, and so it learns), but not one that has come
 	// to dread the water (swimDread), nor the tired (addTold).
 	int swimTicks = 60;
-	float toldPull = 2.0f, swimDread = -0.4f;
+	float toldPull = 1.0f, swimDread = -0.4f;
 	int praiseTicks = 30;
 	// Answers (a stream, 2026-11-30: a creature says "hungry", the player
 	// "then eat food"): a line from the hand that answers a need it has just
@@ -1050,6 +1057,7 @@ struct Candidate {
 	int swimLink = -1; // a step toward or across a learned crossing of deep water (swimLinks)
 	bool looking = false; // looking round at what it was called to
 	bool told = false; // flying or swimming as it was told (addTold)
+	float toldPull = 0; // of the score: the hand's word (told to do this)
 	std::string place; // a trip from the sense of place: "mate:<moniker>", "favourite:<need>", "leave:<need>", "explore"
 };
 
@@ -1482,6 +1490,10 @@ class HomeostatMind : public CreatureMind {
 		v.flightWays = (int)flightLinks.size();
 		v.flights = flightsMade;
 		v.choseAt = viewChose;
+		v.toldVerb = viewToldVerb;
+		v.toldNoun = viewToldNoun;
+		v.toldAt = viewToldAt;
+		v.toldHow = viewToldHow;
 		v.busy = inEpisode;
 		for (size_t k = 0; k < viewCandidates.size(); k++) {
 			const Candidate& c = viewCandidates[k];
@@ -1502,9 +1514,14 @@ class HomeostatMind : public CreatureMind {
 			o.forage = c.forage;
 			o.route = c.route;
 			o.escape = c.escape;
-			o.scent = c.scent || !c.urge.empty();
+			o.scent = c.scent && c.urge.empty();
+			o.urge = c.urge;
 			o.travel = c.seekCategory >= 0 || c.chain;
 			o.place = c.place;
+			o.told = c.toldPull;
+			if (c.told)
+				o.want = 0.0f; // (it is all the hand's word)
+			o.toldTo = c.toldPull > 0.0f;
 			v.options.push_back(o);
 		}
 		auto lesson = [&](int category, int decision, const std::string& who, const Expectation& e) {
@@ -2031,7 +2048,17 @@ class HomeostatMind : public CreatureMind {
 		}
 		if (p.heardAge < 0 || p.heardAge < lastHeardAge)
 			heardDone = 0; // something new said
+		const bool toldAnew = p.heardAge >= 0 && p.heardVerb >= 0 && (lastHeardAge < 0 || p.heardAge < lastHeardAge);
 		lastHeardAge = p.heardAge;
+		if (toldAnew) {
+			viewToldVerb = p.heardVerb, viewToldNoun = p.heardNoun, viewToldAt = p.tick;
+			const bool known = std::any_of(nudges.begin(), nudges.end(), [&](const Nudge& n) { return std::find(n.verbs.begin(), n.verbs.end(), p.heardVerb) != n.verbs.end(); });
+			viewToldHow = known ? MindView::TOLD_WAITING : MindView::TOLD_NO_INSTINCT;
+			if (devenv("OPENC2E_WATCH_OBEY"))
+				fmt::print("[homeostat] creature {} t{}: TOLD verb {} noun {}, while {} {} category {}; {}{}{}{}{}{} at {:.0f},{:.0f}\n", p.creatureId, p.tick, p.heardVerb, p.heardNoun, inEpisode ? "doing" : "done with", actionName(current.decision), current.category,
+					known ? "an instinct for it" : "NO INSTINCT for it",
+					p.riding ? ", riding" : "", p.flying ? ", flying" : flew ? ", has flown" : "", p.inWater ? ", in water" : "", p.asleep ? ", asleep" : "", p.dozing ? ", dozing" : "", p.x, p.y);
+		}
 		if (p.calledAge < 0 || p.calledAge > 2)
 			calledIn = false;
 		else if (!calledIn) {
@@ -2039,6 +2066,9 @@ class HomeostatMind : public CreatureMind {
 			if (inEpisode && !p.riding && !p.inWater && !p.asleep && !(current.category < 0 && current.decision == prm.sleepDecision))
 				endEpisode(p, d, D, "called");
 		}
+		// (an order in words alone does not turn its eyes, so it is no call)
+		if (toldAnew && prm.toldInterrupts > 0.0f && inEpisode && !p.riding && !p.inWater && !p.asleep && !(current.category < 0 && current.decision == prm.sleepDecision) && viewToldHow != MindView::TOLD_NO_INSTINCT)
+			endEpisode(p, d, D, "told");
 		// praise and blame for doing as it was told, or for not listening
 		// (a "yes" or "no" it knows counts as a pat or slap, by half)
 		if (p.handPat || p.handSlap || p.wordPraise != 0) {
@@ -2229,6 +2259,26 @@ class HomeostatMind : public CreatureMind {
 		senseCrowds(p, d, D, candidates);
 		if (candidates.empty())
 			return out;
+		if (p.heardVerb >= 0 && p.heardAge >= 0 && p.heardAge < heardSpan(p) && (viewToldHow == MindView::TOLD_WAITING || viewToldHow == MindView::TOLD_CANNOT))
+			viewToldHow = std::any_of(candidates.begin(), candidates.end(), [](const Candidate& c) { return c.toldPull > 0.0f; }) ? MindView::TOLD_OUTWEIGHED : MindView::TOLD_CANNOT;
+		if (p.heardVerb >= 0 && p.heardAge >= 0 && p.heardAge < heardSpan(p) && devenv("OPENC2E_WATCH_OBEY")) {
+			// (what it was told to do, beside the best of the rest)
+			const Candidate *asTold = nullptr, *other = nullptr;
+			for (auto& c : candidates) {
+				const bool told = c.told || std::any_of(nudges.begin(), nudges.end(), [&](const Nudge& n) { return !n.verbs.empty() && nudgeHolds(n, p, c.category, c.decision); });
+				const Candidate*& best = told ? asTold : other;
+				if (!best || c.score > best->score)
+					best = &c;
+			}
+			fmt::print("[homeostat] creature {} t{}: WEIGHS verb {} noun {} ({} ago): {}; best other {} category {} {:.3f} ({})\n", p.creatureId, p.tick, p.heardVerb, p.heardNoun, p.heardAge,
+				asTold ? fmt::format("as told, category {}, {:.3f}", asTold->category, asTold->score) : std::string("CANNOT do it here"), other ? actionName(other->decision) : "-", other ? other->category : -1, other ? other->score : 0.0f, other ? other->urge + other->place : "");
+			if (!asTold) {
+				std::string seen;
+				for (auto& s : p.visible)
+					seen += fmt::format(" {}@{:.0f},{:.0f}{}{}{}", s.category, s.x - p.x, s.y - p.y, s.reachable ? "" : " unreachable", s.activatable ? "" : " fixed", s.eatable ? "" : " inedible");
+				fmt::print("[homeostat] creature {} t{}: SEES{}\n", p.creatureId, p.tick, seen);
+			}
+		}
 		auto foodWalk = [](const Candidate& c) { return c.category < 0 && (c.decision == 10 || c.decision == 11) && (c.food || c.scent || c.forage) && !c.route; };
 		if (foodWalkDir != 0 && p.tick <= foodWalkTick + prm.turnBackTicks && !isBlocked(p, foodWalkDir) && !wallAhead(p, foodWalkDir))
 			for (auto& c : candidates)
@@ -2329,6 +2379,7 @@ class HomeostatMind : public CreatureMind {
 						obeyed.clear();
 					obeyed.push_back(i);
 					obeyedTick = p.tick;
+					viewToldHow = MindView::TOLD_OBEYED;
 					pendingHappened.push_back("do_as_told");
 					if (choice.told && choice.fly)
 						pendingHappened.push_back("cleared_for_take_off");
@@ -2956,7 +3007,8 @@ class HomeostatMind : public CreatureMind {
 			{"crowdLeaveAt", &prm.crowdLeaveAt}, {"crowdRadius", &prm.crowdRadius}, {"crowdRelief", &prm.crowdRelief},
 			{"crowdJoin", &prm.crowdJoin}, {"crowdAhead", &prm.crowdAhead},
 			{"exploreFloorWant", &prm.exploreFloorWant}, {"exploreStick", &prm.exploreStick}, {"frontierLift", &prm.frontierLift}, {"targetLandWeight", &prm.targetLandWeight},
-			{"fullHunger", &prm.fullHunger}, {"fullCost", &prm.fullCost}, {"turnBackCost", &prm.turnBackCost}, {"makerMeal", &prm.makerMeal}, {"makerTryPull", &prm.makerTryPull}, {"makerTryHunger", &prm.makerTryHunger}};
+			{"fullHunger", &prm.fullHunger}, {"fullCost", &prm.fullCost}, {"turnBackCost", &prm.turnBackCost}, {"makerMeal", &prm.makerMeal}, {"makerTryPull", &prm.makerTryPull}, {"makerTryHunger", &prm.makerTryHunger},
+			{"obey", &prm.obey}, {"toldReluctance", &prm.toldReluctance}, {"callPull", &prm.callPull}, {"toldInterrupts", &prm.toldInterrupts}};
 		std::stringstream ss(env);
 		std::string item;
 		while (std::getline(ss, item, ',')) {
@@ -3172,6 +3224,17 @@ class HomeostatMind : public CreatureMind {
 	static bool isStay(const Nudge& n) { return n.verbs.size() == 1 && n.verbs[0] == STAY_VERB; }
 	// how long what was heard holds (mind ticks): "stay" longer
 	int heardSpan(const MindPerception& p) const { return p.heardVerb == STAY_VERB ? prm.stayTicks : p.heardVerb == SWIM_VERB ? prm.swimTicks : prm.heardTicks; }
+	// whether this kind of thing is what the hand named: the kind itself, or
+	// for "food", anything here that can be eaten (the word is the name of
+	// one kind, cheese and honey; told to "eat food" beside a fruit, a
+	// creature did nothing; 2026-12-30)
+	static bool isMeant(const MindPerception& p, int category, int meant) {
+		constexpr int FOOD = 6;
+		return category == meant || (meant == FOOD && std::any_of(p.visible.begin(), p.visible.end(), [&](const SeenAgent& s) { return s.category == category && s.eatable && s.edible >= 0.05f; }));
+	}
+	// how strongly it does as it is told: its instinct as experience has left
+	// it, but never slapped for it, no less than toldFloor of it
+	float obedience(const Nudge& n) const { return n.approvalSum < 0.0f || n.value <= 0.0f ? n.effect() : std::max(n.effect(), prm.toldFloor * n.value); }
 	bool nudgeHolds(const Nudge& n, const MindPerception& p, int category, int decision) const {
 		if (!n.verbs.empty() || !n.nouns.empty()) {
 			if (p.heardAge < 0 || p.heardAge >= heardSpan(p))
@@ -3185,7 +3248,7 @@ class HomeostatMind : public CreatureMind {
 			// whatever it watches, the hand too)
 			if (category >= 0 && !isStay(n)) {
 				const int meant = p.heardNoun >= 0 ? p.heardNoun : p.heardVerb == 4 ? 1 : -1;
-				if (meant >= 0 ? category != meant : category == 1)
+				if (meant >= 0 ? !isMeant(p, category, meant) : category == 1)
 					return false;
 			}
 			if (wordOf(decision) != n.decision)
@@ -3402,6 +3465,10 @@ class HomeostatMind : public CreatureMind {
 	// for the Mind Kit (view): the options weighed at the last choice (the
 	// choice first), how each would ease each need, and a mood log
 	std::vector<Candidate> viewCandidates;
+	// the hand's last order, for the Mind Kit
+	int viewToldVerb = -1, viewToldNoun = -1;
+	unsigned int viewToldAt = 0;
+	MindView::Told viewToldHow = MindView::TOLD_WAITING;
 	std::vector<std::array<float, NUM_DRIVES>> viewEase;
 	std::array<float, NUM_DRIVES> viewDrives{};
 	float viewD = 0, viewX = 0, viewY = 0;
@@ -3437,8 +3504,19 @@ class HomeostatMind : public CreatureMind {
 				break;
 			if (c.category == choice.category && c.decision == choice.decision && c.who == choice.who)
 				continue;
+			// (told "left", the genome's walk and the world's are one to the reader)
+			if (c.toldPull > 0.0f && std::any_of(viewCandidates.begin(), viewCandidates.end(), [&](const Candidate& v) { return v.toldPull > 0.0f && v.category == c.category && v.who == c.who && wordOf(v.decision) == wordOf(c.decision); }))
+				continue;
 			viewCandidates.push_back(c);
 		}
+		// what it was told to do is always shown, chosen or not
+		auto toldTo = [](const Candidate& c) { return c.toldPull > 0.0f; };
+		if (std::none_of(viewCandidates.begin(), viewCandidates.end(), toldTo))
+			if (auto it = std::find_if(sorted.begin(), sorted.end(), toldTo); it != sorted.end()) {
+				if (viewCandidates.size() >= 6)
+					viewCandidates.pop_back();
+				viewCandidates.push_back(*it);
+			}
 		// each option's expected ease, split among the needs: what easing
 		// each need alone by what it expects would do
 		viewEase.clear();
@@ -4005,11 +4083,14 @@ class HomeostatMind : public CreatureMind {
 				if (nudgeHolds(n, p, category, decision)) {
 					if (n.verbs.empty() && n.nouns.empty())
 						c.score += prm.innateNudge * n.effect();
-					else // told to: fading, and by its temper and sociability ("stay": kept
-						// up, fading only in its last quarter)
-						c.score += prm.obey * n.effect() * (isStay(n) ? prm.stayObey * std::min(1.0f, 4.0f * (1.0f - (float)p.heardAge / prm.stayTicks)) : (1.0f - (float)p.heardAge / prm.heardTicks) * (heardDone > 0 ? 0.25f : 1.0f)) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) * std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f) *
-								   (p.answeredNeed >= 0 ? prm.answerWeight : 1.0f); // (an answer to a need it spoke of: more)
+					else // told to: at full pull for the first half, then fading, and by its temper
+						// and sociability ("stay": kept up, fading only in its last quarter)
+						c.toldPull += prm.obey * obedience(n) * (isStay(n) ? prm.stayObey * std::min(1.0f, 4.0f * (1.0f - (float)p.heardAge / prm.stayTicks)) : std::min(1.0f, 2.0f * (1.0f - (float)p.heardAge / prm.heardTicks)) * (heardDone > 0 ? 0.25f : 1.0f)) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) * std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f) *
+									  (p.answeredNeed >= 0 ? prm.answerWeight : 1.0f); // (an answer to a need it spoke of: more)
 				}
+			if (c.toldPull > 0.0f && c.score < 0.0f && e.delta[PAIN] < 0.05f && e.delta[FEAR] < 0.05f)
+				c.score *= prm.toldReluctance;
+			c.score += c.toldPull;
 			// called: to look at what it was called to
 			if (decision == 0 && category >= 0 && category == p.calledCategory && p.calledAge >= 0 && p.calledAge < span)
 				// (told to do something it knows the word for: less; a held
@@ -5229,7 +5310,7 @@ class HomeostatMind : public CreatureMind {
 		const auto& z = appliedTemperament;
 		for (auto& n : nudges)
 			if (n.verbs.size() == 1 && n.verbs[0] == verb)
-				return prm.obey * n.effect() * prm.toldPull * std::min(1.0f, 4.0f * (1.0f - (float)p.heardAge / heardSpan(p))) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) *
+				return prm.obey * obedience(n) * prm.toldPull * std::min(1.0f, 4.0f * (1.0f - (float)p.heardAge / heardSpan(p))) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) *
 					   std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f);
 		return 0.0f;
 	}
@@ -5254,6 +5335,7 @@ class HomeostatMind : public CreatureMind {
 					continue;
 				Candidate c{-1, 0, o.distance, pull, 0, pull - prm.flyCost * o.effort};
 				c.chain = c.told = true;
+				c.toldPull = pull;
 				c.place = "told";
 				flyTo(c, x, y);
 				out.push_back(c);
@@ -5271,6 +5353,7 @@ class HomeostatMind : public CreatureMind {
 				if (isBlocked(p, dir) || wallAhead(p, dir))
 					continue;
 				Candidate c{-1, dir, 0, pull, 0, pull};
+				c.toldPull = pull;
 				if (in && inEpisodeJustEnded && current.decision == dir)
 					c.score += prm.commitment;
 				c.chain = c.told = true;
