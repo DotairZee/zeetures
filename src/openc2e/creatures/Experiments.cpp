@@ -277,6 +277,9 @@ void followPreference() {
 	if (!s_unlocked && want && s_pending.empty()) {
 		s_pending = PREFERENCE;
 	} else if (s_unlocked && s_reason == PREFERENCE && !want && s_pod == Pod::EMPTY) {
+		auto cab = find(CABINET);
+		if (cab && cab->var[0].hasInt() && cab->var[0].getInt() != 0 && cab->var[0].getInt() != 2)
+			return; // (its door is moving: once it stands open)
 		s_unlocked = false;
 		s_reason.clear();
 		s_highlight = false;
