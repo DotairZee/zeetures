@@ -197,7 +197,7 @@ inline bool has(oldCreature* c, int q) { return strength(c, q) > 0; }
 struct Shown {
 	int quirk;
 	float strength;
-	std::string from; // "From their mother", "Their own", "Since a bad fall"
+	std::string from; // "From their mother", "Born with it", "Since a bad fall"
 };
 std::vector<Shown> shown(const std::string& moniker); // strongest first
 // written in its genes but not showing: hidden by an opposite, one copy of

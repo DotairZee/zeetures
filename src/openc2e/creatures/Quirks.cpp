@@ -367,12 +367,12 @@ std::string fromWhere(const Genes& g, int q) {
 	if (it != g.written.end() && it->second.cause == ECHO)
 		return it->second.who == "d" ? "An echo of their father's" : "An echo of their mother's";
 	if (g.founder)
-		return "Their own";
+		return "Born with it";
 	if (m || d)
 		return m && d ? "From both parents" : m ? "From their mother" : "From their father";
 	if (it != g.written.end() && !it->second.who.empty())
 		return it->second.who == "md" ? "Runs in both their parents" : it->second.who == "m" ? "Takes after their mother" : "Takes after their father";
-	return "Their own";
+	return "Born with it";
 }
 
 const char* const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
