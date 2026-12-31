@@ -6902,9 +6902,9 @@ Shin, far
 Shin, near
 	Holeň, bližší
 Lower arm, far
-	Předloktí, vzdálené
+	Předloktí vzdálené
 Lower arm, near
-	Předloktí, bližší
+	Předloktí bližší
 Foot, far
 	Chodidlo, vzdálené
 Foot, near
@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Tahle klávesa nemůže být zkratkou. Zvol písmeno nebo číslici s Ctrl, nebo funkční klávesu.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Každá klávesa dělá akci vedle ní. Klikni na klávesu a stiskni novou; klikni na akci a vyber jinou.
-Key
-	Klávesa
 Press a key...
 	Stiskni klávesu...
+Key
+	Klávesa
 Choose an action
 	Vyber akci
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	kojí miminko {1}
 nursing
 	kojí
+Upper arm, your left
+	Nadloktí, po tvé levici
+Upper arm, your right
+	Nadloktí, po tvé pravici
+Lower arm, your left
+	Předloktí, po tvé levici
+Lower arm, your right
+	Předloktí, po tvé pravici
+Thigh, your left
+	Stehno, po tvé levici
+Thigh, your right
+	Stehno, po tvé pravici
+Shin, your left
+	Holeň, po tvé levici
+Shin, your right
+	Holeň, po tvé pravici
+Foot, your left
+	Chodidlo, po tvé levici
+Foot, your right
+	Chodidlo, po tvé pravici
 
 @ Breed Builder
 Company

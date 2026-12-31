@@ -6902,9 +6902,9 @@ Shin, far
 Shin, near
 	Sääri, lähempi
 Lower arm, far
-	Kyynärvarsi, kauempi
+	Käsivarsi, kauempi
 Lower arm, near
-	Kyynärvarsi, lähempi
+	Käsivarsi, lähempi
 Foot, far
 	Jalkaterä, kauempi
 Foot, near
@@ -7892,9 +7892,9 @@ Your sheet{1}
 {1} of {2} parts
 	{1}/{2} osaa
 Do as many as you like: any part left as it is shows its side view.
-	Tee niin monta kuin haluat: koskematon osa näyttää sivukuvansa.
+	Tee niin monta kuin haluat: muut osat näkyvät sivulta.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Yksikin ilme riittää. Edistyneeseen mahtuu kuusi tunnetta ja suljetut silmät.
+	Yksikin ilme riittää. Edistynyt ottaa kuusi tunnetta ja suljetut silmät.
 Saved the sheet as {1=}.
 	Arkki tallennettiin nimellä {1}.
 Colour them
@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Tämä näppäin ei käy pikanäppäimeksi. Valitse kirjain tai numero Ctrl-näppäimen kanssa tai funktionäppäin.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Kukin näppäin tekee vieressä olevan toiminnon. Klikkaa näppäintä painaaksesi uuden; klikkaa toimintoa valitaksesi toisen.
-Key
-	Näppäin
 Press a key...
 	Paina näppäintä...
+Key
+	Näppäin
 Choose an action
 	Valitse toiminto
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	imettää: {1}
 nursing
 	imettää
+Upper arm, your left
+	Olkavarsi, sinusta vasemmalla
+Upper arm, your right
+	Olkavarsi, sinusta oikealla
+Lower arm, your left
+	Käsivarsi, sinusta vasemmalla
+Lower arm, your right
+	Käsivarsi, sinusta oikealla
+Thigh, your left
+	Reisi, sinusta vasemmalla
+Thigh, your right
+	Reisi, sinusta oikealla
+Shin, your left
+	Sääri, sinusta vasemmalla
+Shin, your right
+	Sääri, sinusta oikealla
+Foot, your left
+	Jalkaterä, sinusta vasemmalla
+Foot, your right
+	Jalkaterä, sinusta oikealla
 
 @ Breed Builder
 Nature

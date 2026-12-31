@@ -6902,9 +6902,9 @@ Shin, far
 Shin, near
 	Голень, ближняя
 Lower arm, far
-	Предплечье, дальнее
+	Предплечье дальнее
 Lower arm, near
-	Предплечье, ближнее
+	Предплечье ближнее
 Foot, far
 	Ступня, дальняя
 Foot, near
@@ -7894,7 +7894,7 @@ Your sheet{1}
 Do as many as you like: any part left as it is shows its side view.
 	Делайте сколько хотите: у нетронутых частей будет виден вид сбоку.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Одного лица достаточно. В «Для опытных» принимаются шесть эмоций и закрытые глаза.
+	Хватит одного лица. «Для опытных» берёт шесть эмоций и закрытые глаза.
 Saved the sheet as {1=}.
 	Лист сохранён: {1}.
 Colour them
@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Эта клавиша не подходит для сочетания. Выберите букву или цифру с Ctrl либо функциональную клавишу.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Каждая клавиша делает то, что указано рядом. Щёлкните по клавише, чтобы нажать новую; по действию, чтобы выбрать другое.
-Key
-	Клавиша
 Press a key...
 	Нажмите клавишу...
+Key
+	Клавиша
 Choose an action
 	Выберите действие
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	кормит молоком существо {1}
 nursing
 	кормит молоком
+Upper arm, your left
+	Плечо, слева от вас
+Upper arm, your right
+	Плечо, справа от вас
+Lower arm, your left
+	Предплечье слева от вас
+Lower arm, your right
+	Предплечье справа от вас
+Thigh, your left
+	Бедро, слева от вас
+Thigh, your right
+	Бедро, справа от вас
+Shin, your left
+	Голень, слева от вас
+Shin, your right
+	Голень, справа от вас
+Foot, your left
+	Ступня, слева от вас
+Foot, your right
+	Ступня, справа от вас
 
 @ Breed Builder
 Life

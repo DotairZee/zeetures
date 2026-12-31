@@ -1554,6 +1554,26 @@ void Tracing() {
 	EndBoxes();
 }
 
+// how wide a text is wrapped in a part's cell of the sheet, `w` wide: from 5 px
+// in, or the whole cell where a word is too long for that
+float CellRoom(const char* text, float w) {
+	float longest = 0;
+	const std::string words = UiLanguage::shown(text);
+	const ImGui::TextAsIs asIs;
+	for (size_t i = 0; i < words.size();) {
+		const size_t end = std::min(words.find(' ', i), words.size());
+		for (auto& part : ImGuiUtils::BreakableParts(words.substr(i, end - i)))
+			longest = std::max(longest, ImGui::CalcTextSize(part.c_str()).x);
+		i = end + 1;
+	}
+	return std::min(std::max(w - 8, longest), w);
+}
+
+void CellText(ImDrawList* dl, ImVec2 at, ImU32 colour, const char* text, float w) {
+	const float in = CellRoom(text, w);
+	PaintText(dl, at + ImVec2(std::floor(std::min(5.f, w - in)), 0), colour, text, in);
+}
+
 void DrawPage() {
 	Intro("Draw them", fmt::format("One picture with a place for each of the 14 parts, seen from the {}.", s_drawView == 8 ? "front" : s_drawView == 9 ? "back" : "side").c_str(), false);
 	SheetToggle();
@@ -1636,14 +1656,19 @@ void DrawPage() {
 		ImGui::TextColored(ImColor(drawn >= (none ? 12 : 14) ? GREEN : GOLD), "%s", count.c_str());
 	}
 	const float room = ImGui::GetContentRegionAvail().x, w = std::floor((room - 4 * 4) / 5), line = ImGui::GetTextLineHeight();
-	const float high = std::clamp((ImGui::GetContentRegionAvail().y - 8) / 3 - line * 2 - 10, 70.f, 260.f);
+	int lines = 2; // (of a part's name)
+	for (int part : CELLS) {
+		const std::string name = SheetPartName(part, view);
+		lines = std::max(lines, (int)std::lround(ImGui::CalcTextSize(name.c_str(), nullptr, false, CellRoom(name.c_str(), w)).y / line));
+	}
+	const float high = std::clamp((ImGui::GetContentRegionAvail().y - 8) / 3 - line * lines - 10, 70.f, 260.f);
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const ImVec2 at = ImGui::GetCursorScreenPos();
-	const float cell = high + line * 2 + 6;
+	const float cell = high + line * lines + 6;
 	for (int i = 0; i < 15; i++) {
 		const ImVec2 a(at.x + (i % 5) * (w + 4), at.y + (i / 5) * (cell + 4)), b = a + ImVec2(w, cell);
 		if (i == 14) {
-			PaintText(dl, a + ImVec2(5, 8), DIM, view ? "Do as many as you like: any part left as it is shows its side view." : "One face is enough. Advanced takes six feelings and shut eyes.", w - 8);
+			CellText(dl, a + ImVec2(0, 8), DIM, view ? "Do as many as you like: any part left as it is shows its side view." : "One face is enough. Advanced takes six feelings and shut eyes.", w);
 			break;
 		}
 		const int part = CELLS[i];
@@ -1675,10 +1700,10 @@ void DrawPage() {
 			const float z = FitPic(dl, t, a, ImVec2(b.x, under), 2, corner);
 			PaintDots(dl, part, joints, corner, z);
 		} else
-			PaintText(dl, ImVec2(a.x + 5, a.y + high / 2 - line), DIM, "No tail", w - 8);
+			CellText(dl, ImVec2(a.x, a.y + high / 2 - line), DIM, "No tail", w);
 		const bool missing = !view && drawn && !mine && pt.from == NOT_TAKEN;
 		const bool own = mine && s_previewFemale && (view ? std::any_of(s_proj.hers[part].ages.begin(), s_proj.hers[part].ages.end(), [&](auto& a) { return a.second.count(view) != 0; }) : s_proj.hers[part].drawn()); // (the females')
-		PaintText(dl, ImVec2(a.x + 5, under), missing ? RED : own ? GOLD : DIM, SheetPartName(part, view).c_str(), w - 8);
+		CellText(dl, ImVec2(a.x, under), missing ? RED : own ? GOLD : DIM, SheetPartName(part, view).c_str(), w);
 	}
 	ImGui::Dummy(ImVec2(room, (cell + 4) * 3));
 	ImGui::EndGroup();

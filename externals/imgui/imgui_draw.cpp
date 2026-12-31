@@ -3979,7 +3979,8 @@ bool ImGui::MayBreakBetween(unsigned int before, unsigned int after)
     return true;
 }
 
-// [ZEETURES] tells the check of a line ending at 's' that has only one or two letters
+// [ZEETURES] tells the check of a line ending at 's' that has only one or two letters, or that ends within
+// a word too long for it (told as 0 letters)
 static void TellIfNarrow(const char* text, const char* s, const char* text_end, float wrap_width)
 {
     for (const char* p = s; p > text; p--)
@@ -3996,8 +3997,18 @@ static void TellIfNarrow(const char* text, const char* s, const char* text_end, 
         if (c > ' ' && c != 0x200B && !(c >= 0x300 && c < 0x370) && !(c == 0x0E31 || (c >= 0x0E34 && c <= 0x0E3A) || (c >= 0x0E47 && c <= 0x0E4E))) // (marks over and under a letter)
             letters++;
     }
-    if (letters == 1 || letters == 2)
-        ImGui::g_TextNarrow(text, text_end, (float)letters, wrap_width);
+    unsigned int before = 0, after = 0;
+    const char* last = s - 1;
+    while (last > text && (*last & 0xC0) == 0x80)
+        last--;
+    ImTextCharFromUtf8(&before, last, text_end);
+    if (s < text_end)
+        ImTextCharFromUtf8(&after, s, text_end);
+    if (before > ' ' && after > ' ' && after != 0x3000 && !strchr(".,;!?\"", before < 0x80 ? (int)before : 'a') && !ImGui::MayBreakBetween(before, after))
+        letters = 0;
+    else if (letters > 2)
+        return;
+    ImGui::g_TextNarrow(text, text_end, (float)letters, wrap_width);
 }
 
 const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const char* text_end, float wrap_width)

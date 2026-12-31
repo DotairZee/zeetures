@@ -7892,7 +7892,7 @@ Your sheet{1}
 {1} of {2} parts
 	{1} af {2} dele
 Do as many as you like: any part left as it is shows its side view.
-	Lav så mange, du vil: en del, du lader være, viser sit sidebillede.
+	Lav så mange, du vil: dem, du lader være, ses fra siden.
 One face is enough. Advanced takes six feelings and shut eyes.
 	Ét ansigt er nok. Avanceret tager seks følelser og lukkede øjne.
 Saved the sheet as {1=}.
@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Den tast kan ikke være en genvej. Vælg et bogstav eller et tal med Ctrl, eller en funktionstast.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Hver tast udfører handlingen ved siden af. Klik på en tast for at trykke en ny; klik på en handling for at vælge en anden.
-Key
-	Tast
 Press a key...
 	Tryk på en tast...
+Key
+	Tast
 Choose an action
 	Vælg en handling
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	ammer {1}
 nursing
 	ammer
+Upper arm, your left
+	Overarm, til venstre for dig
+Upper arm, your right
+	Overarm, til højre for dig
+Lower arm, your left
+	Underarm, til venstre for dig
+Lower arm, your right
+	Underarm, til højre for dig
+Thigh, your left
+	Lår, til venstre for dig
+Thigh, your right
+	Lår, til højre for dig
+Shin, your left
+	Underben, til venstre for dig
+Shin, your right
+	Underben, til højre for dig
+Foot, your left
+	Fod, til venstre for dig
+Foot, your right
+	Fod, til højre for dig
 
 @ Breed Builder
 Company

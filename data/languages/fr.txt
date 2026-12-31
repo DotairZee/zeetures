@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Cette touche ne peut pas être un raccourci. Choisis une lettre ou un chiffre avec Ctrl, ou une touche de fonction.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Chaque touche fait l'action à côté. Clique sur une touche pour en taper une nouvelle ; clique sur une action pour en choisir une autre.
-Key
-	Touche
 Press a key...
 	Appuie sur une touche...
+Key
+	Touche
 Choose an action
 	Choisir une action
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	allaite {1}
 nursing
 	allaite
+Upper arm, your left
+	Haut du bras, à ta gauche
+Upper arm, your right
+	Haut du bras, à ta droite
+Lower arm, your left
+	Avant-bras à ta gauche
+Lower arm, your right
+	Avant-bras à ta droite
+Thigh, your left
+	Cuisse, à ta gauche
+Thigh, your right
+	Cuisse, à ta droite
+Shin, your left
+	Tibia, à ta gauche
+Shin, your right
+	Tibia, à ta droite
+Foot, your left
+	Pied, à ta gauche
+Foot, your right
+	Pied, à ta droite
 
 @ Breed Builder
 View

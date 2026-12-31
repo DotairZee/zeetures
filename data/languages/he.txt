@@ -9622,10 +9622,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	המקש הזה לא יכול לשמש קיצור. בוחרים אות או ספרה עם Ctrl, או מקש פונקציה.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	כל מקש עושה את הפעולה שלידו. לחיצה על מקש מאפשרת להקיש מקש חדש; לחיצה על פעולה מאפשרת לבחור אחרת.
-Key
-	מקש
 Press a key...
 	לוחצים על מקש...
+Key
+	מקש
 Choose an action
 	בחירת פעולה
 Search the actions...
@@ -14460,6 +14460,26 @@ nursing {1}
 	מיניק את {1}
 nursing
 	מיניק
+Upper arm, your left
+	זרוע, משמאלך
+Upper arm, your right
+	זרוע, מימינך
+Lower arm, your left
+	אמה, משמאלך
+Lower arm, your right
+	אמה, מימינך
+Thigh, your left
+	ירך, משמאלך
+Thigh, your right
+	ירך, מימינך
+Shin, your left
+	שוק, משמאלך
+Shin, your right
+	שוק, מימינך
+Foot, your left
+	כף רגל, משמאלך
+Foot, your right
+	כף רגל, מימינך
 
 @ Breed Builder
 Company

@@ -6902,9 +6902,9 @@ Shin, far
 Shin, near
 	Stinco vicino
 Lower arm, far
-	Avambraccio lontano
+	Avambr. lontano
 Lower arm, near
-	Avambraccio vicino
+	Avambr. vicino
 Foot, far
 	Piede lontano
 Foot, near
@@ -7894,7 +7894,7 @@ Your sheet{1}
 Do as many as you like: any part left as it is shows its side view.
 	Disegnane quante vuoi: ogni parte lasciata com'è mostra la vista di lato.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Basta un'espressione. Avanzate accetta sei emozioni e gli occhi chiusi.
+	Basta un volto. Avanzate accetta sei emozioni e gli occhi chiusi.
 Saved the sheet as {1=}.
 	Foglio salvato come {1}.
 Colour them
@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Quel tasto non può essere una scorciatoia. Scegli una lettera o un numero con Ctrl, oppure un tasto funzione.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Ogni tasto fa l'azione accanto. Fai clic su un tasto per premerne uno nuovo; su un'azione per sceglierne un'altra.
-Key
-	Tasto
 Press a key...
 	Premi un tasto...
+Key
+	Tasto
 Choose an action
 	Scegli un'azione
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	allatta {1}
 nursing
 	allatta
+Upper arm, your left
+	Braccio, alla tua sinistra
+Upper arm, your right
+	Braccio, alla tua destra
+Lower arm, your left
+	Avambr. alla tua sinistra
+Lower arm, your right
+	Avambr. alla tua destra
+Thigh, your left
+	Coscia, alla tua sinistra
+Thigh, your right
+	Coscia, alla tua destra
+Shin, your left
+	Stinco, alla tua sinistra
+Shin, your right
+	Stinco, alla tua destra
+Foot, your left
+	Piede, alla tua sinistra
+Foot, your right
+	Piede, alla tua destra
 
 @ Breed Builder
 Company

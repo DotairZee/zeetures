@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	그 키는 단축키로 쓸 수 없어요. Ctrl과 함께 누를 글자나 숫자, 또는 기능 키를 고르세요.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	각 키는 옆의 동작을 해요. 키를 클릭하면 새 키를 누를 수 있고, 동작을 클릭하면 다른 동작을 고를 수 있어요.
-Key
-	키
 Press a key...
 	키를 누르세요...
+Key
+	키
 Choose an action
 	동작 선택
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	{1}에게 젖 먹이는 중
 nursing
 	젖 먹이는 중
+Upper arm, your left
+	위팔, 보는 사람의 왼쪽
+Upper arm, your right
+	위팔, 보는 사람의 오른쪽
+Lower arm, your left
+	아래팔, 보는 사람의 왼쪽
+Lower arm, your right
+	아래팔, 보는 사람의 오른쪽
+Thigh, your left
+	허벅지, 보는 사람의 왼쪽
+Thigh, your right
+	허벅지, 보는 사람의 오른쪽
+Shin, your left
+	정강이, 보는 사람의 왼쪽
+Shin, your right
+	정강이, 보는 사람의 오른쪽
+Foot, your left
+	발, 보는 사람의 왼쪽
+Foot, your right
+	발, 보는 사람의 오른쪽
 
 @ Breed Builder
 Step by Step

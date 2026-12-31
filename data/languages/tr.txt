@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Bu tuş kısayol olamaz. Ctrl ile bir harf veya rakam ya da bir işlev tuşu seç.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Her tuş yanındaki eylemi yapar. Yeni bir tuşa basmak için tuşa, başka bir eylem seçmek için eyleme tıkla.
-Key
-	Tuş
 Press a key...
 	Bir tuşa bas...
+Key
+	Tuş
 Choose an action
 	Bir eylem seç
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	{1} adlı bebeği emziriyor
 nursing
 	emziriyor
+Upper arm, your left
+	Üst kol, solunda
+Upper arm, your right
+	Üst kol, sağında
+Lower arm, your left
+	Ön kol, solunda
+Lower arm, your right
+	Ön kol, sağında
+Thigh, your left
+	Uyluk, solunda
+Thigh, your right
+	Uyluk, sağında
+Shin, your left
+	Baldır, solunda
+Shin, your right
+	Baldır, sağında
+Foot, your left
+	Ayak, solunda
+Foot, your right
+	Ayak, sağında
 
 @ Breed Builder
 Life

@@ -5190,7 +5190,7 @@ Feet
 Tail
 	Schwanz
 Tail tip
-	Schwanzspitze
+	Schwanz, Spitze
 under 1
 	unter 1
 as males
@@ -6888,19 +6888,19 @@ far arm
 near arm
 	vorderer Arm
 Thigh, far
-	Oberschenkel, hinten
+	Schenkel, hinten
 Thigh, near
-	Oberschenkel, vorn
+	Schenkel, vorn
 Upper arm, far
 	Oberarm, hinten
 Upper arm, near
 	Oberarm, vorn
 Tail root
-	Schwanzansatz
+	Schwanz, Ansatz
 Shin, far
-	Schienbein, hinten
+	Wade, hinten
 Shin, near
-	Schienbein, vorn
+	Wade, vorn
 Lower arm, far
 	Unterarm, hinten
 Lower arm, near
@@ -7892,9 +7892,9 @@ Your sheet{1}
 {1} of {2} parts
 	{1} von {2} Teilen
 Do as many as you like: any part left as it is shows its side view.
-	Zeichne so viele, wie du magst: Jedes ausgelassene Teil zeigt seine Seitenansicht.
+	Zeichne so viele, wie du magst: Was fehlt, ist von der Seite zu sehen.
 One face is enough. Advanced takes six feelings and shut eyes.
-	Ein Gesicht reicht. „Erweitert“ nimmt sechs Gefühle und geschlossene Augen.
+	Ein Gesicht reicht. Erweitert nimmt sechs, auch Augen zu.
 Saved the sheet as {1=}.
 	Bogen als {1} gespeichert.
 Colour them
@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Diese Taste kann kein Kürzel sein. Wähle einen Buchstaben oder eine Zahl mit Strg oder eine Funktionstaste.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Jede Taste führt die Aktion daneben aus. Klicke auf eine Taste, um eine neue zu drücken, oder auf eine Aktion, um eine andere zu wählen.
-Key
-	Taste
 Press a key...
 	Taste drücken...
+Key
+	Taste
 Choose an action
 	Aktion wählen
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	stillt {1}
 nursing
 	stillt
+Upper arm, your left
+	Oberarm, von dir aus links
+Upper arm, your right
+	Oberarm, von dir aus rechts
+Lower arm, your left
+	Unterarm, von dir aus links
+Lower arm, your right
+	Unterarm, von dir aus rechts
+Thigh, your left
+	Schenkel, von dir aus links
+Thigh, your right
+	Schenkel, von dir aus rechts
+Shin, your left
+	Wade, von dir aus links
+Shin, your right
+	Wade, von dir aus rechts
+Foot, your left
+	Fuß, von dir aus links
+Foot, your right
+	Fuß, von dir aus rechts
 
 @ Breed Builder
 Company

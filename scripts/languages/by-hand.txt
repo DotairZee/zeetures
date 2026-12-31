@@ -612,3 +612,15 @@ serving {1}
 nursing {1}
 nursing
 A file in it has a name that isn't a plain file name, so it was not written.
+
+# the names on the drawing sheet from the front and the back (in narrow cells)
+Upper arm, your left
+Upper arm, your right
+Lower arm, your left
+Lower arm, your right
+Thigh, your left
+Thigh, your right
+Shin, your left
+Shin, your right
+Foot, your left
+Foot, your right

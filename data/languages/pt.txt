@@ -9621,10 +9621,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	Essa tecla não pode ser um atalho. Escolha uma letra ou um número com Ctrl, ou uma tecla de função.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	Cada tecla faz a ação ao lado dela. Clique numa tecla para pressionar outra; clique numa ação para escolher outra.
-Key
-	Tecla
 Press a key...
 	Pressione uma tecla...
+Key
+	Tecla
 Choose an action
 	Escolher uma ação
 Search the actions...
@@ -14459,6 +14459,26 @@ nursing {1}
 	amamentando {1}
 nursing
 	amamentando
+Upper arm, your left
+	Braço, à sua esquerda
+Upper arm, your right
+	Braço, à sua direita
+Lower arm, your left
+	Antebraço, à sua esquerda
+Lower arm, your right
+	Antebraço, à sua direita
+Thigh, your left
+	Coxa, à sua esquerda
+Thigh, your right
+	Coxa, à sua direita
+Shin, your left
+	Canela, à sua esquerda
+Shin, your right
+	Canela, à sua direita
+Foot, your left
+	Pé, à sua esquerda
+Foot, your right
+	Pé, à sua direita
 
 @ Breed Builder
 None

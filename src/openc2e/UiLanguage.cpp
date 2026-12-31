@@ -172,7 +172,7 @@ void textNarrow(const char* text, const char* text_end, float letters, float has
 	Cut& c = s_narrow[std::string(windowNow()) + "\t" + oneLine(std::string_view(text, (size_t)(end - text)))];
 	if (c.last != s_frame)
 		c.frames++, c.last = s_frame;
-	c.needs = letters, c.has = has;
+	c.needs = c.frames > 1 ? std::min(c.needs, letters) : letters, c.has = has;
 }
 
 void use(const std::string& code, bool gameKnown = true) {
@@ -388,7 +388,7 @@ void writeLog() {
 			out << (c.too ? "cut too\t" : "cut\t") << what << "\t" << (int)c.needs << "\t" << (int)c.has << "\n";
 	for (auto& [what, c] : s_narrow)
 		if (c.frames > 20)
-			out << "narrow\t" << what << "\t" << (int)c.needs << "\t" << (int)c.has << "\n";
+			out << (c.needs > 0 ? "narrow\t" : "broken\t") << what << "\t" << (int)c.needs << "\t" << (int)c.has << "\n";
 }
 
 } // namespace UiLanguage

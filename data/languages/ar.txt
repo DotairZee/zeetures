@@ -9622,10 +9622,10 @@ That key can't be a shortcut. Choose a letter or number with Ctrl, or a function
 	لا يصلح هذا المفتاح اختصارا. اختر حرفا أو رقما مع Ctrl، أو مفتاحا من مفاتيح الوظائف.
 Each key does the action beside it. Click a key to press a new one; click an action to choose another.
 	كل مفتاح ينفذ الإجراء الذي بجانبه. انقر على مفتاح لضغط مفتاح جديد، وعلى إجراء لاختيار غيره.
-Key
-	المفتاح
 Press a key...
 	اضغط على مفتاح...
+Key
+	المفتاح
 Choose an action
 	اختيار إجراء
 Search the actions...
@@ -14460,6 +14460,26 @@ nursing {1}
 	منشغل بإرضاع {1}
 nursing
 	منشغل بالإرضاع
+Upper arm, your left
+	العضد، يسارك
+Upper arm, your right
+	العضد، يمينك
+Lower arm, your left
+	الساعد، يسارك
+Lower arm, your right
+	الساعد، يمينك
+Thigh, your left
+	الفخذ، يسارك
+Thigh, your right
+	الفخذ، يمينك
+Shin, your left
+	قصبة الساق، يسارك
+Shin, your right
+	قصبة الساق، يمينك
+Foot, your left
+	القدم، يسارك
+Foot, your right
+	القدم، يمينك
 
 @ Breed Builder
 Life
