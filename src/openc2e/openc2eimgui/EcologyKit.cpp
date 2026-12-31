@@ -24,6 +24,7 @@
 #include "common/devenv.h"
 #include "C2ToolBar.h"
 #include "C2KitsInternal.h"
+#include "Cues.h"
 #include "Camera.h"
 #include "SpritePart.h"
 #include "historyManager.h"
@@ -184,7 +185,7 @@ EcoArt& art() {
 ImU32 colorFor(float v, int alpha) {
 	auto& s = art().scale;
 	size_t i = (size_t)std::clamp((int)std::lround(v / 255.0f * (s.size() - 1)), 0, (int)s.size() - 1);
-	return (s[i] & ~IM_COL32_A_MASK) | ((ImU32)alpha << IM_COL32_A_SHIFT);
+	return Cues::scale(v / 255.0f, (s[i] & ~IM_COL32_A_MASK) | ((ImU32)alpha << IM_COL32_A_SHIFT));
 }
 
 // the pins' colors, for their lines on the graph
@@ -192,7 +193,17 @@ const ImU32 PIN_COLOR[8] = {IM_COL32(200, 200, 200, 255), IM_COL32(40, 200, 40, 
 	IM_COL32(70, 90, 255, 255), IM_COL32(230, 40, 230, 255), IM_COL32(230, 230, 30, 255), IM_COL32(30, 220, 220, 255),
 	IM_COL32(170, 170, 170, 255)};
 
+ImU32 pinColor(int color) {
+	return Cues::series(color - 1, PIN_COLOR[color]);
+}
+
 void drawPin(ImDrawList* dl, ImVec2 c, int color) {
+	if (Cues::on()) { // (its symbol, as on the graph)
+		dl->AddCircleFilled(c, 8, IM_COL32(8, 14, 30, 255), 20);
+		dl->AddCircle(c, 8, IM_COL32(150, 156, 170, 255), 20);
+		Cues::symbol(dl, c, color - 1, 4.5f, pinColor(color), 0);
+		return;
+	}
 	auto& a = art();
 	if (a.pins) {
 		float u0 = color * 16.0f / a.pins.width, u1 = (color + 1) * 16.0f / a.pins.width;
@@ -377,8 +388,11 @@ void legend(int m, float width, float lo, float hi) {
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	const ImGui::KeepLeftToRight kept(o.x, o.x + width); // (low to high, as on the picture)
 	auto& a = art();
-	if (a.scaleTex)
+	if (a.scaleTex && !Cues::on())
 		dl->AddImage(a.scaleTex.as<ImTextureID>(), o, ImVec2(o.x + width, o.y + 14));
+	else if (Cues::on())
+		for (int i = 0; i < (int)width; i++)
+			dl->AddRectFilled(ImVec2(o.x + i, o.y), ImVec2(o.x + i + 1, o.y + 14), colorFor(i * 255.0f / width, 255));
 	else
 		for (int i = 0; i < (int)width; i++)
 			dl->AddLine(ImVec2(o.x + i, o.y), ImVec2(o.x + i, o.y + 14), colorFor(i * 255.0f / width, 255));
@@ -452,7 +466,7 @@ void showChooser(bool wind) {
 			if (ImGui::Selectable("Every strain##germ", s_germ == 0))
 				s_germ = 0, s_scent = -1;
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red");
+				ImGuiUtils::SetTooltip(Cues::on() ? "Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring" : "Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red");
 			for (auto& st : Disease::strains()) {
 				if (ImGui::Selectable((st.name() + "##germ").c_str(), s_germ == st.id))
 					s_germ = st.id, s_scent = -1;
@@ -568,15 +582,26 @@ void MapPage() {
 		for (auto& a : KitLivingCreatures()) {
 			ImVec2 c = at(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f);
 			std::string kind = KitSpeciesWord(a.get());
-			ImU32 col = kind == "grendel" ? IM_COL32(120, 220, 90, 255) : kind == "ettin" ? IM_COL32(240, 160, 60, 255) : IM_COL32(255, 240, 200, 255);
-			dl->AddCircleFilled(c, 4.5f, col, 12);
-			dl->AddCircle(c, 4.5f, IM_COL32(0, 0, 0, 255), 12, 1.5f);
+			ImU32 col = kind == "grendel" ? Cues::fill(Cues::Bad, IM_COL32(120, 220, 90, 255)) : kind == "ettin" ? Cues::fill(Cues::Good, IM_COL32(240, 160, 60, 255)) : IM_COL32(255, 240, 200, 255);
+			if (Cues::on() && col != IM_COL32(255, 240, 200, 255)) { // (norns round, ettins square, grendels triangles)
+				// (a thick rim: orange on a bright yellow room is close to it
+				// for those who see no red or no green)
+				Cues::symbol(dl, c, kind == "ettin" ? 1 : 2, 6.2f, IM_COL32(0, 0, 0, 255), IM_COL32(0, 0, 0, 255));
+				Cues::symbol(dl, c, kind == "ettin" ? 1 : 2, 5, col, 0);
+			} else {
+				dl->AddCircleFilled(c, 4.5f, col, 12);
+				dl->AddCircle(c, 4.5f, IM_COL32(0, 0, 0, 255), 12, 1.5f);
+			}
 			if (a.get() == selected)
-				dl->AddCircle(c, 8, IM_COL32(255, 255, 255, 255), 16, 1.5f);
+				dl->AddCircle(c, Cues::on() ? 11.5f : 8.0f, IM_COL32(255, 255, 255, 255), 16, 1.5f);
 			if (s_germ >= 0 && world.history)
 				if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()))
-					if (Disease::isIll(world.history->findMoniker(ca->getCreature()->getGenome())))
-						dl->AddCircle(c, 6.5f, IM_COL32(255, 60, 60, 255), 14, 2.0f);
+					if (Disease::isIll(world.history->findMoniker(ca->getCreature()->getGenome()))) {
+						if (Cues::on())
+							Cues::brokenRing(dl, c, 8.5f, Cues::word(Cues::Bad, IM_COL32(255, 60, 60, 255)), 2.5f, IM_COL32(0, 0, 0, 255));
+						else
+							dl->AddCircle(c, 6.5f, IM_COL32(255, 60, 60, 255), 14, 2.0f);
+					}
 			float dx = mouse.x - c.x, dy = mouse.y - c.y;
 			if (hovered && dx * dx + dy * dy < 49)
 				creatureUnder = a;
@@ -671,16 +696,21 @@ void graph(int m, float W, float H) {
 	ImVec2 nw = ImGui::CalcTextSize("now");
 	dl->AddText(ImVec2(g1.x - nw.x, g1.y + 3), IM_COL32(150, 156, 170, 255), "now");
 	float step = (g1.x - g0.x) / (SAMPLES - 1);
-	for (auto& p : s_pins) {
-		std::vector<ImVec2> pts;
+	std::vector<ImVector<ImVec2>> lines(s_pins.size());
+	for (size_t k = 0; k < s_pins.size(); k++) {
+		auto& p = s_pins[k];
+		auto& pts = lines[k];
 		size_t n = p.history.size();
 		for (size_t i = 0; i < n; i++)
 			pts.push_back(ImVec2(g1.x - (n - 1 - i) * step, yOf(p.history[i][m])));
 		if (pts.size() == 1)
-			dl->AddCircleFilled(pts[0], 3, PIN_COLOR[p.color]);
+			dl->AddCircleFilled(pts[0], 3, pinColor(p.color));
 		else
-			dl->AddPolyline(pts.data(), (int)pts.size(), PIN_COLOR[p.color], 0, 2.0f);
+			dl->AddPolyline(pts.Data, pts.Size, pinColor(p.color), 0, 2.0f);
 	}
+	if (Cues::on()) // (over every line)
+		for (size_t k = 0; k < s_pins.size(); k++)
+			Cues::symbolsAlong(dl, lines[k], s_pins[k].color - 1, g0.x, g1.x, pinColor(s_pins[k].color));
 }
 
 void MonitorPage() {
@@ -923,11 +953,13 @@ void CensusPage() {
 	for (int b = 0; b < BANDS; b++) {
 		float x0 = o.x + b * bw, x1 = x0 + bw - 2;
 		float top = o.y + stripH + 4 + barsH * (1 - (float)per[b] / most);
-		ImU32 col = per[b] <= 2 ? IM_COL32(230, 90, 70, 255) : per[b] <= 6 ? IM_COL32(230, 200, 70, 255) : IM_COL32(120, 220, 110, 255);
+		ImU32 col = per[b] <= 2 ? Cues::fill(Cues::Bad, IM_COL32(230, 90, 70, 255)) : per[b] <= 6 ? Cues::fill(Cues::Warn, IM_COL32(230, 200, 70, 255)) : Cues::fill(Cues::Good, IM_COL32(120, 220, 110, 255));
 		if (per[b] == 0)
 			dl->AddRectFilled(ImVec2(x0, o.y + stripH + 4 + barsH - 2), ImVec2(x1, o.y + stripH + 4 + barsH), col);
 		else
 			dl->AddRectFilled(ImVec2(x0, top), ImVec2(x1, o.y + stripH + 4 + barsH), col);
+		if (Cues::on() && per[b] <= 2 && per[b] > 0)
+			Cues::stripes(dl, ImVec2(x0, top), ImVec2(x1, o.y + stripH + 4 + barsH));
 		if (mouse.x >= x0 && mouse.x < x0 + bw && mouse.y >= o.y && mouse.y < o.y + stripH + 4 + barsH) {
 			dl->AddRect(ImVec2(x0, o.y), ImVec2(x1, o.y + stripH), IM_COL32(255, 255, 255, 200));
 			float midx = m->x() + (b + 0.5f) * m->width() / BANDS;
@@ -938,7 +970,7 @@ void CensusPage() {
 	ImGui::Dummy(ImVec2(MW, stripH + 4 + barsH + 4));
 	if (!tip.empty())
 		ImGuiUtils::SetTooltip("%s", tip.c_str());
-	ImGui::TextDisabled("Red: two or fewer things to eat in that part of the world.");
+	ImGui::TextDisabled(Cues::on() ? "Orange and striped: two or fewer things to eat in that part of the world." : "Red: two or fewer things to eat in that part of the world.");
 }
 
 } // namespace
@@ -1036,10 +1068,10 @@ static std::string chemGroupsOf(int chem) {
 
 static ImU32 chemColor(ChemKind k) {
 	switch (k) {
-		case ChemKind::Food: return IM_COL32(110, 200, 90, 255);
-		case ChemKind::Poison: return IM_COL32(230, 80, 60, 255);
-		case ChemKind::Medicine: return IM_COL32(90, 170, 240, 255);
-		case ChemKind::Drive: return IM_COL32(240, 190, 70, 255);
+		case ChemKind::Food: return Cues::series(3, IM_COL32(110, 200, 90, 255));
+		case ChemKind::Poison: return Cues::fill(Cues::Bad, IM_COL32(230, 80, 60, 255));
+		case ChemKind::Medicine: return Cues::dot(1, IM_COL32(90, 170, 240, 255));
+		case ChemKind::Drive: return Cues::series(5, IM_COL32(240, 190, 70, 255));
 		default: return IM_COL32(160, 160, 175, 255);
 	}
 }
@@ -1268,6 +1300,8 @@ void KitChemicalReadings(const std::vector<std::pair<int, ScriptStimulus>>& read
 			ImDrawList* dl = ImGui::GetWindowDrawList();
 			dl->AddRectFilled(b + ImVec2(0, 2), b + ImVec2(barW, h - 1), ImGui::GetColorU32(ImGuiCol_FrameBg), 2);
 			dl->AddRectFilled(b + ImVec2(0, 2), b + ImVec2(std::max(2.0f, barW * std::min(255, amount) / 255.0f), h - 1), chemColor(kind), 2);
+			if (Cues::on() && kind == ChemKind::Poison)
+				Cues::stripes(dl, b + ImVec2(0, 2), b + ImVec2(std::max(2.0f, barW * std::min(255, amount) / 255.0f), h - 1));
 			ImGui::Dummy(ImVec2(barW, h));
 			ImGui::SameLine();
 			ImGui::Text("+%d", amount);

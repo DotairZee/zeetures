@@ -48,6 +48,7 @@
 #include "SkyTint.h"
 #include "Weather.h"
 #include "ObjectLocks.h"
+#include "openc2eimgui/Cues.h"
 #include "Yoyo.h"
 
 #include "Bubble.h"
@@ -1789,6 +1790,11 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	// in photos or what a creature sees
 	if (showrooms && !only_creature && cam == engine.camera.get()) {
 		std::shared_ptr<Room> room_under_hand = map->roomAt(hand()->x, hand()->y);
+		// (in color-blind mode, Cues.h's; `k` as Cues::room has it)
+		auto shade = [](int k, Color c) {
+			const ImU32 u = Openc2eImgui::Cues::room(k, IM_COL32(c.r, c.g, c.b, c.a));
+			return Color{(uint8_t)(u >> IM_COL32_R_SHIFT), (uint8_t)(u >> IM_COL32_G_SHIFT), (uint8_t)(u >> IM_COL32_B_SHIFT), (uint8_t)(u >> IM_COL32_A_SHIFT)};
+		};
 		auto draw_room = [&](const auto& r, Color color) {
 			// rooms don't wrap over the boundary, so just draw twice
 			r->renderBorders(surface, adjustx, adjusty, color);
@@ -1798,14 +1804,14 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		};
 		for (const auto& r : cam->getMetaRoom()->rooms) {
 			if (!room_under_hand || (r != room_under_hand && !map->hasDoor(room_under_hand, r))) {
-				draw_room(r, Color{0xff, 0xff, 0, 0xcc});
+				draw_room(r, shade(2, Color{0xff, 0xff, 0, 0xcc}));
 			}
 		}
 		if (room_under_hand) {
 			for (const auto& door : room_under_hand->getDoors()) {
-				draw_room(door.first, Color{0, 0xff, 0xff, 0xcc});
+				draw_room(door.first, shade(1, Color{0, 0xff, 0xff, 0xcc}));
 			}
-			draw_room(room_under_hand, Color{0xff, 0, 0xff, 0xcc});
+			draw_room(room_under_hand, shade(0, Color{0xff, 0, 0xff, 0xcc}));
 		}
 	}
 

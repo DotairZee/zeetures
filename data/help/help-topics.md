@@ -261,7 +261,11 @@ Tick **Colour-blind colours and marks** in File > Preferences > Display if green
 - **Bars:** diagonal stripes on the orange ones.
 - **The Mind Kit's Learned page:** a + in the dots of what turned out better, and a - in those that turned out worse. A whole ring: you have tickled them for it. A broken ring: you have slapped them.
 - **Under each choice that has turned out:** an arrow down before a need that eased, and an arrow up before one that grew.
-- **Graphs and kinds of need:** each has a symbol of its own, such as a circle, a square, or a triangle, on its line and in the list.
+- **Graphs, kinds of need, and pinned rooms:** each has a symbol of its own, such as a circle, a square, or a triangle, on its line and in the list.
+- **The Ecology Kit's map:** the scale runs from dark blue, the lowest, to yellow, the highest. Norns are round, ettins square, and grendels triangles; a broken orange ring means ill.
+- **The Relationships map:** a broken ring means feared, and a whole outer ring means mate.
+- **The hand's Lock position and Gravity toggle lamps:** orange with a bar across means locked, or staying where you let go. Blue means free, and an arrow down, falling.
+- **The Rooms layer:** white for the room under the hand, light blue for those joined to it, and orange for the rest.
 
 The game's own pictures, such as fruit, eggs, and the lamps on machines, keep their colours.
 

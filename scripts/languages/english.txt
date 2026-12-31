@@ -5105,6 +5105,7 @@ Name what the hand rests on: a creature, or the kind of object
 Colour-blind colours and marks
 Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes,\nbroken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\nFor every world. See Help > Colour-blind colours and marks.
 Rooms layer
+Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, and orange for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not.\nPhotos and the Creature's View leave it out.
 Full screen (F12)
 Kits in their own windows (experimental)
@@ -5402,6 +5403,7 @@ How strongly each room smells of food: food lying within reach gives it off, it 
 How much of the scent "{1}" each room holds: creatures give it off\nand others follow or avoid it (the rules are in pheromones.txt)
 Germs
 Every strain
+Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in orange, with a broken ring
 Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red
 {1}: antigen {2#}; lives on in dark caves
 {1}: antigen {2#}; feeds on rotting food
@@ -5458,6 +5460,7 @@ and {1#} other things (scenery and parts of machines)
 Food to eat: {1#}. Where it is, west to east:
 {1} thing to eat here ({2})
 {1} things to eat here ({2})
+Orange and striped: two or fewer things to eat in that part of the world.
 Red: two or fewer things to eat in that part of the world.
 When eaten
 When pushed
@@ -5928,6 +5931,10 @@ Gravity toggle
 Lower 1 layer
 Lower 10 layers
 Lower 50 layers
+Lock position (locked)
+Lock position (free)
+Gravity toggle (it stays where you let go)
+Gravity toggle (it falls when you let go)
 
 # src/openc2e/openc2eimgui/LockMenu.cpp
 Unlock
@@ -6556,6 +6563,7 @@ has not met them
 Imprinted on it as a baby: this never fades.
 The hand is you: how you feel about {1} is up to you.
 Click to select {1}
+Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 Nearer: better liked; on the rim: not met. Line: near half {1}'s feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.
 They feel
 Familiar
