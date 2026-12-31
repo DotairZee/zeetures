@@ -416,6 +416,12 @@ If two meanings share a word, the list says so: creatures would take it as both.
 	Teilen sich zwei Bedeutungen ein Wort, weist die Liste darauf hin: Wesen würden es als beides verstehen.
 The teaching computers show the words in use, and creatures say them in speech bubbles.
 	Die Lerncomputer zeigen die aktuellen Wörter, und die Wesen sagen sie in Sprechblasen.
+The program's language
+	Die Sprache des Programms
+Zeetures asks for a language the first time it starts. File > Preferences > Display, under Language, changes it at any time: the menus, kits, notices, and this Help, in every world on this computer. The words creatures learn are chosen apart from it, as above.
+	Beim ersten Start fragt Zeetures nach einer Sprache. Unter Datei > Einstellungen > Anzeige, bei „Sprache“, kannst du sie jederzeit ändern: für die Menüs, Kits, Meldungen und diese Hilfe, in jeder Welt auf diesem Computer. Die Wörter, die Wesen lernen, wählst du unabhängig davon, wie oben beschrieben.
+The translations were made by AI and have not yet been checked by native speakers, so some wording may be wrong. Corrections are welcome.
+	Die Übersetzungen stammen von einer KI und wurden noch nicht von Muttersprachlern geprüft, manches kann also falsch formuliert sein. Korrekturen sind willkommen.
 Letters
 	Schrift
 Speech bubbles, the teaching computers, and the world's notices are drawn with Fusion Pixel, a pixel font with the Latin alphabets, Greek, Cyrillic, Japanese, Chinese, and Korean; small public-domain fonts and GNU Unifont add Hebrew, Thai, and Arabic. File > Preferences > Display chooses 10 pixels (the size of the game's own letters), 12, or 8, or the game's own font, which has only plain English letters. Hebrew and Arabic read right to left, and Arabic letters join.

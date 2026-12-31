@@ -62,8 +62,8 @@ std::string folderName() {
 	return desktop().empty() ? "your Zeetures folder" : "your Desktop";
 }
 
-std::string whereText() {
-	return (desktop().empty() ? "in " : "on ") + folderName();
+bool onDesktop() {
+	return !desktop().empty();
 }
 
 std::string stamp() {

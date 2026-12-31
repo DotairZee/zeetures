@@ -11,4 +11,8 @@ namespace Openc2eImgui {
 // player closed the window: quit.
 bool AskLanguage();
 
+// What is said wherever a language is chosen (owner, 2026-12-30): that nobody
+// fluent has checked the translations yet
+const char* LanguageNote();
+
 } // namespace Openc2eImgui

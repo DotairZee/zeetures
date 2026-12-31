@@ -37,6 +37,10 @@ std::string ofComputer() {
 
 } // namespace
 
+const char* LanguageNote() {
+	return "The translations were made by AI and have not yet been checked by native speakers, so some wording may be wrong. Corrections are welcome.";
+}
+
 bool AskLanguage() {
 	// developer aid: OPENC2E_TEST_ASK_LANGUAGE="de" or "de FILE.bmp" asks at
 	// any start, chooses that, takes a picture of the window, and goes on
@@ -49,7 +53,7 @@ bool AskLanguage() {
 		return true;
 
 	const bool started = SDL_InitSubSystem(SDL_INIT_VIDEO);
-	SDL_Window* window = started ? SDL_CreateWindow("Zeetures", 440, 320, SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY) : nullptr;
+	SDL_Window* window = started ? SDL_CreateWindow("Zeetures", 440, 380, SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY) : nullptr;
 	SDL_Renderer* renderer = window ? SDL_CreateRenderer(window, nullptr) : nullptr;
 	if (!renderer) { // (no window to ask in: English, and the menu in Preferences)
 		fmt::print("* The language could not be asked for: {}\n", SDL_GetError());
@@ -64,7 +68,7 @@ bool AskLanguage() {
 	// (the letters are pictures: a whole number of times their size)
 	const float scale = std::clamp(std::round(SDL_GetWindowDisplayScale(window)), 1.f, 4.f), size = scale / std::max(1.f, SDL_GetWindowPixelDensity(window));
 	if (size != 1) {
-		SDL_SetWindowSize(window, (int)(440 * size), (int)(320 * size));
+		SDL_SetWindowSize(window, (int)(440 * size), (int)(380 * size));
 		SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 	}
 	SDL_RaiseWindow(window);
@@ -113,7 +117,9 @@ bool AskLanguage() {
 		ImGui::TextUnformatted("Which language would you like to play in?");
 		ImGui::PopTextWrapPos();
 		ImGui::Spacing();
-		const float foot = ImGui::GetFrameHeight() + 6 + 3 * ImGui::GetTextLineHeightWithSpacing();
+		const char* later = "You can change it later in File > Preferences > Display.";
+		const float wrap = ImGui::GetContentRegionAvail().x, gap = ImGui::GetStyle().ItemSpacing.y;
+		const float foot = ImGui::GetFrameHeight() + ImGui::CalcTextSize(LanguageNote(), nullptr, false, wrap).y + ImGui::CalcTextSize(later, nullptr, false, wrap).y + 6 * gap;
 		if (ImGui::BeginListBox("##languages", ImVec2(-1, ImGui::GetContentRegionAvail().y - foot))) {
 			const ImGui::TextAsIs asIs; // (each by its own name)
 			for (auto& c : UiLanguage::choices()) {
@@ -128,7 +134,9 @@ bool AskLanguage() {
 			ImGui::EndListBox();
 		}
 		ImGui::PushTextWrapPos(0);
-		ImGui::TextDisabled("You can change it later in File > Preferences > Display.");
+		ImGui::TextUnformatted(LanguageNote());
+		ImGui::Spacing();
+		ImGui::TextDisabled("%s", later);
 		ImGui::PopTextWrapPos();
 		ImGui::Spacing();
 		if (ImGui::Button("Continue", ImVec2(ImGui::CalcTextSize("Continue").x + 40, 0)))

@@ -134,7 +134,7 @@ static void PhysicalPage() {
 	ImGui::Text("%d organs. Hover a row for more.", (int)organs.size() + (brainOrgan ? 1 : 0));
 	ImGui::SameLine();
 	ImGui::TextDisabled("(names from the species' gene notes)");
-	if (ImGui::BeginTable("organs", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(660, 300))) {
+	if (ImGui::BeginTable("organs", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(460 + UiLanguage::room(35, {"Clock"}, 0) + UiLanguage::room(42, {"Energy"}, 0) + UiLanguage::room(63, {"Reactions"}, 0) + UiLanguage::room(60, {"Rec / Emit"}, 10), 300))) {
 		ImGui::TableSetupScrollFreeze(0, 1);
 		ImGui::TableSetupColumn("Organ", ImGuiTableColumnFlags_WidthFixed, 250);
 		ImGui::TableSetupColumn("Health", ImGuiTableColumnFlags_WidthFixed, 130);

@@ -75,19 +75,7 @@ std::string oneLine(std::string_view s) {
 
 std::string_view windowNow() {
 	ImGuiContext* g = ImGui::GetCurrentContext();
-	if (!g || !g->CurrentWindow)
-		return {};
-	// the window it belongs to: a list's or a menu's, the one it opened from
-	const ImGuiWindow* w = g->CurrentWindow;
-	for (int i = 0; i < 20; i++)
-		if ((w->Flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Popup | ImGuiWindowFlags_ChildMenu)) && !(w->Flags & ImGuiWindowFlags_Modal) && w->ParentWindowInBeginStack && w->ParentWindowInBeginStack != w)
-			w = w->ParentWindowInBeginStack;
-		else
-			break;
-	std::string_view name(w->Name);
-	name = name.substr(0, name.find("##"));
-	// ("Breed Builder: Sapphire Norns", "Breed Builder   -   ...")
-	return name.substr(0, std::min(name.find(": "), name.find("   ")));
+	return g && g->CurrentWindow ? windowName(g->CurrentWindow) : std::string_view();
 }
 
 const std::string& lookUp(std::string_view english, std::string_view window) {
@@ -249,8 +237,21 @@ void tick() {
 	}
 }
 
-std::string shown(const std::string& english) {
-	return s_catalogue ? lookUp(english, {}) : english;
+// (the window a list or a menu opened from, for those)
+std::string_view windowName(const ImGuiWindow* w) {
+	for (int i = 0; i < 20; i++)
+		if ((w->Flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Popup | ImGuiWindowFlags_ChildMenu)) && !(w->Flags & ImGuiWindowFlags_Modal) && w->ParentWindowInBeginStack && w->ParentWindowInBeginStack != w)
+			w = w->ParentWindowInBeginStack;
+		else
+			break;
+	std::string_view name(w->Name);
+	name = name.substr(0, name.find("##"));
+	// ("Breed Builder: Sapphire Norns", "Breed Builder   -   ...")
+	return name.substr(0, std::min(name.find(": "), name.find("   ")));
+}
+
+std::string shown(const std::string& english, std::string_view window) {
+	return s_catalogue ? lookUp(english, window) : english;
 }
 
 float room(float base, std::span<const char* const> texts, float gap) {

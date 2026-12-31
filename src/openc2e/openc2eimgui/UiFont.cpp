@@ -166,6 +166,8 @@ bool UiFontUpdate() {
 	if (s_want.empty() && s_zoomed.empty() && !ladder)
 		return false;
 	ImFont* font = io.Fonts->Fonts[0];
+	if (font->Ascent <= 0) // (before the first frame of all, it has no baseline to stand the others on yet)
+		io.Fonts->Build();
 	size_t before = ladder ? 0 : s_added.size();
 	addNoWidthSpace(font);
 	for (Rung& r : s_ladder)

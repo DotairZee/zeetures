@@ -723,7 +723,7 @@ def help_names(eng):
 
 def check_help(code, show):
     eng, table = help_lines(), read_help(code)
-    ui = {e: t for w, e, t in read_language(code)[0] if t}
+    ui = {e: t for w, e, t in read_language(code)[0] if t and not w}
     missing = [e for e in eng if e not in table]
     stale = [e for e in table if e not in eng]
     wrong, named = [], []
@@ -740,7 +740,7 @@ def check_help(code, show):
 
 def cmd_helptodo(args):
     eng, table = help_lines(), read_help(args.code)
-    ui = {e: t for w, e, t in read_language(args.code)[0] if t}
+    ui = {e: t for w, e, t in read_language(args.code)[0] if t and not w}
     d = pathlib.Path(args.dir)
     d.mkdir(parents=True, exist_ok=True)
     files, words, now, n = [[]], 0, None, 0
@@ -848,7 +848,7 @@ def cmd_check(args):
     for code in args.code or sorted(p.stem for p in LANGS.glob("*.txt")):
         entries, head = read_language(code)
         rule = next((h.split(": ")[1] for h in head if h.startswith("plurals: ")), "one-other")
-        have = {e: t for w, e, t in entries if t}
+        have = {e: t for w, e, t in entries if t and not w}  # (what one window alone says is not enough)
         missing = [e for e in eng if e not in have]
         stale = [e for w, e, t in entries if e not in eng and not w]
         wrong = []
@@ -893,7 +893,7 @@ def names_first():
 
 def cmd_todo(args):
     entries, _ = read_language(args.code)
-    have = {e: t for w, e, t in entries if t}
+    have = {e: t for w, e, t in entries if t and not w}  # (what one window alone says is not enough)
     todo = [(e, rel) for e, rel in (names_first() if args.names else english()).items() if e not in have]
     d = pathlib.Path(args.dir or f"todo-{args.code}")
     d.mkdir(parents=True, exist_ok=True)
@@ -951,7 +951,7 @@ def text_faults(eng, t, rule):
 def cmd_answers(args):
     """a translator's answers, before "add" or "helpadd" takes them"""
     entries, head = read_language(args.code)
-    ui = {e: t for w, e, t in entries if t}
+    ui = {e: t for w, e, t in entries if t and not w}
     rule = next((h.split(": ")[1] for h in head if h.startswith("plurals: ")), "one-other")
     bad = 0
     for f in map(pathlib.Path, args.file):

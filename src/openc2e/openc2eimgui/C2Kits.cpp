@@ -725,8 +725,14 @@ void KitStatTile(const char* id, const char* head, const std::string& big, const
 	float bw = f->CalcTextSizeA(fs, FLT_MAX, 0, UiLanguage::shown(big).c_str()).x;
 	if (unit && *unit)
 		dl->AddText(p + ImVec2(13 + bw, 22 + fs - ImGui::GetFontSize() - 2), ImGui::GetColorU32(ImGuiCol_TextDisabled), unit);
-	if (sub && *sub)
-		dl->AddText(p + ImVec2(9, h - ImGui::GetFontSize() - 6), subColor, sub);
+	if (sub && *sub) {
+		// (in a longer language, only the first half of "33.8 days / 16 h 5 min")
+		std::string shown = UiLanguage::shown(sub);
+		if (size_t half = shown.find(" / "); UiLanguage::current() != "en" && half != std::string::npos && ImGui::CalcTextSize(sub).x > width - 14)
+			shown.resize(half);
+		const ImGui::TextAsIs asIs;
+		dl->AddText(p + ImVec2(9, h - ImGui::GetFontSize() - 6), subColor, shown.c_str());
+	}
 	// a trend line at the right, newest last
 	if (trend && trend->size() >= 2) {
 		float lo = *std::min_element(trend->begin(), trend->end()), hi = *std::max_element(trend->begin(), trend->end());

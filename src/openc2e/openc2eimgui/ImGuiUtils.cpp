@@ -79,12 +79,19 @@ void DrawTexture(Texture texture, ImVec2 p, float transparency) {
 		IM_COL32(255, 255, 255, transparency * 255));
 }
 
-ImFont* NurseryFont(int size) {
+ImFont* NurseryFont(int size, std::string_view text) {
 	char want[40];
 	snprintf(want, sizeof(want), "nursery %d", size);
 	for (ImFont* f : ImGui::GetIO().Fonts->Fonts)
-		if (f->ConfigData && strcmp(f->ConfigData->Name, want) == 0)
+		if (f->ConfigData && strcmp(f->ConfigData->Name, want) == 0) {
+			for (const char *p = text.data(), *end = p + text.size(); p < end;) {
+				unsigned int c = 0;
+				p += ImTextCharFromUtf8(&c, p, end);
+				if (c > ' ' && !f->FindGlyphNoFallback((ImWchar)c))
+					return nullptr;
+			}
 			return f;
+		}
 	return nullptr;
 }
 

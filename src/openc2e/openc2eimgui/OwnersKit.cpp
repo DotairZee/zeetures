@@ -722,7 +722,14 @@ void WorldHistoryPage() {
 	// column half as wide, its full text on hovering; before, 2026-11-13, the
 	// list filled a window the player sized, which made the Statistics page
 	// as wide)
-	const float colW[5] = {180, 96, 120, 230, 44};
+	// (in a longer language, a date of each season, and the buttons, need more)
+	float date = 180;
+	if (UiLanguage::current() != "en")
+		for (const char* season : {"Spring", "Summer", "Autumn", "Winter"})
+			date = std::max(date, ImGui::CalcTextSize(fmt::format("{}, day {}, year {:03d}", season, 4, world.year).c_str()).x + 6);
+	const float colW[5] = {date,
+		UiLanguage::room(96, {"Unconscious", "Came round", "Recovered", "Achievement"}, 4), UiLanguage::room(120, {"Follow My Leader", "Well Travelled", "Hot Foot"}, 4), 230,
+		UiLanguage::room(44, {"Grave", "Go"}, 2 * ImGui::GetStyle().FramePadding.x)};
 	const ImGuiStyle& st = ImGui::GetStyle();
 	float tableW = st.ScrollbarSize + 6;
 	for (float w : colW)

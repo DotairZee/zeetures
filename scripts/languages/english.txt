@@ -2372,12 +2372,12 @@ Every object is built in or uninstalled.
 in world {1}
 {1}\nDouble-click to add one to the world
 From
-you (imported)
 Added
 In this world
+Makes
+you (imported)
 {1} you added
 none you added
-Makes
 scripts only
 No description.
 Objects you add are saved with the world.
@@ -2703,11 +2703,11 @@ Newborns are not made more vivid. Choose Baby above their picture to see it.
 The very old (Senile) are not greyed. Choose Senile above their picture to see it.
 3  Colour morphs: who carries them
 Ten colour genes every creature can carry, two copies each. Set how common each is among the breed's founders; most need two copies to show. The blue mark is the game's own chance for newcomers.
+Show it
+Unseen
 Gene
 In 100
 Each copy, in 100
-Show it
-Unseen
 {1}\nNeeds two copies to show.
 {1}\nShows with one copy.
 Their details
@@ -3578,7 +3578,7 @@ and go for whoever carries it
 Ready-made
 The Cryolab's recipes. The breed's founders hatch with them, and pass them down.
 What happens to whoever catches it
-a few {1} on
+a few min on
 A healthy one can fight it off before it is done; one who has is safe from it.
 Nothing in their body can fight it off: only the Cryolab can.
 Only the breed's own pass it on.
@@ -5186,9 +5186,9 @@ Since this world began: {1#} hatched, {2#} egg laid, {3#} deaths, {4#} imported,
 Since this world began: {1#} hatched, {2#} eggs laid, {3#} death, {4#} imported, {5#} exported; {6#} alive now.
 Since this world began: {1#} hatched, {2#} eggs laid, {3#} deaths, {4#} imported, {5#} exported; {6#} alive now.
 Every creature this world has had
+Hatched here
 Living
 Died
-Hatched here
 Longest lives
 Oldest living
 Most children
@@ -5227,7 +5227,8 @@ Save the last 30 seconds
 Your clip
 Making the clip: you can play on
 Made: {1}
-Both are {1=}. Drag them into the report page's box, or into Discord.
+Both are on your Desktop. Drag them into the report page's box, or into Discord.
+Both are in your Zeetures folder. Drag them into the report page's box, or into Discord.
 Open the report page
 Zeetures' page on GitHub, which needs a free account.
 The clip shows the whole game window. The text file beside it says which version this is, where you were, what you clicked, and what the game's log said, which may name your worlds and creatures; your own name and your home folder are left out. Nothing is sent until you send it.
@@ -5426,8 +5427,8 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin egg t
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shell.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 Everything else in the world, by the kinds creatures know (click one to analyse it):
-Number
 To eat
+Number
 Click to analyse one
 {1}: analyse which?
 {1#} in the world
@@ -5619,8 +5620,8 @@ Newer
 Older
 First seen
 Aged
-at least {1}
 Cause
+at least {1}
 Family
 Their family tree, in the Owner's Kit
 Epitaph
@@ -5683,9 +5684,9 @@ Lay it by the incubator. It hatches where it lies after a while, or at once if p
 Put in the incubator
 It hatches at once.
 All {1#}
-Search breeds...
 No eggs in the world
 Find eggs in world ({1#})
+Search breeds...
 Egg {1} of {2#} at {3#}, {4#}: {5}
 Egg {1} of {2#} (genome {3}) at {4#}, {5#}: {6}
 Each click goes to the next creature's egg in the world that has not hatched\n(laid or taken from here; not the world's own grendel and ettin eggs).
@@ -5893,6 +5894,7 @@ Exported
 Import Creature
 
 # src/openc2e/openc2eimgui/LanguageWindow.cpp
+The translations were made by AI and have not yet been checked by native speakers, so some wording may be wrong. Corrections are welcome.
 Which language would you like to play in?
 You can change it later in File > Preferences > Display.
 
@@ -6249,6 +6251,7 @@ laid by a {1}, {2}
 the egg is at {1#}, {2#}, {3}
 it has hatched
 No births, deaths, or pregnancies yet. They are recorded here as they happen.
+Grave
 {1} of {2#}
 Search the history
 Type words to list only the entries that have them all, in their date, kind, name, or details\n(a name, "died", "egg", "spring"...)
@@ -6256,7 +6259,6 @@ Clear the search: the whole history again
 No entries have all of those words.
 What
 Who
-Grave
 Their gravestone in the Graveyard Kit
 [{1}: {2}, still ill]
 {1#} other notice: click to list them; right-click to clear them all
@@ -6415,6 +6417,8 @@ nothing yet
 {1} feels
 dislikes
 likes
+Like you most
+Like you least
 {1}: fears you
 Recently {1#}, familiar {2#}%, fear {3#}%
 {1} has not met you yet
@@ -6423,8 +6427,6 @@ Click to go to {1}
 not met
 Of {1#} creature, {2#} like you, {3#} dislike you, and {4#} have not met you yet.
 Of {1#} creatures, {2#} like you, {3#} dislike you, and {4#} have not met you yet.
-Like you most
-Like you least
 Everyone is in both lists. Click a creature to select them and go to them.
 Reset view
 {1} and the hand (close kin)

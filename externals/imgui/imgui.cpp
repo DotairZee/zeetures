@@ -11348,6 +11348,10 @@ void ImGui::SameLine(float offset_from_start_x, float spacing_w)
         if (spacing_w < 0.0f)
             spacing_w = 0.0f;
         window->DC.CursorPos.x = window->Pos.x - window->Scroll.x + offset_from_start_x + spacing_w + window->DC.GroupOffset.x + window->DC.ColumnsOffset.x;
+        // [ZEETURES] a translated text may be longer than the gap left for it: what follows never starts on it (but may
+        // on an item as wide as the window, which it is meant to lie on)
+        if (g_TextShown && window->DC.CursorPosPrevLine.x < window->WorkRect.Max.x - 1.0f)
+            window->DC.CursorPos.x = ImMax(window->DC.CursorPos.x, window->DC.CursorPosPrevLine.x + 5.0f);
         window->DC.CursorPos.y = window->DC.CursorPosPrevLine.y;
     }
     else

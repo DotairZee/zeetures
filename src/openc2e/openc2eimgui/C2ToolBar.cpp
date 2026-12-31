@@ -80,6 +80,7 @@
 #include "Openc2eImGui.h"
 #include "common/UiPointer.h"
 #include "Scriptorium.h"
+#include "LanguageWindow.h"
 #include "UiLanguage.h"
 #include "caosVM.h"
 #include "fileformats/ImageUtils.h"
@@ -3430,6 +3431,9 @@ static void DrawPreferences() {
 				}
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("The language of the menus, kits, notices, and Help, in every world on this computer.\nThe words creatures learn and speak are chosen in the Words tab.");
+				ImGui::PushTextWrapPos(0);
+				ImGui::TextDisabled("%s", LanguageNote());
+				ImGui::PopTextWrapPos();
 			}
 			ImGui::SeparatorText("Letters in the world");
 			{
@@ -3460,7 +3464,8 @@ static void DrawPreferences() {
 				for (auto& [r, n] : rates)
 					if (r == now)
 						shown = n;
-				ImGui::SetNextItemWidth(190);
+				const float ratesW = UiLanguage::room(190, {"10 per second (world pace)", "15 per second (default)"}, 34);
+				ImGui::SetNextItemWidth(ratesW);
 				if (ImGui::BeginCombo("Creature frame rate", shown.c_str())) {
 					for (auto& [r, n] : rates)
 						if (ImGui::Selectable(n, r == now))
@@ -3477,7 +3482,7 @@ static void DrawPreferences() {
 				for (auto& [r, n] : wrates)
 					if (r == wnow)
 						wshown = n;
-				ImGui::SetNextItemWidth(190);
+				ImGui::SetNextItemWidth(ratesW);
 				if (ImGui::BeginCombo("Weather frame rate", wshown.c_str())) {
 					for (auto& [r, n] : wrates)
 						if (ImGui::Selectable(n, r == wnow))

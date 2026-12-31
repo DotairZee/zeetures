@@ -30,3 +30,6 @@ Mind Kit	bored	a noun: boredom
 Record a Clip	Show it	a button: opens the folder the file is in
 Report a Crash	Show it	a button: opens the folder the file is in
 Sound Report	Show it	a button: opens the folder the file is in
+Breed Builder	Nature	a page of the wizard: the character they are born with (elsewhere: plants and animals)
+Mind Kit	love	a noun: what a dream was about (elsewhere: "they love deep water")
+Health Kit	Body	a page: the whole creature, how their organs do (elsewhere: the torso, a part beside the head and the legs)

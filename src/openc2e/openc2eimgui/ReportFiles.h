@@ -10,7 +10,7 @@ namespace ReportFiles {
 // the Desktop, or the Zeetures folder on a computer without one
 std::filesystem::path folder();
 std::string folderName(); // that, for the player: "your Desktop"
-std::string whereText(); // "on your Desktop"
+bool onDesktop(); // or else in Zeetures's own folder
 std::string stamp(); // now, for a file's name: "2026-12-29 1542"
 std::string systemText(); // "Zeetures 0.105.0 on Linux"
 // opens the page for a new report, with its title and text begun (Markdown)

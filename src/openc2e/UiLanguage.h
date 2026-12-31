@@ -52,6 +52,8 @@
 #include <unordered_map>
 #include <vector>
 
+struct ImGuiWindow;
+
 namespace UiLanguage {
 
 // One language's texts (nothing here needs the game, for the tests)
@@ -116,7 +118,9 @@ void tick();
 // the text as the player sees it, for text not drawn by ImGui (the system's
 // own boxes, notices drawn in the world), and for text measured or cut up
 // by the program itself before it is drawn. In English, the text itself.
-std::string shown(const std::string& english);
+// (window: its name, for the words that mean something else there)
+std::string shown(const std::string& english, std::string_view window = {});
+std::string_view windowName(const ImGuiWindow* window);
 // how wide a column made for English is to be: base in English, and in
 // another language as much more as its widest text needs (with gap after it)
 float room(float base, std::span<const char* const> texts, float gap = 8);

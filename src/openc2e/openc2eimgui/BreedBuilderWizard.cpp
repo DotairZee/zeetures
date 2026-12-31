@@ -957,7 +957,7 @@ void LargeOnes(float room, Wanted& want) {
 			Along(ButtonWidth("Advanced"));
 			if (Choice("Advanced", false))
 				want.open = y.folder, want.to = -1;
-			const float under[2] = {ButtonWidth("Step by Step"), ButtonWidth("Advanced")}; // (as wide as those above them)
+			const float under[2] = {std::max(ButtonWidth("Step by Step"), UiLanguage::current() == "en" ? 0 : ButtonWidth("Duplicate")), std::max(ButtonWidth("Advanced"), UiLanguage::current() == "en" ? 0 : ButtonWidth("Delete"))}; // (as wide as those above them)
 			if (ImGui::Button("Duplicate", ImVec2(under[0], 0)))
 				want.copy = &y;
 			Along(under[1]);

@@ -31,6 +31,7 @@
 #include "Map.h"
 #include "MetaRoom.h"
 #include "PathResolver.h"
+#include "UiLanguage.h"
 #include "Room.h"
 #include "Scriptorium.h"
 #include "World.h"
@@ -817,15 +818,16 @@ void CensusPage() {
 	std::sort(order.rbegin(), order.rend());
 	ImGui::TextDisabled("Everything else in the world, by the kinds creatures know (click one to analyse it):");
 	bool openMenu = false;
-	const float W = 600;
+	const float eatW = UiLanguage::room(60, {"To eat "});
+	const float W = 600 + 2 * (eatW - 60);
 	if (ImGui::BeginTable("census", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingStretchProp,
 			ImVec2(W, std::min(420.0f, ((order.size() + 1) / 2 + 1) * (ImGui::GetTextLineHeight() + 4) + 6)))) {
 		ImGui::TableSetupColumn("Kind");
 		ImGui::TableSetupColumn("Number", ImGuiTableColumnFlags_WidthFixed, 60);
-		ImGui::TableSetupColumn("To eat", ImGuiTableColumnFlags_WidthFixed, 60);
+		ImGui::TableSetupColumn("To eat", ImGuiTableColumnFlags_WidthFixed, eatW);
 		ImGui::TableSetupColumn("Kind ");
 		ImGui::TableSetupColumn("Number ", ImGuiTableColumnFlags_WidthFixed, 60);
-		ImGui::TableSetupColumn("To eat ", ImGuiTableColumnFlags_WidthFixed, 60);
+		ImGui::TableSetupColumn("To eat ", ImGuiTableColumnFlags_WidthFixed, eatW);
 		ImGui::TableSetupScrollFreeze(0, 1);
 		ImGui::TableHeadersRow();
 		size_t rows = (order.size() + 1) / 2;

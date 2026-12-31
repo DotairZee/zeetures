@@ -123,13 +123,14 @@ void DrawWordEditor() {
 					choose(p);
 			}
 		ImGui::SeparatorText("Draft translations");
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
+		ImGui::TextDisabled("Translated for Zeetures, not yet checked by a native speaker: corrections welcome");
+		ImGui::PopTextWrapPos();
 		for (auto& p : presets)
 			if (p.draft) {
 				std::string shown = UiShown(p.name);
 				if (ImGui::Selectable(shown.c_str()))
 					choose(p);
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Translated for Zeetures, not yet checked by a native speaker: corrections welcome");
 			}
 		auto worlds = WordLists::worldPresets();
 		if (!worlds.empty()) {

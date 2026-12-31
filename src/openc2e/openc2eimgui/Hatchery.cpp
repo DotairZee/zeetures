@@ -730,7 +730,7 @@ static const NurseryLabel& GetLabel(const std::string& name, bool lit) {
 	NurseryLabel L;
 	const float maxw = 64;
 	for (int size : {11, 10, 9, 8}) {
-		ImFont* f = NurseryFont(size);
+		ImFont* f = NurseryFont(size, name);
 		L.font = f ? f : ImGui::GetFont();
 		L.lines = WrapWords(name, L.font, f ? maxw : 80);
 		bool fits = L.lines.size() <= 2;
@@ -918,13 +918,20 @@ static float DrawShelves(float NW, float NH) {
 		if (items.empty())
 			continue;
 		// the heading
-		ImFont* hf = NurseryFont(15);
-		const char* title = ShelfTitle(g);
-		if (hf)
-			dl->AddText(hf, hf->FontSize, ImVec2(x0 + 14, y), kGold, title);
-		else
-			dl->AddText(ImVec2(x0 + 14, y), kGold, title);
-		float tw = hf ? TextWidth(hf, title) : ImGui::CalcTextSize(title).x;
+		std::string titles;
+		for (int k = 0; k <= 3; k++)
+			titles += UiLanguage::shown(ShelfTitle(k));
+		ImFont* hf = NurseryFont(15, titles); // (all of them in the same)
+		const std::string title = UiLanguage::shown(ShelfTitle(g));
+		float tw = 0;
+		{
+			const ImGui::TextAsIs asIs;
+			if (hf)
+				dl->AddText(hf, hf->FontSize, ImVec2(x0 + 14, y), kGold, title.c_str());
+			else
+				dl->AddText(ImVec2(x0 + 14, y + 2), kGold, title.c_str());
+			tw = hf ? TextWidth(hf, title) : ImGui::CalcTextSize(title.c_str()).x;
+		}
 		std::string count = fmt::format("{} breed{}", items.size(), items.size() == 1 ? "" : "s");
 		dl->AddText(ImVec2(x0 + 22 + tw, y + 3), kDim, count.c_str());
 		y += 18;
@@ -1185,7 +1192,7 @@ static void DrawCard(float CW, float NH) {
 	ImGui::BeginChild("details", ImVec2(CW - 2, std::max(60.0f, footY - 134 - 4)), ImGuiChildFlags_None, ImGuiWindowFlags_None);
 	ImGui::SetCursorPos(ImVec2(16, 0));
 	ImGui::g_TextAsIs++;
-	if (ImFont* f = NurseryFont(17)) {
+	if (ImFont* f = NurseryFont(17, egg.breed)) {
 		ImGui::PushFont(f);
 		ImGui::PushTextWrapPos(CW - 16);
 		ImGui::TextUnformatted(egg.breed.c_str());
@@ -1317,7 +1324,18 @@ static void DrawNursery() {
 		ImGui::SameLine();
 	}
 	ImGui::PopStyleVar();
-	ImGui::SetNextItemWidth(150);
+	auto eggs = KitUnhatchedEggs();
+	std::string find = eggs.empty() ? "No eggs in the world" : fmt::format("Find eggs in world ({})", eggs.size());
+	const char* import = "Import Genome...";
+	float bw = ImGui::CalcTextSize(find.c_str()).x + ImGui::CalcTextSize(import).x + 4 * ImGui::GetStyle().FramePadding.x + ImGui::GetStyle().ItemSpacing.x;
+	float searchW = 150, sortW = 140;
+	if (UiLanguage::current() != "en") { // (what the longer words leave before the two buttons, the sort order's first)
+		const float gap = ImGui::GetStyle().ItemSpacing.x;
+		const float left = NW + 12 + CW - bw - ImGui::GetCursorPosX() - 12 - ImGui::CalcTextSize("Sort:").x - 2 * gap;
+		sortW = std::max(std::min(UiLanguage::room(140, HSORT_NAMES, 34), left - 90), 90.0f);
+		searchW = std::clamp(left - sortW, 90.0f, 150.0f);
+	}
+	ImGui::SetNextItemWidth(searchW);
 	ImGui::InputTextWithHint("##search", "Search breeds...", s_search, sizeof(s_search));
 	if (s_hsort < 0) {
 		std::string v = readPlayerSetting("hatchery-sort");
@@ -1330,7 +1348,7 @@ static void DrawNursery() {
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted("Sort:");
 	ImGui::SameLine();
-	ImGui::SetNextItemWidth(140);
+	ImGui::SetNextItemWidth(sortW);
 	if (ImGui::BeginCombo("##hsort", HSORT_NAMES[s_hsort])) {
 		for (int k = 0; k < HSORT_COUNT; k++)
 			if (ImGui::Selectable(HSORT_NAMES[k], k == s_hsort)) {
@@ -1341,10 +1359,6 @@ static void DrawNursery() {
 		ImGui::EndCombo();
 	}
 	{
-		auto eggs = KitUnhatchedEggs();
-		std::string find = eggs.empty() ? "No eggs in the world" : fmt::format("Find eggs in world ({})", eggs.size());
-		const char* import = "Import Genome...";
-		float bw = ImGui::CalcTextSize(find.c_str()).x + ImGui::CalcTextSize(import).x + 4 * ImGui::GetStyle().FramePadding.x + ImGui::GetStyle().ItemSpacing.x;
 		ImGui::SameLine(NW + 12 + CW - bw);
 		static size_t s_egg_next = 0;
 		ImGui::BeginDisabled(eggs.empty());

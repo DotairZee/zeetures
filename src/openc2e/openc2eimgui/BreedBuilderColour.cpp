@@ -369,10 +369,11 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 	BeginPanel("morphs", ImVec2(0, 0), alone ? 0 : ImGuiChildFlags_AutoResizeY);
 	if (ImGui::BeginTable("m", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH)) {
 		const float w = ImGui::GetContentRegionAvail().x;
+		const float seeW = UiLanguage::room(56, {"Show it", "Unseen"}, 2), other = 2 * seeW + 16;
 		ImGui::TableSetupColumn("Gene", ImGuiTableColumnFlags_WidthFixed, 96);
-		ImGui::TableSetupColumn(w < 96 + 128 + 40 + 130 ? "In 100" : "Each copy, in 100", ImGuiTableColumnFlags_WidthFixed, std::max(80.f, w - 96 - 128 - 40));
-		ImGui::TableSetupColumn("Show it", ImGuiTableColumnFlags_WidthFixed, 56);
-		ImGui::TableSetupColumn("Unseen", ImGuiTableColumnFlags_WidthFixed, 56);
+		ImGui::TableSetupColumn(w < 96 + other + 40 + 130 ? "In 100" : "Each copy, in 100", ImGuiTableColumnFlags_WidthFixed, std::max(80.f, w - 96 - other - 40));
+		ImGui::TableSetupColumn("Show it", ImGuiTableColumnFlags_WidthFixed, seeW);
+		ImGui::TableSetupColumn("Unseen", ImGuiTableColumnFlags_WidthFixed, seeW);
 		ImGui::TableHeadersRow();
 		for (auto& l : Heredity::loci()) {
 			if (std::string(l.group) != "colour")
@@ -497,8 +498,9 @@ void PreviewPanel() {
 	Along(100, 20);
 	ImGui::SetNextItemWidth(100);
 	ImGui::Combo("##age", &age, AGES, 7);
-	Along(150);
-	ImGui::SetNextItemWidth(150);
+	const float morphW = UiLanguage::room(150, {"no colour morph"}, 34);
+	Along(morphW);
+	ImGui::SetNextItemWidth(morphW);
 	const Heredity::Locus* look = Heredity::findLocus(shown);
 	if (ImGui::BeginCombo("##morph", look ? look->name : "no colour morph")) {
 		if (ImGui::Selectable("no colour morph", !look))

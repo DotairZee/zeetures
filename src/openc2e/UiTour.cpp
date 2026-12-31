@@ -82,10 +82,10 @@ bool find(std::string english, ImVec2& at) {
 	const bool begins = !english.empty() && english.back() == '*';
 	if (begins)
 		english.pop_back();
-	const std::string shown = UiLanguage::shown(english);
 	int front = -1;
 	std::vector<const Text*> there;
-	for (auto& t : s_drawn)
+	for (auto& t : s_drawn) {
+		const std::string shown = UiLanguage::shown(english, UiLanguage::windowName(t.window));
 		if (t.text == shown || t.text == english || (begins && (t.text.starts_with(shown) || t.text.starts_with(english)))) {
 			const int d = depthOf(t.window);
 			if (d > front)
@@ -93,6 +93,7 @@ bool find(std::string english, ImVec2& at) {
 			if (d == front)
 				there.push_back(&t);
 		}
+	}
 	if ((int)there.size() < nth)
 		return false;
 	at = there[nth - 1]->at;

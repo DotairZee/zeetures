@@ -46,6 +46,7 @@
 #include "fileformats/ImageUtils.h"
 #include "fileformats/c2cobfile.h"
 #include "common/backend/Backend.h"
+#include "UiLanguage.h"
 
 #include <algorithm>
 #include <cmath>
@@ -182,8 +183,9 @@ static void IllnessCard(c2Creature* c, const Disease::Strain& s, const Disease::
 	ImGui::PushID(ill.strain);
 	KitBeginCard("illness card", ImVec2(W, 0));
 	if (ImGui::BeginTable("card", 2, ImGuiTableFlags_SizingFixedFit)) {
-		ImGui::TableSetupColumn("what", ImGuiTableColumnFlags_WidthFixed, 74);
-		ImGui::TableSetupColumn("text", ImGuiTableColumnFlags_WidthFixed, W - 74 - 40);
+		const float whatW = UiLanguage::room(74, {"Symptom", "Germ", "Recovery"}, 2);
+		ImGui::TableSetupColumn("what", ImGuiTableColumnFlags_WidthFixed, whatW);
+		ImGui::TableSetupColumn("text", ImGuiTableColumnFlags_WidthFixed, W - whatW - 40);
 		auto row = [](const char* label, const std::string& text) {
 			if (text.empty())
 				return;

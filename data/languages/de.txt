@@ -4603,18 +4603,18 @@ in world {1}
 	{1}\nDoppelklick setzt eines in die Welt
 From
 	Von
-you (imported)
-	dir (importiert)
 Added
 	Hinzugefügt
 In this world
 	In dieser Welt
+Makes
+	Erzeugt
+you (imported)
+	dir (importiert)
 {1} you added
 	{1} von dir
 none you added
 	keine von dir
-Makes
-	Erzeugt
 scripts only
 	nur Skripte
 No description.
@@ -5261,16 +5261,16 @@ The very old (Senile) are not greyed. Choose Senile above their picture to see i
 	3  Farbvarianten: wer sie trägt
 Ten colour genes every creature can carry, two copies each. Set how common each is among the breed's founders; most need two copies to show. The blue mark is the game's own chance for newcomers.
 	Zehn Farbgene, die jedes Wesen tragen kann, je zwei Kopien. Lege fest, wie häufig jedes bei den Gründern der Rasse ist; die meisten zeigen sich erst mit zwei Kopien. Die blaue Marke ist die Chance des Spiels für Neuankömmlinge.
+Show it
+	Sichtbar
+Unseen
+	Verdeckt
 Gene
 	Gen
 In 100
 	Von 100
 Each copy, in 100
 	Jede Kopie, von 100
-Show it
-	Sichtbar
-Unseen
-	Verdeckt
 {1}\nNeeds two copies to show.
 	{1}\nZeigt sich erst mit zwei Kopien.
 {1}\nShows with one copy.
@@ -7001,8 +7001,8 @@ The Cryolab's recipes. The breed's founders hatch with them, and pass them down.
 	Die Rezepte des Kryolabors. Die Gründer der Rasse schlüpfen damit und vererben sie weiter.
 What happens to whoever catches it
 	Was mit Angesteckten passiert
-a few {1} on
-	einige {1} später
+a few min on
+	einige Min. später
 A healthy one can fight it off before it is done; one who has is safe from it.
 	Ein gesundes Wesen kann ihn abwehren, bevor er durch ist; wer das geschafft hat, ist davor sicher.
 Nothing in their body can fight it off: only the Cryolab can.
@@ -10185,12 +10185,12 @@ Since this world began: {1#} hatched, {2#} eggs laid, {3#} deaths, {4#} imported
 	Seit Beginn dieser Welt: {1} geschlüpft, {2} Eier gelegt, {3} Todesfälle, {4} importiert, {5} exportiert; {6} leben jetzt.
 Every creature this world has had
 	Alle Wesen, die diese Welt je hatte
+Hatched here
+	Geschlüpft
 Living
 	Lebend
 Died
 	Gestorben
-Hatched here
-	Geschlüpft
 Longest lives
 	Längste Leben
 Oldest living
@@ -10265,8 +10265,10 @@ Making the clip: you can play on
 	Clip wird erstellt: Du kannst weiterspielen
 Made: {1}
 	Erstellt: {1}
-Both are {1=}. Drag them into the report page's box, or into Discord.
-	Beides sind {1}. Zieh sie in das Feld der Meldeseite oder in Discord.
+Both are on your Desktop. Drag them into the report page's box, or into Discord.
+	Beide liegen auf deinem Desktop. Zieh sie in das Feld der Meldeseite oder in Discord.
+Both are in your Zeetures folder. Drag them into the report page's box, or into Discord.
+	Beide liegen in deinem Zeetures-Ordner. Zieh sie in das Feld der Meldeseite oder in Discord.
 Open the report page
 	Meldeseite öffnen
 Zeetures' page on GitHub, which needs a free account.
@@ -10657,10 +10659,10 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Wesen-Eier: {1} zum Ausbrüten (Liste der Brutstätte), {2} Grendel- und Ettin-Eier von der Welt selbst, {3} leere Schalen.
 Everything else in the world, by the kinds creatures know (click one to analyse it):
 	Alles andere in der Welt, nach den Arten, die Wesen kennen (zum Analysieren anklicken):
-Number
-	Anzahl
 To eat
 	Essbar
+Number
+	Anzahl
 Click to analyse one
 	Zum Analysieren anklicken
 {1}: analyse which?
@@ -11037,10 +11039,10 @@ First seen
 	Zuerst gesehen
 Aged
 	Alter
-at least {1}
-	mindestens {1}
 Cause
 	Ursache
+at least {1}
+	mindestens {1}
 Family
 	Familie
 Their family tree, in the Owner's Kit
@@ -11163,12 +11165,12 @@ It hatches at once.
 	Es schlüpft sofort.
 All {1#}
 	Alle {1}
-Search breeds...
-	Rassen suchen...
 No eggs in the world
 	Keine Eier in der Welt
 Find eggs in world ({1#})
 	Eier finden ({1})
+Search breeds...
+	Rassen suchen...
 Egg {1} of {2#} at {3#}, {4#}: {5}
 	Ei {1} von {2} bei {3}, {4}: {5}
 Egg {1} of {2#} (genome {3}) at {4#}, {5#}: {6}
@@ -11575,6 +11577,8 @@ Import Creature
 	Wesen importieren
 
 # src/openc2e/openc2eimgui/LanguageWindow.cpp
+The translations were made by AI and have not yet been checked by native speakers, so some wording may be wrong. Corrections are welcome.
+	Die Übersetzungen stammen von einer KI und wurden noch nicht von Muttersprachlern geprüft, manches kann also falsch formuliert sein. Korrekturen sind willkommen.
 Which language would you like to play in?
 	In welcher Sprache möchtest du spielen?
 You can change it later in File > Preferences > Display.
@@ -12275,6 +12279,8 @@ it has hatched
 	es ist geschlüpft
 No births, deaths, or pregnancies yet. They are recorded here as they happen.
 	Noch keine Geburten, Todesfälle oder Schwangerschaften. Sie werden hier festgehalten, sobald sie passieren.
+Grave
+	Grab
 {1} of {2#}
 	{1} von {2}
 Search the history
@@ -12289,8 +12295,6 @@ What
 	Was
 Who
 	Wer
-Grave
-	Grab
 Their gravestone in the Graveyard Kit
 	Sein Grabstein im Friedhofs-Kit
 [{1}: {2}, still ill]
@@ -12605,6 +12609,10 @@ dislikes
 	Abneigung
 likes
 	Zuneigung
+Like you most
+	Mag dich am meisten
+Like you least
+	Mag dich am wenigsten
 {1}: fears you
 	{1}: fürchtet dich
 Recently {1#}, familiar {2#}%, fear {3#}%
@@ -12621,10 +12629,6 @@ Of {1#} creature, {2#} like you, {3#} dislike you, and {4#} have not met you yet
 	Von {1} Wesen mögen dich {2}, {3} mögen dich nicht, und {4} kennen dich noch nicht.
 Of {1#} creatures, {2#} like you, {3#} dislike you, and {4#} have not met you yet.
 	Von {1} Wesen mögen dich {2}, {3} mögen dich nicht, und {4} kennen dich noch nicht.
-Like you most
-	Mag dich am meisten
-Like you least
-	Mag dich am wenigsten
 Everyone is in both lists. Click a creature to select them and go to them.
 	Alle stehen in beiden Listen. Wesen anklicken, um es auszuwählen und hinzugehen.
 Reset view
@@ -14211,6 +14215,10 @@ and {1#} more
 	{1} Kopien
 takes it for
 	hält es für
+day {1#}
+	Tag {1}
+season {1#}
+	Jahreszeit {1}
 dread
 	fürchtet es sehr
 love
@@ -14277,6 +14285,8 @@ Sleepy
 	Schläfrigkeit
 Tired
 	Müdigkeit
+love
+	Liebe
 
 @ Observation Kit
 Sex
