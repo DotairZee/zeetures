@@ -364,6 +364,13 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 			w += wideness(pieces[end].text);
 		float before = x > 0 && pieces[i].space ? gap : 0;
 		if (x > 0 && x + before + w > width) {
+			if (ImGui::g_TextNarrow) { // (the check of the languages)
+				std::string line;
+				for (size_t k = i; k-- > 0 && places[k].y == y;)
+					line = pieces[k].text + line;
+				if (const size_t n = PixelText::decode(line).size(); n < 3)
+					ImGui::g_TextNarrow(line.data(), line.data() + line.size(), (float)n, width);
+			}
 			x = 0;
 			y += row;
 			before = 0;

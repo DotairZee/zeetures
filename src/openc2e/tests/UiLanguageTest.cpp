@@ -396,6 +396,43 @@ TEST(UiLanguage, LinesWithoutBlanks) {
 	EXPECT_FALSE(may(0x0E02, 0x200B));
 }
 
+// and each is as full as it can be: a line that may end between any two letters
+// went back to the last place where it may not, and had one letter on it
+TEST(UiLanguage, LinesWithoutBlanksAreFull) {
+	ImFontAtlas atlas;
+	ImFont* font = atlas.AddFontDefault();
+	unsigned char* px;
+	int w, h;
+	atlas.GetTexDataAsRGBA32(&px, &w, &h); // (letters it has not are all as wide as "?")
+	const float letter = font->CalcTextSizeA(font->FontSize, FLT_MAX, 0, "?").x;
+	static int narrow;
+	narrow = 0;
+	ImGui::g_TextNarrow = [](const char*, const char*, float, float) { narrow++; };
+	for (std::string text : {"\xe9\xa1\x94\xe3\x81\xaf" "1\xe3\x81\xa4\xe3\x81\xa7\xe5\x8d\x81\xe5\x88\x86\xe3\x81\xa7\xe3\x81\x99\xe3\x80\x82\xe3\x80\x8c\xe4\xb8\x8a\xe7\xb4\x9a\xe3\x80\x8d\xe3\x81\xaa\xe3\x82\x89" "6\xe3\x81\xa4\xe3\x81\xae\xe6\xb0\x97\xe6\x8c\x81\xe3\x81\xa1\xe3\x81\xa8\xe9\x96\x89\xe3\x81\x98\xe3\x81\x9f\xe7\x9b\xae\xe3\x82\x82\xe4\xbd\xbf\xe3\x81\x88\xe3\x81\xbe\xe3\x81\x99\xe3\x80\x82",
+			 "\xe6\xb1\x89\xe5\xad\x97\xe6\xb1\x89\xe5\xad\x97\xe6\xb1\x89\xe5\xad\x97\xe6\xb1\x89\xe5\xad\x97\xe6\xb1\x89\xe5\xad\x97\xe6\xb1\x89\xe5\xad\x97\xe6\xb1\x89\xe5\xad\x97",
+			 "Norn \xe6\xb1\x89\xe5\xad\x97\xe6\xb1\x89\xe5\xad\x97\xe6\xb1\x89\xe5\xad\x97 Ettin \xe6\xb1\x89\xe5\xad\x97\xe6\xb1\x89\xe5\xad\x97\xe6\xb1\x89\xe5\xad\x97"})
+		for (int room = 6; room < 20; room++) {
+			const char *s = text.data(), *const end = s + text.size();
+			while (s < end) {
+				const char* to = font->CalcWordWrapPositionA(1, s, end, (room + 0.5f) * letter);
+				ASSERT_GT(to, s);
+				ASSERT_TRUE(to == end || (*to & 0xC0) != 0x80); // (whole letters)
+				const int n = (int)std::count_if(s, to, [](char c) { return (c & 0xC0) != 0x80; });
+				EXPECT_LE(n, room);
+				if (to < end && text[0] != 'N')
+					EXPECT_GE(n, room - 2) << room << ": " << std::string(s, to); // (a bracket, a full stop)
+				for (s = to; s < end && *s == ' ';)
+					s++;
+			}
+		}
+	EXPECT_EQ(narrow, 0);
+	// one that must be noticed: no room for the word after it
+	const std::string bad = "a Hatchery";
+	font->CalcWordWrapPositionA(1, bad.data(), bad.data() + bad.size(), 8.5f * letter);
+	EXPECT_EQ(narrow, 1);
+	ImGui::g_TextNarrow = nullptr;
+}
+
 TEST(UiLanguage, SearchesInAnyAlphabet) {
 	EXPECT_EQ(UiLanguage::forSearch("Весна, Ärger"), "весна, ärger");
 	EXPECT_EQ(UiLanguage::forSearch("IŞIK"), UiLanguage::forSearch("ışık"));

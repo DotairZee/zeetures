@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Opens every window and tab of the program in a language, off screen, takes
-a picture of each, and lists the text found untranslated or cut off.
+a picture of each, and lists the text found untranslated, cut off, or wrapped
+with one or two letters on a line that is not its last ("narrow").
 
   scripts/language_pictures.py --bin build/openc2e --world TESTWORLD --home SEEDHOME
       [--language de] [--size 1440x900] [--size 1024x700] [--only NAME,...]
@@ -254,9 +255,9 @@ def main():
             (out / "report.txt").write_text("\n".join(mine) + "\n")
             too = sorted(l for l in found if l.startswith("cut") and l not in mine)
             (out / "english-too.txt").write_text("\n".join(too) + "\n")
-            missing, cut = sum(l.startswith("missing") for l in mine), sum(l.startswith("cut") for l in mine)
-            print(f"{size}: {len(list(out.glob('*.jpg')))} pictures, {missing} texts not (all) translated, {cut} cut off, {len(too)} more as in English: {out}/report.txt")
-            bad += cut
+            missing, cut, narrow = (sum(l.startswith(k) for l in mine) for k in ("missing", "cut", "narrow"))
+            print(f"{size}: {len(list(out.glob('*.jpg')))} pictures, {missing} texts not (all) translated, {cut} cut off, {narrow} with a line of one or two letters, {len(too)} more as in English: {out}/report.txt")
+            bad += cut + narrow
     return 1 if bad else 0
 
 

@@ -3625,6 +3625,7 @@ const char* ImGui::GetStyleColorName(ImGuiCol idx)
 ImGui::TextShownFn ImGui::g_TextShown = NULL; // [ZEETURES]
 int ImGui::g_TextAsIs = 0;
 ImGui::TextCutFn ImGui::g_TextCut = NULL;
+ImGui::TextCutFn ImGui::g_TextNarrow = NULL;
 ImGui::TextDrawnFn ImGui::g_TextDrawn = NULL;
 ImGui::ItemPlacedFn ImGui::g_ItemPlaced = NULL;
 bool ImGui::g_Mirrored = false;

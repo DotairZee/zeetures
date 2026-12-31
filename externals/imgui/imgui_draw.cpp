@@ -3979,6 +3979,27 @@ bool ImGui::MayBreakBetween(unsigned int before, unsigned int after)
     return true;
 }
 
+// [ZEETURES] tells the check of a line ending at 's' that has only one or two letters
+static void TellIfNarrow(const char* text, const char* s, const char* text_end, float wrap_width)
+{
+    for (const char* p = s; p > text; p--)
+        if (p[-1] == '\n') // (the last of several lines)
+        {
+            text = p;
+            break;
+        }
+    int letters = 0;
+    for (const char* p = text; p < s && letters < 3; )
+    {
+        unsigned int c = 0;
+        p += ImMax(1, ImTextCharFromUtf8(&c, p, text_end));
+        if (c > ' ' && c != 0x200B && !(c >= 0x300 && c < 0x370) && !(c == 0x0E31 || (c >= 0x0E34 && c <= 0x0E3A) || (c >= 0x0E47 && c <= 0x0E4E))) // (marks over and under a letter)
+            letters++;
+    }
+    if (letters == 1 || letters == 2)
+        ImGui::g_TextNarrow(text, text_end, (float)letters, wrap_width);
+}
+
 const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const char* text_end, float wrap_width)
 {
     // For references, possible wrap point marked with ^
@@ -4044,7 +4065,7 @@ const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const c
         else
         {
             if (inside_word && s > text && ImGui::MayBreakBetween(prev_c, c)) // [ZEETURES]
-                inside_word = false;
+                inside_word = false, word_end = s; // (a line may end here: the last such place, if the next letter does not fit)
             word_width += char_width;
             if (inside_word)
             {
@@ -4067,6 +4088,8 @@ const char* ImFont::CalcWordWrapPositionA(float scale, const char* text, const c
             // Words that cannot possibly fit within an entire line will be cut anywhere.
             if (word_width < wrap_width)
                 s = prev_word_end ? prev_word_end : word_end;
+            if (ImGui::g_TextNarrow) // [ZEETURES]
+                TellIfNarrow(text, s == text ? s + 1 : s, text_end, wrap_width);
             break;
         }
 

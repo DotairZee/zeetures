@@ -60,6 +60,7 @@ struct Cut {
 	bool too = false; // the English would not fit there either
 };
 std::map<std::string, Cut> s_cut;
+std::map<std::string, Cut> s_narrow; // lines with one or two letters, not the last of their text
 std::map<std::string, std::string, std::less<>> s_from; // (a translation, and its English)
 int s_frame = 0;
 
@@ -164,6 +165,16 @@ void textCut(const char* text, const char* text_end, float needs, float has) {
 	c.needs = needs, c.has = has, c.too = too;
 }
 
+void textNarrow(const char* text, const char* text_end, float letters, float has) {
+	const char* end = text; // (enough of it to be found by)
+	for (int n = 0; end < text_end && *end != '\n' && (n < 40 || (*end & 0xC0) == 0x80); n++)
+		end++;
+	Cut& c = s_narrow[std::string(windowNow()) + "\t" + oneLine(std::string_view(text, (size_t)(end - text)))];
+	if (c.last != s_frame)
+		c.frames++, c.last = s_frame;
+	c.needs = letters, c.has = has;
+}
+
 void use(const std::string& code, bool gameKnown = true) {
 	s_shown.clear();
 	s_shownSize = 0;
@@ -255,7 +266,7 @@ void settled() {
 void start() {
 	s_log = devenv("OPENC2E_LANGUAGE_LOG");
 	if (s_log)
-		ImGui::g_TextCut = textCut;
+		ImGui::g_TextCut = textCut, ImGui::g_TextNarrow = textNarrow;
 	// (at a first start the folder with the settings is not known until the
 	// player has said where it goes: settled())
 	s_waits = !s_waits && DataFolder::welcomeWanted();
@@ -375,6 +386,9 @@ void writeLog() {
 	for (auto& [what, c] : s_cut)
 		if (c.frames > 20)
 			out << (c.too ? "cut too\t" : "cut\t") << what << "\t" << (int)c.needs << "\t" << (int)c.has << "\n";
+	for (auto& [what, c] : s_narrow)
+		if (c.frames > 20)
+			out << "narrow\t" << what << "\t" << (int)c.needs << "\t" << (int)c.has << "\n";
 }
 
 } // namespace UiLanguage
