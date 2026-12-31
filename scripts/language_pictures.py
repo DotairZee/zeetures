@@ -10,7 +10,9 @@ TESTWORLD is a world's folder and SEEDHOME a home folder with the game set up
 (.openc2e); both are copied, never changed. The program must be a developer
 build (OPENC2E_DEV_HOOKS). Pictures go to OUT/LANGUAGE-SIZE/NAME.jpg and what
 was found to OUT/LANGUAGE-SIZE/report.txt; text that is cut off in English at
-the same size, too, is left out of it (run it once with --language en).
+the same size, too, is left out of it (run it once with --language en) and
+listed in english-too.txt; "cut too" is a text whose English would not fit
+in the same room, though it is another text there.
 About a minute and a half for each size. src/openc2e/UiTour.h has the steps.
 """
 import argparse
@@ -71,6 +73,8 @@ def tours():
             for page in KITS[k]:
                 # (Chronicles counts all its records again for each frame)
                 s += [f"kit {k} {page}".strip(), "wait 20", "away", f"shot {k}-{slug(page)}".rstrip("-"), "sweep 40" if k == "chronicles" else "sweep", "away"]
+        if "observation" in some:
+            s += ["press Add an alarm", "wait 60", "away", "shot observation-alarm-row", "sweep", "away"]
         add("kit-" + "-".join(some), s)
     add("kit-cryolab", ["freeze", "kit cryolab", "wait 40", "away", "shot cryolab", "sweep", "away"])
     tabs = ("World", "Creatures", "Words", "Display", "Sound", "Status Bar", "Keys", "Files", "Updates")
@@ -238,16 +242,18 @@ def main():
                 texts = {(w, x): y for w, x, y in languages.read_language(code)[0]}
                 for l in list(known):
                     kind, window, text = (l.split("\t") + ["", ""])[:3]
-                    if kind == "cut" and (theirs := texts.get((window, text)) or texts.get(("", text))):
-                        known.add(f"cut\t{window}\t{theirs}")
+                    if kind.startswith("cut") and (theirs := texts.get((window, text)) or texts.get(("", text))):
+                        known |= {f"cut\t{window}\t{theirs}", f"cut too\t{window}\t{theirs}"}
             before = out / "found.txt"
             if a.only and before.exists():
                 found |= set(before.read_text().splitlines())
             before.write_text("\n".join(sorted(found)) + "\n")
             mine = sorted(l for l in found if len(l.split("\t")) > 2 and "\t".join(l.split("\t")[:3]) not in known and l.split("\t")[1:2] not in ENGLISH_WINDOWS and not NAMES.fullmatch(l.split("\t")[2]))
             (out / "report.txt").write_text("\n".join(mine) + "\n")
+            too = sorted(l for l in found if l.startswith("cut") and l not in mine)
+            (out / "english-too.txt").write_text("\n".join(too) + "\n")
             missing, cut = sum(l.startswith("missing") for l in mine), sum(l.startswith("cut") for l in mine)
-            print(f"{size}: {len(list(out.glob('*.jpg')))} pictures, {missing} texts not (all) translated, {cut} cut off: {out}/report.txt")
+            print(f"{size}: {len(list(out.glob('*.jpg')))} pictures, {missing} texts not (all) translated, {cut} cut off, {len(too)} more as in English: {out}/report.txt")
             bad += cut
     return 1 if bad else 0
 

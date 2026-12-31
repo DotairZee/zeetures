@@ -10,6 +10,7 @@
 #include "creatures/Achievements.h"
 #include "ImGuiUtils.h"
 #include "KeptWidth.h"
+#include "PixelText.h"
 #include "common/devenv.h"
 #include "Agent.h"
 #include "C2KitsInternal.h"
@@ -24,6 +25,7 @@
 #include "UiLanguage.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <deque>
 #include <functional>
@@ -244,6 +246,37 @@ std::string nameOfMoniker(const std::string& mon) {
 		return "?";
 	auto& m = world.history->getMoniker(mon);
 	return m.name.empty() ? mon : m.name;
+}
+
+// how wide the longest word of a text is, as the player sees it: a column of
+// such texts can be no narrower
+float longestWord(const std::string& text) {
+	static std::map<std::string, float> known;
+	static std::string knownFor;
+	static float knownSize = 0;
+	if (knownFor != UiLanguage::current() || knownSize != ImGui::GetFontSize() || known.size() > 5000)
+		known.clear(), knownFor = UiLanguage::current(), knownSize = ImGui::GetFontSize();
+	if (auto it = known.find(text); it != known.end())
+		return it->second;
+	const ImGui::TextAsIs asIs;
+	float widest = 0;
+	std::istringstream words(UiLanguage::shown(text, UiLanguage::windowName(ImGui::GetCurrentWindow())));
+	for (std::string word; words >> word;)
+		for (const std::string& part : BreakableParts(word))
+			widest = std::max(widest, ImGui::CalcTextSize(ImGui::g_Mirrored ? PixelText::encode(PixelText::joined(PixelText::decode(part))).c_str() : part.c_str()).x);
+	return known[text] = std::ceil(widest) + 1;
+}
+
+// the room for a list inside this window, at the widest the kit can be
+// (ImGui's own limit: the game window, or the screen for a kit in a window of
+// its own), beside a scrollbar
+float widestList() {
+	const ImGuiWindow* kit = ImGui::GetCurrentWindow()->RootWindow;
+	const ImGuiStyle& style = ImGui::GetStyle();
+	const auto& monitors = ImGui::GetPlatformIO().Monitors;
+	const int monitor = kit->ViewportAllowPlatformMonitorExtend;
+	const float most = monitor >= 0 && monitor < monitors.Size ? monitors[monitor].WorkSize.x : ImGui::GetMainViewport()->WorkSize.x;
+	return most - (style.DisplaySafeAreaPadding.x + kit->WindowPadding.x) * 2 - style.ScrollbarSize - 2;
 }
 
 struct Row {
@@ -477,11 +510,12 @@ static void DetailsPage() {
 	// WIDTH_HELD seconds comes back to the widest it has had in that time.
 	// (developer aid: OPENC2E_OBS_WIDTH prints a column's changes of width)
 	const double WIDTH_HELD = 20.0;
-	static KeptWidth s_nameW, s_width[NCOLS];
+	static KeptWidth s_nameW, s_width[NCOLS], s_least[NCOLS];
 	static int s_lastFrame = -10;
 	if (ImGui::GetFrameCount() > s_lastFrame + 1) { // (opened again: it fits afresh)
 		s_nameW = KeptWidth();
 		std::fill(std::begin(s_width), std::end(s_width), KeptWidth());
+		std::fill(std::begin(s_least), std::end(s_least), KeptWidth());
 	}
 	s_lastFrame = ImGui::GetFrameCount();
 	const float arrow = ImGui::GetFontSize() + ImGui::GetStyle().ItemInnerSpacing.x; // (room for the sort arrow)
@@ -503,6 +537,38 @@ static void DetailsPage() {
 		if (watch && s_width[i].width != was)
 			fmt::print("* OBSERVATION width {} {:.0f} -> {:.0f}\n", COLS[i].key, was, s_width[i].width);
 	}
+	// When the list is wider than the kit can be, its last columns are past
+	// the edge, out of sight. So its long texts wrap then, no more of them
+	// than need to: in the other languages only, as the English is to stay
+	// as it was.
+	std::vector<float> width;
+	for (int i : cols)
+		width.push_back(s_width[i].width);
+	std::vector<bool> wraps(cols.size(), false);
+	if (UiLanguage::current() != "en") {
+		const float around = ImGui::GetStyle().CellPadding.x * 2 + 1; // (each column's, and its line)
+		const float room = widestList() - around * (2 + cols.size()) - s_nameW.width - ImGui::CalcTextSize("Go").x - ImGui::GetStyle().FramePadding.x * 2;
+		float all = 0;
+		for (float w : width)
+			all += w;
+		if (all > room) {
+			std::vector<float> least;
+			for (size_t n = 0; n < cols.size(); n++) {
+				const int i = cols[n];
+				float word = COLS[i].kind == BAR ? width[n] : ImGui::CalcTextSize(COLS[i].head).x + arrow;
+				if (COLS[i].kind != BAR)
+					for (auto& r : rows)
+						word = std::max(word, longestWord(r.text[i]));
+				s_least[i].fit(word, now, WIDTH_HELD);
+				least.push_back(s_least[i].width);
+			}
+			narrowTo(room, width, least);
+			for (size_t n = 0; n < cols.size(); n++) {
+				wraps[n] = width[n] < s_width[cols[n]].width;
+				width[n] = std::floor(width[n]);
+			}
+		}
+	}
 	if (!ImGui::BeginTable("creatures", 2 + (int)cols.size(), flags)) {
 		ImGui::EndChild();
 		return;
@@ -512,8 +578,10 @@ static void DetailsPage() {
 	static const char* devSort = devenv("OPENC2E_OBS_SORT");
 	ImGui::TableSetupColumn("", ImGuiTableColumnFlags_NoSort, 0, 1000);
 	ImGui::TableSetupColumn("Name", (devSort ? 0 : ImGuiTableColumnFlags_DefaultSort) | ImGuiTableColumnFlags_WidthFixed, s_nameW.width, 1001);
-	for (int i : cols)
-		ImGui::TableSetupColumn(COLS[i].head, ImGuiTableColumnFlags_WidthFixed | (devSort && std::string(devSort) == COLS[i].key ? ImGuiTableColumnFlags_DefaultSort | ImGuiTableColumnFlags_PreferSortDescending : 0), s_width[i].width, (ImGuiID)i);
+	for (size_t n = 0; n < cols.size(); n++) {
+		const int i = cols[n];
+		ImGui::TableSetupColumn(COLS[i].head, ImGuiTableColumnFlags_WidthFixed | (devSort && std::string(devSort) == COLS[i].key ? ImGuiTableColumnFlags_DefaultSort | ImGuiTableColumnFlags_PreferSortDescending : 0), width[n], (ImGuiID)i);
+	}
 	ImGui::TableSetupScrollFreeze(0, 1);
 	// the headings, each with its hover; a right-click opens the picker
 	ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
@@ -565,9 +633,14 @@ static void DetailsPage() {
 			KitGoTo(r.a);
 		ImGui::TableNextColumn();
 		bool selected = world.selectedcreature.get() == r.a.get();
-		if (ImGui::Selectable(r.name.c_str(), selected, ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowOverlap))
+		float high = 0; // (a row of more than one line is lit all the way down)
+		for (size_t n = 0; n < cols.size(); n++)
+			if (wraps[n])
+				high = std::max(high, ImGui::CalcTextSize(r.text[cols[n]].c_str(), nullptr, false, width[n]).y);
+		if (ImGui::Selectable(r.name.c_str(), selected, ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowOverlap, ImVec2(0, high > ImGui::GetTextLineHeight() + 1 ? high : 0)))
 			world.selectCreature(r.a);
-		for (int i : cols) {
+		for (size_t n = 0; n < cols.size(); n++) {
+			const int i = cols[n];
 			ImGui::TableNextColumn();
 			if (COLS[i].kind == BAR) {
 				if (r.text[i].empty())
@@ -584,7 +657,11 @@ static void DetailsPage() {
 					ImGuiUtils::SetTooltip("%s (%.0f%%)", r.text[i].c_str(), lv * 100);
 			} else {
 				ImGui::PushStyleColor(ImGuiCol_Text, r.color[i]);
+				if (wraps[n])
+					ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width[n]);
 				ImGui::TextUnformatted(r.text[i].c_str());
+				if (wraps[n])
+					ImGui::PopTextWrapPos();
 				ImGui::PopStyleColor();
 			}
 		}
@@ -731,9 +808,10 @@ static void AlarmsPage() {
 	int remove = -1;
 	if (ImGui::BeginTable("alarms", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg)) {
 		ImGui::TableSetupColumn("On");
-		ImGui::TableSetupColumn("Creature", 0, 140);
+		const float arrow = ImGui::GetFrameHeight() + ImGui::GetStyle().FramePadding.x * 2 + 2; // (a drop-down's, beside its words)
+		ImGui::TableSetupColumn("Creature", 0, UiLanguage::room(140, {"any creature"}, arrow));
 		ImGui::TableSetupColumn("Chemical", 0, 170);
-		ImGui::TableSetupColumn("", 0, 80);
+		ImGui::TableSetupColumn("", 0, UiLanguage::room(80, {"below", "above"}, arrow));
 		ImGui::TableSetupColumn("Level", 0, 140);
 		ImGui::TableSetupColumn("");
 		ImGui::TableHeadersRow();

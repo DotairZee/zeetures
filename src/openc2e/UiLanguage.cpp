@@ -57,6 +57,7 @@ std::set<std::string> s_given; // translations: no text to be missed when shown(
 struct Cut {
 	int frames = 0, last = 0;
 	float needs = 0, has = 0;
+	bool too = false; // the English would not fit there either
 };
 std::map<std::string, Cut> s_cut;
 std::map<std::string, std::string, std::less<>> s_from; // (a translation, and its English)
@@ -152,16 +153,15 @@ void showText(const char** text, const char** text_end) {
 void textCut(const char* text, const char* text_end, float needs, float has) {
 	if (!text_end)
 		text_end = text + std::strlen(text);
-	// (what has no room in English either is as it was made)
+	bool too = false; // no room in English either: told apart
 	if (auto e = s_from.find(std::string_view(text, (size_t)(text_end - text))); e != s_from.end()) {
 		const ImGui::TextAsIs asIs;
-		if (ImGui::CalcTextSize(e->second.c_str()).x > has + 1)
-			return;
+		too = ImGui::CalcTextSize(e->second.c_str()).x > has + 1;
 	}
 	Cut& c = s_cut[std::string(windowNow()) + "\t" + oneLine(std::string_view(text, (size_t)(text_end - text)))];
 	if (c.last != s_frame)
 		c.frames++, c.last = s_frame;
-	c.needs = needs, c.has = has;
+	c.needs = needs, c.has = has, c.too = too;
 }
 
 void use(const std::string& code, bool gameKnown = true) {
@@ -374,7 +374,7 @@ void writeLog() {
 	// (a window that sizes itself to its text takes a few frames)
 	for (auto& [what, c] : s_cut)
 		if (c.frames > 20)
-			out << "cut\t" << what << "\t" << (int)c.needs << "\t" << (int)c.has << "\n";
+			out << (c.too ? "cut too\t" : "cut\t") << what << "\t" << (int)c.needs << "\t" << (int)c.has << "\n";
 }
 
 } // namespace UiLanguage
