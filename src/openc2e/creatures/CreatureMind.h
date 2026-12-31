@@ -540,6 +540,7 @@ struct MindView {
 		float score = 0;
 		std::array<float, 17> ease{}; // want, split among the needs it eases
 		int tried = 0; // times it has done this to this kind of thing
+		int pats = 0, slaps = 0; // the hand's, while it did
 		bool chosen = false;
 		bool food = false, forage = false, route = false, escape = false, scent = false, travel = false;
 		// (scent: food smell, which is no urge)
@@ -555,6 +556,18 @@ struct MindView {
 	int toldVerb = -1, toldNoun = -1;
 	unsigned int toldAt = 0;
 	Told toldHow = TOLD_WAITING;
+	// the hand's last tickle or slap, and what it was doing: what it learns
+	// the touch is for (late, 2026-12-31: "i'm trying to teach this grendel to
+	// not hit norns but i'm not seeing anything about punishment")
+	struct Touch {
+		unsigned int tick = 0;
+		bool pat = false, slap = false;
+		bool doing = false; // false: it was between two things, and learns nothing
+		int category = -1, decision = 0; // as in Outcome
+		std::string who;
+		bool travel = false;
+	};
+	Touch touch;
 	unsigned int choseAt = 0; // when it last chose
 	bool busy = false; // still doing what it chose
 
@@ -564,6 +577,7 @@ struct MindView {
 		int category = -1, decision = 0;
 		std::string who;
 		int count = 0;
+		int pats = 0, slaps = 0; // the hand's, while it did this
 		std::array<float, 17> delta{};
 		float value = 0; // how much it eased its needs on the whole, -1..1
 	};
@@ -625,6 +639,7 @@ struct MindView {
 		std::string why;
 		float reward = 0; // how much easier its needs became on the whole
 		std::array<float, 17> change{}; // each need's change, 0-1 scale
+		int pats = 0, slaps = 0; // the hand's, meanwhile
 	};
 	std::vector<Outcome> outcomes;
 

@@ -58,6 +58,7 @@ const ImU32 KIND_COLOR[4] = {IM_COL32(232, 104, 74, 255), IM_COL32(96, 150, 230,
 const char* const KIND_NAME[4] = {"body", "rest", "company", "mind"};
 
 const ImU32 TOLD_COLOR = IM_COL32(92, 190, 120, 255); // the hand's word
+const ImU32 PAT_COLOR = IM_COL32(120, 210, 130, 255), SLAP_COLOR = IM_COL32(236, 112, 96, 255); // your tickles and slaps
 const ImVec4 TOLD_TEXT(0.55f, 0.85f, 0.62f, 1);
 
 const ImU32 TEXT = IM_COL32(225, 228, 235, 255), DIM = IM_COL32(150, 156, 170, 255), TRACK = IM_COL32(44, 48, 60, 255);
@@ -545,7 +546,14 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 		// extends beyond the bars", of four ways, "Color-coded names")
 		ImVec2 tp(mid - half, y + 17);
 		int shown = 0;
-		for (int k2 = 0; k2 < 2; k2++) {
+		// (first of all, your own part in it)
+		if (oc.slaps || oc.pats) {
+			const char* touch = oc.slaps ? "slapped" : "tickled";
+			dl->AddText(tp, oc.slaps ? SLAP_COLOR : PAT_COLOR, touch);
+			tp.x += ImGui::CalcTextSize(touch).x;
+			shown++;
+		}
+		for (int k2 = 0; k2 < 2 && shown < 2; k2++) {
 			float c = oc.change[idx[k2]];
 			if (std::fabs(c) < 0.02f)
 				break;
@@ -564,6 +572,10 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 			for (int i = 0; i < 17; i++)
 				if (std::fabs(oc.change[i]) >= 0.005f)
 					tip += fmt::format("  {} {} ({:+.2f})\n", NEED_NAMES[i], oc.change[i] < 0 ? "eased" : "grew", oc.change[i]);
+			if (oc.slaps)
+				tip += "  you slapped them while they did it\n";
+			if (oc.pats)
+				tip += "  you tickled them while they did it\n";
 			tip += "  (under the bar: green eased, red grew)\n";
 			tip.pop_back();
 			ImGuiUtils::SetTooltip("%s", tip.c_str());
@@ -647,7 +659,41 @@ std::string optionWhy(const MindView::Option& op) {
 		why = fmt::format("has eased {} before ({} time{})", NEED_NAMES[top], op.tried, op.tried == 1 ? "" : "s");
 	else
 		why = fmt::format("tried {} time{}; little to gain", op.tried, op.tried == 1 ? "" : "s");
+	// (what you have thought of it, beside what they get from it)
+	if (op.slaps && op.slaps >= op.pats)
+		why = fmt::format("{}; slapped for it {} time{}", why, op.slaps, op.slaps == 1 ? "" : "s");
+	else if (op.pats)
+		why = fmt::format("{}; tickled for it {} time{}", why, op.pats, op.pats == 1 ? "" : "s");
 	return why;
+}
+
+// the hand's last tickle or slap, and what they learn it was for (late,
+// 2026-12-31: "i'm trying to teach this grendel to not hit norns but i'm not
+// seeing anything about punishment in their choices here or the learned tab";
+// owner: "let's make this more explicitly visible")
+void TouchNote(const MindView& v) {
+	const unsigned int SHOWN = 300; // mind ticks, 2 minutes
+	if ((!v.touch.pat && !v.touch.slap) || v.tick < v.touch.tick || v.tick - v.touch.tick > SHOWN)
+		return;
+	const std::string ago = secondsText(secondsOf(v.tick - v.touch.tick));
+	const ImVec4 col = ImGui::ColorConvertU32ToFloat4(v.touch.slap ? SLAP_COLOR : PAT_COLOR);
+	if (!v.touch.doing) {
+		if (v.touch.slap)
+			KitNoteColored(col, "You slapped them %s ago, but they were between two things, so it taught them nothing.", ago.c_str());
+		else
+			KitNoteColored(col, "You tickled them %s ago, but they were between two things, so it taught them nothing.", ago.c_str());
+		return;
+	}
+	MindView::Outcome oc;
+	oc.category = v.touch.category;
+	oc.decision = v.touch.decision;
+	oc.who = v.touch.who;
+	oc.travel = v.touch.travel;
+	const std::string what = outcomeLabel(oc);
+	if (v.touch.slap)
+		KitNoteColored(col, "You slapped them %s ago. They take it to be for this: %s.", ago.c_str(), what.c_str());
+	else
+		KitNoteColored(col, "You tickled them %s ago. They take it to be for this: %s.", ago.c_str(), what.c_str());
 }
 
 // how wide the words left of both lists' bars are to be: 320, more where a
@@ -678,6 +724,7 @@ void ChoosingPage(const MindView& v) {
 	}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ToldNote(v);
+	TouchNote(v);
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What they weighed at their last choice (%s ago), and how much each should ease their needs:",
 		secondsText(secondsOf(v.tick - v.choseAt)).c_str());
@@ -827,6 +874,8 @@ void LearnedPage(const MindView& v) {
 		return order(a) < order(b);
 	});
 	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What they expect from each, against their usual result: green better, red worse. Dot size: how often.");
+	if (std::any_of(v.lessons.begin(), v.lessons.end(), [](const MindView::Lesson& l) { return l.pats || l.slaps; }))
+		KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "A ring: you have tickled (green) or slapped (red) them for it.");
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	const float labelW = 120, ch = 26;
@@ -871,11 +920,20 @@ void LearnedPage(const MindView& v) {
 				continue;
 			float val = std::clamp((l->value - usual) / spread, -1.0f, 1.0f);
 			ImU32 col = val >= 0 ? IM_COL32((int)(70 + 60 * (1 - val)), (int)(150 + 90 * val), 110, 255) : IM_COL32((int)(190 - 60 * val), 80, 80, 255);
+			const bool touched = l->slaps || l->pats;
 			float r = 4 + std::min(9.0f, l->count * 0.7f);
+			if (touched) // (room for the ring)
+				r = std::min(r, 7.0f);
 			ImVec2 cc((a.x + b.x) / 2, (a.y + b.y) / 2);
 			dl->AddCircleFilled(cc, r, col, 20);
+			if (touched) // (your own part in it)
+				dl->AddCircle(cc, r + 3.0f, l->slaps >= l->pats ? SLAP_COLOR : PAT_COLOR, 24, 2.0f);
 			if (ImGui::IsMouseHoveringRect(a, b)) {
 				std::string tip = fmt::format("{} {}: done {} time{}\n", verb(l->decision), label, l->count, l->count == 1 ? "" : "s");
+				if (l->slaps)
+					tip += fmt::format("  you slapped them for it {} time{}\n", l->slaps, l->slaps == 1 ? "" : "s");
+				if (l->pats)
+					tip += fmt::format("  you tickled them for it {} time{}\n", l->pats, l->pats == 1 ? "" : "s");
 				std::vector<std::pair<float, int>> ch2;
 				for (int k = 0; k < 17; k++)
 					if (std::fabs(l->delta[k]) > 0.01f)
