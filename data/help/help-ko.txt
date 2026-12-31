@@ -860,8 +860,8 @@ A MerNorn baby breathes only air, so one who hatches on the seabed swims for lan
 	MerNorn 아기는 공기로만 숨을 쉬어서, 바다 바닥에서 부화하면 곧바로 뭍으로 헤엄쳐 가요. 대부분은 Albia에서 가장 깊은 물에서도 닿을 만큼 숨이 충분하지만, 언제든 손으로 건져 올릴 수 있어요.
 Talking under water
 	물속에서 말하기
-Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Owner's Kit]]'s Temperament page says how far they have learned it. (Thanks to late for the idea.)
-	물속에서는 목소리가 먹먹하게 들려요. 공기로만 숨 쉬는 생물은 말할 때마다 참고 있는 숨을 써요. 가득 채운 숨이 가는 80초 중에서 짧은 말에는 5초만큼, 긴 말에는 12초만큼까지 써요. 그래서 다시 올라올 때까지 조용히 있는 법을 배우고, 남은 숨이 적을 때 가장 빨리 배워요. 얼마나 배웠는지는 [[Owner's Kit]]의 기질 페이지에 나와요. (아이디어를 준 late 님, 고마워요.)
+Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Mind Kit]]'s Genes page says how far they have learned it. (Thanks to late for the idea.)
+	물속에서는 목소리가 먹먹하게 들려요. 공기로만 숨 쉬는 생물은 말할 때마다 참고 있는 숨을 써요. 가득 채운 숨이 가는 80초 중에서 짧은 말에는 5초만큼, 긴 말에는 12초만큼까지 써요. 그래서 다시 올라올 때까지 조용히 있는 법을 배우고, 남은 숨이 적을 때 가장 빨리 배워요. 얼마나 배웠는지는 [[Mind Kit]]의 유전자 페이지에 나와요. (아이디어를 준 late 님, 고마워요.)
 Swimming, or not
 	헤엄칠까, 말까
 **File > Preferences > World > Creatures can swim** is ticked unless you change it, for each world. Unticked, deep water is as it was in Creatures 2: creatures sink and walk along the bottom for as long as their breath lasts, nobody chooses to go in, and the verb computer does not teach "swim." Breeds born to the water, which breathe it or have a fish's tail, swim all the same. What a creature has learned of swimming is kept for when you tick it again.

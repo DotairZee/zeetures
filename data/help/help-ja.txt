@@ -860,8 +860,8 @@ A MerNorn baby breathes only air, so one who hatches on the seabed swims for lan
 	MerNornsの赤ちゃんは空気しか吸えないため、海底でかえるとすぐに陸を目指して泳ぎます。ほとんどの子は、Albiaのいちばん深い水からでもたどり着けるだけ息が続きますが、いつでも手で引き上げてあげられます。
 Talking under water
 	水中で話す
-Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Owner's Kit]]'s Temperament page says how far they have learned it. (Thanks to late for the idea.)
-	水中では声がこもります。空気だけで呼吸する生き物は、一言ごとに、止めている息を使います。息いっぱいで80秒もつうち、短い言葉で5秒分、長い言葉では最大12秒分です。そこから、水面に上がるまで黙っていることを学びます。残りの息が少ないときほど早く覚えます。どれくらい覚えたかは、[[Owner's Kit]]の気質のページでわかります。（アイデアはlateさんから。ありがとうございます。）
+Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Mind Kit]]'s Genes page says how far they have learned it. (Thanks to late for the idea.)
+	水中では声がこもります。空気だけで呼吸する生き物は、一言ごとに、止めている息を使います。息いっぱいで80秒もつうち、短い言葉で5秒分、長い言葉では最大12秒分です。そこから、水面に上がるまで黙っていることを学びます。残りの息が少ないときほど早く覚えます。どれくらい覚えたかは、[[Mind Kit]]の遺伝子のページでわかります。（アイデアはlateさんから。ありがとうございます。）
 Swimming, or not
 	泳ぐか、泳がないか
 **File > Preferences > World > Creatures can swim** is ticked unless you change it, for each world. Unticked, deep water is as it was in Creatures 2: creatures sink and walk along the bottom for as long as their breath lasts, nobody chooses to go in, and the verb computer does not teach "swim." Breeds born to the water, which breathe it or have a fish's tail, swim all the same. What a creature has learned of swimming is kept for when you tick it again.

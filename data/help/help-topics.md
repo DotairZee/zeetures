@@ -598,7 +598,7 @@ A MerNorn baby breathes only air, so one who hatches on the seabed swims for lan
 
 ### Talking under water
 
-Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Owner's Kit]]'s Temperament page says how far they have learned it. (Thanks to late for the idea.)
+Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Mind Kit]]'s Genes page says how far they have learned it. (Thanks to late for the idea.)
 
 ### Swimming, or not
 
