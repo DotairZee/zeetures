@@ -14295,6 +14295,8 @@ Body
 	Lichaam
 
 @ Mind Kit
+body
+	lichaam
 love
 	liefde
 rest
