@@ -352,6 +352,7 @@ struct MindPerception {
 	bool inWater = false;
 	bool falling = false; // in the air (fell or stepped off an edge)
 	float breath = 1.0f; // breath left while under water (1 full, 0 none: suffocating)
+	float spokenAway = 0; // breath it has just talked away under water, as a share of a full one
 	bool waterWest = false, waterEast = false; // the room through the door on that side is water (or a fall lands in water)
 	// swimming (Swimming.cpp): afloat or diving in deep water, and how well
 	// it swims (0-1: its staying up, stroke and finding the way out, on
@@ -456,6 +457,7 @@ struct MindOutput {
 	int attentionCategory = -1; // -1 = no change
 	int decision = -1; // -1 = no change; otherwise run creature event 16 + decision
 	int sleep = -1; // -1 = no change, 0 = wake, 1 = fall asleep
+	float holdTongue = 0; // how surely it keeps quiet while holding its breath under water, 0-1
 	bool resistSleep = false; // fights off the body's own falling asleep (event 69) for now
 	int expression = -1; // -1 = no change; else facial expression slot 0-5 in the head sprites
 	// An object whose use keeps doing nothing for the creature: for a while,
@@ -623,6 +625,7 @@ struct MindView {
 	float waterFeel = 0, waterEase = 0;
 	bool swimsByChoice = false;
 	int swims = 0;
+	float holdTongue = 0; // how surely it has learned to keep quiet under water, 0-1
 	int crossings = 0; // ways across deep water it knows
 	int flightWays = 0, flights = 0; // flights it knows, and has made
 

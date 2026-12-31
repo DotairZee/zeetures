@@ -1620,6 +1620,11 @@ void SkeletalCreature::skeletonInit() {
 		makeSwimFrames();
 }
 
+bool SkeletalCreature::mouthUnderWater() const {
+	auto* oc = dynamic_cast<const oldCreature*>(creature);
+	return oc && oc->mouthUnder();
+}
+
 // Babies are drawn more vivid (owner, 2026-11-14: babies "more vibrant";
 // chose +100% of the options shown, "subtlety is not needed"): their
 // pictures' colours are pushed away from grey by 1.0 (twice as saturated),

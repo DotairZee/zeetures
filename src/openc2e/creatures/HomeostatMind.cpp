@@ -1421,7 +1421,9 @@ class HomeostatMind : public CreatureMind {
 		noteWordHearings(p);
 		learnWater(p);
 		learnFlights(p);
+		learnTongue(p);
 		MindOutput out = tickChoose(p);
+		out.holdTongue = holdTongue;
 		out.intoWater = goingIn(p) || stayingIn(p);
 		out.swimToX = swimTrip >= 0 && swimTrip < (int)swimLinks.size() && p.inWater ? swimLinks[swimTrip].toX : -1.0f;
 		// (one that breathes water: to a place under water, or up to the
@@ -1493,6 +1495,7 @@ class HomeostatMind : public CreatureMind {
 		v.x = viewX;
 		v.y = viewY;
 		v.waterFeel = waterFeel;
+		v.holdTongue = holdTongue;
 		v.waterEase = viewWaterEase;
 		v.swimsByChoice = viewSwimsByChoice;
 		v.swims = swims;
@@ -2592,6 +2595,8 @@ class HomeostatMind : public CreatureMind {
 		std::string s = fmt::format("statever 9\nvalence {}\nmood {}\nepisodes {}\nstimuli {}\n", valence, mood, episodes, stimuliSeen);
 		if (swims > 0 || waterFeel != 0.0f)
 			s += fmt::format("waterfeel {:.4g} {}\n", waterFeel, swims);
+		if (holdTongue > 0)
+			s += fmt::format("holdtongue {:.4g}\n", holdTongue);
 		for (auto& sl : swimLinks)
 			s += fmt::format("swimlink {:.0f} {:.0f} {:.0f} {:.0f} {} {}\n", sl.fromX, sl.fromY, sl.toX, sl.toY, sl.uses, sl.fails);
 		if (flightsMade > 0)
@@ -2719,6 +2724,12 @@ class HomeostatMind : public CreatureMind {
 					waterFeel = std::clamp(f, -1.0f, 1.0f);
 					swims = std::max(0, n);
 				}
+			}
+			else if (what == "holdtongue") {
+				float f;
+				l >> f;
+				if (!l.fail() && std::isfinite(f))
+					holdTongue = std::clamp(f, 0.0f, 1.0f);
 			}
 			else if (what == "swimlink") {
 				SwimLink sl;
@@ -3627,6 +3638,20 @@ class HomeostatMind : public CreatureMind {
 	bool drivesSeen = false;
 	std::array<float, NUM_DRIVES> felt{}; // drive changes this episode's stimuli delivered
 	std::array<bool, NUM_DRIVES> feltAny{};
+	// Talking under water costs breath (idea from late, 2026-12-31: "make it so
+	// air-breathers do learn to avoid it if possible"): each line that does
+	// makes it surer to keep quiet there, by how much breath went and how
+	// little was left (a few lines said with the lungs nearly empty teach what
+	// a dozen said on the way down do). Never quite sure: a word still slips.
+	float holdTongue = 0;
+	void learnTongue(const MindPerception& p) {
+		if (p.spokenAway <= 0 || p.breathesWater)
+			return;
+		const float alarm = 1.0f + 2.0f * (1.0f - std::clamp(p.breath, 0.0f, 1.0f));
+		const float learned = std::min(0.5f, 1.5f * p.spokenAway * alarm * dazedLearning());
+		holdTongue += (0.95f - holdTongue) * std::max(0.0f, learned);
+		MIND_LOG("[homeostat] creature {} t{}: talked {:.2f} of a breath away under water, {:.2f} left; holds its tongue there {:.2f}\n", p.creatureId, p.tick, p.spokenAway, p.breath, holdTongue);
+	}
 	// the hand's tickles and slaps during it, and the last one: when, and
 	// what it was doing (MindView::Touch)
 	int touchPats = 0, touchSlaps = 0;

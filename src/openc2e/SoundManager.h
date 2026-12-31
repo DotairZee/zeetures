@@ -18,11 +18,11 @@ class SoundManager {
 
 	void tick();
 	// pitch as for playVoice (a world sound, not a voice: the creature-voice
-	// switches leave it alone)
-	Sound playSound(std::string filename, bool loop = false, float pitch = 1.0f);
+	// switches leave it alone); underWater: muffled (UnderwaterSound.h)
+	Sound playSound(std::string filename, bool loop = false, float pitch = 1.0f, bool underWater = false);
 	// pitch: playback rate (1 as recorded); other rates play a resampled copy
 	// made once in the user data folder's "Voice cache"
-	Sound playVoice(std::string filename, float pitch = 1.0f);
+	Sound playVoice(std::string filename, float pitch = 1.0f, bool underWater = false);
 	// one the player asked to hear, by a button (the Breed Builder's): heard
 	// though the game's sounds or creature speech are off (owner, 2026-12-26).
 	// At the player's own level for speech; if that is nothing, in full
@@ -77,7 +77,7 @@ class SoundManager {
 	void updateVolume(SoundData& source);
 	void updateVolumes();
 	SoundData* getSoundData(Sound& source);
-	Sound startVoice(const std::string& name, float pitch, bool asked);
+	Sound startVoice(const std::string& name, float pitch, bool asked, bool underWater);
 	Sound getNewSound(AudioChannel handle, bool is_creature_voice = false, bool asked = false);
 
 	bool sound_effects_muted = false;

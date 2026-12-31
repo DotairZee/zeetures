@@ -698,7 +698,7 @@ void Agent::playAudio(std::string filename, bool controlled, bool loop, float pi
 		running = std::move(sound);
 	else if (sound)
 		sound.fadeOut();
-	sound = soundmanager.playSound(filename, loop, pitch);
+	sound = soundmanager.playSound(filename, loop, pitch, !controlled && !loop && mouthUnderWater()); // (its cry, its cough)
 	const char* by = controlled ? (loop ? "SNDL" : "SNDC") : "SNDE";
 	if (!sound)
 		SoundReport::note(filename, noAudioDevice() ? SoundReport::Outcome::NO_DEVICE : SoundReport::Outcome::MISSING, by);
@@ -2954,7 +2954,7 @@ void Agent::tickVoices() {
 			// just delay for number of ticks
 		} else {
 			// uncontrolled audio is easier, we shall hope no-one notices
-			auto voice = soundmanager.playVoice(it->first, voice_pitch);
+			auto voice = soundmanager.playVoice(it->first, voice_pitch, mouthUnderWater());
 			if (!voice && !noAudioDevice()) {
 				unhandledException(fmt::format("Couldn't play voice '{}'", it->first), false);
 			}

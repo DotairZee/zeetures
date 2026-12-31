@@ -122,6 +122,7 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	float voice_pitch = 1.0f; // playback rate of the syllables being spoken (CreatureSpeech)
 	void setVoice(std::string name);
 	void speak(std::string sentence, float pitch = 1.0f, float pace = 1.0f);
+	virtual bool mouthUnderWater() const { return false; } // (a creature's: what it says is muffled)
 	void tickVoices();
 
 	Sound sound;

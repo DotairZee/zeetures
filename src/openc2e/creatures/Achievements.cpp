@@ -125,6 +125,9 @@ const std::vector<Def>& table() {
 		{"catch_of_the_day", LIFE, "Catch of the Day", "An amphibian eats under water.", "", false, NO, 1, 1},
 		{"full_fathom_five", LIFE, "Full Fathom Five", "An amphibian dives from the surface to 500 pixels below it.", "", false, NO, 1, 2},
 		{"in_at_the_deep_end", LIFE, "In at the Deep End", "A baby who cannot breathe water hatches in it, and reaches dry land alive.", "", false, NO, 1, 3},
+		// (talking under water: CreatureSpeech.cpp; ideas from late)
+		{"blub_blub", WORDS, "Blub, Blub", "Hear a creature talk under water.", "", false, NO, 1, 1},
+		{"mums_the_word", WORDS, "Mum's the Word", "A creature holding their breath thinks better of talking.", "", false, NO, 1, 2},
 		{"saved_by_the_rain", LIFE, "Saved by the Rain", "The rain brings round an amphibian who dried out and fainted.", "Something to do with storms, and a frog left high and dry.", true, ZW, 1, 4},
 		// the mind and words
 		{"first_word", WORDS, "First Word", "A creature learns their first word.", "", false, NO, 1, 1},

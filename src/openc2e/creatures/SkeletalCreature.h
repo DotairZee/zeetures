@@ -38,6 +38,9 @@
 class creaturesImage;
 
 class SkeletalCreature : public Agent, public CreatureAgent {
+  public:
+	bool mouthUnderWater() const override;
+
   protected:
 	class SkeletonPart* skeleton;
 
