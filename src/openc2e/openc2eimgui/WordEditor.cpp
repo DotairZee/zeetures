@@ -11,6 +11,7 @@
 #include "UiFont.h"
 #include "WordLists.h"
 
+#include <algorithm>
 #include <fmt/format.h>
 #include <imgui.h>
 #include <optional>
@@ -122,7 +123,9 @@ void DrawWordEditor() {
 		ImGui::SeparatorText("Draft translations");
 		for (auto& p : presets)
 			if (p.draft) {
-				std::string shown = UiShown(p.name);
+				// (only the language's own name may run from right to left)
+				const size_t rest = std::min(p.name.find(" ("), p.name.size());
+				const std::string shown = UiShown(p.name.substr(0, rest)) + p.name.substr(rest);
 				if (ImGui::Selectable(shown.c_str()))
 					choose(p);
 				if (ImGui::IsItemHovered())

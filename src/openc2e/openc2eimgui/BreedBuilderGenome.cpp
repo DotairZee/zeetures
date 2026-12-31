@@ -1246,7 +1246,7 @@ void NaturePage() {
 	spread();
 	Heading("Temperament");
 	for (int i = 0; i < NUM_TRAITS; i++) {
-		static const char* lows[] = {"Shy", "Incurious", "Placid", "Aloof", "Easygoing", "Steady", "Flighty"};
+		static const char* lows[] = {"Shy", "Incurious", "Placid", "Aloof", "Easygoing", "Composed", "Flighty"};
 		static const char* highs[] = {"Bold", "Curious", "Energetic", "Sociable", "Hot-tempered", "Reactive", "Steady"};
 		static const char* about[] = {"Less fear, and more drawn to the new and to strangers.", "The new is worth more to them, and boredom bites harder.", "Walks faster, and grows restless sooner.",
 			"Loneliness bites harder, and their bonds grow faster.", "Anger bites harder, and harm sours their bonds more.", "Moods swing, and they learn faster from what goes badly.", "Sticks with what they are doing."};
