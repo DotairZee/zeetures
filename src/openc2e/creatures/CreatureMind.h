@@ -552,6 +552,7 @@ struct MindView {
 		float told = 0; // the pull of the hand's word
 		bool toldTo = false; // the hand told it to do this
 		int side = -1; // for an act on a creature: outnumbered (0), even (1), backed (2)
+		bool wary = false; // less inclined to hit: lately struck back by a group
 	};
 	std::vector<Option> options;
 	// the hand's last order: the verb and the kind of thing named (-1: none),

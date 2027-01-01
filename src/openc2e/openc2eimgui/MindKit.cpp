@@ -694,7 +694,7 @@ std::string optionWhy(const MindView::Option& op) {
 		why = fmt::format("{}; tickled for it {} time{}", why, op.pats, op.pats == 1 ? "" : "s");
 	// (how the numbers are: HomeostatMind, sideOf)
 	if (op.side == 0)
-		why += "; they are outnumbered";
+		why += op.wary ? "; they are outnumbered, and were hit back" : "; they are outnumbered";
 	else if (op.side == 2)
 		why += "; they have friends by them";
 	return why;

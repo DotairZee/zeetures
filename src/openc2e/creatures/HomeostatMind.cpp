@@ -502,6 +502,15 @@ struct Params {
 	// those it likes this much (sideFond) within sideRadius px of it; on the
 	// other's: the rest of the other's own kind within as much of the other.
 	float sidePrior = 2.0f, sideMost = 0.9f, sideFond = 0.25f, sideRadius = 250.0f;
+	// Struck back while outnumbered, it is less inclined to hit anyone while
+	// outnumbered for a while (the owner, 2027-01-01: "try a few ideas, and
+	// let's go with the least overbearing"): beside a full Anger the small
+	// pain of a blow weighs next to nothing, so it hit the group again at
+	// once. Tried against remembering a fright, counting heads, and stepping
+	// away too: a lone grendel hit four friends 26% less often (14 to 36),
+	// and they struck it as often as before.
+	float sideWary = 0.25f; // at its height, off the worth of hitting (about 0.15)
+	float waryHalf = 120.0f; // mind ticks for it to halve (48 s)
 	// A blow from the one it hit, or from one that was by then, within this
 	// many mind ticks is for the hit, not for what it is doing by now
 	unsigned int payBackTicks = 20;
@@ -1425,6 +1434,7 @@ class HomeostatMind : public CreatureMind {
 		wrapW = p.wrapWidth;
 		if (firstTick == 0)
 			firstTick = p.tick;
+		wary *= std::exp2(-1.0f / std::max(1.0f, prm.waryHalf));
 		if (const bool watching = onlyWatches(p); watching != wasOnlyWatching) { // (developer aid: what it has learned so far)
 			wasOnlyWatching = watching;
 			for (auto& [key, e] : bySide)
@@ -1563,6 +1573,7 @@ class HomeostatMind : public CreatureMind {
 				o.want = 0.0f; // (it is all the hand's word)
 			o.toldTo = c.toldPull > 0.0f;
 			o.side = c.side;
+			o.wary = c.side == OUTNUMBERED && c.decision == prm.hitDecision && wary > 0.2f;
 			v.options.push_back(o);
 		}
 		auto lesson = [&](int category, int decision, const std::string& who, const Expectation& e) {
@@ -1974,6 +1985,8 @@ class HomeostatMind : public CreatureMind {
 			const bool lateTouch = late && s.numbered && (s.id == 1 || s.id == 3);
 			const bool back = !lateTouch && paysBack(p, s);
 			paidBack |= back;
+			if (!lateTouch)
+				struckBack(p, s, back);
 			for (int k = 0; k < 4; k++) {
 				int c = s.feltChem[k];
 				float amt = s.feltAmount[k] / 255.0f;
@@ -3148,7 +3161,8 @@ class HomeostatMind : public CreatureMind {
 			{"crowdJoin", &prm.crowdJoin}, {"crowdAhead", &prm.crowdAhead},
 			{"exploreFloorWant", &prm.exploreFloorWant}, {"exploreStick", &prm.exploreStick}, {"frontierLift", &prm.frontierLift}, {"targetLandWeight", &prm.targetLandWeight},
 			{"fullHunger", &prm.fullHunger}, {"fullCost", &prm.fullCost}, {"turnBackCost", &prm.turnBackCost}, {"makerMeal", &prm.makerMeal}, {"makerTryPull", &prm.makerTryPull}, {"makerTryHunger", &prm.makerTryHunger},
-			{"obey", &prm.obey}, {"toldReluctance", &prm.toldReluctance}, {"callPull", &prm.callPull}, {"toldInterrupts", &prm.toldInterrupts}};
+			{"obey", &prm.obey}, {"toldReluctance", &prm.toldReluctance}, {"callPull", &prm.callPull}, {"toldInterrupts", &prm.toldInterrupts},
+			{"sideWary", &prm.sideWary}, {"waryHalf", &prm.waryHalf}};
 		std::stringstream ss(env);
 		std::string item;
 		while (std::getline(ss, item, ',')) {
@@ -3230,6 +3244,27 @@ class HomeostatMind : public CreatureMind {
 			if (!a.who.empty() && a.agent == s.source)
 				return a.who == blow.who || std::find(blow.by.begin(), blow.by.end(), a.who) != blow.by.end();
 		return false;
+	}
+	// A blow from the one it hits (or has just hit), or from one standing by
+	// that one, while it is outnumbered (Params, sideWary)
+	float wary = 0.0f; // (0-1; not saved: it fades in a few minutes)
+	void struckBack(const MindPerception& p, const StimulusEvent& s, bool afterwards) {
+		const bool during = inEpisode && current.decision == prm.hitDecision && !current.who.empty() && current.category >= 0;
+		const int category = afterwards ? blow.category : during ? current.category : -1;
+		if (category < 0 || (afterwards ? blow.side : current.side) != OUTNUMBERED || p.companySense <= 0.0f || !s.source)
+			return;
+		float hurt = 0.0f;
+		for (int k = 0; k < 4; k++)
+			if (s.feltChem[k] == prm.driveIncreaseChem + PAIN || s.feltChem[k] == prm.driveIncreaseChem + INJURY)
+				hurt += s.feltAmount[k] / 255.0f;
+		const std::string& who = afterwards ? blow.who : current.who;
+		const auto& by = afterwards ? blow.by : standersBy;
+		if (hurt <= 0.0f || std::none_of(p.visible.begin(), p.visible.end(), [&](const SeenAgent& a) {
+				return a.agent == s.source && !a.who.empty() && (a.who == who || std::find(by.begin(), by.end(), a.who) != by.end());
+			}))
+			return;
+		wary = std::min(1.0f, wary + 0.5f);
+		MIND_LOG("[homeostat] creature {} t{}: STRUCK BACK when outnumbered, {} by ({:.2f}), wary {:.2f}\n", p.creatureId, p.tick, by.size(), hurt, wary);
 	}
 	void learnPayBack(const MindPerception& p, const std::array<float, NUM_DRIVES>& did) {
 		const float rate = prm.learningRate * dazedLearning() * 1.5f * prm.ownLearning * prm.fightLearning;
@@ -4398,6 +4433,8 @@ class HomeostatMind : public CreatureMind {
 				c.score += prm.strangerBias * z[0] * (1.0f - who->familiarity); // boldness
 				if (decision == prm.hitDecision)
 					c.score += prm.temperHit * z[4] * (0.3f + d[ANGER]); // temper
+				if (decision == prm.hitDecision && c.side == OUTNUMBERED)
+					c.score -= prm.sideWary * wary * std::min(2.0f, p.companySense);
 			}
 			out.push_back(c);
 		};
