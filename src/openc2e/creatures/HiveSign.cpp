@@ -70,8 +70,8 @@ bool s_looked = false;
 int s_on = -1;
 
 // Pink, gold, blue, lime, orange, pearl. (Not violet, lightning's; nor icy
-// blue, frost's; nor the ettin queens' green.)
-const std::array<std::array<int, 3>, COLORS> RGB = {{{255, 70, 185}, {255, 205, 50}, {80, 140, 255}, {165, 230, 60}, {255, 140, 50}, {225, 225, 238}}};
+// blue, frost's.) Then the ettin queens' green, theirs alone.
+const std::array<std::array<int, 3>, COLORS + 1> RGB = {{{255, 70, 185}, {255, 205, 50}, {80, 140, 255}, {165, 230, 60}, {255, 140, 50}, {225, 225, 238}, {50, 215, 125}}};
 
 // # the wall of the cell, o the honey in it, + the light on it
 const std::vector<const char*> WHOLE = {"......###......", "....###o###....", "..###ooooo###..", "###ooooooooo###", "##ooo++oooooo##", "##oo++ooooooo##", "##oo+oooooooo##", "##oo+oooooooo##", "##ooooooooooo##", "##ooooooooooo##", "##ooooooooooo##", "###ooooooooo###", "..###ooooo###..",
@@ -124,7 +124,7 @@ Image drawn(const std::vector<const char*>& rows, Px c, float bright) {
 // one color's pictures: the three sizes it grows through, then the whole
 // cell from its own colors to its brightest
 std::shared_ptr<creaturesImage> pictures(int color) {
-	static std::array<std::shared_ptr<creaturesImage>, COLORS> made;
+	static std::array<std::shared_ptr<creaturesImage>, COLORS + 1> made;
 	auto& m = made[color];
 	if (!m) {
 		const Px c = {(float)RGB[color][0], (float)RGB[color][1], (float)RGB[color][2]};
@@ -207,6 +207,8 @@ float glow(float since) {
 }
 
 int colorOf(const std::string& hive) {
+	if (hive == HiveQueen::HIVE)
+		return QUEENS;
 	if (auto it = s_colors.find(hive); it != s_colors.end())
 		return it->second;
 	// (the color fewest hives have, the first of them)
@@ -228,7 +230,7 @@ void tick() {
 	for (Agent* a : world.creaturesNow()) {
 		oldCreature* c = a && !a->isDying() ? creatureOf(a) : nullptr;
 		Pheromones::HiveRule h;
-		if (!c || !c->isAlive() || Collective::linked(a) || !Pheromones::hiveFor(a, c, &h) || h.name == HiveQueen::HIVE)
+		if (!c || !c->isAlive() || Collective::linked(a) || !Pheromones::hiveFor(a, c, &h))
 			continue;
 		auto [it, isNew] = s_signs.try_emplace(a->getUNID());
 		Sign& s = it->second;

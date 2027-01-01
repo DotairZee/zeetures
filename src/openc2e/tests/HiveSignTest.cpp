@@ -2,6 +2,8 @@
 // kept with the world; grown in by stages; a lesson's light comes and goes.
 #include "creatures/HiveSign.h"
 
+#include "creatures/HiveQueen.h"
+
 #include <gtest/gtest.h>
 #include <set>
 #include <sstream>
@@ -35,6 +37,17 @@ TEST(HiveSign, ColorsAreSavedAndComeBack) {
 	}
 	EXPECT_EQ(HiveSign::colorOf("the busy bees"), 1);
 	EXPECT_EQ(HiveSign::colorOf("hive-1ABC"), 0);
+	HiveSign::reset();
+}
+
+TEST(HiveSign, TheHivemindEttinsGreenIsTheirsAlone) {
+	HiveSign::reset();
+	EXPECT_EQ(HiveSign::colorOf(HiveQueen::HIVE), HiveSign::QUEENS);
+	for (int i = 0; i < 3 * HiveSign::COLORS; i++)
+		EXPECT_NE(HiveSign::colorOf("hive-" + std::to_string(i)), HiveSign::QUEENS);
+	std::ostringstream out;
+	HiveSign::save(out);
+	EXPECT_EQ(out.str().find(HiveQueen::HIVE), std::string::npos); // (nothing to keep)
 	HiveSign::reset();
 }
 

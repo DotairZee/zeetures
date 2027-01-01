@@ -9,9 +9,9 @@
 // as a creature joins, and brightens as a lesson is shared: first the one who
 // learned it, then each who hears it, the nearer sooner.
 //
-// Only for hives a kiss can spread (the Cryolab's Hivemind): the collective
-// (Collective.h) and the Hivemind Ettins (HiveQueen.h) have looks of their
-// own. Thoughts.cpp draws it, with the sleeping's Zs.
+// The Hivemind Ettins (HiveQueen.h) wear it too, in their queens' green, which
+// no other hive gets (owner, 2027-01-01). Not the collective (Collective.h),
+// which has a look of its own. Thoughts.cpp draws it, with the sleeping's Zs.
 
 #include <memory>
 #include <ostream>
@@ -41,11 +41,12 @@ bool shown(Agent* creature, std::shared_ptr<creaturesImage>& picture, unsigned i
 
 // ---- the parts below need no world (the unit tests) ----
 constexpr int COLORS = 6, BRIGHTS = 5, SIZES = 3;
+constexpr int QUEENS = COLORS; // the Hivemind Ettins' color, after those the other hives share
 // how it looks `age` ticks after joining: 0-2 the small cells, 3 whole
 int growth(float age);
 // how bright (0-1) `since` ticks after a lesson reached it (negative: not yet)
 float glow(float since);
-int colorOf(const std::string& hive); // 0 to COLORS - 1, the next free one for a new hive
+int colorOf(const std::string& hive); // 0 to COLORS - 1, the next free one for a new hive (or QUEENS)
 
 void save(std::ostream& out);
 bool readLine(const std::string& key, std::istringstream& line);
