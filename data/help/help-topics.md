@@ -1222,11 +1222,13 @@ A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms,
 
 After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go. To have none of these lights, untick **Lights after dark** in File > Preferences > World, under Weather (each world keeps its own choice).
 
+On graphics cards that can draw them, sunlight also plays over the seabed, and lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
+
 ### What the seasons do
 
 - **Spring** is the breeding season, and bushes blossom.
 - **Summer** is for play: creatures explore more, the young most of all.
-- **Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten.
+- **Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten. The leaves turn gold, orange, and russet over its first days, and stay brown until spring.
 - **Winter** makes them sleepier and lonelier. They breed less, save their strength, and keep warm in company.
 
 Each effect is stronger or weaker with the creature's own inherited rhythm and their age: breeding matters to the grown, company to the young and old, rest to the old, and play to the young.

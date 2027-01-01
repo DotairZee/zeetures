@@ -118,8 +118,6 @@ float mixNow();
 unsigned int spellEnds();
 // under the open sky there (rain, hail and snow reach it)
 bool openSky(float wx, float wy);
-// the same by the background's own pixels (the shader trial: ShaderMap.h)
-bool snowFallsAt(MetaRoom* m, int x, int y);
 // the wind a windsock there shows (WNDX for 2 9 6): its room's own, from the
 // air pressure, unless a storm blows, always eastward, out in the open
 int windsockWind(Agent* sock, int roomWind);

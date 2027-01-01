@@ -49,7 +49,7 @@ class SDLRenderTarget : public RenderTarget {
 	void renderCreaturesImage(creaturesImage& tex, unsigned int frame, int x, int y, RenderOptions options) override;
 	void renderLine(float x1, float y1, float x2, float y2, Color color) override;
 	void blitRenderTarget(RenderTarget* src, Rect2f dest) override;
-	void blitShaded(RenderTarget* src, Rect2f dest) override;
+	void blitFinished(RenderTarget* src, Rect2f dest) override; // (Effects.cpp)
 	void blitRenderTargetPart(RenderTarget* src, Rect2f from, Rect2f dest) override;
 
 	// the size without the panels round the world, kept for a frame (the
@@ -73,13 +73,13 @@ class SDLBackend : public Backend {
 	friend class SDLRenderTarget;
 
   protected:
-	// the shader trial
-	bool gpu = false;
-	SDL_Texture* shader_map = nullptr;
-	SDL_GPURenderState* world_state = nullptr;
-	SDL_GPURenderState* snow_states[4] = {}; // for objects, the background, plants, and falling water (whose leaves turn, but no snow lies)
-	void setShaderMap(const Image& map) override;
 	SDL_Renderer* renderer = nullptr;
+	// effects the graphics card makes (Effects.cpp)
+	bool effects_asked = false;
+	std::shared_ptr<struct SDLEffects> effects; // none when they cannot be drawn
+	SDL_Renderer* createEffectsRenderer();
+	void effectsFrame();
+	bool leavesShader(bool begin); // for what is drawn now, if its leaves are turning
 	std::shared_ptr<SDLRenderTarget> mainrendertarget;
 
 	SDLBackend();
@@ -100,6 +100,9 @@ class SDLBackend : public Backend {
 	bool isFullscreen() override;
 	void setFullscreen(bool on) override;
 	void setUiWindows(bool on) override;
+	void askEffects() override { effects_asked = true; }
+	bool effectsReady() override { return effects != nullptr; }
+	void setEffectsMap(const Image& map) override;
 	bool uiWindows() override { return ui_windows; }
 	bool uiWindowsActive() override;
 	bool ui_windows = false; // asked for

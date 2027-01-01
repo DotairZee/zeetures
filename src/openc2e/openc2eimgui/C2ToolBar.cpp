@@ -55,6 +55,7 @@
 #include "WordEditor.h"
 #include "WorldChooser.h"
 #include "SkyTint.h"
+#include "PictureEffects.h"
 #include "ClipWindow.h"
 #include "CrashReport.h"
 #include "common/backend/Backend.h"
@@ -3649,6 +3650,40 @@ static void DrawPreferences() {
 						"unticked, they open in the game window.\n"
 						"A kit on a monitor that is no longer connected always comes back into the game window.");
 					ImGui::Unindent();
+				}
+			}
+			// effects the graphics card makes (PictureEffects.h; owner, 2027-01-01)
+			ImGui::SeparatorText("Picture effects");
+			{
+				const bool can = get_backend()->effectsReady();
+				ImGui::BeginDisabled(!can);
+				auto effect = [&](const char* name, PictureEffects::Which w, const char* tip) {
+					bool now = PictureEffects::on(w);
+					if (ImGui::Checkbox(name, &now))
+						PictureEffects::set(w, now);
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("%s", tip);
+				};
+				effect("Leaves turn in autumn", PictureEffects::LEAVES,
+					"The leaves of Albia turn gold, orange, and russet over the autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.");
+				effect("Light in the water", PictureEffects::WATER,
+					"Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt is dimmer at night. For every world.");
+				effect("Glow round bright things", PictureEffects::GLOW,
+					"Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.");
+				ImGui::EndDisabled();
+				if (!can) {
+					ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 420);
+					if (PictureEffects::gaveUp()) {
+						ImGui::TextWrapped("Zeetures closed while starting these last time, so they have been left out.");
+						if (ImGui::Button("Try Again Next Time"))
+							PictureEffects::tryAgain();
+					} else if (!PictureEffects::on(PictureEffects::LEAVES) && !PictureEffects::on(PictureEffects::WATER) && !PictureEffects::on(PictureEffects::GLOW)) {
+						if (ImGui::Button("Turn On When Zeetures Next Starts"))
+							for (auto w : {PictureEffects::LEAVES, PictureEffects::WATER, PictureEffects::GLOW})
+								PictureEffects::set(w, true);
+					} else
+						ImGui::TextWrapped("They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).");
+					ImGui::PopTextWrapPos();
 				}
 			}
 			ImGui::SeparatorText("Toolbars");

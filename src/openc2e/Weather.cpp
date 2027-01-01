@@ -4168,14 +4168,6 @@ bool openSky(float wx, float wy) {
 	return P->precip.get(x, y);
 }
 
-bool snowFallsAt(MetaRoom* m, int x, int y) {
-	static MetaRoom* was = nullptr;
-	static Places* P = nullptr;
-	if (m != was)
-		P = placesFor(m), was = m;
-	return P && x >= 0 && y >= 0 && x < P->W && y < P->H && P->precip.get(x, y);
-}
-
 // Windsocks (2 9 6) turn and fill by their room's WNDX, which our storms never
 // touched: the air pressure's wind, often a light westward one, held the sock
 // out to the west in a storm blowing east (late, 2026-12-29). A storm's wind
