@@ -47,6 +47,7 @@
 #include <fmt/core.h>
 #include <deque>
 #include <map>
+#include <numeric>
 #include <queue>
 #include <random>
 #include <set>
@@ -123,7 +124,7 @@ std::string actionName(int decision) {
 // in what came from creatures it can see (watchOthers). Not saved: what was
 // learned from it is.
 struct Demo {
-	enum Kind { OUTCOME, MEAL, HURT, FALL } kind = OUTCOME;
+	enum Kind { OUTCOME, MEAL, HURT, FALL, PAID_BACK } kind = OUTCOME;
 	unsigned long seq = 0;
 	std::string who; // the one seen
 	int category = -1, decision = -1; // OUTCOME, MEAL: what it acted on, and how
@@ -135,6 +136,7 @@ struct Demo {
 	bool water = false;
 	int dir = 0; // FALL
 	float hurt = 0;
+	int side = -1; // OUTCOME of an act on a creature, PAID_BACK for a hit: how the numbers were (sideOf)
 };
 struct DemoBoard {
 	std::deque<Demo> demos;
@@ -1009,6 +1011,7 @@ struct Expectation {
 	int count = 0; // times experienced
 	int pats = 0, slaps = 0; // the hand's, while it did this (for the Mind Kit: what they taught is in delta)
 	float prior = 0; // innate weight, in remembered experiences (from instincts)
+	float seen = 0; // (by sides: what it saw others get, in experiences of its own)
 	// how wrong the expectation has been lately (the summed size of its
 	// errors over the drives): a fast and a slow running average. Their
 	// difference is learning progress, which curiosity follows (see
@@ -1420,6 +1423,15 @@ class HomeostatMind : public CreatureMind {
 		for (auto& sw : p.seenSwims)
 			learnSwimLink(p, sw.fromX, sw.fromY, sw.toX, sw.toY, true);
 		wrapW = p.wrapWidth;
+		if (firstTick == 0)
+			firstTick = p.tick;
+		if (const bool watching = onlyWatches(p); watching != wasOnlyWatching) { // (developer aid: what it has learned so far)
+			wasOnlyWatching = watching;
+			for (auto& [key, e] : bySide)
+				if (key / 4 % 64 == prm.hitDecision)
+					fmt::print("* {} t{} {}: category {}, {}, {} times, seen {:.2f}, pain {:+.3f}, all {:+.3f}; in general {:+.3f}\n", p.self, p.tick, watching ? "WATCHES" : "RELEASED", key / 256 - 1, sideName(key % 4), e.count, e.seen,
+						e.delta[PAIN], std::accumulate(e.delta.begin(), e.delta.end(), 0.0f), std::accumulate(expectation(key / 256 - 1, prm.hitDecision).delta.begin(), expectation(key / 256 - 1, prm.hitDecision).delta.end(), 0.0f));
+		}
 		// a brain short of energy (BrainOrgan.h): learns more slowly and
 		// chooses less surely
 		daze = std::clamp(p.brainDaze, 0.0f, 1.0f);
@@ -1578,7 +1590,7 @@ class HomeostatMind : public CreatureMind {
 					lesson(-2, decision, who, e);
 		for (auto& [key, e] : bySide) {
 			MindView::Sided sd;
-			sd.category = key / 256 - 1, sd.decision = key / 4 % 64, sd.side = key % 4, sd.count = e.count;
+			sd.category = key / 256 - 1, sd.decision = key / 4 % 64, sd.side = key % 4, sd.count = e.count, sd.seen = e.seen;
 			std::copy_n(e.delta.begin(), std::min<size_t>(NUM_DRIVES, 17), sd.delta.begin());
 			v.sided.push_back(sd);
 		}
@@ -2680,7 +2692,7 @@ class HomeostatMind : public CreatureMind {
 			s += fmt::format("byside {} {} {} {}", key / 256 - 1, key / 4 % 64, key % 4, e.count);
 			for (float f : e.delta)
 				s += fmt::format(" {:.4g}", f);
-			s += "\n";
+			s += fmt::format(" {:.3g}\n", e.seen);
 		}
 		for (auto& [decision, e] : innateDefaults) {
 			s += fmt::format("innate {} {}", decision, e.prior);
@@ -2978,7 +2990,10 @@ class HomeostatMind : public CreatureMind {
 				l >> category >> decision >> side >> e.count;
 				for (float& f : e.delta)
 					l >> f;
-				if (l && side >= OUTNUMBERED && side <= BACKED && decision >= 0 && decision < 64)
+				const bool all = (bool)l;
+				if (!(l >> e.seen))
+					e.seen = 0;
+				if (all && side >= OUTNUMBERED && side <= BACKED && decision >= 0 && decision < 64)
 					bySide[sideKey(category, decision, side)] = e;
 			} else if (what == "touches") {
 				// (after its "expect" line, as "lp")
@@ -3163,6 +3178,24 @@ class HomeostatMind : public CreatureMind {
 	enum { OUTNUMBERED, EVEN, BACKED };
 	std::map<int, Expectation> bySide;
 	static int sideKey(int category, int decision, int side) { return ((category + 1) * 64 + decision) * 4 + side; }
+	Expectation& sideRecord(int category, int decision, int side) { // (a new one: what it expects in general)
+		const int key = sideKey(category, decision, side);
+		auto it = bySide.find(key);
+		if (it == bySide.end()) {
+			it = bySide.emplace(key, Expectation()).first;
+			it->second.delta = expectation(category, decision).delta;
+		}
+		return it->second;
+	}
+	// developer aid: OPENC2E_ONLY_WATCHES="MONIKER N": that creature hits
+	// nobody for its first N mind ticks (to see what it learned by watching)
+	unsigned int firstTick = 0;
+	bool wasOnlyWatching = false;
+	bool onlyWatches(const MindPerception& p) const {
+		static const std::string who = [] { const char* e = devenv("OPENC2E_ONLY_WATCHES"); return std::string(e ? e : ""); }();
+		const size_t gap = who.find(' ');
+		return gap != std::string::npos && who.compare(0, gap, p.self) == 0 && p.tick < firstTick + (unsigned int)std::atoi(who.c_str() + gap);
+	}
 	bool onItsSide(const SeenAgent& other, const SeenAgent& s) const { // (of the other's, at the other's)
 		return !s.who.empty() && s.who != other.who && s.stage >= 1 && s.affinity < prm.sideFond && s.genus == other.genus &&
 			std::hypot(wrapD(s.x - other.x), s.y - other.y) < prm.sideRadius;
@@ -3210,6 +3243,16 @@ class HomeostatMind : public CreatureMind {
 		if (auto w = individuals.find(blow.who); w != individuals.end())
 			if (auto it = w->second.find(prm.hitDecision); it != w->second.end())
 				learn(it->second);
+		if (!p.self.empty() && !watchingOff()) { // (and those who see it)
+			Demo dm;
+			dm.kind = Demo::PAID_BACK;
+			dm.who = p.self;
+			dm.category = blow.category, dm.decision = prm.hitDecision, dm.side = blow.side;
+			dm.delta = did;
+			for (int i = 0; i < NUM_DRIVES; i++)
+				dm.felt[i] = did[i] != 0.0f;
+			demoBoard().post(std::move(dm));
+		}
 		MIND_LOG("[homeostat] creature {} t{}: PAID BACK for hitting {} when {}, {} ticks after it (pain {:.2f})\n", p.creatureId, p.tick, blow.who, sideName(blow.side), p.tick - blow.tick, did[PAIN]);
 	}
 	static const char* sideName(int side) { return side == OUTNUMBERED ? "outnumbered" : side == EVEN ? "even" : side == BACKED ? "backed" : ""; }
@@ -4207,6 +4250,8 @@ class HomeostatMind : public CreatureMind {
 			// owner, 2026-11-26); it still defends its friends (addDefend)
 			if (p.genus == 1 && decision == prm.hitDecision && who && who->genus == 0 && who->affinity >= prm.wonOverAffinity)
 				return;
+			if (decision == prm.hitDecision && onlyWatches(p))
+				return;
 			Expectation& kind = expectation(category, decision);
 			Expectation blend = kind;
 			int known = kind.count;
@@ -4231,7 +4276,7 @@ class HomeostatMind : public CreatureMind {
 				if (p.companySense > 0.0f) {
 					c.side = sideOf(p, *who);
 					if (auto it = bySide.find(sideKey(category, decision, c.side)); it != bySide.end()) {
-						const float n = (float)it->second.count, much = std::min(prm.sideMost, p.companySense * n / (n + prm.sidePrior));
+						const float n = (float)it->second.count + it->second.seen, much = std::min(prm.sideMost, p.companySense * n / (n + prm.sidePrior));
 						for (int i = 0; i < NUM_DRIVES; i++)
 							blend.delta[i] += much * (it->second.delta[i] - blend.delta[i]);
 					}
@@ -5429,6 +5474,7 @@ class HomeostatMind : public CreatureMind {
 		if (board.seq == demoSeen)
 			return;
 		static const bool watch = devenv("OPENC2E_WATCH_WATCHING") != nullptr;
+		static const bool noSideWatching = devenv("OPENC2E_NO_SIDE_WATCHING") != nullptr; // (to compare)
 		int stage = std::clamp((int)p.stage, 0, 6);
 		for (auto& dm : board.demos) {
 			if (dm.seq <= demoSeen || dm.who == p.self)
@@ -5449,6 +5495,26 @@ class HomeostatMind : public CreatureMind {
 						if (dm.felt[i])
 							e.delta[i] += w * prm.learningRate * dazedLearning() * prm.driveLearning[i] * (dm.delta[i] > e.delta[i] ? prm.worseLearning : prm.betterLearning) *
 										  (dm.delta[i] - e.delta[i]);
+					// and how the numbers were for the one it watched (the owner,
+					// 2027-01-01: "I'd like to know if creatures can learn this
+					// from watching")
+					if (dm.side >= 0 && p.companySense > 0.0f && !noSideWatching) {
+						Expectation& sd = sideRecord(dm.category, dm.decision, dm.side);
+						for (int i = 0; i < NUM_DRIVES; i++)
+							if (dm.felt[i])
+								sd.delta[i] += std::min(1.0f, w * 1.5f * prm.learningRate * dazedLearning() * prm.driveLearning[i] * (dm.delta[i] > sd.delta[i] ? prm.worseLearning : prm.betterLearning)) *
+											   (dm.delta[i] - sd.delta[i]);
+						sd.seen += w;
+					}
+					break;
+				}
+				case Demo::PAID_BACK: {
+					if (dm.side < 0 || p.companySense <= 0.0f || noSideWatching)
+						break;
+					Expectation& sd = sideRecord(dm.category, dm.decision, dm.side);
+					for (int i = 0; i < NUM_DRIVES; i++)
+						if (dm.felt[i])
+							sd.delta[i] = std::clamp(sd.delta[i] + std::min(1.0f, w * 1.5f * prm.learningRate * dazedLearning() * prm.driveLearning[i] * (dm.delta[i] > 0 ? prm.worseLearning : prm.betterLearning)) * dm.delta[i], -1.0f, 1.0f);
 					break;
 				}
 				case Demo::MEAL: {
@@ -5489,7 +5555,7 @@ class HomeostatMind : public CreatureMind {
 			}
 			if (watch)
 				fmt::print("[homeostat] creature {} t{}: saw {} ({}) {} (weight {:.2f})\n", p.creatureId, p.tick, dm.who, sa->kin ? "kin" : "not kin",
-					dm.kind == Demo::OUTCOME ? fmt::format("use {} on category {}", dm.decision, dm.category) : dm.kind == Demo::MEAL ? std::string("eat") : dm.kind == Demo::HURT ? fmt::format("hurt in room {}", dm.room) : std::string("fall"),
+					dm.kind == Demo::OUTCOME ? fmt::format("use {} on category {}", dm.decision, dm.category) : dm.kind == Demo::MEAL ? std::string("eat") : dm.kind == Demo::HURT ? fmt::format("hurt in room {}", dm.room) : dm.kind == Demo::PAID_BACK ? fmt::format("paid back when {}", sideName(dm.side)) : std::string("fall"),
 					w);
 		}
 		demoSeen = board.seq;
@@ -7374,7 +7440,7 @@ class HomeostatMind : public CreatureMind {
 	// was just hurt by a creature in sight; unless this one fears that
 	// creature, is a baby, or has more pressing needs, it goes for it (hit).
 	void addDefend(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, std::vector<Candidate>& out) {
-		if (!p.defendFrom || p.stage == 0)
+		if (!p.defendFrom || p.stage == 0 || onlyWatches(p))
 			return;
 		const SeenAgent* foe = nullptr;
 		for (auto& s : p.visible)
@@ -8369,6 +8435,7 @@ class HomeostatMind : public CreatureMind {
 				dm.who = p.self;
 				dm.category = current.category;
 				dm.decision = current.decision;
+				dm.side = current.side;
 				dm.x = p.x;
 				dm.y = p.y;
 				for (int i = 0; i < NUM_DRIVES; i++)
@@ -8394,7 +8461,7 @@ class HomeostatMind : public CreatureMind {
 			}
 			// and how it goes with the numbers as they were (sideOf)
 			if (current.side >= 0 && current.category >= 0) {
-				Expectation& sided = bySide[sideKey(current.category, current.decision, current.side)];
+				Expectation& sided = sideRecord(current.category, current.decision, current.side);
 				const float r = prm.learningRate * dazedLearning() * 1.5f * prm.ownLearning * (fight ? prm.fightLearning : 1.0f); // (as of one individual)
 				for (int i = 0; i < NUM_DRIVES; i++) {
 					const float target = feltAny[i] ? std::clamp(startDrives[i] + felt[i], 0.0f, 1.0f) - startDrives[i] : effect[i];

@@ -590,6 +590,7 @@ struct MindView {
 	// (side 0), even (1), and backed (2)
 	struct Sided {
 		int category = -1, decision = 0, side = 1, count = 0;
+		float seen = 0; // of others doing it, in tries of its own
 		std::array<float, 17> delta{};
 	};
 	std::vector<Sided> sided;

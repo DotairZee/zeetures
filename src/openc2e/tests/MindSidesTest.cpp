@@ -30,11 +30,10 @@ struct Meeting {
 		s.affinity = affinity;
 		others.push_back(s);
 	}
-	// some minutes of hitting whoever is there; then the lines it has of sides
-	std::string lived() {
+	MindPerception seen(const std::string& self) {
 		MindPerception p;
 		p.creatureId = 1;
-		p.self = "TEST";
+		p.self = self;
 		p.stage = adult;
 		p.genus = 1;
 		p.companySense = sense;
@@ -42,6 +41,11 @@ struct Meeting {
 		p.actions = &actions;
 		p.visible = others;
 		p.drives[11] = 200; // (Anger)
+		return p;
+	}
+	// some minutes of hitting whoever is there; then the lines it has of sides
+	std::string lived() {
+		MindPerception p = seen("TEST");
 		mind->born(p);
 		for (p.tick = 1; p.tick < 400; p.tick++)
 			mind->tick(p);
@@ -87,6 +91,38 @@ TEST(MindSides, BabiesAndFarOnesDoNotCount) {
 	m.add("N1", 0, 50, 0), m.add("N2", 0, 90, 0, baby), m.add("N3", 0, 900, 0);
 	const std::string s = m.lived();
 	EXPECT_TRUE(has(s, "byside 36 13 1 ")) << s;
+}
+
+// one that only watches learns how hitting went for another, by the numbers
+// the other had
+TEST(MindSides, LearnedByWatching) {
+	for (bool outnumbered : {true, false}) {
+		Meeting fighter;
+		fighter.add("N1", 0, 50, 0);
+		if (outnumbered)
+			fighter.add("N2", 0, 90, 0);
+		MindPerception f = fighter.seen("FIGHTER");
+		Meeting watcher;
+		watcher.actions = {{10, false}};
+		watcher.add("FIGHTER", 1, 60, 0), watcher.add("N1", 0, 110, 0);
+		watcher.others[0].kin = true;
+		MindPerception w = watcher.seen("WATCHER");
+		w.stage = child;
+		fighter.mind->born(f), watcher.mind->born(w);
+		for (f.tick = w.tick = 1; f.tick < 400; f.tick++, w.tick++) {
+			f.stimuli.clear();
+			if (f.tick % 3 == 0) { // (it hurts: chemical 18 raises Pain)
+				StimulusEvent hurt;
+				hurt.feltChem[0] = 18, hurt.feltAmount[0] = 60;
+				f.stimuli.push_back(hurt);
+			}
+			fighter.mind->tick(f), watcher.mind->tick(w);
+		}
+		const std::string s = Meeting::sides(*watcher.mind), start = outnumbered ? "byside 36 13 0 0 " : "byside 36 13 1 0 ";
+		ASSERT_TRUE(has(s, start)) << s;
+		EXPECT_FALSE(has(s, outnumbered ? "byside 36 13 1 " : "byside 36 13 0 ")) << s;
+		EXPECT_GT(std::stof(s.substr(s.find(start) + start.size())), 0.05f) << s; // (Pain)
+	}
 }
 
 TEST(MindSides, NoneWithoutTheGene) {
