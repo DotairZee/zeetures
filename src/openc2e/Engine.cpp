@@ -137,6 +137,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Language.h"
 #include "creatures/Lightning.h"
+#include "ShaderMap.h"
 #include "Weather.h"
 #include "creatures/Kinds.h"
 #include "openc2eimgui/WorldChooser.h"
@@ -600,9 +601,11 @@ void Engine::drawWorld() {
 		const bool overWindow = UiPointer::overInterface();
 		const int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 		const bool hotAir = Weather::shimmering((int)camera->getX(), (int)camera->getY(), zw, zh);
+		if (ShaderMap::wanted())
+			ShaderMap::frame(camera->getMetaRoom(), (int)camera->getX(), (int)camera->getY(), zoom);
 		if (g_unseenFrames)
 			; // (a test run's: Backend.h)
-		else if (zoom == 1.0f && !hotAir) {
+		else if (zoom == 1.0f && !hotAir && !(g_shaders.on && g_shaders.effect)) {
 			world.drawWorld(camera.get(), main, overWindow);
 		} else {
 			// draw the world at 1:1 into a texture the size of the view in
@@ -613,10 +616,17 @@ void Engine::drawWorld() {
 			world.drawWorld(camera.get(), zoomtarget.get(), true);
 			main->renderClear();
 			// (the shimmer of hot air copies it on in wavering rows: Weather.h)
-			if (hotAir)
+			if (hotAir && g_shaders.on && g_shaders.effect) {
+				// (the shader trial's effect goes over the shimmering picture)
+				static std::shared_ptr<RenderTarget> wavering;
+				if (!wavering || wavering->getWidth() != zoomtarget->getWidth() || wavering->getHeight() != zoomtarget->getHeight())
+					wavering = get_backend()->newRenderTarget(zw, zh);
+				Weather::shimmer(wavering.get(), zoomtarget.get(), 1.0f, (int)camera->getX(), (int)camera->getY());
+				main->blitShaded(wavering.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
+			} else if (hotAir)
 				Weather::shimmer(main, zoomtarget.get(), zoom, (int)camera->getX(), (int)camera->getY());
 			else
-				main->blitRenderTarget(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
+				main->blitShaded(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
 			PointerAgent* hand = world.hand();
 			if (hand && hand->visible && !overWindow) {
 				// (what hangs from it, the yo-yo's string, too: it showed at

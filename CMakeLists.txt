@@ -465,6 +465,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/renderablezorder.cpp
 	src/openc2e/Room.cpp
 	src/openc2e/Scriptorium.cpp
+	src/openc2e/ShaderMap.cpp
 	src/openc2e/SkyTint.cpp
 	src/openc2e/Weather.cpp
 	src/openc2e/WeatherCreatures.cpp

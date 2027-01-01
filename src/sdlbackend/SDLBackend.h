@@ -49,6 +49,7 @@ class SDLRenderTarget : public RenderTarget {
 	void renderCreaturesImage(creaturesImage& tex, unsigned int frame, int x, int y, RenderOptions options) override;
 	void renderLine(float x1, float y1, float x2, float y2, Color color) override;
 	void blitRenderTarget(RenderTarget* src, Rect2f dest) override;
+	void blitShaded(RenderTarget* src, Rect2f dest) override;
 	void blitRenderTargetPart(RenderTarget* src, Rect2f from, Rect2f dest) override;
 
 	// the size without the panels round the world, kept for a frame (the
@@ -72,6 +73,12 @@ class SDLBackend : public Backend {
 	friend class SDLRenderTarget;
 
   protected:
+	// the shader trial
+	bool gpu = false;
+	SDL_Texture* shader_map = nullptr;
+	SDL_GPURenderState* world_state = nullptr;
+	SDL_GPURenderState* snow_states[4] = {}; // for objects, the background, plants, and falling water (whose leaves turn, but no snow lies)
+	void setShaderMap(const Image& map) override;
 	SDL_Renderer* renderer = nullptr;
 	std::shared_ptr<SDLRenderTarget> mainrendertarget;
 

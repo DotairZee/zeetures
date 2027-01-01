@@ -325,7 +325,27 @@ void SDLBackend::init(const std::string& name, int32_t width, int32_t height) {
 	}
 	SDL_MaximizeWindow(window);
 
-	renderer = SDL_CreateRenderer(window, nullptr);
+	// The shader trial: SDL's GPU renderer is the one that takes our own
+	// shaders (SDL 3.4). Where it cannot start (no Vulkan, Metal or Direct3D
+	// 12), the usual renderer is used and nothing is shaded.
+	// OPENC2E_SHADER_RENDERER=NAME picks any renderer, to compare their speed
+	if (const char* which = devenv("OPENC2E_SHADER_RENDERER"))
+		renderer = SDL_CreateRenderer(window, which);
+	else if (devenv("OPENC2E_SHADER") || devenv("OPENC2E_SHADER_SNOW") || devenv("OPENC2E_SHADER_AUTUMN")) {
+		SDL_PropertiesID p = SDL_CreateProperties();
+		SDL_SetStringProperty(p, SDL_PROP_RENDERER_CREATE_NAME_STRING, SDL_GPU_RENDERER);
+		SDL_SetPointerProperty(p, SDL_PROP_RENDERER_CREATE_WINDOW_POINTER, window);
+		SDL_SetBooleanProperty(p, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_SPIRV_BOOLEAN, true);
+		renderer = SDL_CreateRendererWithProperties(p);
+		SDL_DestroyProperties(p);
+		gpu = renderer != nullptr;
+		if (gpu)
+			fmt::print("* Shaders: on {}\n", SDL_GetGPUDeviceDriver(SDL_GetGPURendererDevice(renderer)));
+		else
+			fmt::print("* Shaders: none here ({}); drawing as usual\n", SDL_GetError());
+	}
+	if (!renderer)
+		renderer = SDL_CreateRenderer(window, nullptr);
 	if (!renderer) {
 		throw Exception(std::string("SDL error creating renderer: ") + SDL_GetError());
 	}
@@ -798,7 +818,90 @@ void SDLRenderTarget::renderTexture(const Texture& tex_, Rect2i src, Rect2f dest
 	destrect.h = (options.override_drawsize ? options.overridden_drawheight : dest.height) * options.scale;
 
 	SDL_SetRenderTarget(parent->renderer, texture);
+	SDL_GPURenderState* snow = g_shaders.on && g_shaders.snowOn ? parent->snow_states[g_shaders.snowOn - 1] : nullptr;
+	if (snow)
+		SDL_SetGPURenderState(parent->renderer, snow);
 	SDL_RenderTextureRotated(parent->renderer, tex, &srcrect, &destrect, 0, nullptr, flip);
+	if (snow)
+		SDL_SetGPURenderState(parent->renderer, nullptr);
+}
+
+// ---- the shader trial --------------------------------------------------------
+
+namespace {
+struct ShaderParams {
+	float view[4], size[4], how[4], more[4]; // (shaders/common.glsl)
+};
+
+// (read from OPENC2E_SHADER_DIR, so that a shader can be changed without a
+// build; a release would carry them in the program)
+SDL_GPUShader* loadShader(SDL_GPUDevice* device, const char* name) {
+	const char* dir = devenv("OPENC2E_SHADER_DIR");
+	size_t size = 0;
+	void* code = SDL_LoadFile(fmt::format("{}/{}.spv", dir ? dir : ".", name).c_str(), &size);
+	if (!code)
+		return nullptr;
+	SDL_GPUShaderCreateInfo info{};
+	info.code = (const Uint8*)code;
+	info.code_size = size;
+	info.entrypoint = "main";
+	info.format = SDL_GPU_SHADERFORMAT_SPIRV;
+	info.stage = SDL_GPU_SHADERSTAGE_FRAGMENT;
+	info.num_samplers = 2;
+	info.num_uniform_buffers = 1;
+	SDL_GPUShader* shader = SDL_CreateGPUShader(device, &info);
+	SDL_free(code);
+	return shader;
+}
+} // namespace
+
+void SDLBackend::setShaderMap(const Image& map) {
+	if (!gpu || shader_map)
+		return;
+	SDL_GPUDevice* device = SDL_GetGPURendererDevice(renderer);
+	shader_map = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, map.width, map.height);
+	if (!shader_map || !SDL_UpdateTexture(shader_map, nullptr, map.data.data(), map.width * 4)) {
+		fmt::print("* Shaders: no map ({})\n", SDL_GetError());
+		return;
+	}
+	SDL_GPUSamplerCreateInfo si{}; // (nearest, clamped)
+	si.address_mode_u = si.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+	SDL_GPUTextureSamplerBinding bind{};
+	bind.texture = (SDL_GPUTexture*)SDL_GetPointerProperty(SDL_GetTextureProperties(shader_map), SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER, nullptr);
+	bind.sampler = SDL_CreateGPUSampler(device, &si);
+	SDL_GPURenderStateCreateInfo ci{};
+	ci.num_sampler_bindings = 1;
+	ci.sampler_bindings = &bind;
+	ci.fragment_shader = loadShader(device, "world");
+	if (ci.fragment_shader)
+		world_state = SDL_CreateGPURenderState(renderer, &ci);
+	ci.fragment_shader = loadShader(device, "snow");
+	for (auto& s : snow_states)
+		if (ci.fragment_shader)
+			s = SDL_CreateGPURenderState(renderer, &ci);
+	g_shaders.on = world_state && snow_states[0] && snow_states[1] && snow_states[2] && snow_states[3];
+	fmt::print("* Shaders: {}\n", g_shaders.on ? "ready" : SDL_GetError());
+}
+
+void SDLRenderTarget::blitShaded(RenderTarget* s, Rect2f dest) {
+	SDLRenderTarget* src = dynamic_cast<SDLRenderTarget*>(s);
+	assert(src);
+	if (!g_shaders.on || !g_shaders.effect) {
+		blitRenderTarget(s, dest);
+		return;
+	}
+	float mw = 1, mh = 1;
+	SDL_GetTextureSize(parent->shader_map, &mw, &mh);
+	const ShaderParams p{{g_shaders.viewx, g_shaders.viewy, g_shaders.zoom, g_shaders.seconds},
+		{(float)src->getWidth(), (float)src->getHeight(), mw, mh},
+		{(float)g_shaders.effect, g_shaders.strength, 0, g_shaders.dark},
+		{g_shaders.more, 0, 0, 0}};
+	SDL_SetGPURenderStateFragmentUniforms(parent->world_state, 0, &p, sizeof p);
+	SDL_FRect r{dest.x, dest.y + viewport_offset_top, dest.width, dest.height};
+	SDL_SetRenderTarget(parent->renderer, texture);
+	SDL_SetGPURenderState(parent->renderer, parent->world_state);
+	SDL_RenderTexture(parent->renderer, src->texture, nullptr, &r);
+	SDL_SetGPURenderState(parent->renderer, nullptr);
 }
 
 void SDLRenderTarget::renderCreaturesImage(creaturesImage& img, unsigned int frame, int x, int y, RenderOptions options) {
@@ -886,6 +989,10 @@ RenderTarget* SDLBackend::getMainRenderTarget() {
 std::shared_ptr<RenderTarget> SDLBackend::newRenderTarget(int32_t w, int32_t h) {
 	SDL_Texture* texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_UNKNOWN, SDL_TEXTUREACCESS_TARGET, w, h);
 	assert(texture);
+	// (the shader trial: a sharper zoom that needs none, on any renderer)
+	static const bool sharp = devenv("OPENC2E_SHARP_ZOOM") != nullptr;
+	if (sharp)
+		SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_PIXELART);
 
 	auto newtarget = std::make_shared<SDLRenderTarget>(this);
 	newtarget->texture = texture;
@@ -1113,6 +1220,17 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 		ImGui::NewFrame();
 		ImGui_ImplSDL3_Openc2eKeepOnOneDisplay(); // (macOS only)
 
+		// (the trial's snow: how deep it lies now, told to its shaders once a frame)
+		if (g_shaders.on && g_shaders.snow + g_shaders.autumn > 0)
+			for (int i = 0; i < 4; i++) {
+				const ShaderParams p{{}, {}, {0, i == 3 ? 0.0f : g_shaders.snow, i == 1 ? 1.0f : 0.0f, 0}, {g_shaders.autumn, i >= 2 ? 1.0f : 0.0f, 0, 0}};
+				SDL_SetGPURenderStateFragmentUniforms(snow_states[i], 0, &p, sizeof p);
+			}
+		// developer aid: OPENC2E_SHADER_TIME=N prints, every N frames, how long
+		// a frame takes to work out and draw, waiting for the graphics card to
+		// finish it (by reading one pixel back)
+		static const int timed = devenv("OPENC2E_SHADER_TIME") ? std::max(1, atoi(devenv("OPENC2E_SHADER_TIME"))) : 0;
+		const Uint64 frameFrom = timed ? SDL_GetTicksNS() : 0;
 		bool result = update_callback();
 		if (should_quit || !result) {
 			break;
@@ -1232,6 +1350,19 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 				fmt::print("* Screenshot saved: {}\n", pending_screenshot);
 			}
 			pending_screenshot.clear();
+		}
+
+		if (timed) {
+			static std::vector<float> took;
+			SDL_SetRenderTarget(renderer, nullptr);
+			const SDL_Rect one{0, 0, 1, 1};
+			SDL_DestroySurface(SDL_RenderReadPixels(renderer, &one));
+			took.push_back((SDL_GetTicksNS() - frameFrom) / 1e6f);
+			if ((int)took.size() >= timed) {
+				std::sort(took.begin(), took.end());
+				fmt::print("* SHADER TIME {} frames: middle {:.2f} ms, fastest tenth {:.2f}, slowest tenth {:.2f}\n", took.size(), took[took.size() / 2], took[took.size() / 10], took[took.size() * 9 / 10]);
+				took.clear();
+			}
 		}
 
 		// (Help > Record a Clip: ClipRecorder.h)

@@ -51,6 +51,19 @@ struct RenderOptions {
 	int overridden_drawheight;
 };
 
+// The shader trial (branch shaders, 2027-01-01; off unless OPENC2E_SHADER or
+// OPENC2E_SHADER_SNOW/AUTUMN is set, in developer builds). The engine says what is
+// being drawn, and the backend draws it through a shader if it runs them.
+struct ShaderTrial {
+	bool on = false; // the backend runs shaders (the SDL GPU renderer, its shaders loaded, the map given)
+	int effect = 0; // over the whole world's picture (shaders/world.frag)
+	float strength = 1.0f, more = 0.0f;
+	float viewx = 0, viewy = 0, zoom = 1, seconds = 0, dark = 0;
+	float snow = 0, autumn = 0; // how much snow lies, how far the leaves have turned (0-1)
+	int snowOn = 0; // drawn now: 0 nothing it lies on, 1 an object, 2 the background, 3 a plant, 4 a waterfall
+};
+inline ShaderTrial g_shaders;
+
 class RenderTarget {
   public:
 	virtual void renderTexture(const Texture& tex, Rect2i src, Rect2f dest, RenderOptions options = {}) = 0;
@@ -61,6 +74,8 @@ class RenderTarget {
 	}
 	virtual void renderLine(float x1, float y1, float x2, float y2, Color color) = 0;
 	virtual void blitRenderTarget(RenderTarget* src, Rect2f dest) = 0;
+	// the same, through the trial's world shader where there is one
+	virtual void blitShaded(RenderTarget* src, Rect2f dest) { blitRenderTarget(src, dest); }
 	// part of another target (from, in its pixels) onto dest (the heatwave's
 	// shimmer: Weather.h); by default the whole of it, clipped to dest
 	virtual void blitRenderTargetPart(RenderTarget* src, Rect2f from, Rect2f dest) {
@@ -126,6 +141,9 @@ class Backend {
 		updateTexture(tex, Rect2i{}, image);
 		return tex;
 	}
+
+	// (the shader trial: the background's map for the shaders, rgba, a pixel a pixel)
+	virtual void setShaderMap(const Image&) {}
 
 	virtual void run(std::function<bool()> render_callback) = 0;
 	virtual void setWindowTitle(const std::string&) {}
