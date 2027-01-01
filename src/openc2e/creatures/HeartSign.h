@@ -14,6 +14,9 @@ class creaturesImage;
 
 namespace HeartSign {
 
+bool on(); // Preferences: "Mating hearts" (on by default)
+void setOn(bool on);
+
 void mated(Agent* one, Agent* other); // (Breeding.cpp)
 void reset(); // at each world load
 

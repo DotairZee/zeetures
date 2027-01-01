@@ -17,6 +17,7 @@
 #include "Engine.h"
 #include "World.h"
 #include "common/creaturesImage.h"
+#include "creatures/CreatureSpeech.h" // readPlayerSetting
 #include "creatures/SkeletalCreature.h"
 #include "imageManager.h"
 
@@ -38,6 +39,7 @@ struct Heart {
 	AgentRef mate;
 };
 std::map<int, Heart> s_hearts; // by UNID
+int s_on = -1;
 
 // # its rim, o the red, + the light on it
 using Rows = std::vector<const char*>;
@@ -101,6 +103,17 @@ std::shared_ptr<creaturesImage> pictures() {
 
 } // namespace
 
+bool on() {
+	if (s_on < 0)
+		s_on = readPlayerSetting("mating-hearts") == "0" ? 0 : 1;
+	return s_on == 1;
+}
+
+void setOn(bool o) {
+	s_on = o ? 1 : 0;
+	writePlayerSetting("mating-hearts", o ? "1" : "0");
+}
+
 int frameAt(float age) {
 	if (age < 0 || age >= LASTS)
 		return -1;
@@ -134,10 +147,11 @@ float apart(float dx, float dy, int side) {
 
 void reset() {
 	s_hearts.clear();
+	s_on = -1;
 }
 
 bool shown(Agent* a, std::shared_ptr<creaturesImage>& picture, unsigned int& frame) {
-	if (s_hearts.empty())
+	if (s_hearts.empty() || !on())
 		return false;
 	auto it = s_hearts.find(a->getUNID());
 	if (it == s_hearts.end())

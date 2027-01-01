@@ -41,5 +41,9 @@ enum Mode { OFF = 0,
 	EVERY = 2 };
 Mode mode();
 void setMode(Mode m);
+// Preferences: "Signs over creatures": the hiveminds' (HiveSign.h) and the
+// hearts (HeartSign.h), all at once
+bool signsOn();
+void setSignsOn(bool on);
 
 } // namespace Thoughts

@@ -27,6 +27,7 @@
 #include "creatures/KindSounds.h"
 #include "creatures/Nursing.h"
 #include "creatures/Flight.h"
+#include "creatures/HeartSign.h"
 #include "creatures/HiveSign.h"
 #include "creatures/HandHolding.h"
 #include "creatures/Hopping.h"
@@ -3237,13 +3238,28 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
 			}
-			// (HiveSign.h; owner, 2026-12-24: on by default)
+			// (HiveSign.h, HeartSign.h; owner, 2026-12-24: on by default;
+			// 2027-01-01: one switch for all such signs, and one for each)
 			{
+				bool all = Thoughts::signsOn();
+				if (ImGui::Checkbox("Signs over creatures", &all))
+					Thoughts::setSignsOn(all);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Small signs over creatures' heads. Unticked, none of those below are shown.");
+				ImGui::BeginDisabled(!all);
+				ImGui::Indent();
 				bool signs = HiveSign::on();
-				if (ImGui::Checkbox("Signs over hiveminds", &signs))
+				if (ImGui::Checkbox("Hiveminds", &signs))
 					HiveSign::setOn(signs);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.");
+				bool hearts = HeartSign::on();
+				if (ImGui::Checkbox("Mating hearts", &hearts))
+					HeartSign::setOn(hearts);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.");
+				ImGui::Unindent();
+				ImGui::EndDisabled();
 			}
 			ImGui::SeparatorText("Creature's View");
 			int b = EyeViewBlinking();

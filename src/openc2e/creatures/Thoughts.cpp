@@ -243,6 +243,18 @@ void setMode(Mode m) {
 	writePlayerSetting("thought-bubbles", std::to_string((int)m));
 }
 
+static int s_signs = -1;
+bool signsOn() {
+	if (s_signs < 0)
+		s_signs = readPlayerSetting("creature-signs") == "0" ? 0 : 1;
+	return s_signs == 1;
+}
+
+void setSignsOn(bool on) {
+	s_signs = on ? 1 : 0;
+	writePlayerSetting("creature-signs", on ? "1" : "0");
+}
+
 static void show(Agent* creature, const std::vector<std::string>& items, const std::string& key, bool dream, bool nightmare);
 
 void think(Agent* creature, const std::vector<std::string>& items, const std::string& key) {
@@ -379,6 +391,8 @@ static void drawStates(RenderTarget* surface, int adjustx, int adjusty, int wrap
 // over the head of a hivemind's member (HiveSign.h): clear of the
 // selected one's halo, a sleeper's Zs and the stars of one out cold.
 static void drawSigns(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip, Agent* only, bool hearts) {
+	if (!signsOn())
+		return;
 	for (Agent* a : world.creaturesNow()) {
 		std::shared_ptr<creaturesImage> picture;
 		unsigned int frame = 0;

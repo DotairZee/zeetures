@@ -23,7 +23,7 @@ class creaturesImage;
 
 namespace HiveSign {
 
-bool on(); // Preferences: "Signs over hiveminds" (on by default)
+bool on(); // Preferences: "Hiveminds", under "Signs over creatures" (on by default)
 void setOn(bool on);
 
 void tick(); // each world tick: who is in which hive
