@@ -13058,8 +13058,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} عند العضو {2} النسيج {3} الموضع {4}  (العتبة {5}، الكسب {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} من العضو {2} النسيج {3} الموضع {4}  (العتبة {5}، المعدل {6}، الكسب {7})
-body part {1#} breed {2}  (species {3})
-	جزء الجسم {1} السلالة {2}  (النوع {3})
+body part {1#} breed {2}  ({3})
+	جزء الجسم {1} السلالة {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	المنبه {1}  (الأهمية {2}، الشدة {3})
 action {1#}, drive {2#}, level {3#}

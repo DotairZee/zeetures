@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} a organo {2} tessuto {3} locus {4}  (soglia {5}, guadagno {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} da organo {2} tessuto {3} locus {4}  (soglia {5}, ritmo {6}, guadagno {7})
-body part {1#} breed {2}  (species {3})
-	parte del corpo {1} razza {2}  (specie {3})
+body part {1#} breed {2}  ({3})
+	parte del corpo {1} razza {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	stimolo {1}  (importanza {2}, intensità {3})
 action {1#}, drive {2#}, level {3#}

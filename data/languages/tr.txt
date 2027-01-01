@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1}: organ {2} doku {3} lokus {4}  (eşik {5}, kazanç {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} kaynağı: organ {2} doku {3} lokus {4}  (eşik {5}, hız {6}, kazanç {7})
-body part {1#} breed {2}  (species {3})
-	vücut parçası {1}, ırk {2}  (tür {3})
+body part {1#} breed {2}  ({3})
+	vücut parçası {1}, ırk {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	uyaran {1}  (önem {2}, şiddet {3})
 action {1#}, drive {2#}, level {3#}

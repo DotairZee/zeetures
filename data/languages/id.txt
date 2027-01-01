@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} di organ {2} jaringan {3} lokus {4}  (ambang {5}, penguatan {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} dari organ {2} jaringan {3} lokus {4}  (ambang {5}, laju {6}, penguatan {7})
-body part {1#} breed {2}  (species {3})
-	bagian tubuh {1} ras {2}  (spesies {3})
+body part {1#} breed {2}  ({3})
+	bagian tubuh {1} ras {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	rangsangan {1}  (kepentingan {2}, intensitas {3})
 action {1#}, drive {2#}, level {3#}

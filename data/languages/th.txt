@@ -13053,8 +13053,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} ที่​อวัยวะ {2} เนื้อเยื่อ {3} ตำแหน่ง {4}  (เกณฑ์ {5} อัตรา​ขยาย {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} จาก​อวัยวะ {2} เนื้อเยื่อ {3} ตำแหน่ง {4}  (เกณฑ์ {5} อัตรา {6} อัตรา​ขยาย {7})
-body part {1#} breed {2}  (species {3})
-	ชิ้น​ส่วน {1} สาย​พันธุ์ {2}  (เผ่า {3})
+body part {1#} breed {2}  ({3})
+	ชิ้น​ส่วน {1} สาย​พันธุ์ {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	สิ่ง​เร้า {1}  (ความ​สำคัญ {2} ความ​แรง {3})
 action {1#}, drive {2#}, level {3#}

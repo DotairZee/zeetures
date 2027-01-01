@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} tại cơ quan {2} mô {3} locus {4}  (ngưỡng {5}, khuếch đại {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} từ cơ quan {2} mô {3} locus {4}  (ngưỡng {5}, tốc độ {6}, khuếch đại {7})
-body part {1#} breed {2}  (species {3})
-	bộ phận cơ thể {1} giống {2}  (loài {3})
+body part {1#} breed {2}  ({3})
+	bộ phận cơ thể {1} giống {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	kích thích {1}  (mức quan trọng {2}, cường độ {3})
 action {1#}, drive {2#}, level {3#}

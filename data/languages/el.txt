@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} στο όργανο {2} ιστός {3} θέση {4}  (κατώφλι {5}, απολαβή {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} από το όργανο {2} ιστός {3} θέση {4}  (κατώφλι {5}, ρυθμός {6}, απολαβή {7})
-body part {1#} breed {2}  (species {3})
-	μέρος σώματος {1} φυλή {2}  (είδος {3})
+body part {1#} breed {2}  ({3})
+	μέρος σώματος {1} φυλή {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	ερέθισμα {1}  (σημασία {2}, ένταση {3})
 action {1#}, drive {2#}, level {3#}

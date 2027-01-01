@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1}, kohde: elin {2}, kudos {3}, lokus {4}  (kynnys {5}, vahvistus {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1}, lähde: elin {2}, kudos {3}, lokus {4}  (kynnys {5}, nopeus {6}, vahvistus {7})
-body part {1#} breed {2}  (species {3})
-	ruumiinosa {1}, rotu {2}  (laji {3})
+body part {1#} breed {2}  ({3})
+	ruumiinosa {1}, rotu {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	ärsyke {1}  (merkitys {2}, voimakkuus {3})
 action {1#}, drive {2#}, level {3#}

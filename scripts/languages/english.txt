@@ -6661,7 +6661,7 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 {1} -> {2}  (rate {3#})
 {1} at organ {2#} tissue {3#} locus {4#}  (threshold {5#}, gain {6#})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
-body part {1#} breed {2}  (species {3})
+body part {1#} breed {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 action {1#}, drive {2#}, level {3#}
 clock rate {1#}, life force {2#}, damage rate {3#}

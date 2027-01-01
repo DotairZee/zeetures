@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} bij orgaan {2} weefsel {3} locus {4}  (drempel {5}, versterking {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} uit orgaan {2} weefsel {3} locus {4}  (drempel {5}, snelheid {6}, versterking {7})
-body part {1#} breed {2}  (species {3})
-	lichaamsdeel {1} ras {2}  (soort {3})
+body part {1#} breed {2}  ({3})
+	lichaamsdeel {1} ras {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	prikkel {1}  (betekenis {2}, intensiteit {3})
 action {1#}, drive {2#}, level {3#}

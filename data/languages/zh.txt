@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1}：器官{2} 组织{3} 位点{4}（阈值{5}，增益{6}）
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1}：来自器官{2} 组织{3} 位点{4}（阈值{5}，速率{6}，增益{7}）
-body part {1#} breed {2}  (species {3})
-	部位{1} 品种{2}（种族{3}）
+body part {1#} breed {2}  ({3})
+	部位{1} 品种{2}（{3}）
 stimulus {1#}  (significance {2#}, intensity {3#})
 	刺激{1}（重要性{2}，强度{3}）
 action {1#}, drive {2#}, level {3#}

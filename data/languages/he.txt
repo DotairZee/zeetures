@@ -13058,8 +13058,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} באיבר {2} רקמה {3} לוקוס {4}  (סף {5}, הגבר {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} מאיבר {2} רקמה {3} לוקוס {4}  (סף {5}, קצב {6}, הגבר {7})
-body part {1#} breed {2}  (species {3})
-	חלק גוף {1} גזע {2}  (סוג {3})
+body part {1#} breed {2}  ({3})
+	חלק גוף {1} גזע {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	גירוי {1}  (משמעות {2}, עוצמה {3})
 action {1#}, drive {2#}, level {3#}

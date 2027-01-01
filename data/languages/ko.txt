@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1}, 위치: 장기 {2} 조직 {3} 좌위 {4}  (임계값 {5}, 증폭 {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1}, 출처: 장기 {2} 조직 {3} 좌위 {4}  (임계값 {5}, 속도 {6}, 증폭 {7})
-body part {1#} breed {2}  (species {3})
-	신체 부위 {1} 품종 {2}  (종족 {3})
+body part {1#} breed {2}  ({3})
+	신체 부위 {1} 품종 {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	자극 {1}  (중요도 {2}, 세기 {3})
 action {1#}, drive {2#}, level {3#}

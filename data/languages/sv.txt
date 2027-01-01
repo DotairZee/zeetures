@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} vid organ {2} vävnad {3} lokus {4}  (tröskel {5}, förstärkning {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} från organ {2} vävnad {3} lokus {4}  (tröskel {5}, takt {6}, förstärkning {7})
-body part {1#} breed {2}  (species {3})
-	kroppsdel {1} ras {2}  (art {3})
+body part {1#} breed {2}  ({3})
+	kroppsdel {1} ras {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	stimulus {1}  (betydelse {2}, intensitet {3})
 action {1#}, drive {2#}, level {3#}

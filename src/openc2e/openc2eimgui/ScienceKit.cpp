@@ -241,8 +241,12 @@ std::string KitGeneSummary(gene* g) {
 		return fmt::format("{} from organ {} tissue {} locus {}  (threshold {}, rate {}, gain {})", chemName(e->chemical), (int)e->organ, (int)e->tissue, (int)e->locus, (int)e->threshold, (int)e->rate, (int)e->gain);
 	if (auto* ic = dynamic_cast<bioInitialConcentrationGene*>(g))
 		return fmt::format("{} {}", (int)ic->quantity, chemName(ic->chemical));
-	if (auto* a = dynamic_cast<creatureAppearanceGene*>(g))
-		return fmt::format("body part {} breed {}  (species {})", (int)a->part, breedSlotName(geneBreedSlot(a->species, a->variant)), geneBreedSpecies(a->species));
+	if (auto* a = dynamic_cast<creatureAppearanceGene*>(g)) {
+		// (whose part it is in a word, not its number: owner, 2027-01-01, for
+		// late, who met an ettin with a norn's legs)
+		static const char* const kinds[] = {"norn", "grendel", "ettin", "geat"};
+		return fmt::format("body part {} breed {}  ({})", (int)a->part, breedSlotName(geneBreedSlot(a->species, a->variant)), kinds[geneBreedSpecies(a->species)]);
+	}
 	if (auto* s = dynamic_cast<creatureStimulusGene*>(g))
 		return fmt::format("stimulus {}  (significance {}, intensity {})", (int)s->stim, (int)s->significance, (int)s->intensity);
 	if (auto* in = dynamic_cast<creatureInstinctGene*>(g))

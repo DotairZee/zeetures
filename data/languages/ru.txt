@@ -13057,8 +13057,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} в органе {2}, ткань {3}, локус {4}  (порог {5}, усиление {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} из органа {2}, ткань {3}, локус {4}  (порог {5}, скорость {6}, усиление {7})
-body part {1#} breed {2}  (species {3})
-	часть тела {1}, порода {2}  (вид {3})
+body part {1#} breed {2}  ({3})
+	часть тела {1}, порода {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	стимул {1}  (значимость {2}, сила {3})
 action {1#}, drive {2#}, level {3#}
