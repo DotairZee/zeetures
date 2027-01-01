@@ -3680,6 +3680,9 @@ static void DrawPreferences() {
 					"Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.");
 				effect("Sharper when zoomed in", PictureEffects::SHARP,
 					"At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.");
+				if (PictureEffects::snowMapHere())
+					effect("Snow settles where it would", PictureEffects::SNOW,
+						"As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every world.");
 				ImGui::EndDisabled();
 				if (!can) {
 					ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 420);
@@ -3687,9 +3690,9 @@ static void DrawPreferences() {
 						ImGui::TextWrapped("Zeetures closed while starting these last time, so they have been left out.");
 						if (ImGui::Button("Try Again Next Time"))
 							PictureEffects::tryAgain();
-					} else if (!PictureEffects::on(PictureEffects::LEAVES) && !PictureEffects::on(PictureEffects::WATER) && !PictureEffects::on(PictureEffects::GLOW) && !PictureEffects::on(PictureEffects::SHARP)) {
+					} else if (!PictureEffects::on(PictureEffects::LEAVES) && !PictureEffects::on(PictureEffects::WATER) && !PictureEffects::on(PictureEffects::GLOW) && !PictureEffects::on(PictureEffects::SHARP) && !(PictureEffects::snowMapHere() && PictureEffects::on(PictureEffects::SNOW))) {
 						if (ImGui::Button("Turn On When Zeetures Next Starts"))
-							for (auto w : {PictureEffects::LEAVES, PictureEffects::WATER, PictureEffects::GLOW, PictureEffects::SHARP})
+							for (auto w : {PictureEffects::LEAVES, PictureEffects::WATER, PictureEffects::GLOW, PictureEffects::SHARP, PictureEffects::SNOW})
 								PictureEffects::set(w, true);
 					} else
 						ImGui::TextWrapped("They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).");

@@ -3,6 +3,7 @@
 #include "PictureEffects.h"
 
 #include "Weather.h"
+#include "common/Image.h"
 
 #include <cmath>
 #include <gtest/gtest.h>
@@ -77,4 +78,31 @@ TEST(PictureEffects, TheFrameRateHoldsItStillBetweenSteps) {
 				last = t, steps++;
 		EXPECT_EQ(steps, rate);
 	}
+}
+
+TEST(PictureEffects, TheSnowsMapSaysWhereItLiesAndHowFarOutAThingStands) {
+	Image picture;
+	picture.width = 64;
+	picture.height = 48;
+	picture.format = if_rgba32;
+	picture.data = shared_array<uint8_t>((size_t)64 * 48 * 4);
+	for (int y = 0; y < 48; y++)
+		for (int x = 0; x < 64; x++) {
+			uint8_t* p = picture.data.data() + (y * 64 + x) * 4;
+			p[0] = (uint8_t)x;
+			p[1] = (uint8_t)y;
+			p[2] = x < 32 ? 255 : 0; // (snow reaches the left half)
+			p[3] = 255;
+		}
+	const SnowMap s = readSnowMap(picture);
+	ASSERT_EQ(s.look.size(), (size_t)64 * 48 * 2);
+	EXPECT_EQ(s.look[(5 * 64 + 7) * 2], 7);
+	EXPECT_EQ(s.look[(5 * 64 + 7) * 2 + 1], 5);
+	EXPECT_EQ(s.exposed(0, 0, 32, 40), 4);
+	EXPECT_EQ(s.exposed(32, 0, 64, 40), 0);
+	EXPECT_EQ(s.exposed(16, 0, 48, 40), 2);
+	EXPECT_EQ(s.exposed(64, 0, 96, 40), 4); // (the world is round)
+	EXPECT_EQ(s.exposed(-32, 0, 0, 40), 0);
+	EXPECT_EQ(s.exposed(0, 200, 32, 240), 0); // (below the map)
+	EXPECT_EQ(SnowMap{}.exposed(0, 0, 10, 10), 0);
 }

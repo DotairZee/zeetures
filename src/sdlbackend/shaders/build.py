@@ -12,7 +12,7 @@ change to a .frag or .glsl file.
 import os, pathlib, re, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-SHADERS = ["leaves", "shine", "spread", "finish", "enlarge", "sharpen"]
+SHADERS = ["seasons", "shine", "spread", "finish", "enlarge", "sharpen"]
 if os.environ.get("ZT_SHADER_TOOLS"):
     os.environ["PATH"] = os.environ["ZT_SHADER_TOOLS"] + os.pathsep + os.environ["PATH"]
 

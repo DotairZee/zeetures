@@ -17,7 +17,7 @@
 // How it works (the engine's half: PictureEffects.h). SDL's GPU renderer
 // draws everything the other renderers do, and lets a shader of our own stand
 // in for its own for some of it (SDL 3.4). So nothing else of the drawing
-// changes: leaves.frag stands in for the background and the plants, and
+// changes: seasons.frag stands in for the background and what stands in it, and
 // finish.frag for the last copy of the world's picture to the window, with
 // shine.frag and spread.frag making the glow it adds, on small copies. Zoomed
 // in, that copy is made at the world's own size instead, and enlarge.frag and
@@ -74,18 +74,19 @@ struct ViewParams {
 struct SDLEffects {
 	SDL_Renderer* renderer;
 	SDL_GPUDevice* device;
-	SDL_GPUShader *leaves = nullptr, *shine = nullptr, *spread = nullptr, *finish = nullptr, *enlarge = nullptr, *sharpen = nullptr;
+	SDL_GPUShader *seasons = nullptr, *shine = nullptr, *spread = nullptr, *finish = nullptr, *enlarge = nullptr, *sharpen = nullptr;
 	SDL_GPUSampler *clamped = nullptr, *round = nullptr; // (both blended; the second repeats across, as the world does)
 	SDL_Texture* map = nullptr;
+	SDL_GPUTexture* snow = nullptr; // where it lies on the background: not one of the renderer's own, whose kinds have four bytes a pixel
 	SDL_Texture *nearBy[2] = {}, *farOff[2] = {}; // the glow, at a quarter and a sixteenth of the view's size
 	int glowW = 0, glowH = 0;
 	SDL_Texture *finished = nullptr, *enlarged = nullptr; // zoomed in: the finished picture at the world's size, and at the window's
-	SDL_GPURenderState* leafStates[2] = {}; // the background's, and objects'
+	SDL_GPURenderState* seasonStates[17] = {}; // the background's, and objects': by how far out in the snow they stand (0-4), then those with leaves, then plants; and a piece of the background
 	SDL_GPURenderState *shineState = nullptr, *finishState = nullptr, *spreadStates[4] = {}, *enlargeState = nullptr, *sharpenState = nullptr;
 
 	// (before the renderer, whose device they are)
 	~SDLEffects() {
-		for (auto& s : leafStates)
+		for (auto& s : seasonStates)
 			drop(s);
 		for (auto& s : spreadStates)
 			drop(s);
@@ -95,7 +96,9 @@ struct SDLEffects {
 		drop(sharpenState);
 		for (auto* t : {&map, &nearBy[0], &nearBy[1], &farOff[0], &farOff[1], &finished, &enlarged})
 			drop(*t);
-		for (auto* s : {leaves, shine, spread, finish, enlarge, sharpen})
+		if (snow)
+			SDL_ReleaseGPUTexture(device, snow);
+		for (auto* s : {seasons, shine, spread, finish, enlarge, sharpen})
 			if (s)
 				SDL_ReleaseGPUShader(device, s);
 		for (auto* s : {clamped, round})
@@ -106,10 +109,12 @@ struct SDLEffects {
 	static SDL_GPUTexture* textureOf(SDL_Texture* t) {
 		return (SDL_GPUTexture*)SDL_GetPointerProperty(SDL_GetTextureProperties(t), SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER, nullptr);
 	}
-	SDL_GPURenderState* state(SDL_GPUShader* shader, std::initializer_list<SDL_Texture*> with) {
+	SDL_GPURenderState* state(SDL_GPUShader* shader, std::initializer_list<SDL_Texture*> with, SDL_GPUTexture* last = nullptr) {
 		std::vector<SDL_GPUTextureSamplerBinding> b;
 		for (SDL_Texture* t : with)
 			b.push_back({textureOf(t), t == map ? round : clamped});
+		if (last)
+			b.push_back({last, clamped});
 		SDL_GPURenderStateCreateInfo ci{};
 		ci.fragment_shader = shader;
 		ci.num_sampler_bindings = (int)b.size();
@@ -126,15 +131,20 @@ struct SDLEffects {
 			SDL_DestroyTexture(t);
 		t = nullptr;
 	}
+	bool remakeSeasons() {
+		bool made = true;
+		for (auto& s : seasonStates) // (with no snow about, the map stands in for its map, and is not looked at)
+			drop(s), s = state(seasons, {map}, snow ? snow : textureOf(map)), made = made && s;
+		return made;
+	}
 	// what stands on the map or the glow's pictures is made again with them
 	bool remakeStates() {
-		for (auto& s : leafStates)
-			drop(s), s = state(leaves, {map});
+		const bool made = remakeSeasons();
 		drop(shineState);
 		drop(finishState);
 		shineState = state(shine, {map});
 		finishState = nearBy[0] ? state(finish, {map, nearBy[0], farOff[0]}) : state(finish, {map, map, map});
-		return leafStates[0] && leafStates[1] && shineState && finishState;
+		return made && shineState && finishState;
 	}
 	// a picture to draw into of this size, kept until another is asked for
 	bool picture(SDL_Texture*& t, int w, int h) {
@@ -198,7 +208,7 @@ SDL_Renderer* SDLBackend::createEffectsRenderer() {
 	auto e = std::make_shared<SDLEffects>();
 	e->renderer = r;
 	e->device = SDL_GetGPURendererDevice(r);
-	e->leaves = makeShader(e->device, CODE(leaves, 2));
+	e->seasons = makeShader(e->device, CODE(seasons, 3));
 	e->shine = makeShader(e->device, CODE(shine, 2));
 	e->spread = makeShader(e->device, CODE(spread, 1));
 	e->finish = makeShader(e->device, CODE(finish, 4));
@@ -214,7 +224,7 @@ SDL_Renderer* SDLBackend::createEffectsRenderer() {
 		e->enlargeState = e->state(e->enlarge, {});
 		e->sharpenState = e->state(e->sharpen, {});
 	}
-	if (!e->leaves || !e->shine || !e->spread || !e->finish || !e->enlargeState || !e->sharpenState || !e->clamped || !e->round) {
+	if (!e->seasons || !e->shine || !e->spread || !e->finish || !e->enlargeState || !e->sharpenState || !e->clamped || !e->round) {
 		fmt::print("* Picture effects: none here, {} refused a shader ({})\n", SDL_GetGPUDeviceDriver(e->device), SDL_GetError());
 		e.reset();
 		SDL_DestroyRenderer(r);
@@ -245,22 +255,81 @@ void SDLBackend::setEffectsMap(const Image& map) {
 	SDL_UpdateTexture(effects->map, nullptr, map.data.data(), map.width * 4);
 }
 
+void SDLBackend::setSnowMap(int w, int h, const uint8_t* look) {
+	if (!effects || !effects->map)
+		return;
+	SDL_GPUDevice* device = effects->device;
+	SDL_GPUTexture* fresh = nullptr;
+	if (look) {
+		SDL_GPUTextureCreateInfo ti{};
+		ti.type = SDL_GPU_TEXTURETYPE_2D;
+		ti.format = SDL_GPU_TEXTUREFORMAT_R8G8_UNORM;
+		ti.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+		ti.width = (Uint32)w;
+		ti.height = (Uint32)h;
+		ti.layer_count_or_depth = ti.num_levels = 1;
+		SDL_GPUTransferBufferCreateInfo bi{};
+		bi.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+		bi.size = (Uint32)w * h * 2;
+		fresh = SDL_CreateGPUTexture(device, &ti);
+		SDL_GPUTransferBuffer* buffer = fresh ? SDL_CreateGPUTransferBuffer(device, &bi) : nullptr;
+		void* to = buffer ? SDL_MapGPUTransferBuffer(device, buffer, false) : nullptr;
+		SDL_GPUCommandBuffer* commands = to ? SDL_AcquireGPUCommandBuffer(device) : nullptr;
+		if (to) {
+			SDL_memcpy(to, look, bi.size);
+			SDL_UnmapGPUTransferBuffer(device, buffer);
+		}
+		if (commands) {
+			SDL_GPUCopyPass* pass = SDL_BeginGPUCopyPass(commands);
+			const SDL_GPUTextureTransferInfo from{buffer, 0, (Uint32)w, (Uint32)h};
+			SDL_GPUTextureRegion region{};
+			region.texture = fresh;
+			region.w = (Uint32)w;
+			region.h = (Uint32)h;
+			region.d = 1;
+			SDL_UploadToGPUTexture(pass, &from, &region, false);
+			SDL_EndGPUCopyPass(pass);
+			SDL_SubmitGPUCommandBuffer(commands);
+		} else {
+			fmt::print("* Picture effects: no snow on the background ({})\n", SDL_GetError());
+			if (fresh)
+				SDL_ReleaseGPUTexture(device, fresh);
+			fresh = nullptr;
+		}
+		if (buffer)
+			SDL_ReleaseGPUTransferBuffer(device, buffer);
+	}
+	SDL_GPUTexture* was = effects->snow;
+	effects->snow = fresh;
+	effects->remakeSeasons();
+	if (was)
+		SDL_ReleaseGPUTexture(device, was);
+}
+
 // once a frame, before anything is drawn with them
 void SDLBackend::effectsFrame() {
-	if (!effects || !effects->leafStates[0] || g_effects.leaves <= 0)
+	if (!effects || (g_effects.leaves <= 0 && g_effects.snow <= 0))
 		return;
-	for (int i = 0; i < 2; i++) {
-		const float how[4] = {g_effects.leaves, g_effects.browned, i == 0 ? 1.0f : 0.0f, 0};
-		SDL_SetGPURenderStateFragmentUniforms(effects->leafStates[i], 0, how, sizeof how);
+	for (int i = 0; i < 16; i++) { // (the last, as each piece is drawn)
+		const float deep = !effects->snow ? 0 : i == 0 ? g_effects.snow : g_effects.snow * (float)((i - 1) % 5) / 4;
+		const float how[8] = {g_effects.leaves, g_effects.browned, i == 0 ? 1.0f : 0.0f, i == 0 ? 1.0f : (float)((i - 1) / 5), deep, 0, 0, 0};
+		if (effects->seasonStates[i])
+			SDL_SetGPURenderStateFragmentUniforms(effects->seasonStates[i], 0, how, sizeof how);
 	}
 }
 
-bool SDLBackend::leavesShader(bool begin) {
+bool SDLBackend::seasonsShader(bool begin) {
 	if (!begin)
 		return SDL_SetGPURenderState(renderer, nullptr);
-	if (!effects || !g_effects.drawing || g_effects.leaves <= 0 || !effects->leafStates[g_effects.drawing - 1])
+	if (!effects || !g_effects.drawing || (g_effects.leaves <= 0 && g_effects.snow <= 0))
 		return false;
-	return SDL_SetGPURenderState(renderer, effects->leafStates[g_effects.drawing - 1]);
+	if (g_effects.drawing == 2 && g_effects.piece && effects->seasonStates[16]) {
+		const float how[8] = {g_effects.leaves, g_effects.browned, 0, (float)g_effects.greens, effects->snow ? (g_effects.piece == 1 ? g_effects.snow : g_effects.snow * g_effects.exposed / 4) : 0, g_effects.piece == 1 ? 1.0f : 0.25f, g_effects.piecex, g_effects.piecey};
+		SDL_SetGPURenderStateFragmentUniforms(effects->seasonStates[16], 0, how, sizeof how);
+		return SDL_SetGPURenderState(renderer, effects->seasonStates[16]);
+	}
+	SDL_GPURenderState* s = effects->seasonStates[g_effects.drawing == 1 ? 0 : 1 + std::clamp(g_effects.exposed, 0, 4) + g_effects.greens * 5];
+	return s && SDL_SetGPURenderState(renderer, s);
 }
 
 void SDLRenderTarget::blitFinished(RenderTarget* s, Rect2f dest) {
@@ -338,7 +407,8 @@ struct SDLEffects {};
 SDL_Renderer* SDLBackend::createEffectsRenderer() { return nullptr; }
 void SDLBackend::setEffectsMap(const Image&) {}
 void SDLBackend::effectsFrame() {}
-bool SDLBackend::leavesShader(bool) { return false; }
+void SDLBackend::setSnowMap(int, int, const uint8_t*) {}
+bool SDLBackend::seasonsShader(bool) { return false; }
 void SDLRenderTarget::blitFinished(RenderTarget* s, Rect2f dest) { blitRenderTarget(s, dest); }
 
 #endif
