@@ -692,6 +692,11 @@ std::string optionWhy(const MindView::Option& op) {
 		why = fmt::format("{}; slapped for it {} time{}", why, op.slaps, op.slaps == 1 ? "" : "s");
 	else if (op.pats)
 		why = fmt::format("{}; tickled for it {} time{}", why, op.pats, op.pats == 1 ? "" : "s");
+	// (how the numbers are: HomeostatMind, sideOf)
+	if (op.side == 0)
+		why += "; they are outnumbered";
+	else if (op.side == 2)
+		why += "; they have friends by them";
 	return why;
 }
 
@@ -978,6 +983,25 @@ void LearnedPage(const MindView& v) {
 				}
 				if (ch2.empty())
 					tip += "  changes nothing they can tell";
+				// and how it goes by the numbers there
+				for (int side = 0; who.empty() && side < 3; side++)
+					for (auto& sd : v.sided) {
+						if (sd.side != side || sd.category != cat || sd.decision != l->decision || sd.count == 0)
+							continue;
+						static const char* const WHEN[] = {"When outnumbered", "When even", "With friends near"};
+						std::vector<std::pair<float, int>> most;
+						for (int k = 0; k < 17; k++)
+							if (std::fabs(sd.delta[k]) > 0.01f)
+								most.push_back({std::fabs(sd.delta[k]), k});
+						std::sort(most.rbegin(), most.rend());
+						if (tip.back() != '\n')
+							tip += "\n";
+						tip += fmt::format("{} ({} time{}):\n", WHEN[side], sd.count, sd.count == 1 ? "" : "s");
+						for (size_t k = 0; k < most.size() && k < 3; k++)
+							tip += fmt::format("  {} {} by {:.0f}%\n", sd.delta[most[k].second] < 0 ? "eases" : "raises", NEED_NAMES[most[k].second], most[k].first * 100);
+						if (most.empty())
+							tip += "  changes nothing they can tell\n";
+					}
 				ImGuiUtils::SetTooltip("%s", tip.c_str());
 			}
 		}

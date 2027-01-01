@@ -649,6 +649,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/MindFlightTest.cpp
 	src/openc2e/tests/SwimPhysicsTest.cpp
 	src/openc2e/tests/MindWaterTest.cpp
+	src/openc2e/tests/MindSidesTest.cpp
 	src/openc2e/tests/CobScriptTest.cpp
 	src/openc2e/tests/AttFileTest.cpp
 	src/openc2e/tests/TextWrapTest.cpp

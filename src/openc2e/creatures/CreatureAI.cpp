@@ -1994,6 +1994,8 @@ MindPerception oldCreature::buildPerception() {
 	p.female = female;
 	p.genus = (int)genus;
 	p.machineMinder = Nature::way(this, Nature::MACHINE_MINDER);
+	static const bool noSides = devenv("OPENC2E_NO_SIDES") != nullptr; // (to compare)
+	p.companySense = noSides ? 0.0f : Nature::way(this, Nature::COMPANY_SENSE);
 	p.breedsWith = Interbreeding::partners((int)genus);
 	unsigned int ndrives = (engine.version == 1) ? 16 : 17;
 	for (unsigned int i = 0; i < ndrives; i++)

@@ -490,6 +490,19 @@ struct Params {
 	// defending a friend (addDefend): worth defendWant, less as its own most
 	// pressing need grows
 	float defendWant = 0.10f;
+	// Sides (the owner's go-ahead, 2027-01-01, from a player's idea: "how a
+	// creature behaves would be influenced ... by the social dynamics of those
+	// around it"): what comes of an act on another creature is remembered
+	// apart for when it is outnumbered, even, and backed (sideOf). Each record
+	// counts half after sidePrior such acts, times its gene (companySense), at
+	// most sideMost. Nothing is known from birth: a lone one learns to leave a
+	// guarded creature be only if the others do stand up for it. On its side:
+	// those it likes this much (sideFond) within sideRadius px of it; on the
+	// other's: the rest of the other's own kind within as much of the other.
+	float sidePrior = 2.0f, sideMost = 0.9f, sideFond = 0.25f, sideRadius = 250.0f;
+	// A blow from the one it hit, or from one that was by then, within this
+	// many mind ticks is for the hit, not for what it is doing by now
+	unsigned int payBackTicks = 20;
 	// (phase 5) a defence by a rule (a servant for its master, a guardian
 	// for the young: MindPerception::defendWeight w): worth defendWant x
 	// (1 + w), and its own fear of the foe holds it back only from
@@ -1051,6 +1064,7 @@ struct Candidate {
 	std::string urge; // following or avoiding a scent (pheromones.txt): which, for logging
 	AgentRef target; // a particular creature this acts on (individuals), or none
 	std::string who; // its moniker
+	int side = -1; // whose side the numbers are on (sideOf), for an act on a creature
 	bool food = false; // heading for a remembered food place
 	bool forage = false; // searching for food
 	bool escape = false; // getting out of water
@@ -1536,6 +1550,7 @@ class HomeostatMind : public CreatureMind {
 			if (c.told)
 				o.want = 0.0f; // (it is all the hand's word)
 			o.toldTo = c.toldPull > 0.0f;
+			o.side = c.side;
 			v.options.push_back(o);
 		}
 		auto lesson = [&](int category, int decision, const std::string& who, const Expectation& e) {
@@ -1561,6 +1576,12 @@ class HomeostatMind : public CreatureMind {
 			for (auto& [decision, e] : byDecision)
 				if (e.count > 0)
 					lesson(-2, decision, who, e);
+		for (auto& [key, e] : bySide) {
+			MindView::Sided sd;
+			sd.category = key / 256 - 1, sd.decision = key / 4 % 64, sd.side = key % 4, sd.count = e.count;
+			std::copy_n(e.delta.begin(), std::min<size_t>(NUM_DRIVES, 17), sd.delta.begin());
+			v.sided.push_back(sd);
+		}
 		// where it has been: the place map's cells, with the time it was last
 		// in the wider stretch around each
 		for (auto& [cell, edges] : placeMap) {
@@ -1934,18 +1955,22 @@ class HomeostatMind : public CreatureMind {
 		}
 
 		const bool late = (p.handPat || p.handSlap) && touchIsLate(p.tick);
-		std::array<float, NUM_DRIVES> touchDid{};
+		std::array<float, NUM_DRIVES> touchDid{}, backDid{};
+		bool paidBack = false;
 		for (auto& s : p.stimuli) {
 			stimuliSeen++;
 			const bool lateTouch = late && s.numbered && (s.id == 1 || s.id == 3);
+			const bool back = !lateTouch && paysBack(p, s);
+			paidBack |= back;
 			for (int k = 0; k < 4; k++) {
 				int c = s.feltChem[k];
 				float amt = s.feltAmount[k] / 255.0f;
-				if (lateTouch) {
+				if (lateTouch || back) {
+					auto& did = lateTouch ? touchDid : backDid;
 					if (c >= prm.driveIncreaseChem && c < prm.driveIncreaseChem + NUM_DRIVES)
-						touchDid[c - prm.driveIncreaseChem] += amt;
+						did[c - prm.driveIncreaseChem] += amt;
 					else if (c >= prm.driveDecreaseChem && c < prm.driveDecreaseChem + NUM_DRIVES)
-						touchDid[c - prm.driveDecreaseChem] -= amt;
+						did[c - prm.driveDecreaseChem] -= amt;
 				} else if (c >= prm.driveIncreaseChem && c < prm.driveIncreaseChem + NUM_DRIVES) {
 					felt[c - prm.driveIncreaseChem] += amt;
 					feltAny[c - prm.driveIncreaseChem] = true;
@@ -1966,6 +1991,9 @@ class HomeostatMind : public CreatureMind {
 				MIND_LOG("[homeostat] creature {} stimulus {} chems {}:{} {}:{} {}:{} {}:{}\n", p.creatureId, s.command,
 					s.chem[0], s.amount[0], s.chem[1], s.amount[1], s.chem[2], s.amount[2], s.chem[3], s.amount[3]);
 		}
+
+		if (paidBack)
+			learnPayBack(p, backDid);
 
 		if (p.handPat || p.handSlap) {
 			viewTouch = MindView::Touch();
@@ -2400,6 +2428,12 @@ class HomeostatMind : public CreatureMind {
 		if (choice.urge == "bring:incubator:drop" && p.carryingCategory == 5 && p.genus == 2) // (the genus gene: an ettin)
 			pendingHappened.push_back("special_delivery");
 		current = choice;
+		standersBy.clear();
+		if (choice.decision == prm.hitDecision && choice.side >= 0)
+			if (const SeenAgent* other = seenWho(p, choice.who))
+				for (auto& s : p.visible)
+					if (onItsSide(*other, s))
+						standersBy.push_back(s.who);
 		// (developer aid: what each flight chosen is for, and the best choice on foot)
 		if (static const bool watch = devenv("OPENC2E_WATCH_FLIGHT") != nullptr; watch && choice.fly) {
 			const Candidate* foot = nullptr;
@@ -2642,6 +2676,12 @@ class HomeostatMind : public CreatureMind {
 				if (e.pats || e.slaps)
 					s += fmt::format("touchesby {} {} {} {}\n", who, decision, e.pats, e.slaps);
 			}
+		for (auto& [key, e] : bySide) {
+			s += fmt::format("byside {} {} {} {}", key / 256 - 1, key / 4 % 64, key % 4, e.count);
+			for (float f : e.delta)
+				s += fmt::format(" {:.4g}", f);
+			s += "\n";
+		}
 		for (auto& [decision, e] : innateDefaults) {
 			s += fmt::format("innate {} {}", decision, e.prior);
 			for (float f : e.delta)
@@ -2932,6 +2972,14 @@ class HomeostatMind : public CreatureMind {
 					l >> f;
 				if (l)
 					individuals[who][decision] = e;
+			} else if (what == "byside") {
+				int category, decision, side;
+				Expectation e;
+				l >> category >> decision >> side >> e.count;
+				for (float& f : e.delta)
+					l >> f;
+				if (l && side >= OUTNUMBERED && side <= BACKED && decision >= 0 && decision < 64)
+					bySide[sideKey(category, decision, side)] = e;
 			} else if (what == "touches") {
 				// (after its "expect" line, as "lp")
 				int category, decision, pats, slaps;
@@ -3110,6 +3158,61 @@ class HomeostatMind : public CreatureMind {
 	// with an individual, the more its own record counts (weight n / (n +
 	// individualPrior)), as a prototype gives way to known examples.
 	std::map<std::string, std::map<int, Expectation>> individuals;
+	// and what acts on creatures of a kind came to when outnumbered, even, and
+	// backed (Params, sidePrior); key: ((category + 1) * 64 + decision) * 4 + side
+	enum { OUTNUMBERED, EVEN, BACKED };
+	std::map<int, Expectation> bySide;
+	static int sideKey(int category, int decision, int side) { return ((category + 1) * 64 + decision) * 4 + side; }
+	bool onItsSide(const SeenAgent& other, const SeenAgent& s) const { // (of the other's, at the other's)
+		return !s.who.empty() && s.who != other.who && s.stage >= 1 && s.affinity < prm.sideFond && s.genus == other.genus &&
+			std::hypot(wrapD(s.x - other.x), s.y - other.y) < prm.sideRadius;
+	}
+	int sideOf(const MindPerception& p, const SeenAgent& other) const {
+		int lead = 0;
+		for (auto& s : p.visible)
+			if (onItsSide(other, s))
+				lead--;
+			else if (!s.who.empty() && s.who != other.who && s.stage >= 1 && s.affinity >= prm.sideFond && std::hypot(dxTo(p, s.x), s.y - p.y) < prm.sideRadius)
+				lead++;
+		return lead < 0 ? OUTNUMBERED : lead > 0 ? BACKED : EVEN;
+	}
+	// the last creature it hit, who stood by, and how the numbers were: for
+	// what comes back of it (Params, payBackTicks)
+	struct Blow {
+		unsigned int tick = 0;
+		int category = -1, side = -1; // (-1: none)
+		std::string who;
+		std::vector<std::string> by;
+	} blow;
+	std::vector<std::string> standersBy; // (of the hit it is at)
+	bool paysBack(const MindPerception& p, const StimulusEvent& s) const {
+		if (p.companySense <= 0.0f || blow.side < 0 || p.tick > blow.tick + prm.payBackTicks || !s.source)
+			return false;
+		if (inEpisode && current.decision == prm.hitDecision && !current.who.empty())
+			return false; // (still at it: what it feels is that one's already)
+		const int pain = prm.driveIncreaseChem + PAIN, injury = prm.driveIncreaseChem + INJURY;
+		if (std::none_of(s.feltChem.begin(), s.feltChem.end(), [&](int c) { return c == pain || c == injury; }))
+			return false;
+		for (auto& a : p.visible)
+			if (!a.who.empty() && a.agent == s.source)
+				return a.who == blow.who || std::find(blow.by.begin(), blow.by.end(), a.who) != blow.by.end();
+		return false;
+	}
+	void learnPayBack(const MindPerception& p, const std::array<float, NUM_DRIVES>& did) {
+		const float rate = prm.learningRate * dazedLearning() * 1.5f * prm.ownLearning * prm.fightLearning;
+		auto learn = [&](Expectation& e) {
+			for (int i = 0; i < NUM_DRIVES; i++)
+				if (did[i] != 0.0f)
+					e.delta[i] = std::clamp(e.delta[i] + std::min(1.0f, rate * prm.driveLearning[i] * (did[i] > 0 ? prm.worseLearning : prm.betterLearning)) * did[i], -1.0f, 1.0f);
+		};
+		if (auto it = bySide.find(sideKey(blow.category, prm.hitDecision, blow.side)); it != bySide.end())
+			learn(it->second);
+		if (auto w = individuals.find(blow.who); w != individuals.end())
+			if (auto it = w->second.find(prm.hitDecision); it != w->second.end())
+				learn(it->second);
+		MIND_LOG("[homeostat] creature {} t{}: PAID BACK for hitting {} when {}, {} ticks after it (pain {:.2f})\n", p.creatureId, p.tick, blow.who, sideName(blow.side), p.tick - blow.tick, did[PAIN]);
+	}
+	static const char* sideName(int side) { return side == OUTNUMBERED ? "outnumbered" : side == EVEN ? "even" : side == BACKED ? "backed" : ""; }
 	std::map<int, Expectation> innateDefaults; // by decision: instincts about any object
 	std::set<std::string> appliedInstincts;
 	int activeInstincts = 0, dormantInstincts = 0;
@@ -4124,6 +4227,15 @@ class HomeostatMind : public CreatureMind {
 						blend.delta[i] = (1.0f - w) * kind.delta[i] + w * own->delta[i];
 				c.target = who->agent;
 				c.who = who->who;
+				// and how it went with the numbers as they are now
+				if (p.companySense > 0.0f) {
+					c.side = sideOf(p, *who);
+					if (auto it = bySide.find(sideKey(category, decision, c.side)); it != bySide.end()) {
+						const float n = (float)it->second.count, much = std::min(prm.sideMost, p.companySense * n / (n + prm.sidePrior));
+						for (int i = 0; i < NUM_DRIVES; i++)
+							blend.delta[i] += much * (it->second.delta[i] - blend.delta[i]);
+					}
+				}
 			}
 			// the healing and the rotten fruit: always that very fruit (the
 			// engine knows them as fruit)
@@ -7279,6 +7391,8 @@ class HomeostatMind : public CreatureMind {
 		c.score = want - prm.distanceCost * foe->distance;
 		c.target = foe->agent;
 		c.who = foe->who;
+		if (p.companySense > 0.0f)
+			c.side = sideOf(p, *foe);
 		c.urge = "defend:" + p.defendFor;
 		out.push_back(c);
 		static const bool watch = devenv("OPENC2E_WATCH_TEND") != nullptr;
@@ -8278,6 +8392,19 @@ class HomeostatMind : public CreatureMind {
 				while (pendingLessons.size() > 4)
 					pendingLessons.erase(pendingLessons.begin());
 			}
+			// and how it goes with the numbers as they were (sideOf)
+			if (current.side >= 0 && current.category >= 0) {
+				Expectation& sided = bySide[sideKey(current.category, current.decision, current.side)];
+				const float r = prm.learningRate * dazedLearning() * 1.5f * prm.ownLearning * (fight ? prm.fightLearning : 1.0f); // (as of one individual)
+				for (int i = 0; i < NUM_DRIVES; i++) {
+					const float target = feltAny[i] ? std::clamp(startDrives[i] + felt[i], 0.0f, 1.0f) - startDrives[i] : effect[i];
+					sided.delta[i] += std::min(1.0f, r * (feltAny[i] ? 1.0f : prm.unfeltLearningShare) * prm.driveLearning[i] * (target > sided.delta[i] ? prm.worseLearning : prm.betterLearning) * fearFade(i, target, sided.delta[i])) *
+									  (target - sided.delta[i]);
+				}
+				sided.count++;
+				if (fight)
+					blow = {p.tick, current.category, current.side, current.who, standersBy};
+			}
 			// and from the particular creature acted on
 			if (!current.who.empty() && current.target) {
 				Expectation& own = individuals[current.who][current.decision];
@@ -8473,11 +8600,11 @@ class HomeostatMind : public CreatureMind {
 		for (int i = 0; i < NUM_DRIVES; i++)
 			if (p.drives[i] >= 64)
 				needs += fmt::format(" {} {}", DRIVE_NAMES[i], (int)p.drives[i]);
-		MIND_LOG("[homeostat] creature {} t{}: chose {}@{} (want {:+.3f} novelty {:+.3f}) | top:{} | needs:{} | D {:.2f} | smell {:.2f} W {:.2f} E {:.2f} U {:.2f} D {:.2f} | at {:.0f},{:.0f} | restless {:.2f} | hunger felt {:.2f} body {:.2f} | food map {}\n",
+		MIND_LOG("[homeostat] creature {} t{}: chose {}@{} (want {:+.3f} novelty {:+.3f}) | top:{} | needs:{} | D {:.2f} | smell {:.2f} W {:.2f} E {:.2f} U {:.2f} D {:.2f} | at {:.0f},{:.0f} | restless {:.2f} | hunger felt {:.2f} body {:.2f} | food map {}{}\n",
 			p.creatureId, p.tick, !choice.place.empty() ? fmt::format("place:{}:{}", choice.place, actionName(choice.decision)) : !choice.urge.empty() ? fmt::format("{}:{}", choice.urge, actionName(choice.decision)) : choice.route ? fmt::format("route:{}", actionName(choice.decision)) : choice.boatCall ? fmt::format("callboat:{}", actionName(choice.decision)) : choice.escape ? fmt::format("escape:{}", actionName(choice.decision)) : choice.food ? fmt::format("food:{}", actionName(choice.decision)) : choice.forage ? fmt::format("forage:{}", actionName(choice.decision)) : choice.scent ? fmt::format("scent:{}", actionName(choice.decision)) : choice.seekCategory >= 0 ? fmt::format("seek{}:{}", choice.seekCategory, actionName(choice.decision)) : actionName(choice.decision),
 			choice.who.empty() ? fmt::format("{}", choice.category) : fmt::format("{}:{}", choice.category, choice.who), choice.want, choice.novelty,
 			top, needs.empty() ? " none high" : needs, D, p.scentHere, p.scentWest, p.scentEast, p.scentUp, p.scentDown, p.x, p.y, std::clamp(hungryTicks / prm.restlessRamp, 0.0f, 1.0f), lastFeltHunger, bodyHunger,
-			[&] { std::string m; for (auto& fp : foodPlaces) m += fmt::format(" {:.0f},{:.0f}x{:.2f}", fp.x, fp.y, fp.confidence); return m.empty() ? std::string(" none") : m; }());
+			[&] { std::string m; for (auto& fp : foodPlaces) m += fmt::format(" {:.0f},{:.0f}x{:.2f}", fp.x, fp.y, fp.confidence); return m.empty() ? std::string(" none") : m; }(), choice.side >= 0 ? fmt::format(" | {}", sideName(choice.side)) : std::string());
 		if (watch) {
 			std::string all;
 			for (auto& c : cands)

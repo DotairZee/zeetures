@@ -82,7 +82,10 @@ TEST(Nature, FoundersAreSpreadAsBefore) {
 			EXPECT_NEAR(linked / N, 0.3, 0.08);
 	}
 	for (int k = 0; k < Nature::WAYS; k++)
-		EXPECT_EQ(Nature::wayOf("F1", k), 0) << k; // (norns have none)
+		if (k == Nature::COMPANY_SENSE) // (every kind's)
+			EXPECT_NEAR(Nature::wayOf("F1", k), 1, 0.51);
+		else
+			EXPECT_EQ(Nature::wayOf("F1", k), 0) << k; // (norns have none)
 }
 
 // a line's gains stay with it: the parents' average passes whole in the genes

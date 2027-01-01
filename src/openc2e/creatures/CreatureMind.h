@@ -211,6 +211,7 @@ struct MindPerception {
 	bool female = false;
 	int genus = -1; // 0 norn, 1 grendel, 2 ettin, 3 geat (the genus gene)
 	float machineMinder = 0; // how strong its gene is for minding machines (Nature.h; an ettin's usual 1)
+	float companySense = 0; // how much it heeds who is on its side and who is not (Nature.h; usual 1)
 	unsigned int breedsWith = 0; // the kinds it may have young with, a bit each (Interbreeding.h)
 	bool mayBreedWith(int kind) const { return kind >= 0 && kind <= 31 && (kind == genus || (breedsWith >> kind & 1u)); }
 	// Sense of place (owner, 2026-11-13): the room the creature is in (by its
@@ -550,6 +551,7 @@ struct MindView {
 		std::string urge; // what it is for, when not for a need of its own ("follow:<scent>", "avoid:<scent>", "tend:<moniker>", "quirk:<key>"...)
 		float told = 0; // the pull of the hand's word
 		bool toldTo = false; // the hand told it to do this
+		int side = -1; // for an act on a creature: outnumbered (0), even (1), backed (2)
 	};
 	std::vector<Option> options;
 	// the hand's last order: the verb and the kind of thing named (-1: none),
@@ -584,6 +586,13 @@ struct MindView {
 		float value = 0; // how much it eased its needs on the whole, -1..1
 	};
 	std::vector<Lesson> lessons;
+	// and of acts on creatures of a kind, apart for when it was outnumbered
+	// (side 0), even (1), and backed (2)
+	struct Sided {
+		int category = -1, decision = 0, side = 1, count = 0;
+		std::array<float, 17> delta{};
+	};
+	std::vector<Sided> sided;
 
 	// what it remembers of the world
 	struct Spot {
