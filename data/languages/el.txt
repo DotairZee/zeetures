@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Ο καιρός αλλάζει τον τρόπο που πετούν τα πλάσματα. Οι καταιγίδες τα κουράζουν, τα βρεγμένα φτερά βαραίνουν και στον καύσωνα όσα έχουν φτερά στο σώμα ανεβαίνουν κάνοντας κύκλους στον ζεστό αέρα.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Ο υπολογιστής ρημάτων μαθαίνει το «swim» (κολυμπάει) και, όσο τα πλάσματα μπορούν να πετούν, το «fly» (πετάει). Πες ένα από τα δύο σε ένα πλάσμα, και ίσως πάει να το κάνει.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Κάνε εισαγωγή των Hive-Mind Ettins, και τα θηλυκά μεγαλώνουν και γίνονται βασίλισσες. Οι κηφήνες τους τις ταΐζουν, τις φυλάνε και μοιράζονται όσα μαθαίνουν. Η φυλή δεν περιλαμβάνεται στο Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Κάνε εισαγωγή των Hivemind Ettins, και τα θηλυκά μεγαλώνουν και γίνονται βασίλισσες. Οι κηφήνες τους τις ταΐζουν, τις φυλάνε και μοιράζονται όσα μαθαίνουν. Η φυλή δεν περιλαμβάνεται στο Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Επίλεξε «Τα πλάσματα μπορούν να χοροπηδούν» στο Αρχείο > Προτιμήσεις > Κόσμος και μετά διάλεξε ποια χοροπηδούν και πώς: πηδηματάκια, βατραχοπηδήματα, άλματα καγκουρό ή πηδηματάκια στο περπάτημα και άλματα στη βιασύνη.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Ένα κελί κηρήθρας πάνω από το κεφάλι ενός πλάσματος σημαίνει ότι μοιράζεται έναν νου κυψέλης. Κάθε κυψέλη έχει το χρώμα της, και τα κελιά φωτίζονται όταν ένα μάθημα περνάει μεταξύ τους.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Το Εργαστήρι φυλών, το αυγό με το μολύβι στη γραμμή εργαλείων, φτιάχνει μια δική σου φυλή σε επτά σύντομα βήματα, χωρίς να χρειάζεται σχέδιο. Τα Emerald Test Norns υπάρχουν για να τα εξερευνήσεις κομμάτι κομμάτι.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Ένα πλάσμα κολύμπησε όταν του το είπες.
 A Queen Rises
 	Αναδύεται μια βασίλισσα
-A female of the Hive-Mind Ettins comes of age.
-	Ένα θηλυκό των Hive-Mind Ettins ενηλικιώνεται.
+A female of the Hivemind Ettins comes of age.
+	Ένα θηλυκό των Hivemind Ettins ενηλικιώνεται.
 Some ettins answer to a queen.
 	Μερικά έτιν υπακούν σε βασίλισσα.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Ό,τι χρειάζεται εκείνη, το χρειάζονται κι αυτοί.
 One Mind
 	Ένας νους
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Ένα πλάσμα μπαίνει σε νου κυψέλης.
 Hive of Activity
 	Βουίζει η κυψέλη
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Δέκα πλάσματα μοιράζονται έναν νου κυψέλης.
 Rival Hives
 	Αντίπαλες κυψέλες
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Δύο κυψέλες, η καθεμία με τον νου της, ζουν στον κόσμο ταυτόχρονα.
 Something Stirs
 	Κάτι κουνιέται
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Βασίλισσα κυψέλης
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Βασίλισσα του νου κυψέλης, χάρη στη δική της μυρωδιά. Όταν πεινάει, θέλει ταίρι ή θυμώνει, οι κηφήνες κοντά της το νιώθουν και το φροντίζουν. Ό,τι μαθαίνει ένα μέλος της κυψέλης, το μαθαίνουν και τα άλλα κοντά του.
 Young queen of a hive
 	Νεαρή βασίλισσα κυψέλης
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Μέλος του νου κυψέλης: ό,τι μαθαίνει ένα, το μαθαίνουν και τα άλλα κοντά του. Στην εφηβεία γίνεται βασίλισσα.
 Hive drone
 	Κηφήνας κυψέλης
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Μέλος του νου κυψέλης: ό,τι μαθαίνει ένα, το μαθαίνουν και τα άλλα κοντά του. Οι κηφήνες μένουν κοντά στη βασίλισσά τους, της φέρνουν φαγητό και την υπερασπίζονται. Οι ανάγκες της γίνονται δικές τους.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	Κυνηγούν όποιον πειράζει μωρό ή παιδί.
 They tire and hunger sooner, and fights hurt more.
 	Κουράζονται και πεινούν πιο γρήγορα και οι καβγάδες πονούν πιο πολύ.
-Hive mind
+Hivemind
 	Νους κυψέλης
 What one of the hive learns, the others learn too.
 	Ό,τι μαθαίνει ένα της κυψέλης, το μαθαίνουν και τα άλλα.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Μόνο το επιλεγμένο πλάσμα
 Thought bubbles
 	Συννεφάκια σκέψης
-Signs over hive minds
+Signs over hiveminds
 	Σήματα πάνω από νόες κυψέλης
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Ένα κελί κηρήθρας πάνω από το κεφάλι κάθε πλάσματος σε νου κυψέλης, με άλλο χρώμα για κάθε κυψέλη.\nΜεγαλώνει όταν μπαίνουν και φωτίζει όταν περνάει μάθημα από το ένα στο άλλο.
 The eye's lids:
 	Τα βλέφαρα του ματιού:

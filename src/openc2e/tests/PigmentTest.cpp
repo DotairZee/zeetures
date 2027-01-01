@@ -71,7 +71,7 @@ TEST(Pigment, TurnsTheWayTheGeneSays) {
 	EXPECT_FLOAT_EQ(b, 100);
 }
 
-// a breed whose author says how it looks: the Hive-Mind Ettins ("Females are
+// a breed whose author says how it looks: the Hivemind Ettins ("Females are
 // pink and males are blue")
 TEST(Pigment, HiveMindEttinsArePinkAndBlue) {
 	EXPECT_EQ(Pigment::showsAs(Pigment::tintOf(amounts(255, 0, 115, 234, 254), true)).word, "pinker");

@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	สภาพ​อากาศ​เปลี่ยน​วิธี​บิน พายุ​ทำให้​เหนื่อย ปีก​เปียก​จะ​หนัก และ​ใน​ช่วง​คลื่น​ความ​ร้อน ตัว​ที่​มี​ปีก​บน​ลำ​ตัว​จะ​ร่อน​วน​ขึ้น​ตาม​อากาศ​อุ่น
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	คอมพิวเตอร์​คำ​กริยา​สอน​คำ “swim” (ว่าย​น้ำ) และ “fly” (บิน) เมื่อ​สิ่ง​มี​ชีวิต​บิน​ได้ บอก​คำ​ใด​คำ​หนึ่ง​กับ​มัน แล้ว​มัน​อาจ​ไป​ทำ
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	นำ​เข้า Hive-Mind Ettins แล้ว​ตัวเมีย​จะ​โต​เป็น​ราชินี ตัว​งาน​คอย​หา​อาหาร ปกป้อง และ​แบ่งปัน​สิ่ง​ที่​เรียนรู้ สาย​พันธุ์​นี้​ไม่​ได้​มา​กับ Zeetures
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	นำ​เข้า Hivemind Ettins แล้ว​ตัวเมีย​จะ​โต​เป็น​ราชินี ตัว​งาน​คอย​หา​อาหาร ปกป้อง และ​แบ่งปัน​สิ่ง​ที่​เรียนรู้ สาย​พันธุ์​นี้​ไม่​ได้​มา​กับ Zeetures
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	ติ๊ก “สิ่ง​มี​ชีวิต​กระโดด​ได้” ใน ไฟล์ > การ​ตั้ง​ค่า > โลก แล้ว​เลือก​ว่า​ใคร​กระโดด​และ​กระโดด​แบบ​ใด กระโดด​หย็อยๆ กระโดด​แบบ​กบ กระโดด​แบบ​จิงโจ้ หรือ​หย็อย​ตอน​เดิน​และ​กระโจน​ตอน​รีบ
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	ช่อง​รังผึ้ง​เหนือ​หัว​แปล​ว่า​ตัว​เหล่า​นั้น​มี​จิต​รวม​ร่วม​กัน จิต​รวม​แต่ละ​กลุ่ม​มี​สี​ของ​ตัวเอง และ​ช่อง​จะ​สว่าง​ขึ้น​เมื่อ​บทเรียน​ถูก​ส่ง​ต่อ​กัน
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	ห้อง​สร้าง​สาย​พันธุ์ (ไอคอน​ไข่​กับ​ดินสอ​บน​แถบ​เครื่องมือ) ใช้​สร้าง​สาย​พันธุ์​ของ​คุณ​เอง​ใน​เจ็ด​ขั้น​สั้นๆ ไม่​ต้อง​วาด​รูป มี Emerald Test Norns ให้​ลอง​แกะ​ดู
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	สิ่ง​มี​ชีวิต​ว่าย​น้ำ​เมื่อ​คุณ​บอก
 A Queen Rises
 	ราชินี​ถือ​กำเนิด
-A female of the Hive-Mind Ettins comes of age.
-	ตัวเมีย​ของ Hive-Mind Ettins โต​เต็ม​วัย
+A female of the Hivemind Ettins comes of age.
+	ตัวเมีย​ของ Hivemind Ettins โต​เต็ม​วัย
 Some ettins answer to a queen.
 	เอ็ท​ทิน​บาง​ตัว​มี​ราชินี​เป็น​นาย
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	สิ่ง​ที่​ราชินี​ต้องการ พวก​มัน​ก็​ต้องการ
 One Mind
 	ใจ​เดียวกัน
-A creature joins a hive mind.
+A creature joins a hivemind.
 	สิ่ง​มี​ชีวิต​เข้า​ร่วม​จิต​รวม
 Hive of Activity
 	รัง​คึกคัก
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	สิ่ง​มี​ชีวิต​สิบ​ตัว​อยู่​ใน​จิต​รวม​เดียวกัน
 Rival Hives
 	รัง​คู่แข่ง
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	มี​จิต​รวม​สอง​กลุ่ม​อยู่​ใน​โลก​พร้อม​กัน
 Something Stirs
 	มี​บาง​อย่าง​ขยับ
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	ราชินี​รัง
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	ราชินี​แห่ง​จิต​รวม รู้​ได้​จาก​กลิ่น​ของ​ตัวเอง เมื่อ​ราชินี​หิว อยาก​มี​คู่ หรือ​โกรธ ตัว​งาน​ที่​อยู่​ใกล้​จะ​รู้สึก​ได้​และ​จัดการ​ให้ สิ่ง​ที่​ตัว​หนึ่ง​ใน​รัง​เรียนรู้ ตัว​อื่น​ที่​อยู่​ใกล้​ก็​เรียนรู้​ด้วย
 Young queen of a hive
 	ราชินี​น้อย​แห่ง​รัง
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	หนึ่ง​ใน​จิต​รวม: สิ่ง​ที่​ตัว​หนึ่ง​เรียนรู้ ตัว​อื่น​ที่​อยู่​ใกล้​ก็​เรียนรู้​ด้วย จะ​เป็น​ราชินี​เมื่อ​เข้า​สู่​วัยรุ่น
 Hive drone
 	ตัว​งาน​ประจำ​รัง
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	หนึ่ง​ใน​จิต​รวม: สิ่ง​ที่​ตัว​หนึ่ง​เรียนรู้ ตัว​อื่น​ที่​อยู่​ใกล้​ก็​เรียนรู้​ด้วย ตัว​งาน​จะ​อยู่​ใกล้​ราชินี นำ​อาหาร​มา​ให้ และ​คอย​ปกป้อง ความ​ต้องการ​ของ​ราชินี​กลาย​เป็น​ของ​ตัว​งาน
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	ไล่​ตาม​ใคร​ก็​ตาม​ที่​ทำร้าย​ทารก​หรือ​เด็ก
 They tire and hunger sooner, and fights hurt more.
 	เหนื่อย​และ​หิว​เร็ว​กว่า และ​การ​ต่อสู้​ก็​เจ็บ​หนัก​กว่า
-Hive mind
+Hivemind
 	จิต​รวม
 What one of the hive learns, the others learn too.
 	สิ่ง​ที่​ตัว​หนึ่ง​ใน​จิต​รวม​เรียนรู้ ตัว​อื่น​ก็​เรียนรู้​ด้วย
@@ -9903,9 +9903,9 @@ Selected creature only
 	เฉพาะ​ตัว​ที่​เลือก
 Thought bubbles
 	บอลลูน​ความคิด
-Signs over hive minds
+Signs over hiveminds
 	สัญลักษณ์​เหนือ​จิต​รวม
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	ช่อง​รังผึ้ง​เหนือ​หัว​ของ​สิ่ง​มี​ชีวิต​ทุก​ตัว​ที่​มี​จิต​รวม​ร่วม​กัน แต่ละ​กลุ่ม​มี​สี​ของ​ตัวเอง\nจะ​ค่อยๆ โต​ขึ้น​เมื่อ​เข้า​ร่วม และ​สว่าง​ขึ้น​เมื่อ​บทเรียน​ส่ง​ต่อ​กัน
 The eye's lids:
 	เปลือก​ตา:

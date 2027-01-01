@@ -416,11 +416,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	الطقس يغير طريقة طيران المخلوقات. العواصف تتعبها، والأجنحة المبتلة ثقيلة، وفي موجة الحر يحلق ذوو الأجنحة على أجسامهم في دوائر على الهواء الدافئ.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	كمبيوتر الأفعال يعلم «swim» (يسبح)، و«fly» (يطير) ما دامت المخلوقات قادرة على الطيران. قل لمخلوق إحداهما، وقد يذهب ويفعلها.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	استورد Hive-Mind Ettins، وستكبر الإناث لتصير ملكات. عمالها يطعمونها ويحرسونها ويشاركونها ما يتعلمونه. هذه السلالة لا تأتي مع Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	استورد Hivemind Ettins، وستكبر الإناث لتصير ملكات. عمالها يطعمونها ويحرسونها ويشاركونها ما يتعلمونه. هذه السلالة لا تأتي مع Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	حدد «يمكن للمخلوقات القفز» في ملف > التفضيلات > العالم، ثم اختر من يقفز وكيف: قفزات صغيرة، أو قفزات الضفدع، أو وثبات الكنغر، أو قفزات عند المشي ووثبات عند العجلة.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	خلية شمع سداسية فوق رأس المخلوق تعني أنه يشارك في عقل جمعي. لكل عقل جمعي لونه، وتتوهج الخلايا حين ينتقل درس بين أفراده.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	ورشة السلالات، البيضة والقلم في شريط الأدوات، تصنع سلالتك الخاصة في سبع خطوات قصيرة دون حاجة إلى الرسم. وسلالة Emerald Test Norns هناك لتفكيكها.
@@ -1628,8 +1628,8 @@ A creature swam when you told it to.
 	سبح مخلوق حين طلبت منه.
 A Queen Rises
 	ملكة تنهض
-A female of the Hive-Mind Ettins comes of age.
-	تبلغ أنثى من Hive-Mind Ettins سن الرشد.
+A female of the Hivemind Ettins comes of age.
+	تبلغ أنثى من Hivemind Ettins سن الرشد.
 Some ettins answer to a queen.
 	بعض الإتن تطيع ملكة.
 Long Live the Queen
@@ -1640,15 +1640,15 @@ What she needs, they need.
 	ما تحتاج إليه يحتاجون إليه.
 One Mind
 	عقل واحد
-A creature joins a hive mind.
+A creature joins a hivemind.
 	مخلوق ينضم إلى عقل جمعي.
 Hive of Activity
 	خلية نشاط
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	عشرة مخلوقات تتشارك عقلا جمعيا واحدا.
 Rival Hives
 	خلايا متنافسة
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	عقلان جمعيان يعيشان في العالم معا.
 Something Stirs
 	شيء يتحرك
@@ -2906,15 +2906,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	ملكة الخلية
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	ملكة للعقل الجمعي، برائحتها. عندما تجوع أو تريد شريكا أو تغضب، يشعر بذلك العمال القريبون منها ويتولون الأمر. وما يتعلمه أحد أفراد الخلية يتعلمه الآخرون القريبون منه.
 Young queen of a hive
 	ملكة خلية صغيرة
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	من أفراد العقل الجمعي: ما يتعلمه أحدهم يتعلمه الآخرون القريبون منه. تصير ملكة عندما تصبح مراهقة.
 Hive drone
 	عامل الخلية
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	من أفراد العقل الجمعي: ما يتعلمه أحدهم يتعلمه الآخرون القريبون منه. يبقى العمال قرب ملكتهم، ويجلبون لها الطعام، ويدافعون عنها. واحتياجاتها تصير احتياجاتهم.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7674,7 +7674,7 @@ Goes after whoever hurts a baby or a child.
 	تطارد من يؤذي رضيعا أو طفلا.
 They tire and hunger sooner, and fights hurt more.
 	تتعب وتجوع أسرع، والعراك يؤلمها أكثر.
-Hive mind
+Hivemind
 	العقل الجمعي
 What one of the hive learns, the others learn too.
 	ما يتعلمه واحد من الخلية يتعلمه الآخرون أيضا.
@@ -9904,9 +9904,9 @@ Selected creature only
 	المخلوق المختار فقط
 Thought bubbles
 	فقاعات الأفكار
-Signs over hive minds
+Signs over hiveminds
 	علامات العقول الجمعية
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	خلية شمع سداسية فوق رأس كل مخلوق يشارك في عقل جمعي، بلون لكل عقل جمعي.\nتنمو عند انضمامهم، وتتوهج حين ينتقل درس بينهم.
 The eye's lids:
 	جفون العين:

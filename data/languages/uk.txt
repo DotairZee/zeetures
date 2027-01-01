@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Погода впливає на політ. Бурі втомлюють, мокрі крила важчають, а в хвилю спеки істоти з крилами на тілі кружляють угору на теплому повітрі.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Комп'ютер дієслів учить «swim» (плисти), а поки істоти вміють літати, і «fly» (летіти). Скажіть істоті одне з них, і вона, можливо, так і зробить.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Імпортуйте породу Hive-Mind Ettins, і самиці виростуть королевами. Трутні годують їх, охороняють і діляться тим, чого навчилися. Ця порода не входить до гри Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Імпортуйте породу Hivemind Ettins, і самиці виростуть королевами. Трутні годують їх, охороняють і діляться тим, чого навчилися. Ця порода не входить до гри Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Увімкніть «Істоти вміють стрибати» у Файл > Налаштування > Світ, а потім виберіть, хто стрибає і як: дрібні стрибки, жаб'ячі стрибки, стрибки кенгуру або дрібні під час ходьби й великі, коли поспішає.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Соти над головою істот означають, що в них спільний колективний розум. Кожен рій має свій колір, а соти яскравішають, коли між ними передається урок.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Майстерня порід (яйце з олівцем на панелі інструментів) за сім коротких кроків створює власну породу, і малювати не треба. Норнів Emerald Test Norns можна розібрати для прикладу.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Істота попливла, коли ви їй сказали.
 A Queen Rises
 	Сходження королеви
-A female of the Hive-Mind Ettins comes of age.
-	Самиця з породи Hive-Mind Ettins дорослішає.
+A female of the Hivemind Ettins comes of age.
+	Самиця з породи Hivemind Ettins дорослішає.
 Some ettins answer to a queen.
 	Деякі еттіни коряться королеві.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Що треба їй, те треба їм.
 One Mind
 	Єдиний розум
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Істота приєднується до колективного розуму.
 Hive of Activity
 	Вулик гуде
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Десять істот ділять один колективний розум.
 Rival Hives
 	Рої-суперники
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	У світі одночасно живуть два колективні розуми.
 Something Stirs
 	Щось ворушиться
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Королева рою
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Королева колективного розуму, яку видає власний запах. Коли вона голодна, хоче пари чи злиться, трутні поряд це відчувають і дбають про все. Те, чого вчиться хтось із рою, засвоюють і ті, хто поруч.
 Young queen of a hive
 	Молода королева рою
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Частка колективного розуму: чого вчиться одна, того вчаться й інші поряд. Королевою стає в підлітковому віці.
 Hive drone
 	Трутень рою
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Частка колективного розуму: чого вчиться одна, того вчаться й інші поряд. Трутні тримаються біля королеви, носять їй їжу й заступаються за неї. Її потреби стають їхніми.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	Кидається на кожного, хто кривдить малюка чи дитину.
 They tire and hunger sooner, and fights hurt more.
 	Швидше втомлюється й голодніє, а бійки болять дужче.
-Hive mind
+Hivemind
 	Колективний розум
 What one of the hive learns, the others learn too.
 	Чого навчиться хтось із рою, того вчаться й інші.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Лише вибрана істота
 Thought bubbles
 	Хмаринки думок
-Signs over hive minds
+Signs over hiveminds
 	Знаки над колективним розумом
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Комірка стільника над головою кожної істоти, яка має колективний розум, свій колір для кожного рою.\nВона виростає, коли істоти приєднуються, і яскравішає, коли між ними передається урок.
 The eye's lids:
 	Повіки очей:

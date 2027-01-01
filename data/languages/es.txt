@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	El clima cambia el vuelo. Las tormentas cansan, las alas mojadas pesan y, con ola de calor, quienes tienen alas en el cuerpo suben en círculos con el aire caliente.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	La máquina de verbos enseña “swim” (nadar), y “fly” (volar) si las criaturas pueden volar. Di una de ellas a una criatura y quizá vaya a hacerlo.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importa los Hive-Mind Ettins y las hembras crecerán para ser reinas. Sus zánganos las alimentan, las protegen y comparten lo que aprenden. La raza no viene con Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importa los Hivemind Ettins y las hembras crecerán para ser reinas. Sus zánganos las alimentan, las protegen y comparten lo que aprenden. La raza no viene con Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Marca “Las criaturas pueden saltar” en Archivo > Preferencias > Mundo y elige quién salta y cómo: saltitos, saltos de rana, saltos de canguro, o saltitos al andar y brincos con prisa.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Una celda de panal sobre la cabeza de una criatura indica que comparte una mente colmena. Cada colmena tiene su color, y las celdas brillan cuando una lección pasa entre ellas.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	El Taller de razas, el huevo con lápiz de la barra de herramientas, crea tu propia raza en siete pasos cortos, sin necesidad de dibujar. Los Emerald Test Norns están ahí para desmontarlos.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Una criatura nadó cuando se lo pediste.
 A Queen Rises
 	Surge una reina
-A female of the Hive-Mind Ettins comes of age.
-	Una hembra de los Hive-Mind Ettins llega a la edad adulta.
+A female of the Hivemind Ettins comes of age.
+	Una hembra de los Hivemind Ettins llega a la edad adulta.
 Some ettins answer to a queen.
 	Algunos ettins obedecen a una reina.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Lo que ella necesita, lo necesitan ellos.
 One Mind
 	Una sola mente
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Una criatura se une a una mente colmena.
 Hive of Activity
 	Colmena en plena actividad
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Diez criaturas comparten una mente colmena.
 Rival Hives
 	Colmenas rivales
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Dos mentes colmena viven a la vez en el mundo.
 Something Stirs
 	Algo se agita
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Reina de colmena
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Una reina de la mente colmena, por su propio olor. Cuando tiene hambre, quiere pareja o siente ira, los zánganos cercanos lo notan y se encargan. Lo que aprende un miembro de la colmena, lo aprenden quienes estén cerca.
 Young queen of a hive
 	Joven reina de una colmena
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Parte de la mente colmena: lo que aprende un miembro, lo aprenden quienes estén cerca. Llega a reina en la adolescencia.
 Hive drone
 	Zángano de colmena
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Parte de la mente colmena: lo que aprende un miembro, lo aprenden quienes estén cerca. Los zánganos se mantienen junto a su reina, le llevan comida y la defienden. Las necesidades de ella pasan a ser suyas.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	Persigue a quien haga daño a un bebé o a un niño.
 They tire and hunger sooner, and fights hurt more.
 	Se cansan y tienen hambre antes, y las peleas les duelen más.
-Hive mind
+Hivemind
 	Mente colmena
 What one of the hive learns, the others learn too.
 	Lo que aprende uno de la colmena, lo aprenden los demás.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Solo la criatura seleccionada
 Thought bubbles
 	Globos de pensamiento
-Signs over hive minds
+Signs over hiveminds
 	Señales sobre mentes colmena
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Una celda de panal sobre la cabeza de cada criatura que comparte una mente colmena, un color por colmena.\nAparece al unirse y brilla cuando pasa una lección entre ellas.
 The eye's lids:
 	Párpados:

@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Het weer verandert hoe wezens vliegen. Storm maakt ze moe, natte vleugels zijn zwaar, en in een hittegolf cirkelen wezens met rugvleugels omhoog op de warme lucht.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	De werkwoordcomputer leert “swim” (zwemmen), en “fly” (vliegen) zolang wezens kunnen vliegen. Zeg een van beide tegen een wezen, en misschien gaat het dat doen.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importeer de Hive-Mind Ettins, en de vrouwtjes groeien op tot koninginnen. Hun darren voeden en bewaken ze en delen wat ze leren. Het ras wordt niet met Zeetures meegeleverd.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importeer de Hivemind Ettins, en de vrouwtjes groeien op tot koninginnen. Hun darren voeden en bewaken ze en delen wat ze leren. Het ras wordt niet met Zeetures meegeleverd.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Vink “Wezens kunnen springen” aan in Bestand > Voorkeuren > Wereld en kies dan wie springt en hoe: kleine sprongetjes, kikkersprongen, kangoeroesprongen, of sprongetjes bij het lopen en sprongen bij haast.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Een honingraatcel boven het hoofd van een wezen betekent dat het een zwermbewustzijn deelt. Elke zwerm heeft een eigen kleur, en de cellen lichten op als er een les overgaat.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	De Rassenbouwer, het ei met potlood op de werkbalk, maakt in zeven korte stappen een eigen ras, zonder dat je hoeft te tekenen. De Emerald Test Norns zijn er om uit elkaar te halen.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Een wezen zwom toen je het zei.
 A Queen Rises
 	Een koningin staat op
-A female of the Hive-Mind Ettins comes of age.
-	Een vrouwtje van de Hive-Mind Ettins wordt volwassen.
+A female of the Hivemind Ettins comes of age.
+	Een vrouwtje van de Hivemind Ettins wordt volwassen.
 Some ettins answer to a queen.
 	Sommige ettins gehoorzamen een koningin.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Wat zij nodig heeft, hebben zij nodig.
 One Mind
 	Eén geest
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Een wezen sluit zich aan bij een zwermbewustzijn.
 Hive of Activity
 	Druk als een bijenkorf
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Tien wezens delen één zwermbewustzijn.
 Rival Hives
 	Rivaliserende zwermen
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Twee zwermbewustzijnen leven tegelijk in de wereld.
 Something Stirs
 	Er roert zich iets
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Zwermkoningin
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Een koningin van het zwermbewustzijn, door haar eigen geur. Als ze honger heeft, een partner wil of boos is, voelen de darren om haar heen dat en zorgen ervoor. Wat een van de zwerm leert, leren de anderen in de buurt ook.
 Young queen of a hive
 	Jonge zwermkoningin
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Een van het zwermbewustzijn: wat de een leert, leren de anderen in de buurt ook. Als puber wordt ze koningin.
 Hive drone
 	Zwermdar
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Een van het zwermbewustzijn: wat de een leert, leren de anderen in de buurt ook. Darren blijven bij hun koningin, brengen haar voedsel en komen voor haar op. Haar behoeften worden de hunne.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	Gaat achter iedereen aan die een baby of kind pijn doet.
 They tire and hunger sooner, and fights hurt more.
 	Ze krijgen eerder honger en worden eerder moe, en gevechten doen meer pijn.
-Hive mind
+Hivemind
 	Zwermbewustzijn
 What one of the hive learns, the others learn too.
 	Wat een van de zwerm leert, leren de anderen ook.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Alleen het geselecteerde
 Thought bubbles
 	Denkwolkjes
-Signs over hive minds
+Signs over hiveminds
 	Tekens boven zwermbewustzijnen
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Een honingraatcel boven het hoofd van elk wezen dat een zwermbewustzijn deelt, met een kleur per zwerm.\nDe cel groeit als ze zich aansluiten en licht op als een les van de een naar de ander gaat.
 The eye's lids:
 	Oogleden:

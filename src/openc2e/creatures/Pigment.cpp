@@ -54,7 +54,7 @@ Tint tintOf(const Amounts& a, bool female) {
 	t.g = (int)std::lround(k * (a.colour[1] - STOCK[1]));
 	t.b = (int)std::lround(k * (a.colour[2] - STOCK[2]));
 	// (which way it turns is the gene's: more and less than the stock turn
-	// opposite ways, as the Hive-Mind Ettins' pink females need)
+	// opposite ways, as the Hivemind Ettins' pink females need)
 	t.turn = std::clamp((int)std::lround(kb * (float)(a.rotation - stock[0])), -128, 128);
 	t.swap = std::min(128, (int)std::lround(kb * (float)std::abs(a.swap - stock[1])));
 	return t;

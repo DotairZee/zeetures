@@ -3240,10 +3240,10 @@ static void DrawPreferences() {
 			// (HiveSign.h; owner, 2026-12-24: on by default)
 			{
 				bool signs = HiveSign::on();
-				if (ImGui::Checkbox("Signs over hive minds", &signs))
+				if (ImGui::Checkbox("Signs over hiveminds", &signs))
 					HiveSign::setOn(signs);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.");
+					ImGuiUtils::SetTooltip("A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.");
 			}
 			ImGui::SeparatorText("Creature's View");
 			int b = EyeViewBlinking();

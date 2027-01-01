@@ -416,11 +416,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	מזג האוויר משנה את התעופה של היצורים. סופות מעייפות אותם, כנפיים רטובות כבדות, ובגל חום בעלי כנפיים על הגוף חגים כלפי מעלה על האוויר החם.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	מחשב הפעלים מלמד ”swim” (לשחות), וגם ”fly” (לעוף) כשיצורים יכולים לעוף. אפשר לומר ליצור אחת מהן, ואולי הוא ילך לעשות זאת.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
 	אחרי ייבוא של אטיני תודעת הכוורת, הנקבות גדלות להיות מלכות. הזכרים שלהן מאכילים אותן, שומרים עליהן ומשתפים את מה שהם לומדים. הגזע לא מגיע עם Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	מסמנים את ”יצורים יכולים לנתר” תחת קובץ > העדפות > עולם, ואז בוחרים מי מנתר ואיך: ניתורים קטנים, קפיצות צפרדע, קפיצות קנגורו, או ניתורים בהליכה וקפיצות כשממהרים.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	תא של חלת דבש מעל ראשו של יצור מראה שיש לו תודעת כוורת. לכל כוורת צבע משלה, והתאים מתבהרים כשלקח עובר ביניהם.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	סדנת הגזעים, הביצה והעיפרון בסרגל הכלים, יוצרת גזע משלך בשבעה שלבים קצרים, בלי צורך בציור. Emerald Test Norns נמצאים שם כדי לפרק אותם.
@@ -1628,7 +1628,7 @@ A creature swam when you told it to.
 	יצור שחה כשאמרת לו.
 A Queen Rises
 	מלכה קמה
-A female of the Hive-Mind Ettins comes of age.
+A female of the Hivemind Ettins comes of age.
 	נקבה מאטיני תודעת הכוורת מגיעה לבגרות.
 Some ettins answer to a queen.
 	יש אטינים שמצייתים למלכה.
@@ -1640,15 +1640,15 @@ What she needs, they need.
 	מה שהיא צריכה, הם צריכים.
 One Mind
 	תודעה אחת
-A creature joins a hive mind.
+A creature joins a hivemind.
 	יצור מצטרף לתודעת כוורת.
 Hive of Activity
 	כוורת שוקקת
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	עשרה יצורים חולקים תודעת כוורת אחת.
 Rival Hives
 	כוורות יריבות
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	שתי תודעות כוורת חיות בעולם בו-זמנית.
 Something Stirs
 	משהו זז
@@ -2906,15 +2906,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	מלכת הכוורת
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	מלכה של תודעת הכוורת, לפי הריח שלה. כשהיא רעבה, רוצה בן זוג או כועסת, הזכרים שלידה מרגישים את זה ודואגים לעניין. מה שאחד מהכוורת לומד, האחרים שלידו לומדים.
 Young queen of a hive
 	מלכת כוורת צעירה
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	אחת מתודעת הכוורת: מה שאחד לומד, האחרים שלידו לומדים. בגיל ההתבגרות היא הופכת למלכה.
 Hive drone
 	זכר הכוורת
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	אחד מתודעת הכוורת: מה שאחד לומד, האחרים שלידו לומדים. הזכרים נשארים ליד המלכה, מביאים לה אוכל ומגינים עליה. הצרכים שלה הופכים לשלהם.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7674,7 +7674,7 @@ Goes after whoever hurts a baby or a child.
 	רודף אחרי מי שפוגע בתינוק או בילד.
 They tire and hunger sooner, and fights hurt more.
 	הם מתעייפים ונעשים רעבים מוקדם יותר, וקטטות כואבות להם יותר.
-Hive mind
+Hivemind
 	תודעת הכוורת
 What one of the hive learns, the others learn too.
 	מה שאחד מהכוורת לומד, גם האחרים לומדים.
@@ -9904,9 +9904,9 @@ Selected creature only
 	רק היצור הנבחר
 Thought bubbles
 	בועות מחשבה
-Signs over hive minds
+Signs over hiveminds
 	סימנים מעל תודעות כוורת
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	תא של חלת דבש מעל ראשו של כל יצור שחולק תודעת כוורת, צבע לכל כוורת.\nהוא צומח כשמצטרפים, ומתבהר כשלקח עובר ביניהם.
 The eye's lids:
 	עפעפי העין:

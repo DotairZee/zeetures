@@ -209,9 +209,9 @@ Import the Borg Norns, and they live as one: they learn together, shield togethe
 Tick "Creatures can fly" in File > Preferences > World, then choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.
 Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in a heatwave those with wings on their bodies circle up on the warm air.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 In the Breed Builder, Test in Game puts one of your breed in the hand to try. They leave nothing behind: no young, and they are gone when the game closes.
 Press Tutorial in the Breed Builder for short lessons as you work, one step at a time, with a gold ring round what to press.
@@ -835,17 +835,17 @@ A creature flew when you told it to.
 Everybody In!
 A creature swam when you told it to.
 A Queen Rises
-A female of the Hive-Mind Ettins comes of age.
+A female of the Hivemind Ettins comes of age.
 Some ettins answer to a queen.
 Long Live the Queen
 A hive's drones are there when their queen's need is met.
 What she needs, they need.
 One Mind
-A creature joins a hive mind.
+A creature joins a hivemind.
 Hive of Activity
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 Rival Hives
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 Something Stirs
 A grendel hatches.
 The Gadgeteer
@@ -1495,11 +1495,11 @@ so the print is faint
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 Young queen of a hive
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 Hive drone
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 
 # src/openc2e/creatures/HomeostatMind.cpp
 Pain
@@ -3921,7 +3921,7 @@ They take on some of the stress they soothe.
 Guardian
 Goes after whoever hurts a baby or a child.
 They tire and hunger sooner, and fights hurt more.
-Hive mind
+Hivemind
 What one of the hive learns, the others learn too.
 They feel a little of each other's pain.
 Came with the Builder
@@ -5045,8 +5045,8 @@ Creatures' words in bubbles (their voices go on; Bibble under Sound)
 Every creature
 Selected creature only
 Thought bubbles
-Signs over hive minds
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+Signs over hiveminds
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 The eye's lids:
 Blink, droop when sleepy, close in sleep
 No blinking: only droop and close with sleep

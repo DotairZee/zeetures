@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Погода меняет полёт. В бурю существа устают, мокрые крылья тяжелы, а в зной те, у кого крылья на теле, кружат вверх на тёплом воздухе.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Компьютер глаголов учит слову «swim» (плыви), а пока существа умеют летать, и слову «fly» (лети). Скажите любое из них, и существо, может быть, послушается.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Импортируйте породу Hive-Mind Ettins, и самки вырастут королевами. Трутни кормят их, охраняют и делятся тем, что узнали. В комплект Zeetures эта порода не входит.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Импортируйте породу Hivemind Ettins, и самки вырастут королевами. Трутни кормят их, охраняют и делятся тем, что узнали. В комплект Zeetures эта порода не входит.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Включите «Существа умеют прыгать» в «Файл > Настройки > Мир», а потом выберите, кто и как прыгает: мелкими прыжками, по-лягушачьи, как кенгуру или то мелко шагом, то крупно в спешке.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Ячейка сот над головой существа означает, что у него коллективный разум с другими. У каждого роя свой цвет, а ячейки вспыхивают, когда урок передаётся от одного к другому.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Мастерская пород (яйцо с карандашом на панели инструментов) создаёт вашу собственную породу за семь коротких шагов, без рисования. Породу Emerald Test Norns можно разобрать по косточкам.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Существо поплыло, когда вы велели.
 A Queen Rises
 	Восходит королева
-A female of the Hive-Mind Ettins comes of age.
-	Самка породы Hive-Mind Ettins достигает зрелости.
+A female of the Hivemind Ettins comes of age.
+	Самка породы Hivemind Ettins достигает зрелости.
 Some ettins answer to a queen.
 	Некоторые эттины подчиняются королеве.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Что нужно ей, нужно им.
 One Mind
 	Единый разум
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Существо присоединяется к коллективному разуму.
 Hive of Activity
 	Гудящий улей
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Десять существ делят один коллективный разум.
 Rival Hives
 	Соперничающие рои
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	В мире разом живут два коллективных разума.
 Something Stirs
 	Что-то шевелится
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Королева роя
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Королева коллективного разума, что видно по её особому запаху. Когда она хочет есть, ищет партнёра или злится, трутни рядом чувствуют это и помогают. То, чему учится один из роя, узнают и остальные поблизости.
 Young queen of a hive
 	Юная королева роя
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Часть коллективного разума: чему учится одно существо, то узнают и остальные поблизости. Она становится королевой в подростковом возрасте.
 Hive drone
 	Трутень роя
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Часть коллективного разума: чему учится одно существо, то узнают и остальные поблизости. Трутни держатся возле королевы, носят ей еду и заступаются за неё. Её потребности становятся их потребностями.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	Набрасываются на всякого, кто обижает малыша или ребёнка.
 They tire and hunger sooner, and fights hurt more.
 	Быстрее устают и хотят есть, а драки для них больнее.
-Hive mind
+Hivemind
 	Коллективный разум
 What one of the hive learns, the others learn too.
 	Чему научился один из роя, тому учатся и остальные.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Только выбранное существо
 Thought bubbles
 	Облачка мыслей
-Signs over hive minds
+Signs over hiveminds
 	Значки коллективного разума
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Шестиугольная сота над головой каждого существа с коллективным разумом, у каждого роя свой цвет.\nОна вырастает, когда существо вступает в рой, и светлеет, когда по рою передаётся урок.
 The eye's lids:
 	Веки глаза:

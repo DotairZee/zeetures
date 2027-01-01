@@ -2,7 +2,7 @@
  *  HiveSign.cpp
  *  openc2e (Zeetures)
  *
- *  The honeycomb cell over a hive mind's members (see HiveSign.h).
+ *  The honeycomb cell over a hivemind's members (see HiveSign.h).
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public

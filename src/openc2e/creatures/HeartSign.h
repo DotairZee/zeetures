@@ -2,7 +2,7 @@
 
 // The heart over the heads of two creatures that have just mated (the owner,
 // 2027-01-01: "put a little heart over their heads for about three seconds
-// that animates in and then animates away", where a hive mind's sign sits; of
+// that animates in and then animates away", where a hivemind's sign sits; of
 // four drawn, the one that pops in and bursts into little hearts). Our own
 // drawing, made here pixel by pixel. Thoughts.cpp draws it, in place of the
 // hive's sign while it lasts.

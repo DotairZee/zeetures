@@ -382,7 +382,7 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 	**显示：**世界里的文字（见[[Words and languages|词语与语言]]）、生物帧率和天气帧率、平滑滚动、画面如何跟随生物（仅在接近边缘时移动，或让它保持在中央）、滚动条、色盲配色与标记（见[[Colour-blind colours and marks|色盲配色与标记]]）、物体说明、全屏、工具栏及其文字标签，以及启动时的每日提示。
 **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 	**声音：**环境音乐、世界音效（机器、物体和生物发出的响动）和咿呀语（生物说话声）：分别设定是否播放以及音量。
-**Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+**Creatures:** speech and thought bubbles; the signs over those who share a hivemind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 	**生物：**对话气泡和想法气泡；共享蜂巢思维的生物头上的标记；生物视角：眼睑（眨眼；不眨眼，只在困倦和睡觉时耷拉与合上；或一直睁着）、是否显示生物自己、它自己的气泡和标题中的名字，以及视角窗口的大小；头是否会转向手，新生儿是否颜色更鲜艳（默认开启，除非取消勾选：宝宝在长成儿童之前按两倍饱和度绘制），是否按颜色基因着色（默认开启，除非取消勾选；见[[Breeding and eggs|繁殖与蛋]]），宝宝是否会说出第一个词，以及还没学会的词是否说得有点走样（见[[Talking to creatures|与生物交谈]]）；还有词语是否会被忘记（见[[Learning to talk|学说话]]）。
 **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 	**词语：**生物学习、教学电脑显示的那些词语。见[[Words and languages|词语与语言]]。
@@ -832,7 +832,7 @@ Other signs
 	**表情：**生物会随着感受流露出愤怒、苦恼、满足等表情。少数附加品种，以及为初代游戏制作的品种，表情较少。
 **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
 	**打喷嚏和咳嗽：**生病了。见[[Illness and medicine]]。
-**A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
+**A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hiveminds to hide them.
 	**头顶有蜂巢格子：**它们共享蜂巢思维，每个蜂巢有自己的颜色。生物加入时格子会长出来，彼此传递经验时会变亮。取消勾选文件 > 首选项 > 生物 > 蜂巢思维上方的标记，即可隐藏。
 
 # What creatures need
@@ -2854,7 +2854,7 @@ Bonds and care:
 	**治愈者。**治愈者会去找生病的、受伤的、年幼的和年老的生物，安慰它们，给它们送食物，知道治愈果实的作用后就送治愈果实。治愈者的触碰能减轻疼痛，偶尔还能治好疾病。（这不是闪电赋予的“治愈之触”，后者能治好近旁的病患。）照料病号时，它偶尔会染上对方的病。照料谁：所有种族或同种族。它的触碰：能治病，或只能安慰。
 **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
 	**守护者。**谁伤害了宝宝或儿童，身上就会带上一种气味，持续半分钟；守护者会追上去打它，不管它体型多大。守护很耗力气：守护者更容易累和饿，打斗对它的伤害也更大。保护谁的幼崽：同种族的或所有种族的。平时：守在幼崽附近，或各走各的。
-**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+**Hivemind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hivemind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 	**蜂巢思维。**它开创一个蜂巢，同一蜂巢的生物不必亲眼看见就能从彼此的经验中学习：一只发现某种食物能缓解饥饿，其他成员也会这样预期；一只被某样东西伤到，其他成员也会提防它。蜂巢成员亲吻不属于任何蜂巢的生物，就把对方拉进来，时长为蜂巢思维的剩余时间；遗传下去的话，一个家族会成为一个蜂巢。两个蜂巢永远不会合并。“当前生效”列表会注明它属于谁的蜂巢，每个成员头顶会显示一个蜂巢格，用该蜂巢自己的颜色。它们也分担疼痛：一个成员受伤时，附近的成员会感到一点。范围：成员的气味所及处，或整个世界。一吻可拉入：同种族，或任何种族。
 Assimilation
 	同化
@@ -3182,8 +3182,8 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 	Zeetures只支持8.3版的Borg Norns，不支持其他版本。更早的版本不会安装：会有通知说明，并附上最新版的链接。如果你原来装过旧版，它会被停用（同样会有通知），不会再从中孵化出新的生物，但现有的Borg保持原样。安装8.3版后，每个世界在你打开时，它们都会升级到这一版本，名字、记忆和生活都原封不动。
 The queen and her drones
 	女王和它的工蜂
-The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
-	Hive-Mind Ettins（基因组和COB：Cuff Droppin；雄性贴图：Christian Herwitz；打包：Carolyn Horn；额外的脑叶来自Canny Norns，作者Lis Morris和Chris Double）同样不随Zeetures附带，但只要导入它们，它们就会像蜂群一样生活。不需要COB：Zeetures从它们的基因里读取这一切，凡是生来带有这些基因的，都过这种生活。
+The Hivemind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+	Hivemind Ettins（基因组和COB：Cuff Droppin；雄性贴图：Christian Herwitz；打包：Carolyn Horn；额外的脑叶来自Canny Norns，作者Lis Morris和Chris Double）同样不随Zeetures附带，但只要导入它们，它们就会像蜂群一样生活。不需要COB：Zeetures从它们的基因里读取这一切，凡是生来带有这些基因的，都过这种生活。
 **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
 	**女王：**雌性从少年期起就是女王，并散发女王的气味。每位女王拥有离它最近的工蜂，因此一个世界里可以有好几个蜂巢。
 **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.

@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Været endrer hvordan vesener flyr. Storm sliter dem ut, våte vinger er tunge, og i hetebølger kretser de med vinger på kroppen oppover på den varme luften.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Verbdatamaskinen lærer bort «swim» (svømme), og «fly» (fly) når vesener kan fly. Si ett av dem til et vesen, så går det kanskje og gjør det.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importer svermettinene (Hive-Mind Ettins), så vokser hunnene opp til dronninger. Dronene mater dem, vokter dem og deler det de lærer. Rasen følger ikke med Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importer svermettinene (Hivemind Ettins), så vokser hunnene opp til dronninger. Dronene mater dem, vokter dem og deler det de lærer. Rasen følger ikke med Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Kryss av for «Vesener kan hoppe» i Fil > Innstillinger > Verden, og velg så hvem som hopper, og hvordan: små hopp, froskehopp, kengurusprett, eller hopp når de går og sprett når de har det travelt.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	En bikakecelle over hodet på et vesen betyr at det deler en svermbevissthet. Hver sverm har sin egen farge, og cellene lyser opp når en lærdom går mellom dem.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Rasebyggeren, egget og blyanten på verktøylinjen, lager en egen rase i sju korte steg, uten at du trenger å tegne. Emerald Test Norns er der for å plukkes fra hverandre.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Et vesen svømte da du ba det om det.
 A Queen Rises
 	En dronning stiger frem
-A female of the Hive-Mind Ettins comes of age.
-	En hunn av Hive-Mind Ettins blir voksen.
+A female of the Hivemind Ettins comes of age.
+	En hunn av Hivemind Ettins blir voksen.
 Some ettins answer to a queen.
 	Noen ettiner lyder en dronning.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Det hun trenger, trenger de.
 One Mind
 	Ett sinn
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Et vesen blir med i en svermbevissthet.
 Hive of Activity
 	Yrende sverm
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Ti vesener deler én svermbevissthet.
 Rival Hives
 	Rivaliserende svermer
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	To svermer lever i verden samtidig.
 Something Stirs
 	Noe rører på seg
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Svermdronning
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	En dronning i svermbevisstheten, på grunn av sin egen duft. Når hun er sulten, vil ha en make eller er sint, merker dronene nær henne det og sørger for det. Det en i svermen lærer, lærer de andre i nærheten.
 Young queen of a hive
 	Ung svermdronning
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	En del av svermbevisstheten: det en lærer, lærer de andre i nærheten. Hun blir dronning som tenåring.
 Hive drone
 	Svermdrone
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	En del av svermbevisstheten: det en lærer, lærer de andre i nærheten. Droner holder seg nær dronningen, henter mat til henne og forsvarer henne. Hennes behov blir deres.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	Går løs på den som skader en baby eller et barn.
 They tire and hunger sooner, and fights hurt more.
 	De blir fortere slitne og sultne, og slåsskamper gjør mer vondt.
-Hive mind
+Hivemind
 	Svermbevissthet
 What one of the hive learns, the others learn too.
 	Det én i svermen lærer, lærer de andre også.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Bare valgt vesen
 Thought bubbles
 	Tankebobler
-Signs over hive minds
+Signs over hiveminds
 	Tegn over svermer
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	En bikakecelle over hodet på hvert vesen som er med i en svermbevissthet, med en farge for hver sverm.\nDen vokser frem når de blir med, og lyser opp når en lærdom går mellom dem.
 The eye's lids:
 	Øyelokkene:

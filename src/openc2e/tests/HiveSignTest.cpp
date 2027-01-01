@@ -1,4 +1,4 @@
-// The sign over a hive mind's members (HiveSign.h): a color for each hive,
+// The sign over a hivemind's members (HiveSign.h): a color for each hive,
 // kept with the world; grown in by stages; a lesson's light comes and goes.
 #include "creatures/HiveSign.h"
 

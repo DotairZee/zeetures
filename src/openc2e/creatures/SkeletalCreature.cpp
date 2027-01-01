@@ -1229,7 +1229,7 @@ void SkeletalCreature::skeletonInit() {
 		int fallback = 0;
 		const int topStage = legsStage >= 0 && regionOf(x) == 2 ? legsStage : (int)creature->getStage();
 		auto look = [&](bool fem, int stage, int var) {
-			const int from = HiveQueen::pictureSlot(x, spe, fem, var); // (the Hive-Mind Ettins' females: the workers' head)
+			const int from = HiveQueen::pictureSlot(x, spe, fem, var); // (the Hivemind Ettins' females: the workers' head)
 			if (!BorgNorns::leftOut(x, spe, fem, stage, var))
 				images[i] = world.gallery->getImage(x + dataString(stage, fem, spe, from), true); // (a search: misses expected)
 			if (images[i]) {

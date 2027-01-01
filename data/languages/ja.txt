@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	天気で飛び方が変わります。嵐では疲れ、ぬれた翼は重くなります。熱波の日には、胴に翼のある生き物が暖かい風に乗って輪を描いて上昇します。
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	動詞コンピューターは「swim」（泳ぐ）を教え、生き物が飛べるときは「fly」（飛ぶ）も教えます。どちらかを言うと、やってみてくれることがあります。
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Hive-Mind Ettinsをインポートすると、メスは成長して女王になります。雄の働き手たちは女王に食べ物を運び、守り、学んだことを共有します。この品種はZeeturesに付属していません。
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Hivemind Ettinsをインポートすると、メスは成長して女王になります。雄の働き手たちは女王に食べ物を運び、守り、学んだことを共有します。この品種はZeeturesに付属していません。
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	「ファイル > 環境設定 > ワールド」で「生き物がはねて移動できる」をオンにして、誰がどうはねるかを選びます。小さくはねる、カエル跳び、カンガルー跳び、または歩くときは小さくはね、急ぐときは大きくはねる方法があります。
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	生き物の頭の上のハチの巣の形は、集合意識を分かち合っているしるしです。集合意識ごとに色があり、学びが伝わると明るく光ります。
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	ツールバーの卵と鉛筆のマークの品種工房では、絵を描かなくても、7つの短いステップで自分の品種を作れます。Emerald Test Nornsは、分解して調べる見本です。
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	言われて生き物が泳いだ。
 A Queen Rises
 	女王の目覚め
-A female of the Hive-Mind Ettins comes of age.
-	Hive-Mind Ettinsのメスが大人になる。
+A female of the Hivemind Ettins comes of age.
+	Hivemind Ettinsのメスが大人になる。
 Some ettins answer to a queen.
 	女王に従うエティンもいます。
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	女王に必要なものは、働き手にも必要です。
 One Mind
 	一つの心
-A creature joins a hive mind.
+A creature joins a hivemind.
 	生き物が集合意識に加わる。
 Hive of Activity
 	にぎわう巣
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	10匹の生き物が1つの集合意識を分かち合う。
 Rival Hives
 	ライバルの巣
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	2つの集合意識がワールドに同時に存在する。
 Something Stirs
 	何かがうごめく
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	女王
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	自分のにおいで集合意識を率いる女王。女王がおなかをすかせたり、パートナーを求めたり、怒ったりすると、近くの働き手がそれを感じて世話をします。集合意識の1匹が学んだことは、近くの仲間も学びます。
 Young queen of a hive
 	集合意識の若い女王
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	集合意識の一員で、1匹が学んだことは近くの仲間も学びます。思春期になると女王になります。
 Hive drone
 	働き手
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	集合意識の一員で、1匹が学んだことは近くの仲間も学びます。働き手は女王のそばにいて、食べ物を運び、女王を守ります。女王の欲求は働き手の欲求になります。
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	赤ちゃんや子どもを傷つけた相手を追いかけます。
 They tire and hunger sooner, and fights hurt more.
 	疲れやすく、おなかがすきやすく、けんかで受ける傷も深くなります。
-Hive mind
+Hivemind
 	集合意識
 What one of the hive learns, the others learn too.
 	集合意識の仲間が学んだことは、ほかの仲間も学びます。
@@ -9903,9 +9903,9 @@ Selected creature only
 	選んだ生き物だけ
 Thought bubbles
 	考えのふきだし
-Signs over hive minds
+Signs over hiveminds
 	集合意識のしるし
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	集合意識を共有する生き物の頭上にハチの巣の形のしるしを表示し、集合意識ごとに色を変えます。\n仲間に加わると大きくなって現れ、学んだことが伝わると明るく光ります。
 The eye's lids:
 	目のまぶた：

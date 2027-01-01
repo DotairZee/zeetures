@@ -1,6 +1,6 @@
 #pragma once
 
-// The sign over a hive mind's members (Plague Bunni: "something should give a
+// The sign over a hivemind's members (Plague Bunni: "something should give a
 // small visual indication ... so you can see it spread amongst your
 // population"; owner, 2026-12-24: of twelve drawn, one big honeycomb cell over
 // the head). Our own drawing, made here pixel by pixel.
@@ -9,8 +9,8 @@
 // as a creature joins, and brightens as a lesson is shared: first the one who
 // learned it, then each who hears it, the nearer sooner.
 //
-// Only for hives a kiss can spread (the Cryolab's Hive mind): the collective
-// (Collective.h) and the Hive-Mind Ettins (HiveQueen.h) have looks of their
+// Only for hives a kiss can spread (the Cryolab's Hivemind): the collective
+// (Collective.h) and the Hivemind Ettins (HiveQueen.h) have looks of their
 // own. Thoughts.cpp draws it, with the sleeping's Zs.
 
 #include <memory>
@@ -23,7 +23,7 @@ class creaturesImage;
 
 namespace HiveSign {
 
-bool on(); // Preferences: "Signs over hive minds" (on by default)
+bool on(); // Preferences: "Signs over hiveminds" (on by default)
 void setOn(bool on);
 
 void tick(); // each world tick: who is in which hive

@@ -2,7 +2,7 @@
  *  Hive.cpp
  *  openc2e
  *
- *  The hive mind: members of a hive learn from each other's experience
+ *  The hivemind: members of a hive learn from each other's experience
  *  (see Hive.h). Our own design.
  *
  *  This library is free software; you can redistribute it and/or

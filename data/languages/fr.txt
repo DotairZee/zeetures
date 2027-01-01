@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	La météo change le vol des créatures. Les tempêtes les fatiguent, les ailes mouillées pèsent lourd, et par canicule celles qui ont des ailes sur le corps montent en cercles dans l'air chaud.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	L'ordinateur des verbes enseigne « swim » (nage), et « fly » (vole) quand les créatures peuvent voler. Dis l'un des deux à une créature, et elle ira peut-être le faire.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importe les Hive-Mind Ettins, et les femelles deviennent des reines en grandissant. Leurs faux bourdons les nourrissent, les gardent et partagent leur savoir. La race n'est pas fournie avec Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importe les Hivemind Ettins, et les femelles deviennent des reines en grandissant. Leurs faux bourdons les nourrissent, les gardent et partagent leur savoir. La race n'est pas fournie avec Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Coche « Les créatures peuvent sauter » dans Fichier > Préférences > Monde, puis choisis qui saute, et comment : petits sauts, bonds de grenouille, bonds de kangourou, ou petits sauts au pas et bonds quand ça presse.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Un rayon de miel au-dessus d'une tête signale un esprit de ruche. Chaque ruche a sa couleur, et les alvéoles s'illuminent quand une leçon passe de l'une à l'autre.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Le Créateur de races, l'œuf au crayon de la barre d'outils, crée ta propre race en sept courtes étapes, sans dessiner. Les Emerald Test Norns sont là pour être démontés.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Une créature a nagé quand tu le lui as dit.
 A Queen Rises
 	Une reine se lève
-A female of the Hive-Mind Ettins comes of age.
-	Une femelle des Hive-Mind Ettins atteint l'âge adulte.
+A female of the Hivemind Ettins comes of age.
+	Une femelle des Hivemind Ettins atteint l'âge adulte.
 Some ettins answer to a queen.
 	Certains ettins obéissent à une reine.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Ce qu'il lui faut, il leur faut.
 One Mind
 	Un seul esprit
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Une créature rejoint un esprit de ruche.
 Hive of Activity
 	Ruche en effervescence
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Dix créatures partagent un même esprit de ruche.
 Rival Hives
 	Ruches rivales
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Deux esprits de ruche vivent dans le monde en même temps.
 Something Stirs
 	Quelque chose remue
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Reine de la ruche
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Une reine de l'esprit de ruche, par sa propre odeur. Quand elle a faim, veut un partenaire ou se met en colère, les faux bourdons proches le sentent et s'en occupent. Ce que l'un de la ruche apprend, les autres près de lui l'apprennent.
 Young queen of a hive
 	Jeune reine d'une ruche
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Membre de l'esprit de ruche : ce que l'un apprend, les autres près de lui l'apprennent. Elle devient reine à l'adolescence.
 Hive drone
 	Faux bourdon
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Membre de l'esprit de ruche : ce que l'un apprend, les autres près de lui l'apprennent. Les faux bourdons restent près de leur reine, lui apportent à manger et la défendent. Ses besoins deviennent les leurs.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	S'en prend à quiconque fait du mal à un bébé ou à un enfant.
 They tire and hunger sooner, and fights hurt more.
 	Elles ont plus vite faim et se fatiguent plus tôt, et les bagarres font plus mal.
-Hive mind
+Hivemind
 	Esprit de ruche
 What one of the hive learns, the others learn too.
 	Ce qu'un membre de la ruche apprend, les autres l'apprennent aussi.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Seulement la créature choisie
 Thought bubbles
 	Bulles de pensée
-Signs over hive minds
+Signs over hiveminds
 	Signes au-dessus des esprits de ruche
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Une alvéole de miel au-dessus de la tête de chaque créature partageant un esprit de ruche, une couleur par ruche.\nElle apparaît quand la créature rejoint la ruche et s'illumine quand une leçon passe de l'une à l'autre.
 The eye's lids:
 	Les paupières :

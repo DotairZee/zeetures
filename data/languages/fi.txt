@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Sää muuttaa olentojen lentämistä. Myrskyt väsyttävät, märät siivet ovat raskaat, ja helleaallolla selkäsiipiset kaartelevat ylös lämpimän ilman mukana.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Verbitietokone opettaa sanan ”swim” (ui) sekä sanan ”fly” (lennä), kun olennot voivat lentää. Sano olennolle jompikumpi, niin hän saattaa lähteä tekemään niin.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Tuo Hive-Mind Ettins -rotu, niin naaraat kasvavat kuningattariksi. Heidän kuhnurinsa ruokkivat ja vartioivat heitä sekä jakavat oppimansa. Rotu ei tule Zeeturesin mukana.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Tuo Hivemind Ettins -rotu, niin naaraat kasvavat kuningattariksi. Heidän kuhnurinsa ruokkivat ja vartioivat heitä sekä jakavat oppimansa. Rotu ei tule Zeeturesin mukana.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Rastita ”Olennot voivat hyppiä” kohdassa Tiedosto > Asetukset > Maailma ja valitse sitten, kuka hyppii ja miten: pikkuhyppyjä, sammakonloikkia, kengurunloikkia tai kävellessä hyppyjä ja kiireessä loikkia.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Kennokuvio olennon pään yllä tarkoittaa, että hän kuuluu parvimieleen. Jokaisella parvella on oma värinsä, ja kennot kirkastuvat, kun oppi siirtyy niiden välillä.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Rotupajassa, työkalurivin muna ja kynä, teet oman rodun seitsemässä lyhyessä vaiheessa ilman piirtämistä. Emerald Test Norns -rodun voit purkaa osiin ja tutkia.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Olento ui, kun käskit.
 A Queen Rises
 	Kuningatar nousee
-A female of the Hive-Mind Ettins comes of age.
-	Hive-Mind Ettins -rodun naaras tulee täysi-ikäiseksi.
+A female of the Hivemind Ettins comes of age.
+	Hivemind Ettins -rodun naaras tulee täysi-ikäiseksi.
 Some ettins answer to a queen.
 	Jotkut ettinit vastaavat kuningattarelle.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Mitä hän tarvitsee, sitä hekin tarvitsevat.
 One Mind
 	Yksi mieli
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Olento liittyy parvimieleen.
 Hive of Activity
 	Täysi parvi
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Kymmenen olentoa jakaa yhden parvimielen.
 Rival Hives
 	Kilpailevat parvet
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Maailmassa elää yhtä aikaa kaksi parvimieltä.
 Something Stirs
 	Jokin liikahtaa
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Parven kuningatar
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Parvimielen kuningatar oman tuoksunsa voimalla. Kun hän on nälkäinen, haluaa kumppanin tai on vihainen, lähellä olevat kuhnurit tuntevat sen ja hoitavat asian. Mitä yksi parven jäsen oppii, sen oppivat myös lähellä olevat.
 Young queen of a hive
 	Parven nuori kuningatar
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Parvimielen jäsen: mitä yksi oppii, sen oppivat myös lähellä olevat. Hänestä tulee kuningatar teini-iässä.
 Hive drone
 	Parven kuhnuri
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Parvimielen jäsen: mitä yksi oppii, sen oppivat myös lähellä olevat. Kuhnurit pysyttelevät kuningattarensa lähellä, tuovat hänelle ruokaa ja puolustavat häntä. Hänen tarpeistaan tulee heidän tarpeitaan.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	Käy sen kimppuun, joka satuttaa vauvaa tai lasta.
 They tire and hunger sooner, and fights hurt more.
 	He väsyvät ja nälkiintyvät nopeammin, ja tappelut sattuvat enemmän.
-Hive mind
+Hivemind
 	Parvimieli
 What one of the hive learns, the others learn too.
 	Minkä yksi parvesta oppii, sen muutkin oppivat.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Vain valittu olento
 Thought bubbles
 	Ajatuskuplat
-Signs over hive minds
+Signs over hiveminds
 	Parvimielien merkit
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Kennokuvio jokaisen parvimieleen kuuluvan olennon pään päällä, oma väri joka parvelle.\nSe kasvaa esiin, kun olento liittyy, ja kirkastuu, kun oppi siirtyy niiden välillä.
 The eye's lids:
 	Silmäluomet:

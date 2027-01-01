@@ -740,7 +740,7 @@ std::string origin(const std::string& key) {
 	return "recipe:" + key;
 }
 
-// a recipe whose rules name {hive} (the Hive mind, phase 6) keeps its
+// a recipe whose rules name {hive} (the Hivemind, phase 6) keeps its
 // hive's name with its options ("hive=hive-K3BX"), so the members a kiss
 // brings in and the young it is passed down to share it
 bool namesHive(const Recipes::Recipe& rec) {
@@ -1852,7 +1852,7 @@ bool giveRecipe(const std::string& mon, const std::string& key, const std::strin
 		return fail("not alive");
 	if (ticks == 0)
 		ticks = Lightning::AN_HOUR;
-	// its hive (the Hive mind): the one named (a kiss, its parent's), else
+	// its hive (the Hivemind): the one named (a kiss, its parent's), else
 	// the one it is in already, else a new one of its own
 	std::string hive;
 	if (namesHive(*rec)) {

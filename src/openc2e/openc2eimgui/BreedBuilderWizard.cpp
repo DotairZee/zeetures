@@ -557,7 +557,7 @@ const GiftCard GIFTS[9] = {{"healer", "Healing touch", "Ill creatures close by a
 	{"foodfinder", "Food-finder", "Smells the nearest food, wherever it is.", "They take longer to make friends."},
 	{"recipe:calming", "Calming presence", "Those near them grow less afraid and feel less pain.", "They take on some of the stress they soothe."},
 	{"recipe:guardian", "Guardian", "Goes after whoever hurts a baby or a child.", "They tire and hunger sooner, and fights hurt more."},
-	{"recipe:hive", "Hive mind", "What one of the hive learns, the others learn too.", "They feel a little of each other's pain."}};
+	{"recipe:hive", "Hivemind", "What one of the hive learns, the others learn too.", "They feel a little of each other's pain."}};
 
 bool HasGift(const char* key) {
 	return std::any_of(s_proj.traits.gifts.begin(), s_proj.traits.gifts.end(), [&](auto& g) { return g.key == key; });

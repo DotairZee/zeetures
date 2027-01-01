@@ -88,9 +88,9 @@ t62 | Import the Borg Norns, and they live as one: they learn together, shield t
 t63 | Tick "Creatures can fly" in File > Preferences > World, then choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery. | Flying |  |  | 0.93
 t64 | Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in a heatwave those with wings on their bodies circle up on the warm air. | Flying |  | weather | 0.95
 t65 | The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it. | Talking to creatures |  |  | 0.95
-t66 | Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures. | Breeds, objects, and genomes |  |  | 0.95
+t66 | Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures. | Breeds, objects, and genomes |  |  | 0.95
 t67 | Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry. | Hopping |  |  | 0.96
-t68 | A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them. | Thoughts, faces, and signs |  |  | 0.96
+t68 | A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them. | Thoughts, faces, and signs |  |  | 0.96
 t69 | The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart. | Breed Builder |  |  | 0.97
 t70 | In the Breed Builder, Test in Game puts one of your breed in the hand to try. They leave nothing behind: no young, and they are gone when the game closes. | Breed Builder |  |  | 0.97
 t71 | Press Tutorial in the Breed Builder for short lessons as you work, one step at a time, with a gold ring round what to press. | Breed Builder Tutorial |  |  | 0.104

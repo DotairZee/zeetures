@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Thời tiết làm đổi cách bay của sinh vật. Bão làm chúng mệt, cánh ướt thì nặng, còn trong đợt nắng nóng, con có cánh trên thân lượn vòng lên theo luồng khí ấm.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Máy tính động từ dạy “swim” (bơi), và “fly” (bay) khi sinh vật biết bay. Bảo sinh vật một trong hai, và nó có thể đi làm ngay.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Nhập giống Hive-Mind Ettins, và các con cái lớn lên thành nữ hoàng. Các con thợ cho chúng ăn, canh gác và chia sẻ điều mình học được. Zeetures không kèm sẵn giống này.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Nhập giống Hivemind Ettins, và các con cái lớn lên thành nữ hoàng. Các con thợ cho chúng ăn, canh gác và chia sẻ điều mình học được. Zeetures không kèm sẵn giống này.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Đánh dấu “Sinh vật biết nhảy” trong Tệp > Tùy chọn > Thế giới, rồi chọn con nào nhảy và nhảy kiểu gì: nhảy nhẹ, nhảy kiểu ếch, nhảy kiểu kangaroo, hoặc nhảy nhẹ khi đi và nhảy xa khi vội.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Ô tổ ong trên đầu sinh vật nghĩa là nó thuộc một ý thức bầy đàn. Mỗi bầy có màu riêng, và các ô sáng lên khi một bài học truyền giữa chúng.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Xưởng tạo giống, hình trứng và bút chì trên thanh công cụ, tạo một giống của riêng bạn qua bảy bước ngắn, không cần vẽ. Có sẵn giống Emerald Test Norns để bạn tháo ra xem.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Một sinh vật bơi khi bạn bảo.
 A Queen Rises
 	Nữ hoàng lên ngôi
-A female of the Hive-Mind Ettins comes of age.
-	Một con cái giống Hive-Mind Ettins đến tuổi trưởng thành.
+A female of the Hivemind Ettins comes of age.
+	Một con cái giống Hivemind Ettins đến tuổi trưởng thành.
 Some ettins answer to a queen.
 	Có những ettin phụng sự một nữ hoàng.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Nữ hoàng cần gì, chúng cần nấy.
 One Mind
 	Một tâm trí
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Một sinh vật gia nhập ý thức bầy đàn.
 Hive of Activity
 	Tổ ong rộn ràng
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Mười sinh vật chung một ý thức bầy đàn.
 Rival Hives
 	Hai bầy đối địch
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Hai ý thức bầy đàn cùng sống trong thế giới.
 Something Stirs
 	Có gì đang cựa quậy
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Nữ hoàng của bầy
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Nữ hoàng của ý thức bầy đàn, nhờ mùi riêng của mình. Khi nó đói, muốn có bạn đời hay nổi giận, các con thợ ở gần cảm nhận được và lo liệu. Điều một con trong bầy học được, những con ở gần cũng học được.
 Young queen of a hive
 	Nữ hoàng non của bầy
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Thành viên của ý thức bầy đàn: điều một con học được, những con ở gần cũng học được. Nó thành nữ hoàng khi đến tuổi thiếu niên.
 Hive drone
 	Con thợ của bầy
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Thành viên của ý thức bầy đàn: điều một con học được, những con ở gần cũng học được. Con thợ quanh quẩn gần nữ hoàng, mang đồ ăn đến và bênh vực nữ hoàng. Nhu cầu của nữ hoàng trở thành nhu cầu của chúng.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	Đuổi theo kẻ nào làm đau em bé hay trẻ nhỏ.
 They tire and hunger sooner, and fights hurt more.
 	Chúng mau mệt, mau đói hơn, và đánh nhau đau hơn.
-Hive mind
+Hivemind
 	Ý thức bầy đàn
 What one of the hive learns, the others learn too.
 	Một con trong bầy học được gì, cả bầy cũng học được.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Chỉ sinh vật đang chọn
 Thought bubbles
 	Bong bóng suy nghĩ
-Signs over hive minds
+Signs over hiveminds
 	Dấu trên ý thức bầy đàn
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Một ô tổ ong trên đầu mỗi sinh vật chung ý thức bầy đàn, mỗi bầy một màu.\nÔ lớn dần khi chúng gia nhập và sáng lên khi một bài học truyền giữa chúng.
 The eye's lids:
 	Mí mắt:

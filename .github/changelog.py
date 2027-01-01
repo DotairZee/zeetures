@@ -684,7 +684,7 @@ VERSIONS = [
      "Frankenstein's creature. Its cryo cabinet freezes a creature of any age on a slow clock, and the "
      "Cryolab window plans changes made at the thaw: lightning's effects and gifts for a chosen time, and "
      "twelve recipes (Predator aura, Calming presence, Mood contagion, Mimicry, Seasonal habits, Wanderer, "
-     "Thrall scent, Imprinting, Healer, Guardian, Hive mind, and Assimilation). The Health Kit shows the time "
+     "Thrall scent, Imprinting, Healer, Guardian, Hivemind, and Assimilation). The Health Kit shows the time "
      "left on each, the Chronicles record them, and the Help explains it all. Lightning's Healer gift is now "
      "Healing touch. Playtester fixes: the flying saucer beams up its creature and the puffer fish carries a "
      "drowning one up smoothly; the lab lift carries everyone waiting, as other lifts do. Shift or Alt with "
@@ -910,11 +910,11 @@ VERSIONS = [
      "or with wings for arms go upright. \"Fly\" and \"swim\" are words the verb computer teaches and "
      "creatures follow, and Preferences has \"Creatures can swim\" (on by default). Only version 8.3 of "
      "the Borg Norns works now: earlier ones are refused or switched off with a link to the latest, "
-     "living Borgs are brought up to it, and their joints, sizes, and limbs are put right. Hive-Mind "
+     "living Borgs are brought up to it, and their joints, sizes, and limbs are put right. Hivemind "
      "Ettins (Cuff Droppin, Christian Herwitz, and Carolyn Horn) live as queens and drones without "
      "their COB. The toolbar's buttons light up for what is on, and Baby's Milk stands lower."),
     ("0.95.1", "062da050",
-     "Creatures' colour genes tint them the right way round: Hive-Mind Ettin queens are pink and "
+     "Creatures' colour genes tint them the right way round: Hivemind Ettin queens are pink and "
      "Borg Norns green, and some other creatures' colours change too. The queens have forest green "
      "eyes, and their heads no longer come off their necks when they look up. In Old Albia the "
      "shower cools creatures instead of heating them, and dropped lemons no longer vanish behind "
@@ -938,7 +938,7 @@ VERSIONS = [
     ("0.96.0", "97b75901",
      "Creatures can hop: little hops, frog leaps, kangaroo bounds, or a mix, for one creature or a "
      "whole breed, passed on to their young like flight (off until ticked in Preferences > World). "
-     "A honeycomb cell floats over everyone who shares a hive mind, in the hive's own colour, so it "
+     "A honeycomb cell floats over everyone who shares a hivemind, in the hive's own colour, so it "
      "can be seen to spread. Norns, grendels, and ettins can interbreed, in whichever pairs "
      "Preferences > World allows. The game opens on the monitor it was closed on. All four were "
      "requested by Bunni. \"Special Delivery\" can now be earned."),
@@ -1098,6 +1098,8 @@ def commits():
         lines = [l for l in msg.strip("\n").split("\n") if not l.startswith("Co-Authored-By:")]
         subject = lines[0].strip() if lines else "(no message)"
         body = "\n".join(lines[1:]).strip("\n")
+        # (one word, the owner, 2027-01-01; older commits have it as two)
+        subject, body = (re.sub(r"([Hh])ive[ -][Mm]ind", r"\1ivemind", t) for t in (subject, body))
         result.append((h, date, subject, body))
     return result
 

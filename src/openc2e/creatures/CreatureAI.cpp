@@ -1231,7 +1231,7 @@ static void struckCosts(oldCreature* self, Agent* body, StimulusEvent& felt) {
 				felt.amount[k] = (int)std::lround(felt.amount[k] * less);
 }
 
-// the Hive mind (Hive.h): a member in pain, the others of its hive near it
+// the Hivemind (Hive.h): a member in pain, the others of its hive near it
 // feel a little of it (owner, 2026-12-13)
 static void hivePain(oldCreature* self, Agent* body, const StimulusEvent& felt) {
 	int pain = 0;
@@ -1395,7 +1395,7 @@ void oldCreature::applyStimulusChemistry(StimulusEvent& s) {
 			harm |= harmChem(s.chem[i]) && s.amount[i] > 0;
 		for (unsigned int i = 0; i < 4; i++) {
 			int chem = s.chem[i], amount = s.amount[i];
-			// (the Hive-Mind Ettins' own object's signs: Zeetures sends its own)
+			// (the Hivemind Ettins' own object's signs: Zeetures sends its own)
 			if (engine.version == 2 && HiveQueen::any() && HiveQueen::fromTheirObject(parentagent, s.source.get(), chem))
 				continue;
 			if (chem > 0 && chem < 255 && amount > 0) {

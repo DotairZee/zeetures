@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	天气会改变生物的飞行。风暴让它们疲惫，湿翅膀很沉；热浪时，身上长翅膀的生物会乘着热气流盘旋上升。
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	动词电脑会教“swim”（游泳），生物会飞时还会教“fly”（飞）。对生物说其中一个词，它可能就会去做。
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	导入Hive-Mind Ettins后，雌性长大会成为女王。它的工蜂会喂养它、守护它，并分享自己学到的东西。这个品种不随Zeetures附带。
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	导入Hivemind Ettins后，雌性长大会成为女王。它的工蜂会喂养它、守护它，并分享自己学到的东西。这个品种不随Zeetures附带。
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	在文件 > 首选项 > 世界中勾选“生物会蹦跳”，再选择谁会跳、怎么跳：小步跳、蛙跳、袋鼠跳，或走路时小跳、赶路时大跳。
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	生物头顶的蜂巢格表示它们共享蜂巢思维。每个蜂巢有自己的颜色，经验在彼此间传递时，格子会亮起来。
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	品种工坊（工具栏上的蛋和铅笔）只要七个简短的步骤就能做出你自己的品种，不用画画。“Emerald Test Norns”可供你拆开研究。
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	一只生物按你的吩咐游了泳。
 A Queen Rises
 	女王崛起
-A female of the Hive-Mind Ettins comes of age.
-	一只Hive-Mind Ettins雌性成年。
+A female of the Hivemind Ettins comes of age.
+	一只Hivemind Ettins雌性成年。
 Some ettins answer to a queen.
 	有些艾丁听命于女王。
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	她需要的，它们也需要。
 One Mind
 	同心一意
-A creature joins a hive mind.
+A creature joins a hivemind.
 	一只生物加入蜂巢思维。
 Hive of Activity
 	热闹的蜂巢
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	十只生物共享一个蜂巢思维。
 Rival Hives
 	对立蜂巢
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	世界里同时存在两个蜂巢思维。
 Something Stirs
 	有动静
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	蜂巢女王
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	蜂巢思维的女王，以自身气味为凭。她饿了、想交配或生气时，身边的工蜂都能感受到，并设法替她解决。蜂巢中一员学到的东西，附近的成员也会学会。
 Young queen of a hive
 	蜂巢的小女王
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	蜂巢思维的一员：一员学到的，附近的成员也会学到。她长成少年时成为女王。
 Hive drone
 	蜂巢工蜂
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	蜂巢思维的一员：一员学到的，附近的成员也会学到。工蜂守在女王身边，给她送食物，为她出头。她的需求就是它们的需求。
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	谁伤害宝宝或儿童，就追着谁不放。
 They tire and hunger sooner, and fights hurt more.
 	更容易累和饿，打架也更疼。
-Hive mind
+Hivemind
 	蜂巢思维
 What one of the hive learns, the others learn too.
 	蜂巢中一个学会的，其他也能学会。
@@ -9903,9 +9903,9 @@ Selected creature only
 	仅选中的生物
 Thought bubbles
 	想法气泡
-Signs over hive minds
+Signs over hiveminds
 	蜂巢思维上方的标记
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	每只加入蜂巢思维的生物头顶都有一个蜂窝格，每个蜂巢一种颜色。\n加入时它慢慢长出，成员间传授一课时会亮起。
 The eye's lids:
 	眼睑：

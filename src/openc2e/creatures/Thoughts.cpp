@@ -376,7 +376,7 @@ static void drawStates(RenderTarget* surface, int adjustx, int adjusty, int wrap
 }
 
 // The heart over two that have just mated (HeartSign.h), and else the cell
-// over the head of a hive mind's member (HiveSign.h): clear of the
+// over the head of a hivemind's member (HiveSign.h): clear of the
 // selected one's halo, a sleeper's Zs and the stars of one out cold.
 static void drawSigns(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip, Agent* only, bool hearts) {
 	for (Agent* a : world.creaturesNow()) {

@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	날씨에 따라 나는 모습이 달라져요. 폭풍에는 지치고, 젖은 날개는 무겁고, 폭염에는 몸에 날개가 달린 생물이 따뜻한 공기를 타고 빙빙 올라가요.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	동사 컴퓨터는 “swim”(헤엄쳐)을, 생물이 날 수 있을 때는 “fly”(날아)도 가르쳐요. 생물에게 말하면 가서 해 볼 수 있어요.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Hive-Mind Ettins를 가져오면 암컷은 여왕으로 자라요. 수컷 일꾼들이 먹이고 지키며 배운 것을 나눠요. 이 품종은 Zeetures에 들어 있지 않아요.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Hivemind Ettins를 가져오면 암컷은 여왕으로 자라요. 수컷 일꾼들이 먹이고 지키며 배운 것을 나눠요. 이 품종은 Zeetures에 들어 있지 않아요.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	파일 > 환경 설정 > 월드에서 “생물이 깡충 뛸 수 있음”을 선택한 뒤, 누가 어떻게 뛸지 고르세요. 작은 깡충, 개구리 뜀, 캥거루 뜀, 또는 걸을 땐 깡충, 급할 땐 큰 뜀이에요.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	생물 머리 위의 벌집 칸은 군체 의식을 공유한다는 뜻이에요. 군체마다 색이 다르고, 배움이 오갈 때 칸이 밝아져요.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	도구 모음의 알과 연필 아이콘인 품종 공방에서는 그림 없이도 7단계면 내 품종을 만들 수 있어요. Emerald Test Norns는 뜯어보라고 있는 거예요.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	말한 대로 생물이 헤엄쳤어요.
 A Queen Rises
 	여왕의 탄생
-A female of the Hive-Mind Ettins comes of age.
-	Hive-Mind Ettins 암컷이 성년이 돼요.
+A female of the Hivemind Ettins comes of age.
+	Hivemind Ettins 암컷이 성년이 돼요.
 Some ettins answer to a queen.
 	어떤 에틴은 여왕을 따라요.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	여왕에게 필요한 것은 모두에게 필요해요.
 One Mind
 	한마음
-A creature joins a hive mind.
+A creature joins a hivemind.
 	생물이 군체 의식에 합류해요.
 Hive of Activity
 	북적이는 벌집
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	생물 10마리가 하나의 군체 의식을 공유해요.
 Rival Hives
 	경쟁하는 군체
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	두 군체 의식이 월드에 동시에 존재해요.
 Something Stirs
 	뭔가 꿈틀
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	군체 여왕
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	자기만의 냄새로 정해지는 군체 의식의 여왕이에요. 여왕이 배고프거나, 짝을 원하거나, 화가 나면 곁의 일꾼들이 느끼고 해결해 줘요. 군체의 하나가 배운 것은 곁의 다른 일원도 배워요.
 Young queen of a hive
 	어린 군체 여왕
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	군체 의식의 일원: 하나가 배운 것은 곁의 다른 일원도 배워요. 청소년이 되면 여왕이 돼요.
 Hive drone
 	군체 일꾼
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	군체 의식의 일원: 하나가 배운 것은 곁의 다른 일원도 배워요. 일꾼은 여왕 곁에 머물며 음식을 가져다주고 지켜 줘요. 여왕의 욕구가 곧 일꾼의 욕구가 돼요.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	아기나 어린이를 해치는 상대를 쫓아가요.
 They tire and hunger sooner, and fights hurt more.
 	더 빨리 지치고 배고파지며, 싸우면 더 많이 아파요.
-Hive mind
+Hivemind
 	군체 의식
 What one of the hive learns, the others learn too.
 	군체의 하나가 배우면 다른 생물도 배워요.
@@ -9903,9 +9903,9 @@ Selected creature only
 	선택한 생물만
 Thought bubbles
 	생각 풍선
-Signs over hive minds
+Signs over hiveminds
 	군체 의식 표시
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	군체 의식을 함께하는 생물의 머리 위에 벌집 칸이 떠요. 군체마다 색이 달라요.\n합류하면 자라나고, 생물끼리 배움이 오갈 때 밝아져요.
 The eye's lids:
 	눈꺼풀:

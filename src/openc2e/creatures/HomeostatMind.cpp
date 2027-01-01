@@ -212,7 +212,7 @@ struct Params {
 	float watchShare = 1.0f / 3.0f;
 	float watchStranger = 0.35f; // one not of its family: this share of kin
 	std::array<float, 7> watchStage{1.0f, 1.0f, 0.8f, 0.6f, 0.45f, 0.35f, 0.25f}; // by the watcher's life stage
-	// The hive mind (phase 6, Hive.h): another member's finished action is
+	// The hivemind (phase 6, Hive.h): another member's finished action is
 	// learned as from its own doing at this share (times the hive's reach
 	// and weight), unseen, whatever its age: as if it had done it itself
 	// (at a half, members' expectations of a food they never ate moved no

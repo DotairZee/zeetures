@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Das Wetter verändert das Fliegen. Stürme ermüden, nasse Flügel sind schwer, und bei einer Hitzewelle kreisen Wesen mit Flügeln am Körper in der warmen Luft nach oben.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Der Verbcomputer lehrt „schwimm“ und, solange Wesen fliegen können, „flieg“. Sag einem Wesen eines davon, und vielleicht tut es das.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importiere die Hive-Mind Ettins, und die Weibchen wachsen zu Königinnen heran. Ihre Drohnen füttern und bewachen sie und teilen, was sie lernen. Die Rasse liegt Zeetures nicht bei.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importiere die Hivemind Ettins, und die Weibchen wachsen zu Königinnen heran. Ihre Drohnen füttern und bewachen sie und teilen, was sie lernen. Die Rasse liegt Zeetures nicht bei.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Setze den Haken bei „Wesen können hüpfen“ unter Datei > Einstellungen > Welt und wähle dann, wer hüpft und wie: kleine Hopser, Froschsprünge, Kängurusätze oder Hopsen im Gehen und Springen in Eile.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Eine Wabenzelle über dem Kopf eines Wesens bedeutet, dass es ein Schwarmbewusstsein teilt. Jeder Schwarm hat seine Farbe, und die Zellen leuchten auf, wenn eine Lektion zwischen ihnen wandert.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Der Rassen-Baukasten, Ei und Bleistift in der Symbolleiste, erschafft in sieben kurzen Schritten eine eigene Rasse, ganz ohne Zeichnen. Die Emerald Test Norns sind zum Zerlegen da.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Ein Wesen ist geschwommen, als du es ihm gesagt hast.
 A Queen Rises
 	Eine Königin erhebt sich
-A female of the Hive-Mind Ettins comes of age.
-	Ein Weibchen der Hive-Mind Ettins wird erwachsen.
+A female of the Hivemind Ettins comes of age.
+	Ein Weibchen der Hivemind Ettins wird erwachsen.
 Some ettins answer to a queen.
 	Manche Ettins gehorchen einer Königin.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Was sie braucht, brauchen sie.
 One Mind
 	Ein Geist
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Ein Wesen schließt sich einem Schwarmbewusstsein an.
 Hive of Activity
 	Wie im Bienenstock
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Zehn Wesen teilen sich ein Schwarmbewusstsein.
 Rival Hives
 	Rivalisierende Schwärme
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Zwei Schwarmbewusstseine leben gleichzeitig in der Welt.
 Something Stirs
 	Da regt sich was
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Schwarmkönigin
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Eine Königin des Schwarmbewusstseins, erkennbar an ihrem Duft. Hat sie Hunger, will einen Partner oder ist wütend, spüren es die Drohnen in ihrer Nähe und kümmern sich darum. Was eines aus dem Schwarm lernt, lernen die anderen in der Nähe.
 Young queen of a hive
 	Junge Schwarmkönigin
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Teil des Schwarmbewusstseins: Was eines lernt, lernen die anderen in der Nähe. Als Jugendliche wird sie zur Königin.
 Hive drone
 	Schwarmdrohne
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Teil des Schwarmbewusstseins: Was eines lernt, lernen die anderen in der Nähe. Drohnen bleiben bei ihrer Königin, bringen ihr Futter und stehen für sie ein. Ihre Bedürfnisse werden zu den ihren.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	Geht auf alle los, die einem Baby oder Kind wehtun.
 They tire and hunger sooner, and fights hurt more.
 	Es wird früher müde und hungrig, und Kämpfe tun mehr weh.
-Hive mind
+Hivemind
 	Ein Schwarmbewusstsein
 What one of the hive learns, the others learn too.
 	Was eines aus dem Schwarm lernt, lernen auch die anderen.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Nur das gewählte Wesen
 Thought bubbles
 	Gedankenblasen
-Signs over hive minds
+Signs over hiveminds
 	Zeichen über Schwärmen
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Eine Wabenzelle über dem Kopf jedes Wesens, das ein Schwarmbewusstsein teilt, eine Farbe je Schwarm.\nSie wächst, wenn es beitritt, und leuchtet auf, wenn eine Lektion zwischen ihnen weitergegeben wird.
 The eye's lids:
 	Augenlider:

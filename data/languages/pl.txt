@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Pogoda zmienia lot stworzeń. Burze je męczą, mokre skrzydła ciążą, a w fali upałów te ze skrzydłami na tułowiu krążą na ciepłym powietrzu.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Komputer czasowników uczy słów „swim” (pływaj) i, póki stworzenia mogą latać, „fly” (leć). Powiedz stworzeniu któreś, a może to zrobi.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Zaimportuj Hive-Mind Ettins, a samice wyrosną na królowe. Trutnie je karmią, strzegą i dzielą się tym, czego się uczą. Ta rasa nie jest dołączona do Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Zaimportuj Hivemind Ettins, a samice wyrosną na królowe. Trutnie je karmią, strzegą i dzielą się tym, czego się uczą. Ta rasa nie jest dołączona do Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Zaznacz „Stworzenia potrafią skakać” w menu Plik > Ustawienia > Świat, a potem wybierz, kto skacze i jak: małe podskoki, żabie skoki, kangurze susy albo podskoki w marszu i susy w pośpiechu.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Komórka plastra miodu nad głową stworzenia oznacza, że dzieli umysł roju. Każdy rój ma swój kolor, a komórki jaśnieją, gdy między nimi przechodzi lekcja.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Kreator ras, jajko z ołówkiem na pasku narzędzi, tworzy własną rasę w siedmiu krótkich krokach, bez rysowania. Emerald Test Norns można rozebrać na części.
@@ -1627,8 +1627,8 @@ A creature swam when you told it to.
 	Stworzenie pływa na twoją prośbę.
 A Queen Rises
 	Królowa powstaje
-A female of the Hive-Mind Ettins comes of age.
-	Samica Hive-Mind Ettins dorasta.
+A female of the Hivemind Ettins comes of age.
+	Samica Hivemind Ettins dorasta.
 Some ettins answer to a queen.
 	Niektóre ettiny słuchają królowej.
 Long Live the Queen
@@ -1639,15 +1639,15 @@ What she needs, they need.
 	Czego potrzebuje ona, tego potrzebują i one.
 One Mind
 	Jeden umysł
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Stworzenie dołącza do umysłu roju.
 Hive of Activity
 	Jak w ulu
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Dziesięć stworzeń dzieli jeden umysł roju.
 Rival Hives
 	Wrogie roje
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	W świecie żyją naraz dwa umysły roju.
 Something Stirs
 	Coś się rusza
@@ -2905,15 +2905,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Królowa roju
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Królowa umysłu roju, z własnym zapachem. Gdy jest głodna, chce partnera albo się złości, trutnie w pobliżu to czują i się tym zajmują. Czego nauczy się jedno z roju, tego uczą się inni w pobliżu.
 Young queen of a hive
 	Młoda królowa roju
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Jedno z umysłu roju: czego nauczy się jedno, tego uczą się inni w pobliżu. Zostaje królową jako dorastające.
 Hive drone
 	Truteń roju
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Jedno z umysłu roju: czego nauczy się jedno, tego uczą się inni w pobliżu. Trutnie trzymają się blisko królowej, noszą jej jedzenie i stają w jej obronie. Jej potrzeby stają się ich potrzebami.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -7673,7 +7673,7 @@ Goes after whoever hurts a baby or a child.
 	Rzucają się na każdego, kto krzywdzi niemowlę lub dziecko.
 They tire and hunger sooner, and fights hurt more.
 	Szybciej się męczą i głodnieją, a walki bardziej bolą.
-Hive mind
+Hivemind
 	Umysł roju
 What one of the hive learns, the others learn too.
 	Czego nauczy się jedno z roju, uczą się i pozostałe.
@@ -9903,9 +9903,9 @@ Selected creature only
 	Tylko wybrane stworzenie
 Thought bubbles
 	Dymki myśli
-Signs over hive minds
+Signs over hiveminds
 	Znaki umysłów roju
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Komórka plastra miodu nad głową każdego stworzenia z umysłem roju, każdy rój w innym kolorze.\nPojawia się, gdy dołączają, i rozjaśnia się, gdy przechodzi między nimi lekcja.
 The eye's lids:
 	Powieki:
