@@ -180,6 +180,7 @@ const std::vector<Def>& table() {
 		{"every_kit", KITS, "Every Kit", "Open every kit at least once.", "", false, NO, 10, 2},
 		// the Bag of Holding (Bag.h; late's idea, 2027-01-01)
 		{"bigger_on_the_inside", KITS, "Bigger on the Inside", "Have twenty things in the Bag of Holding at once.", "", false, NO, 1, 2},
+		{"a_place_for_everything", KITS, "A Place for Everything", "Have things in three pockets of the Bag of Holding.", "", false, NO, 1, 1},
 		{"seeing_double", KITS, "Seeing Double", "Copy an egg in the Bag of Holding.", "", false, NO, 1, 1},
 		{"forwarding_address", KITS, "Forwarding Address", "Send something to another world from the Bag of Holding.", "", false, NO, 1, 2},
 		{"lab_wakes", KITS, "The Lab Wakes", "Unlock the Cryolab.", "", false, NO, 1, 4},

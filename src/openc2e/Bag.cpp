@@ -32,6 +32,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <fmt/core.h>
 #include <fstream>
 #include <set>
@@ -45,6 +46,8 @@ namespace {
 
 std::vector<Item> s_items;
 std::vector<Set> s_sets;
+std::vector<std::string> s_pockets;
+unsigned int s_came = 0; // the newest thing's
 std::set<std::string> s_batches; // the deliveries already taken in
 int s_delivered = 0;
 
@@ -81,16 +84,38 @@ std::string rest(std::istringstream& l) {
 	return r;
 }
 
-// "NAME<tab>RECORD", each escaped
+// "NAME<tab>RECORD<tab>POCKET<tab>CAME", each escaped
 std::string line(const Item& i) {
-	return escaped(i.name) + "\t" + escaped(i.record);
+	return fmt::format("{}\t{}\t{}\t{}", escaped(i.name), escaped(i.record), escaped(i.pocket), i.came);
 }
 bool fromLine(const std::string& t, Item& i) {
-	const size_t tab = t.find('\t');
-	if (tab == std::string::npos)
+	std::vector<std::string> f;
+	std::istringstream in(t);
+	for (std::string s; std::getline(in, s, '\t');)
+		f.push_back(s);
+	if (f.size() < 2)
 		return false;
-	i = read(plain(t.substr(0, tab)), plain(t.substr(tab + 1)));
+	i = read(plain(f[0]), plain(f[1]));
+	if (f.size() > 2)
+		i.pocket = plain(f[2]);
+	if (f.size() > 3)
+		i.came = (unsigned int)std::strtoul(f[3].c_str(), nullptr, 10);
 	return !i.pics.empty();
+}
+
+bool isPocket(const std::string& name) {
+	return std::find(s_pockets.begin(), s_pockets.end(), name) != s_pockets.end();
+}
+
+// new in the bag
+Item& arrived(Item& i) {
+	i.came = ++s_came;
+	return i;
+}
+
+std::string trimmed(const std::string& t) {
+	const size_t a = t.find_first_not_of(" \t\r\n"), b = t.find_last_not_of(" \t\r\n");
+	return a == std::string::npos ? "" : t.substr(a, b - a + 1);
 }
 
 // the same again: an egg's genome, and what waits for its hatching, copied
@@ -105,6 +130,7 @@ bool copyOf(const Item& i, Item& copy, std::string& why) {
 		return false;
 	}
 	copy = read(i.name, renamed(i.record, i.genome, name));
+	copy.pocket = i.pocket;
 	return true;
 }
 
@@ -215,6 +241,106 @@ std::vector<Set>& sets() {
 	return s_sets;
 }
 
+const std::vector<std::string>& pockets() {
+	return s_pockets;
+}
+
+std::string addPocket(const std::string& name, std::string& why) {
+	const std::string n = trimmed(name);
+	if (n.empty())
+		why = "Give the pocket a name first.";
+	else if (isPocket(n))
+		why = "There is a pocket of that name already.";
+	else {
+		s_pockets.push_back(n);
+		return n;
+	}
+	return "";
+}
+
+bool renamePocket(const std::string& from, const std::string& to, std::string& why) {
+	const std::string n = trimmed(to);
+	auto it = std::find(s_pockets.begin(), s_pockets.end(), from);
+	if (it == s_pockets.end() || n == from)
+		return it != s_pockets.end();
+	if (n.empty() || isPocket(n)) {
+		why = n.empty() ? "Give the pocket a name first." : "There is a pocket of that name already.";
+		return false;
+	}
+	const std::string was = from; // (from may be *it)
+	*it = n;
+	for (auto& i : s_items)
+		if (i.pocket == was)
+			i.pocket = n;
+	return true;
+}
+
+void movePocket(const std::string& name, int by) {
+	auto it = std::find(s_pockets.begin(), s_pockets.end(), name);
+	const long at = it - s_pockets.begin(), to = at + by;
+	if (it != s_pockets.end() && to >= 0 && to < (long)s_pockets.size())
+		std::swap(s_pockets[(size_t)at], s_pockets[(size_t)to]);
+}
+
+void removePocket(const std::string& name) {
+	const std::string was = name; // (name may be one of s_pockets)
+	s_pockets.erase(std::remove(s_pockets.begin(), s_pockets.end(), was), s_pockets.end());
+	for (auto& i : s_items)
+		if (i.pocket == was)
+			i.pocket.clear();
+}
+
+void toPocket(const std::vector<size_t>& which, const std::string& pocket) {
+	if (!pocket.empty() && !isPocket(pocket))
+		return;
+	for (size_t i : which)
+		if (i < s_items.size())
+			s_items[i].pocket = pocket;
+	int full = 0;
+	for (auto& p : s_pockets)
+		full += std::any_of(s_items.begin(), s_items.end(), [&](const Item& i) { return i.pocket == p; });
+	if (full >= 3)
+		Achievements::note("a_place_for_everything");
+}
+
+void arrange(const std::vector<size_t>& order, std::vector<size_t>& keep, size_t& one) {
+	std::vector<size_t> all; // (what was where)
+	for (size_t i : order)
+		if (i < s_items.size() && std::find(all.begin(), all.end(), i) == all.end())
+			all.push_back(i);
+	for (size_t i = 0; i < s_items.size(); i++)
+		if (std::find(all.begin(), all.end(), i) == all.end())
+			all.push_back(i);
+	std::vector<Item> out;
+	for (size_t i : all)
+		out.push_back(s_items[i]);
+	s_items = std::move(out);
+	auto now = [&](size_t was) { return (size_t)(std::find(all.begin(), all.end(), was) - all.begin()); };
+	for (auto& k : keep)
+		k = now(k);
+	one = now(one);
+}
+
+void place(const std::vector<size_t>& which, size_t beside, bool after, bool itsPocket) {
+	if (beside >= s_items.size() || std::find(which.begin(), which.end(), beside) != which.end())
+		return;
+	if (itsPocket)
+		toPocket(which, std::string(s_items[beside].pocket));
+	std::vector<Item> moved, out;
+	for (size_t i = 0; i < s_items.size(); i++)
+		if (std::find(which.begin(), which.end(), i) != which.end())
+			moved.push_back(s_items[i]);
+	for (size_t i = 0; i < s_items.size(); i++) {
+		if (i == beside && !after)
+			out.insert(out.end(), moved.begin(), moved.end());
+		if (std::find(which.begin(), which.end(), i) == which.end())
+			out.push_back(s_items[i]);
+		if (i == beside && after)
+			out.insert(out.end(), moved.begin(), moved.end());
+	}
+	s_items = std::move(out);
+}
+
 std::string refusal(Agent* a) {
 	if (!a || a->isDying() || engine.version != 2)
 		return "There is nothing in the hand to put in.";
@@ -230,7 +356,7 @@ std::string refusal(Agent* a) {
 	return "";
 }
 
-bool put(Agent* a, const std::string& name, std::string& why) {
+bool put(Agent* a, const std::string& name, std::string& why, const std::string& pocket) {
 	why = refusal(a);
 	if (!why.empty())
 		return false;
@@ -239,8 +365,10 @@ bool put(Agent* a, const std::string& name, std::string& why) {
 		why = "That can't go in the bag.";
 		return false;
 	}
-	s_items.push_back(i);
+	s_items.push_back(arrived(i));
 	a->kill();
+	if (!pocket.empty())
+		toPocket({s_items.size() - 1}, pocket);
 	if (s_items.size() >= 20)
 		Achievements::note("bigger_on_the_inside");
 	return true;
@@ -283,7 +411,7 @@ bool duplicate(size_t i, std::string& why) {
 		return false;
 	if (copy.egg)
 		Achievements::note("seeing_double");
-	s_items.insert(s_items.begin() + (long)i + 1, copy);
+	s_items.insert(s_items.begin() + (long)i + 1, arrived(copy));
 	return true;
 }
 
@@ -303,7 +431,9 @@ bool sibling(size_t i, std::string& why) {
 	for (std::string l; std::getline(in, l);)
 		if (l.rfind("unborn ", 0) != 0)
 			bare += l + "\n";
-	s_items.insert(s_items.begin() + (long)i + 1, read(egg.name, renamed(bare, egg.genome, name) + WorldSave::unbornLines(name)));
+	Item child = read(egg.name, renamed(bare, egg.genome, name) + WorldSave::unbornLines(name));
+	child.pocket = egg.pocket;
+	s_items.insert(s_items.begin() + (long)i + 1, arrived(child));
 	return true;
 }
 
@@ -331,6 +461,7 @@ bool pack(const std::string& name, const std::vector<size_t>& which, std::string
 		Item copy;
 		if (!copyOf(s_items[i], copy, why))
 			return false;
+		copy.pocket.clear();
 		s.items.push_back(copy);
 	}
 	if (s.items.empty()) {
@@ -349,13 +480,13 @@ bool unpack(size_t set, std::string& why) {
 		Item copy;
 		if (!copyOf(i, copy, why))
 			return false;
-		copies.push_back(copy);
+		copies.push_back(arrived(copy));
 	}
 	s_items.insert(s_items.end(), copies.begin(), copies.end());
 	return true;
 }
 
-// The file: "batch ID WORLD", "item NAME<tab>RECORD" lines, and "script
+// The file: "batch ID WORLD", "item ..." lines (line(), above), and "script
 // ADD-ON<tab>SCRIPT" lines for the add-ons the items came from. Added to the
 // end of one already waiting there; a batch is taken in once (bag-batch
 // lines in the save it went into).
@@ -410,7 +541,9 @@ void takeDeliveries() {
 		} else if (key == "item" && fresh) {
 			Item i;
 			if (fromLine(rest(w), i)) {
-				s_items.push_back(i);
+				if (std::string why; !i.pocket.empty() && !isPocket(i.pocket))
+					addPocket(i.pocket, why);
+				s_items.push_back(arrived(i));
 				s_delivered++;
 			}
 		} else if (key == "script" && fresh) {
@@ -440,13 +573,17 @@ int delivered() {
 void reset() {
 	s_items.clear();
 	s_sets.clear();
+	s_pockets.clear();
+	s_came = 0;
 	s_batches.clear();
 	s_delivered = 0;
 }
 
-// bag-item NAME<tab>RECORD; bag-set NAME, then bag-set-item lines for the
-// things in it; bag-batch ID
+// bag-pocket NAME; bag-item and what line() makes of it; bag-set NAME, then
+// bag-set-item lines for the things in it; bag-batch ID
 void save(std::ostream& out) {
+	for (auto& p : s_pockets)
+		out << "bag-pocket " << escaped(p) << "\n";
 	for (auto& i : s_items)
 		out << "bag-item " << line(i) << "\n";
 	for (auto& s : s_sets) {
@@ -461,9 +598,15 @@ void save(std::ostream& out) {
 void readLine(const std::string& key, std::istringstream& l) {
 	const std::string t = rest(l);
 	Item i;
-	if (key == "bag-item" && fromLine(t, i))
+	if (key == "bag-item" && fromLine(t, i)) {
+		if (!i.pocket.empty() && !isPocket(i.pocket))
+			i.pocket.clear();
+		s_came = std::max(s_came, i.came);
 		s_items.push_back(i);
-	else if (key == "bag-set")
+	} else if (key == "bag-pocket") {
+		if (const std::string p = plain(t); !p.empty() && !isPocket(p))
+			s_pockets.push_back(p);
+	} else if (key == "bag-set")
 		s_sets.push_back({plain(t), {}});
 	else if (key == "bag-set-item" && !s_sets.empty() && fromLine(t, i))
 		s_sets.back().items.push_back(i);

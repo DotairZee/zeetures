@@ -175,6 +175,13 @@ void KitGoTo(const std::shared_ptr<Agent>& a);
 // the game's word for a kind of thing (catalogue words 16 on: "Toy",
 // "Egg"), capitalized; "kind 40" when it has none
 std::string KitCategoryNoun(int category);
+// the same as a heading over several: "Toys", "Food", "Other objects" (-1)
+std::string KitKindHeading(int category);
+// and of one: "Toy", "Harmful plant", "Object" (-1; EcologyKit.cpp)
+std::string KitKindWord(int category);
+// what a kind of object does to creatures, in a few words: "Food. Eases
+// boredom." (EcologyKit.cpp)
+std::string KitObjectEffects(int family, int genus, int species);
 
 // ---- layout shared by the kits ----
 // The creature kits' header: the selected creature's name in a list of

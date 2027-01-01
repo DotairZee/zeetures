@@ -642,6 +642,10 @@ static std::string kindWord(int category, bool plural) {
 	return h + "s";
 }
 
+std::string KitKindHeading(int category) {
+	return kindWord(category, true);
+}
+
 // the order kinds come in when sorted by kind: living things first, then
 // things to play with and use, then the rest by name
 static int kindRank(int category) {

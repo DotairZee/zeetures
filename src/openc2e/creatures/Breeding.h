@@ -52,6 +52,9 @@ std::string storeGenome(genomeFile& g);
 // The same genome again under a new name, with the traits kept beside it: an
 // identical twin's (the Bag of Holding). "" if it could not be.
 std::string copyGenome(const std::string& name);
+// The parents a genome names (monikers, the mother first); false if it
+// cannot be read or names none
+bool genomeParents(const std::string& name, std::string (&parents)[2]);
 // Another child of the parents a genome names, crossed afresh, its name; ""
 // (and why) if either one's genes are not at hand.
 std::string siblingGenome(const std::string& name, std::string& why);

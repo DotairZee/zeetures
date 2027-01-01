@@ -1969,8 +1969,13 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 - **Duplicate** makes another just like it.
 - **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
 - **Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+- **How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+- **Your own order:** drag a thing onto another to put it there.
+- **Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+- **Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+- **Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
 - **Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
-- **Send to a world** moves things to the bag of another world of yours. They are there when you next open it.
+- **Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
 - **Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
 
 An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.

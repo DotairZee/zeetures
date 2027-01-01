@@ -24,6 +24,11 @@
  *  is a file in the other world's folder (bag-incoming.txt), taken into its
  *  bag when it next opens.
  *
+ *  It can be put in order: things stand in the order the player gives them
+ *  (at first, the order they went in), and in pockets with names of their own
+ *  (a nursery, a picnic), or loose in the bag (owner, 2027-01-01). A thing
+ *  sent to another world goes to a pocket of the same name there.
+ *
  *  Saved with the world ("bag-" lines).
  *
  *  This library is free software; you can redistribute it and/or
@@ -54,6 +59,8 @@ struct Pic {
 struct Item {
 	std::string name; // as shown
 	std::string record; // WorldSave::objectRecord
+	std::string pocket; // the pocket it is in; "" loose
+	unsigned int came = 0; // the newer, the higher
 	// read from the record (read())
 	int family = 0, genus = 0, species = 0;
 	bool egg = false;
@@ -77,10 +84,29 @@ bool alike(const Item& a, const Item& b);
 const std::vector<Item>& items();
 std::vector<Set>& sets();
 
+// The pockets, by name, in the player's order.
+const std::vector<std::string>& pockets();
+// A new one; the name as it was given it ("" and why: no name, or one there
+// is already).
+std::string addPocket(const std::string& name, std::string& why);
+bool renamePocket(const std::string& from, const std::string& to, std::string& why);
+// one place up (-1) or down (1)
+void movePocket(const std::string& name, int by);
+// the pocket only: what is in it is loose in the bag
+void removePocket(const std::string& name);
+// these into a pocket ("": loose)
+void toPocket(const std::vector<size_t>& which, const std::string& pocket);
+// The things put in this order (all the numbers; one left out goes last). The
+// numbers in `keep` and `one` are changed to where those things are now.
+void arrange(const std::vector<size_t>& order, std::vector<size_t>& keep, size_t& one);
+// these moved, in the player's order, to just before or after another, and
+// into its pocket if asked
+void place(const std::vector<size_t>& which, size_t beside, bool after, bool itsPocket);
+
 // why it cannot go in; "" if it can
 std::string refusal(Agent* a);
 // into the bag, out of the world
-bool put(Agent* a, const std::string& name, std::string& why);
+bool put(Agent* a, const std::string& name, std::string& why, const std::string& pocket = "");
 // out of the bag to the world: into the hand, or at a place (the middle of
 // its foot), set down there. nullptr (and why) if it could not be made.
 Agent* take(size_t i, std::string& why);

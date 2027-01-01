@@ -438,12 +438,11 @@ std::string copyGenome(const std::string& from) {
 	}
 }
 
-std::string siblingGenome(const std::string& from, std::string& why) {
-	std::string mon[2];
+bool genomeParents(const std::string& from, std::string (&mon)[2]) {
 	try {
 		const auto files = findGeneticsFiles(from + ".gen");
 		if (files.empty())
-			return "";
+			return false;
 		genomeFile g;
 		FileReader f(files.front());
 		f >> g;
@@ -455,6 +454,15 @@ std::string siblingGenome(const std::string& from, std::string& why) {
 			}
 	} catch (std::exception& e) {
 		fmt::print("* Couldn't read the genome {}: {}\n", from, e.what());
+		return false;
+	}
+	return !mon[0].empty() || !mon[1].empty();
+}
+
+std::string siblingGenome(const std::string& from, std::string& why) {
+	std::string mon[2];
+	if (!genomeParents(from, mon) && mon[0].empty()) {
+		why = "Its parents aren't known in this world.";
 		return "";
 	}
 	std::shared_ptr<genomeFile> genes[2];

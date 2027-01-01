@@ -224,6 +224,8 @@ Additions
 Its genes couldn't be copied.
 It needs the add-on "{1}", which isn't here any more.
 It couldn't be taken out.
+Give the pocket a name first.
+There is a pocket of that name already.
 There is nothing in the hand to put in.
 Creatures can't go in the bag.
 Lifts, doors, and vehicles can't go in the bag.
@@ -792,6 +794,8 @@ Every Kit
 Open every kit at least once.
 Bigger on the Inside
 Have twenty things in the Bag of Holding at once.
+A Place for Everything
+Have things in three pockets of the Bag of Holding.
 Seeing Double
 Copy an egg in the Bag of Holding.
 Forwarding Address
@@ -2484,17 +2488,44 @@ Uninstall it
 Cancel
 
 # src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+My own order
+Name
+Most of
+Nothing
+Pocket
+Kind
+Add-on
+Its parents aren't known here.
+The only parent is {1}.
+The parents are {1} and {2}.
+Group by:
+Search the bag...
 One thing poured out.
 {1} things poured out.
 Here, in the middle of the view
 At a place of yours
 Sent. It will be in the bag in {1} when you next open that world.
 You have no other world yet.
+Pour it out
+Send it to a world
+Pack it as a set
+Packed: see the Sets page. What is in the bag stays there.
+Rename
+Rename it
+Move up
+Move down
+Remove the pocket
+What is in it stays, loose in the bag
 Something came from another world.
 {1} things came from another world.
 Click in the bag to put in what the hand holds.
 Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
-Double-click a thing to take it out into the hand. Nothing rots or grows in the bag.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+Loose in the bag
+Creatures 2 and Zeetures
+Empty. Drag things onto its name.
+Nothing in the bag is like that.
 {1} is in the bag.
 Take out
 Twin
@@ -2505,7 +2536,12 @@ Another just like it
 Sibling
 A brother's or sister's egg, from the same parents.
 Another egg of the same parents, with their genes mixed afresh
+Put in a pocket...
+New pocket...
 Throw away
+A new pocket
+What is the pocket called?
+Make it
 Throw one of these away for good?
 Throw it away for good?
 Throw it away
@@ -2518,7 +2554,6 @@ Pack these as a set...
 Pack all as a set...
 What is the set called?
 Pack
-Packed: see the Sets page. What is in the bag stays there.
 No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
 Taking a set out puts a copy of each of its things in the bag; the set stays packed.
 Put a copy in the bag
@@ -2611,7 +2646,6 @@ Put a Male in the Hand
 Project v
 New breed
 their name (Sapphire Norns)
-Make it
 Open
 Projects are kept in {1=}
 This same breed in the seven simple steps.
@@ -3114,7 +3148,6 @@ No problems found.
 Everything is done.
 Close
 About the breed
-Name
 Made by
 you, as you would like to be known
 Version
@@ -3568,7 +3601,6 @@ Chemical 3
 Amount 3
 Chemical 4
 Amount 4
-Kind
 Part
 Breed
 Lobe 1
@@ -5635,6 +5667,14 @@ It eases {1}. No creature needs that much right now.
 It would help {1#} of the {2#} creature now.
 It would help {1#} of the {2#} creatures now.
 {1} more
+Object
+Poisonous.
+Very filling.
+Food.
+A little food.
+Medicine.
+Eases {1}.
+Eases {1} and {2}.
 Poisonous
 Very filling
 A little food

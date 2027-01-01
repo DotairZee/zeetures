@@ -2226,7 +2226,8 @@ static void runDirector() {
 					}
 		} else if (cmd == "bag") {
 			// bag put F G S | hold | list | take N | dup N | sib N | pour X Y | pack NAME |
-			// unpack N | send WORLD: the Bag of Holding (Bag.h)
+			// unpack N | send WORLD | pocket NAME | into N NAME | place N M | show VIEW
+			// SORT GROUP [FIND]: the Bag of Holding (Bag.h)
 			std::string what, why;
 			l >> what;
 			bool ok = true;
@@ -2252,6 +2253,25 @@ static void runDirector() {
 				std::getline(l, name);
 				name.erase(0, name.find_first_not_of(" \t"));
 				ok = what == "pack" ? Bag::pack(name, {}, why) : Bag::send({}, engine.currentworlddir.parent_path() / name, why);
+			} else if (what == "pocket") {
+				std::string name;
+				std::getline(l, name);
+				ok = !Bag::addPocket(name, why).empty();
+			} else if (what == "into") {
+				size_t n = 0;
+				std::string name;
+				l >> n;
+				std::getline(l, name);
+				name.erase(0, name.find_first_not_of(" \t"));
+				Bag::toPocket({n}, name);
+			} else if (what == "place") {
+				size_t n = 0, m = 0;
+				l >> n >> m;
+				Bag::place({n}, m, n < m, false);
+			} else if (what == "show") {
+				std::string view, sort, group, find;
+				l >> view >> sort >> group >> find;
+				Openc2eImgui::BagShow(view, sort, group, find);
 			} else if (what != "list") {
 				size_t n = 0;
 				l >> n;
@@ -2259,7 +2279,7 @@ static void runDirector() {
 			}
 			fmt::print("* Director bag {}: {}{}; {} in the bag, {} sets\n", what, ok ? "done" : "refused ", why, Bag::items().size(), Bag::sets().size());
 			for (size_t n = 0; what == "list" && n < Bag::items().size(); n++)
-				fmt::print("* Bag {}: {} ({} {} {}) {}\n", n, Bag::items()[n].name, Bag::items()[n].family, Bag::items()[n].genus, Bag::items()[n].species, Bag::items()[n].genome);
+				fmt::print("* Bag {}: {}{} ({} {} {}) {}\n", n, Bag::items()[n].pocket.empty() ? "" : "[" + Bag::items()[n].pocket + "] ", Bag::items()[n].name, Bag::items()[n].family, Bag::items()[n].genus, Bag::items()[n].species, Bag::items()[n].genome);
 		} else if (cmd == "wordlist") { // prints the world's words with their numbers
 			for (size_t w = 0; w < engine.wordlist.size(); w++)
 				fmt::print("{}{} {}", w ? ", " : "* Director wordlist: ", w, engine.wordlist[w]);
@@ -3469,6 +3489,16 @@ static void runDirector() {
 				ImGui::GetIO().AddMouseButtonEvent(button, false);
 				fmt::print("* Director {} {} {}: camera at {},{}\n", cmd, ux, uy, engine.camera->getX(), engine.camera->getY());
 			}
+		} else if (cmd == "uipress" || cmd == "uimove" || cmd == "uirelease") { // uipress X Y, uimove X Y, uirelease: the parts of a drag in the kits, each at a time of its own
+			ImGuiIO& io = ImGui::GetIO();
+			float ux, uy;
+			if (cmd != "uirelease" && l >> ux >> uy) {
+				const float fb = std::max(0.01f, io.DisplayFramebufferScale.x);
+				const ImVec2 corner = (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable) ? ImGui::GetMainViewport()->Pos : ImVec2(0, 0);
+				io.AddMousePosEvent(ImGuiUtils::WindowX(corner.x + ux / fb), corner.y + uy / fb);
+			}
+			if (cmd != "uimove")
+				io.AddMouseButtonEvent(0, cmd == "uipress");
 		} else if (cmd == "lock" || cmd == "unlock") { // every object of kind F G S locked or disabled, or not (ObjectLocks.h)
 			int f, g, sp;
 			if (l >> f >> g >> sp)

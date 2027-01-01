@@ -19,6 +19,7 @@ namespace Openc2eImgui {
 
 // the name a creature was given in the Owner's Kit, or empty
 std::string KitGivenName(Agent* a);
+void BagShow(const std::string& view, const std::string& sort, const std::string& group, const std::string& find); // how the bag's things are shown, for a test: tiles|small|list, own|name|newest|most, nothing|pocket|kind|add-on (BagKit.cpp)
 std::string KitObjectName(Agent* a); // an object's, as the Ecology Kit calls it (EcologyKit.cpp)
 
 // Kit ids: "health", "science", "breeders", "owners", "observation".

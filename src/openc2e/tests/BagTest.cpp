@@ -47,6 +47,7 @@ TEST(Bag, EggsAreNeverStacked) {
 }
 
 TEST(Bag, SavedAndReadBack) {
+	// (a line of the first kind, without pocket and number, is read too)
 	Bag::reset();
 	std::istringstream a("Bag\\\\of\\nthings\\tx\tpart 0 carr 8 0 0 0 2 1 0 0 anim 0\\n"), s("Picnic"), si("Carrot\tpart 0 carr 8 0 0 0 2 1 0 0 anim 0\\n"), b("77");
 	Bag::readLine("bag-item", a);
@@ -59,8 +60,85 @@ TEST(Bag, SavedAndReadBack) {
 	EXPECT_EQ(Bag::sets()[0].items.size(), 1u);
 	std::ostringstream out;
 	Bag::save(out);
-	EXPECT_EQ(out.str(), "bag-item Bag\\\\of\\nthings\\tx\tpart 0 carr 8 0 0 0 2 1 0 0 anim 0\\n\n"
-						 "bag-set Picnic\nbag-set-item Carrot\tpart 0 carr 8 0 0 0 2 1 0 0 anim 0\\n\nbag-batch 77\n");
+	EXPECT_EQ(out.str(), "bag-item Bag\\\\of\\nthings\\tx\tpart 0 carr 8 0 0 0 2 1 0 0 anim 0\\n\t\t0\n"
+						 "bag-set Picnic\nbag-set-item Carrot\tpart 0 carr 8 0 0 0 2 1 0 0 anim 0\\n\t\t0\nbag-batch 77\n");
 	Bag::reset();
 	EXPECT_TRUE(Bag::items().empty());
+}
+
+namespace {
+// a bag of carrots called a, b, c...
+void carrots(const std::string& names) {
+	Bag::reset();
+	int n = 0;
+	for (char c : names) {
+		std::istringstream l(fmt::format("{}\tpart 0 carr 8 0 0 0 2 1 0 0 anim 0\\n\t\t{}", c, ++n));
+		Bag::readLine("bag-item", l);
+	}
+}
+std::string order() {
+	std::string o;
+	for (auto& i : Bag::items())
+		o += i.name + (i.pocket.empty() ? "" : "(" + i.pocket + ")");
+	return o;
+}
+} // namespace
+
+TEST(Bag, ThingsArePutInThePlayersOrder) {
+	carrots("abcde");
+	Bag::place({0}, 2, true, false);
+	EXPECT_EQ(order(), "bcade");
+	Bag::place({4}, 0, false, false);
+	EXPECT_EQ(order(), "ebcad");
+	Bag::place({1, 3}, 4, true, false); // (a pile of the same)
+	EXPECT_EQ(order(), "ecdba");
+	Bag::place({1}, 1, false, false); // (beside itself)
+	Bag::place({1}, 9, false, false);
+	EXPECT_EQ(order(), "ecdba");
+	std::vector<size_t> keep = {0, 2};
+	size_t one = 4;
+	Bag::arrange({4, 3, 1}, keep, one); // (e and d were left out: last)
+	EXPECT_EQ(order(), "abced");
+	EXPECT_EQ(keep, (std::vector<size_t>{3, 4}));
+	EXPECT_EQ(one, 0u);
+	Bag::reset();
+}
+
+TEST(Bag, Pockets) {
+	carrots("abc");
+	std::string why;
+	EXPECT_EQ(Bag::addPocket("  Picnic ", why), "Picnic");
+	EXPECT_EQ(Bag::addPocket("Picnic", why), "");
+	EXPECT_FALSE(why.empty());
+	EXPECT_EQ(Bag::addPocket("  ", why), "");
+	EXPECT_EQ(Bag::addPocket("Nursery", why), "Nursery");
+	Bag::toPocket({0, 2}, "Picnic");
+	Bag::toPocket({1}, "Nowhere");
+	EXPECT_EQ(order(), "a(Picnic)bc(Picnic)");
+	Bag::place({1}, 2, false, true); // (into the pocket of the one it is put beside)
+	EXPECT_EQ(order(), "a(Picnic)b(Picnic)c(Picnic)");
+	EXPECT_FALSE(Bag::renamePocket("Picnic", "Nursery", why));
+	EXPECT_TRUE(Bag::renamePocket("Picnic", "Food\tbox", why));
+	Bag::movePocket("Nursery", -1);
+	Bag::movePocket("Nursery", -1);
+	EXPECT_EQ(Bag::pockets(), (std::vector<std::string>{"Nursery", "Food\tbox"}));
+	Bag::toPocket({0}, "");
+	// saved and read back
+	std::ostringstream out;
+	Bag::save(out);
+	Bag::reset();
+	EXPECT_TRUE(Bag::pockets().empty());
+	std::istringstream in(out.str());
+	for (std::string l; std::getline(in, l);) {
+		std::istringstream w(l);
+		std::string key;
+		w >> key;
+		Bag::readLine(key, w);
+	}
+	EXPECT_EQ(Bag::pockets(), (std::vector<std::string>{"Nursery", "Food\tbox"}));
+	EXPECT_EQ(order(), "ab(Food\tbox)c(Food\tbox)");
+	EXPECT_EQ(Bag::items()[2].came, 3u);
+	Bag::removePocket(Bag::pockets()[1]);
+	EXPECT_EQ(order(), "abc");
+	Bag::reset();
 }

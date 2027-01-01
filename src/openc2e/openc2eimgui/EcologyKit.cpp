@@ -1457,6 +1457,41 @@ static AnalyseVerdict analyseVerdict(const std::vector<AnalyseLine>& lines) {
 		}
 	return v;
 }
+std::string KitKindWord(int category) {
+	return category < 0 ? "Object" : kindWord(category);
+}
+
+// The same in a few words, for a list (the Bag of Holding's): "Food. Eases
+// boredom and loneliness." ("" if it does nothing the page knows of)
+std::string KitObjectEffects(int f, int g, int s) {
+	const auto lines = analyseLines(f, g, s);
+	const AnalyseVerdict v = analyseVerdict(lines);
+	std::string out;
+	auto add = [&](const std::string& t) { out += (out.empty() ? "" : " ") + t; };
+	if (v.poison > 0)
+		add("Poisonous.");
+	if (v.food > 0)
+		add(v.food >= 120 ? "Very filling." : v.food >= 50 ? "Food." : "A little food.");
+	if (v.medicine > 0)
+		add("Medicine.");
+	// (the two needs it eases most: "Hunger Decrease (Saccharin)")
+	std::map<std::string, int> eases;
+	for (auto& l : lines)
+		for (int k = 0; k < l.st.n; k++) {
+			const std::string n = chemName(l.st.chem[k]);
+			if (const size_t at = n.find(" Decrease"); at != std::string::npos && l.st.amount[k] > 0)
+				eases[to_ascii_lowercase(n.substr(0, at))] = std::max(eases[to_ascii_lowercase(n.substr(0, at))], l.st.amount[k]);
+		}
+	std::vector<std::pair<int, std::string>> most;
+	for (auto& [need, amount] : eases)
+		most.push_back({-amount, need});
+	std::sort(most.begin(), most.end());
+	if (most.size() == 1)
+		add(fmt::format("Eases {}.", most[0].second));
+	else if (most.size() > 1)
+		add(fmt::format("Eases {} and {}.", most[0].second, most[1].second));
+	return out;
+}
 static void analyseChip(const char* text, ImU32 col) {
 	ImVec2 ts = ImGui::CalcTextSize(text);
 	ImVec2 p = ImGui::GetCursorScreenPos();

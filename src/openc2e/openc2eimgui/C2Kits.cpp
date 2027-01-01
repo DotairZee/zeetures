@@ -98,7 +98,7 @@ static const KitDef s_kits[] = {
 	// (its own medal: -2)
 	{"achievements", "Achievements Kit", "Achievements", -2, DrawAchievementsKit, true, ImVec2(540, 400)},
 	// (its own sack: -3)
-	{"bag", "Bag of Holding", "Bag", -3, DrawBagKit, true, ImVec2(480, 420)},
+	{"bag", "Bag of Holding", "Bag", -3, DrawBagKit, true, ImVec2(520, 500)},
 };
 
 struct KitState {
