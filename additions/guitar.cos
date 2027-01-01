@@ -1,0 +1,23 @@
+* The guitar held by its neck (openc2e Creatures 2 project, our own script; a
+* playtester's clip, 2027-01-01: a norn carried it by the very top, well
+* behind them). Run by openc2e after the world loads (Additions folder).
+* any world: it changes objects by kind, not Eden's map, so it runs on every
+* world (other Additions run only on worlds started from Eden.sfc).
+*
+* The guitar (2 13 17, guit: picture 0 standing, 72 x 116; 1-3 played facing
+* right and 4-6 facing left, 100 x 88) came with a pickup point for picture 0
+* only. A creature that picks it up turns it to 1-6, which had none, so it
+* hung from the topmost row of the picture, the tip of its head. It is now
+* held where the neck meets the body, in the middle of the picture, the same
+* place in all six (the left-facing ones are mirror images).
+enum 2 13 17
+  setv var0 1
+  reps 3
+    setv puhl var0 46 35
+    addv var0 1
+  repe
+  reps 3
+    setv puhl var0 53 35
+    addv var0 1
+  repe
+next
