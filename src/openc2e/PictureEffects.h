@@ -73,6 +73,8 @@ struct SnowMap {
 	int exposed(int x0, int y0, int x1, int y1) const;
 };
 SnowMap readSnowMap(const Image& picture);
+// how much (0-1) of a background is the painting the map was made for
+float paintingLikeness(const Image& picture);
 
 // How far the leaves have turned (0-1) and browned, by the calendar: season
 // 0 spring to 3 winter, and the days into it (0-4, with fractions).

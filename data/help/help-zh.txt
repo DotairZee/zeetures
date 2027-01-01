@@ -1800,6 +1800,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	天黑后，有些东西会自己发光：发光虫、神庙的火盆、实验室水池上方闪烁的灯、喷发时的火山火焰、传送时的传送器、水母和洞穴真菌的蘑菇。被雷击后发光的生物走到哪里都照亮周围的黑暗。如果不想要这些光，请在文件 > 首选项 > 世界的“天气”下取消勾选**天黑后亮灯**（每个世界分别保存自己的选择）。
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	在能绘制这些效果的显卡上，阳光还会在海床上摇曳：黎明时从东边斜射，呈玫瑰色；正午时近乎直射，呈白色；黄昏时从西边照来，呈琥珀色；月光下则是淡淡的银色。天气也会影响它：云遮住光束，雨在水面打出圈圈涟漪，雷暴或风暴让光影晃动不安，雾和雪让它变淡变慢，冰几乎让它静止，热浪让它明亮而慵懒。熔岩、火焰和灯会向四周散出柔和的光晕。这些效果和秋叶变色，都可以在文件 > 首选项 > 显示的**画面效果**下分别勾选。
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
+	在同样的显卡上，Creatures 2原版世界里的雪会自然堆积：积在岩架、斜坡、屋顶和树枝上，也积在室外的物体上，但不会积在有东西遮挡的地方。雪下得越久积得越深，之后又会融化。如果只想让雪积在地面上，请在同一处取消勾选**雪自然堆积**。
 What the seasons do
 	季节的影响
 **Spring** is the breeding season, and bushes blossom.

@@ -813,7 +813,8 @@ target_sources(openc2e_core PRIVATE ${LANGUAGE_SOURCES})
 
 # Zeetures's own sprites for the world additions (art/sprites, drawn from
 # scratch; and in art/sprites/eemfoo, Creatures 1 community objects' own
-# pictures, shared by their makers, see CREDITS.txt there), beside the
+# pictures, shared by their makers, see CREDITS.txt there; and in
+# art/sprites/snow, where snow settles, by art/snow_map.py), beside the
 # program as "zeetures-art": copied next to the built program, and
 # installed into every download
 add_custom_command(TARGET openc2e POST_BUILD

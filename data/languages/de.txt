@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Schärfer beim Heranzoomen
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	Bei 150%, 200% und 300% wird die Welt mit schärferen Kanten vergrößert statt weich verschwommen. Für alle Welten.
+Snow settles where it would
+	Schnee bleibt liegen, wo er es würde
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Wenn es schneit, sammelt sich Schnee auf Vorsprüngen, Hängen und Ästen, aber nicht unter Überhängen,\nund schmilzt danach wieder. Ohne Haken liegt er nur auf dem Boden. Für alle Creatures-2-Welten.
 Zeetures closed while starting these last time, so they have been left out.
 	Beim letzten Mal wurde Zeetures beendet, während es diese Effekte startete. Deshalb wurden sie weggelassen.
 Try Again Next Time

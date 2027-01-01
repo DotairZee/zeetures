@@ -1800,6 +1800,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	暗くなると、いくつかのものが自分で光ります。ホタル、神殿の火鉢、研究所の池の上でまたたくランプ、噴き上がる火山の炎、誰かを転送しているときのテレポーター、クラゲ、洞窟のキノコです。落雷で光るようになった生き物は、歩きながらまわりの暗闇を照らします。これらの明かりをすべて消すには、ファイル > 環境設定 > ワールドの天気にある**暗くなると明かりがつく**をオフにします（ワールドごとに設定が保存されます）。
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	対応するグラフィックカードでは、日の光が海底にもゆらめきます。夜明けは東から斜めに差すばら色、真昼は真上近くからの白、夕暮れは西からの琥珀色、月夜にはほのかな銀色です。天気の影響も受けます。雲は光の筋を隠し、雨は水面に輪を描き、雷雨や暴風は光を激しく揺らし、霧や雪は光を弱くゆっくりにし、氷はほとんど止め、熱波は明るくゆったりさせます。溶岩、炎、ランプは、まわりにやわらかな光を広げます。これらと秋の紅葉は、ファイル > 環境設定 > 画面の**映像効果**で、それぞれオンとオフを切り替えられます。
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
+	同じグラフィックカードでは、Creatures 2のもとのワールドで雪が自然に積もります。岩棚、斜面、屋根、枝や、屋外にあるものの上に積もり、張り出したものの下には積もりません。降り続くほど深くなり、やんだ後はまた解けます。地面にだけ積もらせるには、同じ場所の**雪が自然に積もる**をオフにします。
 What the seasons do
 	季節の影響
 **Spring** is the breeding season, and bushes blossom.

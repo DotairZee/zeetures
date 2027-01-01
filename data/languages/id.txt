@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Lebih tajam saat diperbesar
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	Pada 150%, 200%, dan 300%, dunia diperbesar dengan tepi yang lebih tegas, bukan kabur. Untuk semua dunia.
+Snow settles where it would
+	Salju menumpuk di tempat yang semestinya
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Saat turun salju, salju menumpuk di tepian, lereng, dan dahan, tetapi tidak di bawah sesuatu yang menaunginya,\nlalu mencair lagi sesudahnya. Jika tidak dicentang, salju hanya ada di tanah. Untuk semua dunia Creatures 2.
 Zeetures closed while starting these last time, so they have been left out.
 	Terakhir kali, Zeetures tertutup saat memulai efek-efek ini, jadi semuanya dilewati.
 Try Again Next Time

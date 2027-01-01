@@ -10212,6 +10212,10 @@ Sharper when zoomed in
 	חד יותר בזום
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	ב-150%, ב-200% וב-300%, העולם מוגדל עם קצוות חדים יותר במקום טשטוש רך. לכל העולמות.
+Snow settles where it would
+	השלג נערם היכן שהיה נערם באמת
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	כשיורד שלג, הוא נערם על מדפי סלע, מדרונות וענפים, אבל לא מתחת למה שבולט מעליהם,\nואחר כך נמס שוב. בלי הסימון הוא מכסה רק את הקרקע. לכל העולמות של Creatures 2.
 Zeetures closed while starting these last time, so they have been left out.
 	Zeetures נסגר בזמן ההפעלה של אלה בפעם הקודמת, ולכן הם הושארו בחוץ.
 Try Again Next Time

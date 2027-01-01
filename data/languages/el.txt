@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Πιο ευκρινές στο ζουμ
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	Στο 150%, 200% και 300%, ο κόσμος μεγεθύνεται με πιο καθαρές άκρες αντί για απαλό θόλωμα. Για κάθε κόσμο.
+Snow settles where it would
+	Το χιόνι κάθεται όπου θα καθόταν
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Όσο χιονίζει, το χιόνι μαζεύεται σε προεξοχές, πλαγιές και κλαδιά, αλλά όχι κάτω από ό,τι προεξέχει από πάνω τους,\nκαι μετά λιώνει ξανά. Χωρίς επιλογή, μένει μόνο στο έδαφος. Για κάθε κόσμο του Creatures 2.
 Zeetures closed while starting these last time, so they have been left out.
 	Την τελευταία φορά το Zeetures έκλεισε ενώ ξεκινούσε αυτά τα εφέ, γι' αυτό έμειναν έξω.
 Try Again Next Time

@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Sắc nét hơn khi phóng to
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	Ở mức 150%, 200% và 300%, thế giới được phóng to với đường nét sắc hơn thay vì nhòe đi. Cho mọi thế giới.
+Snow settles where it would
+	Tuyết đọng ở nơi nó sẽ đọng
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Khi tuyết rơi, tuyết đọng dần trên gờ đá, sườn dốc và cành cây, nhưng không đọng dưới những thứ nhô ra che phía trên,\nrồi tan đi sau đó. Nếu bỏ dấu, tuyết chỉ phủ trên mặt đất. Cho mọi thế giới Creatures 2.
 Zeetures closed while starting these last time, so they have been left out.
 	Lần trước Zeetures đã bị đóng khi đang khởi động các hiệu ứng này, nên chúng được bỏ qua.
 Try Again Next Time

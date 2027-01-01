@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	放大时更清晰
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	在150%、200%和300%时，放大的世界边缘更锐利，而不是柔和模糊。适用于所有世界。
+Snow settles where it would
+	雪自然堆积
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	下雪时，雪会积在岩架、斜坡和树枝上，但不会积在有东西遮挡的地方，\n之后又会融化。取消勾选后，雪只积在地面上。适用于所有Creatures 2世界。
 Zeetures closed while starting these last time, so they have been left out.
 	上次启动这些效果时Zeetures异常关闭了，所以这次没有启用。
 Try Again Next Time

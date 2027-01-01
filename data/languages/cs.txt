@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Ostřejší při přiblížení
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	Při 150 %, 200 % a 300 % se svět zvětšuje s ostřejšími hranami místo měkkého rozmazání. Pro všechny světy.
+Snow settles where it would
+	Sníh se usazuje tam, kde by opravdu ležel
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Když sněží, sníh se hromadí na římsách, svazích a větvích, ale ne pod převisy,\na potom zase roztaje. Bez zaškrtnutí leží jen na zemi. Pro všechny světy Creatures 2.
 Zeetures closed while starting these last time, so they have been left out.
 	Zeetures se minule při jejich spouštění zavřelo, takže jsou teď vynechané.
 Try Again Next Time

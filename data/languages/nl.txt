@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Scherper bij inzoomen
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	Bij 150%, 200% en 300% wordt de wereld vergroot met scherpere randen in plaats van een zachte waas. Voor elke wereld.
+Snow settles where it would
+	Sneeuw blijft liggen waar dat zou gebeuren
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Als het sneeuwt, hoopt de sneeuw zich op richels, hellingen en takken op, maar niet onder wat erboven uitsteekt,\nen daarna smelt hij weer. Zonder vinkje ligt hij alleen op de grond. Voor elke Creatures 2-wereld.
 Zeetures closed while starting these last time, so they have been left out.
 	Zeetures werd de vorige keer afgesloten tijdens het starten van deze effecten, dus ze zijn weggelaten.
 Try Again Next Time

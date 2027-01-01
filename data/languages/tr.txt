@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Yakınlaştırınca daha keskin
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	%150, %200 ve %300 yakınlaştırmada dünya, yumuşak bir bulanıklık yerine daha keskin kenarlarla büyütülür. Her dünya için.
+Snow settles where it would
+	Kar, tutacağı yerlerde birikir
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Kar yağdıkça çıkıntılarda, yamaçlarda ve dallarda birikir, ama üstünde bir şey uzanan yerlerde birikmez;\nsonra yeniden erir. İşaretli değilse yalnızca yerde kalır. Her Creatures 2 dünyası için.
 Zeetures closed while starting these last time, so they have been left out.
 	Zeetures geçen sefer bunları başlatırken kapandı, bu yüzden dışarıda bırakıldılar.
 Try Again Next Time

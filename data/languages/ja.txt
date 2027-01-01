@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	拡大してもくっきり
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	150%、200%、300%で、ワールドをやわらかくぼかさず、輪郭をくっきりさせて拡大します。すべてのワールドに共通です。
+Snow settles where it would
+	雪が自然に積もる
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	雪が降ると、岩棚や斜面、枝の上に積もっていき、張り出したものの下には積もりません。\nやんだ後はまた解けます。オフにすると、地面にだけ積もります。すべてのCreatures 2のワールドに共通です。
 Zeetures closed while starting these last time, so they have been left out.
 	前回、これらを開始しているときにZeeturesが終了したため、今回は外してあります。
 Try Again Next Time

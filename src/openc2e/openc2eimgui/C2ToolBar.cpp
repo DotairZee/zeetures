@@ -3695,7 +3695,7 @@ static void DrawPreferences() {
 					"At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.");
 				if (PictureEffects::snowMapHere())
 					effect("Snow settles where it would", PictureEffects::SNOW,
-						"As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every world.");
+						"As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.");
 				ImGui::EndDisabled();
 				if (!can) {
 					ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 420);

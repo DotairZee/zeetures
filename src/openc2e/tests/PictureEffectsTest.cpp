@@ -106,3 +106,17 @@ TEST(PictureEffects, TheSnowsMapSaysWhereItLiesAndHowFarOutAThingStands) {
 	EXPECT_EQ(s.exposed(0, 200, 32, 240), 0); // (below the map)
 	EXPECT_EQ(SnowMap{}.exposed(0, 0, 10, 10), 0);
 }
+
+TEST(PictureEffects, AnotherPaintingDoesNotGetTheMapsSnow) {
+	Image picture;
+	picture.width = 8352;
+	picture.height = 2400;
+	picture.format = if_rgb24;
+	picture.data = shared_array<uint8_t>((size_t)8352 * 2400 * 3);
+	for (int grey : {0, 60, 255}) {
+		std::fill_n(picture.data.data(), (size_t)8352 * 2400 * 3, (uint8_t)grey);
+		EXPECT_LT(paintingLikeness(picture), 0.3f);
+	}
+	picture.width = 4096;
+	EXPECT_EQ(paintingLikeness(picture), 0);
+}

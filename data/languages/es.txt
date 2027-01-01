@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Más nitidez al acercar
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	Al 150%, 200% y 300%, el mundo se amplía con bordes más nítidos en lugar de un suave desenfoque. Para todos los mundos.
+Snow settles where it would
+	La nieve cuaja donde lo haría
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Cuando nieva, la nieve se acumula en cornisas, laderas y ramas, pero no bajo lo que sobresale por encima,\ny después se derrite. Sin marcar, solo cubre el suelo. Para todos los mundos de Creatures 2.
 Zeetures closed while starting these last time, so they have been left out.
 	La última vez, Zeetures se cerró mientras iniciaba estos efectos, así que se han dejado fuera.
 Try Again Next Time

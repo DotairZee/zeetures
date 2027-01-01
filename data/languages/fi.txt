@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Terävämpi zoomattuna
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	Kun zoomaus on 150 %, 200 % tai 300 %, maailma suurennetaan terävämmin reunoin eikä pehmeän sumeana. Kaikille maailmoille.
+Snow settles where it would
+	Lumi kertyy sinne, minne se oikeastikin jäisi
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Kun sataa lunta, sitä kertyy reunuksille, rinteille ja oksille, mutta ei ulkonemien alle,\nja lopuksi se sulaa taas. Ilman rastia lunta on vain maassa. Kaikille Creatures 2 -maailmoille.
 Zeetures closed while starting these last time, so they have been left out.
 	Zeetures sulkeutui viimeksi näitä käynnistäessään, joten ne on jätetty pois.
 Try Again Next Time

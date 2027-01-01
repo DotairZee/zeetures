@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Ostrzej przy powiększeniu
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	Przy 150%, 200% i 300% powiększony świat ma ostrzejsze krawędzie zamiast miękkiego rozmycia. Dla każdego świata.
+Snow settles where it would
+	Śnieg osiada tam, gdzie powinien
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Gdy pada, śnieg gromadzi się na półkach skalnych, zboczach i gałęziach, ale nie pod tym, co nad nimi wystaje,\na potem znów topnieje. Bez zaznaczenia leży tylko na ziemi. Dla każdego świata Creatures 2.
 Zeetures closed while starting these last time, so they have been left out.
 	Ostatnim razem Zeetures zamknęło się podczas uruchamiania tych efektów, więc teraz są wyłączone.
 Try Again Next Time

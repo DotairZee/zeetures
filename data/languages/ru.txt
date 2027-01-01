@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Чётче при увеличении
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	При 150%, 200% и 300% мир увеличивается с более чёткими краями, а не с мягким размытием. Для всех миров.
+Snow settles where it would
+	Снег ложится там, где лёг бы на самом деле
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Когда идёт снег, он копится на уступах, склонах и ветвях, но не под тем, что над ними нависает,\nа потом снова тает. Без флажка он лежит только на земле. Для всех миров Creatures 2.
 Zeetures closed while starting these last time, so they have been left out.
 	В прошлый раз Zeetures закрылся, когда запускал эти эффекты, поэтому сейчас они отключены.
 Try Again Next Time

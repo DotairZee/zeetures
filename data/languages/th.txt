@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	คม​ชัด​ขึ้น​เมื่อ​ซูม​เข้า
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	ที่ 150%, 200% และ 300% โลก​จะ​ขยาย​โดย​มี​ขอบ​คม​ชัด​ขึ้น​แทน​ที่​จะ​เบลอ สำหรับ​ทุก​โลก
+Snow settles where it would
+	หิมะ​ทับถม​ตาม​ที่​ควร​เป็น
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	เมื่อ​หิมะ​ตก หิมะ​จะ​ทับถม​บน​ชะง่อน​หิน เนิน​ลาด และ​กิ่ง​ไม้ แต่​ไม่​อยู่​ใต้​สิ่ง​ที่​ยื่น​ออก​มา​ด้าน​บน\nแล้ว​ละลาย​ไป​หลัง​จาก​นั้น ถ้า​ไม่​ติ๊ก หิมะ​จะ​อยู่​บน​พื้น​เท่านั้น สำหรับ​ทุก​โลก​ของ Creatures 2
 Zeetures closed while starting these last time, so they have been left out.
 	ครั้ง​ก่อน Zeetures ปิด​ตัว​ลง​ขณะ​เริ่ม​เอฟเฟกต์​เหล่า​นี้ จึง​ข้าม​ไป​ก่อน
 Try Again Next Time

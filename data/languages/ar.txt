@@ -10212,6 +10212,10 @@ Sharper when zoomed in
 	أوضح عند التكبير
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	عند 150% و200% و300% يكبر العالم بحواف أكثر حدة بدلا من ضبابية ناعمة. يخص كل العوالم.
+Snow settles where it would
+	الثلج يستقر حيث يستقر في الواقع
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	أثناء تساقط الثلج يتراكم على الحواف والمنحدرات والأغصان، لا تحت ما يبرز فوقها،\nثم يذوب بعد ذلك. عند إلغاء التحديد لا يستقر إلا على الأرض. يخص كل عوالم Creatures 2.
 Zeetures closed while starting these last time, so they have been left out.
 	أغلق Zeetures أثناء بدء هذه المؤثرات في المرة السابقة، لذلك تركت جانبا.
 Try Again Next Time

@@ -259,12 +259,28 @@ fs::path snowMapFile() {
 	return findZeeturesArtFile("snow/eden.png");
 }
 
+// How light Creatures 2's own painting is, in cells of 261x250 px down to
+// y 2000: what the map was made for. A world that comes with another painting
+// of the same size must not get this one's snow.
+const uint8_t PAINTING[8][32] = {
+	{136, 133, 133, 132, 105, 83, 55, 70, 95, 102, 102, 103, 106, 116, 129, 119, 112, 117, 123, 118, 121, 124, 123, 124, 121, 123, 123, 122, 120, 125, 123, 137},
+	{142, 167, 168, 162, 149, 78, 74, 79, 96, 109, 120, 143, 123, 134, 131, 132, 131, 115, 115, 146, 146, 148, 96, 137, 147, 148, 149, 136, 136, 126, 45, 128},
+	{124, 157, 160, 156, 138, 56, 58, 68, 86, 98, 115, 111, 103, 106, 78, 85, 80, 81, 97, 122, 110, 115, 84, 105, 144, 153, 162, 133, 69, 50, 28, 129},
+	{48, 57, 57, 52, 44, 38, 35, 30, 57, 125, 115, 93, 118, 101, 72, 50, 62, 88, 85, 68, 75, 92, 56, 56, 75, 75, 98, 97, 44, 8, 4, 47},
+	{40, 29, 28, 33, 35, 34, 37, 31, 34, 90, 89, 50, 61, 64, 32, 32, 32, 24, 31, 33, 32, 33, 47, 54, 48, 58, 71, 68, 34, 14, 10, 14},
+	{47, 44, 28, 48, 53, 41, 65, 56, 53, 91, 104, 50, 68, 72, 57, 60, 106, 67, 41, 28, 30, 41, 56, 40, 27, 25, 42, 38, 15, 10, 17, 28},
+	{20, 39, 41, 42, 39, 44, 40, 48, 46, 69, 89, 69, 68, 71, 55, 74, 74, 54, 35, 45, 32, 37, 39, 34, 42, 36, 28, 11, 14, 25, 5, 14},
+	{18, 22, 38, 33, 39, 39, 44, 38, 65, 34, 81, 193, 79, 70, 37, 45, 54, 42, 64, 52, 53, 45, 30, 18, 34, 22, 20, 22, 68, 67, 30, 26},
+};
+
 // (read as snow is on its way and let go of once it has melted: it is some
 // 40 MB of the card's memory)
 struct Snow {
 	std::future<std::shared_ptr<SnowMap>> reading;
 	std::shared_ptr<SnowMap> map;
-	bool failed = false;
+	bool failed = false; // the file is damaged
+	std::weak_ptr<creaturesImage> asked; // the background last looked at
+	bool ours = false; // and whether it is the painting the map was made for
 } s_snow;
 
 // developer aid: OPENC2E_DUMP_SNOW_PLACES=file writes what a map of the snow
@@ -292,6 +308,12 @@ void dumpPlaces(MetaRoom* m, const Image& picture) {
 }
 
 void snowFrame(MetaRoom* m) {
+	if (const auto background = m->getCurrentBackground(); snowMapHere() && s_snow.asked.lock() != background) {
+		s_snow.asked = background;
+		s_snow.ours = eden(m) && paintingLikeness(background->images[0]) > 0.85f;
+		if (eden(m) && !s_snow.ours)
+			fmt::print("* Picture effects: not the painting the snow's map is for, so snow lies along the ground\n");
+	}
 	const float depth = snowLies() && eden(m) ? Weather::frostNow() : 0.0f;
 	const bool coming = snowLies() && eden(m) && (depth > 0 || (Weather::on() && Weather::spell() == Weather::SNOW));
 	if (!coming) {
@@ -316,7 +338,7 @@ void snowFrame(MetaRoom* m) {
 			return;
 		s_snow.map = s_snow.reading.get();
 		if (!s_snow.map || s_snow.map->w != (int)m->width() || s_snow.map->h > (int)m->height()) {
-			fmt::print("* Picture effects: the snow's map is not this background's\n");
+			fmt::print("* Picture effects: the snow's map is damaged, so snow lies along the ground\n");
 			s_snow.map = nullptr;
 			s_snow.failed = true;
 			return;
@@ -600,11 +622,29 @@ void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom) {
 
 bool snowMapHere() {
 	static const bool here = [] { const fs::path f = snowMapFile(); std::error_code ec; return !f.empty() && fs::exists(f, ec); }();
-	return here;
+	return here && !s_snow.failed;
 }
 
 bool snowLies() {
-	return on(SNOW) && snowMapHere() && !s_snow.failed && engine.version == 2 && get_backend()->effectsReady();
+	return on(SNOW) && snowMapHere() && s_snow.ours && engine.version == 2 && get_backend()->effectsReady();
+}
+
+float paintingLikeness(const Image& picture) {
+	const int W = 8352, H = 2000;
+	if (picture.width != W || picture.height < H)
+		return 0;
+	int same = 0;
+	for (int r = 0; r < 8; r++)
+		for (int c = 0; c < 32; c++) {
+			int sum = 0, n = 0;
+			for (int y = r * H / 8 + 4; y < (r + 1) * H / 8; y += 8)
+				for (int x = c * W / 32 + 4; x < (c + 1) * W / 32; x += 8, n++) {
+					const Color p = ImageUtils::GetPixelColor(picture, x, y);
+					sum += (p.r * 3 + p.g * 6 + p.b) / 10;
+				}
+			same += std::abs(sum / n - PAINTING[r][c]) <= 8;
+		}
+	return same / 256.0f;
 }
 
 SnowMap readSnowMap(const Image& picture) {

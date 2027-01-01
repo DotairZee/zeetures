@@ -10211,6 +10211,10 @@ Sharper when zoomed in
 	Skarpere, når der er zoomet ind
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
 	Ved 150%, 200% og 300% forstørres verdenen med skarpere kanter i stedet for en blød sløring. For alle verdener.
+Snow settles where it would
+	Sneen lægger sig, hvor den ville
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Når det sner, samler sneen sig på afsatser, skråninger og grene, men ikke under det, der rager ud over dem,\nog smelter igen bagefter. Uden flueben ligger den kun på jorden. For alle Creatures 2-verdener.
 Zeetures closed while starting these last time, so they have been left out.
 	Zeetures lukkede, mens disse blev startet sidste gang, så de er udeladt.
 Try Again Next Time
