@@ -654,15 +654,18 @@ Then they pick, usually the best. The [[Mind Kit]]'s Choosing page shows all of 
 - **By instinct.** Genes give weak first guesses, which experience overrules.
 - **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 
-### Ideas about the weather
+### Superstitions
 
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+
+- **What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+- **What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
 
 - **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 - **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 - **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
 
 ### Remembering places
 
@@ -1856,7 +1859,7 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
 
 ### Genes
 

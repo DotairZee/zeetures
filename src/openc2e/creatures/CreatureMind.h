@@ -220,6 +220,8 @@ struct MindPerception {
 	// it makes of what goes with what (Nature.h, SIGN_SENSE; usual 1)
 	std::array<float, 4> sky{};
 	bool skySeen = false;
+	bool handHere = false; // the hand is about, where it can see it
+	bool unwell = false; // it is ill itself (Disease.h)
 	float signSense = 0;
 	float companySense = 0; // how much it heeds who is on its side and who is not (Nature.h; usual 1)
 	unsigned int breedsWith = 0; // the kinds it may have young with, a bit each (Interbreeding.h)
@@ -614,11 +616,13 @@ struct MindView {
 		std::array<float, 17> delta{};
 	};
 	std::vector<Sided> sided;
-	// what it believes changes the weather (it does not, as a rule): doing
-	// `decision` to a thing of `category` makes `sky` (0 rain, 1 a storm, 2
-	// great heat, 3 snow) come, or go
+	// what it believes brings something about (it does not, as a rule): doing
+	// `decision` to a thing of `category` (-1: by itself) makes `happening`
+	// come, or go (0 rain, 1 a storm, 2 great heat, 3 snow, 4 night, 5 the
+	// hand, 6 food, 7 a friend, 8 an enemy; its own 9 illness, 10 pain, 11
+	// fright, 12 loneliness)
 	struct Belief {
-		int sky = 0;
+		int happening = 0;
 		bool comes = false;
 		int category = -1, decision = 0;
 		float strength = 0; // 0-1

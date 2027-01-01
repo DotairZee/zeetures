@@ -255,7 +255,8 @@ const std::vector<Def>& table() {
 		{"bell_remembers", RARE, "The Bell Remembers", "The temple bell's tune of ages names a line's oldest ancestor.", "Listen to the temple at the turn of the year.", true, NO, 1, 2},
 		// (what they believe changes the weather: HomeostatMind, "Rites")
 		{"weather_maker", RARE, "Weather Maker", "A creature does something because they believe that it changes the weather.", "Some creatures think the sky is listening.", true, ZW, 1, 2},
-		{"common_knowledge", RARE, "Common Knowledge", "Five creatures believe that the same thing changes the weather.", "What one thinks of the sky, others may come to think.", true, ZW, 1, 4},
+		{"common_knowledge", RARE, "Common Knowledge", "Five creatures share the same superstition.", "What one believes, others may come to believe.", true, NO, 1, 4},
+		{"pigeon_logic", RARE, "Pigeon Logic", "A creature does something because they believe that it makes something good happen.", "It worked once. Surely it will work again.", true, NO, 1, 2},
 		{"moments_peace", RARE, "A Moment's Peace", "A creature presses the memorial stone.", "", false, NO, 1, 2},
 		// long-haul and community
 		{"hundred_hatchings", LONG_HAUL, "A Hundred Hatchings", "A hundred creatures hatched in this world.", "", false, NO, 100, 3},

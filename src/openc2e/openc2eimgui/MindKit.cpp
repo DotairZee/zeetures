@@ -42,6 +42,7 @@
 #include <cmath>
 #include <fmt/format.h>
 #include <imgui.h>
+#include <iterator>
 #include <map>
 #include <set>
 
@@ -860,7 +861,7 @@ void ChoosingPage(const MindView& v) {
 	OutcomesList(v, barX, barW + 40);
 }
 
-// what it believes changes the weather (HomeostatMind, "Rites"), and how many others do
+// what it believes brings things about (HomeostatMind, "Superstitions"), and how many others do
 void BeliefsPart(const MindView& v, const Agent* self) {
 	std::vector<const MindView::Belief*> held;
 	for (auto& b : v.beliefs)
@@ -868,7 +869,7 @@ void BeliefsPart(const MindView& v, const Agent* self) {
 			held.push_back(&b);
 	if (held.empty())
 		return;
-	KitHeading("What changes the weather");
+	KitHeading("Superstitions");
 	for (auto* b : held) {
 		int others = 0;
 		for (Agent* a : world.creaturesNow()) {
@@ -877,10 +878,13 @@ void BeliefsPart(const MindView& v, const Agent* self) {
 			if (!oc || !oc->isAlive() || !oc->getMind())
 				continue;
 			for (auto& o : oc->getMind()->beliefs())
-				others += o.sky == b->sky && o.comes == b->comes && o.category == b->category && o.decision == b->decision && o.strength >= 0.25f;
+				others += o.happening == b->happening && o.comes == b->comes && o.category == b->category && o.decision == b->decision && o.strength >= 0.25f;
 		}
-		static const char* const does[][2] = {{"stop the rain", "make it rain"}, {"end a storm", "bring a storm"}, {"end a heatwave", "bring a heatwave"}, {"stop the snow", "make it snow"}};
-		std::string s = fmt::format("To {}: {} the {}. ", does[std::clamp(b->sky, 0, 3)][b->comes], verb(b->decision), thing(b->category));
+		static const char* const does[][2] = {{"stop the rain", "make it rain"}, {"end a storm", "bring a storm"}, {"end a heatwave", "bring a heatwave"}, {"stop the snow", "make it snow"},
+			{"bring the morning", "bring the night"}, {"make the hand go away", "make the hand come"}, {"", "make food turn up"}, {"", "bring a friend"}, {"make an enemy leave", ""},
+			{"get well", ""}, {"stop hurting", ""}, {"feel less afraid", ""}, {"feel less lonely", ""}};
+		const char* what = does[std::clamp(b->happening, 0, (int)std::size(does) - 1)][b->comes];
+		std::string s = b->category < 0 ? fmt::format("To {}: {}. ", what, verb(b->decision, false)) : fmt::format("To {}: {} the {}. ", what, verb(b->decision), thing(b->category));
 		s += b->strength < 0.25f ? "They wonder if it works." : b->strength < 0.5f ? "They think it works." : b->strength < 0.8f ? "They believe in it." : "They are certain of it.";
 		if (b->worked > 0)
 			s += b->worked == 1 ? " It has seemed to work once." : b->worked == 2 ? " It has seemed to work twice." : fmt::format(" It has seemed to work {} times.", b->worked);

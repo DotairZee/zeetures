@@ -1,5 +1,6 @@
-// Rites (HomeostatMind, "Rites"): a creature that felt better after the sky
-// changed takes what it was doing just then for the cause, and does it again
+// Superstitions (HomeostatMind, "Superstitions"): a creature that felt better
+// after something changed (the sky, or what is about it) takes what it was
+// doing just then for the cause, and does it again
 // when it would feel better for the same; those who see it try it. Which
 // change is good is its own body's to say: one dreads storms, another dries
 // out and longs for rain. Nothing is believed without the gene, and nothing
@@ -7,6 +8,7 @@
 
 #include "openc2e/creatures/CreatureMind.h"
 
+#include <algorithm>
 #include <array>
 #include <gtest/gtest.h>
 #include <memory>
@@ -79,7 +81,7 @@ struct Stormy {
 	}
 	float belief(int sky, bool comes) const {
 		for (auto& b : mind->beliefs())
-			if (b.category == TOY && b.decision == PUSH && b.sky == sky && b.comes == comes)
+			if (b.category == TOY && b.decision == PUSH && b.happening == sky && b.comes == comes)
 				return b.strength;
 		return 0;
 	}
@@ -116,8 +118,10 @@ TEST(mindRites, notWithoutTheGeneNorOutOfSightOfTheSky) {
 	for (Stormy* c : {&none, &under}) {
 		c->live(300, 1);
 		c->live(200, 0);
-		EXPECT_TRUE(c->mind->beliefs().empty());
+		for (auto& b : c->mind->beliefs())
+			EXPECT_GE(b.happening, 4); // (that its fright passed it knows anywhere)
 	}
+	EXPECT_TRUE(none.mind->beliefs().empty());
 }
 
 TEST(mindRites, seenInAnotherItIsTriedButNotBelieved) {
@@ -196,4 +200,95 @@ TEST(mindRites, aPainThatHappenedToPassIsNotTheSkys) {
 	c.live(600, 0);
 	c.live(300, 1);
 	EXPECT_LE(c.belief(RAIN, true) + c.belief(STORM, true), once);
+}
+
+// ---- B. F. Skinner's pigeons ----
+// Food by a clock, whatever it does. (Nothing it does brings it.)
+namespace {
+const int FOOD = 6, HUNGER = 2, FRUIT = 7;
+struct Boxed : Stormy {
+	float x = 1000;
+	bool walks = false; // it comes upon the food as it goes about
+	bool rule = true; // the food does it good
+	explicit Boxed(const std::string& who) : Stormy(who) {
+		body = MINDS_NOT;
+		sky = false;
+	}
+	void clock(int rounds, bool feed = true) {
+		for (int r = 0; r < rounds; r++)
+			for (int i = 0; i < 400; i++) {
+				tick++;
+				const bool there = feed && i >= 200 && i < 260;
+				if (walks && i == 199)
+					x += 600;
+				MindPerception p = at(0);
+				p.x = x;
+				for (auto& s : p.visible)
+					s.x = x + 20;
+				p.drives[HUNGER] = feed && rule && i >= 215 && i < 380 ? 20 : 130;
+				if (there) {
+					SeenAgent s;
+					s.category = FRUIT;
+					s.edible = 0.8f;
+					s.activatable = false;
+					s.distance = 40, s.x = x + 40;
+					p.visible.push_back(s);
+				}
+				p.actionFinished = tick % 5 == 0;
+				const MindOutput o = mind->tick(p);
+				did += o.decision == PUSH && o.attentionCategory == TOY;
+			}
+	}
+	float any(int happening) const {
+		float most = 0;
+		for (auto& b : mind->beliefs())
+			if (b.happening == happening)
+				most = std::max(most, b.strength);
+		return most;
+	}
+};
+} // namespace
+
+TEST(mindRites, fedByAClockItThinksWhatItDidBringsTheFood) {
+	Boxed pigeon("SKI1");
+	pigeon.clock(4);
+	ASSERT_GT(pigeon.did, 0);
+	EXPECT_GT(pigeon.belief(FOOD, true), 0.1f);
+	EXPECT_EQ(pigeon.belief(FOOD, false), 0); // (and never that it takes it away)
+}
+
+TEST(mindRites, unfedItGivesItUp) {
+	Boxed pigeon("SKI2");
+	pigeon.clock(4);
+	const float before = pigeon.belief(FOOD, true);
+	ASSERT_GT(before, 0.1f);
+	pigeon.clock(10, false);
+	EXPECT_LT(pigeon.belief(FOOD, true), before);
+}
+
+TEST(mindRites, whatItWalkedUpToDidNotTurnUp) {
+	Boxed pigeon("SKI3");
+	pigeon.walks = true;
+	pigeon.clock(4);
+	EXPECT_EQ(pigeon.any(FOOD), 0);
+}
+
+TEST(mindRites, whatDoesItNoGoodIsNoSign) {
+	Boxed pigeon("SKI4");
+	pigeon.rule = false;
+	pigeon.clock(4);
+	EXPECT_EQ(pigeon.any(FOOD), 0);
+}
+
+TEST(mindRites, savedAndBackWithWhatItDoesByItself) {
+	Boxed c("SKI5");
+	c.mind->loadState("rite 13 -1 8 0.6 1 1 0\nrite 13 -1 12 0.6 1 1 0\nsky 3 2 0 0 0 -0.3 0\n"); // (food comes: says something; eating is no such act; a sky of an older save)
+	const auto b = c.mind->beliefs();
+	ASSERT_EQ(b.size(), 1u);
+	EXPECT_EQ(b[0].happening, FOOD);
+	EXPECT_EQ(b[0].category, -1);
+	EXPECT_EQ(b[0].decision, 8);
+	Boxed back("SKI5");
+	back.mind->loadState(c.mind->saveState());
+	EXPECT_EQ(back.mind->beliefs().size(), 1u);
 }
