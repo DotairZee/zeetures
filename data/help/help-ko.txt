@@ -208,8 +208,8 @@ Recording a clip
 	클립 녹화하기
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 	도움말 > 클립 녹화는 몇 초 동안의 플레이를 촬영해 바탕 화면에 클립을 만들어요. Zeetures를 만드는 사람들에게 무엇이 잘못됐는지 보여 주거나, 누구에게든 무언가를 보여 줄 때 쓰세요. 클립은 움직이는 그림(GIF)이라서 어느 브라우저에서나, 그리고 GitHub나 Discord의 메시지에서도 재생돼요.
-**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
-	**녹화:** **녹화 시작** 또는 F9 키를 누르세요. 창이 비켜나고 메뉴 표시줄 오른쪽 끝에 빨간 점과 초 단위 시간이 나타나요. 멈추려면 F9 키를 다시 누르거나 점을 클릭하세요. 1분이 지나면 저절로 멈춰요.
+**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
+	**녹화:** **녹화 시작** 또는 F9 키를 누르세요. 창이 비켜나고 메뉴 표시줄 오른쪽 끝에 빨간 점과 초 단위 시간이 나타나요. 멈추려면 F9 키를 다시 누르거나 점을 클릭하세요. 2분이 지나면 저절로 멈춰요.
 **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 	**지나간 장면 녹화:** **마지막 30초를 항상 보관**을 선택하면 Zeetures가 방금 본 장면을 늘 기억해 둬요. 신기한 일이 생기면 F10 키나 **마지막 30초 저장**을 누르세요. 선택하기 전에는 꺼져 있고, 컴퓨터 메모리를 조금 써요(화면이 많이 움직일 때 최대 160 MB). 저장하기 전에는 아무것도 파일로 쓰지 않아요.
 **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.

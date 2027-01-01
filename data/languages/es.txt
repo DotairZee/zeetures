@@ -10357,10 +10357,10 @@ Record a Clip
 	Grabar un clip
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	¿Viste algo raro? Graba unos segundos de juego y envía el clip a quienes crean Zeetures.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	Esta ventana se aparta mientras graba. Para parar, {1}haz clic en el punto rojo de arriba a la derecha; se detiene sola al cabo de un minuto.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	Esta ventana se aparta mientras graba. Para parar, pulsa {1} o haz clic en el punto rojo de arriba a la derecha; se detiene sola al cabo de un minuto.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	Esta ventana se aparta mientras graba. Para parar, {1}haz clic en el punto rojo de arriba a la derecha; se detiene sola al cabo de dos minutos.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	Esta ventana se aparta mientras graba. Para parar, pulsa {1} o haz clic en el punto rojo de arriba a la derecha; se detiene sola al cabo de dos minutos.
 Stop
 	Parar
 {1#} seconds

@@ -10357,10 +10357,10 @@ Record a Clip
 	클립 녹화
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	이상한 걸 봤나요? 플레이를 몇 초 녹화해서 Zeetures를 만드는 사람들에게 클립을 보내세요.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	녹화하는 동안 이 창은 비켜나요. 멈추려면 {1}오른쪽 위의 빨간 점을 클릭하세요. 1분 뒤에는 저절로 멈춰요.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	녹화하는 동안 이 창은 비켜나요. 멈추려면 {1}을(를) 누르거나 오른쪽 위의 빨간 점을 클릭하세요. 1분 뒤에는 저절로 멈춰요.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	녹화하는 동안 이 창은 비켜나요. 멈추려면 {1}오른쪽 위의 빨간 점을 클릭하세요. 2분 뒤에는 저절로 멈춰요.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	녹화하는 동안 이 창은 비켜나요. 멈추려면 {1}을(를) 누르거나 오른쪽 위의 빨간 점을 클릭하세요. 2분 뒤에는 저절로 멈춰요.
 Stop
 	중지
 {1#} seconds

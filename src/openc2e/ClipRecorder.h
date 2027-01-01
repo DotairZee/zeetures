@@ -21,7 +21,7 @@
 // Everything here is called on the main thread.
 namespace ClipRecorder {
 
-constexpr int kLongestSeconds = 60; // a recording stops by itself
+constexpr int kLongestSeconds = 120; // a recording stops by itself
 constexpr int kKeptSeconds = 30;
 
 void tick(); // each frame drawn, the interface's (Openc2eImGui::Update)

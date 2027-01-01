@@ -5274,8 +5274,8 @@ Recording a clip.\nClick here to stop.
 Recording a clip.\nClick here or press {1} to stop.
 Record a Clip
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
 Stop
 {1#} seconds
 Start recording

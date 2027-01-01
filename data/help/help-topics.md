@@ -126,7 +126,7 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 
-- **Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
+- **Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
 - **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 - **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.
 - **Sending it:** **Show it** opens the folder, and **Open the report page** opens a new report on the project's GitHub page (a free GitHub account is needed). Say what happened and what you expected, and drag both files into the box: the clip, and the text file of the same name.

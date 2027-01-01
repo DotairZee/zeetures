@@ -208,8 +208,8 @@ Recording a clip
 	クリップの録画
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 	ヘルプ > クリップを録画は、遊んでいる様子を数秒録画してクリップをデスクトップに置きます。Zeeturesを作っている人に不具合を見せるため（または誰かに何かを見せるため）のものです。動く画像（GIF）なので、どのブラウザーでも、GitHubやDiscordのメッセージでも再生できます。
-**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
-	**録画：** **録画を開始**か、F9を押します。ウィンドウはじゃまにならないように消え、メニューバーの右端に赤い点と秒数が出ます。止めるには、もう一度F9を押すか、点をクリックします。1分で自動的に止まります。
+**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
+	**録画：** **録画を開始**か、F9を押します。ウィンドウはじゃまにならないように消え、メニューバーの右端に赤い点と秒数が出ます。止めるには、もう一度F9を押すか、点をクリックします。2分で自動的に止まります。
 **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 	**起きたあとで録画：** **直前の30秒をいつも残しておく**をオンにすると、Zeeturesは見えていた様子をいつも記憶します。何か変なことが起きたら、F10か**直前の30秒を保存**を押してください。オンにするまではオフです。コンピューターのメモリを少し使います（画面がよく動くときで最大160 MB）。保存するまで何も書き込まれません。
 **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.

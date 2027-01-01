@@ -125,7 +125,7 @@ void DrawClipWindow() {
 	ImGui::PushTextWrapPos(wrap);
 	ImGui::TextUnformatted("Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.");
 	ImGui::TextUnformatted(("This window steps out of the way while it records. To stop, " + (key.empty() ? std::string() : "press " + key + " or ") +
-							"click the red dot at the top right; it stops by itself after a minute.")
+							"click the red dot at the top right; it stops by itself after two minutes.")
 							   .c_str());
 	ImGui::PopTextWrapPos();
 	ImGui::Spacing();

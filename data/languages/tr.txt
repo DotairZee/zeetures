@@ -10357,10 +10357,10 @@ Record a Clip
 	Klip çek
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	Bir şeylerin ters gittiğini mi gördün? Birkaç saniyelik oyunu çek ve klibi Zeetures'ı yapanlara gönder.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	Çekim sırasında bu pencere aradan çekilir. Durdurmak için {1}sağ üstteki kırmızı noktaya tıkla; bir dakika sonra kendiliğinden durur.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	Çekim sırasında bu pencere aradan çekilir. Durdurmak için {1} tuşuna bas ya da sağ üstteki kırmızı noktaya tıkla; bir dakika sonra kendiliğinden durur.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	Çekim sırasında bu pencere aradan çekilir. Durdurmak için {1}sağ üstteki kırmızı noktaya tıkla; iki dakika sonra kendiliğinden durur.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	Çekim sırasında bu pencere aradan çekilir. Durdurmak için {1} tuşuna bas ya da sağ üstteki kırmızı noktaya tıkla; iki dakika sonra kendiliğinden durur.
 Stop
 	Durdur
 {1#} seconds

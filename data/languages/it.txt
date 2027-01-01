@@ -10357,10 +10357,10 @@ Record a Clip
 	Registra un video
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	Hai visto qualcosa andare storto? Registra qualche secondo di gioco e manda il video a chi fa Zeetures.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	Questa finestra si fa da parte durante la registrazione. Per fermare, {1}fai clic sul punto rosso in alto a destra; si ferma da sola dopo un minuto.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	Questa finestra si fa da parte durante la registrazione. Per fermare, premi {1} o fai clic sul punto rosso in alto a destra; si ferma da sola dopo un minuto.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	Questa finestra si fa da parte durante la registrazione. Per fermare, {1}fai clic sul punto rosso in alto a destra; si ferma da sola dopo due minuti.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	Questa finestra si fa da parte durante la registrazione. Per fermare, premi {1} o fai clic sul punto rosso in alto a destra; si ferma da sola dopo due minuti.
 Stop
 	Ferma
 {1#} seconds

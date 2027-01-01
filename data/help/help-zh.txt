@@ -208,8 +208,8 @@ Recording a clip
 	录制短片
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 	帮助 > 录制短片会录下几秒钟的游戏画面，把短片放到桌面上，好让制作Zeetures的人看到哪里出了问题（或者给任何人看任何东西）。它是一张动图（GIF），任何浏览器都能播放，发在GitHub或Discord的消息里也能播放。
-**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
-	**录制：**按**开始录制**或F9。窗口会自动让开，菜单栏右端出现一个红点和秒数。再按一次F9，或点击红点即可停止。一分钟后会自动停止。
+**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
+	**录制：**按**开始录制**或F9。窗口会自动让开，菜单栏右端出现一个红点和秒数。再按一次F9，或点击红点即可停止。两分钟后会自动停止。
 **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 	**事后录制：**勾选**始终保留最近30秒**，Zeetures就会一直记着你刚看到的画面。发生怪事时，按F10或**保存最近30秒**。勾选之前它是关闭的；它会占用一些电脑内存（画面移动很多时最多160 MB）；在你保存之前，什么都不会写入文件。
 **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.

@@ -10357,10 +10357,10 @@ Record a Clip
 	录制短片
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	看到哪里不对劲？录下几秒游玩画面，把短片发给Zeetures的制作者。
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	录制时本窗口会让开。要停止，{1}点击右上角的红点；一分钟后会自动停止。
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	录制时本窗口会让开。要停止，按{1}或点击右上角的红点；一分钟后会自动停止。
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	录制时本窗口会让开。要停止，{1}点击右上角的红点；两分钟后会自动停止。
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	录制时本窗口会让开。要停止，按{1}或点击右上角的红点；两分钟后会自动停止。
 Stop
 	停止
 {1#} seconds

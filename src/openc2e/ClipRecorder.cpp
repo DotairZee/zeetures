@@ -46,11 +46,11 @@ namespace {
 constexpr int kEveryMs = 100; // between pictures
 constexpr int kWidest = 800; // pictures are kept no larger than this
 constexpr size_t kGifLimit = 9500000; // (GitHub takes images of up to 10 MB)
-// Packed pictures: over the first of these, only every other one is taken (a
-// GIF of so much is five a second or fewer in any case: ClipFrames.cpp's
-// stages). The last thirty seconds are cut short at the second, and a
-// recording stops at the third; a view that never stops scrolling for a whole
-// minute stays under it.
+// Packed pictures: over the first of these, only every other one is taken, and
+// over twice as much every fourth (a GIF of so much is five a second or fewer
+// in any case: ClipFrames.cpp's stages). The last thirty seconds are cut short
+// at the second, and a recording stops at the third; a view that never stops
+// scrolling for the whole two minutes stays under it.
 constexpr size_t kMuchMemory = 64u * 1024 * 1024;
 constexpr size_t kMostKept = 160u * 1024 * 1024;
 constexpr size_t kMostMemory = 224u * 1024 * 1024;
@@ -185,7 +185,9 @@ bool wanted() {
 		std::lock_guard<std::mutex> hold(s.lock);
 		if (s.queue.size() >= kMostWaiting)
 			return false; // (a computer with no core to spare: this one is missed)
-		if (s.frames.bytes() > kMuchMemory)
+		if (const size_t held = s.frames.bytes(); held > 2 * kMuchMemory)
+			every *= 4;
+		else if (held > kMuchMemory)
 			every *= 2;
 	}
 	m.nextDue = std::max(m.nextDue + every, now + every / 2);

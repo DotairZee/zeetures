@@ -10357,10 +10357,10 @@ Record a Clip
 	Εγγραφή κλιπ
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	Είδες κάτι να πηγαίνει στραβά; Γράψε λίγα δευτερόλεπτα παιχνιδιού και στείλε το κλιπ σε όσους φτιάχνουν το Zeetures.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	Αυτό το παράθυρο κάνει στην άκρη όσο γράφει. Για διακοπή, {1}κάνε κλικ στην κόκκινη τελεία πάνω δεξιά. Σταματάει μόνο του μετά από ένα λεπτό.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	Αυτό το παράθυρο κάνει στην άκρη όσο γράφει. Για διακοπή, πάτα {1} ή κάνε κλικ στην κόκκινη τελεία πάνω δεξιά. Σταματάει μόνο του μετά από ένα λεπτό.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	Αυτό το παράθυρο κάνει στην άκρη όσο γράφει. Για διακοπή, {1}κάνε κλικ στην κόκκινη τελεία πάνω δεξιά. Σταματάει μόνο του μετά από δύο λεπτά.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	Αυτό το παράθυρο κάνει στην άκρη όσο γράφει. Για διακοπή, πάτα {1} ή κάνε κλικ στην κόκκινη τελεία πάνω δεξιά. Σταματάει μόνο του μετά από δύο λεπτά.
 Stop
 	Διακοπή
 {1#} seconds

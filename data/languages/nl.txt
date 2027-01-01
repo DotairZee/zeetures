@@ -10357,10 +10357,10 @@ Record a Clip
 	Een clip opnemen
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	Iets fout zien gaan? Neem een paar seconden spel op en stuur de clip naar de makers van Zeetures.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	Dit venster gaat opzij tijdens de opname. Om te stoppen: {1}klik op de rode stip rechtsboven; na een minuut stopt het vanzelf.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	Dit venster gaat opzij tijdens de opname. Om te stoppen, druk op {1} of klik op de rode stip rechtsboven; na een minuut stopt het vanzelf.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	Dit venster gaat opzij tijdens de opname. Om te stoppen: {1}klik op de rode stip rechtsboven; na twee minuten stopt het vanzelf.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	Dit venster gaat opzij tijdens de opname. Om te stoppen, druk op {1} of klik op de rode stip rechtsboven; na twee minuten stopt het vanzelf.
 Stop
 	Stoppen
 {1#} seconds
