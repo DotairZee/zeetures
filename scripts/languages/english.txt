@@ -1900,9 +1900,6 @@ Keeps away from grendels.
 Minds machines
 Drawn to machines, and switches them on.
 
-# src/openc2e/creatures/NewVerbs.cpp
-Nachricht
-
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
 joint {1}/{2} as facing the other way
