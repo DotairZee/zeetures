@@ -209,9 +209,9 @@ Import the Borg Norns, and they live as one: they learn together, shield togethe
 Tick "Creatures can fly" in File > Preferences > World, then choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.
 Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in a heatwave those with wings on their bodies circle up on the warm air.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 In the Breed Builder, Test in Game puts one of your breed in the hand to try. They leave nothing behind: no young, and they are gone when the game closes.
 Press Tutorial in the Breed Builder for short lessons as you work, one step at a time, with a gold ring round what to press.
@@ -579,6 +579,8 @@ Wet Nurse
 A father nurses a baby whose mother is not around.
 Follow My Leader
 One creature takes another by the hand.
+Stay a While
+Two mates stay hand in hand after their kiss.
 Weaned
 A baby who nursed at least three times grows into a child.
 The Birds and the Bees
@@ -837,17 +839,17 @@ A creature flew when you told it to.
 Everybody In!
 A creature swam when you told it to.
 A Queen Rises
-A female of the Hive-Mind Ettins comes of age.
+A female of the Hivemind Ettins comes of age.
 Some ettins answer to a queen.
 Long Live the Queen
 A hive's drones are there when their queen's need is met.
 What she needs, they need.
 One Mind
-A creature joins a hive mind.
+A creature joins a hivemind.
 Hive of Activity
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 Rival Hives
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 Something Stirs
 A grendel hatches.
 The Gadgeteer
@@ -864,6 +866,12 @@ The Full Set
 All three kinds of grendel alive at once.
 Unlikely Friends
 A grendel and a norn become friends.
+Odd Couple
+An ettin becomes friends with a norn or a grendel.
+All for One
+A creature joins in when a friend picks a fight.
+The Better Part of Valour
+A creature walks away from someone they do not get on with.
 Change of Heart
 A Bulbous grendel won over by a norn stands up for them.
 A grendel, a norn, and a long kindness.
@@ -900,6 +908,12 @@ Something said the wrong way round.
 The Bell Remembers
 The temple bell's tune of ages names a line's oldest ancestor.
 Listen to the temple at the turn of the year.
+Weather Maker
+A creature does something because they believe that it changes the weather.
+Some creatures think the sky is listening.
+Common Knowledge
+Five creatures believe that the same thing changes the weather.
+What one thinks of the sky, others may come to think.
 A Moment's Peace
 A creature presses the memorial stone.
 A Hundred Hatchings
@@ -1417,7 +1431,12 @@ came apart
 long enough
 would not come
 danger ahead
+hurt or afraid
 switched off
+hands joined with its mate (after the kiss), out of reach
+hands joined with its mate (after the kiss)
+hands joined with its mate (kissing), out of reach
+hands joined with its mate (kissing)
 holds nobody's hand
 led by {1}, will {2#}, in step, {3} steps hand in hand
 led by {1}, will {2#}, standing hand in hand, {3} steps hand in hand
@@ -1425,6 +1444,15 @@ led by {1}, will {2#}, coming, {3} steps hand in hand
 leads {1}, will {2#}, in step, {3} steps hand in hand
 leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 leads {1}, will {2#}, coming, {3} steps hand in hand
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+Hiveminds
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -1497,11 +1525,11 @@ so the print is faint
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 Young queen of a hive
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 Hive drone
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 
 # src/openc2e/creatures/HomeostatMind.cpp
 Pain
@@ -1899,6 +1927,12 @@ Shuns grendels
 Keeps away from grendels.
 Minds machines
 Drawn to machines, and switches them on.
+Reads the room
+Learns what goes well with friends near, and what goes badly when outnumbered.
+Sees signs
+Thinks that what they did just before the weather got better is what did it.
+Open to other kinds
+Slowly takes to creatures of other kinds that leave them in peace.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -3405,6 +3439,7 @@ a mixture
 bulbous grendels
 Boney grendels
 Grouchy grendels
+Usual in every kind
 Usual in {1}
 Never.
 A little.
@@ -3923,7 +3958,7 @@ They take on some of the stress they soothe.
 Guardian
 Goes after whoever hurts a baby or a child.
 They tire and hunger sooner, and fights hurt more.
-Hive mind
+Hivemind
 What one of the hive learns, the others learn too.
 They feel a little of each other's pain.
 Came with the Builder
@@ -5047,8 +5082,8 @@ Creatures' words in bubbles (their voices go on; Bibble under Sound)
 Every creature
 Selected creature only
 Thought bubbles
-Signs over hive minds
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+Signs over creatures
+Small signs over creatures' heads. Unticked, none are shown.
 The eye's lids:
 Blink, droop when sleepy, close in sleep
 No blinking: only droop and close with sleep
@@ -5159,7 +5194,7 @@ Remember where kit windows were
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 Picture effects
 Leaves turn in autumn
-The leaves of Albia turn gold, orange, and russet over the autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
 Light in the water
 Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
 Glow round bright things
@@ -6032,6 +6067,7 @@ stay near {1}
 go to nurse from {1}
 go to nurse {1}
 go where a quirk leads them
+go to do what they think changes the weather
 go back to the water
 go to something that eases pain
 go to a favourite place {1}
@@ -6039,6 +6075,8 @@ leave a room they dislike (breathless)
 leave a room they dislike ({1})
 explore a room they have not been in
 do as they were told
+away from
+shy of
 the scent of a female norn
 the scent of a male norn
 the scent of a female grendel
@@ -6084,7 +6122,9 @@ sharing food with {1}
 caring for {1}
 standing up for the young
 standing up for {1}
+joining in with {1}
 to nurse
+they think it will change the weather
 shade from the sun
 a quirk of theirs: {1}
 something they feel like doing
@@ -6151,6 +6191,9 @@ tried {1} times; little to gain
 {1}; slapped for it {2} times
 {1}; tickled for it {2} time
 {1}; tickled for it {2} times
+they are outnumbered, and were hit back
+they are outnumbered
+they have friends by them
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
 You slapped them {1} ago. They take it to be for this: {2}.
@@ -6166,6 +6209,29 @@ done {1} times to this kind of thing\n  {2}
 your word
 Doing: {1}
 Doing: {1} (done; about to choose again)
+What changes the weather
+stop the rain
+make it rain
+end a storm
+bring a storm
+end a heatwave
+bring a heatwave
+stop the snow
+make it snow
+To {1}: {2} the {3}.
+They wonder if it works.
+They think it works.
+They believe in it.
+They are certain of it.
+It has seemed to work once.
+It has seemed to work twice.
+It has seemed to work {1} times.
+It has not worked for them yet.
+They have only seen others do it.
+Nobody else thinks so.
+{1} other thinks so too.
+{1} others think so too.
+This time they are leaving it out, to see.
 They have not learned anything from experience yet.
 (by themselves)
 What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
@@ -6181,6 +6247,12 @@ you tickled them for it {1} times
 eases {1} by {2#}%
 raises {1} by {2#}%
 changes nothing they can tell
+When outnumbered
+When even
+With friends near
+{1} (only seen in others):
+{1} ({2} time):
+{1} ({2} times):
 Names in pink are creatures this creature knows one by one.
 No map to show here.
 The world as they remember it:

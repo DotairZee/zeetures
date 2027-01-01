@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Počasí mění, jak tvorové létají. Bouře je unavují, mokrá křídla jsou těžká a za vlny veder krouží ti s křídly na těle vzhůru na teplém vzduchu.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Počítač sloves učí „swim“ (plavat), a když tvorové umějí létat, i „fly“ (létat). Řekni tvorovi jedno z nich a možná to udělá.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importuj Hive-Mind Ettins a ze samic vyrostou královny. Trubci je krmí, hlídají a sdílejí, co se naučí. Toto plemeno se se Zeetures nedodává.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importuj Hivemind Ettins a ze samic vyrostou královny. Trubci je krmí, hlídají a sdílejí, co se naučí. Toto plemeno se se Zeetures nedodává.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Zaškrtni „Tvorové umějí skákat“ v Soubor > Nastavení > Svět a pak vyber, kdo skáče a jak: drobné poskoky, žabí skoky, klokaní skoky, nebo poskoky při chůzi a velké skoky ve spěchu.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Buňka plástve nad hlavou tvora znamená, že sdílí úlovou mysl. Každý úl má svou barvu a buňky se rozjasní, když si mezi sebou předávají naučené.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Dílna plemen, vejce s tužkou na panelu nástrojů, vytvoří tvé vlastní plemeno v sedmi krátkých krocích, kreslit není potřeba. Emerald Test Norns jsou tu na rozebrání.
@@ -1115,6 +1115,10 @@ Follow My Leader
 	Za vůdcem
 One creature takes another by the hand.
 	Jeden tvor vezme druhého za ruku.
+Stay a While
+	Zůstaň ještě chvíli
+Two mates stay hand in hand after their kiss.
+	Dva partneři zůstanou po polibku ruku v ruce.
 Weaned
 	Odstaveno
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Zapadané sněhem
 Snow lies on the ground.
 	Na zemi leží sníh.
+The Turn of the Leaf
+	Když se listí barví
+Autumn is at its height.
+	Podzim je v plné kráse.
 After the Rain
 	Po dešti
 The desert blooms.
@@ -1627,8 +1635,8 @@ A creature swam when you told it to.
 	Tvor plave, když mu to řekneš.
 A Queen Rises
 	Vzestup královny
-A female of the Hive-Mind Ettins comes of age.
-	Samice Hive-Mind Ettins dospěje.
+A female of the Hivemind Ettins comes of age.
+	Samice Hivemind Ettins dospěje.
 Some ettins answer to a queen.
 	Někteří ettinové slouží královně.
 Long Live the Queen
@@ -1639,15 +1647,15 @@ What she needs, they need.
 	Co potřebuje ona, potřebují i oni.
 One Mind
 	Jedna mysl
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Tvor se připojí k úlové mysli.
 Hive of Activity
 	Rušno jako v úlu
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Deset tvorů sdílí jednu úlovou mysl.
 Rival Hives
 	Soupeřící úly
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Ve světě žijí naráz dvě úlové mysli.
 Something Stirs
 	Něco se hýbe
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Nečekaní přátelé
 A grendel and a norn become friends.
 	Grendel a norn se spřátelí.
+Odd Couple
+	Podivná dvojka
+An ettin becomes friends with a norn or a grendel.
+	Ettin se spřátelí s nornem nebo grendelem.
+All for One
+	Všichni za jednoho
+A creature joins in when a friend picks a fight.
+	Tvor se přidá, když se jeho přítel pustí do rvačky.
+The Better Part of Valour
+	Moudřejší ustoupí
+A creature walks away from someone they do not get on with.
+	Tvor odejde od někoho, s kým nevychází.
 Change of Heart
 	Obrácení
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Píseň chrámového zvonu o věcích dávných jmenuje nejstaršího předka linie.
 Listen to the temple at the turn of the year.
 	Poslouchej chrám na přelomu roku.
+Weather Maker
+	Pán počasí
+A creature does something because they believe that it changes the weather.
+	Tvor něco udělá, protože věří, že to mění počasí.
+Some creatures think the sky is listening.
+	Někteří tvorové si myslí, že nebe poslouchá.
+Common Knowledge
+	To přece ví každý
+Five creatures believe that the same thing changes the weather.
+	Pět tvorů věří, že počasí mění jedna a tatáž věc.
+What one thinks of the sky, others may come to think.
+	Co si o nebi myslí jeden, tomu mohou časem uvěřit i ostatní.
 A Moment's Peace
 	Chvilka klidu
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	nechtěl jít
 danger ahead
 	vpředu nebezpečí
+hurt or afraid
+	zranění nebo strach
 switched off
 	vypnuto
+hands joined with its mate (after the kiss), out of reach
+	ruku v ruce s partnerem (po polibku), mimo dosah
+hands joined with its mate (after the kiss)
+	ruku v ruce s partnerem (po polibku)
+hands joined with its mate (kissing), out of reach
+	ruku v ruce s partnerem (při polibku), mimo dosah
+hands joined with its mate (kissing)
+	ruku v ruce s partnerem (při polibku)
 holds nobody's hand
 	nedrží nikoho za ruku
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	vede: {1}, ochota {2}, stojí ruku v ruce, kroků ruku v ruce: {3}
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	vede: {1}, ochota {2}, přichází, kroků ruku v ruce: {3}
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Srdce po páření
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Srdce nad každým ze dvou tvorů, kteří se právě spářili. Rozprskne se na malá srdíčka a po třech sekundách zmizí.
+Hiveminds
+	Úlové mysli
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Buňka plástve nad hlavou každého tvora, který sdílí úlovou mysl, každý úl má svou barvu.\nVyroste, když se tvor připojí, a rozzáří se, když si mezi sebou předají lekci.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	značka srdce
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +2961,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Královna úlu
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Královna úlové mysli, pozná se to podle jejího pachu. Když má hlad, chce partnera nebo se zlobí, trubci poblíž to cítí a postarají se o to. Co se naučí jeden z úlu, naučí se i ostatní nablízku.
 Young queen of a hive
 	Mladá královna úlu
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Patří k úlové mysli: co se naučí jeden, naučí se i ostatní nablízku. V dospívání se z ní stane královna.
 Hive drone
 	Trubec úlu
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Patří k úlové mysli: co se naučí jeden, naučí se i ostatní nablízku. Trubci se drží u královny, nosí jí jídlo a zastávají se jí. Její potřeby se stávají jejich potřebami.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3683,6 +3739,18 @@ Minds machines
 	Hlídá stroje
 Drawn to machines, and switches them on.
 	Táhne ho to ke strojům a zapíná je.
+Reads the room
+	Vycítí situaci
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Učí se, co se daří s přáteli nablízku a co dopadá špatně v menšině.
+Sees signs
+	Věří na znamení
+Thinks that what they did just before the weather got better is what did it.
+	Myslí si, že počasí se zlepšilo díky tomu, co dělal těsně předtím.
+Open to other kinds
+	Otevřený jiným druhům
+Slowly takes to creatures of other kinds that leave them in peace.
+	Pomalu si oblíbí tvory jiných druhů, kteří ho nechají na pokoji.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	Kostnatí grendelové
 Grouchy grendels
 	Nevrlí grendelové
+Usual in every kind
+	Obvyklé u všech druhů
 Usual in {1}
 	Obvyklé u druhů: {1}
 Never.
@@ -7673,7 +7743,7 @@ Goes after whoever hurts a baby or a child.
 	Jde po každém, kdo ublíží miminku nebo dítěti.
 They tire and hunger sooner, and fights hurt more.
 	Dřív se unaví a dostanou hlad a rvačky víc bolí.
-Hive mind
+Hivemind
 	Úlová mysl
 What one of the hive learns, the others learn too.
 	Co se naučí jeden z úlu, naučí se i ostatní.
@@ -9903,10 +9973,10 @@ Selected creature only
 	Jen vybraný tvor
 Thought bubbles
 	Myšlenkové bubliny
-Signs over hive minds
-	Značky nad úlovými myslemi
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Buňka plástve nad hlavou každého tvora, který sdílí úlovou mysl, každý úl má svou barvu.\nVyroste, když se tvor připojí, a rozzáří se, když si mezi sebou předají lekci.
+Signs over creatures
+	Značky nad tvory
+Small signs over creatures' heads. Unticked, none are shown.
+	Malé značky nad hlavami tvorů. Nezaškrtnuto: žádné se neukazují.
 The eye's lids:
 	Oční víčka:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	12 za sekundu
 Weather frame rate
 	Snímková frekvence počasí
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Jak často se na obrazovce hýbe déšť, kroupy, sníh, prach a mraky: v každém vykresleném snímku,\nnebo po krocích, mezi nimiž stojí, blíž tomu, jak se pohybují tvorové.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Jak často se na obrazovce hýbe déšť, kroupy, sníh, prach, mraky a chvění horkého vzduchu: v každém vykresleném snímku,\nnebo po krocích, mezi nimiž stojí, blíž tomu, jak se pohybují tvorové.
+Water light frame rate
+	Snímková frekvence světla ve vodě
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Jak často se na obrazovce hýbe světlo ve vodě: v každém vykresleném snímku, nebo po krocích, mezi nimiž stojí,\nblíž tomu, jak se pohybují tvorové. Pro všechny světy.
 Screen
 	Obrazovka
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	Pamatovat si umístění oken kitů
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Kity ponechané mimo okno hry se tam po spuštění Zeetures otevřou znovu;\nbez zaškrtnutí se otevřou v okně hry.\nKit na monitoru, který už není připojený, se vždy vrátí do okna hry.
+Picture effects
+	Obrazové efekty
+Leaves turn in autumn
+	Listí se na podzim barví
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Listí v Albii se v prvních podzimních dnech zbarví do zlata, oranžova a rezava, přes zimu zůstane hnědé\na v prvních jarních dnech se znovu zazelená. Palmy zůstávají zelené. Pro všechny světy.
+Light in the water
+	Světlo ve vodě
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Sluneční světlo si hraje na mořském dně a šikmo proniká od hladiny, nahoře jasné a s hloubkou čím dál slabší.\nŘídí se dnem: za úsvitu růžové od východu, v poledne bílé, za soumraku jantarové od západu\na v měsíčním svitu slabé a stříbrné. Mraky paprsky zakrývají, déšť bubnuje na hladinu a ve větru je světlo neklidné.\nPro všechny světy.
+Glow round bright things
+	Záře kolem svítících věcí
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Láva, plameny a lampy šíří kolem sebe trochu svého světla, nejvíc ve tmě. Pro všechny světy.
+Sharper when zoomed in
+	Ostřejší při přiblížení
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Při 150 %, 200 % a 300 % se svět zvětšuje s ostřejšími hranami místo měkkého rozmazání. Pro všechny světy.
+Zeetures closed while starting these last time, so they have been left out.
+	Zeetures se minule při jejich spouštění zavřelo, takže jsou teď vynechané.
+Try Again Next Time
+	Zkusit znovu příště
+Turn On When Zeetures Next Starts
+	Zapnout při příštím spuštění Zeetures
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Spouštějí se se Zeetures na grafických kartách, které je umějí vykreslit (s Vulkan, Direct3D 12 nebo Metal).
 Text labels under the buttons
 	Popisky pod tlačítky
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	jít nakojit miminko {1}
 go where a quirk leads them
 	jít tam, kam ho vede zvláštnost
+go to do what they think changes the weather
+	jít udělat to, co podle něj mění počasí
 go back to the water
 	vrátit se k vodě
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	prozkoumat neznámou místnost
 do as they were told
 	udělat, co mu bylo řečeno
+away from
+	pryč od
+shy of
+	ostýchá se před
 the scent of a female norn
 	pach samice norna
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	zastává se mláďat
 standing up for {1}
 	zastává se tvora {1}
+joining in with {1}
+	přidává se k tvorovi {1}
 to nurse
 	chce se napít mléka
+they think it will change the weather
+	myslí si, že to změní počasí
 shade from the sun
 	chce se schovat do stínu
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}; polechtání za to: {2}
 {1}; tickled for it {2} times
 	{1}; polechtání za to: {2}
+they are outnumbered, and were hit back
+	je v menšině a dostal ránu zpátky
+they are outnumbered
+	je v menšině
+they have friends by them
+	má u sebe přátele
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Plácnutí před {1} přišlo mezi dvěma věcmi, takže ho nic nenaučilo.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	Dělá: {1}
 Doing: {1} (done; about to choose again)
 	Dělá: {1} (hotovo; brzy vybere znovu)
+What changes the weather
+	Co mění počasí
+stop the rain
+	přestalo pršet
+make it rain
+	začalo pršet
+end a storm
+	skončila bouře
+bring a storm
+	přišla bouře
+end a heatwave
+	skončila vlna veder
+bring a heatwave
+	přišla vlna veder
+stop the snow
+	přestalo sněžit
+make it snow
+	začalo sněžit
+To {1}: {2} the {3}.
+	Aby {1}: {2} ({3}).
+They wonder if it works.
+	Zvažuje, jestli to funguje.
+They think it works.
+	Myslí si, že to funguje.
+They believe in it.
+	Věří tomu.
+They are certain of it.
+	Je si tím jistý.
+It has seemed to work once.
+	Jednou to zdánlivě zafungovalo.
+It has seemed to work twice.
+	Dvakrát to zdánlivě zafungovalo.
+It has seemed to work {1} times.
+	Zdánlivě to zafungovalo {1}krát.
+It has not worked for them yet.
+	Zatím mu to nevyšlo.
+They have only seen others do it.
+	Jen to viděl dělat ostatní.
+Nobody else thinks so.
+	Nikdo jiný si to nemyslí.
+{1} other thinks so too.
+	Myslí si to i {1} další.
+{1} others think so too.
+	Myslí si to i {1} {1?další|další|dalších}.
+This time they are leaving it out, to see.
+	Tentokrát to vynechá, aby viděl, co se stane.
 They have not learned anything from experience yet.
 	Ze zkušenosti se zatím nic nenaučil.
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	{1}: nárůst o {2} %
 changes nothing they can tell
 	nepozná žádnou změnu
+When outnumbered
+	Když je v menšině
+When even
+	Když jsou síly vyrovnané
+With friends near
+	S přáteli nablízku
+{1} (only seen in others):
+	{1} (jen to viděl u ostatních):
+{1} ({2} time):
+	{1} ({2}krát):
+{1} ({2} times):
+	{1} ({2}krát):
 Names in pink are creatures this creature knows one by one.
 	Růžová jména patří tvorům, které tento tvor zná jednotlivě.
 No map to show here.

@@ -242,6 +242,9 @@ void tick() {
 	} else if (cmd == "wheel") { // (down where the mouse is, "wheel 5": five notches)
 		io.AddMouseWheelEvent(0, -(float)std::atoi(rest.c_str()));
 		done(10);
+	} else if (cmd == "point") {
+		io.AddMousePosEvent((float)std::atof(rest.c_str()), rest.find(' ') == std::string::npos ? 0.0f : (float)std::atof(rest.c_str() + rest.find(' ')));
+		done(40);
 	} else if (cmd == "away") {
 		io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
 		done(3);

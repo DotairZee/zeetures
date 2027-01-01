@@ -1056,7 +1056,7 @@ bool hiveFor(Agent* creature, oldCreature* c, HiveRule* out) {
 			}
 			return true;
 		}
-	// (the Hive-Mind Ettins: born to it, near each other; HiveQueen.h)
+	// (the Hivemind Ettins: born to it, near each other; HiveQueen.h)
 	if (HiveQueen::member(creature)) {
 		if (out)
 			*out = HiveRule{HiveQueen::HIVE, false, 2, 1.0f};

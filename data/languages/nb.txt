@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Været endrer hvordan vesener flyr. Storm sliter dem ut, våte vinger er tunge, og i hetebølger kretser de med vinger på kroppen oppover på den varme luften.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Verbdatamaskinen lærer bort «swim» (svømme), og «fly» (fly) når vesener kan fly. Si ett av dem til et vesen, så går det kanskje og gjør det.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importer svermettinene (Hive-Mind Ettins), så vokser hunnene opp til dronninger. Dronene mater dem, vokter dem og deler det de lærer. Rasen følger ikke med Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importer svermettinene (Hivemind Ettins), så vokser hunnene opp til dronninger. Dronene mater dem, vokter dem og deler det de lærer. Rasen følger ikke med Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Kryss av for «Vesener kan hoppe» i Fil > Innstillinger > Verden, og velg så hvem som hopper, og hvordan: små hopp, froskehopp, kengurusprett, eller hopp når de går og sprett når de har det travelt.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	En bikakecelle over hodet på et vesen betyr at det deler en svermbevissthet. Hver sverm har sin egen farge, og cellene lyser opp når en lærdom går mellom dem.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Rasebyggeren, egget og blyanten på verktøylinjen, lager en egen rase i sju korte steg, uten at du trenger å tegne. Emerald Test Norns er der for å plukkes fra hverandre.
@@ -1115,6 +1115,10 @@ Follow My Leader
 	Følg lederen
 One creature takes another by the hand.
 	Et vesen tar et annet i hånden.
+Stay a While
+	Bli litt til
+Two mates stay hand in hand after their kiss.
+	To maker blir stående hånd i hånd etter kysset.
 Weaned
 	Avvent
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Nedsnødd
 Snow lies on the ground.
 	Snøen ligger på bakken.
+The Turn of the Leaf
+	Bladet snur seg
+Autumn is at its height.
+	Høsten er på sitt høyeste.
 After the Rain
 	Etter regnet
 The desert blooms.
@@ -1627,8 +1635,8 @@ A creature swam when you told it to.
 	Et vesen svømte da du ba det om det.
 A Queen Rises
 	En dronning stiger frem
-A female of the Hive-Mind Ettins comes of age.
-	En hunn av Hive-Mind Ettins blir voksen.
+A female of the Hivemind Ettins comes of age.
+	En hunn av Hivemind Ettins blir voksen.
 Some ettins answer to a queen.
 	Noen ettiner lyder en dronning.
 Long Live the Queen
@@ -1639,15 +1647,15 @@ What she needs, they need.
 	Det hun trenger, trenger de.
 One Mind
 	Ett sinn
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Et vesen blir med i en svermbevissthet.
 Hive of Activity
 	Yrende sverm
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Ti vesener deler én svermbevissthet.
 Rival Hives
 	Rivaliserende svermer
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	To svermer lever i verden samtidig.
 Something Stirs
 	Noe rører på seg
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Umake venner
 A grendel and a norn become friends.
 	En grendel og en norn blir venner.
+Odd Couple
+	Et umake par
+An ettin becomes friends with a norn or a grendel.
+	En ettin blir venn med en norn eller en grendel.
+All for One
+	Alle for én
+A creature joins in when a friend picks a fight.
+	Et vesen blir med når en venn yper til slåsskamp.
+The Better Part of Valour
+	Den klokeste gir seg
+A creature walks away from someone they do not get on with.
+	Et vesen går sin vei fra en det ikke kommer overens med.
 Change of Heart
 	På bedre tanker
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Klokkespillet om gamle dager i tempelet nevner den eldste anen i en slekt.
 Listen to the temple at the turn of the year.
 	Lytt til tempelet ved årsskiftet.
+Weather Maker
+	Værmaker
+A creature does something because they believe that it changes the weather.
+	Et vesen gjør noe fordi det tror at slikt endrer været.
+Some creatures think the sky is listening.
+	Noen vesener tror at himmelen lytter.
+Common Knowledge
+	Det vet da alle
+Five creatures believe that the same thing changes the weather.
+	Fem vesener tror at den samme tingen endrer været.
+What one thinks of the sky, others may come to think.
+	Det ett vesen tror om himmelen, kan andre også komme til å tro.
 A Moment's Peace
 	Et øyeblikks fred
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	ville ikke bli med
 danger ahead
 	fare forut
+hurt or afraid
+	skadet eller redd
 switched off
 	slått av
+hands joined with its mate (after the kiss), out of reach
+	hånd i hånd med maken (etter kysset), utenfor rekkevidde
+hands joined with its mate (after the kiss)
+	hånd i hånd med maken (etter kysset)
+hands joined with its mate (kissing), out of reach
+	hånd i hånd med maken (under kysset), utenfor rekkevidde
+hands joined with its mate (kissing)
+	hånd i hånd med maken (under kysset)
 holds nobody's hand
 	holder ingen i hånden
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	leder {1}, vilje {2}, står hånd i hånd, {3} skritt hånd i hånd
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	leder {1}, vilje {2}, kommer, {3} skritt hånd i hånd
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Paringshjerter
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Et hjerte over hvert av to vesener som nettopp har paret seg. Det sprekker i små hjerter, og er borte etter tre sekunder.
+Hiveminds
+	Svermbevisstheter
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	En bikakecelle over hodet på hvert vesen som er med i en svermbevissthet, med en farge for hver sverm.\nDen vokser frem når de blir med, og lyser opp når en lærdom går mellom dem.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	hjertetegn
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +2961,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Svermdronning
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	En dronning i svermbevisstheten, på grunn av sin egen duft. Når hun er sulten, vil ha en make eller er sint, merker dronene nær henne det og sørger for det. Det en i svermen lærer, lærer de andre i nærheten.
 Young queen of a hive
 	Ung svermdronning
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	En del av svermbevisstheten: det en lærer, lærer de andre i nærheten. Hun blir dronning som tenåring.
 Hive drone
 	Svermdrone
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	En del av svermbevisstheten: det en lærer, lærer de andre i nærheten. Droner holder seg nær dronningen, henter mat til henne og forsvarer henne. Hennes behov blir deres.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3683,6 +3739,18 @@ Minds machines
 	Passer maskiner
 Drawn to machines, and switches them on.
 	Trekkes mot maskiner og slår dem på.
+Reads the room
+	Leser stemningen
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Lærer hva som går bra med venner i nærheten, og hva som går galt i undertall.
+Sees signs
+	Ser jærtegn
+Thinks that what they did just before the weather got better is what did it.
+	Tror at det den gjorde rett før været ble bedre, var det som hjalp.
+Open to other kinds
+	Åpen for andre arter
+Slowly takes to creatures of other kinds that leave them in peace.
+	Får langsomt sansen for vesener av andre arter som lar den være i fred.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	knoklete grendler
 Grouchy grendels
 	gretne grendler
+Usual in every kind
+	Vanlig hos alle arter
 Usual in {1}
 	Vanlig hos {1}
 Never.
@@ -7673,7 +7743,7 @@ Goes after whoever hurts a baby or a child.
 	Går løs på den som skader en baby eller et barn.
 They tire and hunger sooner, and fights hurt more.
 	De blir fortere slitne og sultne, og slåsskamper gjør mer vondt.
-Hive mind
+Hivemind
 	Svermbevissthet
 What one of the hive learns, the others learn too.
 	Det én i svermen lærer, lærer de andre også.
@@ -9903,10 +9973,10 @@ Selected creature only
 	Bare valgt vesen
 Thought bubbles
 	Tankebobler
-Signs over hive minds
-	Tegn over svermer
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	En bikakecelle over hodet på hvert vesen som er med i en svermbevissthet, med en farge for hver sverm.\nDen vokser frem når de blir med, og lyser opp når en lærdom går mellom dem.
+Signs over creatures
+	Tegn over vesener
+Small signs over creatures' heads. Unticked, none are shown.
+	Små tegn over hodene på vesenene. Uten kryss vises ingen av dem.
 The eye's lids:
 	Øyelokkene:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	12 per sekund
 Weather frame rate
 	Bildefrekvens for vær
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Hvor ofte regn, hagl, snø, støv og skyer beveger seg på skjermen: hvert bilde,\neller i trinn, holdt stille imellom, nærmere slik vesenene beveger seg.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Hvor ofte regn, hagl, snø, støv, skyer og flimringen i varm luft beveger seg på skjermen: hvert bilde,\neller i trinn, holdt stille imellom, nærmere slik vesenene beveger seg.
+Water light frame rate
+	Bildefrekvens for lys i vannet
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Hvor ofte lyset i vannet beveger seg på skjermen: hvert bilde, eller i trinn, holdt stille imellom,\nnærmere slik vesenene beveger seg. Gjelder alle verdener.
 Screen
 	Skjerm
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	Husk hvor kitvinduene var
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Kit som ble stående utenfor spillvinduet, åpnes der igjen når Zeetures starter;\nuten kryss åpnes de i spillvinduet.\nEt kit på en skjerm som ikke lenger er koblet til, kommer alltid tilbake i spillvinduet.
+Picture effects
+	Bildeeffekter
+Leaves turn in autumn
+	Bladene skifter farge om høsten
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Bladene i Albia blir gylne, oransje og rødbrune de første høstdagene, holder seg brune gjennom vinteren\nog blir grønne igjen de første vårdagene. Palmer holder seg grønne. Gjelder alle verdener.
+Light in the water
+	Lys i vannet
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Sollyset spiller over havbunnen og faller på skrå ned fra overflaten, sterkt nær toppen og svakere i dypet.\nDet følger dagen: rosa fra øst ved daggry, hvitt midt på dagen, ravgult fra vest i skumringen,\nog svakt og sølvfarget i måneskinn. Skyer skjuler strålene, regn trommer på overflaten, og vind gjør lyset urolig.\nGjelder alle verdener.
+Glow round bright things
+	Glød rundt lysende ting
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Lava, flammer og lamper kaster litt av lyset sitt rundt seg, aller mest i mørket. Gjelder alle verdener.
+Sharper when zoomed in
+	Skarpere når du zoomer inn
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Ved 150%, 200% og 300% forstørres verdenen med skarpere kanter i stedet for å bli uklar. Gjelder alle verdener.
+Zeetures closed while starting these last time, so they have been left out.
+	Zeetures lukket seg mens disse ble startet sist, så de er utelatt.
+Try Again Next Time
+	Prøv igjen neste gang
+Turn On When Zeetures Next Starts
+	Slå på neste gang Zeetures starter
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	De starter sammen med Zeetures, på grafikkort som kan tegne dem (med Vulkan, Direct3D 12 eller Metal).
 Text labels under the buttons
 	Tekst under knappene
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	gå og amme {1}
 go where a quirk leads them
 	gå dit en særhet fører det
+go to do what they think changes the weather
+	gå og gjøre det vesenet tror endrer været
 go back to the water
 	gå tilbake til vannet
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	utforske et rom det ikke har vært i
 do as they were told
 	gjøre som det fikk beskjed om
+away from
+	bort fra
+shy of
+	sky for
 the scent of a female norn
 	duften av en hunnorn
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	forsvarer ungene
 standing up for {1}
 	forsvarer {1}
+joining in with {1}
+	gjør felles sak med {1}
 to nurse
 	for å bli ammet
+they think it will change the weather
+	tror at det vil endre været
 shade from the sun
 	skygge for solen
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}; kiling for det: {2}
 {1}; tickled for it {2} times
 	{1}; kiling for det: {2}
+they are outnumbered, and were hit back
+	er i undertall og fikk slag tilbake
+they are outnumbered
+	er i undertall
+they have friends by them
+	har venner hos seg
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Du dasket til vesenet for {1} siden, men det var mellom to ting, så det lærte ingenting av det.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	Gjør: {1}
 Doing: {1} (done; about to choose again)
 	Gjør: {1} (ferdig; skal velge på nytt)
+What changes the weather
+	Hva som endrer været
+stop the rain
+	stoppe regnet
+make it rain
+	få det til å regne
+end a storm
+	stoppe et uvær
+bring a storm
+	skape et uvær
+end a heatwave
+	stoppe en hetebølge
+bring a heatwave
+	skape en hetebølge
+stop the snow
+	stoppe snøen
+make it snow
+	få det til å snø
+To {1}: {2} the {3}.
+	For å {1}: {2} {3}.
+They wonder if it works.
+	Vesenet lurer på om det virker.
+They think it works.
+	Vesenet mener at det virker.
+They believe in it.
+	Vesenet tror på det.
+They are certain of it.
+	Vesenet er overbevist om det.
+It has seemed to work once.
+	Det ser ut til å ha virket én gang.
+It has seemed to work twice.
+	Det ser ut til å ha virket to ganger.
+It has seemed to work {1} times.
+	Det ser ut til å ha virket {1} ganger.
+It has not worked for them yet.
+	Det har ikke virket for vesenet ennå.
+They have only seen others do it.
+	Vesenet har bare sett andre gjøre det.
+Nobody else thinks so.
+	Ingen andre tror det.
+{1} other thinks so too.
+	{1} annen tror det også.
+{1} others think so too.
+	{1} andre tror det også.
+This time they are leaving it out, to see.
+	Denne gangen lar vesenet være, for å se hva som skjer.
 They have not learned anything from experience yet.
 	Vesenet har ikke lært noe av erfaring ennå.
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	øker {1} med {2}%
 changes nothing they can tell
 	endrer ingenting det merker
+When outnumbered
+	I undertall
+When even
+	Når det er jevnt
+With friends near
+	Med venner i nærheten
+{1} (only seen in others):
+	{1} (bare sett hos andre):
+{1} ({2} time):
+	{1} ({2} gang):
+{1} ({2} times):
+	{1} ({2} ganger):
 Names in pink are creatures this creature knows one by one.
 	Navn i rosa er vesener dette vesenet kjenner enkeltvis.
 No map to show here.

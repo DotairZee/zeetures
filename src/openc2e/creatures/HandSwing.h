@@ -78,4 +78,18 @@ Plan find(const Walk& led, const Walk& leader, bool young);
 // are as they were (ledArm, leaderArm) if another pair is hardly nearer.
 float meet(const Hand led[ARMS], const Hand leader[ARMS], int& ledArm, int& leaderArm);
 
+// ... of two who stand face to face, each giving the arm on the viewer's
+// side: joined between them if they can be, and as near as may be to
+// `height` (y)
+float meetFacing(const Hand a[ARMS], const Hand b[ARMS], float height, int& armA, int& armB);
+// ... and how far b would best move (forward: px) for it, a small step at most
+float stepToMeet(const Hand a[ARMS], const Hand b[ARMS], float height);
+// ... and how far b can step back (the way `way`, 1 or -1; 24 px at most) and
+// keep hold
+float stepBack(const Hand a[ARMS], const Hand b[ARMS], float height, int way);
+
+// The arm that holds nothing, out of the way: hanging at its own side, a
+// little back, not over the one in front of it
+int tucked(const Hand hands[ARMS]);
+
 } // namespace HandSwing

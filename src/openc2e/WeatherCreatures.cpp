@@ -226,6 +226,36 @@ int wetLook(Agent* creature) {
 	return it == s_wet.end() ? 0 : it->second.look;
 }
 
+float stormNow() {
+	if (engine.version != 2 || !on())
+		return 0.0f;
+	const int s = (int)spell();
+	return s == THUNDERSTORM || s == TORRENTIAL || s == WINDSTORM ? mixNow() : 0.0f;
+}
+
+float rainingNow() {
+	return engine.version == 2 && on() && rainOf((int)spell()) > 0.0f ? mixNow() : 0.0f;
+}
+
+bool knowsSky(Agent* creature) {
+	if (engine.version != 2 || !creature || !world.map)
+		return false;
+	const float cx = creature->x + creature->getWidth() / 2.0f;
+	if (openSky(cx, creature->y + 6.0f))
+		return true;
+	std::shared_ptr<Room> room = world.map->roomAt(cx, creature->y + creature->getHeight() / 2.0f);
+	if (room && room->type == 2)
+		return false; // (deep under water)
+	if (room && roomOpenness(room.get()) > 0.3f)
+		return true;
+	// (indoors, or a floor or two down: it hears the thunder and the wind)
+	for (float up : {120.0f, 240.0f, 360.0f, 480.0f})
+		for (float side : {0.0f, -250.0f, 250.0f})
+			if (openSky(cx + side, creature->y - up))
+				return true;
+	return false;
+}
+
 bool climatePull(Room* r, float& target, float& pull) {
 	if (engine.version != 2 || !r || !on() || r->type == 2)
 		return false;

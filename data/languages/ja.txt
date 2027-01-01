@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	天気で飛び方が変わります。嵐では疲れ、ぬれた翼は重くなります。熱波の日には、胴に翼のある生き物が暖かい風に乗って輪を描いて上昇します。
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	動詞コンピューターは「swim」（泳ぐ）を教え、生き物が飛べるときは「fly」（飛ぶ）も教えます。どちらかを言うと、やってみてくれることがあります。
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Hive-Mind Ettinsをインポートすると、メスは成長して女王になります。雄の働き手たちは女王に食べ物を運び、守り、学んだことを共有します。この品種はZeeturesに付属していません。
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Hivemind Ettinsをインポートすると、メスは成長して女王になります。雄の働き手たちは女王に食べ物を運び、守り、学んだことを共有します。この品種はZeeturesに付属していません。
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	「ファイル > 環境設定 > ワールド」で「生き物がはねて移動できる」をオンにして、誰がどうはねるかを選びます。小さくはねる、カエル跳び、カンガルー跳び、または歩くときは小さくはね、急ぐときは大きくはねる方法があります。
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	生き物の頭の上のハチの巣の形は、集合意識を分かち合っているしるしです。集合意識ごとに色があり、学びが伝わると明るく光ります。
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	ツールバーの卵と鉛筆のマークの品種工房では、絵を描かなくても、7つの短いステップで自分の品種を作れます。Emerald Test Nornsは、分解して調べる見本です。
@@ -1115,6 +1115,10 @@ Follow My Leader
 	ついておいで
 One creature takes another by the hand.
 	生き物がほかの生き物の手を引く。
+Stay a While
+	もうしばらくこのまま
+Two mates stay hand in hand after their kiss.
+	キスのあとも、パートナー同士が手をつないだままでいる。
 Weaned
 	乳離れ
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	雪に閉ざされて
 Snow lies on the ground.
 	地面に雪が積もる。
+The Turn of the Leaf
+	色づく季節
+Autumn is at its height.
+	秋がいちばん深まる。
 After the Rain
 	雨上がりに
 The desert blooms.
@@ -1627,8 +1635,8 @@ A creature swam when you told it to.
 	言われて生き物が泳いだ。
 A Queen Rises
 	女王の目覚め
-A female of the Hive-Mind Ettins comes of age.
-	Hive-Mind Ettinsのメスが大人になる。
+A female of the Hivemind Ettins comes of age.
+	Hivemind Ettinsのメスが大人になる。
 Some ettins answer to a queen.
 	女王に従うエティンもいます。
 Long Live the Queen
@@ -1639,15 +1647,15 @@ What she needs, they need.
 	女王に必要なものは、働き手にも必要です。
 One Mind
 	一つの心
-A creature joins a hive mind.
+A creature joins a hivemind.
 	生き物が集合意識に加わる。
 Hive of Activity
 	にぎわう巣
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	10匹の生き物が1つの集合意識を分かち合う。
 Rival Hives
 	ライバルの巣
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	2つの集合意識がワールドに同時に存在する。
 Something Stirs
 	何かがうごめく
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	意外な友情
 A grendel and a norn become friends.
 	グレンデルとノルンが友だちになる。
+Odd Couple
+	でこぼこコンビ
+An ettin becomes friends with a norn or a grendel.
+	エティンがノルンかグレンデルと友だちになる。
+All for One
+	みんなは一人のために
+A creature joins in when a friend picks a fight.
+	友だちがけんかを始めると、生き物が加勢する。
+The Better Part of Valour
+	逃げるが勝ち
+A creature walks away from someone they do not get on with.
+	生き物が、仲の悪い相手から歩いて離れる。
 Change of Heart
 	心変わり
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	寺院の鐘の代々の調べが、血筋の最も古い先祖の名を告げる。
 Listen to the temple at the turn of the year.
 	年の変わり目に寺院に耳をすませてください。
+Weather Maker
+	お天気職人
+A creature does something because they believe that it changes the weather.
+	生き物が、天気が変わると信じて何かをする。
+Some creatures think the sky is listening.
+	空が聞いてくれていると思う生き物もいる。
+Common Knowledge
+	みんなの常識
+Five creatures believe that the same thing changes the weather.
+	5匹の生き物が、同じことで天気が変わると信じる。
+What one thinks of the sky, others may come to think.
+	1匹が空について思うことを、ほかの生き物も思うようになるかもしれない。
 A Moment's Peace
 	ひとときの安らぎ
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	ついてこなかった
 danger ahead
 	この先は危険
+hurt or afraid
+	痛いか、こわがっている
 switched off
 	オフになった
+hands joined with its mate (after the kiss), out of reach
+	パートナーと手をつないでいる（キスのあと）、届かない
+hands joined with its mate (after the kiss)
+	パートナーと手をつないでいる（キスのあと）
+hands joined with its mate (kissing), out of reach
+	パートナーと手をつないでいる（キス中）、届かない
+hands joined with its mate (kissing)
+	パートナーと手をつないでいる（キス中）
 holds nobody's hand
 	誰とも手をつながない
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	{1}の手を引く、意欲{2}、手をつないで立つ、手つなぎ{3}歩
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	{1}の手を引く、意欲{2}、ついてくる、手つなぎ{3}歩
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	交尾のハート
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	交尾したばかりの2匹の頭の上に、それぞれハートが出ます。小さなハートにはじけて、3秒で消えます。
+Hiveminds
+	集合意識
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	集合意識を共有する生き物の頭上にハチの巣の形のしるしを表示し、集合意識ごとに色を変えます。\n仲間に加わると大きくなって現れ、学んだことが伝わると明るく光ります。
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	ハートのしるし
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +2961,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	女王
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	自分のにおいで集合意識を率いる女王。女王がおなかをすかせたり、パートナーを求めたり、怒ったりすると、近くの働き手がそれを感じて世話をします。集合意識の1匹が学んだことは、近くの仲間も学びます。
 Young queen of a hive
 	集合意識の若い女王
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	集合意識の一員で、1匹が学んだことは近くの仲間も学びます。思春期になると女王になります。
 Hive drone
 	働き手
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	集合意識の一員で、1匹が学んだことは近くの仲間も学びます。働き手は女王のそばにいて、食べ物を運び、女王を守ります。女王の欲求は働き手の欲求になります。
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3683,6 +3739,18 @@ Minds machines
 	機械の番
 Drawn to machines, and switches them on.
 	機械に引き寄せられ、スイッチを入れます。
+Reads the room
+	空気を読む
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	友だちが近くにいるとうまくいくこと、数で負けているとまずいことを学びます。
+Sees signs
+	縁起かつぎ
+Thinks that what they did just before the weather got better is what did it.
+	天気が良くなる直前に自分がしたことのおかげだと思います。
+Open to other kinds
+	ほかの種族にも打ち解ける
+Slowly takes to creatures of other kinds that leave them in peace.
+	そっとしておいてくれるほかの種族の生き物を、少しずつ好きになります。
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	骨ばったグレンデル
 Grouchy grendels
 	怒りっぽいグレンデル
+Usual in every kind
+	どの種族でも普通
 Usual in {1}
 	{1}では普通
 Never.
@@ -7673,7 +7743,7 @@ Goes after whoever hurts a baby or a child.
 	赤ちゃんや子どもを傷つけた相手を追いかけます。
 They tire and hunger sooner, and fights hurt more.
 	疲れやすく、おなかがすきやすく、けんかで受ける傷も深くなります。
-Hive mind
+Hivemind
 	集合意識
 What one of the hive learns, the others learn too.
 	集合意識の仲間が学んだことは、ほかの仲間も学びます。
@@ -9903,10 +9973,10 @@ Selected creature only
 	選んだ生き物だけ
 Thought bubbles
 	考えのふきだし
-Signs over hive minds
-	集合意識のしるし
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	集合意識を共有する生き物の頭上にハチの巣の形のしるしを表示し、集合意識ごとに色を変えます。\n仲間に加わると大きくなって現れ、学んだことが伝わると明るく光ります。
+Signs over creatures
+	生き物の上のしるし
+Small signs over creatures' heads. Unticked, none are shown.
+	生き物の頭の上に出る小さなしるし。オフにすると、どれも表示しません。
 The eye's lids:
 	目のまぶた：
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	毎秒12回
 Weather frame rate
 	天気のフレームレート
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	雨、ひょう、雪、砂ぼこり、雲が画面で動く頻度です。描くフレームごとに動かすか、\n段階的に動かして間は止め、生き物の動きに近づけます。
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	雨、ひょう、雪、砂ぼこり、雲、熱い空気のゆらめきが画面で動く頻度です。描くフレームごとに動かすか、\n段階的に動かして間は止め、生き物の動きに近づけます。
+Water light frame rate
+	水中の光のフレームレート
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	水中の光が画面で動く頻度です。描くフレームごとに動かすか、段階的に動かして間は止め、\n生き物の動きに近づけます。すべてのワールドに共通です。
 Screen
 	画面表示
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	キットのウィンドウの位置を記憶
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	ゲーム画面の外に残したキットは、Zeeturesの起動時にまた外で開きます。\nオフにすると、ゲーム画面内で開きます。\n接続していないモニターにあったキットは、いつもゲーム画面内に戻ります。
+Picture effects
+	映像効果
+Leaves turn in autumn
+	秋の紅葉
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Albiaの木の葉が、秋の初めの数日で金色、オレンジ、赤茶色に染まり、冬の間は茶色のままで、\n春の初めの数日でまた緑になります。ヤシは緑のままです。すべてのワールドに共通です。
+Light in the water
+	水中の光
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	日の光が海底にゆらめき、水面から斜めに差し込みます。上のほうは明るく、深いほど弱くなります。\n1日の流れに合わせて変わります。夜明けは東からばら色に、真昼は白く、夕暮れは西から琥珀色に、\n月夜にはほのかな銀色になります。雲は光の筋を隠し、雨は水面をたたき、風は光を揺らします。\nすべてのワールドに共通です。
+Glow round bright things
+	明るい物のまわりの光
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	溶岩、炎、ランプのまわりに光が少しあふれ、暗い所ほど目立ちます。すべてのワールドに共通です。
+Sharper when zoomed in
+	拡大してもくっきり
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	150%、200%、300%で、ワールドをやわらかくぼかさず、輪郭をくっきりさせて拡大します。すべてのワールドに共通です。
+Zeetures closed while starting these last time, so they have been left out.
+	前回、これらを開始しているときにZeeturesが終了したため、今回は外してあります。
+Try Again Next Time
+	次回もう一度試す
+Turn On When Zeetures Next Starts
+	次のZeetures起動時にオンにする
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Zeeturesの起動時に有効になります。対応するグラフィックカード（Vulkan、Direct3D 12、Metalのいずれか）が必要です。
 Text labels under the buttons
 	ボタンの下に文字ラベル
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	{1}に乳をあげに行く
 go where a quirk leads them
 	くせの向くほうへ行く
+go to do what they think changes the weather
+	天気が変わると思っていることをしに行く
 go back to the water
 	水に戻る
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	行ったことのない区画を探検
 do as they were told
 	言われたとおりにする
+away from
+	離れる
+shy of
+	避ける
 the scent of a female norn
 	メスのノルンのにおい
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	子を守っている
 standing up for {1}
 	{1}を守っている
+joining in with {1}
+	{1}に加勢している
 to nurse
 	乳を飲むため
+they think it will change the weather
+	これで天気が変わると思っている
 shade from the sun
 	日差しを避けて日陰へ
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}、そのことでくすぐられた回数：{2}
 {1}; tickled for it {2} times
 	{1}、そのことでくすぐられた回数：{2}
+they are outnumbered, and were hit back
+	数で負けていて、たたき返された
+they are outnumbered
+	数で負けている
+they have friends by them
+	そばに友だちがいる
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	{1}前にたたきましたが、何かをする合間だったので、何も学びませんでした。
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	行動中：{1}
 Doing: {1} (done; about to choose again)
 	行動中：{1}（完了。次を選ぶところ）
+What changes the weather
+	天気を変えるもの
+stop the rain
+	雨を止ませる
+make it rain
+	雨を降らせる
+end a storm
+	嵐を静める
+bring a storm
+	嵐を呼ぶ
+end a heatwave
+	熱波を終わらせる
+bring a heatwave
+	熱波を呼ぶ
+stop the snow
+	雪を止ませる
+make it snow
+	雪を降らせる
+To {1}: {2} the {3}.
+	{1}には：{2}（{3}）。
+They wonder if it works.
+	効くのかなと思っています。
+They think it works.
+	効くと思っています。
+They believe in it.
+	効くと信じています。
+They are certain of it.
+	効くと確信しています。
+It has seemed to work once.
+	効いたように見えたことが1回あります。
+It has seemed to work twice.
+	効いたように見えたことが2回あります。
+It has seemed to work {1} times.
+	効いたように見えたことが{1}回あります。
+It has not worked for them yet.
+	まだ効いたことはありません。
+They have only seen others do it.
+	ほかの生き物がするのを見ただけです。
+Nobody else thinks so.
+	ほかにそう思っている生き物はいません。
+{1} other thinks so too.
+	ほかに{1}匹がそう思っています。
+{1} others think so too.
+	ほかに{1}匹がそう思っています。
+This time they are leaving it out, to see.
+	今回はどうなるか見るために、しないでいます。
 They have not learned anything from experience yet.
 	まだ経験から何も学んでいません。
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	{1}を{2}%高める
 changes nothing they can tell
 	わかる変化はない
+When outnumbered
+	数で負けているとき
+When even
+	互角のとき
+With friends near
+	友だちが近くにいるとき
+{1} (only seen in others):
+	{1}（ほかの生き物で見ただけ）：
+{1} ({2} time):
+	{1}（{2}回）：
+{1} ({2} times):
+	{1}（{2}回）：
 Names in pink are creatures this creature knows one by one.
 	ピンクの名前は、この生き物が1匹ずつ知っている生き物です。
 No map to show here.

@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	El clima cambia el vuelo. Las tormentas cansan, las alas mojadas pesan y, con ola de calor, quienes tienen alas en el cuerpo suben en círculos con el aire caliente.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	La máquina de verbos enseña “swim” (nadar), y “fly” (volar) si las criaturas pueden volar. Di una de ellas a una criatura y quizá vaya a hacerlo.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importa los Hive-Mind Ettins y las hembras crecerán para ser reinas. Sus zánganos las alimentan, las protegen y comparten lo que aprenden. La raza no viene con Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importa los Hivemind Ettins y las hembras crecerán para ser reinas. Sus zánganos las alimentan, las protegen y comparten lo que aprenden. La raza no viene con Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Marca “Las criaturas pueden saltar” en Archivo > Preferencias > Mundo y elige quién salta y cómo: saltitos, saltos de rana, saltos de canguro, o saltitos al andar y brincos con prisa.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Una celda de panal sobre la cabeza de una criatura indica que comparte una mente colmena. Cada colmena tiene su color, y las celdas brillan cuando una lección pasa entre ellas.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	El Taller de razas, el huevo con lápiz de la barra de herramientas, crea tu propia raza en siete pasos cortos, sin necesidad de dibujar. Los Emerald Test Norns están ahí para desmontarlos.
@@ -1115,6 +1115,10 @@ Follow My Leader
 	Sigue al líder
 One creature takes another by the hand.
 	Una criatura lleva a otra de la mano.
+Stay a While
+	Quédate un rato
+Two mates stay hand in hand after their kiss.
+	Dos que son pareja siguen de la mano después de besarse.
 Weaned
 	Destete
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Bajo la nieve
 Snow lies on the ground.
 	La nieve cubre el suelo.
+The Turn of the Leaf
+	Hojas de oro
+Autumn is at its height.
+	El otoño está en su apogeo.
 After the Rain
 	Después de la lluvia
 The desert blooms.
@@ -1627,8 +1635,8 @@ A creature swam when you told it to.
 	Una criatura nadó cuando se lo pediste.
 A Queen Rises
 	Surge una reina
-A female of the Hive-Mind Ettins comes of age.
-	Una hembra de los Hive-Mind Ettins llega a la edad adulta.
+A female of the Hivemind Ettins comes of age.
+	Una hembra de los Hivemind Ettins llega a la edad adulta.
 Some ettins answer to a queen.
 	Algunos ettins obedecen a una reina.
 Long Live the Queen
@@ -1639,15 +1647,15 @@ What she needs, they need.
 	Lo que ella necesita, lo necesitan ellos.
 One Mind
 	Una sola mente
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Una criatura se une a una mente colmena.
 Hive of Activity
 	Colmena en plena actividad
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Diez criaturas comparten una mente colmena.
 Rival Hives
 	Colmenas rivales
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Dos mentes colmena viven a la vez en el mundo.
 Something Stirs
 	Algo se agita
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Amistades improbables
 A grendel and a norn become friends.
 	Un grendel y un norn se hacen amigos.
+Odd Couple
+	La extraña pareja
+An ettin becomes friends with a norn or a grendel.
+	Un ettin se hace amigo de un norn o de un grendel.
+All for One
+	Todos para uno
+A creature joins in when a friend picks a fight.
+	Una criatura se suma cuando un amigo busca pelea.
+The Better Part of Valour
+	Una retirada a tiempo
+A creature walks away from someone they do not get on with.
+	Una criatura se aleja de alguien con quien no se lleva bien.
 Change of Heart
 	Cambio de parecer
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	La melodía de las edades de la campana del templo nombra al antepasado más antiguo de un linaje.
 Listen to the temple at the turn of the year.
 	Escucha el templo cuando cambie el año.
+Weather Maker
+	Hacedora de lluvia
+A creature does something because they believe that it changes the weather.
+	Una criatura hace algo porque cree que eso cambia el clima.
+Some creatures think the sky is listening.
+	Algunas criaturas creen que el cielo las escucha.
+Common Knowledge
+	De dominio público
+Five creatures believe that the same thing changes the weather.
+	Cinco criaturas creen que una misma cosa cambia el clima.
+What one thinks of the sky, others may come to think.
+	Lo que una piensa del cielo, otras pueden acabar pensándolo.
 A Moment's Peace
 	Un momento de paz
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	no quiso venir
 danger ahead
 	peligro delante
+hurt or afraid
+	herida o asustada
 switched off
 	desactivado
+hands joined with its mate (after the kiss), out of reach
+	de la mano con su pareja (tras el beso), fuera de alcance
+hands joined with its mate (after the kiss)
+	de la mano con su pareja (tras el beso)
+hands joined with its mate (kissing), out of reach
+	de la mano con su pareja (besándose), fuera de alcance
+hands joined with its mate (kissing)
+	de la mano con su pareja (besándose)
 holds nobody's hand
 	no da la mano a nadie
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	guía a {1}, ganas {2}, en pie, de la mano, {3} pasos de la mano
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	guía a {1}, ganas {2}, viniendo, {3} pasos de la mano
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Corazones de apareamiento
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Un corazón sobre cada una de las dos criaturas que acaban de aparearse. Estalla en corazoncitos y desaparece a los tres segundos.
+Hiveminds
+	Mentes colmena
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Una celda de panal sobre la cabeza de cada criatura que comparte una mente colmena, un color por colmena.\nAparece al unirse y brilla cuando pasa una lección entre ellas.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	señal de corazón
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +2961,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Reina de colmena
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Una reina de la mente colmena, por su propio olor. Cuando tiene hambre, quiere pareja o siente ira, los zánganos cercanos lo notan y se encargan. Lo que aprende un miembro de la colmena, lo aprenden quienes estén cerca.
 Young queen of a hive
 	Joven reina de una colmena
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Parte de la mente colmena: lo que aprende un miembro, lo aprenden quienes estén cerca. Llega a reina en la adolescencia.
 Hive drone
 	Zángano de colmena
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Parte de la mente colmena: lo que aprende un miembro, lo aprenden quienes estén cerca. Los zánganos se mantienen junto a su reina, le llevan comida y la defienden. Las necesidades de ella pasan a ser suyas.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3683,6 +3739,18 @@ Minds machines
 	Se ocupa de máquinas
 Drawn to machines, and switches them on.
 	Le atraen las máquinas y las enciende.
+Reads the room
+	Capta el ambiente
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Aprende qué sale bien con amigos cerca y qué sale mal cuando la superan en número.
+Sees signs
+	Ve presagios
+Thinks that what they did just before the weather got better is what did it.
+	Cree que lo que hizo justo antes de que mejorara el clima fue lo que lo cambió.
+Open to other kinds
+	Acepta a otras especies
+Slowly takes to creatures of other kinds that leave them in peace.
+	Poco a poco toma cariño a las criaturas de otras especies que la dejan en paz.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	Grendels huesudos
 Grouchy grendels
 	Grendels gruñones
+Usual in every kind
+	Habitual en todas las especies
 Usual in {1}
 	Habitual en {1}
 Never.
@@ -7673,7 +7743,7 @@ Goes after whoever hurts a baby or a child.
 	Persigue a quien haga daño a un bebé o a un niño.
 They tire and hunger sooner, and fights hurt more.
 	Se cansan y tienen hambre antes, y las peleas les duelen más.
-Hive mind
+Hivemind
 	Mente colmena
 What one of the hive learns, the others learn too.
 	Lo que aprende uno de la colmena, lo aprenden los demás.
@@ -9903,10 +9973,10 @@ Selected creature only
 	Solo la criatura seleccionada
 Thought bubbles
 	Globos de pensamiento
-Signs over hive minds
-	Señales sobre mentes colmena
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Una celda de panal sobre la cabeza de cada criatura que comparte una mente colmena, un color por colmena.\nAparece al unirse y brilla cuando pasa una lección entre ellas.
+Signs over creatures
+	Señales sobre las criaturas
+Small signs over creatures' heads. Unticked, none are shown.
+	Pequeñas señales sobre la cabeza de las criaturas. Si no está marcada, no se muestra ninguna.
 The eye's lids:
 	Párpados:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	12 por segundo
 Weather frame rate
 	Fotogramas del clima
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Con qué frecuencia se mueven en pantalla la lluvia, el granizo, la nieve, el polvo y las nubes: en cada fotograma,\no a pasos, quietos entre uno y otro, más parecido a como se mueven las criaturas.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Con qué frecuencia se mueven en pantalla la lluvia, el granizo, la nieve, el polvo, las nubes y el temblor del aire caliente: en cada fotograma,\no a pasos, quietos entre uno y otro, más parecido a como se mueven las criaturas.
+Water light frame rate
+	Fotogramas de la luz en el agua
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Con qué frecuencia se mueve en pantalla la luz en el agua: en cada fotograma, o a pasos, quieta entre uno y otro,\nmás parecido a como se mueven las criaturas. Para todos los mundos.
 Screen
 	Pantalla
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	Recordar dónde estaban las ventanas de kits
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Los kits que quedaron fuera de la ventana del juego vuelven a abrirse ahí al iniciar Zeetures;\nsi no está marcada, se abren dentro de ella.\nUn kit en un monitor desconectado siempre vuelve a la ventana del juego.
+Picture effects
+	Efectos de imagen
+Leaves turn in autumn
+	Las hojas cambian en otoño
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Las hojas de Albia se vuelven doradas, naranjas y rojizas en los primeros días del otoño, siguen marrones durante el invierno\ny reverdecen en los primeros días de la primavera. Las palmeras siguen verdes. Para todos los mundos.
+Light in the water
+	Luz en el agua
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	La luz del sol juega sobre el fondo del mar y baja inclinada desde la superficie, intensa cerca de arriba y más tenue con la profundidad.\nSigue al día: rosada desde el este al amanecer, blanca al mediodía, ámbar desde el oeste al atardecer,\ny tenue y plateada a la luz de la luna. Las nubes ocultan los rayos, la lluvia repica en la superficie y el viento agita la luz.\nPara todos los mundos.
+Glow round bright things
+	Resplandor en torno a lo que brilla
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	La lava, las llamas y las lámparas derraman un poco de su luz alrededor, sobre todo en la oscuridad. Para todos los mundos.
+Sharper when zoomed in
+	Más nitidez al acercar
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Al 150%, 200% y 300%, el mundo se amplía con bordes más nítidos en lugar de un suave desenfoque. Para todos los mundos.
+Zeetures closed while starting these last time, so they have been left out.
+	La última vez, Zeetures se cerró mientras iniciaba estos efectos, así que se han dejado fuera.
+Try Again Next Time
+	Reintentar la próxima vez
+Turn On When Zeetures Next Starts
+	Activar cuando Zeetures vuelva a iniciarse
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Se inician con Zeetures, en las tarjetas gráficas que pueden dibujarlos (con Vulkan, Direct3D 12 o Metal).
 Text labels under the buttons
 	Texto bajo los botones
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	ir a amamantar a {1}
 go where a quirk leads them
 	ir donde la lleva una manía
+go to do what they think changes the weather
+	ir a hacer lo que cree que cambia el clima
 go back to the water
 	volver al agua
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	explorar una sala donde no ha estado
 do as they were told
 	hacer lo que le pediste
+away from
+	lejos de
+shy of
+	recelo de
 the scent of a female norn
 	el olor de un norn hembra
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	defiende a las crías
 standing up for {1}
 	defiende a {1}
+joining in with {1}
+	se pone del lado de {1}
 to nurse
 	para mamar
+they think it will change the weather
+	cree que eso cambiará el clima
 shade from the sun
 	sombra para protegerse del sol
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}; cosquillas por ello: {2}
 {1}; tickled for it {2} times
 	{1}; cosquillas por ello: {2}
+they are outnumbered, and were hit back
+	la superan en número y le han devuelto los golpes
+they are outnumbered
+	la superan en número
+they have friends by them
+	tiene amigos a su lado
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Le diste un manotazo hace {1}, pero estaba entre dos cosas, así que no le enseñó nada.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	Haciendo: {1}
 Doing: {1} (done; about to choose again)
 	Haciendo: {1} (hecho; va a elegir otra vez)
+What changes the weather
+	Lo que cambia el clima
+stop the rain
+	parar la lluvia
+make it rain
+	hacer que llueva
+end a storm
+	acabar con una tormenta
+bring a storm
+	traer una tormenta
+end a heatwave
+	acabar con una ola de calor
+bring a heatwave
+	traer una ola de calor
+stop the snow
+	parar la nieve
+make it snow
+	hacer que nieve
+To {1}: {2} the {3}.
+	Para {1}: {2} “{3}”.
+They wonder if it works.
+	Se pregunta si funciona.
+They think it works.
+	Piensa que funciona.
+They believe in it.
+	Cree en ello.
+They are certain of it.
+	Está segura de ello.
+It has seemed to work once.
+	Ha parecido funcionar una vez.
+It has seemed to work twice.
+	Ha parecido funcionar dos veces.
+It has seemed to work {1} times.
+	Ha parecido funcionar {1} veces.
+It has not worked for them yet.
+	Aún no le ha funcionado.
+They have only seen others do it.
+	Solo ha visto a otros hacerlo.
+Nobody else thinks so.
+	Nadie más lo cree.
+{1} other thinks so too.
+	{1} más también lo cree.
+{1} others think so too.
+	{1} más también lo creen.
+This time they are leaving it out, to see.
+	Esta vez no lo hace, a ver qué pasa.
 They have not learned anything from experience yet.
 	Aún no ha aprendido nada por experiencia.
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	aumenta {1} un {2}%
 changes nothing they can tell
 	no cambia nada que note
+When outnumbered
+	Cuando la superan en número
+When even
+	En igualdad
+With friends near
+	Con amigos cerca
+{1} (only seen in others):
+	{1} (solo visto en otros):
+{1} ({2} time):
+	{1} ({2} vez):
+{1} ({2} times):
+	{1} ({2} veces):
 Names in pink are creatures this creature knows one by one.
 	Los nombres en rosa son criaturas que esta conoce una a una.
 No map to show here.

@@ -1,6 +1,6 @@
 #pragma once
 
-// The hive mind (the Cryolab's phase 6, owner 2026-12-10/11; plan:
+// The hivemind (the Cryolab's phase 6, owner 2026-12-10/11; plan:
 // experiment-chamber-plan.md, the "hive" rule word and recipe 3; "joined by
 // kissing, as in the show Pluribus"). Our own design.
 //
@@ -11,7 +11,7 @@
 // food eases hunger, the others come to expect the same.
 //
 // - Who is in a hive: a creature for whom a "WHO hive NAME ..." rule holds
-//   (RuleText.h; Pheromones::hiveFor), in practice the Hive mind recipe
+//   (RuleText.h; Pheromones::hiveFor), in practice the Hivemind recipe
 //   (Experiments.h keeps the hive's name with the recipe).
 // - Reach: "world", every member wherever it is; "near", as far as the
 //   member's own scent carries (its signature scent, Pheromones::

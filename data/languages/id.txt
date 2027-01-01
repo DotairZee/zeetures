@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Cuaca mengubah cara makhluk terbang. Badai melelahkannya, sayap basah terasa berat, dan saat gelombang panas yang bersayap di badan terbang berputar naik di udara hangat.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Komputer kata kerja mengajarkan “swim” (berenang), dan “fly” (terbang) selama makhluk bisa terbang. Katakan salah satunya kepada makhluk, dan ia mungkin melakukannya.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Impor Hive-Mind Ettins, dan para betinanya tumbuh menjadi ratu. Para drone-nya memberinya makan, menjaganya, dan berbagi apa yang dipelajari. Ras ini tidak disertakan dalam Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Impor Hivemind Ettins, dan para betinanya tumbuh menjadi ratu. Para drone-nya memberinya makan, menjaganya, dan berbagi apa yang dipelajari. Ras ini tidak disertakan dalam Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Centang “Makhluk bisa melompat” di File > Preferensi > Dunia, lalu pilih siapa yang melompat dan caranya: lompatan kecil, lompatan katak, lompatan kanguru, atau melompat saat jalan dan melambung saat buru-buru.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Sel sarang lebah di atas kepala makhluk berarti ia bagian dari pikiran kawanan. Tiap kawanan punya warna sendiri, dan selnya menyala saat pelajaran berpindah di antara mereka.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Perancang Ras, ikon telur dan pensil di bilah alat, membuat rasmu sendiri dalam tujuh langkah singkat, tanpa perlu menggambar. Emerald Test Norns tersedia untuk dibongkar.
@@ -1115,6 +1115,10 @@ Follow My Leader
 	Ikuti aku
 One creature takes another by the hand.
 	Satu makhluk menggandeng tangan yang lain.
+Stay a While
+	Jangan pergi dulu
+Two mates stay hand in hand after their kiss.
+	Sepasang makhluk tetap bergandengan tangan setelah berciuman.
 Weaned
 	Disapih
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Terkurung salju
 Snow lies on the ground.
 	Salju menumpuk di tanah.
+The Turn of the Leaf
+	Daun berganti warna
+Autumn is at its height.
+	Musim gugur mencapai puncaknya.
 After the Rain
 	Sehabis hujan
 The desert blooms.
@@ -1627,8 +1635,8 @@ A creature swam when you told it to.
 	Seekor makhluk berenang saat kamu menyuruhnya.
 A Queen Rises
 	Ratu bangkit
-A female of the Hive-Mind Ettins comes of age.
-	Seekor betina Hive-Mind Ettins menjadi dewasa.
+A female of the Hivemind Ettins comes of age.
+	Seekor betina Hivemind Ettins menjadi dewasa.
 Some ettins answer to a queen.
 	Ada ettin yang tunduk pada ratu.
 Long Live the Queen
@@ -1639,15 +1647,15 @@ What she needs, they need.
 	Yang dibutuhkannya, dibutuhkan mereka.
 One Mind
 	Satu pikiran
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Seekor makhluk bergabung dengan pikiran kawanan.
 Hive of Activity
 	Kawanan yang sibuk
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Sepuluh makhluk berbagi satu pikiran kawanan.
 Rival Hives
 	Kawanan saingan
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Dua pikiran kawanan hidup di dunia sekaligus.
 Something Stirs
 	Ada yang bergerak
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Teman tak terduga
 A grendel and a norn become friends.
 	Seekor grendel dan seekor norn berteman.
+Odd Couple
+	Duo ganjil
+An ettin becomes friends with a norn or a grendel.
+	Seekor ettin berteman dengan norn atau grendel.
+All for One
+	Semua untuk satu
+A creature joins in when a friend picks a fight.
+	Seekor makhluk ikut turun tangan saat temannya memulai perkelahian.
+The Better Part of Valour
+	Mengalah untuk menang
+A creature walks away from someone they do not get on with.
+	Seekor makhluk pergi menjauh dari yang tidak akur dengannya.
 Change of Heart
 	Berubah hati
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Lagu zaman dari lonceng kuil menyebut leluhur tertua suatu garis.
 Listen to the temple at the turn of the year.
 	Dengarkan kuil saat pergantian tahun.
+Weather Maker
+	Pawang cuaca
+A creature does something because they believe that it changes the weather.
+	Seekor makhluk melakukan sesuatu karena percaya itu mengubah cuaca.
+Some creatures think the sky is listening.
+	Ada makhluk yang mengira langit sedang mendengarkan.
+Common Knowledge
+	Rahasia umum
+Five creatures believe that the same thing changes the weather.
+	Lima makhluk percaya bahwa hal yang sama mengubah cuaca.
+What one thinks of the sky, others may come to think.
+	Apa yang dipikirkan satu makhluk tentang langit bisa jadi dipikirkan yang lain juga.
 A Moment's Peace
 	Hening sejenak
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	tidak mau ikut
 danger ahead
 	ada bahaya di depan
+hurt or afraid
+	terluka atau takut
 switched off
 	dinonaktifkan
+hands joined with its mate (after the kiss), out of reach
+	bergandengan dengan pasangannya (setelah berciuman), di luar jangkauan
+hands joined with its mate (after the kiss)
+	bergandengan dengan pasangannya (setelah berciuman)
+hands joined with its mate (kissing), out of reach
+	bergandengan dengan pasangannya (sedang berciuman), di luar jangkauan
+hands joined with its mate (kissing)
+	bergandengan dengan pasangannya (sedang berciuman)
 holds nobody's hand
 	tidak menggandeng tangan siapa pun
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	menuntun {1}, kemauan {2}, berdiri bergandengan tangan, {3} langkah bergandengan tangan
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	menuntun {1}, kemauan {2}, datang, {3} langkah bergandengan tangan
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Hati saat kawin
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Tanda hati di atas dua makhluk yang baru saja kawin. Tanda ini pecah menjadi hati kecil-kecil, dan hilang setelah tiga detik.
+Hiveminds
+	Pikiran kawanan
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Sel sarang lebah di atas kepala setiap makhluk yang berbagi pikiran kawanan, satu warna untuk tiap kawanan.\nTanda ini tumbuh saat mereka bergabung, dan menyala terang saat sebuah pelajaran menjalar di antara mereka.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	tanda hati
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +2961,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Ratu kawanan
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Ratu pikiran kawanan, berkat aromanya sendiri. Saat ia lapar, ingin pasangan, atau marah, drone di dekatnya ikut merasakannya, dan mengurusnya. Apa yang dipelajari satu anggota kawanan, dipelajari juga oleh yang lain di dekatnya.
 Young queen of a hive
 	Ratu muda sebuah kawanan
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Anggota pikiran kawanan: apa yang dipelajari satu anggota, dipelajari juga oleh yang lain di dekatnya. Ia menjadi ratu saat remaja.
 Hive drone
 	Drone kawanan
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Anggota pikiran kawanan: apa yang dipelajari satu anggota, dipelajari juga oleh yang lain di dekatnya. Drone selalu dekat dengan ratunya, membawakannya makanan, dan membelanya. Kebutuhan sang ratu menjadi kebutuhan mereka.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3683,6 +3739,18 @@ Minds machines
 	Peminat mesin
 Drawn to machines, and switches them on.
 	Tertarik pada mesin, dan menyalakannya.
+Reads the room
+	Pembaca situasi
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Belajar apa yang berjalan baik saat ada teman di dekatnya, dan apa yang berakhir buruk saat kalah jumlah.
+Sees signs
+	Percaya pertanda
+Thinks that what they did just before the weather got better is what did it.
+	Mengira bahwa yang dilakukannya tepat sebelum cuaca membaik itulah penyebabnya.
+Open to other kinds
+	Terbuka pada jenis lain
+Slowly takes to creatures of other kinds that leave them in peace.
+	Perlahan menyukai makhluk jenis lain yang tidak mengusiknya.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	Grendel ceking
 Grouchy grendels
 	Grendel penggerutu
+Usual in every kind
+	Lazim pada semua jenis
 Usual in {1}
 	Lazim pada {1}
 Never.
@@ -7673,7 +7743,7 @@ Goes after whoever hurts a baby or a child.
 	Mengejar siapa pun yang menyakiti bayi atau anak-anak.
 They tire and hunger sooner, and fights hurt more.
 	Mereka lebih cepat lelah dan lapar, dan perkelahian lebih menyakitkan.
-Hive mind
+Hivemind
 	Pikiran kawanan
 What one of the hive learns, the others learn too.
 	Apa yang dipelajari satu anggota kawanan, yang lain ikut mempelajarinya.
@@ -9903,10 +9973,10 @@ Selected creature only
 	Hanya makhluk terpilih
 Thought bubbles
 	Balon pikiran
-Signs over hive minds
-	Tanda di atas pikiran kawanan
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Sel sarang lebah di atas kepala setiap makhluk yang berbagi pikiran kawanan, satu warna untuk tiap kawanan.\nTanda ini tumbuh saat mereka bergabung, dan menyala terang saat sebuah pelajaran menjalar di antara mereka.
+Signs over creatures
+	Tanda di atas makhluk
+Small signs over creatures' heads. Unticked, none are shown.
+	Tanda kecil di atas kepala makhluk. Jika tidak dicentang, tidak ada yang ditampilkan.
 The eye's lids:
 	Kelopak mata:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	12 per detik
 Weather frame rate
 	Frame rate cuaca
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Seberapa sering hujan, hujan es, salju, debu, dan awan bergerak di layar: di setiap frame yang digambar,\natau bertahap, diam di antaranya, lebih mirip cara makhluk bergerak.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Seberapa sering hujan, hujan es, salju, debu, awan, dan getaran udara panas bergerak di layar: di setiap frame yang digambar,\natau bertahap, diam di antaranya, lebih mirip cara makhluk bergerak.
+Water light frame rate
+	Frame rate cahaya air
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Seberapa sering cahaya di dalam air bergerak di layar: di setiap frame yang digambar, atau bertahap, diam di antaranya,\nlebih mirip cara makhluk bergerak. Untuk semua dunia.
 Screen
 	Layar
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	Ingat posisi jendela kit
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Kit yang ditinggal di luar jendela game terbuka di sana lagi saat Zeetures mulai;\njika tidak dicentang, kit terbuka di jendela game.\nKit di monitor yang sudah tidak tersambung selalu kembali ke jendela game.
+Picture effects
+	Efek gambar
+Leaves turn in autumn
+	Daun berubah warna di musim gugur
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Dedaunan Albia berubah menjadi keemasan, jingga, dan cokelat kemerahan pada hari-hari pertama musim gugur, tetap cokelat selama musim dingin,\nlalu hijau lagi pada hari-hari pertama musim semi. Pohon palem tetap hijau. Untuk semua dunia.
+Light in the water
+	Cahaya di dalam air
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Cahaya matahari bermain di dasar laut dan menembus miring dari permukaan, terang di dekat permukaan dan makin redup di kedalaman.\nCahayanya mengikuti hari: merah muda dari timur saat fajar, putih saat tengah hari, kuning ambar dari barat saat senja,\nserta redup dan keperakan di bawah sinar bulan. Awan menutupi berkasnya, hujan berderai di permukaan, dan angin membuat cahayanya gelisah.\nUntuk semua dunia.
+Glow round bright things
+	Pendar di sekitar benda terang
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Lava, api, dan lampu menebarkan sedikit cahayanya ke sekitarnya, paling terlihat dalam gelap. Untuk semua dunia.
+Sharper when zoomed in
+	Lebih tajam saat diperbesar
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Pada 150%, 200%, dan 300%, dunia diperbesar dengan tepi yang lebih tegas, bukan kabur. Untuk semua dunia.
+Zeetures closed while starting these last time, so they have been left out.
+	Terakhir kali, Zeetures tertutup saat memulai efek-efek ini, jadi semuanya dilewati.
+Try Again Next Time
+	Coba lagi lain kali
+Turn On When Zeetures Next Starts
+	Nyalakan saat Zeetures dimulai lagi
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Efek-efek ini dimulai bersama Zeetures, pada kartu grafis yang bisa menggambarnya (dengan Vulkan, Direct3D 12, atau Metal).
 Text labels under the buttons
 	Label teks di bawah tombol
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	pergi menyusui {1}
 go where a quirk leads them
 	pergi mengikuti dorongan keunikannya
+go to do what they think changes the weather
+	pergi melakukan hal yang dikiranya mengubah cuaca
 go back to the water
 	kembali ke air
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	menjelajahi ruangan yang belum pernah dimasuki
 do as they were told
 	melakukan yang kamu suruh
+away from
+	menjauh dari
+shy of
+	malu pada
 the scent of a female norn
 	aroma norn betina
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	membela yang muda
 standing up for {1}
 	membela {1}
+joining in with {1}
+	ikut membantu {1}
 to nurse
 	untuk menyusu
+they think it will change the weather
+	ia mengira ini akan mengubah cuaca
 shade from the sun
 	berteduh dari matahari
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}; digelitik karenanya: {2} kali
 {1}; tickled for it {2} times
 	{1}; digelitik karenanya: {2} kali
+they are outnumbered, and were hit back
+	ia kalah jumlah, dan pernah dipukul balik
+they are outnumbered
+	ia kalah jumlah
+they have friends by them
+	ada teman di dekatnya
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Kamu menamparnya {1} lalu, tetapi ia sedang di antara dua hal, jadi ia tidak belajar apa-apa.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	Sedang: {1}
 Doing: {1} (done; about to choose again)
 	Sedang: {1} (selesai; akan memilih lagi)
+What changes the weather
+	Yang mengubah cuaca
+stop the rain
+	menghentikan hujan
+make it rain
+	menurunkan hujan
+end a storm
+	meredakan badai
+bring a storm
+	mendatangkan badai
+end a heatwave
+	mengakhiri gelombang panas
+bring a heatwave
+	mendatangkan gelombang panas
+stop the snow
+	menghentikan salju
+make it snow
+	menurunkan salju
+To {1}: {2} the {3}.
+	Untuk {1}: {2} {3}.
+They wonder if it works.
+	Ia bertanya-tanya apakah ini manjur.
+They think it works.
+	Ia mengira ini manjur.
+They believe in it.
+	Ia percaya pada hal ini.
+They are certain of it.
+	Ia yakin sekali akan hal ini.
+It has seemed to work once.
+	Tampaknya pernah manjur sekali.
+It has seemed to work twice.
+	Tampaknya pernah manjur dua kali.
+It has seemed to work {1} times.
+	Tampaknya pernah manjur {1} kali.
+It has not worked for them yet.
+	Baginya ini belum pernah manjur.
+They have only seen others do it.
+	Ia baru melihat yang lain melakukannya.
+Nobody else thinks so.
+	Tidak ada yang lain yang berpikir begitu.
+{1} other thinks so too.
+	{1} makhluk lain juga berpikir begitu.
+{1} others think so too.
+	{1} makhluk lain juga berpikir begitu.
+This time they are leaving it out, to see.
+	Kali ini ia sengaja tidak melakukannya, untuk melihat hasilnya.
 They have not learned anything from experience yet.
 	Ia belum belajar apa pun dari pengalaman.
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	menaikkan {1} sebesar {2}%
 changes nothing they can tell
 	tidak mengubah apa pun yang bisa dirasakannya
+When outnumbered
+	Saat kalah jumlah
+When even
+	Saat seimbang
+With friends near
+	Saat ada teman di dekatnya
+{1} (only seen in others):
+	{1} (baru dilihat pada yang lain):
+{1} ({2} time):
+	{1} ({2} kali):
+{1} ({2} times):
+	{1} ({2} kali):
 Names in pink are creatures this creature knows one by one.
 	Nama berwarna merah muda adalah makhluk yang dikenalnya satu per satu.
 No map to show here.

@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Sää muuttaa olentojen lentämistä. Myrskyt väsyttävät, märät siivet ovat raskaat, ja helleaallolla selkäsiipiset kaartelevat ylös lämpimän ilman mukana.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Verbitietokone opettaa sanan ”swim” (ui) sekä sanan ”fly” (lennä), kun olennot voivat lentää. Sano olennolle jompikumpi, niin hän saattaa lähteä tekemään niin.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Tuo Hive-Mind Ettins -rotu, niin naaraat kasvavat kuningattariksi. Heidän kuhnurinsa ruokkivat ja vartioivat heitä sekä jakavat oppimansa. Rotu ei tule Zeeturesin mukana.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Tuo Hivemind Ettins -rotu, niin naaraat kasvavat kuningattariksi. Heidän kuhnurinsa ruokkivat ja vartioivat heitä sekä jakavat oppimansa. Rotu ei tule Zeeturesin mukana.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Rastita ”Olennot voivat hyppiä” kohdassa Tiedosto > Asetukset > Maailma ja valitse sitten, kuka hyppii ja miten: pikkuhyppyjä, sammakonloikkia, kengurunloikkia tai kävellessä hyppyjä ja kiireessä loikkia.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Kennokuvio olennon pään yllä tarkoittaa, että hän kuuluu parvimieleen. Jokaisella parvella on oma värinsä, ja kennot kirkastuvat, kun oppi siirtyy niiden välillä.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Rotupajassa, työkalurivin muna ja kynä, teet oman rodun seitsemässä lyhyessä vaiheessa ilman piirtämistä. Emerald Test Norns -rodun voit purkaa osiin ja tutkia.
@@ -1115,6 +1115,10 @@ Follow My Leader
 	Seuraa johtajaa
 One creature takes another by the hand.
 	Olento ottaa toista kädestä.
+Stay a While
+	Viivy vielä hetki
+Two mates stay hand in hand after their kiss.
+	Kaksi kumppania jää suukon jälkeen seisomaan käsi kädessä.
 Weaned
 	Vieroitettu
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Lumen saartamana
 Snow lies on the ground.
 	Maassa on lunta.
+The Turn of the Leaf
+	Lehti kääntyy
+Autumn is at its height.
+	Syksy on kauneimmillaan.
 After the Rain
 	Sateen jälkeen
 The desert blooms.
@@ -1627,8 +1635,8 @@ A creature swam when you told it to.
 	Olento ui, kun käskit.
 A Queen Rises
 	Kuningatar nousee
-A female of the Hive-Mind Ettins comes of age.
-	Hive-Mind Ettins -rodun naaras tulee täysi-ikäiseksi.
+A female of the Hivemind Ettins comes of age.
+	Hivemind Ettins -rodun naaras tulee täysi-ikäiseksi.
 Some ettins answer to a queen.
 	Jotkut ettinit vastaavat kuningattarelle.
 Long Live the Queen
@@ -1639,15 +1647,15 @@ What she needs, they need.
 	Mitä hän tarvitsee, sitä hekin tarvitsevat.
 One Mind
 	Yksi mieli
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Olento liittyy parvimieleen.
 Hive of Activity
 	Täysi parvi
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Kymmenen olentoa jakaa yhden parvimielen.
 Rival Hives
 	Kilpailevat parvet
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Maailmassa elää yhtä aikaa kaksi parvimieltä.
 Something Stirs
 	Jokin liikahtaa
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Yllättävä ystävyys
 A grendel and a norn become friends.
 	Grendel ja norn ystävystyvät.
+Odd Couple
+	Outo parivaljakko
+An ettin becomes friends with a norn or a grendel.
+	Ettin ystävystyy nornin tai grendelin kanssa.
+All for One
+	Kaikki yhden puolesta
+A creature joins in when a friend picks a fight.
+	Olento tulee mukaan, kun ystävä haastaa riitaa.
+The Better Part of Valour
+	Viisaampi väistää
+A creature walks away from someone they do not get on with.
+	Olento kävelee pois sellaisen luota, jonka kanssa ei tule toimeen.
 Change of Heart
 	Sydämenmuutos
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Temppelin kellon aikojen sävel nimeää suvun vanhimman esivanhemman.
 Listen to the temple at the turn of the year.
 	Kuuntele temppeliä vuoden vaihtuessa.
+Weather Maker
+	Säänsäätäjä
+A creature does something because they believe that it changes the weather.
+	Olento tekee jotain, koska uskoo sen muuttavan säätä.
+Some creatures think the sky is listening.
+	Jotkut olennot luulevat, että taivas kuuntelee.
+Common Knowledge
+	Kaikkihan sen tietävät
+Five creatures believe that the same thing changes the weather.
+	Viisi olentoa uskoo saman asian muuttavan säätä.
+What one thinks of the sky, others may come to think.
+	Mitä yksi uskoo taivaasta, sitä muutkin voivat alkaa uskoa.
 A Moment's Peace
 	Hetken rauha
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	ei suostunut tulemaan
 danger ahead
 	vaara edessä
+hurt or afraid
+	loukkaantunut tai peloissaan
 switched off
 	pois käytöstä
+hands joined with its mate (after the kiss), out of reach
+	käsi kädessä kumppanin kanssa (suukon jälkeen), ulottumattomissa
+hands joined with its mate (after the kiss)
+	käsi kädessä kumppanin kanssa (suukon jälkeen)
+hands joined with its mate (kissing), out of reach
+	käsi kädessä kumppanin kanssa (suukon aikana), ulottumattomissa
+hands joined with its mate (kissing)
+	käsi kädessä kumppanin kanssa (suukon aikana)
 holds nobody's hand
 	ei pidä ketään kädestä
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	taluttaa: {1}, tahto {2}, seisoo käsi kädessä, {3} askelta käsi kädessä
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	taluttaa: {1}, tahto {2}, tulee mukana, {3} askelta käsi kädessä
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Parittelusydämet
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Sydän kummankin juuri paritelleen olennon yllä. Se hajoaa pikkusydämiksi ja katoaa kolmen sekunnin kuluttua.
+Hiveminds
+	Parvimielet
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Kennokuvio jokaisen parvimieleen kuuluvan olennon pään päällä, oma väri joka parvelle.\nSe kasvaa esiin, kun olento liittyy, ja kirkastuu, kun oppi siirtyy niiden välillä.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	sydänmerkki
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +2961,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Parven kuningatar
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Parvimielen kuningatar oman tuoksunsa voimalla. Kun hän on nälkäinen, haluaa kumppanin tai on vihainen, lähellä olevat kuhnurit tuntevat sen ja hoitavat asian. Mitä yksi parven jäsen oppii, sen oppivat myös lähellä olevat.
 Young queen of a hive
 	Parven nuori kuningatar
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Parvimielen jäsen: mitä yksi oppii, sen oppivat myös lähellä olevat. Hänestä tulee kuningatar teini-iässä.
 Hive drone
 	Parven kuhnuri
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Parvimielen jäsen: mitä yksi oppii, sen oppivat myös lähellä olevat. Kuhnurit pysyttelevät kuningattarensa lähellä, tuovat hänelle ruokaa ja puolustavat häntä. Hänen tarpeistaan tulee heidän tarpeitaan.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3683,6 +3739,18 @@ Minds machines
 	Huolehtii koneista
 Drawn to machines, and switches them on.
 	Koneet vetävät puoleensa, ja hän käynnistää niitä.
+Reads the room
+	Lukee tilannetta
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Oppii, mikä onnistuu ystävien lähellä ja mikä menee pieleen alivoimaisena.
+Sees signs
+	Näkee enteitä
+Thinks that what they did just before the weather got better is what did it.
+	Luulee, että sää parani sen ansiosta, mitä hän juuri sitä ennen teki.
+Open to other kinds
+	Avoin muille lajeille
+Slowly takes to creatures of other kinds that leave them in peace.
+	Mieltyy vähitellen muunlajisiin olentoihin, jotka jättävät hänet rauhaan.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	Luisevat grendelit
 Grouchy grendels
 	Äreät grendelit
+Usual in every kind
+	Tavallista kaikille lajeille
 Usual in {1}
 	Tavallista: {1}
 Never.
@@ -7673,7 +7743,7 @@ Goes after whoever hurts a baby or a child.
 	Käy sen kimppuun, joka satuttaa vauvaa tai lasta.
 They tire and hunger sooner, and fights hurt more.
 	He väsyvät ja nälkiintyvät nopeammin, ja tappelut sattuvat enemmän.
-Hive mind
+Hivemind
 	Parvimieli
 What one of the hive learns, the others learn too.
 	Minkä yksi parvesta oppii, sen muutkin oppivat.
@@ -9903,10 +9973,10 @@ Selected creature only
 	Vain valittu olento
 Thought bubbles
 	Ajatuskuplat
-Signs over hive minds
-	Parvimielien merkit
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Kennokuvio jokaisen parvimieleen kuuluvan olennon pään päällä, oma väri joka parvelle.\nSe kasvaa esiin, kun olento liittyy, ja kirkastuu, kun oppi siirtyy niiden välillä.
+Signs over creatures
+	Merkit olentojen yllä
+Small signs over creatures' heads. Unticked, none are shown.
+	Pieniä merkkejä olentojen pään yllä. Rastittamatta mitään niistä ei näytetä.
 The eye's lids:
 	Silmäluomet:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	12/s
 Weather frame rate
 	Sään kuvataajuus
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Kuinka usein sade, rakeet, lumi, pöly ja pilvet liikkuvat ruudulla: jokaisella piirretyllä kuvalla\ntai askelittain, välillä paikallaan, lähempänä olentojen liikettä.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Kuinka usein sade, rakeet, lumi, pöly, pilvet ja kuuman ilman väreily liikkuvat ruudulla: jokaisella piirretyllä kuvalla\ntai askelittain, välillä paikallaan, lähempänä olentojen liikettä.
+Water light frame rate
+	Veden valon kuvataajuus
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Kuinka usein valo vedessä liikkuu ruudulla: jokaisella piirretyllä kuvalla tai askelittain, välillä paikallaan,\nlähempänä olentojen liikettä. Kaikille maailmoille.
 Screen
 	Ruutu
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	Muista pakki-ikkunoiden paikat
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Pelin ikkunan ulkopuolelle jätetyt pakit avautuvat samoihin paikkoihin, kun Zeetures käynnistyy.\nRastittamatta ne avautuvat pelin ikkunaan.\nPakki, joka on irrotetulla näytöllä, palaa aina pelin ikkunaan.
+Picture effects
+	Kuvatehosteet
+Leaves turn in autumn
+	Lehdet vaihtavat väriä syksyllä
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Albian lehdet muuttuvat syksyn ensi päivinä kullankeltaisiksi, oransseiksi ja punaruskeiksi, pysyvät ruskeina talven yli\nja vihertyvät taas kevään ensi päivinä. Palmut pysyvät vihreinä. Kaikille maailmoille.
+Light in the water
+	Valo vedessä
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Auringonvalo leikkii merenpohjalla ja siivilöityy vinosti pinnalta alas, kirkkaana pinnan lähellä ja himmeämpänä syvemmällä.\nSe seuraa päivän kulkua: aamunkoitteessa ruusunpunaista idästä, keskipäivällä valkoista, iltahämärässä meripihkanväristä lännestä\nja kuutamolla himmeää ja hopeista. Pilvet peittävät säteet, sade ropisee pintaan ja tuuli tekee valosta levottoman.\nKaikille maailmoille.
+Glow round bright things
+	Hehku kirkkaiden asioiden ympärillä
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Laava, liekit ja lamput luovat hieman valoaan ympärilleen, eniten pimeässä. Kaikille maailmoille.
+Sharper when zoomed in
+	Terävämpi zoomattuna
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Kun zoomaus on 150 %, 200 % tai 300 %, maailma suurennetaan terävämmin reunoin eikä pehmeän sumeana. Kaikille maailmoille.
+Zeetures closed while starting these last time, so they have been left out.
+	Zeetures sulkeutui viimeksi näitä käynnistäessään, joten ne on jätetty pois.
+Try Again Next Time
+	Yritä uudelleen ensi kerralla
+Turn On When Zeetures Next Starts
+	Ota käyttöön, kun Zeetures seuraavan kerran käynnistyy
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Ne käynnistyvät Zeeturesin mukana näytönohjaimilla, jotka pystyvät piirtämään ne (Vulkan, Direct3D 12 tai Metal).
 Text labels under the buttons
 	Tekstit painikkeiden alla
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	menee imettämään: {1}
 go where a quirk leads them
 	menee, minne oikku vie
+go to do what they think changes the weather
+	menee tekemään sitä, minkä uskoo muuttavan säätä
 go back to the water
 	palaa veteen
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	tutkii huonetta, jossa ei ole käynyt
 do as they were told
 	tekee niin kuin käskettiin
+away from
+	pois; väistettävä
+shy of
+	arastelee
 the scent of a female norn
 	naarasnornin tuoksu
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	puolustaa pienokaisia
 standing up for {1}
 	puolustaa: {1}
+joining in with {1}
+	asettuu samalle puolelle: {1}
 to nurse
 	imemään maitoa
+they think it will change the weather
+	uskoo sen muuttavan säätä
 shade from the sun
 	varjoa auringolta
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}; kutituksia siitä: {2}
 {1}; tickled for it {2} times
 	{1}; kutituksia siitä: {2}
+they are outnumbered, and were hit back
+	on alivoimaisena ja sai lyönnistä takaisin
+they are outnumbered
+	on alivoimaisena
+they have friends by them
+	ystäviä on lähellä
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Läpsäytit häntä {1} sitten, mutta hän oli kahden asian välissä, joten se ei opettanut mitään.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	Tekee: {1}
 Doing: {1} (done; about to choose again)
 	Tekee: {1} (valmis; kohta valitsee uudelleen)
+What changes the weather
+	Mikä muuttaa säätä
+stop the rain
+	sade loppuisi
+make it rain
+	alkaisi sataa
+end a storm
+	myrsky loppuisi
+bring a storm
+	tulisi myrsky
+end a heatwave
+	helleaalto loppuisi
+bring a heatwave
+	tulisi helleaalto
+stop the snow
+	lumisade loppuisi
+make it snow
+	alkaisi sataa lunta
+To {1}: {2} the {3}.
+	Jotta {1}: {2} ({3}).
+They wonder if it works.
+	Hän miettii, toimiiko se.
+They think it works.
+	Hän arvelee sen toimivan.
+They believe in it.
+	Hän uskoo siihen.
+They are certain of it.
+	Hän on siitä varma.
+It has seemed to work once.
+	Se näyttää toimineen kerran.
+It has seemed to work twice.
+	Se näyttää toimineen kahdesti.
+It has seemed to work {1} times.
+	Se näyttää toimineen {1} kertaa.
+It has not worked for them yet.
+	Hänellä se ei ole vielä toiminut.
+They have only seen others do it.
+	Hän on vain nähnyt muiden tekevän niin.
+Nobody else thinks so.
+	Kukaan muu ei ole samaa mieltä.
+{1} other thinks so too.
+	{1} muu on samaa mieltä.
+{1} others think so too.
+	{1} muuta on samaa mieltä.
+This time they are leaving it out, to see.
+	Tällä kertaa hän jättää sen tekemättä nähdäkseen, mitä tapahtuu.
 They have not learned anything from experience yet.
 	Hän ei ole vielä oppinut mitään kokemuksesta.
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	lisää: {1} ({2} %)
 changes nothing they can tell
 	ei muuta mitään huomattavaa
+When outnumbered
+	Alivoimaisena
+When even
+	Tasaväkisenä
+With friends near
+	Ystäviä lähellä
+{1} (only seen in others):
+	{1} (nähty vain muilla):
+{1} ({2} time):
+	{1} ({2} kerta):
+{1} ({2} times):
+	{1} ({2} kertaa):
 Names in pink are creatures this creature knows one by one.
 	Vaaleanpunaisella merkityt nimet ovat olentoja, jotka tämä olento tuntee yksitellen.
 No map to show here.

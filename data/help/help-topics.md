@@ -243,9 +243,9 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 
-- **Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+- **Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, picture effects (see [[Time, seasons, and weather]]), colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
-- **Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+- **Creatures:** speech and thought bubbles; the small signs over creatures' heads (each kind has a box of its own); the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 - **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
@@ -575,7 +575,8 @@ Words in a bubble are spoken. View > Speech Bubbles hides them; the voices go on
 - **Stars round the head:** unconscious.
 - **Faces:** creatures show anger, distress, contentment, and the rest as they feel them. A few add-on breeds, and those made for the first game, have fewer faces.
 - **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
-- **A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
+- **A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them (the box is there once a breed with a hivemind is installed, or a creature in the world has one).
+- **A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
 
 ## What creatures need
 
@@ -652,6 +653,16 @@ Then they pick, usually the best. The [[Mind Kit]]'s Choosing page shows all of 
 - **By watching.** Creatures learn from what they see others do, what it does to them, where they eat, and where they are hurt or fall. Family teach the most, and the young learn the most.
 - **By instinct.** Genes give weak first guesses, which experience overrules.
 - **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
+
+### Ideas about the weather
+
+A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
+
+- **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+- **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+- **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
+
+What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
 
 ### Remembering places
 
@@ -846,6 +857,17 @@ Each creature remembers every other they have met, and feels something about eac
 - Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 - Those raised together as children are less drawn to each other later.
 
+### Company, good and bad
+
+- **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+- **Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+- **Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+- **Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+
+### Friends of another kind
+
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
+
 ### Kindness
 
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
@@ -857,6 +879,8 @@ A creature on their way somewhere may take a friend, a mate, or their own baby o
 - Whoever is led can refuse, or let go. They come more readily with someone they like and trust, and less so when they are tired, hungry, or frightened.
 - They let go at the edge of danger, when they come apart, and once they have arrived.
 - Babies are led, but lead nobody.
+
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
 
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 
@@ -1390,7 +1414,7 @@ A rule begins with who it is for:
 - **breed:** one of the breed whose rules these are. Only in the Breed Builder.
 - **others:** any creature who is not of the breed. Only in the Breed Builder.
 - **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
-- **any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
+- **any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
 - **:female** or **:male** after it: that sex alone, as in breed:female.
 - **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
 - **object** and three numbers, its family, genus, and species: a thing instead of a creature. A 0 stands for any. Things can only emit.
@@ -1830,6 +1854,10 @@ What a creature feels, how they decide, and what they know. (It shows nothing fo
 
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 
+Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
+
+Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+
 ### Genes
 
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2053,7 +2081,7 @@ Bonds and care:
 - **Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
 - **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
 - **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
-- **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+- **Hivemind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hivemind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 
 ### Assimilation
 
@@ -2339,7 +2367,7 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 
 ### The queen and her drones
 
-The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+The Hivemind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
 
 - **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
 - **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.

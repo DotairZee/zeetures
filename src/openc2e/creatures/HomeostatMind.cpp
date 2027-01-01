@@ -38,6 +38,7 @@
 #include "Comfort.h"
 #include "CreatureMind.h"
 #include "Language.h"
+#include "Relationships.h"
 #include "common/devenv.h"
 #include "Temperament.h"
 
@@ -47,6 +48,7 @@
 #include <fmt/core.h>
 #include <deque>
 #include <map>
+#include <numeric>
 #include <queue>
 #include <random>
 #include <set>
@@ -123,7 +125,7 @@ std::string actionName(int decision) {
 // in what came from creatures it can see (watchOthers). Not saved: what was
 // learned from it is.
 struct Demo {
-	enum Kind { OUTCOME, MEAL, HURT, FALL } kind = OUTCOME;
+	enum Kind { OUTCOME, MEAL, HURT, FALL, PAID_BACK, RITE } kind = OUTCOME; // (RITE: something it did, perhaps for the weather)
 	unsigned long seq = 0;
 	std::string who; // the one seen
 	int category = -1, decision = -1; // OUTCOME, MEAL: what it acted on, and how
@@ -135,6 +137,7 @@ struct Demo {
 	bool water = false;
 	int dir = 0; // FALL
 	float hurt = 0;
+	int side = -1; // OUTCOME of an act on a creature, PAID_BACK for a hit: how the numbers were (sideOf)
 };
 struct DemoBoard {
 	std::deque<Demo> demos;
@@ -210,7 +213,7 @@ struct Params {
 	float watchShare = 1.0f / 3.0f;
 	float watchStranger = 0.35f; // one not of its family: this share of kin
 	std::array<float, 7> watchStage{1.0f, 1.0f, 0.8f, 0.6f, 0.45f, 0.35f, 0.25f}; // by the watcher's life stage
-	// The hive mind (phase 6, Hive.h): another member's finished action is
+	// The hivemind (phase 6, Hive.h): another member's finished action is
 	// learned as from its own doing at this share (times the hive's reach
 	// and weight), unseen, whatever its age: as if it had done it itself
 	// (at a half, members' expectations of a food they never ate moved no
@@ -490,6 +493,67 @@ struct Params {
 	// defending a friend (addDefend): worth defendWant, less as its own most
 	// pressing need grows
 	float defendWant = 0.10f;
+	// Sides (the owner's go-ahead, 2027-01-01, from a player's idea: "how a
+	// creature behaves would be influenced ... by the social dynamics of those
+	// around it"): what comes of an act on another creature is remembered
+	// apart for when it is outnumbered, even, and backed (sideOf). Each record
+	// counts half after sidePrior such acts, times its gene (companySense), at
+	// most sideMost. Nothing is known from birth: a lone one learns to leave a
+	// guarded creature be only if the others do stand up for it. On its side:
+	// those it likes this much (sideFond) within sideRadius px of it; on the
+	// other's: the rest of the other's own kind within as much of the other.
+	float sidePrior = 2.0f, sideMost = 0.9f, sideFond = 0.25f, sideRadius = 250.0f;
+	// Struck back while outnumbered, it is less inclined to hit anyone while
+	// outnumbered for a while (the owner, 2027-01-01: "try a few ideas, and
+	// let's go with the least overbearing"): beside a full Anger the small
+	// pain of a blow weighs next to nothing, so it hit the group again at
+	// once. Tried against remembering a fright, counting heads, and stepping
+	// away too: a lone grendel hit four friends 26% less often (14 to 36),
+	// and they struck it as often as before.
+	// Groups (the owner, 2027-01-01): the crowd round it counted by who they
+	// are (Relationships, whatIs); and one it dislikes close by: the angry and
+	// reactive hit, the less sociable and the steady leave, the sociable and
+	// curious try to make it up, or to get to know a stranger ("decisions to
+	// hit or leave should interact with temperament"). About even for a
+	// middling creature, so that there is no more hitting in all.
+	float foeNear = 250.0f, foeLeave = 0.03f, foeHit = 0.03f, makeFriends = 0.02f;
+	// with friends by it: bolder toward one who has none ("loners finding
+	// themselves picked on more may be a reality that is worth allowing");
+	// and joining in when a friend hits somebody (addJoin), less than it
+	// would defend one
+	float gangHit = 0.02f, joinWant = 0.06f;
+	float sideWary = 0.25f; // at its height, off the worth of hitting (about 0.15)
+	float waryHalf = 120.0f; // mind ticks for it to halve (48 s)
+	// Rites (owner, 2027-01-01: "superstitious/religious behavior might emerge,
+	// which would be wild"; "not something you are explicitly building, but ...
+	// underlying mechanics for that *could* lead to this kind of thing").
+	// Nothing here says what weather is good, for whom, or what brings it: a
+	// creature feels how its body was before the sky changed and after, and
+	// takes what it happened to be doing for the cause. Tuned on paper for
+	// lives of a few storms (about one an hour or two).
+	float riteCredit = 0.7f; // of the way to certain, it was much better right after (the fearful more)
+	float skyBefore = 250.0f; // mind ticks: how it has been is felt over about this long (100 s)
+	unsigned int skyAfter = 150; // and how it is now over this long after the change (60 s)
+	float skyRelief = 0.03f, skyReliefFull = 0.12f; // needs down by this much in all: better; by this: much better
+	float skyRest = 0.3f; // what it did to its other needs counts for this much, beside the one it minded most
+	float skyLearn = 0.5f; // each time, of the way to what it felt this time
+	float skyFirst = 0.5f; // the first time may be chance: it counts for this much; after that, what it does each time
+	float skyPress = 0.08f, skyPressFull = 0.25f; // a need that weather eases: not yet pressing; pressing in full
+	float riteFear = 0.7f; // how much more, by temperament: reactive and shy, against steady-nerved and bold
+	float riteCreditTicks = 300.0f; // mind ticks (2 minutes) back that it looks for what did it
+	float riteCopy = 0.45f, riteCopyTo = 0.3f; // seeing another do it makes it want to try, no more
+	float riteTogether = 0.08f, riteTogetherTicks = 100.0f; // doing it with others: the more convinced
+	float riteFail = 0.03f, riteFailBy = 0.01f; // did it for that, and nothing has changed; or happened to do it
+	float riteDoubt = 0.13f, riteTest = 0.3f; // the curious now and then leave it out, and if it happens all the same believe it less
+	float riteTurn = 75.0f; // mind ticks (30 s): done over and over within it, it counts once for the last two
+	float riteForget = 0.02f; // each time the sky changes
+	float riteAct = 0.25f; // believed this much, it is done
+	float riteWant = 1.2f; // and how much it wants to, when certain
+	float riteRest = 120.0f; // mind ticks between one time and the next
+	float riteReach = 1200.0f; // how far it goes for it
+	// A blow from the one it hit, or from one that was by then, within this
+	// many mind ticks is for the hit, not for what it is doing by now
+	unsigned int payBackTicks = 20;
 	// (phase 5) a defence by a rule (a servant for its master, a guardian
 	// for the young: MindPerception::defendWeight w): worth defendWant x
 	// (1 + w), and its own fear of the foe holds it back only from
@@ -996,6 +1060,7 @@ struct Expectation {
 	int count = 0; // times experienced
 	int pats = 0, slaps = 0; // the hand's, while it did this (for the Mind Kit: what they taught is in delta)
 	float prior = 0; // innate weight, in remembered experiences (from instincts)
+	float seen = 0; // (by sides: what it saw others get, in experiences of its own)
 	// how wrong the expectation has been lately (the summed size of its
 	// errors over the drives): a fast and a slow running average. Their
 	// difference is learning progress, which curiosity follows (see
@@ -1051,6 +1116,7 @@ struct Candidate {
 	std::string urge; // following or avoiding a scent (pheromones.txt): which, for logging
 	AgentRef target; // a particular creature this acts on (individuals), or none
 	std::string who; // its moniker
+	int side = -1; // whose side the numbers are on (sideOf), for an act on a creature
 	bool food = false; // heading for a remembered food place
 	bool forage = false; // searching for food
 	bool escape = false; // getting out of water
@@ -1406,6 +1472,16 @@ class HomeostatMind : public CreatureMind {
 		for (auto& sw : p.seenSwims)
 			learnSwimLink(p, sw.fromX, sw.fromY, sw.toX, sw.toY, true);
 		wrapW = p.wrapWidth;
+		if (firstTick == 0)
+			firstTick = p.tick;
+		wary *= std::exp2(-1.0f / std::max(1.0f, prm.waryHalf));
+		if (const bool watching = onlyWatches(p); watching != wasOnlyWatching) { // (developer aid: what it has learned so far)
+			wasOnlyWatching = watching;
+			for (auto& [key, e] : bySide)
+				if (key / 4 % 64 == prm.hitDecision)
+					fmt::print("* {} t{} {}: category {}, {}, {} times, seen {:.2f}, pain {:+.3f}, all {:+.3f}; in general {:+.3f}\n", p.self, p.tick, watching ? "WATCHES" : "RELEASED", key / 256 - 1, sideName(key % 4), e.count, e.seen,
+						e.delta[PAIN], std::accumulate(e.delta.begin(), e.delta.end(), 0.0f), std::accumulate(expectation(key / 256 - 1, prm.hitDecision).delta.begin(), expectation(key / 256 - 1, prm.hitDecision).delta.end(), 0.0f));
+		}
 		// a brain short of energy (BrainOrgan.h): learns more slowly and
 		// chooses less surely
 		daze = std::clamp(p.brainDaze, 0.0f, 1.0f);
@@ -1441,6 +1517,7 @@ class HomeostatMind : public CreatureMind {
 		out.moments.swap(pendingMoments);
 		pendingMoments.clear();
 		out.lessons.swap(pendingLessons);
+		out.sharedRite.swap(sharedRites);
 		pendingLessons.clear();
 		out.happened.swap(pendingHappened);
 		pendingHappened.clear();
@@ -1536,6 +1613,8 @@ class HomeostatMind : public CreatureMind {
 			if (c.told)
 				o.want = 0.0f; // (it is all the hand's word)
 			o.toldTo = c.toldPull > 0.0f;
+			o.side = c.side;
+			o.wary = c.side == OUTNUMBERED && c.decision == prm.hitDecision && wary > 0.2f;
 			v.options.push_back(o);
 		}
 		auto lesson = [&](int category, int decision, const std::string& who, const Expectation& e) {
@@ -1561,6 +1640,13 @@ class HomeostatMind : public CreatureMind {
 			for (auto& [decision, e] : byDecision)
 				if (e.count > 0)
 					lesson(-2, decision, who, e);
+		for (auto& [key, e] : bySide) {
+			MindView::Sided sd;
+			sd.category = key / 256 - 1, sd.decision = key / 4 % 64, sd.side = key % 4, sd.count = e.count, sd.seen = e.seen;
+			std::copy_n(e.delta.begin(), std::min<size_t>(NUM_DRIVES, 17), sd.delta.begin());
+			v.sided.push_back(sd);
+		}
+		v.beliefs = beliefs();
 		// where it has been: the place map's cells, with the time it was last
 		// in the wider stretch around each
 		for (auto& [cell, edges] : placeMap) {
@@ -1708,6 +1794,7 @@ class HomeostatMind : public CreatureMind {
 		updatePlaceMap(p);
 		updatePlaces(p, d);
 		learnFromFall(p);
+		senseSky(p, d);
 		watchOthers(p);
 		if (lastTick != 0 && p.tick > lastTick) {
 			if (d[HUNGER] >= prm.restlessHunger)
@@ -1934,18 +2021,24 @@ class HomeostatMind : public CreatureMind {
 		}
 
 		const bool late = (p.handPat || p.handSlap) && touchIsLate(p.tick);
-		std::array<float, NUM_DRIVES> touchDid{};
+		std::array<float, NUM_DRIVES> touchDid{}, backDid{};
+		bool paidBack = false;
 		for (auto& s : p.stimuli) {
 			stimuliSeen++;
 			const bool lateTouch = late && s.numbered && (s.id == 1 || s.id == 3);
+			const bool back = !lateTouch && paysBack(p, s);
+			paidBack |= back;
+			if (!lateTouch)
+				struckBack(p, s, back);
 			for (int k = 0; k < 4; k++) {
 				int c = s.feltChem[k];
 				float amt = s.feltAmount[k] / 255.0f;
-				if (lateTouch) {
+				if (lateTouch || back) {
+					auto& did = lateTouch ? touchDid : backDid;
 					if (c >= prm.driveIncreaseChem && c < prm.driveIncreaseChem + NUM_DRIVES)
-						touchDid[c - prm.driveIncreaseChem] += amt;
+						did[c - prm.driveIncreaseChem] += amt;
 					else if (c >= prm.driveDecreaseChem && c < prm.driveDecreaseChem + NUM_DRIVES)
-						touchDid[c - prm.driveDecreaseChem] -= amt;
+						did[c - prm.driveDecreaseChem] -= amt;
 				} else if (c >= prm.driveIncreaseChem && c < prm.driveIncreaseChem + NUM_DRIVES) {
 					felt[c - prm.driveIncreaseChem] += amt;
 					feltAny[c - prm.driveIncreaseChem] = true;
@@ -1966,6 +2059,9 @@ class HomeostatMind : public CreatureMind {
 				MIND_LOG("[homeostat] creature {} stimulus {} chems {}:{} {}:{} {}:{} {}:{}\n", p.creatureId, s.command,
 					s.chem[0], s.amount[0], s.chem[1], s.amount[1], s.chem[2], s.amount[2], s.chem[3], s.amount[3]);
 		}
+
+		if (paidBack)
+			learnPayBack(p, backDid);
 
 		if (p.handPat || p.handSlap) {
 			viewTouch = MindView::Touch();
@@ -2399,7 +2495,19 @@ class HomeostatMind : public CreatureMind {
 			pendingHappened.push_back("shees_shelter");
 		if (choice.urge == "bring:incubator:drop" && p.carryingCategory == 5 && p.genus == 2) // (the genus gene: an ettin)
 			pendingHappened.push_back("special_delivery");
+		if (choice.urge.rfind("join:", 0) == 0)
+			pendingHappened.push_back("all_for_one");
+		if (choice.who.rfind("leaving ", 0) == 0)
+			pendingHappened.push_back("better_part_of_valour");
 		current = choice;
+		if (static const bool watch = devenv("OPENC2E_WATCH_TEND") != nullptr; watch && (current.urge.rfind("join:", 0) == 0 || current.who.rfind("leaving ", 0) == 0))
+			fmt::print("* {} {} t{}: {} ({})\n", current.who.rfind("leaving ", 0) == 0 ? "LEAVE" : "JOIN", p.self, p.tick, current.who, current.urge);
+		standersBy.clear();
+		if (choice.decision == prm.hitDecision && choice.side >= 0)
+			if (const SeenAgent* other = seenWho(p, choice.who))
+				for (auto& s : p.visible)
+					if (onItsSide(*other, s))
+						standersBy.push_back(s.who);
 		// (developer aid: what each flight chosen is for, and the best choice on foot)
 		if (static const bool watch = devenv("OPENC2E_WATCH_FLIGHT") != nullptr; watch && choice.fly) {
 			const Candidate* foot = nullptr;
@@ -2641,6 +2749,21 @@ class HomeostatMind : public CreatureMind {
 				s += "\n";
 				if (e.pats || e.slaps)
 					s += fmt::format("touchesby {} {} {} {}\n", who, decision, e.pats, e.slaps);
+			}
+		for (auto& [key, e] : bySide) {
+			s += fmt::format("byside {} {} {} {}", key / 256 - 1, key / 4 % 64, key % 4, e.count);
+			for (float f : e.delta)
+				s += fmt::format(" {:.4g}", f);
+			s += fmt::format(" {:.3g}\n", e.seen);
+		}
+		for (auto& [key, r] : rites)
+			s += fmt::format("rite {} {} {} {:.4g} {} {} {:.3g}\n", key / RITE_SKY, key % RITE_SKY / 64 - 1, key % 64, r.belief, r.tries, r.worked, r.seen);
+		for (int k = 0; k < SKY_CHANGES; k++)
+			if (skyFelt[k].times > 0) {
+				s += fmt::format("sky {} {}", k, skyFelt[k].times);
+				for (float f : skyFelt[k].delta)
+					s += fmt::format(" {:.4g}", f);
+				s += "\n";
 			}
 		for (auto& [decision, e] : innateDefaults) {
 			s += fmt::format("innate {} {}", decision, e.prior);
@@ -2932,6 +3055,30 @@ class HomeostatMind : public CreatureMind {
 					l >> f;
 				if (l)
 					individuals[who][decision] = e;
+			} else if (what == "byside") {
+				int category, decision, side;
+				Expectation e;
+				l >> category >> decision >> side >> e.count;
+				for (float& f : e.delta)
+					l >> f;
+				const bool all = (bool)l;
+				if (!(l >> e.seen))
+					e.seen = 0;
+				if (all && side >= OUTNUMBERED && side <= BACKED && decision >= 0 && decision < 64)
+					bySide[sideKey(category, decision, side)] = e;
+			} else if (what == "rite") {
+				int change, category, decision;
+				Rite r;
+				if (l >> change >> category >> decision >> r.belief >> r.tries >> r.worked >> r.seen; l && change >= 0 && change < SKY_CHANGES && category > 1 && category < 36 && decision >= 1 && decision <= 3)
+					r.belief = std::clamp(r.belief, 0.0f, 1.0f), rites[change * RITE_SKY + (category + 1) * 64 + decision] = r;
+			} else if (what == "sky") {
+				int change = -1;
+				SkyFelt f;
+				l >> change >> f.times;
+				for (float& x : f.delta)
+					l >> x;
+				if (l && change >= 0 && change < SKY_CHANGES)
+					skyFelt[change] = f;
 			} else if (what == "touches") {
 				// (after its "expect" line, as "lp")
 				int category, decision, pats, slaps;
@@ -3085,7 +3232,10 @@ class HomeostatMind : public CreatureMind {
 			{"crowdJoin", &prm.crowdJoin}, {"crowdAhead", &prm.crowdAhead},
 			{"exploreFloorWant", &prm.exploreFloorWant}, {"exploreStick", &prm.exploreStick}, {"frontierLift", &prm.frontierLift}, {"targetLandWeight", &prm.targetLandWeight},
 			{"fullHunger", &prm.fullHunger}, {"fullCost", &prm.fullCost}, {"turnBackCost", &prm.turnBackCost}, {"makerMeal", &prm.makerMeal}, {"makerTryPull", &prm.makerTryPull}, {"makerTryHunger", &prm.makerTryHunger},
-			{"obey", &prm.obey}, {"toldReluctance", &prm.toldReluctance}, {"callPull", &prm.callPull}, {"toldInterrupts", &prm.toldInterrupts}};
+			{"obey", &prm.obey}, {"toldReluctance", &prm.toldReluctance}, {"callPull", &prm.callPull}, {"toldInterrupts", &prm.toldInterrupts},
+			{"sideWary", &prm.sideWary}, {"foeNear", &prm.foeNear}, {"foeLeave", &prm.foeLeave}, {"foeHit", &prm.foeHit}, {"makeFriends", &prm.makeFriends}, {"gangHit", &prm.gangHit}, {"joinWant", &prm.joinWant}, {"waryHalf", &prm.waryHalf},
+			{"riteCredit", &prm.riteCredit}, {"riteFear", &prm.riteFear}, {"riteCopy", &prm.riteCopy}, {"riteCopyTo", &prm.riteCopyTo}, {"riteTogether", &prm.riteTogether}, {"riteFail", &prm.riteFail},
+			{"riteDoubt", &prm.riteDoubt}, {"skyRest", &prm.skyRest}, {"skyRelief", &prm.skyRelief}, {"skyReliefFull", &prm.skyReliefFull}, {"riteCreditTicks", &prm.riteCreditTicks}, {"riteFailBy", &prm.riteFailBy}, {"skyFirst", &prm.skyFirst}, {"riteTest", &prm.riteTest}, {"riteWant", &prm.riteWant}, {"riteRest", &prm.riteRest}, {"riteReach", &prm.riteReach}};
 		std::stringstream ss(env);
 		std::string item;
 		while (std::getline(ss, item, ',')) {
@@ -3110,6 +3260,112 @@ class HomeostatMind : public CreatureMind {
 	// with an individual, the more its own record counts (weight n / (n +
 	// individualPrior)), as a prototype gives way to known examples.
 	std::map<std::string, std::map<int, Expectation>> individuals;
+	// and what acts on creatures of a kind came to when outnumbered, even, and
+	// backed (Params, sidePrior); key: ((category + 1) * 64 + decision) * 4 + side
+	enum { OUTNUMBERED, EVEN, BACKED };
+	std::map<int, Expectation> bySide;
+	static int sideKey(int category, int decision, int side) { return ((category + 1) * 64 + decision) * 4 + side; }
+	Expectation& sideRecord(int category, int decision, int side) { // (a new one: what it expects in general)
+		const int key = sideKey(category, decision, side);
+		auto it = bySide.find(key);
+		if (it == bySide.end()) {
+			it = bySide.emplace(key, Expectation()).first;
+			it->second.delta = expectation(category, decision).delta;
+		}
+		return it->second;
+	}
+	// developer aid: OPENC2E_ONLY_WATCHES="MONIKER N": that creature hits
+	// nobody for its first N mind ticks (to see what it learned by watching)
+	unsigned int firstTick = 0;
+	bool wasOnlyWatching = false;
+	bool onlyWatches(const MindPerception& p) const {
+		static const std::string who = [] { const char* e = devenv("OPENC2E_ONLY_WATCHES"); return std::string(e ? e : ""); }();
+		const size_t gap = who.find(' ');
+		return gap != std::string::npos && who.compare(0, gap, p.self) == 0 && p.tick < firstTick + (unsigned int)std::atoi(who.c_str() + gap);
+	}
+	bool onItsSide(const SeenAgent& other, const SeenAgent& s) const { // (of the other's, at the other's)
+		// (its own kind, or any it is seen to like)
+		return !s.who.empty() && s.who != other.who && s.stage >= 1 && s.affinity < prm.sideFond &&
+			(s.genus == other.genus || std::find(other.friends.begin(), other.friends.end(), s.who) != other.friends.end()) &&
+			std::hypot(wrapD(s.x - other.x), s.y - other.y) < prm.sideRadius;
+	}
+	int sideOf(const MindPerception& p, const SeenAgent& other) const {
+		int lead = 0;
+		for (auto& s : p.visible)
+			if (onItsSide(other, s))
+				lead--;
+			else if (!s.who.empty() && s.who != other.who && s.stage >= 1 && s.affinity >= prm.sideFond && std::hypot(dxTo(p, s.x), s.y - p.y) < prm.sideRadius)
+				lead++;
+		return lead < 0 ? OUTNUMBERED : lead > 0 ? BACKED : EVEN;
+	}
+	// the last creature it hit, who stood by, and how the numbers were: for
+	// what comes back of it (Params, payBackTicks)
+	struct Blow {
+		unsigned int tick = 0;
+		int category = -1, side = -1; // (-1: none)
+		std::string who;
+		std::vector<std::string> by;
+	} blow;
+	std::vector<std::string> standersBy; // (of the hit it is at)
+	bool paysBack(const MindPerception& p, const StimulusEvent& s) const {
+		if (p.companySense <= 0.0f || blow.side < 0 || p.tick > blow.tick + prm.payBackTicks || !s.source)
+			return false;
+		if (inEpisode && current.decision == prm.hitDecision && !current.who.empty())
+			return false; // (still at it: what it feels is that one's already)
+		const int pain = prm.driveIncreaseChem + PAIN, injury = prm.driveIncreaseChem + INJURY;
+		if (std::none_of(s.feltChem.begin(), s.feltChem.end(), [&](int c) { return c == pain || c == injury; }))
+			return false;
+		for (auto& a : p.visible)
+			if (!a.who.empty() && a.agent == s.source)
+				return a.who == blow.who || std::find(blow.by.begin(), blow.by.end(), a.who) != blow.by.end();
+		return false;
+	}
+	// A blow from the one it hits (or has just hit), or from one standing by
+	// that one, while it is outnumbered (Params, sideWary)
+	float wary = 0.0f; // (0-1; not saved: it fades in a few minutes)
+	void struckBack(const MindPerception& p, const StimulusEvent& s, bool afterwards) {
+		const bool during = inEpisode && current.decision == prm.hitDecision && !current.who.empty() && current.category >= 0;
+		const int category = afterwards ? blow.category : during ? current.category : -1;
+		if (category < 0 || (afterwards ? blow.side : current.side) != OUTNUMBERED || p.companySense <= 0.0f || !s.source)
+			return;
+		float hurt = 0.0f;
+		for (int k = 0; k < 4; k++)
+			if (s.feltChem[k] == prm.driveIncreaseChem + PAIN || s.feltChem[k] == prm.driveIncreaseChem + INJURY)
+				hurt += s.feltAmount[k] / 255.0f;
+		const std::string& who = afterwards ? blow.who : current.who;
+		const auto& by = afterwards ? blow.by : standersBy;
+		if (hurt <= 0.0f || std::none_of(p.visible.begin(), p.visible.end(), [&](const SeenAgent& a) {
+				return a.agent == s.source && !a.who.empty() && (a.who == who || std::find(by.begin(), by.end(), a.who) != by.end());
+			}))
+			return;
+		wary = std::min(1.0f, wary + 0.5f);
+		MIND_LOG("[homeostat] creature {} t{}: STRUCK BACK when outnumbered, {} by ({:.2f}), wary {:.2f}\n", p.creatureId, p.tick, by.size(), hurt, wary);
+	}
+	void learnPayBack(const MindPerception& p, const std::array<float, NUM_DRIVES>& did) {
+		const float rate = prm.learningRate * dazedLearning() * 1.5f * prm.ownLearning * prm.fightLearning;
+		auto learn = [&](Expectation& e) {
+			for (int i = 0; i < NUM_DRIVES; i++)
+				if (did[i] != 0.0f)
+					e.delta[i] = std::clamp(e.delta[i] + std::min(1.0f, rate * prm.driveLearning[i] * (did[i] > 0 ? prm.worseLearning : prm.betterLearning)) * did[i], -1.0f, 1.0f);
+		};
+		if (auto it = bySide.find(sideKey(blow.category, prm.hitDecision, blow.side)); it != bySide.end())
+			learn(it->second);
+		if (auto w = individuals.find(blow.who); w != individuals.end())
+			if (auto it = w->second.find(prm.hitDecision); it != w->second.end())
+				learn(it->second);
+		if (!p.self.empty() && !watchingOff()) { // (and those who see it)
+			Demo dm;
+			dm.kind = Demo::PAID_BACK;
+			dm.who = p.self;
+			dm.category = blow.category, dm.decision = prm.hitDecision, dm.side = blow.side;
+			dm.delta = did;
+			for (int i = 0; i < NUM_DRIVES; i++)
+				dm.felt[i] = did[i] != 0.0f;
+			demoBoard().post(std::move(dm));
+		}
+		MIND_LOG("[homeostat] creature {} t{}: PAID BACK for hitting {} when {}, {} ticks after it (pain {:.2f})\n", p.creatureId, p.tick, blow.who, sideName(blow.side), p.tick - blow.tick, did[PAIN]);
+	}
+	static const char* sideName(int side) { return side == OUTNUMBERED ? "outnumbered" : side == EVEN ? "even" : side == BACKED ? "backed" : ""; }
 	std::map<int, Expectation> innateDefaults; // by decision: instincts about any object
 	std::set<std::string> appliedInstincts;
 	int activeInstincts = 0, dormantInstincts = 0;
@@ -3752,23 +4008,29 @@ class HomeostatMind : public CreatureMind {
 
 	// Crowd sense: the other creatures in sight within crowdRadius of (x, y),
 	// leaving out the one named (the creature acted on)
-	int othersAround(const MindPerception& p, float x, float y, const std::string& besides = "") const {
-		int n = 0;
+	static float crowds(const MindPerception& p, const SeenAgent& s) { // (a friend less, an enemy more)
+		if (!p.groups)
+			return 1.0f;
+		const auto to = Relationships::whatIs(s.affinity, s.fear);
+		return to == Relationships::FOND ? 0.5f : to == Relationships::FOE ? 2.0f : 1.0f;
+	}
+	float othersAround(const MindPerception& p, float x, float y, const std::string& besides = "") const {
+		float n = 0;
 		for (auto& s : p.visible)
 			if (!s.who.empty() && s.who != besides && std::hypot(wrapD(s.x - x), s.y - y) < prm.crowdRadius)
-				n++;
+				n += crowds(p, s);
 		return n;
 	}
 	// and those ahead on a walk west (10) or east (11), from `from` px on to
 	// crowdAhead, at about its height
-	int othersAhead(const MindPerception& p, int dir, float from = 0.0f) const {
-		int n = 0;
+	float othersAhead(const MindPerception& p, int dir, float from = 0.0f) const {
+		float n = 0;
 		for (auto& s : p.visible) {
 			if (s.who.empty() || std::fabs(s.y - p.y) > 150.0f)
 				continue;
 			float ahead = dir == 10 ? -dxTo(p, s.x) : dxTo(p, s.x);
 			if (ahead > from && ahead < prm.crowdAhead)
-				n++;
+				n += crowds(p, s);
 		}
 		return n;
 	}
@@ -3789,19 +4051,19 @@ class HomeostatMind : public CreatureMind {
 		float weight = 1.0f - std::clamp(survival, 0.0f, 1.0f);
 		if (weight <= 0.0f)
 			return;
-		int here = othersAround(p, p.x, p.y);
-		auto cost = [&](int n) {
+		float here = othersAround(p, p.x, p.y);
+		auto cost = [&](float n) {
 			if (n < prm.crowdCount)
 				return 0.0f;
 			Expectation e;
-			e.delta[CROWDED] = prm.crowdJoin * std::min(1.0f, (float)(n - prm.crowdCount + 1) / (float)prm.crowdCount);
+			e.delta[CROWDED] = prm.crowdJoin * std::min(1.0f, (n - (float)prm.crowdCount + 1) / (float)prm.crowdCount);
 			return weight * predictedRelief(d, D, e); // (negative)
 		};
 		for (auto& c : cands) {
-			if (c.escape || c.boatCall || c.who == "out of the crowd" || c.who.rfind("away from ", 0) == 0 || c.who.rfind("shy of ", 0) == 0)
+			if (c.escape || c.boatCall || c.who == "out of the crowd" || c.who.rfind("away from ", 0) == 0 || c.who.rfind("leaving ", 0) == 0 || c.who.rfind("shy of ", 0) == 0)
 				continue;
 			int dir = c.decision == 26 ? 10 : c.decision == 27 ? 11 : c.decision;
-			int n = here;
+			float n = here;
 			if (c.category < 0 && (dir == 10 || dir == 11))
 				n = othersAhead(p, dir);
 			else if (c.category >= 0)
@@ -4104,6 +4366,8 @@ class HomeostatMind : public CreatureMind {
 			// owner, 2026-11-26); it still defends its friends (addDefend)
 			if (p.genus == 1 && decision == prm.hitDecision && who && who->genus == 0 && who->affinity >= prm.wonOverAffinity)
 				return;
+			if (decision == prm.hitDecision && onlyWatches(p))
+				return;
 			Expectation& kind = expectation(category, decision);
 			Expectation blend = kind;
 			int known = kind.count;
@@ -4124,6 +4388,15 @@ class HomeostatMind : public CreatureMind {
 						blend.delta[i] = (1.0f - w) * kind.delta[i] + w * own->delta[i];
 				c.target = who->agent;
 				c.who = who->who;
+				// and how it went with the numbers as they are now
+				if (p.companySense > 0.0f) {
+					c.side = sideOf(p, *who);
+					if (auto it = bySide.find(sideKey(category, decision, c.side)); it != bySide.end()) {
+						const float n = (float)it->second.count + it->second.seen, much = std::min(prm.sideMost, p.companySense * n / (n + prm.sidePrior));
+						for (int i = 0; i < NUM_DRIVES; i++)
+							blend.delta[i] += much * (it->second.delta[i] - blend.delta[i]);
+					}
+				}
 			}
 			// the healing and the rotten fruit: always that very fruit (the
 			// engine knows them as fruit)
@@ -4241,6 +4514,9 @@ class HomeostatMind : public CreatureMind {
 				c.score += prm.strangerBias * z[0] * (1.0f - who->familiarity); // boldness
 				if (decision == prm.hitDecision)
 					c.score += prm.temperHit * z[4] * (0.3f + d[ANGER]); // temper
+				if (decision == prm.hitDecision && c.side == OUTNUMBERED)
+					c.score -= prm.sideWary * wary * std::min(2.0f, p.companySense);
+				c.score += byGroup(p, d, *who, decision, c.side);
 			}
 			out.push_back(c);
 		};
@@ -4349,20 +4625,21 @@ class HomeostatMind : public CreatureMind {
 			c.who = "away from " + s.who;
 			out.push_back(c);
 		}
+		addLeave(p, d, out);
 		// Crowded: get out of the crowd, toward the side with fewer others.
 		// Walking off eases Crowded only once the others are out of sight,
 		// too late for the walk to be credited with it, so without this a
 		// crowded creature never learns to leave (owner, 2026-11-26: a crowd
 		// of 28 under the incubator, 17 of them there for a whole run).
 		if (d[CROWDED] >= prm.crowdLeaveAt) {
-			int west = 0, east = 0;
+			float west = 0, east = 0;
 			for (auto& s : p.visible)
 				if (!s.who.empty() && s.distance < prm.crowdRadius)
-					(dxTo(p, s.x) < 0 ? west : east)++;
+					(dxTo(p, s.x) < 0 ? west : east) += crowds(p, s);
 			if (west + east >= prm.crowdCount) {
 				int first = west > east ? 11 : 10;
 				for (int dir : {first, 21 - first}) {
-					int ahead = dir == 11 ? east : west;
+					const float ahead = dir == 11 ? east : west;
 					// (nor toward another crowd further on: between the two
 					// crowds of rooms 27 and 28 they walked back and forth,
 					// three in four back within 600 ticks, 2026-11-26)
@@ -5317,6 +5594,7 @@ class HomeostatMind : public CreatureMind {
 		if (board.seq == demoSeen)
 			return;
 		static const bool watch = devenv("OPENC2E_WATCH_WATCHING") != nullptr;
+		static const bool noSideWatching = devenv("OPENC2E_NO_SIDE_WATCHING") != nullptr; // (to compare)
 		int stage = std::clamp((int)p.stage, 0, 6);
 		for (auto& dm : board.demos) {
 			if (dm.seq <= demoSeen || dm.who == p.self)
@@ -5337,6 +5615,26 @@ class HomeostatMind : public CreatureMind {
 						if (dm.felt[i])
 							e.delta[i] += w * prm.learningRate * dazedLearning() * prm.driveLearning[i] * (dm.delta[i] > e.delta[i] ? prm.worseLearning : prm.betterLearning) *
 										  (dm.delta[i] - e.delta[i]);
+					// and how the numbers were for the one it watched (the owner,
+					// 2027-01-01: "I'd like to know if creatures can learn this
+					// from watching")
+					if (dm.side >= 0 && p.companySense > 0.0f && !noSideWatching) {
+						Expectation& sd = sideRecord(dm.category, dm.decision, dm.side);
+						for (int i = 0; i < NUM_DRIVES; i++)
+							if (dm.felt[i])
+								sd.delta[i] += std::min(1.0f, w * 1.5f * prm.learningRate * dazedLearning() * prm.driveLearning[i] * (dm.delta[i] > sd.delta[i] ? prm.worseLearning : prm.betterLearning)) *
+											   (dm.delta[i] - sd.delta[i]);
+						sd.seen += w;
+					}
+					break;
+				}
+				case Demo::PAID_BACK: {
+					if (dm.side < 0 || p.companySense <= 0.0f || noSideWatching)
+						break;
+					Expectation& sd = sideRecord(dm.category, dm.decision, dm.side);
+					for (int i = 0; i < NUM_DRIVES; i++)
+						if (dm.felt[i])
+							sd.delta[i] = std::clamp(sd.delta[i] + std::min(1.0f, w * 1.5f * prm.learningRate * dazedLearning() * prm.driveLearning[i] * (dm.delta[i] > 0 ? prm.worseLearning : prm.betterLearning)) * dm.delta[i], -1.0f, 1.0f);
 					break;
 				}
 				case Demo::MEAL: {
@@ -5371,13 +5669,16 @@ class HomeostatMind : public CreatureMind {
 						waterFeel = std::max(-1.0f, waterFeel - std::min(1.0f, w * prm.waterFeelSeen * prm.driveLearning[SUFFOCATE] / prm.watchShare) * (1.0f + waterFeel));
 					break;
 				}
+				case Demo::RITE:
+					sawRite(p, dm, w);
+					break;
 				case Demo::FALL:
 					learnSeenFall(dm, w * prm.driveLearning[PAIN]);
 					break;
 			}
 			if (watch)
 				fmt::print("[homeostat] creature {} t{}: saw {} ({}) {} (weight {:.2f})\n", p.creatureId, p.tick, dm.who, sa->kin ? "kin" : "not kin",
-					dm.kind == Demo::OUTCOME ? fmt::format("use {} on category {}", dm.decision, dm.category) : dm.kind == Demo::MEAL ? std::string("eat") : dm.kind == Demo::HURT ? fmt::format("hurt in room {}", dm.room) : std::string("fall"),
+					dm.kind == Demo::OUTCOME ? fmt::format("use {} on category {}", dm.decision, dm.category) : dm.kind == Demo::MEAL ? std::string("eat") : dm.kind == Demo::HURT ? fmt::format("hurt in room {}", dm.room) : dm.kind == Demo::PAID_BACK ? fmt::format("paid back when {}", sideName(dm.side)) : dm.kind == Demo::RITE ? fmt::format("do {} to category {}, perhaps for the weather", dm.decision, dm.category) : std::string("fall"),
 					w);
 		}
 		demoSeen = board.seq;
@@ -5896,6 +6197,11 @@ class HomeostatMind : public CreatureMind {
 		} else if (c.who.rfind("away from ", 0) == 0) {
 			t = {"fear", "who:" + c.who.substr(10)};
 			key = "fear:" + c.who.substr(10);
+		} else if (c.who.rfind("leaving ", 0) == 0) {
+			t = {"who:" + c.who.substr(8)};
+			if (!way(c.decision).empty())
+				t.push_back(way(c.decision));
+			key = "leaving:" + c.who.substr(8);
 		} else if (c.category < 0 && c.decision == prm.sleepDecision) {
 			t = {"zzz"};
 			key = "sleep";
@@ -7020,6 +7326,7 @@ class HomeostatMind : public CreatureMind {
 		addDryingTrip(p, canWest, canEast, out);
 		addShare(p, d, canWest, canEast, out);
 		addDefend(p, d, out);
+		addJoin(p, d, out);
 		addCompanion(p, d, D, canWest, canEast, out);
 		addNursing(p, d, D, canWest, canEast, out);
 		addForage(p, d, D, canWest, canEast, out);
@@ -7030,6 +7337,7 @@ class HomeostatMind : public CreatureMind {
 		addLeave(p, d, D, canWest, canEast, out);
 		addExplore(p, d, canWest, canEast, out);
 		addQuirks(p, d, canWest, canEast, out);
+		addRites(p, d, canWest, canEast, out);
 	}
 
 	// What its quirks would have it do (Quirks.h). Needs come first: the more
@@ -7086,6 +7394,284 @@ class HomeostatMind : public CreatureMind {
 					break;
 				default: out.push_back(c); break; // (stays)
 			}
+		}
+	}
+
+	// ---- Rites (Params::riteCredit) ----
+	// What it takes to change the weather: pushing, pulling, or stopping a
+	// kind of thing. It starts as luck (it was doing that when the sky changed
+	// and it felt better for it), is done again when it would feel better for
+	// the same change, is tried by those who see it, grows surer in company,
+	// and is doubted by the curious. Which changes are good is its own body's
+	// to say: the needs weather touches, as they were before and after.
+	static constexpr int SKIES = 4; // (MindPerception::sky)
+	static constexpr int SKY_CHANGES = SKIES * 2; // each coming (2 x sky + 1), or going (2 x sky)
+	static constexpr int RITE_SKY = 4096; // (in a rite's key, over (category + 1) * 64 + decision)
+	static constexpr int SKY_NEEDS = 5;
+	struct Rite {
+		float belief = 0; // 0-1
+		int tries = 0, worked = 0;
+		float seen = 0;
+	};
+	std::map<int, Rite> rites;
+	struct SkyFelt { // what a change of the sky did to it, as a rule
+		int times = 0;
+		std::array<float, SKY_NEEDS> delta{};
+	};
+	std::array<SkyFelt, SKY_CHANGES> skyFelt;
+	std::array<float, SKY_NEEDS> skyBody{}; // how those needs have been lately
+	bool skyBodyKnown = false;
+	std::array<int, SKIES> skyIs{-1, -1, -1, -1}; // there is some (1), none (0), or it does not know yet (-1)
+	struct SkyTurn { // one just changed: being felt
+		int change = -1, did = -1, doubted = -1;
+		int with = -1; // the rain that came or went with a storm (that turn stands for both)
+		bool partOf = false; // (or the rain's own)
+		unsigned int at = 0, didAt = 0;
+		std::array<float, SKY_NEEDS> before{}, sum{};
+		int ticks = 0;
+	};
+	std::vector<SkyTurn> skyTurns;
+	std::array<float, SKY_CHANGES> skyWant{}; // how much it would like each now, 0-1
+	int doubted = -1; // the rite it leaves out this time, to see
+	int skyDid = -1; // what it did last ((category + 1) * 64 + decision), and when
+	unsigned int skyDidAt = 0, riteDoneAt = 0, riteFailedAt = 0, riteSharedAt = 0, skySeenAt = 0;
+	std::vector<std::string> sharedRites; // for the next output
+	static bool ritesOff() {
+		static const bool off = devenv("OPENC2E_NO_RITES") != nullptr; // (to compare)
+		return off;
+	}
+	static bool watchRites() {
+		static const bool w = devenv("OPENC2E_WATCH_RITES") != nullptr;
+		return w;
+	}
+	static std::string riteName(int key) {
+		static const char* const skies[SKIES] = {"rain", "storm", "heat", "snow"};
+		return fmt::format("{}-{}:{}-{}", skies[key / RITE_SKY / 2], key / RITE_SKY % 2 ? "comes" : "goes", key % 64, key % RITE_SKY / 64 - 1);
+	}
+	std::vector<MindView::Belief> beliefs() const override {
+		std::vector<MindView::Belief> all;
+		for (auto& [key, r] : rites)
+			all.push_back({key / RITE_SKY / 2, key / RITE_SKY % 2 == 1, key % RITE_SKY / 64 - 1, key % 64, r.belief, r.tries, r.worked, r.seen, key == doubted});
+		std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.strength > b.strength; });
+		return all;
+	}
+	// how much better it would feel for that change now: from what it did to
+	// it before, or from what the contrary did
+	float wantsChange(int change) const {
+		const int sky = change / 2;
+		const bool comes = change % 2;
+		if (skyIs[sky] < 0 || (skyIs[sky] == 1) == comes)
+			return 0.0f; // (it is so already, or it cannot tell)
+		const SkyFelt& f = skyFelt[change].times > 0 ? skyFelt[change] : skyFelt[change ^ 1];
+		if (f.times == 0)
+			return 0.0f;
+		const float way = &f == &skyFelt[change] ? 1.0f : -1.0f;
+		float most = 0.0f;
+		for (int i = 0; i < SKY_NEEDS; i++)
+			if (way * f.delta[i] < -0.03f)
+				most = std::max(most, skyBody[i]);
+		return std::clamp((most - prm.skyPress) / (prm.skyPressFull - prm.skyPress), 0.0f, 1.0f);
+	}
+	void senseSky(const MindPerception& p, const std::array<float, NUM_DRIVES>& d) {
+		sharedRites.clear();
+		if (p.signSense <= 0.0f || ritesOff())
+			return;
+		const std::array<float, SKY_NEEDS> body = {d[PAIN], d[COLD], d[HOT], d[FEAR], p.dryness};
+		if (!skyBodyKnown)
+			skyBody = body, skyBodyKnown = true;
+		// how it feels after a change, and what it makes of it
+		for (auto& t : skyTurns) {
+			for (int i = 0; i < SKY_NEEDS; i++)
+				t.sum[i] += body[i];
+			t.ticks++;
+			if (p.tick - t.at >= prm.skyAfter)
+				feltTurn(p, t);
+		}
+		skyTurns.erase(std::remove_if(skyTurns.begin(), skyTurns.end(), [&](const SkyTurn& t) { return p.tick - t.at >= prm.skyAfter; }), skyTurns.end());
+		if (!p.skySeen || p.asleep) {
+			if (p.tick - skySeenAt > 1500) // (so long out of sight of the sky that it has lost track)
+				skyIs.fill(-1);
+		} else {
+			skySeenAt = p.tick;
+			for (int k = 0; k < SKIES; k++) {
+				const int is = p.sky[k] > 0.5f ? 1 : p.sky[k] < 0.3f ? 0 : skyIs[k];
+				if (is == skyIs[k])
+					continue;
+				if (skyIs[k] >= 0) {
+					SkyTurn t;
+					t.change = 2 * k + is;
+					t.at = p.tick;
+					t.before = skyBody;
+					t.did = skyDid, t.didAt = skyDidAt;
+					t.doubted = doubted >= 0 && doubted / RITE_SKY == t.change ? doubted : -1;
+					if (t.doubted >= 0)
+						doubted = -1;
+					// (a storm brings its rain: two changes, but one thing happened)
+					if (k == 1 && !skyTurns.empty() && skyTurns.back().at == t.at && skyTurns.back().change == is)
+						t.with = is, skyTurns.back().partOf = true;
+					skyTurns.push_back(t);
+				}
+				skyIs[k] = is;
+			}
+		}
+		for (int i = 0; i < SKY_NEEDS; i++)
+			skyBody[i] += (body[i] - skyBody[i]) / prm.skyBefore;
+		// what it would like of the sky; and, as it begins to want it, whether
+		// it will leave out what it would do for it, to see
+		const auto& z = appliedTemperament;
+		for (int c = 0; c < SKY_CHANGES; c++) {
+			const float was = skyWant[c];
+			skyWant[c] = wantsChange(c);
+			if (was > 0.0f || skyWant[c] <= 0.0f || doubted >= 0)
+				continue;
+			int best = -1;
+			for (auto& [key, r] : rites)
+				if (key / RITE_SKY == c && r.belief > prm.riteAct && (best < 0 || r.belief > rites[best].belief))
+					best = key;
+			if (best >= 0 && std::uniform_real_distribution<float>(0, 1)(rng) < std::min(0.6f, prm.riteDoubt * std::exp(0.8f * z[1]))) {
+				doubted = best;
+				if (watchRites())
+					fmt::print("* RITE {} t{} doubts {}\n", p.self, p.tick, riteName(best));
+			}
+		}
+	}
+	void feltTurn(const MindPerception& p, const SkyTurn& t) {
+		SkyFelt& f = skyFelt[t.change];
+		const float rate = f.times == 0 ? 1.0f : prm.skyLearn;
+		// (by what it minded most before, and the rest a little: to one parched,
+		// the rain is worth its thunder)
+		const int worst = (int)(std::max_element(t.before.begin(), t.before.end()) - t.before.begin());
+		float better = 0.0f;
+		for (int i = 0; i < SKY_NEEDS; i++) {
+			const float now = t.sum[i] / (float)std::max(1, t.ticks) - t.before[i];
+			// (a pain that happened to pass is not the sky's doing: only what
+			// comes of it again, by as much as it did both times)
+			const float was = f.delta[i];
+			better -= (i == worst && t.before[i] >= prm.skyPress ? 1.0f : prm.skyRest) * (f.times == 0 ? prm.skyFirst * now : was * now <= 0.0f ? 0.0f : std::fabs(was) < std::fabs(now) ? was : now);
+			f.delta[i] += rate * (now - f.delta[i]);
+		}
+		f.times++;
+		for (auto& [key, r] : rites)
+			r.belief *= 1.0f - prm.riteForget;
+		if (watchRites())
+			fmt::print("* RITE {} t{} felt {} {:+.2f} (pain {:+.2f} cold {:+.2f} hot {:+.2f} fear {:+.2f} dry {:+.2f})\n", p.self, p.tick, riteName(t.change * RITE_SKY + 1), better,
+				f.delta[0], f.delta[1], f.delta[2], f.delta[3], f.delta[4]);
+		if (better < prm.skyRelief)
+			return;
+		const auto& z = appliedTemperament;
+		const float ago = (float)(t.at - t.didAt);
+		if (t.did >= 0 && ago <= prm.riteCreditTicks && !t.partOf) {
+			// (was it the rain or the storm? what it believes already, or what
+			// has done it more good as a rule)
+			int change = t.change;
+			if (t.with >= 0) {
+				auto belief = [&](int c) { auto it = rites.find(c * RITE_SKY + t.did); return it == rites.end() ? 0.0f : it->second.belief; };
+				auto good = [&](int c) { float g = 0; for (float x : skyFelt[c].delta) g -= x; return g; };
+				const float mine = belief(change), rains = belief(t.with);
+				if (rains > mine || (rains == mine && good(t.with) > good(change) + 0.01f))
+					change = t.with;
+			}
+			Rite& r = rites[change * RITE_SKY + t.did];
+			const float fearful = (z[5] - z[0]) / 1.414f;
+			r.belief += std::min(1.0f, prm.riteCredit * std::min(1.0f, better / prm.skyReliefFull) * p.signSense * std::exp(prm.riteFear * fearful) * (1.0f - 0.5f * ago / prm.riteCreditTicks)) * (1.0f - r.belief);
+			r.worked++;
+			if (watchRites())
+				fmt::print("* RITE {} t{} credits {} ({:.2f})\n", p.self, p.tick, riteName(change * RITE_SKY + t.did), r.belief);
+		}
+		if (t.doubted >= 0) {
+			Rite& r = rites[t.doubted];
+			r.belief *= 1.0f - std::min(1.0f, prm.riteTest);
+			if (watchRites())
+				fmt::print("* RITE {} t{} tested {} ({:.2f})\n", p.self, p.tick, riteName(t.doubted), r.belief);
+		}
+		for (auto it = rites.begin(); it != rites.end();)
+			it = it->second.belief < 0.02f ? rites.erase(it) : std::next(it);
+	}
+	// it has finished doing something to a thing (not to a creature or the hand)
+	void didUnderSky(const MindPerception& p, int category, int decision) {
+		if (p.signSense <= 0.0f || ritesOff() || category < 2 || category > 35 || decision < 1 || decision > 3)
+			return;
+		skyDid = (category + 1) * 64 + decision;
+		skyDidAt = p.tick;
+		bool wanted = false;
+		for (int c = 0; c < SKY_CHANGES; c++) {
+			if (skyWant[c] <= 0.0f)
+				continue;
+			wanted = true;
+			const int key = c * RITE_SKY + skyDid;
+			auto it = rites.find(key);
+			if (it == rites.end())
+				continue;
+			if (key == doubted)
+				doubted = -1; // (it gave in)
+			it->second.tries++;
+			if (p.tick - riteFailedAt >= (unsigned int)prm.riteTurn) // (and nothing has changed since the last)
+				riteFailedAt = p.tick, it->second.belief *= 1.0f - std::min(1.0f, (current.urge == "rite" ? prm.riteFail : prm.riteFailBy) * std::exp(-0.4f * appliedTemperament[6]));
+			if (it->second.belief > prm.riteAct)
+				riteDoneAt = p.tick;
+			if (current.urge == "rite" && it->second.belief > prm.riteAct)
+				pendingHappened.push_back("weather_maker");
+			if (watchRites())
+				fmt::print("* RITE {} t{} does {} ({:.2f}{})\n", p.self, p.tick, riteName(key), it->second.belief, current.urge == "rite" ? ", on purpose" : "");
+		}
+		if (wanted && !p.self.empty() && !watchingOff()) {
+			Demo dm;
+			dm.kind = Demo::RITE;
+			dm.who = p.self;
+			dm.category = category, dm.decision = decision;
+			dm.x = p.x, dm.y = p.y;
+			demoBoard().post(std::move(dm));
+		}
+	}
+	// it saw another do that, while it wants a change of weather itself: it
+	// takes it to be for that (whatever the other meant by it); w: what
+	// watching that one counts for
+	void sawRite(const MindPerception& p, const Demo& dm, float w) {
+		if (p.signSense <= 0.0f || ritesOff())
+			return;
+		int c = 0;
+		for (int i = 1; i < SKY_CHANGES; i++)
+			if (skyWant[i] >= skyWant[c]) // (a storm before its rain)
+				c = i;
+		if (skyWant[c] <= 0.0f)
+			return;
+		const int what = (dm.category + 1) * 64 + dm.decision;
+		const float social = std::exp(0.3f * appliedTemperament[3]);
+		Rite& r = rites[c * RITE_SKY + what];
+		r.belief += std::min(1.0f, prm.riteCopy * w * p.signSense * social) * std::max(0.0f, prm.riteCopyTo - r.belief);
+		r.seen += w;
+		if (skyDid == what && p.tick - skyDidAt < (unsigned int)prm.riteTogetherTicks && p.tick - riteSharedAt >= (unsigned int)prm.riteTurn) {
+			riteSharedAt = p.tick;
+			r.belief += std::min(1.0f, prm.riteTogether * p.signSense * social) * (1.0f - r.belief);
+			sharedRites.push_back(dm.who);
+			if (watchRites())
+				fmt::print("* RITE {} t{} with {} {} ({:.2f})\n", p.self, p.tick, dm.who, riteName(c * RITE_SKY + what), r.belief);
+		}
+	}
+	// When it would be better for other weather, it does what it believes
+	// brings it, its other needs first.
+	void addRites(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, bool canWest, bool canEast, std::vector<Candidate>& out) {
+		if (p.signSense <= 0.0f || ritesOff() || p.carried || p.riding || p.attentionOnHand || (riteDoneAt && p.tick - riteDoneAt < (unsigned int)prm.riteRest))
+			return;
+		const float presses = std::max({d[HUNGER], d[PAIN], d[THIRST], d[SUFFOCATE], d[SLEEPY] - 0.1f, d[TIRED] - 0.1f});
+		const float room = std::clamp((0.8f - presses) / 0.35f, 0.0f, 1.0f);
+		for (auto& [key, r] : rites) {
+			const int category = key % RITE_SKY / 64 - 1, decision = key % 64;
+			const float want = prm.riteWant * r.belief * room * skyWant[key / RITE_SKY];
+			if (key == doubted || r.belief < prm.riteAct || want < prm.seekMinWant || isFutile(p, category, decision))
+				continue;
+			const SeenAgent* s = nullptr;
+			for (auto& v : p.visible)
+				if (v.category == category && v.who.empty() && v.activatable && v.reachable && (!s || v.distance < s->distance))
+					s = &v;
+			if (s) {
+				Candidate c{category, decision, s->distance, want, 0, want - prm.distanceCost * s->distance};
+				c.chain = true;
+				c.urge = "rite";
+				c.target = s->agent;
+				out.push_back(c);
+			} else if (auto it = places.find(category); it != places.end() && std::fabs(dxTo(p, it->second.x)) < prm.riteReach)
+				addGoTo(p, want, it->second.x, it->second.y, "rite", canWest, canEast, out);
 		}
 	}
 
@@ -7262,7 +7848,7 @@ class HomeostatMind : public CreatureMind {
 	// was just hurt by a creature in sight; unless this one fears that
 	// creature, is a baby, or has more pressing needs, it goes for it (hit).
 	void addDefend(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, std::vector<Candidate>& out) {
-		if (!p.defendFrom || p.stage == 0)
+		if (!p.defendFrom || p.stage == 0 || onlyWatches(p))
 			return;
 		const SeenAgent* foe = nullptr;
 		for (auto& s : p.visible)
@@ -7279,11 +7865,88 @@ class HomeostatMind : public CreatureMind {
 		c.score = want - prm.distanceCost * foe->distance;
 		c.target = foe->agent;
 		c.who = foe->who;
+		if (p.companySense > 0.0f)
+			c.side = sideOf(p, *foe);
 		c.urge = "defend:" + p.defendFor;
 		out.push_back(c);
 		static const bool watch = devenv("OPENC2E_WATCH_TEND") != nullptr;
 		if (watch)
 			fmt::print("[homeostat] creature {} t{}: DEFEND offered: {} hurt {}\n", p.creatureId, p.tick, foe->who, p.defendFor);
+	}
+
+	// how much it dislikes that one, 0-1 (0: not, or it fears it, and backs
+	// away: retreatFear)
+	float dislikes(const SeenAgent& s) const {
+		return s.affinity < -0.2f && s.fear < prm.retreatFear ? std::min(1.0f, -1.5f * s.affinity) : 0.0f;
+	}
+	static float pressed(const std::array<float, NUM_DRIVES>& d) { return 1.0f + 0.5f * d[CROWDED]; }
+	// What to do about that one, by what it is to it and its own temperament
+	// (Params, foeHit), and with friends by it or not
+	float byGroup(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, const SeenAgent& s, int decision, int side) const {
+		if (!p.groups || p.stage == 0 || s.stage <= 0)
+			return 0.0f;
+		const auto& z = appliedTemperament;
+		const float foe = dislikes(s), sense = std::min(2.0f, p.companySense);
+		if (decision == prm.hitDecision) {
+			float by = prm.foeHit * foe * pressed(d) * std::clamp(0.5f * z[TEMPER] + 0.35f * z[REACTIVITY] - 0.25f * z[STEADINESS], -1.0f, 1.5f) * (side == OUTNUMBERED ? 0.5f : 1.0f);
+			if (side == BACKED && s.friends.empty() && s.affinity < 0.1f && !s.kin)
+				by += prm.gangHit * sense * std::clamp(0.2f + 0.5f * z[TEMPER] - 0.2f * z[SOCIABILITY], 0.0f, 1.5f);
+			return by;
+		}
+		if (decision == 1 && s.affinity < 0.25f && s.fear < 0.2f) { // (a kiss, or a pat)
+			const float friendly = std::clamp(0.5f * z[SOCIABILITY] + 0.35f * z[CURIOSITY] - 0.25f * z[TEMPER], -1.0f, 1.5f);
+			return prm.makeFriends * friendly * (foe > 0 ? 0.6f : 1.0f - s.familiarity) * (s.genus == p.genus ? 1.0f : std::min(1.5f, p.openKinds));
+		}
+		return 0.0f;
+	}
+	// One it dislikes close by: it walks off, rather than put up with it
+	void addLeave(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, std::vector<Candidate>& out) {
+		if (!p.groups || p.stage == 0)
+			return;
+		const auto& z = appliedTemperament;
+		const SeenAgent* worst = nullptr;
+		for (auto& s : p.visible)
+			if (!s.who.empty() && s.stage >= 1 && s.distance < prm.foeNear && dislikes(s) > 0 && (!worst || dislikes(s) > dislikes(*worst)))
+				worst = &s;
+		if (!worst)
+			return;
+		const int dir = dxTo(p, worst->x) < 0 ? 11 : 10;
+		if (waterAhead(p, dir) || wallAhead(p, dir) || isBlocked(p, dir) || cliffAhead(p, dir))
+			return;
+		const float want = prm.foeLeave * dislikes(*worst) * pressed(d) * std::exp(std::clamp(-0.3f * z[SOCIABILITY] + 0.25f * z[STEADINESS] - 0.35f * z[TEMPER] - 0.2f * z[BOLDNESS], -1.5f, 1.2f)) *
+			(p.companySense > 0 && sideOf(p, *worst) == OUTNUMBERED ? 1.5f : 1.0f);
+		Candidate c{-1, dir, 0, want, 0, want};
+		c.chain = true;
+		c.who = "leaving " + worst->who;
+		out.push_back(c);
+	}
+	// A friend has just hit somebody: it may join in, the hot-tempered and
+	// the sociable sooner; not against one it likes or fears, nor a baby, nor
+	// with the numbers against it
+	void addJoin(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, std::vector<Candidate>& out) {
+		if (!p.groups || !p.joinAgainst || p.stage == 0 || onlyWatches(p))
+			return;
+		const SeenAgent* foe = nullptr;
+		for (auto& s : p.visible)
+			if (s.agent == p.joinAgainst && s.reachable)
+				foe = &s;
+		if (!foe || foe->stage <= 0 || foe->kin || foe->affinity >= 0.2f || foe->fear >= 0.5f)
+			return;
+		const int side = sideOf(p, *foe);
+		if (side == OUTNUMBERED)
+			return;
+		const auto& z = appliedTemperament;
+		const float pressing = std::max({d[PAIN], d[HUNGER], d[TIRED], d[SLEEPY], d[FEAR], d[INJURY], d[SUFFOCATE]});
+		const float want = prm.joinWant * std::min(2.0f, p.companySense) * (1.0f + dislikes(*foe)) * std::exp(std::clamp(0.4f * z[TEMPER] + 0.2f * z[SOCIABILITY] - 0.3f * z[STEADINESS], -1.5f, 1.0f)) * std::clamp(1.0f - pressing, 0.0f, 1.0f);
+		if (want < prm.seekMinWant)
+			return;
+		Candidate c{foe->category, prm.hitDecision, foe->distance, want, 0, want - prm.distanceCost * foe->distance};
+		c.target = foe->agent;
+		c.who = foe->who;
+		if (p.companySense > 0.0f)
+			c.side = side;
+		c.urge = "join:" + p.joinWith;
+		out.push_back(c);
 	}
 
 	// the creature of that moniker in sight, or null
@@ -8033,6 +8696,8 @@ class HomeostatMind : public CreatureMind {
 		if (current.category >= 0 && current.category < 36 && current.seekCategory < 0) {
 			lastUsedCategory = current.category; // a thing it may name (not a creature)
 			lastUsedTick = p.tick;
+			if (std::string(why) == "finished")
+				didUnderSky(p, current.category, current.decision);
 		}
 		if (current.looking && devenv("OPENC2E_WATCH_OBEY"))
 			fmt::print("[homeostat] creature {} t{}: LOOKED at category {} for {} mind ticks ({})\n", p.creatureId, p.tick, current.category, episodeTicks, why);
@@ -8255,6 +8920,7 @@ class HomeostatMind : public CreatureMind {
 				dm.who = p.self;
 				dm.category = current.category;
 				dm.decision = current.decision;
+				dm.side = current.side;
 				dm.x = p.x;
 				dm.y = p.y;
 				for (int i = 0; i < NUM_DRIVES; i++)
@@ -8277,6 +8943,19 @@ class HomeostatMind : public CreatureMind {
 				pendingLessons.push_back(ls);
 				while (pendingLessons.size() > 4)
 					pendingLessons.erase(pendingLessons.begin());
+			}
+			// and how it goes with the numbers as they were (sideOf)
+			if (current.side >= 0 && current.category >= 0) {
+				Expectation& sided = sideRecord(current.category, current.decision, current.side);
+				const float r = prm.learningRate * dazedLearning() * 1.5f * prm.ownLearning * (fight ? prm.fightLearning : 1.0f); // (as of one individual)
+				for (int i = 0; i < NUM_DRIVES; i++) {
+					const float target = feltAny[i] ? std::clamp(startDrives[i] + felt[i], 0.0f, 1.0f) - startDrives[i] : effect[i];
+					sided.delta[i] += std::min(1.0f, r * (feltAny[i] ? 1.0f : prm.unfeltLearningShare) * prm.driveLearning[i] * (target > sided.delta[i] ? prm.worseLearning : prm.betterLearning) * fearFade(i, target, sided.delta[i])) *
+									  (target - sided.delta[i]);
+				}
+				sided.count++;
+				if (fight)
+					blow = {p.tick, current.category, current.side, current.who, standersBy};
 			}
 			// and from the particular creature acted on
 			if (!current.who.empty() && current.target) {
@@ -8360,7 +9039,7 @@ class HomeostatMind : public CreatureMind {
 		// worth remembering (its dreams: Dreams.h): far better or worse than
 		// doing nothing, or it hurt
 		if (current.seekCategory < 0 && !current.chain) {
-			const std::string who = current.who.rfind("away from ", 0) == 0 ? std::string() : current.who;
+			const std::string who = current.who.rfind("away from ", 0) == 0 || current.who.rfind("leaving ", 0) == 0 ? std::string() : current.who;
 			const bool hurt = change[PAIN] + change[INJURY] > prm.momentHurt;
 			if ((current.category >= 0 || !who.empty()) && (hurt || std::fabs(reward) > prm.momentReward)) {
 				MindMoment mm;
@@ -8473,11 +9152,11 @@ class HomeostatMind : public CreatureMind {
 		for (int i = 0; i < NUM_DRIVES; i++)
 			if (p.drives[i] >= 64)
 				needs += fmt::format(" {} {}", DRIVE_NAMES[i], (int)p.drives[i]);
-		MIND_LOG("[homeostat] creature {} t{}: chose {}@{} (want {:+.3f} novelty {:+.3f}) | top:{} | needs:{} | D {:.2f} | smell {:.2f} W {:.2f} E {:.2f} U {:.2f} D {:.2f} | at {:.0f},{:.0f} | restless {:.2f} | hunger felt {:.2f} body {:.2f} | food map {}\n",
+		MIND_LOG("[homeostat] creature {} t{}: chose {}@{} (want {:+.3f} novelty {:+.3f}) | top:{} | needs:{} | D {:.2f} | smell {:.2f} W {:.2f} E {:.2f} U {:.2f} D {:.2f} | at {:.0f},{:.0f} | restless {:.2f} | hunger felt {:.2f} body {:.2f} | food map {}{}\n",
 			p.creatureId, p.tick, !choice.place.empty() ? fmt::format("place:{}:{}", choice.place, actionName(choice.decision)) : !choice.urge.empty() ? fmt::format("{}:{}", choice.urge, actionName(choice.decision)) : choice.route ? fmt::format("route:{}", actionName(choice.decision)) : choice.boatCall ? fmt::format("callboat:{}", actionName(choice.decision)) : choice.escape ? fmt::format("escape:{}", actionName(choice.decision)) : choice.food ? fmt::format("food:{}", actionName(choice.decision)) : choice.forage ? fmt::format("forage:{}", actionName(choice.decision)) : choice.scent ? fmt::format("scent:{}", actionName(choice.decision)) : choice.seekCategory >= 0 ? fmt::format("seek{}:{}", choice.seekCategory, actionName(choice.decision)) : actionName(choice.decision),
 			choice.who.empty() ? fmt::format("{}", choice.category) : fmt::format("{}:{}", choice.category, choice.who), choice.want, choice.novelty,
 			top, needs.empty() ? " none high" : needs, D, p.scentHere, p.scentWest, p.scentEast, p.scentUp, p.scentDown, p.x, p.y, std::clamp(hungryTicks / prm.restlessRamp, 0.0f, 1.0f), lastFeltHunger, bodyHunger,
-			[&] { std::string m; for (auto& fp : foodPlaces) m += fmt::format(" {:.0f},{:.0f}x{:.2f}", fp.x, fp.y, fp.confidence); return m.empty() ? std::string(" none") : m; }());
+			[&] { std::string m; for (auto& fp : foodPlaces) m += fmt::format(" {:.0f},{:.0f}x{:.2f}", fp.x, fp.y, fp.confidence); return m.empty() ? std::string(" none") : m; }(), choice.side >= 0 ? fmt::format(" | {}", sideName(choice.side)) : std::string());
 		if (watch) {
 			std::string all;
 			for (auto& c : cands)

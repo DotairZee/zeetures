@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	สภาพ​อากาศ​เปลี่ยน​วิธี​บิน พายุ​ทำให้​เหนื่อย ปีก​เปียก​จะ​หนัก และ​ใน​ช่วง​คลื่น​ความ​ร้อน ตัว​ที่​มี​ปีก​บน​ลำ​ตัว​จะ​ร่อน​วน​ขึ้น​ตาม​อากาศ​อุ่น
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	คอมพิวเตอร์​คำ​กริยา​สอน​คำ “swim” (ว่าย​น้ำ) และ “fly” (บิน) เมื่อ​สิ่ง​มี​ชีวิต​บิน​ได้ บอก​คำ​ใด​คำ​หนึ่ง​กับ​มัน แล้ว​มัน​อาจ​ไป​ทำ
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	นำ​เข้า Hive-Mind Ettins แล้ว​ตัวเมีย​จะ​โต​เป็น​ราชินี ตัว​งาน​คอย​หา​อาหาร ปกป้อง และ​แบ่งปัน​สิ่ง​ที่​เรียนรู้ สาย​พันธุ์​นี้​ไม่​ได้​มา​กับ Zeetures
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	นำ​เข้า Hivemind Ettins แล้ว​ตัวเมีย​จะ​โต​เป็น​ราชินี ตัว​งาน​คอย​หา​อาหาร ปกป้อง และ​แบ่งปัน​สิ่ง​ที่​เรียนรู้ สาย​พันธุ์​นี้​ไม่​ได้​มา​กับ Zeetures
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	ติ๊ก “สิ่ง​มี​ชีวิต​กระโดด​ได้” ใน ไฟล์ > การ​ตั้ง​ค่า > โลก แล้ว​เลือก​ว่า​ใคร​กระโดด​และ​กระโดด​แบบ​ใด กระโดด​หย็อยๆ กระโดด​แบบ​กบ กระโดด​แบบ​จิงโจ้ หรือ​หย็อย​ตอน​เดิน​และ​กระโจน​ตอน​รีบ
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	ช่อง​รังผึ้ง​เหนือ​หัว​แปล​ว่า​ตัว​เหล่า​นั้น​มี​จิต​รวม​ร่วม​กัน จิต​รวม​แต่ละ​กลุ่ม​มี​สี​ของ​ตัวเอง และ​ช่อง​จะ​สว่าง​ขึ้น​เมื่อ​บทเรียน​ถูก​ส่ง​ต่อ​กัน
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	ห้อง​สร้าง​สาย​พันธุ์ (ไอคอน​ไข่​กับ​ดินสอ​บน​แถบ​เครื่องมือ) ใช้​สร้าง​สาย​พันธุ์​ของ​คุณ​เอง​ใน​เจ็ด​ขั้น​สั้นๆ ไม่​ต้อง​วาด​รูป มี Emerald Test Norns ให้​ลอง​แกะ​ดู
@@ -1115,6 +1115,10 @@ Follow My Leader
 	ตาม​ฉัน​มา
 One creature takes another by the hand.
 	สิ่ง​มี​ชีวิต​จูง​มือ​อีก​ตัว
+Stay a While
+	ขอ​อยู่​ต่อ​อีก​นิด
+Two mates stay hand in hand after their kiss.
+	คู่รัก​สอง​ตัว​จับ​มือ​กัน​ต่อ​หลัง​จูบ
 Weaned
 	หย่า​นม
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	ติด​หิมะ
 Snow lies on the ground.
 	มี​หิมะ​ปกคลุม​พื้น
+The Turn of the Leaf
+	ใบไม้​เปลี่ยน​สี
+Autumn is at its height.
+	ฤดู​ใบไม้​ร่วง​ถึง​ช่วง​งาม​ที่สุด
 After the Rain
 	ฟ้า​หลัง​ฝน
 The desert blooms.
@@ -1627,8 +1635,8 @@ A creature swam when you told it to.
 	สิ่ง​มี​ชีวิต​ว่าย​น้ำ​เมื่อ​คุณ​บอก
 A Queen Rises
 	ราชินี​ถือ​กำเนิด
-A female of the Hive-Mind Ettins comes of age.
-	ตัวเมีย​ของ Hive-Mind Ettins โต​เต็ม​วัย
+A female of the Hivemind Ettins comes of age.
+	ตัวเมีย​ของ Hivemind Ettins โต​เต็ม​วัย
 Some ettins answer to a queen.
 	เอ็ท​ทิน​บาง​ตัว​มี​ราชินี​เป็น​นาย
 Long Live the Queen
@@ -1639,15 +1647,15 @@ What she needs, they need.
 	สิ่ง​ที่​ราชินี​ต้องการ พวก​มัน​ก็​ต้องการ
 One Mind
 	ใจ​เดียวกัน
-A creature joins a hive mind.
+A creature joins a hivemind.
 	สิ่ง​มี​ชีวิต​เข้า​ร่วม​จิต​รวม
 Hive of Activity
 	รัง​คึกคัก
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	สิ่ง​มี​ชีวิต​สิบ​ตัว​อยู่​ใน​จิต​รวม​เดียวกัน
 Rival Hives
 	รัง​คู่แข่ง
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	มี​จิต​รวม​สอง​กลุ่ม​อยู่​ใน​โลก​พร้อม​กัน
 Something Stirs
 	มี​บาง​อย่าง​ขยับ
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	เพื่อน​ที่​ไม่​น่า​เป็น​ไป​ได้
 A grendel and a norn become friends.
 	เกรน​เด​ลกับนอร์น​เป็น​เพื่อน​กัน
+Odd Couple
+	คู่หู​ต่าง​ขั้ว
+An ettin becomes friends with a norn or a grendel.
+	เอ็ท​ทิน​กลาย​เป็น​เพื่อน​กับ​นอร์น​หรือ​เกรน​เด​ล
+All for One
+	ทั้งหมด​เพื่อ​หนึ่ง
+A creature joins in when a friend picks a fight.
+	สิ่ง​มี​ชีวิต​เข้า​ไป​ช่วย​เมื่อ​เพื่อน​หา​เรื่อง​ทะเลาะ
+The Better Part of Valour
+	แพ้​เป็น​พระ
+A creature walks away from someone they do not get on with.
+	สิ่ง​มี​ชีวิต​เดิน​หนี​จาก​ตัว​ที่​ไม่​ถูก​กัน
 Change of Heart
 	เปลี่ยนใจ
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	ทำนอง​ระฆัง​วิหาร​แห่ง​กาล​เวลา​เอ่ย​ชื่อ​บรรพบุรุษ​เก่า​แก่​ที่สุด​ของ​สาย​ตระกูล
 Listen to the temple at the turn of the year.
 	ฟัง​เสียง​จาก​วิหาร​ตอน​ปี​เปลี่ยน
+Weather Maker
+	เรียก​ฟ้า​เรียก​ฝน
+A creature does something because they believe that it changes the weather.
+	สิ่ง​มี​ชีวิต​ทำ​อะไร​บาง​อย่าง​เพราะ​เชื่อ​ว่า​มัน​เปลี่ยน​สภาพ​อากาศ​ได้
+Some creatures think the sky is listening.
+	สิ่ง​มี​ชีวิต​บาง​ตัว​คิด​ว่า​ท้อง​ฟ้า​กำลัง​ฟัง​อยู่
+Common Knowledge
+	ใครๆ ก็​รู้
+Five creatures believe that the same thing changes the weather.
+	สิ่ง​มี​ชีวิต​ห้า​ตัว​เชื่อ​ว่า​สิ่ง​เดียวกัน​เปลี่ยน​สภาพ​อากาศ​ได้
+What one thinks of the sky, others may come to think.
+	ตัว​หนึ่ง​คิด​อย่างไร​เรื่อง​ท้อง​ฟ้า ตัว​อื่น​ก็​อาจ​คิด​ตาม​ได้
 A Moment's Peace
 	ชั่ว​ขณะ​แห่ง​ความ​สงบ
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	ไม่​ยอม​มา
 danger ahead
 	มี​อันตราย​ข้าง​หน้า
+hurt or afraid
+	เจ็บ​หรือ​กลัว
 switched off
 	ปิด​ใช้​แล้ว
+hands joined with its mate (after the kiss), out of reach
+	จับ​มือ​กับ​คู่​อยู่ (หลัง​จูบ) เอื้อม​ไม่​ถึง
+hands joined with its mate (after the kiss)
+	จับ​มือ​กับ​คู่​อยู่ (หลัง​จูบ)
+hands joined with its mate (kissing), out of reach
+	จับ​มือ​กับ​คู่​อยู่ (กำลัง​จูบ) เอื้อม​ไม่​ถึง
+hands joined with its mate (kissing)
+	จับ​มือ​กับ​คู่​อยู่ (กำลัง​จูบ)
 holds nobody's hand
 	ไม่​ได้​จูง​มือ​ใคร
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	จูง {1} อยู่ ความ​เต็ม​ใจ {2} ยืน​จูง​มือ​กัน จูง​มือ​มา {3} ก้าว
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	จูง {1} อยู่ ความ​เต็ม​ใจ {2} อีก​ตัว​กำลัง​ตาม​มา จูง​มือ​มา {3} ก้าว
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	หัวใจ​ตอน​ผสมพันธุ์
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	หัวใจ​เหนือ​หัว​ของ​สิ่ง​มี​ชีวิต​สอง​ตัว​ที่​เพิ่ง​ผสมพันธุ์​กัน จะ​แตก​ออก​เป็น​หัวใจ​ดวง​เล็กๆ และ​หาย​ไป​หลัง​ผ่าน​ไป​สาม​วินาที
+Hiveminds
+	จิต​รวม
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	ช่อง​รังผึ้ง​เหนือ​หัว​ของ​สิ่ง​มี​ชีวิต​ทุก​ตัว​ที่​มี​จิต​รวม​ร่วม​กัน แต่ละ​กลุ่ม​มี​สี​ของ​ตัวเอง\nจะ​ค่อยๆ โต​ขึ้น​เมื่อ​เข้า​ร่วม และ​สว่าง​ขึ้น​เมื่อ​บทเรียน​ส่ง​ต่อ​กัน
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	สัญลักษณ์​หัวใจ
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +2961,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	ราชินี​รัง
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	ราชินี​แห่ง​จิต​รวม รู้​ได้​จาก​กลิ่น​ของ​ตัวเอง เมื่อ​ราชินี​หิว อยาก​มี​คู่ หรือ​โกรธ ตัว​งาน​ที่​อยู่​ใกล้​จะ​รู้สึก​ได้​และ​จัดการ​ให้ สิ่ง​ที่​ตัว​หนึ่ง​ใน​รัง​เรียนรู้ ตัว​อื่น​ที่​อยู่​ใกล้​ก็​เรียนรู้​ด้วย
 Young queen of a hive
 	ราชินี​น้อย​แห่ง​รัง
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	หนึ่ง​ใน​จิต​รวม: สิ่ง​ที่​ตัว​หนึ่ง​เรียนรู้ ตัว​อื่น​ที่​อยู่​ใกล้​ก็​เรียนรู้​ด้วย จะ​เป็น​ราชินี​เมื่อ​เข้า​สู่​วัยรุ่น
 Hive drone
 	ตัว​งาน​ประจำ​รัง
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	หนึ่ง​ใน​จิต​รวม: สิ่ง​ที่​ตัว​หนึ่ง​เรียนรู้ ตัว​อื่น​ที่​อยู่​ใกล้​ก็​เรียนรู้​ด้วย ตัว​งาน​จะ​อยู่​ใกล้​ราชินี นำ​อาหาร​มา​ให้ และ​คอย​ปกป้อง ความ​ต้องการ​ของ​ราชินี​กลาย​เป็น​ของ​ตัว​งาน
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3683,6 +3739,18 @@ Minds machines
 	ดูแล​เครื่องจักร
 Drawn to machines, and switches them on.
 	ชอบ​เข้า​หา​เครื่องจักร​และ​เปิด​เครื่อง
+Reads the room
+	อ่าน​สถานการณ์​ออก
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	เรียนรู้​ว่า​อะไร​ไป​ได้​ดี​เมื่อ​มี​เพื่อน​อยู่​ใกล้ และ​อะไร​จบ​ไม่​สวย​เมื่อ​อีก​ฝ่าย​มี​พวก​มาก​กว่า
+Sees signs
+	เชื่อ​ลาง
+Thinks that what they did just before the weather got better is what did it.
+	คิด​ว่า​สิ่ง​ที่​ตัวเอง​ทำ​ก่อน​สภาพ​อากาศ​ดี​ขึ้น​พอดี​คือ​สิ่ง​ที่​ทำให้​ดี​ขึ้น
+Open to other kinds
+	เปิด​ใจ​ให้​ต่าง​เผ่า
+Slowly takes to creatures of other kinds that leave them in peace.
+	ค่อยๆ ชอบ​สิ่ง​มี​ชีวิต​ต่าง​เผ่า​ที่​อยู่​ด้วย​กัน​อย่าง​สงบ
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	เกรน​เด​ลก​ระดู​ก
 Grouchy grendels
 	เกรน​เด​ลขี้หงุดหงิด
+Usual in every kind
+	มี​เป็น​ปกติ​ใน​ทุก​เผ่า
 Usual in {1}
 	ปกติ​ใน{1}
 Never.
@@ -7673,7 +7743,7 @@ Goes after whoever hurts a baby or a child.
 	ไล่​ตาม​ใคร​ก็​ตาม​ที่​ทำร้าย​ทารก​หรือ​เด็ก
 They tire and hunger sooner, and fights hurt more.
 	เหนื่อย​และ​หิว​เร็ว​กว่า และ​การ​ต่อสู้​ก็​เจ็บ​หนัก​กว่า
-Hive mind
+Hivemind
 	จิต​รวม
 What one of the hive learns, the others learn too.
 	สิ่ง​ที่​ตัว​หนึ่ง​ใน​จิต​รวม​เรียนรู้ ตัว​อื่น​ก็​เรียนรู้​ด้วย
@@ -9903,10 +9973,10 @@ Selected creature only
 	เฉพาะ​ตัว​ที่​เลือก
 Thought bubbles
 	บอลลูน​ความคิด
-Signs over hive minds
-	สัญลักษณ์​เหนือ​จิต​รวม
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	ช่อง​รังผึ้ง​เหนือ​หัว​ของ​สิ่ง​มี​ชีวิต​ทุก​ตัว​ที่​มี​จิต​รวม​ร่วม​กัน แต่ละ​กลุ่ม​มี​สี​ของ​ตัวเอง\nจะ​ค่อยๆ โต​ขึ้น​เมื่อ​เข้า​ร่วม และ​สว่าง​ขึ้น​เมื่อ​บทเรียน​ส่ง​ต่อ​กัน
+Signs over creatures
+	สัญลักษณ์​เหนือ​สิ่ง​มี​ชีวิต
+Small signs over creatures' heads. Unticked, none are shown.
+	สัญลักษณ์​เล็กๆ เหนือ​หัว​ของ​สิ่ง​มี​ชีวิต เมื่อ​ไม่​ได้​ติ๊ก จะ​ไม่​แสดง​เลย
 The eye's lids:
 	เปลือก​ตา:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	12 ครั้ง/วินาที
 Weather frame rate
 	อัตรา​เฟรม​ของ​สภาพ​อากาศ
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	ฝน ลูกเห็บ หิมะ ฝุ่น และ​เมฆ​เคลื่อนไหว​บน​จอ​บ่อย​แค่​ไหน จะ​ทุก​เฟรม​ที่​วาด\nหรือ​เป็น​จังหวะ​และ​นิ่ง​คั่น​ระหว่าง​จังหวะ ซึ่ง​ใกล้​กับ​การ​เคลื่อนไหว​ของ​สิ่ง​มี​ชีวิต​มาก​กว่า
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	ฝน ลูกเห็บ หิมะ ฝุ่น เมฆ และ​เปลว​แดด​เคลื่อนไหว​บน​จอ​บ่อย​แค่​ไหน จะ​ทุก​เฟรม​ที่​วาด\nหรือ​เป็น​จังหวะ​และ​นิ่ง​คั่น​ระหว่าง​จังหวะ ซึ่ง​ใกล้​กับ​การ​เคลื่อนไหว​ของ​สิ่ง​มี​ชีวิต​มาก​กว่า
+Water light frame rate
+	อัตรา​เฟรม​ของ​แสง​ใน​น้ำ
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	แสง​ใน​น้ำ​เคลื่อนไหว​บน​จอ​บ่อย​แค่​ไหน จะ​ทุก​เฟรม​ที่​วาด หรือ​เป็น​จังหวะ​และ​นิ่ง​คั่น​ระหว่าง​จังหวะ\nซึ่ง​ใกล้​กับ​การ​เคลื่อนไหว​ของ​สิ่ง​มี​ชีวิต​มาก​กว่า สำหรับ​ทุก​โลก
 Screen
 	หน้า​จอ
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	จำ​ตำแหน่ง​หน้าต่าง​ชุด​เครื่องมือ
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	ชุด​ที่​วาง​ไว้​นอก​หน้าต่าง​เกม​จะ​เปิด​ที่​เดิม​เมื่อ​เริ่ม Zeetures\nหาก​ไม่​ติ๊ก จะ​เปิด​ใน​หน้าต่าง​เกม\nชุด​ที่​อยู่​บน​จอ​ที่​ไม่​ได้​ต่อ​แล้ว​จะ​กลับ​เข้า​หน้าต่าง​เกม​เสมอ
+Picture effects
+	เอฟเฟกต์​ภาพ
+Leaves turn in autumn
+	ใบไม้​เปลี่ยน​สี​ใน​ฤดู​ใบไม้​ร่วง
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	ใบไม้​ใน​อัลเบีย​เปลี่ยน​เป็น​สี​ทอง ส้ม และ​น้ำตาล​แดง​ใน​ช่วง​วัน​แรกๆ ของ​ฤดู​ใบไม้​ร่วง เป็น​สีน้ำ​ตาล​ตลอด​ฤดู​หนาว\nแล้ว​กลับ​เขียว​อีก​ครั้ง​ใน​วัน​แรกๆ ของ​ฤดู​ใบไม้​ผลิ ต้น​ปาล์ม​ยัง​เขียว​อยู่​เสมอ สำหรับ​ทุก​โลก
+Light in the water
+	แสง​ใน​น้ำ
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	แสง​แดด​พลิ้ว​ไหว​บน​พื้น​ทะเล​และ​ส่อง​เฉียง​ลง​มา​จาก​ผิว​น้ำ สว่าง​ใกล้​ผิว​น้ำ​และ​จาง​ลง​ตาม​ความ​ลึก\nแสง​เปลี่ยน​ไป​ตาม​เวลา​ของ​วัน: สี​ชมพู​จาก​ทาง​ตะวัน​ออก​ตอน​รุ่งสาง สี​ขาว​ตอน​เที่ยง สี​อำพัน​จาก​ทาง​ตะวัน​ตก​ตอน​พลบค่ำ\nและ​สี​เงิน​จางๆ ใต้​แสง​จันทร์ เมฆ​บัง​ลำแสง ฝน​โปรย​ลง​บน​ผิว​น้ำ และ​ลม​ทำให้​แสง​ไหว​ไม่​หยุด\nสำหรับ​ทุก​โลก
+Glow round bright things
+	แสง​เรือง​รอบ​สิ่ง​ที่​สว่าง
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	ลาวา เปลว​ไฟ และ​โคม​ไฟ​สาด​แสง​เล็กน้อย​ไป​รอบๆ เห็น​ชัด​ที่สุด​ใน​ความ​มืด สำหรับ​ทุก​โลก
+Sharper when zoomed in
+	คม​ชัด​ขึ้น​เมื่อ​ซูม​เข้า
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	ที่ 150%, 200% และ 300% โลก​จะ​ขยาย​โดย​มี​ขอบ​คม​ชัด​ขึ้น​แทน​ที่​จะ​เบลอ สำหรับ​ทุก​โลก
+Zeetures closed while starting these last time, so they have been left out.
+	ครั้ง​ก่อน Zeetures ปิด​ตัว​ลง​ขณะ​เริ่ม​เอฟเฟกต์​เหล่า​นี้ จึง​ข้าม​ไป​ก่อน
+Try Again Next Time
+	ลอง​อีก​ครั้ง​คราว​หน้า
+Turn On When Zeetures Next Starts
+	เปิด​ใช้​เมื่อ​เริ่ม Zeetures ครั้ง​หน้า
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	เอฟเฟกต์​เหล่า​นี้​เริ่ม​พร้อม​กับ Zeetures บน​การ์ด​จอ​ที่​วาด​ได้ (ที่​มี Vulkan, Direct3D 12 หรือ Metal)
 Text labels under the buttons
 	ป้าย​ข้อความ​ใต้​ปุ่ม
 Tips
@@ -10357,6 +10457,10 @@ Record a Clip
 	อัด​คลิป
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	เจอ​อะไร​ผิด​ปกติ​ไหม? อัด​การ​เล่น​สัก​สอง​สาม​วินาที แล้ว​ส่ง​คลิป​ให้​ผู้​สร้าง Zeetures
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	หน้าต่าง​นี้​จะ​หลบ​ไป​ขณะ​อัด หาก​ต้องการ​หยุด {1}คลิก​จุด​สี​แดง​มุม​ขวา​บน จะ​หยุด​เอง​หลัง​ครบ​สอง​นาที
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	หน้าต่าง​นี้​จะ​หลบ​ไป​ขณะ​อัด หาก​ต้องการ​หยุด กด {1} หรือ​คลิก​จุด​สี​แดง​มุม​ขวา​บน จะ​หยุด​เอง​หลัง​ครบ​สอง​นาที
 Stop
 	หยุด
 {1#} seconds
@@ -11803,6 +11907,8 @@ go to nurse {1}
 	ไป​ให้​นม {1}
 go where a quirk leads them
 	ไป​ตาม​ที่​นิสัย​เฉพาะ​ตัว​พา​ไป
+go to do what they think changes the weather
+	ไป​ทำ​สิ่ง​ที่​คิด​ว่า​เปลี่ยน​สภาพ​อากาศ​ได้
 go back to the water
 	กลับ​ลง​น้ำ
 go to something that eases pain
@@ -11817,6 +11923,10 @@ explore a room they have not been in
 	สำรวจ​ห้อง​ที่​ยัง​ไม่​เคย​เข้า
 do as they were told
 	ทำ​ตาม​ที่​บอก
+away from
+	ไป​ให้​ห่าง​จาก
+shy of
+	เขิน​อาย
 the scent of a female norn
 	กลิ่น​ของ​นอร์นตัวเมีย
 the scent of a male norn
@@ -11907,8 +12017,12 @@ standing up for the young
 	ปกป้อง​ลูก​เล็ก
 standing up for {1}
 	ปกป้อง {1}
+joining in with {1}
+	เข้า​ไป​ช่วย {1}
 to nurse
 	เพื่อ​กิน​นม
+they think it will change the weather
+	คิด​ว่า​จะ​เปลี่ยน​สภาพ​อากาศ​ได้
 shade from the sun
 	หา​ร่ม​หลบ​แดด
 a quirk of theirs: {1}
@@ -12041,6 +12155,12 @@ tried {1} times; little to gain
 	{1}; โดน​จั๊กจี้​เพราะ​เรื่อง​นี้ {2} ครั้ง
 {1}; tickled for it {2} times
 	{1}; โดน​จั๊กจี้​เพราะ​เรื่อง​นี้ {2} ครั้ง
+they are outnumbered, and were hit back
+	อีก​ฝ่าย​มี​พวก​มาก​กว่า และ​เคย​โดน​ตี​กลับ
+they are outnumbered
+	อีก​ฝ่าย​มี​พวก​มาก​กว่า
+they have friends by them
+	มี​เพื่อน​อยู่​ข้างๆ
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	คุณ​ตบ​มัน​เมื่อ {1} ที่​แล้ว แต่​มัน​อยู่​ระหว่าง​ทำ​สอง​เรื่อง จึง​ไม่​ได้​เรียนรู้​อะไร
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12071,6 +12191,52 @@ Doing: {1}
 	กำลัง​ทำ: {1}
 Doing: {1} (done; about to choose again)
 	กำลัง​ทำ: {1} (เสร็จ​แล้ว กำลัง​จะ​เลือก​ใหม่)
+What changes the weather
+	อะไร​เปลี่ยน​สภาพ​อากาศ
+stop the rain
+	ทำให้​ฝน​หยุด
+make it rain
+	ทำให้​ฝน​ตก
+end a storm
+	ทำให้​พายุ​สงบ
+bring a storm
+	เรียก​พายุ​มา
+end a heatwave
+	ทำให้​คลื่น​ความ​ร้อน​ผ่าน​ไป
+bring a heatwave
+	เรียก​คลื่น​ความ​ร้อน​มา
+stop the snow
+	ทำให้​หิมะ​หยุด
+make it snow
+	ทำให้​หิมะ​ตก
+To {1}: {2} the {3}.
+	ถ้า​จะ{1}: {2} {3}
+They wonder if it works.
+	ยัง​สงสัย​ว่า​ได้​ผล​ไหม
+They think it works.
+	คิด​ว่า​ได้​ผล
+They believe in it.
+	เชื่อ​ว่า​ได้​ผล
+They are certain of it.
+	มั่นใจ​เต็ม​ที่​ว่า​ได้​ผล
+It has seemed to work once.
+	ดูเหมือน​เคย​ได้​ผล​หนึ่ง​ครั้ง
+It has seemed to work twice.
+	ดูเหมือน​เคย​ได้​ผล​สอง​ครั้ง
+It has seemed to work {1} times.
+	ดูเหมือน​เคย​ได้​ผล {1} ครั้ง
+It has not worked for them yet.
+	ตัว​นี้​ทำ​แล้ว​ยัง​ไม่​เคย​ได้​ผล
+They have only seen others do it.
+	แค่​เคย​เห็น​ตัว​อื่น​ทำ
+Nobody else thinks so.
+	ไม่​มี​ตัว​อื่น​คิด​แบบ​นี้
+{1} other thinks so too.
+	มี​อีก {1} ตัว​ที่​คิด​แบบ​นี้​เหมือน​กัน
+{1} others think so too.
+	มี​อีก {1} ตัว​ที่​คิด​แบบ​นี้​เหมือน​กัน
+This time they are leaving it out, to see.
+	คราว​นี้​ลอง​ไม่​ทำ เพื่อ​ดู​ว่า​จะ​เป็น​อย่างไร
 They have not learned anything from experience yet.
 	ยัง​ไม่​ได้​เรียนรู้​อะไร​จาก​ประสบการณ์
 (by themselves)
@@ -12101,6 +12267,18 @@ raises {1} by {2#}%
 	เพิ่ม{1} {2}%
 changes nothing they can tell
 	ไม่​รู้สึก​ว่า​เปลี่ยน​อะไร
+When outnumbered
+	เมื่อ​อีก​ฝ่าย​มี​พวก​มาก​กว่า
+When even
+	เมื่อ​สูสี​กัน
+With friends near
+	เมื่อ​มี​เพื่อน​อยู่​ใกล้
+{1} (only seen in others):
+	{1} (แค่​เคย​เห็น​ตัว​อื่น​ทำ):
+{1} ({2} time):
+	{1} ({2} ครั้ง):
+{1} ({2} times):
+	{1} ({2} ครั้ง):
 Names in pink are creatures this creature knows one by one.
 	ชื่อ​สี​ชมพู​คือ​สิ่ง​มี​ชีวิต​ที่​ตัว​นี้​รู้จัก​เป็น​ราย​ตัว
 No map to show here.
@@ -14655,12 +14833,6 @@ Foot, your left
 	เท้า ซ้าย​ของ​คุณ
 Foot, your right
 	เท้า ขวา​ของ​คุณ
-
-# no longer in the program ("tidy" takes these out)
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
-	หน้าต่าง​นี้​จะ​หลบ​ไป​ขณะ​อัด หาก​ต้องการ​หยุด {1}คลิก​จุด​สี​แดง​มุม​ขวา​บน จะ​หยุด​เอง​หลัง​ครบ​สอง​นาที
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
-	หน้าต่าง​นี้​จะ​หลบ​ไป​ขณะ​อัด หาก​ต้องการ​หยุด กด {1} หรือ​คลิก​จุด​สี​แดง​มุม​ขวา​บน จะ​หยุด​เอง​หลัง​ครบ​สอง​นาที
 
 @ Breed Builder
 Life

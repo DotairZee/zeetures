@@ -15,7 +15,7 @@
 //   top-left) still fit.
 //
 // zqey: the eyes of the same head alone, in forest green, everything else
-// see-through, for the Hive-Mind Ettins' queens (HiveQueen.h; owner,
+// see-through, for the Hivemind Ettins' queens (HiveQueen.h; owner,
 // 2026-12-24): laid over the head once their breed's strong pink tint is on
 // it, which would leave no green.
 //

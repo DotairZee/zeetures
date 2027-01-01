@@ -104,8 +104,12 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**なめらかスクロール**（ファイル > 環境設定 > 画面）：場所や生き物へ移るとき、画面が一瞬で切り替わらず、すべるように動きます。
 **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
 	**生き物のフレームレート**（ファイル > 環境設定 > 画面）：生き物が画面上で動く回数です。「毎秒5コマ」は元のゲームと同じで、ポーズからポーズへ飛ぶように動きます。それより多くすると、生き物はポーズの間をなめらかに動き、1秒に10、15（初期値）、20、30、60回描かれます。ワールドのほかの物は1秒に約10回変化するので、低い値ほどそれに近くなります。どの品種にも使えます。
-**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
-	**天気のフレームレート**（ファイル > 環境設定 > 画面）：雨、ひょう、雪、砂ぼこり、雲が画面上で動く回数です。毎フレーム（初期値）は画面が出せるかぎりのなめらかさです。1秒に30、20、15、12、10回にすると、間は止まったまま段階的に動き、生き物の動きに近くなります。設定はワールドごとに保存されます。
+**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen. Every frame is as smooth as the screen allows; 30 (the default), 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
+	**天気のフレームレート**（ファイル > 環境設定 > 画面）：雨、ひょう、雪、砂ぼこり、雲、熱い空気のゆらめきが画面上で動く回数です。「毎フレーム」は画面が出せるかぎりのなめらかさです。1秒に30（初期値）、20、15、12、10回にすると、間は止まったまま段階的に動き、生き物の動きに近くなります。設定はワールドごとに保存されます。
+**Water light frame rate** (File > Preferences > Display): the same choices for the light that plays in the water (see [[Time, seasons, and weather]]). One choice for every world.
+	**水中の光のフレームレート**（ファイル > 環境設定 > 画面）：水中でゆらめく光（[[Time, seasons, and weather]]を参照）について、同じ中から選べます。設定はすべてのワールドに共通です。
+**Sharper when zoomed in** (File > Preferences > Display, under Picture effects): at 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur, on graphics cards that can do it.
+	**拡大してもくっきり**（ファイル > 環境設定 > 画面の「映像効果」）：150%、200%、300%で、ワールドをやわらかくぼかさず、輪郭をくっきりさせて拡大します。対応するグラフィックカードで使えます。
 **Tooltips for objects** (File > Preferences > Display): names whatever the hand rests on.
 	**物の説明を表示**（ファイル > 環境設定 > 画面）：手を重ねた物の名前を表示します。
 
@@ -378,12 +382,12 @@ Preferences
 	環境設定
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 	ファイル > 環境設定は、設定を9つの区分にまとめた1つのウィンドウです。変更はすぐに反映され、遊んでいるワールドと一緒に記憶されます。設定はワールドごとです。新しいワールドは、ウィンドウの下の**新しいワールドで使う**を押していなければ、すべて最初の状態で始まります。押すと、新しいワールドは今いるワールドの環境設定で始まります（「初期設定を使う」でゲーム本来の設定に戻せます）。ベースワールドから作ったワールドには、そのベースワールドの環境設定が引き継がれます。どちらの場合も、「新しいワールド」ウィンドウで別の設定にできます。横の**コピー先...**は、今のワールドの環境設定を、別のワールドか、ほかのすべてのワールドに渡します。**ファイルに保存...**は、キー設定も含めて、名前を付けて好きな場所に置けるファイルにします（バックアップ用ドライブや、遊ぶ人ごとのファイルなど）。**ファイルから読み込み...**は、確認のうえで今のワールドに適用し、ワールドを保存してから、その設定で開き直します。すべてのワールドで共通なのは、起動時に開くワールド、アップデート、言葉をすべてのワールドで使うかどうか、色覚サポートの色と印、起動時の今日のヒントだけです。
-**Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-	**画面：**ワールドの文字（[[Words and languages]]を参照）、生き物と天気のフレームレート、なめらかスクロール、画面が生き物を追う方法（端に近づいたときだけか、中央に保つか）、スクロールバー、色覚サポートの色と印（[[Colour-blind colours and marks]]を参照）、物の説明、全画面、ツールバーとその文字、起動時の今日のヒント。
+**Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, picture effects (see [[Time, seasons, and weather]]), colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+	**画面：**ワールドの文字（[[Words and languages]]を参照）、生き物、天気、水中の光のフレームレート、なめらかスクロール、画面が生き物を追う方法（端に近づいたときだけか、中央に保つか）、スクロールバー、映像効果（[[Time, seasons, and weather]]を参照）、色覚サポートの色と印（[[Colour-blind colours and marks]]を参照）、物の説明、全画面、ツールバーとその文字、起動時の今日のヒント。
 **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 	**サウンド：**環境音楽、ワールドの音（機械、物、生き物の立てる音）、ビブル語（生き物の話し声）について、それぞれ聞くかどうかと音量を設定します。
-**Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
-	**生き物：**セリフと考えのふきだし、集合意識を共有する生き物の上の印、生き物の視点（まぶた：まばたきする、まばたきせず眠いときに垂れて閉じるだけ、いつも開いている。その生き物自身とそのふきだし、タイトルの名前を表示するか。大きさ）、顔が手を追うか、生まれたばかりの子の色を鮮やかにするか（オフにしないかぎりオン。赤ちゃんは子どもになるまで2倍の鮮やかさで描かれます）、色の遺伝子で色を付けるか（オフにしないかぎりオン。[[Breeding and eggs]]を参照）、赤ちゃんが初めての言葉を話すか、覚えかけの言葉が少し言いまちがいになるか（[[Talking to creatures]]を参照）、言葉を忘れることがあるか（[[Learning to talk]]を参照）。
+**Creatures:** speech and thought bubbles; the small signs over creatures' heads (each kind has a box of its own); the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+	**生き物：**セリフと考えのふきだし、生き物の頭の上に出る小さなしるし（種類ごとにオンとオフを選べます）、生き物の視点（まぶた：まばたきする、まばたきせず眠いときに垂れて閉じるだけ、いつも開いている。その生き物自身とそのふきだし、タイトルの名前を表示するか。大きさ）、顔が手を追うか、生まれたばかりの子の色を鮮やかにするか（オフにしないかぎりオン。赤ちゃんは子どもになるまで2倍の鮮やかさで描かれます）、色の遺伝子で色を付けるか（オフにしないかぎりオン。[[Breeding and eggs]]を参照）、赤ちゃんが初めての言葉を話すか、覚えかけの言葉が少し言いまちがいになるか（[[Talking to creatures]]を参照）、言葉を忘れることがあるか（[[Learning to talk]]を参照）。
 **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 	**言葉：**生き物が覚え、学習コンピューターが表示する言葉です。[[Words and languages]]をご覧ください。
 **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
@@ -832,8 +836,10 @@ Other signs
 	**表情：**生き物は、怒り、苦しみ、満足などを感じたとおりに顔に出します。一部の追加品種と、初代向けに作られた品種は、表情が少なめです。
 **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
 	**くしゃみとせき：**病気です。[[Illness and medicine]]をご覧ください。
-**A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
-	**頭の上のハチの巣の小部屋：**集合意識を共有しています。集合意識ごとに固有の色があります。小部屋は生き物が加わると現れ、仲間の間で学びが伝わると明るく光ります。隠すには、ファイル > 環境設定 > 生き物の「集合意識のしるし」をオフにします。
+**A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them (the box is there once a breed with a hivemind is installed, or a creature in the world has one).
+	**頭の上のハチの巣の小部屋：**集合意識を共有しています。集合意識ごとに固有の色があります。小部屋は生き物が加わると現れ、仲間の間で学びが伝わると明るく光ります。隠すには、ファイル > 環境設定 > 生き物の「集合意識」をオフにします（この項目は、集合意識を持つ品種をインストールするか、集合意識を持つ生き物がワールドにいると表示されます）。
+**A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
+	**頭の上のハート：**交尾したばかりです。ハートは小さなハートにはじけて、3秒で消えます。隠すには、ファイル > 環境設定 > 生き物の「交尾のハート」をオフにします。「生き物の上のしるし」をオフにすると、この種のしるしがすべて隠れます。
 
 # What creatures need
 What creatures need
@@ -934,6 +940,18 @@ Learning
 	**本能で学ぶ。**遺伝子はぼんやりした最初の見当を与えますが、経験がそれを上書きします。
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**果物で学ぶ。**火山の実が痛みを和らげること、腐った果物が害になることを覚えられます。
+Ideas about the weather
+	天気についての思い込み
+A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
+	雨、嵐、熱波、雪にあった生き物は気分が悪くなり、それが終わると良くなります。ときどき、その直前にたまたましていたことのおかげだと思い込む生き物がいます。おもちゃを押したら雨が止んだ、というようにです。うまくいったように見えるたびに確信は強まり、次に天気がくずれると、また同じことをしに行きます。実際には、生き物が何をしても天気は変わりません。
+**Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+	**疑い：**うまくいかないたびに、信じる気持ちは少しずつ弱まります。好奇心の強い生き物は、どうなるか見るために、わざとしないこともあります。
+**Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+	**ほかの生き物：**見ていた生き物が自分でも試すことがあり、一緒にする生き物同士は仲良くなっていきます。そのため、家族や群れ全体が同じ習慣を持つこともあれば、誰も持たないこともあります。
+**Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
+	**信じやすい生き物：**いちばん信じやすいのは、怖がりな生き物と迷信深い生き物です。信じやすさは「縁起かつぎ」の性質として遺伝子にもあります。
+What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	何についての思い込みかは、ワールドごとに違います。[[Mind Kit]]の「学んだこと」ページには、生き物が何を信じ、どれくらい確信しているかが並びます。
 Remembering places
 	場所を覚える
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -1250,6 +1268,20 @@ Two who dislike or fear one another do not conceive; a liked partner makes it li
 	嫌い合ったりこわがり合ったりしている2匹は妊娠に至りません。好きなパートナーなら、妊娠しやすくなります。
 Those raised together as children are less drawn to each other later.
 	子どものころ一緒に育った相手には、のちにあまり引かれなくなります。
+Company, good and bad
+	良い相手、いやな相手
+**Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+	**窮屈さ：**友だちから感じる窮屈さは知らない相手の半分で、嫌いな相手やこわい相手からは2倍になります。寂しさはその逆で、友だちといるといちばん和らぎ、敵といてもほとんど和らぎません。
+**Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+	**たたくか、立ち去るか：**嫌いな相手が近くにいると、気性が激しく大胆な生き物はたたきやすく、臆病で穏やかな生き物は立ち去りやすくなります。
+**Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+	**味方をする：**生き物は、近くに誰の友だちがいるかに気づきます。そこから学びもします。友だちがいるとうまくいくこと、数で負けているとまずいことを覚えるのです。友だちが誰かをたたくと、たたかれた相手を好きでなければ、加勢することがあります。近くに友だちがいない生き物は、ねらわれやすくなります。
+**Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+	**仲直り：**2匹が危害を加え合わずに近くで過ごすと、嫌いな気持ちは少しずつ薄れます。ただし、どちらかが根に持つ性格なら別です。
+Friends of another kind
+	ほかの種族の友だち
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
+	ノルン、グレンデル、エティンも互いに友だちになれますが、時間は長くかかります。一緒に穏やかに過ごすと、途中までは仲が深まります。社交的な生き物や、遺伝子にある「ほかの種族にも打ち解ける」の性質が強い生き物ほど早く進みます。友だちになるには、互いに親切にする必要があります。
 Kindness
 	思いやり
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
@@ -1264,6 +1296,8 @@ They let go at the edge of danger, when they come apart, and once they have arri
 	危険の手前で、離れてしまったとき、そして着いたときに手を離します。
 Babies are led, but lead nobody.
 	赤ちゃんは連れられますが、誰かを連れて行くことはありません。
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
+	パートナー同士の2匹はキスをすると手をつなぎ、そのあともしばらくつないだままでいます。仲が良いほど長く続きます。
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 	やめさせるには、ファイル > 環境設定 > ワールドの「生き物が手をつなぐ」をオフにします。
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
@@ -1764,14 +1798,16 @@ A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms,
 	新しいワールドは春に始まります。屋外の明るさは1日の時間に合わせて変わり、ランプのある部屋、洞窟、建物はそれぞれの明るさを保ちます。
 After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go. To have none of these lights, untick **Lights after dark** in File > Preferences > World, under Weather (each world keeps its own choice).
 	暗くなると、いくつかのものが自分で光ります。ホタル、神殿の火鉢、研究所の池の上でまたたくランプ、噴き上がる火山の炎、誰かを転送しているときのテレポーター、クラゲ、洞窟のキノコです。落雷で光るようになった生き物は、歩きながらまわりの暗闇を照らします。これらの明かりをすべて消すには、ファイル > 環境設定 > ワールドの天気にある**暗くなると明かりがつく**をオフにします（ワールドごとに設定が保存されます）。
+On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
+	対応するグラフィックカードでは、日の光が海底にもゆらめきます。夜明けは東から斜めに差すばら色、真昼は真上近くからの白、夕暮れは西からの琥珀色、月夜にはほのかな銀色です。天気の影響も受けます。雲は光の筋を隠し、雨は水面に輪を描き、雷雨や暴風は光を激しく揺らし、霧や雪は光を弱くゆっくりにし、氷はほとんど止め、熱波は明るくゆったりさせます。溶岩、炎、ランプは、まわりにやわらかな光を広げます。これらと秋の紅葉は、ファイル > 環境設定 > 画面の**映像効果**で、それぞれオンとオフを切り替えられます。
 What the seasons do
 	季節の影響
 **Spring** is the breeding season, and bushes blossom.
 	**春**は繁殖の季節で、茂みに花が咲きます。
 **Summer** is for play: creatures explore more, the young most of all.
 	**夏**は遊びの季節です。生き物、とくに幼い子ほど、たくさん探検します。
-**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten.
-	**秋**はいちばん実りが多い季節です。生き物は実際よりおなかがすいたように感じ、太ります。
+**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten. The leaves turn gold, orange, and russet over its first days, and stay brown until spring.
+	**秋**はいちばん実りが多い季節です。生き物は実際よりおなかがすいたように感じ、太ります。木の葉は最初の数日で金色、オレンジ、赤茶色に染まり、春まで茶色のままです。
 **Winter** makes them sleepier and lonelier. They breed less, save their strength, and keep warm in company.
 	**冬**は生き物を眠くし、寂しくさせます。繁殖が減り、体力を温存し、仲間と寄り添って温まります。
 Each effect is stronger or weaker with the creature's own inherited rhythm and their age: breeding matters to the grown, company to the young and old, rest to the old, and play to the young.
@@ -1982,8 +2018,8 @@ A rule begins with who it is for:
 	**others:** この品種ではないすべての生き物。品種工房でのみ使えます。
 **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
 	**any, norn, grendel, ettin:** すべての生き物、またはその種族の生き物。グレンデルの1つの種類だけなら、grendel.bulbous、grendel.boney、grendel.grouchyと書きます。
-**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
-	**any.** に性質を続けると（例：any.egg-thief）、種族を問わず、その性質を遺伝子に持つ生き物が対象になります（[[Grendel and ettin personalities]]を参照）。ルールの強さは、それぞれの生き物が持つ性質の強さに応じます。性質は次のとおりです：lair-by-day、night-prowler、ettin-bully、egg-thief、lair-by-night、pack、hunter、crowd-wary、egg-guard、scavenger、food-thief、loner、ettin-company、hoarder、egg-keeper、feeder、norn-company、crowd-leaver、grendel-shy。
+**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
+	**any.** に性質を続けると（例：any.egg-thief）、種族を問わず、その性質を遺伝子に持つ生き物が対象になります（[[Grendel and ettin personalities]]を参照）。ルールの強さは、それぞれの生き物が持つ性質の強さに応じます。性質は次のとおりです：lair-by-day、night-prowler、ettin-bully、egg-thief、lair-by-night、pack、hunter、crowd-wary、egg-guard、scavenger、food-thief、loner、ettin-company、hoarder、egg-keeper、feeder、norn-company、crowd-leaver、grendel-shy、machine-minder、company-sense、sign-sense、open-kinds。
 **:female** or **:male** after it: that sex alone, as in breed:female.
 	**:female**（メス）か**:male**（オス）を後ろにつけると、その性別だけが対象になります（例：breed:female）。
 **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
@@ -2568,6 +2604,10 @@ Learned
 	学んだこと
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 	これまでに試したことすべてを、種類ごとに表示します：それぞれの行動に何を期待しているかを、ふだんの結果と比べたものです。緑はよりよく、赤はより悪く、点が大きいほどよくやっています。食べ物、果物、飲み物が最初で、次に関わりの多い種類の順です。下にスクロールすると残りが出ます。最後のピンクの名前は、1匹ずつ知っている生き物です。点を囲む輪は、あなたが関わった分です。そのことでくすぐったなら緑、たたいたなら赤です。
+Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
+	点にポインターを重ねると、さらに詳しくわかります。どの欲求がやわらぎ、どの欲求が高まるか、そして学んでいれば、数で負けているとき、互角のとき、友だちが近くにいるときに、それぞれ何を期待しているかです。
+Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	天気について思い込みのある生き物では、表の上に**天気を変えるもの**が表示されます。何が天気を変えると信じているか、どれくらい確信しているか、ほかに何匹が同じように思っているかがわかります。[[How creatures learn and choose]]をご覧ください。
 Genes
 	遺伝子
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2854,7 +2894,7 @@ Bonds and care:
 	**癒やし手。**病気やけがの生き物、幼い子、年寄りのもとへ行ってなぐさめ、食べ物を運びます。癒やしの実の効き目を知れば、それを運びます。触れると痛みが和らぎ、ときには病気も治ります（近くの病気を治す、落雷の贈り物「癒やしの手」とは別のものです）。病気の生き物の世話をするので、ときどき病気をうつされます。看病する相手：すべての種族、または同じ種族。触れる効果：治す、またはなぐさめるだけ。
 **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
 	**守護者。**赤ちゃんや子どもを傷つけた生き物には30秒間においが付き、守護者は相手の大きさに関係なく追いかけてたたきます。守るのは消耗するので、早く疲れておなかがすき、けんかで受ける痛みも大きくなります。守る子：同じ種族の子、またはすべての種族の子。ふだんの行動：幼い子のそばにいる、または好きに過ごす。
-**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+**Hivemind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hivemind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 	**集合意識。**この子から集合意識が始まり、同じ集合意識の生き物は、実際に見なくても互いの経験から学びます。1匹がある食べ物で空腹がおさまると知れば、ほかの仲間もそう期待し、1匹が何かで傷つけば、ほかの仲間もそれを警戒します。集合意識の仲間と、どの集合意識にも属さない生き物がキスすると、相手も加わり、残り時間もその集合意識に合わせられます。受け継がせた場合は、家族が1つの集合意識になります。2つの集合意識が1つになることはありません。「今有効なもの」の一覧には誰の集合意識かが表示され、仲間の頭の上には、その集合意識の色をしたハチの巣の小部屋が現れます。痛みも分かち合います。仲間の1匹が傷つくと、近くの仲間も少し痛みを感じます。届く範囲：仲間のにおいが届く範囲、またはワールド全体。キスで仲間になる相手：同じ種族、またはすべての種族。
 Assimilation
 	同化
@@ -3182,8 +3222,8 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 	Zeeturesが対応しているのはBorg Nornsのバージョン8.3だけです。それより前のバージョンはインストールされず、最新版へのリンクが付いた通知が表示されます。すでに古いバージョンが入っていた場合は、同じ通知が出て無効になり、そこから新しくふ化することはなくなりますが、生きているBorgはそのままです。バージョン8.3をインストールすると、各ワールドを開いたときに全員が8.3に移行します。名前、記憶、これまでの生涯は変わりません。
 The queen and her drones
 	女王と雄の働き手たち
-The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
-	Hive-Mind Ettins（ゲノムとCOBはCuff Droppin、オスのスプライトはChristian Herwitz、パッケージはCarolyn Horn、追加の脳葉はLis MorrisとChris DoubleのCanny Nornsから）もZeeturesに付属していませんが、インポートすれば集合意識を持つ群れとして暮らします。COBは必要ありません。Zeeturesが遺伝子から読み取るので、その遺伝子を持って生まれた者はみなその生き方をします。
+The Hivemind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+	Hivemind Ettins（ゲノムとCOBはCuff Droppin、オスのスプライトはChristian Herwitz、パッケージはCarolyn Horn、追加の脳葉はLis MorrisとChris DoubleのCanny Nornsから）もZeeturesに付属していませんが、インポートすれば集合意識を持つ群れとして暮らします。COBは必要ありません。Zeeturesが遺伝子から読み取るので、その遺伝子を持って生まれた者はみなその生き方をします。
 **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
 	**女王：**メスは思春期から女王になり、女王のにおいを放ちます。それぞれの女王はいちばん近くにいる働き手を従えるので、1つのワールドに複数の群れができることもあります。
 **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.
