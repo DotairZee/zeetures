@@ -98,7 +98,7 @@ const WayInfo WAY[WAYS] = {
 	{"grendel-shy", "Shuns grendels", {0, 0, 0, 0, 1}, "Keeps away from grendels."},
 	{"machine-minder", "Minds machines", {0, 0, 0, 0, 1}, "Drawn to machines, and switches them on."},
 	{"company-sense", "Reads the room", {1, 1, 1, 1, 1}, "Learns what goes well with friends near, and what goes badly when outnumbered."},
-	{"sign-sense", "Sees signs", {1, 1, 1, 1, 1}, "Thinks that what they did just before the weather got better is what did it."},
+	{"sign-sense", "Sees signs", {1, 1, 1, 1, 1}, "Thinks that what they did just before something good happened is what did it."},
 	{"open-kinds", "Open to other kinds", {1, 1, 1, 1, 1}, "Slowly takes to creatures of other kinds that leave them in peace."},
 };
 

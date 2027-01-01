@@ -940,18 +940,22 @@ Learning
 	**По инстинкту.** Гены дают слабые первые догадки, а опыт берёт над ними верх.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Пробуя плоды.** Существа могут узнать, что плод с вулкана снимает боль, а от гнилого фрукта плохо.
-Ideas about the weather
-	Догадки о погоде
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	Под дождём, в бурю, в зной или в снег существу становится хуже, а когда всё проходит — лучше. Порой кто-нибудь решает, что дело в том, чем он был занят прямо перед этим: толкнул игрушку — и дождь перестал. Чем чаще это будто бы срабатывает, тем крепче уверенность, и, когда погода снова портится, существо идёт и делает то же самое. На самом деле ничто из того, что они делают, погоду не меняет.
+Superstitions
+	Суеверия
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	В 1948 году психолог Б. Ф. Скиннер кормил голубей по часам, что бы они ни делали. Большинство из них стало снова и снова повторять то, чем они были заняты, когда появлялась еда: один кружился на месте, другой мотал головой. Существа тоже такие. Когда случается что-то хорошее, они могут решить, что дело в том, что они делали прямо перед этим: толкнули игрушку — и дождь перестал. Чем чаще это будто бы срабатывает, тем крепче уверенность, и, когда им снова этого захочется, они идут и делают то же самое. Как правило, то, что они делают, тут совершенно ни при чём.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**С чем это бывает связано:** меняется погода, наступает утро, появляется еда, приходит друг, уходит враг, появляется или исчезает рука, проходит болезнь, боль, испуг или одиночество.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**Что ради этого делают:** толкают, тянут или останавливают вещи какого-то типа, говорят, что им нужно, вертятся или идут в одну сторону.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Сомнения:** каждый раз, когда это не срабатывает, существо верит чуть меньше. Любопытные иногда нарочно этого не делают, чтобы посмотреть, что будет.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Другие:** кто это видел, может попробовать и сам, а существа, которые делают это вместе, сильнее привязываются друг к другу. Так общая привычка может появиться у семьи или даже у всей колонии, а может не появиться ни у кого.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Кто к этому склонен:** больше всего пугливые и те, кто верит в приметы. Это заложено и в генах: повадка «Видит знамения».
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	В каждом мире догадки свои. На странице «Выучено» в [[Mind Kit|Наборе психолога]] перечислено, во что существо верит и насколько оно уверено.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	В каждом мире существа начинают верить в своё. На странице «Выучено» в [[Mind Kit|Наборе психолога]] перечислено, во что существо верит и насколько оно уверено.
 Remembering places
 	Память о местах
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2608,8 +2612,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Всё, что существо пробовало, по типам вещей: чего оно ждёт от каждого действия в сравнении с обычным его результатом. Зелёный — лучше, красный — хуже; чем крупнее точка, тем чаще существо это делало. Сначала идут еда, плоды и питьё, затем то, с чем оно имело дело больше всего; остальное — ниже по списку. Розовые имена в конце — существа, которых оно знает по отдельности. Кольцо вокруг точки — ваша доля в этом: зелёное, если вы за это щекотали, красное, если шлёпали.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Наведите указатель на точку, чтобы узнать больше: какие потребности это ослабляет или усиливает и, если существо этому научилось, чего оно ждёт в меньшинстве, когда силы равны и когда рядом друзья.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Над таблицей, если у существа есть догадки о погоде, стоит список **Что меняет погоду**: что, по его мнению, на неё действует, насколько оно в этом уверено и сколько других думают так же. См. [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Над таблицей, если они есть у существа, стоит список **Суеверия**: что, по его мнению, к чему приводит, насколько оно в этом уверено и сколько других думают так же. См. [[How creatures learn and choose]].
 Genes
 	Гены
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

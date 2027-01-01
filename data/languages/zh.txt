@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	有些生物觉得天空在听。
 Common Knowledge
 	众所周知
-Five creatures believe that the same thing changes the weather.
-	五只生物相信同一件事能改变天气。
-What one thinks of the sky, others may come to think.
-	一只生物对天空的看法，别的生物也可能会信。
+Five creatures share the same superstition.
+	五只生物有同一个迷信。
+What one believes, others may come to believe.
+	一只生物相信的事，别的生物也可能会信。
+Pigeon Logic
+	鸽子逻辑
+A creature does something because they believe that it makes something good happen.
+	一只生物做了某件事，因为它相信这能带来好事。
+It worked once. Surely it will work again.
+	灵验过一次，下次肯定也行。
 A Moment's Peace
 	片刻安宁
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	学会有朋友在旁时什么事顺利，寡不敌众时什么事会糟糕。
 Sees signs
 	相信兆头
-Thinks that what they did just before the weather got better is what did it.
-	天气好转前自己刚做过什么，就以为是那件事的功劳。
+Thinks that what they did just before something good happened is what did it.
+	好事发生前自己刚做过什么，就以为是那件事的功劳。
 Open to other kinds
 	接纳其他种族
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11911,8 +11917,8 @@ go to nurse {1}
 	去给{1}哺乳
 go where a quirk leads them
 	跟着怪癖走
-go to do what they think changes the weather
-	去做它认为能改变天气的事
+go where a superstition leads them
+	跟着迷信走
 go back to the water
 	回到水里
 go to something that eases pain
@@ -12025,8 +12031,8 @@ joining in with {1}
 	在给{1}助阵
 to nurse
 	要吃奶
-they think it will change the weather
-	它认为这能改变天气
+a superstition of theirs
+	它自己的迷信
 shade from the sun
 	找阴凉躲太阳
 a quirk of theirs: {1}
@@ -12195,8 +12201,8 @@ Doing: {1}
 	正在：{1}
 Doing: {1} (done; about to choose again)
 	正在：{1}（已完成；即将重新选择）
-What changes the weather
-	什么能改变天气
+Superstitions
+	迷信
 stop the rain
 	让雨停
 make it rain
@@ -12213,6 +12219,30 @@ stop the snow
 	让雪停
 make it snow
 	让天下雪
+bring the morning
+	让早晨到来
+bring the night
+	让夜晚到来
+make the hand go away
+	让手走开
+make the hand come
+	让手过来
+make food turn up
+	让食物出现
+bring a friend
+	把朋友招来
+make an enemy leave
+	让敌人离开
+get well
+	让病好起来
+stop hurting
+	让疼痛停止
+feel less afraid
+	减轻恐惧
+feel less lonely
+	减轻孤单
+To {1}: {2}.
+	要{1}：{2}。
 To {1}: {2} the {3}.
 	要{1}：{2}{3}。
 They wonder if it works.

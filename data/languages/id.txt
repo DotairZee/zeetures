@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Ada makhluk yang mengira langit sedang mendengarkan.
 Common Knowledge
 	Rahasia umum
-Five creatures believe that the same thing changes the weather.
-	Lima makhluk percaya bahwa hal yang sama mengubah cuaca.
-What one thinks of the sky, others may come to think.
-	Apa yang dipikirkan satu makhluk tentang langit bisa jadi dipikirkan yang lain juga.
+Five creatures share the same superstition.
+	Lima makhluk punya takhayul yang sama.
+What one believes, others may come to believe.
+	Apa yang dipercayai satu makhluk bisa jadi dipercayai yang lain juga.
+Pigeon Logic
+	Logika merpati
+A creature does something because they believe that it makes something good happen.
+	Seekor makhluk melakukan sesuatu karena percaya itu mendatangkan hal baik.
+It worked once. Surely it will work again.
+	Pernah manjur sekali. Pasti manjur lagi.
 A Moment's Peace
 	Hening sejenak
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Belajar apa yang berjalan baik saat ada teman di dekatnya, dan apa yang berakhir buruk saat kalah jumlah.
 Sees signs
 	Percaya pertanda
-Thinks that what they did just before the weather got better is what did it.
-	Mengira bahwa yang dilakukannya tepat sebelum cuaca membaik itulah penyebabnya.
+Thinks that what they did just before something good happened is what did it.
+	Mengira bahwa yang dilakukannya tepat sebelum hal baik terjadi itulah penyebabnya.
 Open to other kinds
 	Terbuka pada jenis lain
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11911,8 +11917,8 @@ go to nurse {1}
 	pergi menyusui {1}
 go where a quirk leads them
 	pergi mengikuti dorongan keunikannya
-go to do what they think changes the weather
-	pergi melakukan hal yang dikiranya mengubah cuaca
+go where a superstition leads them
+	pergi mengikuti takhayulnya
 go back to the water
 	kembali ke air
 go to something that eases pain
@@ -12025,8 +12031,8 @@ joining in with {1}
 	ikut membantu {1}
 to nurse
 	untuk menyusu
-they think it will change the weather
-	ia mengira ini akan mengubah cuaca
+a superstition of theirs
+	takhayulnya sendiri
 shade from the sun
 	berteduh dari matahari
 a quirk of theirs: {1}
@@ -12195,8 +12201,8 @@ Doing: {1}
 	Sedang: {1}
 Doing: {1} (done; about to choose again)
 	Sedang: {1} (selesai; akan memilih lagi)
-What changes the weather
-	Yang mengubah cuaca
+Superstitions
+	Takhayul
 stop the rain
 	menghentikan hujan
 make it rain
@@ -12213,6 +12219,30 @@ stop the snow
 	menghentikan salju
 make it snow
 	menurunkan salju
+bring the morning
+	mendatangkan pagi
+bring the night
+	mendatangkan malam
+make the hand go away
+	membuat tangan pergi
+make the hand come
+	membuat tangan datang
+make food turn up
+	memunculkan makanan
+bring a friend
+	mendatangkan teman
+make an enemy leave
+	membuat musuh pergi
+get well
+	sembuh
+stop hurting
+	berhenti merasa sakit
+feel less afraid
+	mengurangi rasa takut
+feel less lonely
+	mengurangi rasa kesepian
+To {1}: {2}.
+	Untuk {1}: {2}.
 To {1}: {2} the {3}.
 	Untuk {1}: {2} {3}.
 They wonder if it works.

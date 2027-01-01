@@ -940,18 +940,22 @@ Learning
 	**Genom instinkt.** Gener ger svaga första gissningar, som erfarenheten kör över.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Genom frukt.** Varelser kan lära sig att vulkanens frukt lindrar smärta och att rutten frukt gör ont.
-Ideas about the weather
-	Idéer om vädret
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	En varelse som råkar ut för regn, oväder, en värmebölja eller snö mår sämre av det, och bättre när det är över. Då och då tror någon av dem att det beror på det den råkade göra precis innan: den knuffade på en leksak, och regnet slutade. Ju oftare det verkar fungera, desto säkrare blir den, och nästa gång vädret slår om går den och gör det igen. Inget de gör ändrar vädret.
+Superstitions
+	Vidskepelse
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	År 1948 matade psykologen B. F. Skinner några duvor efter klockan, vad de än gjorde. De flesta började göra om och om igen det de höll på med när maten kom: en snurrade runt i cirklar, en annan svängde med huvudet. Varelser är också sådana. När något bra händer kan de tro att det beror på det de gjorde precis innan: de knuffade på en leksak, och regnet slutade. Ju oftare det verkar fungera, desto säkrare blir de, och nästa gång de vill ha det går de och gör det igen. I regel har det de gör inget med saken att göra.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Vad det kan handla om:** att vädret slår om, att morgonen kommer, att mat dyker upp, att en vän kommer förbi, att en fiende går sin väg, att handen kommer eller försvinner, att bli frisk, eller att smärta, skräck eller en ensam stund går över.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**Vad de gör för det:** knuffar, drar i eller stoppar en viss sorts saker, säger vad de behöver, pillar eller går åt ett visst håll.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Tvivel:** varje gång det inte fungerar tror de lite mindre på det. De nyfikna låter ibland bli, för att se vad som händer.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Andra:** de som tittar på kan vilja prova själva, och varelser som gör det tillsammans tycker allt bättre om varandra. Så en familj, eller en hel koloni, kan komma att dela en vana, eller så gör ingen det.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Vilka som tar det till sig:** allra mest de rädda och de vidskepliga. Det sitter i generna också, som sättet ”Ser järtecken”.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	Vad en idé handlar om är olika i varje värld. Sidan Inlärt i [[Mind Kit|Tankekitet]] visar vad en varelse tror på och hur säker den är.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Vad de börjar tro på är olika i varje värld. Sidan Inlärt i [[Mind Kit|Tankekitet]] visar vad en varelse tror på och hur säker den är.
 Remembering places
 	Att minnas platser
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2608,8 +2612,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Allt den har provat, sort för sort: vad den väntar sig av varje handling, jämfört med dess vanliga resultat. Grönt är bättre och rött sämre. Ju större prick, desto oftare har den gjort det. Mat, frukt och dryck kommer först, sedan de sorter den har mest att göra med. Rulla ner för resten. Namn i rosa, längst ner, är varelser den känner en och en. En ring runt en prick är din egen del i det: grön om du har kittlat den för det, röd om du har daskat till den.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Låt pekaren vila på en prick för att se mer: vilka behov handlingen lindrar eller ökar och, om varelsen har lärt sig det, vad den väntar sig i underläge, när det är jämnt och med vänner i närheten.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Ovanför tabellen finns, för en varelse med idéer om vädret, **Vad som ändrar vädret**: vad den tror orsakar det, hur säker den är och hur många andra som tror detsamma. Se [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Ovanför tabellen finns, för en varelse som har någon, **Vidskepelse**: vad den tror får något att hända, hur säker den är och hur många andra som tror detsamma. Se [[How creatures learn and choose]].
 Genes
 	Gener
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

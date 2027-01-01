@@ -125,7 +125,7 @@ std::string actionName(int decision) {
 // in what came from creatures it can see (watchOthers). Not saved: what was
 // learned from it is.
 struct Demo {
-	enum Kind { OUTCOME, MEAL, HURT, FALL, PAID_BACK, RITE } kind = OUTCOME; // (RITE: something it did, perhaps for the weather)
+	enum Kind { OUTCOME, MEAL, HURT, FALL, PAID_BACK, RITE } kind = OUTCOME; // (RITE: something it did, perhaps to bring something about)
 	unsigned long seq = 0;
 	std::string who; // the one seen
 	int category = -1, decision = -1; // OUTCOME, MEAL: what it acted on, and how
@@ -551,6 +551,13 @@ struct Params {
 	float riteWant = 1.2f; // and how much it wants to, when certain
 	float riteRest = 120.0f; // mind ticks between one time and the next
 	float riteReach = 1200.0f; // how far it goes for it
+	// and beside the weather (HomeostatMind, "Superstitions"):
+	float happenCredit = 0.5f; // these come round so much oftener that each counts for less
+	float happenPress = 0.3f, happenPressFull = 0.7f; // a need not yet pressing; pressing in full
+	float happenWant = 0.6f; // and how much it wants to do something about it that way
+	float happenStay = 250.0f; // px: farther than this, and it has gone elsewhere
+	unsigned int happenLasts = 12; // mind ticks (5 s) it must last to be news
+	unsigned int happenSteps = 75; // mind ticks (30 s): walking puts nothing done since then out of its mind
 	// A blow from the one it hit, or from one that was by then, within this
 	// many mind ticks is for the hit, not for what it is doing by now
 	unsigned int payBackTicks = 20;
@@ -3069,15 +3076,17 @@ class HomeostatMind : public CreatureMind {
 			} else if (what == "rite") {
 				int change, category, decision;
 				Rite r;
-				if (l >> change >> category >> decision >> r.belief >> r.tries >> r.worked >> r.seen; l && change >= 0 && change < SKY_CHANGES && category > 1 && category < 36 && decision >= 1 && decision <= 3)
+				if (l >> change >> category >> decision >> r.belief >> r.tries >> r.worked >> r.seen; l && change >= 0 && change < SKY_CHANGES && ((category > 1 && category < 36 && decision >= 1 && decision <= 3) || (category == -1 && actOfItsOwn(decision))))
 					r.belief = std::clamp(r.belief, 0.0f, 1.0f), rites[change * RITE_SKY + (category + 1) * 64 + decision] = r;
 			} else if (what == "sky") {
 				int change = -1;
 				SkyFelt f;
 				l >> change >> f.times;
-				for (float& x : f.delta)
-					l >> x;
-				if (l && change >= 0 && change < SKY_CHANGES)
+				int read = 0;
+				for (float& x : f.delta) // (five in saves of before 2027-01-02)
+					if (float v = 0; l >> v)
+						x = v, read++;
+				if (read >= 5 && change >= 0 && change < SKY_CHANGES)
 					skyFelt[change] = f;
 			} else if (what == "touches") {
 				// (after its "expect" line, as "lp")
@@ -3235,7 +3244,7 @@ class HomeostatMind : public CreatureMind {
 			{"obey", &prm.obey}, {"toldReluctance", &prm.toldReluctance}, {"callPull", &prm.callPull}, {"toldInterrupts", &prm.toldInterrupts},
 			{"sideWary", &prm.sideWary}, {"foeNear", &prm.foeNear}, {"foeLeave", &prm.foeLeave}, {"foeHit", &prm.foeHit}, {"makeFriends", &prm.makeFriends}, {"gangHit", &prm.gangHit}, {"joinWant", &prm.joinWant}, {"waryHalf", &prm.waryHalf},
 			{"riteCredit", &prm.riteCredit}, {"riteFear", &prm.riteFear}, {"riteCopy", &prm.riteCopy}, {"riteCopyTo", &prm.riteCopyTo}, {"riteTogether", &prm.riteTogether}, {"riteFail", &prm.riteFail},
-			{"riteDoubt", &prm.riteDoubt}, {"skyRest", &prm.skyRest}, {"skyRelief", &prm.skyRelief}, {"skyReliefFull", &prm.skyReliefFull}, {"riteCreditTicks", &prm.riteCreditTicks}, {"riteFailBy", &prm.riteFailBy}, {"skyFirst", &prm.skyFirst}, {"riteTest", &prm.riteTest}, {"riteWant", &prm.riteWant}, {"riteRest", &prm.riteRest}, {"riteReach", &prm.riteReach}};
+			{"riteDoubt", &prm.riteDoubt}, {"skyRest", &prm.skyRest}, {"happenCredit", &prm.happenCredit}, {"happenPress", &prm.happenPress}, {"happenPressFull", &prm.happenPressFull}, {"happenWant", &prm.happenWant}, {"happenStay", &prm.happenStay}, {"skyRelief", &prm.skyRelief}, {"skyReliefFull", &prm.skyReliefFull}, {"riteCreditTicks", &prm.riteCreditTicks}, {"riteFailBy", &prm.riteFailBy}, {"skyFirst", &prm.skyFirst}, {"riteTest", &prm.riteTest}, {"riteWant", &prm.riteWant}, {"riteRest", &prm.riteRest}, {"riteReach", &prm.riteReach}};
 		std::stringstream ss(env);
 		std::string item;
 		while (std::getline(ss, item, ',')) {
@@ -5678,7 +5687,7 @@ class HomeostatMind : public CreatureMind {
 			}
 			if (watch)
 				fmt::print("[homeostat] creature {} t{}: saw {} ({}) {} (weight {:.2f})\n", p.creatureId, p.tick, dm.who, sa->kin ? "kin" : "not kin",
-					dm.kind == Demo::OUTCOME ? fmt::format("use {} on category {}", dm.decision, dm.category) : dm.kind == Demo::MEAL ? std::string("eat") : dm.kind == Demo::HURT ? fmt::format("hurt in room {}", dm.room) : dm.kind == Demo::PAID_BACK ? fmt::format("paid back when {}", sideName(dm.side)) : dm.kind == Demo::RITE ? fmt::format("do {} to category {}, perhaps for the weather", dm.decision, dm.category) : std::string("fall"),
+					dm.kind == Demo::OUTCOME ? fmt::format("use {} on category {}", dm.decision, dm.category) : dm.kind == Demo::MEAL ? std::string("eat") : dm.kind == Demo::HURT ? fmt::format("hurt in room {}", dm.room) : dm.kind == Demo::PAID_BACK ? fmt::format("paid back when {}", sideName(dm.side)) : dm.kind == Demo::RITE ? fmt::format("do {} to category {}, perhaps for what it wants", dm.decision, dm.category) : std::string("fall"),
 					w);
 		}
 		demoSeen = board.seq;
@@ -7397,35 +7406,94 @@ class HomeostatMind : public CreatureMind {
 		}
 	}
 
-	// ---- Rites (Params::riteCredit) ----
-	// What it takes to change the weather: pushing, pulling, or stopping a
-	// kind of thing. It starts as luck (it was doing that when the sky changed
-	// and it felt better for it), is done again when it would feel better for
-	// the same change, is tried by those who see it, grows surer in company,
-	// and is doubted by the curious. Which changes are good is its own body's
-	// to say: the needs weather touches, as they were before and after.
-	static constexpr int SKIES = 4; // (MindPerception::sky)
-	static constexpr int SKY_CHANGES = SKIES * 2; // each coming (2 x sky + 1), or going (2 x sky)
+	// ---- Superstitions (Params::riteCredit) ----
+	// After B. F. Skinner's pigeons ("'Superstition' in the pigeon", 1948), fed
+	// by a clock whatever they did, each of which went on doing what it had
+	// been at when the food came (the owner, 2027-01-01: "should be able to
+	// build around anything that happens in the context of other events"). A
+	// change comes that does it good, by its own body's word, and it takes
+	// what it was doing just then for the cause: using a kind of thing, saying
+	// something, or walking one way. It does that again when it would feel
+	// better for the same change, is tried by those who see it, grows surer in
+	// company, and is doubted by the curious. The first four changes are the
+	// weather's; the rest are whatever turns up, goes, or passes.
+	enum Happening { RAIN,
+		STORM,
+		HEAT,
+		SNOW,
+		NIGHT,
+		THE_HAND,
+		FOOD_ABOUT,
+		FRIEND_ABOUT,
+		FOE_ABOUT,
+		UNWELL,
+		HURTING,
+		FRIGHTENED,
+		ALONE,
+		HAPPENINGS };
+	static constexpr int SKIES = 4; // (the first: MindPerception::sky)
+	static constexpr int SKY_CHANGES = HAPPENINGS * 2; // each coming (2 x which + 1), or going (2 x which)
 	static constexpr int RITE_SKY = 4096; // (in a rite's key, over (category + 1) * 64 + decision)
-	static constexpr int SKY_NEEDS = 5;
+	enum Need { N_PAIN,
+		N_COLD,
+		N_HOT,
+		N_FEAR,
+		N_DRY,
+		N_HUNGER,
+		N_LONELY,
+		N_BORED,
+		N_ANGER,
+		N_ILL,
+		SKY_NEEDS };
+	struct HappeningKind {
+		const char* name;
+		unsigned int needs; // those it may do good (a bit each)
+		bool goodGoing, goodComing; // whether its end, and its coming, can be a good thing
+		bool around; // about it where it is: only counts while it stays there, and lasts
+		bool body; // its own state
+	};
+	static const HappeningKind& happening(int k) {
+		static constexpr unsigned int WEATHER = 1u << N_PAIN | 1u << N_COLD | 1u << N_HOT | 1u << N_FEAR | 1u << N_DRY;
+		static const HappeningKind kinds[HAPPENINGS] = {{"rain", WEATHER, true, true, false, false}, {"storm", WEATHER, true, true, false, false}, {"heat", WEATHER, true, true, false, false}, {"snow", WEATHER, true, true, false, false},
+			{"night", 1u << N_COLD | 1u << N_HOT | 1u << N_FEAR, true, true, false, false},
+			{"hand", 1u << N_PAIN | 1u << N_FEAR | 1u << N_LONELY | 1u << N_BORED, true, true, true, false},
+			{"food", 1u << N_HUNGER, false, true, true, false},
+			{"friend", 1u << N_LONELY | 1u << N_BORED | 1u << N_FEAR, false, true, true, false},
+			{"foe", 1u << N_FEAR | 1u << N_PAIN | 1u << N_ANGER, true, false, true, false},
+			{"illness", 1u << N_ILL | 1u << N_PAIN, true, false, false, true},
+			{"hurt", 1u << N_PAIN, true, false, false, true},
+			{"fright", 1u << N_FEAR, true, false, false, true},
+			{"loneliness", 1u << N_LONELY, true, false, false, true}};
+		return kinds[k];
+	}
+	static bool canBeGood(int change) { return change % 2 ? happening(change / 2).goodComing : happening(change / 2).goodGoing; }
+	static constexpr bool actOfItsOwn(int decision) { return decision == 24 || decision == 16 || decision == 10 || decision == 11; } // (with no thing: says what it needs, fidgets, walks west or east)
 	struct Rite {
 		float belief = 0; // 0-1
 		int tries = 0, worked = 0;
 		float seen = 0;
 	};
 	std::map<int, Rite> rites;
-	struct SkyFelt { // what a change of the sky did to it, as a rule
+	struct SkyFelt { // what a change did to it, as a rule
 		int times = 0;
 		std::array<float, SKY_NEEDS> delta{};
 	};
 	std::array<SkyFelt, SKY_CHANGES> skyFelt;
 	std::array<float, SKY_NEEDS> skyBody{}; // how those needs have been lately
 	bool skyBodyKnown = false;
-	std::array<int, SKIES> skyIs{-1, -1, -1, -1}; // there is some (1), none (0), or it does not know yet (-1)
+	static constexpr std::array<int, HAPPENINGS> allUnknown() {
+		std::array<int, HAPPENINGS> a{};
+		for (int& x : a)
+			x = -1;
+		return a;
+	}
+	std::array<int, HAPPENINGS> skyIs = allUnknown(); // it is so (1), not (0), or it does not know yet (-1)
+	std::array<unsigned int, HAPPENINGS> otherwiseFor{}; // mind ticks it has seemed other than that
 	struct SkyTurn { // one just changed: being felt
 		int change = -1, did = -1, doubted = -1;
 		int with = -1; // the rain that came or went with a storm (that turn stands for both)
 		bool partOf = false; // (or the rain's own)
+		bool didFood = false; // (what it did was to food)
 		unsigned int at = 0, didAt = 0;
 		std::array<float, SKY_NEEDS> before{}, sum{};
 		int ticks = 0;
@@ -7434,19 +7502,26 @@ class HomeostatMind : public CreatureMind {
 	std::array<float, SKY_CHANGES> skyWant{}; // how much it would like each now, 0-1
 	int doubted = -1; // the rite it leaves out this time, to see
 	int skyDid = -1; // what it did last ((category + 1) * 64 + decision), and when
+	bool skyDidFood = false;
 	unsigned int skyDidAt = 0, riteDoneAt = 0, riteFailedAt = 0, riteSharedAt = 0, skySeenAt = 0;
+	float stayX = 0, stayY = 0; // where it has been since staySince
+	unsigned int staySince = 0;
+	unsigned int outsideAt = 0; // the last change outside it (what then eases in it is that one's doing)
 	std::vector<std::string> sharedRites; // for the next output
 	static bool ritesOff() {
 		static const bool off = devenv("OPENC2E_NO_RITES") != nullptr; // (to compare)
 		return off;
+	}
+	static bool onlyWeather() {
+		static const bool only = devenv("OPENC2E_RITES_WEATHER_ONLY") != nullptr; // (to compare)
+		return only;
 	}
 	static bool watchRites() {
 		static const bool w = devenv("OPENC2E_WATCH_RITES") != nullptr;
 		return w;
 	}
 	static std::string riteName(int key) {
-		static const char* const skies[SKIES] = {"rain", "storm", "heat", "snow"};
-		return fmt::format("{}-{}:{}-{}", skies[key / RITE_SKY / 2], key / RITE_SKY % 2 ? "comes" : "goes", key % 64, key % RITE_SKY / 64 - 1);
+		return fmt::format("{}-{}:{}-{}", happening(key / RITE_SKY / 2).name, key / RITE_SKY % 2 ? "comes" : "goes", key % 64, key % RITE_SKY / 64 - 1);
 	}
 	std::vector<MindView::Belief> beliefs() const override {
 		std::vector<MindView::Belief> all;
@@ -7460,7 +7535,7 @@ class HomeostatMind : public CreatureMind {
 	float wantsChange(int change) const {
 		const int sky = change / 2;
 		const bool comes = change % 2;
-		if (skyIs[sky] < 0 || (skyIs[sky] == 1) == comes)
+		if (!canBeGood(change) || skyIs[sky] < 0 || (skyIs[sky] == 1) == comes)
 			return 0.0f; // (it is so already, or it cannot tell)
 		const SkyFelt& f = skyFelt[change].times > 0 ? skyFelt[change] : skyFelt[change ^ 1];
 		if (f.times == 0)
@@ -7470,13 +7545,37 @@ class HomeostatMind : public CreatureMind {
 		for (int i = 0; i < SKY_NEEDS; i++)
 			if (way * f.delta[i] < -0.03f)
 				most = std::max(most, skyBody[i]);
-		return std::clamp((most - prm.skyPress) / (prm.skyPressFull - prm.skyPress), 0.0f, 1.0f);
+		const float from = sky < SKIES ? prm.skyPress : prm.happenPress, full = sky < SKIES ? prm.skyPressFull : prm.happenPressFull;
+		return std::clamp((most - from) / (full - from), 0.0f, 1.0f);
+	}
+	// whether it is so now: 1, 0, or -1 if it cannot tell from here
+	int isSo(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, int k) const {
+		auto level = [&](float x, float on, float off) { return x > on ? 1 : x < off ? 0 : skyIs[k]; };
+		if (k < SKIES)
+			return p.skySeen && !p.asleep ? level(p.sky[k], 0.5f, 0.3f) : -1;
+		if (onlyWeather() || (p.asleep && !happening(k).body))
+			return -1;
+		auto someone = [&](auto&& is) {
+			return std::any_of(p.visible.begin(), p.visible.end(), [&](const SeenAgent& s) { return !s.who.empty() && s.who != p.self && is(s); }) ? 1 : 0;
+		};
+		switch (k) {
+			case NIGHT: return p.skySeen ? p.timeOfDay == 4 : -1;
+			case THE_HAND: return p.handHere;
+			case FOOD_ABOUT: return std::any_of(p.visible.begin(), p.visible.end(), [](const SeenAgent& s) { return s.who.empty() && s.edible > 0.1f && s.eatable && s.reachable; }) ? 1 : 0;
+			case FRIEND_ABOUT: return someone([](const SeenAgent& s) { return s.affinity > 0.3f && s.distance < 350.0f; });
+			case FOE_ABOUT: return someone([](const SeenAgent& s) { return (s.affinity < -0.2f || s.fear > 0.35f) && s.distance < 350.0f; });
+			case UNWELL: return p.unwell;
+			case HURTING: return level(d[PAIN], 0.3f, 0.1f);
+			case FRIGHTENED: return level(d[FEAR], 0.35f, 0.12f);
+			case ALONE: return level(d[LONELY], 0.5f, 0.25f);
+			default: return -1;
+		}
 	}
 	void senseSky(const MindPerception& p, const std::array<float, NUM_DRIVES>& d) {
 		sharedRites.clear();
 		if (p.signSense <= 0.0f || ritesOff())
 			return;
-		const std::array<float, SKY_NEEDS> body = {d[PAIN], d[COLD], d[HOT], d[FEAR], p.dryness};
+		const std::array<float, SKY_NEEDS> body = {d[PAIN], d[COLD], d[HOT], d[FEAR], p.dryness, d[HUNGER], d[LONELY], d[BORED], d[ANGER], p.unwell ? 1.0f : 0.0f};
 		if (!skyBodyKnown)
 			skyBody = body, skyBodyKnown = true;
 		// how it feels after a change, and what it makes of it
@@ -7488,36 +7587,51 @@ class HomeostatMind : public CreatureMind {
 				feltTurn(p, t);
 		}
 		skyTurns.erase(std::remove_if(skyTurns.begin(), skyTurns.end(), [&](const SkyTurn& t) { return p.tick - t.at >= prm.skyAfter; }), skyTurns.end());
-		if (!p.skySeen || p.asleep) {
-			if (p.tick - skySeenAt > 1500) // (so long out of sight of the sky that it has lost track)
-				skyIs.fill(-1);
-		} else {
+		// (what it comes upon as it goes about did not turn up)
+		if (staySince == 0 || std::fabs(dxTo(p, stayX)) > prm.happenStay || std::fabs(p.y - stayY) > 120.0f)
+			stayX = p.x, stayY = p.y, staySince = std::max(1u, p.tick);
+		const bool stayed = p.tick - staySince >= prm.happenLasts + 15;
+		if (p.skySeen && !p.asleep)
 			skySeenAt = p.tick;
-			for (int k = 0; k < SKIES; k++) {
-				const int is = p.sky[k] > 0.5f ? 1 : p.sky[k] < 0.3f ? 0 : skyIs[k];
-				if (is == skyIs[k])
-					continue;
-				if (skyIs[k] >= 0) {
-					SkyTurn t;
-					t.change = 2 * k + is;
-					t.at = p.tick;
-					t.before = skyBody;
-					t.did = skyDid, t.didAt = skyDidAt;
-					t.doubted = doubted >= 0 && doubted / RITE_SKY == t.change ? doubted : -1;
-					if (t.doubted >= 0)
-						doubted = -1;
-					// (a storm brings its rain: two changes, but one thing happened)
-					if (k == 1 && !skyTurns.empty() && skyTurns.back().at == t.at && skyTurns.back().change == is)
-						t.with = is, skyTurns.back().partOf = true;
-					skyTurns.push_back(t);
-				}
-				skyIs[k] = is;
+		for (int k = 0; k < HAPPENINGS; k++) {
+			const HappeningKind& kind = happening(k);
+			const int is = isSo(p, d, k);
+			if (is < 0) {
+				if (k > NIGHT || p.tick - skySeenAt > 1500) // (so long out of sight of the sky that it has lost track)
+					skyIs[k] = -1;
+				continue;
 			}
+			if (is == skyIs[k]) {
+				otherwiseFor[k] = 0;
+				continue;
+			}
+			// (what comes and goes at once, as it turns about, is not news)
+			if (skyIs[k] >= 0 && k >= SKIES && ++otherwiseFor[k] < prm.happenLasts)
+				continue;
+			otherwiseFor[k] = 0;
+			const bool news = skyIs[k] >= 0 && canBeGood(2 * k + is) && (!kind.around || stayed) && !(kind.body && outsideAt && p.tick - outsideAt < prm.skyAfter);
+			if (skyIs[k] >= 0 && !kind.body && (!kind.around || stayed))
+				outsideAt = p.tick;
+			skyIs[k] = is;
+			if (!news)
+				continue;
+			SkyTurn t;
+			t.change = 2 * k + is;
+			t.at = p.tick;
+			t.before = skyBody;
+			t.did = skyDid, t.didAt = skyDidAt, t.didFood = skyDidFood;
+			t.doubted = doubted >= 0 && doubted / RITE_SKY == t.change ? doubted : -1;
+			if (t.doubted >= 0)
+				doubted = -1;
+			// (a storm brings its rain: two changes, but one thing happened)
+			if (k == STORM && !skyTurns.empty() && skyTurns.back().at == t.at && skyTurns.back().change == is)
+				t.with = is, skyTurns.back().partOf = true;
+			skyTurns.push_back(t);
 		}
 		for (int i = 0; i < SKY_NEEDS; i++)
 			skyBody[i] += (body[i] - skyBody[i]) / prm.skyBefore;
-		// what it would like of the sky; and, as it begins to want it, whether
-		// it will leave out what it would do for it, to see
+		// what it would like; and, as it begins to want it, whether it will
+		// leave out what it would do for it, to see
 		const auto& z = appliedTemperament;
 		for (int c = 0; c < SKY_CHANGES; c++) {
 			const float was = skyWant[c];
@@ -7535,14 +7649,32 @@ class HomeostatMind : public CreatureMind {
 			}
 		}
 	}
+	// whether what it did is known to ease that by itself (then it is no sign)
+	bool knownToHelp(const SkyTurn& t) const {
+		static constexpr int DRIVE[SKY_NEEDS] = {PAIN, COLD, HOT, FEAR, -1, HUNGER, LONELY, BORED, ANGER, -1};
+		auto e = expectations.find(t.did);
+		if (e == expectations.end() || e->second.count == 0)
+			return false;
+		for (int i = 0; i < SKY_NEEDS; i++)
+			if (DRIVE[i] >= 0 && (happening(t.change / 2).needs >> i & 1u) && e->second.delta[DRIVE[i]] < -0.04f)
+				return true;
+		return false;
+	}
 	void feltTurn(const MindPerception& p, const SkyTurn& t) {
 		SkyFelt& f = skyFelt[t.change];
+		const int which = t.change / 2;
+		const unsigned int needs = happening(which).needs;
 		const float rate = f.times == 0 ? 1.0f : prm.skyLearn;
 		// (by what it minded most before, and the rest a little: to one parched,
 		// the rain is worth its thunder)
-		const int worst = (int)(std::max_element(t.before.begin(), t.before.end()) - t.before.begin());
+		int worst = -1;
+		for (int i = 0; i < SKY_NEEDS; i++)
+			if ((needs >> i & 1u) && (worst < 0 || t.before[i] > t.before[worst]))
+				worst = i;
 		float better = 0.0f;
 		for (int i = 0; i < SKY_NEEDS; i++) {
+			if (!(needs >> i & 1u))
+				continue;
 			const float now = t.sum[i] / (float)std::max(1, t.ticks) - t.before[i];
 			// (a pain that happened to pass is not the sky's doing: only what
 			// comes of it again, by as much as it did both times)
@@ -7552,15 +7684,16 @@ class HomeostatMind : public CreatureMind {
 		}
 		f.times++;
 		for (auto& [key, r] : rites)
-			r.belief *= 1.0f - prm.riteForget;
+			if (key / RITE_SKY / 2 == which || (which < SKIES && key / RITE_SKY / 2 < SKIES))
+				r.belief *= 1.0f - prm.riteForget;
 		if (watchRites())
-			fmt::print("* RITE {} t{} felt {} {:+.2f} (pain {:+.2f} cold {:+.2f} hot {:+.2f} fear {:+.2f} dry {:+.2f})\n", p.self, p.tick, riteName(t.change * RITE_SKY + 1), better,
-				f.delta[0], f.delta[1], f.delta[2], f.delta[3], f.delta[4]);
+			fmt::print("* RITE {} t{} felt {} {:+.2f} (pain {:+.2f} cold {:+.2f} hot {:+.2f} fear {:+.2f} dry {:+.2f} hunger {:+.2f} lonely {:+.2f} bored {:+.2f})\n", p.self, p.tick, riteName(t.change * RITE_SKY + 1), better,
+				f.delta[0], f.delta[1], f.delta[2], f.delta[3], f.delta[4], f.delta[5], f.delta[6], f.delta[7]);
 		if (better < prm.skyRelief)
 			return;
 		const auto& z = appliedTemperament;
 		const float ago = (float)(t.at - t.didAt);
-		if (t.did >= 0 && ago <= prm.riteCreditTicks && !t.partOf) {
+		if (t.did >= 0 && ago <= prm.riteCreditTicks && !t.partOf && !(which == FOOD_ABOUT && t.didFood) && !(which >= SKIES && knownToHelp(t))) {
 			// (was it the rain or the storm? what it believes already, or what
 			// has done it more good as a rule)
 			int change = t.change;
@@ -7573,7 +7706,7 @@ class HomeostatMind : public CreatureMind {
 			}
 			Rite& r = rites[change * RITE_SKY + t.did];
 			const float fearful = (z[5] - z[0]) / 1.414f;
-			r.belief += std::min(1.0f, prm.riteCredit * std::min(1.0f, better / prm.skyReliefFull) * p.signSense * std::exp(prm.riteFear * fearful) * (1.0f - 0.5f * ago / prm.riteCreditTicks)) * (1.0f - r.belief);
+			r.belief += std::min(1.0f, prm.riteCredit * (which < SKIES ? 1.0f : prm.happenCredit) * std::min(1.0f, better / prm.skyReliefFull) * p.signSense * std::exp(prm.riteFear * fearful) * (1.0f - 0.5f * ago / prm.riteCreditTicks)) * (1.0f - r.belief);
 			r.worked++;
 			if (watchRites())
 				fmt::print("* RITE {} t{} credits {} ({:.2f})\n", p.self, p.tick, riteName(change * RITE_SKY + t.did), r.belief);
@@ -7587,34 +7720,45 @@ class HomeostatMind : public CreatureMind {
 		for (auto it = rites.begin(); it != rites.end();)
 			it = it->second.belief < 0.02f ? rites.erase(it) : std::next(it);
 	}
-	// it has finished doing something to a thing (not to a creature or the hand)
+	// it has finished doing something: to a thing (not to a creature or the
+	// hand), or by itself (category -1)
 	void didUnderSky(const MindPerception& p, int category, int decision) {
-		if (p.signSense <= 0.0f || ritesOff() || category < 2 || category > 35 || decision < 1 || decision > 3)
+		if (category == -1 && (decision == 26 || decision == 27))
+			decision -= 16; // (the other way of walking west, or east)
+		const bool byItself = category == -1 && actOfItsOwn(decision);
+		if (p.signSense <= 0.0f || ritesOff() || (!byItself && (category < 2 || category > 35 || decision < 1 || decision > 3)) || (byItself && onlyWeather()))
 			return;
-		skyDid = (category + 1) * 64 + decision;
-		skyDidAt = p.tick;
+		const int what = (category + 1) * 64 + decision;
+		// (a few steps do not put what it did before them out of its mind)
+		const bool steps = decision == 10 || decision == 11;
+		if (!steps || skyDid < 0 || p.tick - skyDidAt > prm.happenSteps) {
+			skyDid = what;
+			skyDidAt = p.tick;
+			skyDidFood = !byItself && std::any_of(p.visible.begin(), p.visible.end(), [&](const SeenAgent& s) { return s.category == category && s.edible > 0.1f; });
+		}
 		bool wanted = false;
+		const bool counts = p.tick - riteFailedAt >= (unsigned int)prm.riteTurn; // (and nothing has changed since the last)
 		for (int c = 0; c < SKY_CHANGES; c++) {
 			if (skyWant[c] <= 0.0f)
 				continue;
 			wanted = true;
-			const int key = c * RITE_SKY + skyDid;
+			const int key = c * RITE_SKY + what;
 			auto it = rites.find(key);
 			if (it == rites.end())
 				continue;
 			if (key == doubted)
 				doubted = -1; // (it gave in)
 			it->second.tries++;
-			if (p.tick - riteFailedAt >= (unsigned int)prm.riteTurn) // (and nothing has changed since the last)
+			if (counts)
 				riteFailedAt = p.tick, it->second.belief *= 1.0f - std::min(1.0f, (current.urge == "rite" ? prm.riteFail : prm.riteFailBy) * std::exp(-0.4f * appliedTemperament[6]));
 			if (it->second.belief > prm.riteAct)
 				riteDoneAt = p.tick;
 			if (current.urge == "rite" && it->second.belief > prm.riteAct)
-				pendingHappened.push_back("weather_maker");
+				pendingHappened.push_back(c / 2 < SKIES ? "weather_maker" : "pigeon_logic");
 			if (watchRites())
 				fmt::print("* RITE {} t{} does {} ({:.2f}{})\n", p.self, p.tick, riteName(key), it->second.belief, current.urge == "rite" ? ", on purpose" : "");
 		}
-		if (wanted && !p.self.empty() && !watchingOff()) {
+		if (wanted && !steps && !p.self.empty() && !watchingOff()) {
 			Demo dm;
 			dm.kind = Demo::RITE;
 			dm.who = p.self;
@@ -7623,7 +7767,7 @@ class HomeostatMind : public CreatureMind {
 			demoBoard().post(std::move(dm));
 		}
 	}
-	// it saw another do that, while it wants a change of weather itself: it
+	// it saw another do that, while it wants something to change itself: it
 	// takes it to be for that (whatever the other meant by it); w: what
 	// watching that one counts for
 	void sawRite(const MindPerception& p, const Demo& dm, float w) {
@@ -7631,7 +7775,7 @@ class HomeostatMind : public CreatureMind {
 			return;
 		int c = 0;
 		for (int i = 1; i < SKY_CHANGES; i++)
-			if (skyWant[i] >= skyWant[c]) // (a storm before its rain)
+			if (i / 2 < SKIES ? skyWant[i] >= skyWant[c] : skyWant[i] > skyWant[c]) // (a storm before its rain)
 				c = i;
 		if (skyWant[c] <= 0.0f)
 			return;
@@ -7648,17 +7792,35 @@ class HomeostatMind : public CreatureMind {
 				fmt::print("* RITE {} t{} with {} {} ({:.2f})\n", p.self, p.tick, dm.who, riteName(c * RITE_SKY + what), r.belief);
 		}
 	}
-	// When it would be better for other weather, it does what it believes
-	// brings it, its other needs first.
+	// When it would be better for a change, it does what it believes brings
+	// it, its other needs first.
 	void addRites(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, bool canWest, bool canEast, std::vector<Candidate>& out) {
 		if (p.signSense <= 0.0f || ritesOff() || p.carried || p.riding || p.attentionOnHand || (riteDoneAt && p.tick - riteDoneAt < (unsigned int)prm.riteRest))
 			return;
-		const float presses = std::max({d[HUNGER], d[PAIN], d[THIRST], d[SUFFOCATE], d[SLEEPY] - 0.1f, d[TIRED] - 0.1f});
-		const float room = std::clamp((0.8f - presses) / 0.35f, 0.0f, 1.0f);
+		// (the very need it does this for stands less in its way, but one that
+		// has grown dire does: nobody starves over it)
+		auto room = [&](int which) {
+			const float hunger = which == FOOD_ABOUT ? 0.75f * d[HUNGER] : d[HUNGER], pain = which == HURTING ? 0.75f * d[PAIN] : d[PAIN];
+			return std::clamp((0.8f - std::max({hunger, pain, d[THIRST], d[SUFFOCATE], d[SLEEPY] - 0.1f, d[TIRED] - 0.1f})) / 0.35f, 0.0f, 1.0f);
+		};
 		for (auto& [key, r] : rites) {
 			const int category = key % RITE_SKY / 64 - 1, decision = key % 64;
-			const float want = prm.riteWant * r.belief * room * skyWant[key / RITE_SKY];
-			if (key == doubted || r.belief < prm.riteAct || want < prm.seekMinWant || isFutile(p, category, decision))
+			const float want = prm.riteWant * (key / RITE_SKY / 2 < SKIES ? 1.0f : prm.happenWant) * r.belief * room(key / RITE_SKY / 2) * skyWant[key / RITE_SKY];
+			if (key == doubted || r.belief < prm.riteAct || want < prm.seekMinWant)
+				continue;
+			if (category < 0) {
+				if (!p.actions || std::none_of(p.actions->begin(), p.actions->end(), [&](const MindAction& a) { return a.decision == decision && !a.needsObject; }))
+					continue;
+				if (decision == 10 || decision == 11)
+					if (!(decision == 10 ? canWest : canEast) || isBlocked(p, decision) || crossingAhead(p, decision) || cliffAhead(p, decision))
+						continue;
+				Candidate c{-1, decision, 0, want, 0, want};
+				c.chain = true;
+				c.urge = "rite";
+				out.push_back(c);
+				continue;
+			}
+			if (isFutile(p, category, decision))
 				continue;
 			const SeenAgent* s = nullptr;
 			for (auto& v : p.visible)
@@ -8698,7 +8860,8 @@ class HomeostatMind : public CreatureMind {
 			lastUsedTick = p.tick;
 			if (std::string(why) == "finished")
 				didUnderSky(p, current.category, current.decision);
-		}
+		} else if (current.category < 0 && std::string(why) == "finished")
+			didUnderSky(p, -1, current.decision);
 		if (current.looking && devenv("OPENC2E_WATCH_OBEY"))
 			fmt::print("[homeostat] creature {} t{}: LOOKED at category {} for {} mind ticks ({})\n", p.creatureId, p.tick, current.category, episodeTicks, why);
 		inEpisode = false;

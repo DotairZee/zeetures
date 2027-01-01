@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Деяким істотам здається, що небо їх чує.
 Common Knowledge
 	Це всі знають
-Five creatures believe that the same thing changes the weather.
-	П'ять істот вірять, що погоду змінює одне й те саме.
-What one thinks of the sky, others may come to think.
-	Що хтось один думає про небо, те можуть подумати й інші.
+Five creatures share the same superstition.
+	П'ять істот вірять в одну й ту саму прикмету.
+What one believes, others may come to believe.
+	У що вірить хтось один, у те можуть повірити й інші.
+Pigeon Logic
+	Голубина логіка
+A creature does something because they believe that it makes something good happen.
+	Істота робить щось, бо вірить, що це приносить щось хороше.
+It worked once. Surely it will work again.
+	Один раз подіяло. Напевно, подіє і знову.
 A Moment's Peace
 	Хвилина спокою
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Засвоює, що вдається, коли поруч друзі, і що погано кінчається в меншості.
 Sees signs
 	Бачить знамення
-Thinks that what they did just before the weather got better is what did it.
-	Думає, що погода налагодилася завдяки тому, що вона робила саме перед тим.
+Thinks that what they did just before something good happened is what did it.
+	Думає, що щось хороше сталося завдяки тому, що вона робила саме перед тим.
 Open to other kinds
 	Приймає інші види
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11911,8 +11917,8 @@ go to nurse {1}
 	піти погодувати молоком істоту {1}
 go where a quirk leads them
 	піти, куди веде дивацтво
-go to do what they think changes the weather
-	піти робити те, що, на думку істоти, змінює погоду
+go where a superstition leads them
+	піти, куди веде забобон
 go back to the water
 	повернутися у воду
 go to something that eases pain
@@ -12025,8 +12031,8 @@ joining in with {1}
 	підтримує в бійці істоту {1}
 to nurse
 	щоб попити молока
-they think it will change the weather
-	думає, що це змінить погоду
+a superstition of theirs
+	його забобон
 shade from the sun
 	щоб сховатися в тіні
 a quirk of theirs: {1}
@@ -12195,8 +12201,8 @@ Doing: {1}
 	Робить: {1}
 Doing: {1} (done; about to choose again)
 	Робить: {1} (готово; зараз вибиратиме знову)
-What changes the weather
-	Що змінює погоду
+Superstitions
+	Забобони
 stop the rain
 	зупинити дощ
 make it rain
@@ -12213,6 +12219,30 @@ stop the snow
 	зупинити сніг
 make it snow
 	викликати сніг
+bring the morning
+	наблизити ранок
+bring the night
+	наблизити ніч
+make the hand go away
+	прогнати руку
+make the hand come
+	прикликати руку
+make food turn up
+	з'явилася їжа
+bring a friend
+	привабити друга
+make an enemy leave
+	прогнати ворога
+get well
+	одужати
+stop hurting
+	вгамувати біль
+feel less afraid
+	менше боятися
+feel less lonely
+	менше страждати від самотності
+To {1}: {2}.
+	Щоб {1}, треба {2}.
 To {1}: {2} the {3}.
 	Щоб {1}, треба {2}: {3}.
 They wonder if it works.

@@ -2000,6 +2000,9 @@ MindPerception oldCreature::buildPerception() {
 	p.signSense = Nature::way(this, Nature::SIGN_SENSE) * (1.0f + 0.5f * std::min(1.0f, Quirks::strength(this, Quirks::SUPERSTITIOUS)));
 	p.sky = {Weather::rainingNow(), Weather::stormNow(), Weather::spell() == Weather::HEATWAVE && Weather::on() ? Weather::mixNow() : 0.0f, Weather::spell() == Weather::SNOW && Weather::on() ? Weather::mixNow() : 0.0f};
 	p.skySeen = Weather::knowsSky(parentagent);
+	p.unwell = engine.version == 2 && Disease::isIll(p.self);
+	if (PointerAgent* hand = engine.version == 2 && !world.handInvisible ? world.hand() : nullptr; hand && hand->carrying.get() != parentagent)
+		p.handHere = std::fabs(hand->pointerX() - (parentagent->x + parentagent->getWidth() / 2.0f)) < 300.0f && std::fabs(hand->pointerY() - (parentagent->y + parentagent->getHeight() / 2.0f)) < 200.0f;
 	p.breedsWith = Interbreeding::partners((int)genus);
 	unsigned int ndrives = (engine.version == 1) ? 16 : 17;
 	for (unsigned int i = 0; i < ndrives; i++)
@@ -3269,13 +3272,13 @@ void oldCreature::tickMind() {
 		Relationships::sharedRite(this, who);
 	for (auto& h : out.happened) { // (Achievements.h)
 		Achievements::note(h, world.history->findMoniker(getGenome()));
-		if (h == "weather_maker" && !Achievements::earned("common_knowledge")) { // (five who believe the same)
+		if ((h == "weather_maker" || h == "pigeon_logic") && !Achievements::earned("common_knowledge")) { // (five who believe the same)
 			std::map<std::tuple<int, bool, int, int>, int> held;
 			for (Agent* ag : world.creaturesNow())
 				if (auto* ca = dynamic_cast<CreatureAgent*>(ag))
 					if (auto* oc = dynamic_cast<c2Creature*>(ca->getCreature()); oc && oc->getMind())
 						for (auto& b : oc->getMind()->beliefs())
-							if (b.strength >= 0.25f && ++held[{b.sky, b.comes, b.category, b.decision}] == 5)
+							if (b.strength >= 0.25f && ++held[{b.happening, b.comes, b.category, b.decision}] == 5)
 								Achievements::note("common_knowledge", world.history->findMoniker(getGenome()));
 		}
 	}

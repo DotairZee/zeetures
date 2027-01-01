@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Noen vesener tror at himmelen lytter.
 Common Knowledge
 	Det vet da alle
-Five creatures believe that the same thing changes the weather.
-	Fem vesener tror at den samme tingen endrer været.
-What one thinks of the sky, others may come to think.
-	Det ett vesen tror om himmelen, kan andre også komme til å tro.
+Five creatures share the same superstition.
+	Fem vesener deler den samme overtroen.
+What one believes, others may come to believe.
+	Det ett vesen tror på, kan andre også komme til å tro på.
+Pigeon Logic
+	Duelogikk
+A creature does something because they believe that it makes something good happen.
+	Et vesen gjør noe fordi det tror at slikt får noe godt til å skje.
+It worked once. Surely it will work again.
+	Det virket én gang. Da virker det sikkert igjen.
 A Moment's Peace
 	Et øyeblikks fred
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Lærer hva som går bra med venner i nærheten, og hva som går galt i undertall.
 Sees signs
 	Ser jærtegn
-Thinks that what they did just before the weather got better is what did it.
-	Tror at det den gjorde rett før været ble bedre, var det som hjalp.
+Thinks that what they did just before something good happened is what did it.
+	Tror at det den gjorde rett før noe godt skjedde, var det som hjalp.
 Open to other kinds
 	Åpen for andre arter
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11911,8 +11917,8 @@ go to nurse {1}
 	gå og amme {1}
 go where a quirk leads them
 	gå dit en særhet fører det
-go to do what they think changes the weather
-	gå og gjøre det vesenet tror endrer været
+go where a superstition leads them
+	gå dit overtroen fører det
 go back to the water
 	gå tilbake til vannet
 go to something that eases pain
@@ -12025,8 +12031,8 @@ joining in with {1}
 	gjør felles sak med {1}
 to nurse
 	for å bli ammet
-they think it will change the weather
-	tror at det vil endre været
+a superstition of theirs
+	noe det er overtroisk med
 shade from the sun
 	skygge for solen
 a quirk of theirs: {1}
@@ -12195,8 +12201,8 @@ Doing: {1}
 	Gjør: {1}
 Doing: {1} (done; about to choose again)
 	Gjør: {1} (ferdig; skal velge på nytt)
-What changes the weather
-	Hva som endrer været
+Superstitions
+	Overtro
 stop the rain
 	stoppe regnet
 make it rain
@@ -12213,6 +12219,30 @@ stop the snow
 	stoppe snøen
 make it snow
 	få det til å snø
+bring the morning
+	få morgenen til å komme
+bring the night
+	få natten til å komme
+make the hand go away
+	få hånden til å gå bort
+make the hand come
+	få hånden til å komme
+make food turn up
+	få mat til å dukke opp
+bring a friend
+	få en venn til å komme
+make an enemy leave
+	få en fiende til å gå
+get well
+	komme seg
+stop hurting
+	bli kvitt smerten
+feel less afraid
+	dempe frykten
+feel less lonely
+	lindre ensomheten
+To {1}: {2}.
+	For å {1}: {2}.
 To {1}: {2} the {3}.
 	For å {1}: {2} {3}.
 They wonder if it works.

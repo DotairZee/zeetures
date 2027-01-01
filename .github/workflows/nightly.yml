@@ -465,11 +465,20 @@ jobs:
       continue-on-error: true
       env:
         DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        GH_TOKEN: ${{ github.token }}
       run: |
         version=$(sed -n 's/^version //p' files/zeetures-update.txt)
         mac=
         if grep -qx Zeetures-macOS.dmg carried.txt || [ ! -f files/Zeetures-macOS.dmg ]; then mac=--mac-pending; fi
-        python3 .github/announce_discord.py "$version" --previous "$(cat previous-title.txt 2>/dev/null)" $mac
+        # (pictures of what is new, if release.sh left any for this version)
+        mkdir pictures
+        if gh release download "highlights-$version" -p highlights.tar 2>/dev/null; then
+          tar -xf highlights.tar -C pictures || true
+        fi
+        done=0
+        python3 .github/announce_discord.py "$version" --previous "$(cat previous-title.txt 2>/dev/null)" --pictures pictures $mac || done=$?
+        gh release delete "highlights-$version" --yes 2>/dev/null || true
+        exit $done
 
   # The Mac's disk image, added to the release once it is built (on the
   # MacBook, or GitHub's Apple Silicon or Intel Macs), with its line in the

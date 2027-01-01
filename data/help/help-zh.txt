@@ -940,18 +940,22 @@ Learning
 	**凭本能。**基因给出粗略的最初猜测，经验会将其推翻。
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**靠果实。**生物能学会火山的果实可以缓解疼痛，而腐烂的果实会伤身。
-Ideas about the weather
-	关于天气的想法
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	生物遇上雨、风暴、热浪或雪时会不好受，天气过去后就会好转。偶尔，有的生物会把这归功于自己之前碰巧在做的事：它推了一下玩具，雨就停了。看起来越灵验，它就越确信，下次变天时还会再去做一遍。其实它们做什么都改变不了天气。
+Superstitions
+	迷信
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	1948年，心理学家B. F. 斯金纳按固定的时间间隔给一些鸽子喂食，不管它们在做什么。结果大多数鸽子开始一遍遍重复食物出现时自己正在做的动作：有一只不停转圈，另一只来回摆头。生物也是这样。好事发生时，它们可能会归功于自己之前碰巧在做的事：推了一下玩具，雨就停了。看起来越灵验，它们就越确信，下次想要同样的好事时，还会再去做一遍。一般来说，好事和它们做了什么毫无关系。
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**可能和什么有关：**天气变化、早晨到来、食物出现、朋友过来、敌人离开、手过来或走开、病好了，或者一阵疼痛、惊吓或孤单过去了。
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**为此会做什么：**推、拉或停下某类东西，说出需要什么，坐立不安地动来动去，或朝某个方向走。
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**怀疑：**每次不灵验，它们就少信一点。好奇的生物有时会故意不做，看看会怎样。
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**其他生物：**旁观的生物可能会自己试试，一起这么做的生物也会越来越喜欢彼此。所以一个家族，甚至整个群体，都可能养成同一个习惯，也可能谁都没有。
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**谁容易相信：**胆小的和迷信的最容易相信。这也写在基因里，就是“相信兆头”这种习性。
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	这些想法和什么有关，每个世界都不一样。[[Mind Kit|心智套件]]的“所学”页面会列出一只生物相信什么，以及有多确信。
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	它们会相信什么，每个世界都不一样。[[Mind Kit|心智套件]]的“所学”页面会列出一只生物相信什么，以及有多确信。
 Remembering places
 	记住地点
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2608,8 +2612,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	它尝试过的一切，按种类排列：它对每个动作的预期，与该动作通常结果的对比。绿色较好，红色较差；圆点越大，做得越多。食物、水果和饮料排在最前，然后是它打交道最多的种类；向下滚动查看其余。末尾的粉色名字是它逐个认识的生物。圆点外的圆环是你自己的影响：为此给它挠过痒是绿色，拍打过它是红色。
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	把指针停在圆点上可以看到更多：它会缓解或增加哪些需求；如果这只生物学到过，还会显示它在寡不敌众时、势均力敌时和有朋友在旁时，分别预期会有什么结果。
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	如果生物对天气有自己的想法，表格上方会显示**什么能改变天气**：它相信什么能改变天气、有多确信，以及还有多少生物也这么想。见[[How creatures learn and choose|生物如何学习和选择]]。
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	如果生物有迷信，表格上方会显示**迷信**：它相信做什么能带来什么、有多确信，以及还有多少生物也这么想。见[[How creatures learn and choose|生物如何学习和选择]]。
 Genes
 	基因
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

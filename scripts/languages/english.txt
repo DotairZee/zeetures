@@ -912,8 +912,11 @@ Weather Maker
 A creature does something because they believe that it changes the weather.
 Some creatures think the sky is listening.
 Common Knowledge
-Five creatures believe that the same thing changes the weather.
-What one thinks of the sky, others may come to think.
+Five creatures share the same superstition.
+What one believes, others may come to believe.
+Pigeon Logic
+A creature does something because they believe that it makes something good happen.
+It worked once. Surely it will work again.
 A Moment's Peace
 A creature presses the memorial stone.
 A Hundred Hatchings
@@ -1930,7 +1933,7 @@ Drawn to machines, and switches them on.
 Reads the room
 Learns what goes well with friends near, and what goes badly when outnumbered.
 Sees signs
-Thinks that what they did just before the weather got better is what did it.
+Thinks that what they did just before something good happened is what did it.
 Open to other kinds
 Slowly takes to creatures of other kinds that leave them in peace.
 
@@ -6067,7 +6070,7 @@ stay near {1}
 go to nurse from {1}
 go to nurse {1}
 go where a quirk leads them
-go to do what they think changes the weather
+go where a superstition leads them
 go back to the water
 go to something that eases pain
 go to a favourite place {1}
@@ -6124,7 +6127,7 @@ standing up for the young
 standing up for {1}
 joining in with {1}
 to nurse
-they think it will change the weather
+a superstition of theirs
 shade from the sun
 a quirk of theirs: {1}
 something they feel like doing
@@ -6209,7 +6212,7 @@ done {1} times to this kind of thing\n  {2}
 your word
 Doing: {1}
 Doing: {1} (done; about to choose again)
-What changes the weather
+Superstitions
 stop the rain
 make it rain
 end a storm
@@ -6218,6 +6221,18 @@ end a heatwave
 bring a heatwave
 stop the snow
 make it snow
+bring the morning
+bring the night
+make the hand go away
+make the hand come
+make food turn up
+bring a friend
+make an enemy leave
+get well
+stop hurting
+feel less afraid
+feel less lonely
+To {1}: {2}.
 To {1}: {2} the {3}.
 They wonder if it works.
 They think it works.

@@ -940,18 +940,22 @@ Learning
 	**מתוך אינסטינקט.** הגנים נותנים ניחושים ראשוניים חלשים, והניסיון גובר עליהם.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**מפירות.** יצורים יכולים ללמוד שהפרי של הר הגעש מקל על כאב, ושפרי רקוב מכאיב.
-Ideas about the weather
-	רעיונות על מזג האוויר
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	יצור שנקלע לגשם, לסופה, לגל חום או לשלג מרגיש רע יותר בגללם, וטוב יותר כשהם נגמרים. מדי פעם אחד היצורים זוקף את זה לזכות מה שעשה במקרה ממש לפני כן: הוא דחף צעצוע, והגשם נפסק. ככל שנראה שזה עובד יותר, הוא בטוח יותר, ובפעם הבאה שמזג האוויר מתקלקל הוא הולך ועושה את זה שוב. שום דבר שהיצורים עושים לא משנה את מזג האוויר.
+Superstitions
+	אמונות טפלות
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	ב-1948 האכיל הפסיכולוג ב״פ סקינר כמה יונים לפי שעון, בלי קשר למה שעשו. רובן התחילו לחזור שוב ושוב על מה שעשו כשהאוכל הגיע: אחת הסתובבה במעגלים, אחרת נענעה את הראש. גם היצורים כאלה. כשקורה משהו טוב, הם עשויים לזקוף אותו לזכות מה שעשו ממש לפני כן: הם דחפו צעצוע, והגשם נפסק. ככל שנראה שזה עובד יותר, הם בטוחים יותר, ובפעם הבאה שהם רוצים את זה הם הולכים ועושים את זה שוב. בדרך כלל, למה שהם עושים אין שום קשר לזה.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**על מה זה יכול להיות:** מזג האוויר שמשתנה, הבוקר שמגיע, אוכל שמופיע, חבר שבא, אויב שהולך, היד שבאה או הולכת, החלמה, או כאב, פחד או רגע של בדידות שחולפים.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**מה הם עושים בשביל זה:** דוחפים, מושכים או עוצרים סוג מסוים של דבר, אומרים מה הם צריכים, מתנועעים, או הולכים לכיוון אחד.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**ספק:** בכל פעם שזה לא עובד, הוא מאמין בזה קצת פחות. הסקרנים מוותרים על זה לפעמים, כדי לראות מה יקרה.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**אחרים:** מי שמסתכל עשוי לנסות בעצמו, ויצורים שעושים את זה יחד מתחבבים זה על זה. כך משפחה, או מושבה שלמה, עשויה לאמץ הרגל משותף, ואולי אף אחד לא יאמץ אותו.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**מי נוטה לזה:** יותר מכולם הפחדנים ובעלי האמונות הטפלות. זה נמצא גם בגנים, בתור הדרך ”מאמין בסימנים”.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	הנושא של רעיון כזה שונה בכל עולם. הדף ”נלמד” [[Mind Kit|בערכת הנפש]] מפרט במה היצור מאמין, ועד כמה הוא בטוח בזה.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	במה היצורים מתחילים להאמין, זה שונה בכל עולם. הדף ”נלמד” [[Mind Kit|בערכת הנפש]] מפרט במה היצור מאמין, ועד כמה הוא בטוח בזה.
 Remembering places
 	לזכור מקומות
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2608,8 +2612,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	כל מה שהיצור ניסה, סוג אחר סוג: מה הוא מצפה מכל פעולה, בהשוואה לתוצאה הרגילה שלה. ירוק טוב יותר ואדום גרוע יותר; ככל שהנקודה גדולה יותר, כך היצור עשה את זה יותר פעמים. אוכל, פירות ושתייה באים ראשונים, אחריהם הסוגים שהיה לו הכי הרבה קשר איתם; אפשר לגלול למטה לשאר. שמות בוורוד, בסוף, הם יצורים שהוא מכיר אחד אחד. טבעת סביב נקודה היא החלק שלך בזה: ירוקה אם הוא קיבל על כך דגדוג, אדומה אם קיבל סטירה.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	כשהמצביע נח על נקודה רואים עוד: על אילו צרכים זה מקל ואילו זה מגביר, ואם היצור למד את זה, גם למה הוא מצפה כשהוא במיעוט, כשהכוחות שקולים וכשיש חברים בסביבה.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	מעל הטבלה, אצל יצור שיש לו רעיונות על מזג האוויר, מופיע **מה משנה את מזג האוויר**: מה לדעתו משנה אותו, עד כמה הוא בטוח בזה, וכמה אחרים חושבים כמוהו. ראו [[How creatures learn and choose|איך יצורים לומדים ומחליטים]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	מעל הטבלה, אצל יצור שיש לו כאלה, מופיע החלק **אמונות טפלות**: מה לדעתו גורם לדברים לקרות, עד כמה הוא בטוח בזה, וכמה אחרים חושבים כמוהו. ראו [[How creatures learn and choose|איך יצורים לומדים ומחליטים]].
 Genes
 	גנים
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

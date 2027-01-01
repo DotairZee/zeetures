@@ -940,18 +940,22 @@ Learning
 	**Από ένστικτο.** Τα γονίδια δίνουν αδύναμες πρώτες εικασίες, που η εμπειρία τις ανατρέπει.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Από τα φρούτα.** Τα πλάσματα μπορούν να μάθουν ότι το ηφαιστειακό φρούτο απαλύνει τον πόνο και ότι τα σάπια φρούτα προκαλούν πόνο.
-Ideas about the weather
-	Ιδέες για τον καιρό
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	Ένα πλάσμα που το πιάνει βροχή, καταιγίδα, καύσωνας ή χιόνι νιώθει χειρότερα, και καλύτερα όταν τελειώσει. Πού και πού, κάποιο το αποδίδει σε αυτό που έτυχε να κάνει λίγο πριν: έσπρωξε ένα παιχνίδι, και η βροχή σταμάτησε. Όσο πιο πολύ φαίνεται να πιάνει, τόσο πιο σίγουρο γίνεται, και την επόμενη φορά που χαλάει ο καιρός πάει και το ξανακάνει. Τίποτα από όσα κάνουν δεν αλλάζει τον καιρό.
+Superstitions
+	Προλήψεις
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	Το 1948 ο ψυχολόγος B. F. Skinner τάιζε μερικά περιστέρια με το ρολόι, ό,τι κι αν έκαναν. Τα περισσότερα άρχισαν να επαναλαμβάνουν ξανά και ξανά αυτό που έκαναν όταν ήρθε το φαγητό: το ένα γύριζε γύρω γύρω, το άλλο κουνούσε το κεφάλι του πέρα δώθε. Έτσι είναι και τα πλάσματα. Όταν γίνει κάτι καλό, μπορεί να το αποδώσουν σε αυτό που έτυχε να κάνουν λίγο πριν: έσπρωξαν ένα παιχνίδι, και η βροχή σταμάτησε. Όσο πιο πολύ φαίνεται να πιάνει, τόσο πιο σίγουρα γίνονται, και την επόμενη φορά που το θέλουν πάνε και το ξανακάνουν. Κατά κανόνα, αυτό που κάνουν δεν έχει καμία σχέση.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Τι μπορεί να αφορά:** τον καιρό που αλλάζει, το πρωί που έρχεται, φαγητό που βρίσκεται, έναν φίλο που περνάει από κοντά, έναν εχθρό που φεύγει, το χέρι που έρχεται ή φεύγει, την ανάρρωση, ή έναν πόνο, μια τρομάρα ή μια στιγμή μοναξιάς που περνάει.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**Τι κάνουν γι' αυτό:** σπρώχνουν, τραβούν ή σταματούν ένα είδος πράγματος, λένε τι χρειάζονται, στριφογυρίζουν ή περπατούν προς μία κατεύθυνση.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Αμφιβολία:** κάθε φορά που δεν πιάνει, το πιστεύουν λίγο λιγότερο. Τα περίεργα μερικές φορές το παραλείπουν, για να δουν τι θα γίνει.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Οι άλλοι:** όσα πλάσματα βλέπουν μπορεί να το δοκιμάσουν κι αυτά, και όσα το κάνουν μαζί συμπαθούν πιο πολύ το ένα το άλλο. Έτσι μια οικογένεια, ή μια ολόκληρη αποικία, μπορεί να αποκτήσει την ίδια συνήθεια, ή μπορεί και να μην την αποκτήσει κανένα.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Ποια το πιστεύουν πιο εύκολα:** πάνω απ' όλα τα φοβητσιάρικα και τα προληπτικά. Είναι και στα γονίδια, ως ο τρόπος «Βλέπει οιωνούς».
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	Το τι αφορά μια τέτοια ιδέα διαφέρει σε κάθε κόσμο. Η σελίδα «Όσα έμαθε» στο [[Mind Kit]] δείχνει τι πιστεύει ένα πλάσμα και πόσο σίγουρο είναι.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Το τι καταλήγουν να πιστεύουν διαφέρει σε κάθε κόσμο. Η σελίδα «Όσα έμαθε» στο [[Mind Kit]] δείχνει τι πιστεύει ένα πλάσμα και πόσο σίγουρο είναι.
 Remembering places
 	Θυμούνται μέρη
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2608,8 +2612,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Όλα όσα έχει δοκιμάσει, είδος προς είδος: τι περιμένει από κάθε ενέργεια, σε σύγκριση με το συνηθισμένο αποτέλεσμά της. Το πράσινο είναι καλύτερο και το κόκκινο χειρότερο. Όσο μεγαλύτερη η κουκκίδα, τόσο πιο συχνά το έχει κάνει. Πρώτα έρχονται το φαγητό, τα φρούτα και τα ποτά, μετά τα είδη με τα οποία έχει τα περισσότερα πάρε δώσε. Κάνε κύλιση προς τα κάτω για τα υπόλοιπα. Τα ονόματα με ροζ, στο τέλος, είναι πλάσματα που τα ξέρει ένα ένα. Ένας κύκλος γύρω από μια τελεία είναι το δικό σου μερίδιο: πράσινος αν το γαργάλησες γι' αυτό, κόκκινος αν το χαστούκισες.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Άφησε τον δείκτη πάνω σε μια τελεία για περισσότερα: ποιες ανάγκες μειώνει ή αυξάνει και, αν το πλάσμα το έχει μάθει, τι περιμένει όταν οι άλλοι είναι πιο πολλοί, όταν είναι ίσοι και με φίλους κοντά.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Πάνω από τον πίνακα, για ένα πλάσμα με ιδέες για τον καιρό, βρίσκεται το **Τι αλλάζει τον καιρό**: τι πιστεύει ότι τον αλλάζει, πόσο σίγουρο είναι και πόσα άλλα πιστεύουν το ίδιο. Δες [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Πάνω από τον πίνακα, για ένα πλάσμα που έχει τέτοιες, βρίσκονται οι **Προλήψεις**: τι πιστεύει ότι φέρνει κάτι, πόσο σίγουρο είναι και πόσα άλλα πιστεύουν το ίδιο. Δες [[How creatures learn and choose]].
 Genes
 	Γονίδια
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

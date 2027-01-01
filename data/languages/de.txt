@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Manche Wesen glauben, dass der Himmel zuhört.
 Common Knowledge
 	Weiß doch jeder
-Five creatures believe that the same thing changes the weather.
-	Fünf Wesen glauben, dass dieselbe Sache das Wetter ändert.
-What one thinks of the sky, others may come to think.
-	Was eines über den Himmel denkt, denken bald vielleicht auch andere.
+Five creatures share the same superstition.
+	Fünf Wesen teilen denselben Aberglauben.
+What one believes, others may come to believe.
+	Was eines glaubt, glauben bald vielleicht auch andere.
+Pigeon Logic
+	Taubenlogik
+A creature does something because they believe that it makes something good happen.
+	Ein Wesen tut etwas, weil es glaubt, dass dadurch etwas Gutes geschieht.
+It worked once. Surely it will work again.
+	Einmal hat es geklappt. Dann klappt es bestimmt wieder.
 A Moment's Peace
 	Ein Moment der Ruhe
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Lernt, was mit Freunden in der Nähe gut ausgeht und was in Unterzahl schlecht ausgeht.
 Sees signs
 	Sieht Vorzeichen
-Thinks that what they did just before the weather got better is what did it.
-	Glaubt, dass das Wetter besser wurde, weil es kurz davor etwas Bestimmtes getan hat.
+Thinks that what they did just before something good happened is what did it.
+	Glaubt, dass etwas Gutes geschah, weil es kurz davor etwas Bestimmtes getan hat.
 Open to other kinds
 	Offen für andere Arten
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11911,8 +11917,8 @@ go to nurse {1}
 	{1} stillen gehen
 go where a quirk leads them
 	einer Marotte nachgehen
-go to do what they think changes the weather
-	gehen und tun, was seiner Meinung nach das Wetter ändert
+go where a superstition leads them
+	seinem Aberglauben nachgehen
 go back to the water
 	zurück ins Wasser gehen
 go to something that eases pain
@@ -12025,8 +12031,8 @@ joining in with {1}
 	macht bei {1} mit
 to nurse
 	um Milch zu trinken
-they think it will change the weather
-	es glaubt, dass sich so das Wetter ändert
+a superstition of theirs
+	ein Aberglaube von ihm
 shade from the sun
 	Schatten vor der Sonne
 a quirk of theirs: {1}
@@ -12195,8 +12201,8 @@ Doing: {1}
 	Tut: {1}
 Doing: {1} (done; about to choose again)
 	Tut: {1} (fertig; wählt gleich neu)
-What changes the weather
-	Was das Wetter ändert
+Superstitions
+	Aberglaube
 stop the rain
 	der Regen aufhört
 make it rain
@@ -12213,6 +12219,30 @@ stop the snow
 	der Schneefall aufhört
 make it snow
 	es schneit
+bring the morning
+	es Morgen wird
+bring the night
+	es Nacht wird
+make the hand go away
+	die Hand verschwindet
+make the hand come
+	die Hand kommt
+make food turn up
+	Futter auftaucht
+bring a friend
+	ein Freund kommt
+make an enemy leave
+	ein Feind weggeht
+get well
+	es gesund wird
+stop hurting
+	der Schmerz aufhört
+feel less afraid
+	die Angst nachlässt
+feel less lonely
+	die Einsamkeit nachlässt
+To {1}: {2}.
+	Damit {1}: {2}.
 To {1}: {2} the {3}.
 	Damit {1}: {3} {2}.
 They wonder if it works.

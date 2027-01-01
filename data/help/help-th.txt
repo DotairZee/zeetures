@@ -940,18 +940,22 @@ Learning
 	**จาก​สัญชาตญาณ** ยีน​ให้การ​เดา​เบื้องต้น​แบบ​อ่อนๆ ซึ่ง​ประสบการณ์​จะ​ลบล้าง​ได้
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**จาก​ผลไม้** สิ่ง​มี​ชีวิต​เรียนรู้​ได้​ว่า​ผลไม้​ภูเขาไฟ​ช่วย​บรรเทา​ปวด และ​ผลไม้​เน่า​ทำให้​เจ็บ
-Ideas about the weather
-	ความ​เชื่อ​เรื่อง​สภาพ​อากาศ
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	สิ่ง​มี​ชีวิต​ที่​เจอ​ฝน พายุ คลื่น​ความ​ร้อน หรือ​หิมะ​จะ​รู้สึก​แย่​ลง และ​รู้สึก​ดี​ขึ้น​เมื่อ​มัน​ผ่าน​ไป นานๆ ครั้ง​จะ​มี​ตัว​หนึ่ง​คิด​ว่า​เป็น​เพราะ​สิ่ง​ที่​ตัวเอง​บังเอิญ​ทำ​อยู่​ก่อนหน้า​นั้น​พอดี: ดัน​ของเล่น​แล้ว​ฝน​ก็​หยุด ยิ่ง​ดูเหมือน​ได้​ผล​ก็​ยิ่ง​มั่นใจ และ​คราว​หน้าที่​อากาศ​แปรปรวน​ก็​จะ​ไป​ทำ​อีก ที่​จริง​แล้ว​ไม่​ว่า​ทำ​อะไร​ก็​เปลี่ยน​สภาพ​อากาศ​ไม่​ได้
+Superstitions
+	ความ​เชื่อ​โชค​ลาง
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	ใน​ปี 1948 นัก​จิตวิทยา B. F. Skinner ให้​อาหาร​นก​พิราบ​ตาม​เวลา​ที่​ตั้ง​ไว้ ไม่​ว่า​นก​จะ​ทำ​อะไร​อยู่​ก็​ตาม นก​ส่วน​ใหญ่​เริ่ม​ทำ​สิ่ง​ที่​กำลัง​ทำ​อยู่​ตอน​อาหาร​มา​ซ้ำ​แล้ว​ซ้ำ​อีก: ตัว​หนึ่ง​หมุน​ตัว​เป็น​วง อีก​ตัว​แกว่ง​หัว สิ่ง​มี​ชีวิต​ก็​เป็น​แบบ​นั้น​เหมือน​กัน เมื่อ​เกิด​เรื่อง​ดีๆ ก็​อาจ​คิด​ว่า​เป็น​เพราะ​สิ่ง​ที่​ตัวเอง​ทำ​อยู่​ก่อนหน้า​นั้น​พอดี: ดัน​ของเล่น​แล้ว​ฝน​ก็​หยุด ยิ่ง​ดูเหมือน​ได้​ผล​ก็​ยิ่ง​มั่นใจ และ​คราว​หน้าที่​อยาก​ให้​เกิด​ขึ้น​ก็​จะ​ไป​ทำ​อีก โดย​ทั่วไป​แล้ว สิ่ง​ที่​ทำ​ไม่​ได้​เกี่ยวข้อง​กัน​เลย
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**เชื่อ​เรื่อง​อะไร​ได้​บ้าง:** สภาพ​อากาศ​เปลี่ยน ถึง​ตอน​เช้า มี​อาหาร​โผล่​มา เพื่อน​แวะ​มา ศัตรู​จาก​ไป มือ​มา​หรือ​ไป หาย​ป่วย หรือ​ความ​เจ็บ​ปวด ความ​ตกใจ หรือ​ช่วง​เหงา​ผ่าน​พ้น​ไป
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**ทำ​อะไร​เพื่อ​สิ่ง​นั้น:** ดัน ดึง หรือ​หยุด​ของ​ประเภท​หนึ่ง บอก​ว่า​ต้องการ​อะไร อยู่​ไม่​สุข หรือ​เดิน​ไป​ทาง​ใด​ทาง​หนึ่ง
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**ความ​สงสัย:** ทุก​ครั้ง​ที่​ไม่​ได้​ผล ความ​เชื่อ​จะ​ลด​ลง​เล็กน้อย ตัว​ที่​ช่าง​สงสัย​บาง​ครั้ง​ก็​ลอง​ไม่​ทำ เพื่อ​ดู​ว่า​จะ​เกิด​อะไร​ขึ้น
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**ตัว​อื่น:** ตัว​ที่​เฝ้า​ดู​อยู่​อาจ​ลอง​ทำ​เอง​บ้าง และ​สิ่ง​มี​ชีวิต​ที่​ทำ​ด้วย​กัน​จะ​ยิ่ง​ผูกพัน​กัน ทั้ง​ครอบครัว​หรือ​ทั้ง​กลุ่ม​จึง​อาจ​มี​ความ​เคย​ชิน​เดียวกัน หรือ​อาจ​ไม่​มี​ตัว​ไหน​ทำ​เลย​ก็​ได้
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**ใคร​เชื่อ​ง่าย:** ตัว​ที่​ขี้​กลัว​และ​ตัว​ที่​เชื่อ​โชค​ลาง​เชื่อ​ง่าย​ที่สุด เรื่อง​นี้​อยู่​ใน​ยีน​ด้วย คือ​วิถี “เชื่อ​ลาง”
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	ความ​เชื่อ​จะ​เกี่ยว​กับ​อะไร​นั้น​ต่าง​กัน​ไป​ใน​ทุก​โลก หน้า ที่​เรียนรู้ ของ [[Mind Kit]] แสดง​ว่า​สิ่ง​มี​ชีวิต​เชื่อ​อะไร และ​มั่นใจ​แค่​ไหน
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	สิ่ง​ที่​จะ​เชื่อ​นั้น​ต่าง​กัน​ไป​ใน​ทุก​โลก หน้า ที่​เรียนรู้ ของ [[Mind Kit]] แสดง​ว่า​สิ่ง​มี​ชีวิต​เชื่อ​อะไร และ​มั่นใจ​แค่​ไหน
 Remembering places
 	การ​จำ​สถานที่
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2608,8 +2612,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	ทุก​อย่าง​ที่​เคย​ลอง แยก​ตาม​ชนิด: คาด​ว่า​แต่ละ​การ​กระทำ​จะ​ให้​อะไร เทียบ​กับ​ผล​ตาม​ปกติ สี​เขียว​คือ​ดี​กว่า สี​แดง​คือ​แย่​กว่า จุด​ยิ่งใหญ่​ยิ่ง​ทำ​บ่อย อาหาร ผลไม้ และ​เครื่อง​ดื่ม​มา​ก่อน แล้ว​ตาม​ด้วย​ชนิด​ที่​เกี่ยวข้อง​ด้วย​มาก​ที่สุด เลื่อน​ลง​เพื่อ​ดู​ที่​เหลือ ชื่อ​สี​ชมพู​ตอน​ท้าย​คือ​สิ่ง​มี​ชีวิต​ที่​รู้จัก​เป็น​ราย​ตัว วงแหวน​รอบ​จุด​คือ​ส่วน​ของ​คุณ​เอง: สี​เขียว​ถ้า​คุณ​จั๊กจี้​มัน​เพราะ​เรื่อง​นี้ สี​แดง​ถ้า​คุณ​ตบ​มัน
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	วางตัว​ชี้​บน​จุด​เพื่อ​ดู​เพิ่มเติม: สิ่ง​นั้น​บรรเทา​หรือ​เพิ่ม​ความ​ต้องการ​ใด และ​ถ้า​เรียนรู้​แล้ว จะ​บอก​ด้วย​ว่า​คาด​ว่า​จะ​เกิด​อะไร​เมื่อ​อีก​ฝ่าย​มี​พวก​มาก​กว่า เมื่อ​สูสี​กัน และ​เมื่อ​มี​เพื่อน​อยู่​ใกล้
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	เหนือ​ตาราง สำหรับ​ตัว​ที่​มี​ความ​เชื่อ​เรื่อง​สภาพ​อากาศ คือ **อะไร​เปลี่ยน​สภาพ​อากาศ**: บอก​ว่า​เชื่อ​ว่า​อะไร​ทำให้​เปลี่ยน มั่นใจ​แค่​ไหน และ​มี​ตัว​อื่น​ที่​คิด​แบบ​เดียวกัน​กี่​ตัว ดู [[How creatures learn and choose]]
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	เหนือ​ตาราง สำหรับ​ตัว​ที่​มี​ความ​เชื่อ​แบบ​นี้ คือ **ความ​เชื่อ​โชค​ลาง**: บอก​ว่า​เชื่อ​ว่า​อะไร​ทำให้​เกิด​อะไร มั่นใจ​แค่​ไหน และ​มี​ตัว​อื่น​ที่​คิด​แบบ​เดียวกัน​กี่​ตัว ดู [[How creatures learn and choose]]
 Genes
 	ยีน
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

@@ -940,18 +940,22 @@ Learning
 	**Vaistosta.** Geenit antavat heikkoja ensiarvauksia, jotka kokemus kumoaa.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Hedelmistä.** Olennot voivat oppia, että tulivuoren hedelmä lievittää kipua ja että mädäntynyt hedelmä satuttaa.
-Ideas about the weather
-	Uskomuksia säästä
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	Sateeseen, myrskyyn, helleaaltoon tai lumeen joutuneen olennon olo huononee, ja se paranee, kun sää hellittää. Silloin tällöin joku heistä päättelee, että syy oli se, mitä hän sattui juuri sitä ennen tekemään: hän työnsi lelua, ja sade lakkasi. Mitä useammin se näyttää toimivan, sitä varmempi hän on, ja kun sää taas kääntyy, hän menee tekemään saman uudelleen. Mikään, mitä he tekevät, ei muuta säätä.
+Superstitions
+	Taikauskomukset
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	Vuonna 1948 psykologi B. F. Skinner ruokki kyyhkysiä kellon mukaan, tekivätpä ne mitä tahansa. Useimmat alkoivat toistaa yhä uudelleen sitä, mitä olivat olleet tekemässä ruoan tullessa: yksi kiersi ympyrää, toinen heilutti päätään. Olennotkin ovat sellaisia. Kun jotain hyvää tapahtuu, he saattavat päätellä, että syy oli se, mitä he juuri sitä ennen tekivät: he työnsivät lelua, ja sade lakkasi. Mitä useammin se näyttää toimivan, sitä varmempia he ovat, ja kun he seuraavan kerran haluavat samaa, he menevät tekemään sen uudelleen. Yleensä heidän teoillaan ei ole asian kanssa mitään tekemistä.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Mitä se voi koskea:** sään muuttumista, aamun tuloa, ruoan löytymistä, ystävän käymistä, vihamiehen lähtöä, käden tuloa tai menoa, paranemista tai kivun, säikähdyksen tai yksinäisen hetken menemistä ohi.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**Mitä he tekevät sen eteen:** työntävät, vetävät tai pysäyttävät tietynlaisia asioita, kertovat, mitä tarvitsevat, puuhailevat tai kävelevät tiettyyn suuntaan.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Epäily:** joka kerta, kun se ei toimi, he uskovat siihen vähän vähemmän. Uteliaat jättävät sen joskus tekemättä nähdäkseen, mitä tapahtuu.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Muut:** katselijat saattavat kokeilla samaa itse, ja olennot, jotka tekevät sitä yhdessä, kiintyvät toisiinsa. Niinpä perheelle tai koko yhdyskunnalle voi syntyä yhteinen tapa, tai sitten ei kenellekään.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Kuka siihen taipuu:** kaikkein eniten arat ja taikauskoiset. Se on myös geeneissä, tapana ”Näkee enteitä”.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	Uskomusten aiheet ovat joka maailmassa erilaiset. [[Mind Kit|Mielipakin]] Opittu-sivu luettelee, mihin olento uskoo ja kuinka varma hän siitä on.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Se, mihin he alkavat uskoa, on joka maailmassa erilaista. [[Mind Kit|Mielipakin]] Opittu-sivu luettelee, mihin olento uskoo ja kuinka varma hän siitä on.
 Remembering places
 	Paikkojen muistaminen
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2608,8 +2612,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Kaikki, mitä hän on kokeillut, lajeittain: mitä hän odottaa kultakin toiminnolta verrattuna sen tavalliseen tulokseen. Vihreä on parempi ja punainen huonompi; mitä suurempi piste, sitä useammin hän on tehnyt sen. Ruoka, hedelmät ja juoma ovat ensin, sitten lajit, joiden kanssa hän on ollut eniten tekemisissä; loput näet vierittämällä alas. Lopussa vaaleanpunaisella olevat nimet ovat olentoja, jotka hän tuntee yksitellen. Rengas pisteen ympärillä on sinun osuutesi: vihreä, jos olet kutittanut häntä siitä, punainen, jos olet läpsäyttänyt.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Pidä osoitinta pisteen päällä, niin näet lisää: mitä tarpeita se helpottaa tai lisää ja, jos hän on oppinut sen, mitä hän odottaa alivoimaisena, tasaväkisenä ja ystäviä lähellä.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Jos olennolla on uskomuksia säästä, taulukon yläpuolella on **Mikä muuttaa säätä**: minkä hän uskoo siihen vaikuttavan, kuinka varma hän on ja kuinka moni muu on samaa mieltä. Katso [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Jos olennolla on niitä, taulukon yläpuolella on **Taikauskomukset**: minkä hän uskoo saavan jotain aikaan, kuinka varma hän on ja kuinka moni muu on samaa mieltä. Katso [[How creatures learn and choose]].
 Genes
 	Geenit
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

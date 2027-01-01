@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Vissa varelser tror att himlen lyssnar.
 Common Knowledge
 	Det vet väl alla
-Five creatures believe that the same thing changes the weather.
-	Fem varelser tror att samma sak ändrar vädret.
-What one thinks of the sky, others may come to think.
-	Det en tror om himlen kan andra också börja tro.
+Five creatures share the same superstition.
+	Fem varelser delar samma vidskepelse.
+What one believes, others may come to believe.
+	Det en tror på kan andra också börja tro på.
+Pigeon Logic
+	Duvlogik
+A creature does something because they believe that it makes something good happen.
+	En varelse gör något för att den tror att det får något bra att hända.
+It worked once. Surely it will work again.
+	Det fungerade en gång. Då fungerar det säkert igen.
 A Moment's Peace
 	En stunds frid
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Lär sig vad som går bra med vänner i närheten och vad som går illa i underläge.
 Sees signs
 	Ser järtecken
-Thinks that what they did just before the weather got better is what did it.
-	Tror att vädret blev bättre av det den gjorde precis innan.
+Thinks that what they did just before something good happened is what did it.
+	Tror att något bra hände på grund av det den gjorde precis innan.
 Open to other kinds
 	Öppen för andra sorter
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11911,8 +11917,8 @@ go to nurse {1}
 	gå och amma {1}
 go where a quirk leads them
 	gå dit en egenhet leder den
-go to do what they think changes the weather
-	gå och göra det den tror ändrar vädret
+go where a superstition leads them
+	gå dit vidskepelsen leder den
 go back to the water
 	gå tillbaka till vattnet
 go to something that eases pain
@@ -12025,8 +12031,8 @@ joining in with {1}
 	hakar på {1}
 to nurse
 	för att ammas
-they think it will change the weather
-	den tror att det ändrar vädret
+a superstition of theirs
+	något den är vidskeplig med
 shade from the sun
 	skugga från solen
 a quirk of theirs: {1}
@@ -12195,8 +12201,8 @@ Doing: {1}
 	Gör: {1}
 Doing: {1} (done; about to choose again)
 	Gör: {1} (klart; ska snart välja igen)
-What changes the weather
-	Vad som ändrar vädret
+Superstitions
+	Vidskepelse
 stop the rain
 	få regnet att sluta
 make it rain
@@ -12213,6 +12219,30 @@ stop the snow
 	få snöandet att sluta
 make it snow
 	få det att snöa
+bring the morning
+	få morgonen att komma
+bring the night
+	få natten att komma
+make the hand go away
+	få handen att försvinna
+make the hand come
+	få handen att komma
+make food turn up
+	få mat att dyka upp
+bring a friend
+	få en vän att komma
+make an enemy leave
+	få en fiende att gå sin väg
+get well
+	bli frisk
+stop hurting
+	få det att sluta göra ont
+feel less afraid
+	känna sig mindre rädd
+feel less lonely
+	känna sig mindre ensam
+To {1}: {2}.
+	För att {1}: {2}.
 To {1}: {2} the {3}.
 	För att {1}: {2} {3}.
 They wonder if it works.
