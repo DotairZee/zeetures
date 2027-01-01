@@ -43,11 +43,12 @@ std::vector<std::string> fitted(std::vector<std::string> w) {
 	return w;
 }
 
-// a list from before "fly" and "swim" were words (NewVerbs.h): in its own
+// a list from before "fly", "swim", and the languages' missing "message"
+// were filled in (NewVerbs.h): in its own
 // language, if it is one of the presets as it stands
 void fillNewVerbs(std::vector<std::string>& w) {
 	auto blank = [&](int k) { return w.size() > (size_t)k && w[k].find_first_not_of(' ') == std::string::npos; };
-	if (!blank(NewVerbs::FLY) && !blank(NewVerbs::SWIM))
+	if (!blank(NewVerbs::FLY) && !blank(NewVerbs::SWIM) && !blank(NewVerbs::MESSAGE))
 		return;
 	const auto def = defaultWords();
 	auto alike = [&](const std::vector<std::string>& o) {
@@ -63,7 +64,7 @@ void fillNewVerbs(std::vector<std::string>& w) {
 				from = &p.words;
 				break;
 			}
-	for (int k : {NewVerbs::FLY, NewVerbs::SWIM})
+	for (int k : {NewVerbs::FLY, NewVerbs::SWIM, NewVerbs::MESSAGE})
 		if (blank(k) && from->size() > (size_t)k)
 			w[k] = (*from)[k];
 }
