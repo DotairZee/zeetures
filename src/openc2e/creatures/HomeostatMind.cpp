@@ -7467,7 +7467,7 @@ class HomeostatMind : public CreatureMind {
 		return kinds[k];
 	}
 	static bool canBeGood(int change) { return change % 2 ? happening(change / 2).goodComing : happening(change / 2).goodGoing; }
-	static constexpr bool actOfItsOwn(int decision) { return decision == 8 || decision == 10 || decision == 11; } // (with no thing: says something, walks west or east)
+	static constexpr bool actOfItsOwn(int decision) { return decision == 24 || decision == 16 || decision == 10 || decision == 11; } // (with no thing: says what it needs, fidgets, walks west or east)
 	struct Rite {
 		float belief = 0; // 0-1
 		int tries = 0, worked = 0;
@@ -7723,6 +7723,8 @@ class HomeostatMind : public CreatureMind {
 	// it has finished doing something: to a thing (not to a creature or the
 	// hand), or by itself (category -1)
 	void didUnderSky(const MindPerception& p, int category, int decision) {
+		if (category == -1 && (decision == 26 || decision == 27))
+			decision -= 16; // (the other way of walking west, or east)
 		const bool byItself = category == -1 && actOfItsOwn(decision);
 		if (p.signSense <= 0.0f || ritesOff() || (!byItself && (category < 2 || category > 35 || decision < 1 || decision > 3)) || (byItself && onlyWeather()))
 			return;
@@ -7795,11 +7797,15 @@ class HomeostatMind : public CreatureMind {
 	void addRites(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, bool canWest, bool canEast, std::vector<Candidate>& out) {
 		if (p.signSense <= 0.0f || ritesOff() || p.carried || p.riding || p.attentionOnHand || (riteDoneAt && p.tick - riteDoneAt < (unsigned int)prm.riteRest))
 			return;
-		const float presses = std::max({d[HUNGER], d[PAIN], d[THIRST], d[SUFFOCATE], d[SLEEPY] - 0.1f, d[TIRED] - 0.1f});
-		const float room = std::clamp((0.8f - presses) / 0.35f, 0.0f, 1.0f);
+		// (the very need it does this for stands less in its way, but one that
+		// has grown dire does: nobody starves over it)
+		auto room = [&](int which) {
+			const float hunger = which == FOOD_ABOUT ? 0.75f * d[HUNGER] : d[HUNGER], pain = which == HURTING ? 0.75f * d[PAIN] : d[PAIN];
+			return std::clamp((0.8f - std::max({hunger, pain, d[THIRST], d[SUFFOCATE], d[SLEEPY] - 0.1f, d[TIRED] - 0.1f})) / 0.35f, 0.0f, 1.0f);
+		};
 		for (auto& [key, r] : rites) {
 			const int category = key % RITE_SKY / 64 - 1, decision = key % 64;
-			const float want = prm.riteWant * (key / RITE_SKY / 2 < SKIES ? 1.0f : prm.happenWant) * r.belief * room * skyWant[key / RITE_SKY];
+			const float want = prm.riteWant * (key / RITE_SKY / 2 < SKIES ? 1.0f : prm.happenWant) * r.belief * room(key / RITE_SKY / 2) * skyWant[key / RITE_SKY];
 			if (key == doubted || r.belief < prm.riteAct || want < prm.seekMinWant)
 				continue;
 			if (category < 0) {

@@ -282,12 +282,12 @@ TEST(mindRites, whatDoesItNoGoodIsNoSign) {
 
 TEST(mindRites, savedAndBackWithWhatItDoesByItself) {
 	Boxed c("SKI5");
-	c.mind->loadState("rite 13 -1 8 0.6 1 1 0\nrite 13 -1 12 0.6 1 1 0\nsky 3 2 0 0 0 -0.3 0\n"); // (food comes: says something; eating is no such act; a sky of an older save)
+	c.mind->loadState("rite 13 -1 24 0.6 1 1 0\nrite 13 -1 12 0.6 1 1 0\nsky 3 2 0 0 0 -0.3 0\n"); // (food comes: says something; eating is no such act; a sky of an older save)
 	const auto b = c.mind->beliefs();
 	ASSERT_EQ(b.size(), 1u);
 	EXPECT_EQ(b[0].happening, FOOD);
 	EXPECT_EQ(b[0].category, -1);
-	EXPECT_EQ(b[0].decision, 8);
+	EXPECT_EQ(b[0].decision, 24);
 	Boxed back("SKI5");
 	back.mind->loadState(c.mind->saveState());
 	EXPECT_EQ(back.mind->beliefs().size(), 1u);

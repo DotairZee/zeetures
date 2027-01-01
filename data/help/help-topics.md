@@ -659,7 +659,7 @@ Then they pick, usually the best. The [[Mind Kit]]'s Choosing page shows all of 
 In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
 
 - **What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
-- **What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+- **What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
 
 - **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 - **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
