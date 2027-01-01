@@ -502,7 +502,8 @@ To whatIs(oldCreature* c, Agent* other) {
 // (even if there are more hurdles to get there)".) Between kinds it takes
 // longer, by how readily it takes to other kinds (Nature.h, OPEN_KINDS).
 const unsigned int PEACE = 1200; // world ticks since it was last hurt by it (2 minutes)
-const float PEACE_MENDS = 0.004f, PEACE_LIKES = 0.0015f, PEACE_MOST = 0.45f;
+const float PEACE_MENDS = 0.004f, PEACE_LIKES = 0.003f, PEACE_MOST = 0.45f;
+const float PEACE_KNOWN = 0.15f; // met for some minutes in all (fond after an hour or so in one place)
 static void inPeace(oldCreature* c, Bond& b, bool otherKind, unsigned int now) {
 	if (b.lastHarm && now - b.lastHarm < PEACE)
 		return;
@@ -510,7 +511,7 @@ static void inPeace(oldCreature* c, Bond& b, bool otherKind, unsigned int now) {
 	if (b.affinity < 0) {
 		if (!Quirks::has(c, Quirks::GRUDGE))
 			b.affinity *= 1 - PEACE_MENDS * open * Temperaments::learningFactor(c->temperament, Temperaments::LEARN_FORGIVING);
-	} else if (otherKind && b.familiarity > 0.3f && b.affinity < PEACE_MOST && b.fear < 0.2f)
+	} else if (otherKind && b.familiarity > PEACE_KNOWN && b.affinity < PEACE_MOST && b.fear < 0.2f)
 		b.affinity += PEACE_LIKES * open * c->temperament.factor(SOCIABILITY, 0.3f) * (1 - b.affinity / PEACE_MOST);
 }
 
