@@ -1,4 +1,4 @@
-// The Hive-Mind Ettins (creatures/HiveQueen.h): whose genes make them one of
+// The Hivemind Ettins (creatures/HiveQueen.h): whose genes make them one of
 // a hive, and that their rules read. Genomes made here, in the shape theirs is.
 #include "common/io/SpanReader.h"
 #include "creatures/Collective.h"

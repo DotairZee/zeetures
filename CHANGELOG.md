@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1708 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1748 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.112.0](#version-01120): 40 commits, 31 December 2026 to 1 January 2027
 - [0.111.0](#version-01110): 9 commits, 31 December 2026
 - [0.110.0](#version-01100): 78 commits, 30 December 2026 to 31 December 2026
 - [0.109.3](#version-01093): 5 commits, 30 December 2026
@@ -242,6 +243,373 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.112.0
+
+Albia has never looked like this: snow settles on ledges, roofs, ropes, and branches, leaves turn in autumn, sunlight plays through the seas, lava and lamps glow, and zooming in is sharper (each has a box in Preferences > Display). Creatures have a richer social life, too. Friends crowd them less than strangers, they can take sides in a fight, and norns, grendels, and ettins who live together in peace may slowly grow fond of each other. They can also become superstitious: if food turns up just as one of them pushes a toy, they may decide that the toy did it, and others may copy them. The Mind Kit lists what they believe. Mates hold hands and share a heart, and every sign over creatures' heads can be turned off in Preferences. Also new: eight achievements, clips of up to two minutes, and the missing word for "message" in Spanish, German, and Italian. Thank you for the ideas on Discord that started much of this!
+
+### 1 January 2027
+
+#### Version 0.112.0
+
+[`958dbed0`](https://github.com/DotairZee/zeetures/commit/958dbed0dc3c71cac971af81c75cbf7b26fd0ea3)
+
+#### Merge branch 'creature-mind' into shaders
+
+[`18a1e67e`](https://github.com/DotairZee/zeetures/commit/18a1e67e74f483adf1b451d640b0ecae688efdd7)
+
+#### Every copy of the game has the map of where snow settles
+
+[`a97d1b76`](https://github.com/DotairZee/zeetures/commit/a97d1b76815fc831710deae61aa9dba4c506baee)
+
+The map (zeetures-art/snow/eden.png, 1.6 MB) now comes with the program, so
+snow settles on ledges, slopes, roofs, and boughs in every player's Creatures
+2 world. It says how soon snow lies at each spot, how bright it is there, and
+how far off, worked out from the world's painting by art/snow_map.py; it holds
+none of the painting's colors. Its outline of the distant mountain now follows
+the painted edge.
+
+- A world with another painting of the same size does not get this one's snow:
+  the background is compared with the one the map was made for.
+- With the map missing or damaged, snow lies along the ground as before, and
+  the tick for it is hidden.
+- A paragraph in the Help, and the texts in all 24 languages.
+- GetPixelColor reads 24-bit RGB pictures, too.
+
+#### Merge creature-mind into shared-superstition
+
+[`b2b7c072`](https://github.com/DotairZee/zeetures/commit/b2b7c07226edf540d0ea356ef067b5544dd72669)
+
+#### Discord announcements can show pictures of what is new
+
+[`7a3fe86c`](https://github.com/DotairZee/zeetures/commit/7a3fe86ca56dc0c8623433e597ed442c0b32a457)
+
+Up to ten pictures or short clips go under the message, each captioned by
+its file name. They are handed to the release workflow in a draft release
+that only the owner can see, and deleted once posted, so screenshots of the
+game stay out of the repository and the downloads. If Discord refuses them,
+the message goes out without.
+
+#### A test of what a creature makes of the hand coming
+
+[`84d19ac5`](https://github.com/DotairZee/zeetures/commit/84d19ac5d278b94bda473c7318ca50075ae78c2f)
+
+#### Superstitions: speaking and fidgeting count, and hunger allows for it
+
+[`144055bd`](https://github.com/DotairZee/zeetures/commit/144055bd3f1c86312d70db7fa806f0aaa331f344)
+
+- What a creature says by itself, and its fidgets, can get the credit too.
+- A hungry creature may do what it thinks brings food, but not once its
+  hunger is dire.
+
+#### Superstitions in all 24 languages
+
+[`6a5da61e`](https://github.com/DotairZee/zeetures/commit/6a5da61efe3e93973b8dbede67e5bf7992c51726)
+
+- Two lines of the Mind Kit no longer speak only of the weather.
+
+#### Merge creature-mind (the shaders) into shared-superstition
+
+[`f1fc0b1a`](https://github.com/DotairZee/zeetures/commit/f1fc0b1a9090a05d4da9177761a48751e84f506c)
+
+#### Creatures form superstitions about anything good that happens
+
+[`618bc1a4`](https://github.com/DotairZee/zeetures/commit/618bc1a469a55dc6647afbda314679439fef8071)
+
+- After B. F. Skinner's pigeons: food turning up, a friend coming by, an enemy
+  leaving, getting well, the hand, the morning, or a pain, a fright, or a
+  lonely spell passing, as well as the weather.
+- They credit what they were just doing: using a kind of thing, saying what
+  they need, or walking one way.
+- The Mind Kit lists them as Superstitions. A new achievement: Pigeon Logic.
+
+#### Merge creature-mind into shaders
+
+[`ea1faeb2`](https://github.com/DotairZee/zeetures/commit/ea1faeb2dc4c8215f1234122864a79a6b79afd95)
+
+#### Snow settles by slope, behind railings and ropes
+
+[`4c69657e`](https://github.com/DotairZee/zeetures/commit/4c69657e806ab85183456371ccf2264127fcd8bd)
+
+With a map of where snow can lie on the background, snow builds up on
+ledges, slopes, roofs, boughs, and plants as it falls, deeper as the spell
+goes on, and melts away afterwards. It takes the light and a little of the
+color of what it lies on, and is duller the farther off that is painted.
+On floors it lies behind railing posts, hanging ropes, and everything that
+stands there, no longer across them.
+
+- The map is a picture, zeetures-art/snow/eden.png: how deep the snow must
+  be before it lies at each pixel, how bright it is there and how far off,
+  and how far out in the snow a place is, for the objects standing in it.
+  None comes with the game yet: without one, the new tick ("Snow settles
+  where it would", with the other picture effects) is not shown and snow
+  lies along the ground as before. OPENC2E_SNOW_MAP=file tries one, and
+  OPENC2E_DUMP_SNOW_PLACES=file writes what one is made from.
+- leaves.frag is now seasons.frag, and does both leaves and snow. Waterfalls
+  and other moving pieces of the painting take the painting's own snow.
+
+#### Ideas about the weather come more readily
+
+[`d0972c0d`](https://github.com/DotairZee/zeetures/commit/d0972c0ddcead853a441f0c48edc0b8f0c1faaab)
+
+- A smaller relief will do, and it may come up to two minutes after what they
+  did. In stormy test worlds 10 to 14% of creatures had such an idea, up from
+  3 to 7%.
+
+#### Creatures of different kinds grow fond of each other within their lives
+
+[`a7172d5b`](https://github.com/DotairZee/zeetures/commit/a7172d5bcf84f1234ab6023450328c8cdc98dc47)
+
+- Living side by side in peace for an hour or so is enough to like one
+  another. It began too late, and went too slowly, to be seen before.
+
+#### Hivemind Ettins wear the honeycomb cell, in a green of their own
+
+[`c3934f7b`](https://github.com/DotairZee/zeetures/commit/c3934f7b3b9d5f361ff88533f8dcfbe135742356)
+
+- No other hive gets that green. They count toward Hive of Activity and
+  Rival Hives, too.
+
+#### The new texts in all 24 languages, and the research behind the groups
+
+[`d8df6fe5`](https://github.com/DotairZee/zeetures/commit/d8df6fe5129b6882dcaa61b145e3cf455d04a426)
+
+- Hearts, signs, groups, ideas about the weather, picture effects, and their
+  Help.
+
+#### Every sign over creatures comes from one list, and has its box in Preferences
+
+[`bbd39595`](https://github.com/DotairZee/zeetures/commit/bbd39595b1f23bf51fd2044f8655fa9a2a70b781)
+
+- The Hiveminds box is there once an installed breed has a hivemind, or a
+  creature in the world is in one.
+- A sign added later gets its box by being on the list (HeadSigns.cpp).
+- Help: what the Mind Kit shows of sides and the weather, and where.
+
+#### Merge branch 'creature-mind' into shared-superstition
+
+[`aa913763`](https://github.com/DotairZee/zeetures/commit/aa913763fd4d39fb3466b06b95b60d5e2d4ee140)
+
+#### Company, sides, friends of another kind, and ideas about the weather
+
+[`461c2224`](https://github.com/DotairZee/zeetures/commit/461c222488eb3af54a0a5cb58bfad2d94ea31f35)
+
+- Friends crowd a creature half as much as strangers, and those it dislikes or
+  fears twice as much; a friend's company eases loneliness most.
+- With someone they dislike near, the hot-tempered are likelier to hit, and the
+  even-tempered to walk away.
+- When a friend hits somebody, a creature may join in. One with no friends
+  about is an easier mark.
+- A dislike slowly wears off in peace, unless they hold grudges. Norns,
+  grendels, and ettins can slowly grow fond of one another, by a new way in the
+  genes, "Open to other kinds".
+- When rain, a storm, a heatwave, or snow ends, a creature may put it down to
+  what it was just doing, and do it again next time. Others may copy it. How
+  readily is in the genes, too: "Sees signs". The Mind Kit lists what they
+  believe.
+- Seven new achievements, and the Help on all of it.
+
+#### Preferences: signs over creatures on or off, all at once or each kind
+
+[`d2a69ee5`](https://github.com/DotairZee/zeetures/commit/d2a69ee5e51b6d42c9a0f5ec75217fda52303ab6)
+
+- "Signs over creatures" shows or hides them all; under it, "Hiveminds" and
+  "Mating hearts" have a box each. All are on unless unticked.
+
+#### "Hivemind" is one word everywhere
+
+[`bb5e8df6`](https://github.com/DotairZee/zeetures/commit/bb5e8df6ea016725ca574c4f04b462760405eb93)
+
+- In the game, the Help, every language, the comments, and the changelog.
+
+#### A heart over two creatures that have just mated
+
+[`cc667164`](https://github.com/DotairZee/zeetures/commit/cc667164633e2dd3f5be7a5227e5dbc5a27acf60)
+
+- For three seconds: it pops in over each one's head, where a hivemind's
+  sign sits, and bursts into five little hearts.
+- Two heads close together have their hearts side by side, and they are drawn
+  over thought bubbles.
+
+#### Picture effects stay off when there is no screen
+
+[`4b41d054`](https://github.com/DotairZee/zeetures/commit/4b41d0542fe1641cf094c5c26f56b654c770d81d)
+
+Hidden test runs on a computer with an NVIDIA card crashed in its driver the
+first time in each new home. OPENC2E_OFFSCREEN_EFFECTS=1 starts the effects
+there anyway, for pictures.
+
+#### A kissing creature keeps its far hand to itself
+
+[`d8a26e7c`](https://github.com/DotairZee/zeetures/commit/d8a26e7c5f88dfbce7c3d91d262cbaa6949a9a5a)
+
+- While a creature kisses another, and while mates hold hands, the arm on
+  the far side hangs at its own side. Drawn in front, it used to lie over
+  the one being kissed.
+
+#### A German word is not in the list of English texts
+
+[`023f8b9c`](https://github.com/DotairZee/zeetures/commit/023f8b9c6dfd3970c314edc8dd7876fcdf7fe010)
+
+#### The list of texts to translate is brought up to date
+
+[`f960e988`](https://github.com/DotairZee/zeetures/commit/f960e988dc8e6f0ab07017c2ae7bca095563806e)
+
+#### Merge creature-mind into shaders
+
+[`1530cbb1`](https://github.com/DotairZee/zeetures/commit/1530cbb12042fb8fcfbdb2b1f163078da09d461b)
+
+#### Mates hold hands while they mate, and a little after
+
+[`09e9dc19`](https://github.com/DotairZee/zeetures/commit/09e9dc190c481e288d64ab1cd6e6ae6992750832)
+
+- Two who mate turn to face each other and join hands; where the hands do
+  not reach, one takes a small step in, and steps back to arm's length after
+  the kiss.
+- They hold on for four seconds afterwards, up to fifteen the fonder they
+  are, and a fond pair may then walk off hand in hand.
+- Neither begins anything else till the kiss is over.
+- "Creatures hold hands" in the Preferences turns this off too.
+
+#### Ice stills the light in the water
+
+[`adbfd283`](https://github.com/DotairZee/zeetures/commit/adbfd28307be32efd1d37a82933700b9744f88e3)
+
+As the cold snap's frost gathers, the rays go and the ripples dim and slow.
+
+#### The word "message" is filled in for Spanish, German, and Italian
+
+[`19726827`](https://github.com/DotairZee/zeetures/commit/19726827043dce66076a46c4df33a705dbb855a8)
+
+- The game left it blank in those three languages: now "mensaje",
+  "Nachricht", and "messaggio" (found by late).
+- Worlds that already use those words get it too; a word of the player's own
+  in its place stays.
+
+#### The weather reaches the light in the water
+
+[`c5514141`](https://github.com/DotairZee/zeetures/commit/c5514141569660c8f6b06ce14f1c090f423040c6)
+
+- Clouds hide its rays and dim its ripples, rain rings the surface, a
+  thunderstorm or a windstorm breaks the light up and hurries it, fog and
+  snow make it faint and slow, and a heatwave makes it bright and lazy. It
+  comes and goes with the spell.
+- Pools indoors, which meet the sky nowhere, get neither sun nor rain.
+- The east sea's depth counts from its painted surface all along: part of
+  it counted from 38 px above.
+
+#### Water light follows the day, its frame rate, and a sharper zoom
+
+[`73a5c091`](https://github.com/DotairZee/zeetures/commit/73a5c0915d1bdc83d3d70d4d4e5b7e3af5735045)
+
+- The light in the water follows the sun: rosy and slanting from the east
+  at dawn, white and steep at midday, amber from the west at dusk, and
+  faint and silver by moonlight. It fades from one to the next as the sky
+  does.
+- File &gt; Preferences &gt; Display has a Water light frame rate, with the
+  weather's own choices (30 a second unless changed). The shimmer of hot
+  air, which moved every frame, keeps to the Weather frame rate.
+- Sharper when zoomed in (Preferences &gt; Display &gt; Picture effects): at
+  150%, 200% and 300% the world is enlarged by a Catmull-Rom curve and
+  sharpened by AMD's CAS (MIT; notice in the shader and AUTHORS), leaving
+  the art's faint dither alone. Chosen over FSR 1, which cost twice as
+  much: 0.9 ms against 1.7 a frame at 3840x2160 on a laptop.
+- The leaves are found on several cores (160 ms to 85), and the picture is
+  made ready for that off the main thread, so a world opens without the
+  120-200 ms wait it had.
+
+#### Picture effects: leaves that turn, light in the water, and a glow
+
+[`60d45582`](https://github.com/DotairZee/zeetures/commit/60d4558275156d917f257eefa89adf52b6275cd7)
+
+Effects the graphics card makes, each with a tick in File &gt; Preferences &gt;
+Display &gt; Picture effects: leaves turn gold, orange and russet over the
+first days of autumn and stay brown until spring; sunlight plays through
+the seas; lava, flames and lamps spill a soft glow. They replace the
+trial's shaders, and its snow, sharp zoom and other looks are taken out.
+
+- The game's window uses SDL's GPU renderer when any effect is on. The
+  shaders are compiled in for Vulkan, Direct3D 12 and Metal (shaders/
+  build.py makes compiled.h). Where that renderer cannot start, or the
+  program ended while starting it last time, the game is drawn as before.
+- The background's map (water, outdoors, leaves) is worked out from the
+  player's own copy when a world opens, at half its size.
+- The glow is made on small copies of the picture, not with 48 reads a
+  pixel: all three effects together cost less than it did alone.
+- An achievement, The Turn of the Leaf; Help describes the effects.
+- Developer aids: OPENC2E_AUTUMN, OPENC2E_RENDERER, OPENC2E_FRAME_TIME,
+  OPENC2E_HIDDEN_WINDOW.
+
+#### Snow on distant trees, and light from the sea's painted surface
+
+[`887df466`](https://github.com/DotairZee/zeetures/commit/887df466f1c5be727bb05800eb09cb4e031769db)
+
+Snow in the background was drawn only where falling snow cannot pass, which
+left out everything painted in the distance (the weather falls in front of
+it). What stands against the traced sky now takes snow too, and the great
+tree's branch is no longer taken for a waterfall. The water's light starts at
+the painted surface: the east sea's rooms start 40 px under it.
+
+#### Struck back when outnumbered, a creature thinks twice
+
+[`a37f8c9f`](https://github.com/DotairZee/zeetures/commit/a37f8c9f743a7588da79b0de5f169cf68818379f)
+
+- For a minute or two after a blow from the group it was hitting, it is less
+  inclined to hit while outnumbered. Its "Reads the room" gene sets how much.
+- The Mind Kit says so: "they are outnumbered, and were hit back".
+
+#### Seasons, water light, glow
+
+[`1f5310ff`](https://github.com/DotairZee/zeetures/commit/1f5310ffc27691914b3d2bac689d658a2b78d87a)
+
+An experiment for the shaders idea from Discord. In developer builds only,
+OPENC2E_SHADER, OPENC2E_SHADER_SNOW and OPENC2E_SHADER_AUTUMN ask SDL for its
+GPU renderer and draw the world through two small fragment shaders, with a map
+of the background beside them (water, open sky, outdoors, leaves). Without
+those settings nothing changes, and where the GPU renderer cannot start the
+usual one is used. Only Vulkan shaders are made so far.
+
+OPENC2E_SHARP_ZOOM tries SDL's own pixel-art scaling, which needs no shader.
+
+#### Picture tour: a step that rests the pointer at a place
+
+[`fffa5da6`](https://github.com/DotairZee/zeetures/commit/fffa5da646cbb2382201aefa50ef5285088d71c2)
+
+#### Creatures learn about sides by watching, too
+
+[`66e6242d`](https://github.com/DotairZee/zeetures/commit/66e6242decbb67e9a694f1329452b8f98db1a73f)
+
+- A creature that sees another hit someone takes in how it went for when
+  one is outnumbered, even, or backed, and so for a blow that came back. The
+  young learn most from it, and most from their own family.
+- The Mind Kit's Learned tab says when it has only seen it in others.
+
+#### Creatures learn by who is on their side
+
+[`60c69d40`](https://github.com/DotairZee/zeetures/commit/60c69d40a83261004dccb3b516fa83f17e3a62a5)
+
+- What comes of an act on another creature is remembered apart for when it
+  is outnumbered, even, and backed by friends. Nothing is known from birth.
+- A blow from the creature it hit, or from one that stood by, within a few
+  seconds counts against the hit, not against what it is doing by then.
+- A gene of its own, in every kind ("Reads the room"), with its setting in
+  the Breed Builder; creatures of older worlds have it at the usual strength.
+- The Mind Kit says when a creature is outnumbered or has friends by it, and
+  how each act went by the numbers.
+
+From an idea by a player, Hex.
+
+### 31 December 2026
+
+#### Record a Clip runs for up to two minutes
+
+[`76b7dd0d`](https://github.com/DotairZee/zeetures/commit/76b7dd0d6f6640885faf9a97bb4efdfed50e6cfc)
+
+- It stopped by itself after one. A long or busy clip is still made smaller
+  until it fits under 9.5 MB.
+- A view that changes all the time keeps fewer pictures the longer it goes
+  on, so that two minutes of it stay within the recorder's memory.
+- The window and the help say so, in all 24 languages.
 
 ## Version 0.111.0
 
@@ -2740,7 +3108,7 @@ New achievement: One of Each.
 
 [`d0124450`](https://github.com/DotairZee/zeetures/commit/d0124450669a28d5b91b3800e3e48af8057abcd7)
 
-Hopping, signs over hive minds, species that interbreed, and the game
+Hopping, signs over hiveminds, species that interbreed, and the game
 opening on the monitor it was closed on. The README lists hopping and
 interbreeding.
 
@@ -2949,11 +3317,11 @@ Private work: the builders branch is never pushed until the owner says.
 
 ## Version 0.96.0
 
-Creatures can hop: little hops, frog leaps, kangaroo bounds, or a mix, for one creature or a whole breed, passed on to their young like flight (off until ticked in Preferences > World). A honeycomb cell floats over everyone who shares a hive mind, in the hive's own colour, so it can be seen to spread. Norns, grendels, and ettins can interbreed, in whichever pairs Preferences > World allows. The game opens on the monitor it was closed on. All four were requested by Bunni. "Special Delivery" can now be earned.
+Creatures can hop: little hops, frog leaps, kangaroo bounds, or a mix, for one creature or a whole breed, passed on to their young like flight (off until ticked in Preferences > World). A honeycomb cell floats over everyone who shares a hivemind, in the hive's own colour, so it can be seen to spread. Norns, grendels, and ettins can interbreed, in whichever pairs Preferences > World allows. The game opens on the monitor it was closed on. All four were requested by Bunni. "Special Delivery" can now be earned.
 
 ### 24 December 2026
 
-#### A sign over the members of a hive mind
+#### A sign over the members of a hivemind
 
 [`97b75901`](https://github.com/DotairZee/zeetures/commit/97b7590170586ffa012827925ab792a6dfce3dce)
 
@@ -2961,7 +3329,7 @@ A honeycomb cell floats over the head of everyone who shares a hive
 mind, in a color of the hive's own, kept with the world. It grows in as
 a creature joins, and brightens as a lesson passes: first over the one
 who learned it, then over each who hears of it. Preferences &gt; Creatures
-&gt; "Signs over hive minds" hides them. Two achievements, and it is in
+&gt; "Signs over hiveminds" hides them. Two achievements, and it is in
 Help and the tips.
 
 #### Creatures can hop
@@ -3247,7 +3615,7 @@ A script that fails in any other way, out of memory included, now ends by
 itself and is written in the log, and the game goes on.
 
 A mutation that made a brain lobe larger than 1024 cells no longer makes it
-65536: it keeps the size its gene says. The Hive-Mind Ettins' concept lobe,
+65536: it keeps the size its gene says. The Hivemind Ettins' concept lobe,
 of 990, is a small step from that.
 
 #### Version 0.95.1
@@ -3256,7 +3624,7 @@ of 990, is a small step from that.
 
 ## Version 0.95.1
 
-Creatures' colour genes tint them the right way round: Hive-Mind Ettin queens are pink and Borg Norns green, and some other creatures' colours change too. The queens have forest green eyes, and their heads no longer come off their necks when they look up. In Old Albia the shower cools creatures instead of heating them, and dropped lemons no longer vanish behind plants and machines (both faults found by LibreCreatures, h4rm0n1c and anon569).
+Creatures' colour genes tint them the right way round: Hivemind Ettin queens are pink and Borg Norns green, and some other creatures' colours change too. The queens have forest green eyes, and their heads no longer come off their necks when they look up. In Old Albia the shower cools creatures instead of heating them, and dropped lemons no longer vanish behind plants and machines (both faults found by LibreCreatures, h4rm0n1c and anon569).
 
 ### 24 December 2026
 
@@ -3285,13 +3653,13 @@ world do so soon after it loads; those on the tree stay as they were.
 A pigment bleed gene turns the colours into one another one way with more
 rotation than the game's own creatures have, and the other way with less.
 Tints took only how far, never which way, so every creature with more of it
-was coloured the wrong way round: the Hive-Mind Ettins' females, pink by
+was coloured the wrong way round: the Hivemind Ettins' females, pink by
 their author's notes, came out green, and Borg Norns mauve. Now the queens
 are pink and the Borgs green. Creatures with the stock genes look exactly as
-before, as do those with less rotation than stock, such as the Hive-Mind
+before, as do those with less rotation than stock, such as the Hivemind
 drones. The Body tab's tooltip says which way the colours turn.
 
-#### Hive-Mind Ettins: the females have green eyes, and their heads stay on
+#### Hivemind Ettins: the females have green eyes, and their heads stay on
 
 [`684a9bda`](https://github.com/DotairZee/zeetures/commit/684a9bda773c83b1ec7699490283de9f751e354a)
 
@@ -3307,15 +3675,15 @@ Every other joint was the Workers' already.
 
 [`637c2735`](https://github.com/DotairZee/zeetures/commit/637c2735ca3987c3d2585a429827e229e2d14232)
 
-Flight and the weather, "fly" and "swim", Borg Norns 8.3 only, Hive-Mind Ettins, and toolbar highlights.
+Flight and the weather, "fly" and "swim", Borg Norns 8.3 only, Hivemind Ettins, and toolbar highlights.
 
 ## Version 0.95.0
 
-Weather changes how creatures fly, without ever grounding them, and slow fliers with no wings or with wings for arms go upright. "Fly" and "swim" are words the verb computer teaches and creatures follow, and Preferences has "Creatures can swim" (on by default). Only version 8.3 of the Borg Norns works now: earlier ones are refused or switched off with a link to the latest, living Borgs are brought up to it, and their joints, sizes, and limbs are put right. Hive-Mind Ettins (Cuff Droppin, Christian Herwitz, and Carolyn Horn) live as queens and drones without their COB. The toolbar's buttons light up for what is on, and Baby's Milk stands lower.
+Weather changes how creatures fly, without ever grounding them, and slow fliers with no wings or with wings for arms go upright. "Fly" and "swim" are words the verb computer teaches and creatures follow, and Preferences has "Creatures can swim" (on by default). Only version 8.3 of the Borg Norns works now: earlier ones are refused or switched off with a link to the latest, living Borgs are brought up to it, and their joints, sizes, and limbs are put right. Hivemind Ettins (Cuff Droppin, Christian Herwitz, and Carolyn Horn) live as queens and drones without their COB. The toolbar's buttons light up for what is on, and Baby's Milk stands lower.
 
 ### 24 December 2026
 
-#### Hive-Mind Ettins live as a queen and her drones, without their COB
+#### Hivemind Ettins live as a queen and her drones, without their COB
 
 [`890813df`](https://github.com/DotairZee/zeetures/commit/890813df9ca592f8d598cb2ef33cc5c5d9d2cb4b)
 
@@ -7748,7 +8116,7 @@ the others nearby, the text names the creature (the carrier, the healer,
 the guardian, this creature). The germ, the spell, a recipe, a body, and
 the cabinet stay "it"; log lines are unchanged.
 
-Tested on ZH-FAM: before/after screenshots of Assimilation, Hive mind,
+Tested on ZH-FAM: before/after screenshots of Assimilation, Hivemind,
 Thrall scent, Giant, and Healer, and an open list; 110 unit tests pass.
 
 ## Version 0.74.2
@@ -7976,7 +8344,7 @@ match the Python recipe's exactly; no script errors; test_openc2e passes.
 
 ## Version 0.74.0
 
-The Cryolab, in the domed lab. It unlocks after 25 two-creature splices or a world's first Frankenstein's creature. Its cryo cabinet freezes a creature of any age on a slow clock, and the Cryolab window plans changes made at the thaw: lightning's effects and gifts for a chosen time, and twelve recipes (Predator aura, Calming presence, Mood contagion, Mimicry, Seasonal habits, Wanderer, Thrall scent, Imprinting, Healer, Guardian, Hive mind, and Assimilation). The Health Kit shows the time left on each, the Chronicles record them, and the Help explains it all. Lightning's Healer gift is now Healing touch. Playtester fixes: the flying saucer beams up its creature and the puffer fish carries a drowning one up smoothly; the lab lift carries everyone waiting, as other lifts do. Shift or Alt with the mouse wheel scrolls sideways, and Preferences > Keys sets what the wheel does. "Creatures' heads follow the hand" is a dropdown.
+The Cryolab, in the domed lab. It unlocks after 25 two-creature splices or a world's first Frankenstein's creature. Its cryo cabinet freezes a creature of any age on a slow clock, and the Cryolab window plans changes made at the thaw: lightning's effects and gifts for a chosen time, and twelve recipes (Predator aura, Calming presence, Mood contagion, Mimicry, Seasonal habits, Wanderer, Thrall scent, Imprinting, Healer, Guardian, Hivemind, and Assimilation). The Health Kit shows the time left on each, the Chronicles record them, and the Help explains it all. Lightning's Healer gift is now Healing touch. Playtester fixes: the flying saucer beams up its creature and the puffer fish carries a drowning one up smoothly; the lab lift carries everyone waiting, as other lifts do. Shift or Alt with the mouse wheel scrolls sideways, and Preferences > Keys sets what the wheel does. "Creatures' heads follow the hand" is a dropdown.
 
 ### 11 December 2026
 
@@ -8169,11 +8537,11 @@ afterward); undoing the recipe on the master cures everyone it turned.
 Saved with the experiment lines; exported creatures leave their record
 behind. Help topic updated; director cues and report aids for testing.
 
-#### The Cryolab's Hive mind recipe: creatures of one hive learn from each other's experience
+#### The Cryolab's Hivemind recipe: creatures of one hive learn from each other's experience
 
 [`191431ac`](https://github.com/DotairZee/zeetures/commit/191431acc0d07a16e3aed077257143bbf9c5093e)
 
-A creature given Hive mind founds a hive. Whenever a member finishes an
+A creature given Hivemind founds a hive. Whenever a member finishes an
 action on something, the other members learn what it did to its drives as
 if they had done it themselves (a few lessons at a time, news first),
 across the whole world or as far as the member's scent carries. A kiss

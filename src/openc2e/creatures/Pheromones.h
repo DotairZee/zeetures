@@ -121,7 +121,7 @@ Agent* hurtBy(Agent* creature, unsigned int within);
 // the first seen; tick() keeps the bond up and makes it lonely apart.
 float imprintFor(Agent* creature, oldCreature* c, int* on = nullptr);
 
-// Hive mind (phase 6, "WHO hive NAME ..."; Hive.h): the hive rule that
+// Hivemind (phase 6, "WHO hive NAME ..."; Hive.h): the hive rule that
 // holds for this creature now, if any: its hive's name, whether it reaches
 // the whole world, whom a kiss brings in (RuleText::Rule::HiveJoin: 0 its
 // own kind, 1 any kind, 2 none) and the share its lessons are learned at.

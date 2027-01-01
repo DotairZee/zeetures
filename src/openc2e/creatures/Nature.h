@@ -22,7 +22,9 @@
  *  each: 0 is none, 1 the kind's usual, and in between or beyond is weaker or
  *  stronger. A creature from the game's own eggs has its kind's, each its own
  *  strength; a child of two kinds has some of both; norns have none, unless
- *  from such a parent or, rarely, by mutation.
+ *  from such a parent or, rarely, by mutation. (But for three that every kind
+ *  has, norns too: telling when it has friends by it and when it has not,
+ *  seeing signs, and taking to other kinds.)
  *
  *  Patches: which parts of a piebald creature are white (Heredity.h).
  *
@@ -99,6 +101,9 @@ enum Way {
 	CROWD_LEAVER,
 	GRENDEL_SHY,
 	MACHINE_MINDER,
+	COMPANY_SENSE, // (every kind's: HomeostatMind, sideOf)
+	SIGN_SENSE, // (every kind's: HomeostatMind, "Rites")
+	OPEN_KINDS, // (every kind's: Relationships, inPeace)
 	WAYS
 };
 const char* wayKey(int w); // "night-prowler", as pheromones.txt has it ("any.night-prowler")

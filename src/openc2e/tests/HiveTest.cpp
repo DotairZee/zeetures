@@ -1,5 +1,5 @@
-// The hive mind (creatures/Hive.h, phase 6 of the Cryolab): the "hive" rule
-// word, the Hive mind recipe, and a mind learning another member's lesson.
+// The hivemind (creatures/Hive.h, phase 6 of the Cryolab): the "hive" rule
+// word, the Hivemind recipe, and a mind learning another member's lesson.
 
 #include "openc2e/Additions.h"
 #include "openc2e/creatures/CreatureMind.h"

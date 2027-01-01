@@ -480,9 +480,62 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 			w->defendWeight = 0;
 		}
 	}
+	// and the friends of the one who did it may join in, if the one hurt is no
+	// friend of theirs (the owner: "mechanics that lead to, like, gang fights,
+	// should be permissible"; HomeostatMind::addJoin)
+	if (harm > 0 && !gift && groupsOn() && (int)c->getStage() >= 1) {
+		const std::string victim = monikerOf(c);
+		for (Agent* ag : world.creaturesNow()) {
+			oldCreature* w = ag && ag != creature && ag != source && !ag->isDying() ? creatureOf(ag) : nullptr;
+			if (!w || (int)w->getStage() < 1 || std::fabs(ag->x - creature->x) > DEFEND_SEE || std::fabs(ag->y - creature->y) > DEFEND_SEE / 2)
+				continue;
+			const Bond *to = bondOf(w, them), *of = bondOf(w, victim);
+			if (!to || !(to->friend_ || to->mate) || to->affinity < 0.3f || (of && of->affinity >= 0.2f))
+				continue;
+			w->joinAgainst = AgentRef(creature);
+			w->joinUntil = now + DEFEND_TICKS / 2;
+			w->joinWith = them;
+		}
+	}
 	if (watching())
 		fmt::print("* BOND {} -> {}: {} ({:+.3f}) recent {:+.2f} affinity {:+.2f} fear {:.2f}\n", monikerOf(c), them, what, x, b.recent,
 			b.affinity, b.fear);
+}
+
+bool groupsOn() {
+	static const bool off = devenv("OPENC2E_NO_GROUPS") != nullptr; // (to compare)
+	return !off;
+}
+
+To whatIs(float affinity, float fear) {
+	return affinity < -0.2f || fear > 0.3f ? FOE : affinity >= 0.25f ? FOND : NEUTRAL;
+}
+
+To whatIs(oldCreature* c, Agent* other) {
+	oldCreature* o = creatureOf(other);
+	const Bond* b = c && o ? bondOf(c, monikerOf(o)) : nullptr;
+	return b ? whatIs(b->affinity, b->fear) : NEUTRAL;
+}
+
+// Time together in peace (every 5 seconds of it): a dislike wears off, so
+// that an old quarrel is not for ever; and one of another kind, which hardly
+// ever does anything for it, is slowly liked for being there, up to a point:
+// to be friends, they have to be good to each other. (The owner, 2027-01-01:
+// "grendels and ettins and norns should be able to develop the same bonds
+// (even if there are more hurdles to get there)".) Between kinds it takes
+// longer, by how readily it takes to other kinds (Nature.h, OPEN_KINDS).
+const unsigned int PEACE = 1200; // world ticks since it was last hurt by it (2 minutes)
+const float PEACE_MENDS = 0.004f, PEACE_LIKES = 0.003f, PEACE_MOST = 0.45f;
+const float PEACE_KNOWN = 0.15f; // met for some minutes in all (fond after an hour or so in one place)
+static void inPeace(oldCreature* c, Bond& b, bool otherKind, unsigned int now) {
+	if (b.lastHarm && now - b.lastHarm < PEACE)
+		return;
+	const float open = otherKind ? 0.6f * Nature::way(c, Nature::OPEN_KINDS) : 1.0f;
+	if (b.affinity < 0) {
+		if (!Quirks::has(c, Quirks::GRUDGE))
+			b.affinity *= 1 - PEACE_MENDS * open * Temperaments::learningFactor(c->temperament, Temperaments::LEARN_FORGIVING);
+	} else if (otherKind && b.familiarity > PEACE_KNOWN && b.affinity < PEACE_MOST && b.fear < 0.2f)
+		b.affinity += PEACE_LIKES * open * c->temperament.factor(SOCIABILITY, 0.3f) * (1 - b.affinity / PEACE_MOST);
 }
 
 void tick() {
@@ -507,6 +560,8 @@ void tick() {
 				b.lastContact = now;
 				if (lonely) // company eased a need
 					move(b, 0.01f * me.c->temperament.factor(SOCIABILITY, 0.3f));
+				if (groupsOn())
+					inPeace(me.c, b, me.body->genus != them.body->genus, now);
 				if ((int)me.c->getStage() <= 1 && (int)them.c->getStage() <= 1 && b.familiarity > 0.3f)
 					b.coReared = true;
 				if (b.friend_ || b.mate)
@@ -569,6 +624,18 @@ void tick() {
 			for (auto& [m, b] : me.c->bonds)
 				fmt::print("* BONDS {} -> {}: familiarity {:.2f} recent {:+.2f} affinity {:+.2f} fear {:.2f} {}\n", me.moniker, m,
 					b.familiarity, b.recent, b.affinity, b.fear, label(b));
+}
+
+void sharedRite(oldCreature* c, const std::string& other) {
+	if (!c || other.empty())
+		return;
+	Bond& b = c->bonds[other];
+	if (b.fear > 0.3f)
+		return;
+	move(b, 0.06f);
+	b.familiarity = std::min(1.0f, b.familiarity + 0.02f);
+	b.lastContact = world.worldtickcount;
+	b.events["sat out a storm my way"]++;
 }
 
 void conceived(CreatureAgent* mum, CreatureAgent* dad) {

@@ -848,7 +848,7 @@ static Texture grayLimb(const std::string& limb, const std::string& body) {
 	return it->second;
 }
 
-// the Hive-Mind Ettins' females' head, with the green eyes they have in the world
+// the Hivemind Ettins' females' head, with the green eyes they have in the world
 static Texture queensHead(const std::string& head) {
 	static std::map<std::string, Texture> made;
 	static unsigned seen = 0;

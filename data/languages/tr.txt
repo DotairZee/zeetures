@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Hava durumu yaratıkların uçuşunu değiştirir. Fırtına onları yorar, ıslak kanatlar ağırlaşır, sıcak hava dalgasında ise gövdesinde kanat olanlar yükselen sıcak havada döne döne çıkar.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Fiil bilgisayarı “swim” (yüz) kelimesini, yaratıklar uçabiliyorsa “fly” (uç) kelimesini de öğretir. Bir yaratığa bunlardan birini söyle, gidip yapabilir.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Hive-Mind Ettins ırkını içe aktar; dişiler büyüyünce kraliçe olur. Erkek arıları onu besler, korur ve öğrendiklerini paylaşır. Bu ırk Zeetures ile birlikte gelmez.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Hivemind Ettins ırkını içe aktar; dişiler büyüyünce kraliçe olur. Erkek arıları onu besler, korur ve öğrendiklerini paylaşır. Bu ırk Zeetures ile birlikte gelmez.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Dosya > Tercihler > Dünya'da “Yaratıklar zıplayabilir” ayarını işaretle, sonra kimin nasıl zıplayacağını seç: küçük zıplamalar, kurbağa sıçraması, kanguru sıçraması veya yürürken küçük, acelesi varken büyük zıplamalar.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Yaratığın başının üstündeki petek gözü, bir kovan zihnini paylaştığı anlamına gelir. Her kovanın kendi rengi vardır ve aralarında bir ders geçerken petek gözleri parlar.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Araç çubuğundaki yumurta ve kalem simgeli Irk Atölyesi, yedi kısa adımda, çizim gerektirmeden kendi ırkını yapar. Emerald Test Norns kurcalayıp incelemen için orada.
@@ -1115,6 +1115,10 @@ Follow My Leader
 	Peşimden gel
 One creature takes another by the hand.
 	Bir yaratık bir başkasının elinden tutar.
+Stay a While
+	Biraz daha kal
+Two mates stay hand in hand after their kiss.
+	İki eş, öpüştükten sonra da el ele kalır.
 Weaned
 	Sütten kesildi
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Kar altında
 Snow lies on the ground.
 	Yerde kar var.
+The Turn of the Leaf
+	Sararan yapraklar
+Autumn is at its height.
+	Sonbahar doruğunda.
 After the Rain
 	Yağmurdan sonra
 The desert blooms.
@@ -1627,8 +1635,8 @@ A creature swam when you told it to.
 	Bir yaratık sen söyleyince yüzdü.
 A Queen Rises
 	Bir kraliçe yükseliyor
-A female of the Hive-Mind Ettins comes of age.
-	Hive-Mind Ettins ırkından bir dişi büyür.
+A female of the Hivemind Ettins comes of age.
+	Hivemind Ettins ırkından bir dişi büyür.
 Some ettins answer to a queen.
 	Bazı ettinler bir kraliçeye bağlıdır.
 Long Live the Queen
@@ -1639,15 +1647,15 @@ What she needs, they need.
 	Kraliçenin ihtiyacı, onların ihtiyacı.
 One Mind
 	Tek zihin
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Bir yaratık bir kovan zihnine katılır.
 Hive of Activity
 	Arı kovanı gibi
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	On yaratık tek bir kovan zihnini paylaşır.
 Rival Hives
 	Rakip kovanlar
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Dünyada aynı anda iki kovan zihni yaşar.
 Something Stirs
 	Bir şeyler kıpırdıyor
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Beklenmedik dostlar
 A grendel and a norn become friends.
 	Bir grendel ve bir norn arkadaş olur.
+Odd Couple
+	Tuhaf ikili
+An ettin becomes friends with a norn or a grendel.
+	Bir ettin, bir norn veya grendel ile arkadaş olur.
+All for One
+	Birimiz hepimiz için
+A creature joins in when a friend picks a fight.
+	Arkadaşı kavga çıkarınca bir yaratık da ona katılır.
+The Better Part of Valour
+	Yiğitliğin onda dokuzu
+A creature walks away from someone they do not get on with.
+	Bir yaratık, geçinemediği birinden uzaklaşır.
 Change of Heart
 	Fikir değişikliği
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,24 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Tapınak çanının çağlar ezgisi bir soyun en eski atasını anar.
 Listen to the temple at the turn of the year.
 	Yıl dönerken tapınağı dinle.
+Weather Maker
+	Yağmur dansı
+A creature does something because they believe that it changes the weather.
+	Bir yaratık, havayı değiştirdiğine inandığı bir şeyi yapar.
+Some creatures think the sky is listening.
+	Bazı yaratıklar göğün onları dinlediğini sanır.
+Common Knowledge
+	Bunu herkes bilir
+Five creatures share the same superstition.
+	Beş yaratığın batıl inancı aynı.
+What one believes, others may come to believe.
+	Birinin inandığına zamanla başkaları da inanabilir.
+Pigeon Logic
+	Güvercin mantığı
+A creature does something because they believe that it makes something good happen.
+	Bir yaratık, iyi bir şey getirdiğine inandığı bir şeyi yapar.
+It worked once. Surely it will work again.
+	Bir kez işe yaradı. Yine yarar elbet.
 A Moment's Peace
 	Bir anlık huzur
 A creature presses the memorial stone.
@@ -2749,8 +2787,18 @@ would not come
 	gelmek istemedi
 danger ahead
 	ileride tehlike
+hurt or afraid
+	canı yanıyor ya da korkuyor
 switched off
 	kapatıldı
+hands joined with its mate (after the kiss), out of reach
+	eşiyle el ele (öpücükten sonra), eli yetişmiyor
+hands joined with its mate (after the kiss)
+	eşiyle el ele (öpücükten sonra)
+hands joined with its mate (kissing), out of reach
+	eşiyle el ele (öpüşürken), eli yetişmiyor
+hands joined with its mate (kissing)
+	eşiyle el ele (öpüşürken)
 holds nobody's hand
 	kimsenin elini tutmuyor
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2813,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	elinden tuttuğu: {1}, istek {2}, el ele duruyor, el ele {3} adım
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	elinden tuttuğu: {1}, istek {2}, geliyor, el ele {3} adım
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Çiftleşme kalpleri
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Az önce çiftleşen iki yaratığın her birinin üstünde bir kalp. Küçük kalplere bölünür ve üç saniye sonra kaybolur.
+Hiveminds
+	Kovan zihinleri
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Kovan zihnini paylaşan her yaratığın başının üstünde bir petek gözü, her kovana ayrı renk.\nKatıldıklarında belirip büyür, aralarında bir ders geçtiğinde parlar.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	kalp işareti
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +2967,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Kovan kraliçesi
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Kendi kokusuyla kovan zihninin kraliçesi. Acıktığında, eş istediğinde ya da kızdığında yakınındaki erkek arılar bunu hisseder ve gereğini yapar. Kovandan biri ne öğrenirse yakınındaki diğerleri de öğrenir.
 Young queen of a hive
 	Bir kovanın genç kraliçesi
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Kovan zihninden biri: birinin öğrendiğini yakınındaki diğerleri de öğrenir. Ergen olunca kraliçe olur.
 Hive drone
 	Kovan erkek arısı
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Kovan zihninden biri: birinin öğrendiğini yakınındaki diğerleri de öğrenir. Erkek arılar kraliçelerinin yakınında durur, ona yemek getirir ve onu savunur. Kraliçenin ihtiyaçları onların da ihtiyacı olur.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3683,6 +3745,18 @@ Minds machines
 	Makineleri kollar
 Drawn to machines, and switches them on.
 	Makinelere çekilir ve onları çalıştırır.
+Reads the room
+	Ortamı sezer
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Yakında arkadaşları varken neyin iyi, sayıca azken neyin kötü gittiğini öğrenir.
+Sees signs
+	Alamet görür
+Thinks that what they did just before something good happened is what did it.
+	İyi bir şeyin, hemen öncesinde yaptığı şey sayesinde olduğunu sanır.
+Open to other kinds
+	Diğer türlere açık
+Slowly takes to creatures of other kinds that leave them in peace.
+	Onu rahat bırakan diğer türlerden yaratıklara yavaş yavaş ısınır.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6727,8 @@ Boney grendels
 	Kemikli grendeller
 Grouchy grendels
 	Huysuz grendeller
+Usual in every kind
+	Her tür için olağan
 Usual in {1}
 	{1} için olağan
 Never.
@@ -7673,7 +7749,7 @@ Goes after whoever hurts a baby or a child.
 	Bir bebeğe veya çocuğa zarar verenin peşine düşer.
 They tire and hunger sooner, and fights hurt more.
 	Daha çabuk yorulur ve acıkır, kavgalar daha çok acıtır.
-Hive mind
+Hivemind
 	Kovan zihni
 What one of the hive learns, the others learn too.
 	Kovandan birinin öğrendiğini diğerleri de öğrenir.
@@ -9903,10 +9979,10 @@ Selected creature only
 	Yalnızca seçili yaratık
 Thought bubbles
 	Düşünce balonları
-Signs over hive minds
-	Kovan zihinlerinin üstünde işaret
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Kovan zihnini paylaşan her yaratığın başının üstünde bir petek gözü, her kovana ayrı renk.\nKatıldıklarında belirip büyür, aralarında bir ders geçtiğinde parlar.
+Signs over creatures
+	Yaratıkların üstünde işaretler
+Small signs over creatures' heads. Unticked, none are shown.
+	Yaratıkların başlarının üstündeki küçük işaretler. İşaretli değilse hiçbiri gösterilmez.
 The eye's lids:
 	Göz kapakları:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10149,12 @@ Every frame
 	Saniyede 12
 Weather frame rate
 	Hava durumu kare hızı
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Yağmur, dolu, kar, toz ve bulutların ekranda ne sıklıkla hareket ettiği: çizilen her karede\nya da aralarda sabit durarak adım adım; ikincisi yaratıkların hareketine daha yakındır.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Yağmur, dolu, kar, toz, bulutlar ve sıcak havanın titreşiminin ekranda ne sıklıkla hareket ettiği: çizilen her karede\nya da aralarda sabit durarak adım adım; ikincisi yaratıkların hareketine daha yakındır.
+Water light frame rate
+	Su ışığı kare hızı
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Sudaki ışığın ekranda ne sıklıkla hareket ettiği: çizilen her karede ya da aralarda sabit durarak adım adım;\nikincisi yaratıkların hareketine daha yakındır. Her dünya için.
 Screen
 	Ekran
 Smooth scrolling
@@ -10119,6 +10199,36 @@ Remember where kit windows were
 	Kit pencerelerinin yerini hatırla
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Oyun penceresinin dışında bırakılan kitler Zeetures açılırken yine orada açılır;\nişaretli değilse oyun penceresinde açılır.\nArtık bağlı olmayan bir monitördeki kit her zaman oyun penceresine geri gelir.
+Picture effects
+	Görüntü efektleri
+Leaves turn in autumn
+	Sonbaharda yapraklar renk değiştirir
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Albia'nın yaprakları sonbaharın ilk günlerinde altın, turuncu ve kızıl renge döner, kış boyunca kahverengi kalır\nve ilkbaharın ilk günlerinde yeniden yeşerir. Palmiyeler yeşil kalır. Her dünya için.
+Light in the water
+	Suda ışık
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Güneş ışığı deniz tabanında oynaşır ve yüzeyden eğik iner; yukarıda parlaktır, derine indikçe solar.\nGünü izler: şafakta doğudan pembe, öğlen beyaz, alacakaranlıkta batıdan kehribar rengi,\nay ışığında ise soluk ve gümüşidir. Bulutlar ışınları gizler, yağmur yüzeyde pıtırdar, rüzgâr ışığı huzursuz eder.\nHer dünya için.
+Glow round bright things
+	Parlak şeylerin çevresinde ışıltı
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Lav, alevler ve lambalar çevrelerine biraz ışık saçar, en çok da karanlıkta. Her dünya için.
+Sharper when zoomed in
+	Yakınlaştırınca daha keskin
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	%150, %200 ve %300 yakınlaştırmada dünya, yumuşak bir bulanıklık yerine daha keskin kenarlarla büyütülür. Her dünya için.
+Snow settles where it would
+	Kar, tutacağı yerlerde birikir
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Kar yağdıkça çıkıntılarda, yamaçlarda ve dallarda birikir, ama üstünde bir şey uzanan yerlerde birikmez;\nsonra yeniden erir. İşaretli değilse yalnızca yerde kalır. Her Creatures 2 dünyası için.
+Zeetures closed while starting these last time, so they have been left out.
+	Zeetures geçen sefer bunları başlatırken kapandı, bu yüzden dışarıda bırakıldılar.
+Try Again Next Time
+	Bir dahaki sefere yeniden dene
+Turn On When Zeetures Next Starts
+	Zeetures'ın sonraki açılışında etkinleştir
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Bunları çizebilen ekran kartlarında (Vulkan, Direct3D 12 veya Metal ile) Zeetures ile birlikte başlarlar.
 Text labels under the buttons
 	Düğmelerin altında yazılar
 Tips
@@ -11807,6 +11917,8 @@ go to nurse {1}
 	{1} adlı bebeği emzirmeye gider
 go where a quirk leads them
 	bir huyunun götürdüğü yere gider
+go where a superstition leads them
+	bir batıl inancın götürdüğü yere gider
 go back to the water
 	suya geri döner
 go to something that eases pain
@@ -11821,6 +11933,10 @@ explore a room they have not been in
 	hiç girmediği bir odayı keşfeder
 do as they were told
 	söyleneni yapar
+away from
+	uzaklaşıyor
+shy of
+	çekiniyor
 the scent of a female norn
 	dişi norn kokusu
 the scent of a male norn
@@ -11911,8 +12027,12 @@ standing up for the young
 	yavruları savunuyor
 standing up for {1}
 	{1} adlı yaratığı savunuyor
+joining in with {1}
+	kavgada {1} ile birlik oluyor
 to nurse
 	süt emmek için
+a superstition of theirs
+	kendi batıl inancı
 shade from the sun
 	güneşten korunacak bir gölge
 a quirk of theirs: {1}
@@ -12045,6 +12165,12 @@ tried {1} times; little to gain
 	{1}; bunun için gıdıklama: {2}
 {1}; tickled for it {2} times
 	{1}; bunun için gıdıklama: {2}
+they are outnumbered, and were hit back
+	sayıca az ve karşılık gördü
+they are outnumbered
+	sayıca az
+they have friends by them
+	yanında arkadaşları var
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	{1} önce ona şaplak attın, ama iki iş arasındaydı, bu yüzden ona bir şey öğretmedi.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12201,76 @@ Doing: {1}
 	Yaptığı: {1}
 Doing: {1} (done; about to choose again)
 	Yaptığı: {1} (bitti; yeniden seçmek üzere)
+Superstitions
+	Batıl inançlar
+stop the rain
+	Yağmuru durdurmak
+make it rain
+	Yağmur yağdırmak
+end a storm
+	Fırtınayı dindirmek
+bring a storm
+	Fırtına çıkarmak
+end a heatwave
+	Sıcak hava dalgasını bitirmek
+bring a heatwave
+	Sıcak hava dalgası getirmek
+stop the snow
+	Karı durdurmak
+make it snow
+	Kar yağdırmak
+bring the morning
+	Sabahı getirmek
+bring the night
+	Geceyi getirmek
+make the hand go away
+	Eli uzaklaştırmak
+make the hand come
+	Eli yanına getirmek
+make food turn up
+	Ortaya yemek çıkarmak
+bring a friend
+	Bir arkadaş getirmek
+make an enemy leave
+	Bir düşmanı uzaklaştırmak
+get well
+	İyileşmek
+stop hurting
+	Acısını dindirmek
+feel less afraid
+	Daha az korkmak
+feel less lonely
+	Yalnızlığını azaltmak
+To {1}: {2}.
+	{1} için {2}.
+To {1}: {2} the {3}.
+	{1} için {2}: {3}.
+They wonder if it works.
+	İşe yarıyor mu diye merak ediyor.
+They think it works.
+	İşe yaradığını düşünüyor.
+They believe in it.
+	Buna inanıyor.
+They are certain of it.
+	Bundan emin.
+It has seemed to work once.
+	Bir kez işe yaramış gibi göründü.
+It has seemed to work twice.
+	İki kez işe yaramış gibi göründü.
+It has seemed to work {1} times.
+	{1} kez işe yaramış gibi göründü.
+It has not worked for them yet.
+	Onda henüz işe yaramadı.
+They have only seen others do it.
+	Yalnızca başkalarını bunu yaparken gördü.
+Nobody else thinks so.
+	Başka kimse öyle düşünmüyor.
+{1} other thinks so too.
+	{1} yaratık daha öyle düşünüyor.
+{1} others think so too.
+	{1} yaratık daha öyle düşünüyor.
+This time they are leaving it out, to see.
+	Bu sefer ne olacağını görmek için yapmıyor.
 They have not learned anything from experience yet.
 	Henüz deneyimden bir şey öğrenmedi.
 (by themselves)
@@ -12105,6 +12301,18 @@ raises {1} by {2#}%
 	{1}: %{2} artırır
 changes nothing they can tell
 	fark edebildiği bir değişiklik yok
+When outnumbered
+	Sayıca azken
+When even
+	Sayılar eşitken
+With friends near
+	Yakında arkadaşları varken
+{1} (only seen in others):
+	{1} (yalnızca başkalarında gördü):
+{1} ({2} time):
+	{1} ({2} kez):
+{1} ({2} times):
+	{1} ({2} kez):
 Names in pink are creatures this creature knows one by one.
 	Pembe adlar, bu yaratığın tek tek tanıdığı yaratıklardır.
 No map to show here.

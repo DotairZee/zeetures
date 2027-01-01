@@ -22,7 +22,7 @@
 # hurt of every kind tended; "heal": its touch eases pain and may cure);
 # "follow ... defend" (one marked with S, in sight, is gone after and hit);
 # "WHO imprint first-seen|creature|hand W" (bonds to the first it sees).
-# The hive mind (phase 6): "WHO hive NAME near|world join kin|any|none W"
+# The hivemind (phase 6): "WHO hive NAME near|world join kin|any|none W"
 # (each finished action's outcome is learned by the hive's other members;
 # a kiss with a member brings another in); {hive} is the hive's name, kept
 # with the recipe (a new hive of its own, named for it, unless it is in one).
@@ -337,7 +337,7 @@ self feel 3 0.3 when 3<150
 end
 
 recipe hive
-name Hive mind
+name Hivemind
 summary Learns as one.
 about They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same. A kiss from one of the hive brings another in, and passed down, a family becomes one hive.
 about They share pain as well: when one of the hive is hurt, those near them feel a little of it.

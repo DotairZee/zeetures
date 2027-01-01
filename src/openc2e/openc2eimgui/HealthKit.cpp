@@ -801,7 +801,7 @@ void DrawHealthKit() {
 			names.push_back(name);
 			about.push_back(line);
 		}
-		// a queen or a drone of the Hive-Mind Ettins (HiveQueen.h)
+		// a queen or a drone of the Hivemind Ettins (HiveQueen.h)
 		if (std::string name, line = HiveQueen::describe(a, &name); !line.empty()) {
 			names.push_back(name);
 			about.push_back(line);

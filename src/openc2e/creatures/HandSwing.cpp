@@ -169,4 +169,63 @@ float meet(const Hand led[ARMS], const Hand leader[ARMS], int& ledArm, int& lead
 	return apart;
 }
 
+static float facing(const Hand a[ARMS], const Hand b[ARMS], float height, float shift, int& armA, int& armB, float& apart) {
+	float best = 1e9f;
+	int ba = 0, bb = 0;
+	for (int i = 0; i < ARMS; i++)
+		for (int j = 0; j < ARMS; j++) {
+			const float m = std::hypot(a[i].forward - b[j].forward - shift, a[i].y - b[j].y);
+			const float up = (a[i].y + b[j].y) / 2 - height;
+			float c = 0.3f * m * m + awkward(i, j) + 0.02f * up * up + (a[i].face ? 20.0f : 0.0f) + (b[j].face ? 20.0f : 0.0f);
+			// (reaching forward, both alike)
+			c += 0.2f * (std::max(0.0f, 4.0f - a[i].swing) + std::max(0.0f, 4.0f - b[j].swing)) + 0.1f * std::fabs(a[i].swing - b[j].swing);
+			if (i == armA && j == armB)
+				c -= 3.0f;
+			if (c < best)
+				best = c, apart = m, ba = i, bb = j;
+		}
+	armA = ba, armB = bb;
+	return best;
+}
+
+float meetFacing(const Hand a[ARMS], const Hand b[ARMS], float height, int& armA, int& armB) {
+	float apart = 1e9f;
+	facing(a, b, height, 0, armA, armB, apart);
+	return apart;
+}
+
+float stepToMeet(const Hand a[ARMS], const Hand b[ARMS], float height) {
+	float best = 1e9f, at = 0;
+	for (int s = -24; s <= 24; s++) {
+		int x = -1, y = -1;
+		float apart;
+		if (const float c = facing(a, b, height, (float)s, x, y, apart) + 0.02f * (float)(s * s); c < best)
+			best = c, at = (float)s;
+	}
+	return at;
+}
+
+float stepBack(const Hand a[ARMS], const Hand b[ARMS], float height, int way) {
+	for (int s = 24; s > 0; s--) {
+		int x = -1, y = -1;
+		float apart;
+		facing(a, b, height, (float)(s * way), x, y, apart);
+		if (apart <= 6.0f && !a[x].face && !b[y].face)
+			return (float)(s * way);
+	}
+	return 0;
+}
+
+int tucked(const Hand hands[ARMS]) {
+	float best = 1e9f;
+	int arm = 0;
+	for (int k = 0; k < ARMS; k++) {
+		const float s = hands[k].swing;
+		const float c = (s > -5 ? 2.0f : 1.0f) * std::fabs(s + 5) + (k % 4 >= 2 ? 6.0f : 0.0f) + (k / 4 == 3 ? 6.0f : 0.0f) + (hands[k].face ? 20.0f : 0.0f);
+		if (c < best)
+			best = c, arm = k;
+	}
+	return arm;
+}
+
 } // namespace HandSwing

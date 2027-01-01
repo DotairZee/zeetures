@@ -2,7 +2,7 @@
  * HiveQueen.cpp
  * openc2e (Zeetures)
  *
- * The Hive-Mind Ettins' queens and drones: see HiveQueen.h.
+ * The Hivemind Ettins' queens and drones: see HiveQueen.h.
  */
 
 #include "HiveQueen.h"
@@ -235,14 +235,14 @@ std::string describe(Agent* creature, std::string* name) {
 	// (player-visible: British)
 	if (queen(creature)) {
 		set("Hive queen");
-		return "A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.";
+		return "A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.";
 	}
 	if (c && c->isFemale()) {
 		set("Young queen of a hive");
-		return "One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.";
+		return "One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.";
 	}
 	set("Hive drone");
-	return "One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.";
+	return "One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.";
 }
 
 void tick() {

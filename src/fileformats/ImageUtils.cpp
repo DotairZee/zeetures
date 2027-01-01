@@ -1437,6 +1437,10 @@ Color GetPixelColor(const Image& image, unsigned int x, unsigned int y) {
 		uint8_t r = image.data[(y * image.width + x) * 3 + 2];
 		return Color{r, g, b, 255};
 
+	} else if (image.format == if_rgb24) {
+		const uint8_t* p = &image.data[(y * image.width + x) * 3];
+		return Color{p[0], p[1], p[2], 255};
+
 	} else {
 		throw Exception("GetPixelColor unimplemented for format " + std::to_string(image.format));
 	}

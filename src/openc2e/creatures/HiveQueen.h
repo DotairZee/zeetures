@@ -1,6 +1,6 @@
 #pragma once
 
-// The Hive-Mind Ettins' way of life, read from their genes (owner,
+// The Hivemind Ettins' way of life, read from their genes (owner,
 // 2026-12-23: "see what you can do with making that breed's intended
 // mechanics work, which in my mind should largely resemble the hivemind
 // feature we already have installed"). Nothing of theirs ships: the breed

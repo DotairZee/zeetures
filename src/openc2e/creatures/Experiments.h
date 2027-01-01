@@ -188,7 +188,7 @@ bool takeRecipe(const std::string& moniker, const std::string& key);
 // the recipe and its options for the player: "Predator aura (faint, every creature)"
 std::string recipeTitle(const std::string& key, const std::string& options);
 
-// The Hive mind (phase 6; Hive.h): a recipe whose rules name {hive} keeps
+// The Hivemind (phase 6; Hive.h): a recipe whose rules name {hive} keeps
 // its hive's name with its options ("hive=hive-K3BX", named for the one
 // that began it). Given in the Cryolab, it begins a hive of its own (or
 // keeps the one it is in); passed down, the young join their parent's;

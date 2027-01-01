@@ -567,7 +567,7 @@ void World::tick() {
 		Medicine::tick(); // (developer aids only: Medicine.h)
 		Lightning::tick();
 		NewVerbs::tick();
-		HiveQueen::tick(); // (Hive-Mind Ettins: HiveQueen.h)
+		HiveQueen::tick(); // (Hivemind Ettins: HiveQueen.h)
 		Collective::tick(); // (Borg Norns, before what they turn: Collective.h)
 		Experiments::tick(); // (the Cryolab's unlock)
 		Nursing::tick(); // (mothers and wet nurses nursing babies)
@@ -575,7 +575,7 @@ void World::tick() {
 		Flight::tick(); // (creatures new to the world, of a breed set to fly)
 		Hopping::tick(); // (or to hop)
 		Achievements::tick();
-		Hive::tick(); // (the hive mind's report: Hive.h)
+		Hive::tick(); // (the hivemind's report: Hive.h)
 		Weather::tick(); // (Zeetures' own weather: Weather.h)
 		ObjectLocks::tick(); // (doors locked, lifts disabled: ObjectLocks.h)
 		Drying::tickWorld(); // (the water's scent, for amphibians drying out)
@@ -1746,13 +1746,13 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			const int newx = -adjustx + gx, newy = -adjusty + gy;
 			if (footed) // (each time: a creature in water sets and clears its own)
 				surface->setClip(Rect2f(0, 0, (float)surface->getWidth(), (float)foot));
-			g_effects.drawing = !only_creature && !front && PictureEffects::turns(owner) ? 2 : 0;
+			PictureEffects::drawing(only_creature || front ? nullptr : owner);
 			render->render(surface, newx, newy);
 			if (passRight)
 				render->render(surface, newx + (int)m->width(), newy);
 			if (passLeft)
 				render->render(surface, newx - (int)m->width(), newy);
-			g_effects.drawing = 0;
+			PictureEffects::drawing(nullptr);
 		}
 	}
 	drawingPieces.reset();

@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Погода впливає на політ. Бурі втомлюють, мокрі крила важчають, а в хвилю спеки істоти з крилами на тілі кружляють угору на теплому повітрі.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Комп'ютер дієслів учить «swim» (плисти), а поки істоти вміють літати, і «fly» (летіти). Скажіть істоті одне з них, і вона, можливо, так і зробить.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Імпортуйте породу Hive-Mind Ettins, і самиці виростуть королевами. Трутні годують їх, охороняють і діляться тим, чого навчилися. Ця порода не входить до гри Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Імпортуйте породу Hivemind Ettins, і самиці виростуть королевами. Трутні годують їх, охороняють і діляться тим, чого навчилися. Ця порода не входить до гри Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Увімкніть «Істоти вміють стрибати» у Файл > Налаштування > Світ, а потім виберіть, хто стрибає і як: дрібні стрибки, жаб'ячі стрибки, стрибки кенгуру або дрібні під час ходьби й великі, коли поспішає.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Соти над головою істот означають, що в них спільний колективний розум. Кожен рій має свій колір, а соти яскравішають, коли між ними передається урок.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Майстерня порід (яйце з олівцем на панелі інструментів) за сім коротких кроків створює власну породу, і малювати не треба. Норнів Emerald Test Norns можна розібрати для прикладу.
@@ -1115,6 +1115,10 @@ Follow My Leader
 	Гайда за мною
 One creature takes another by the hand.
 	Одна істота бере іншу за руку.
+Stay a While
+	Побудь зі мною
+Two mates stay hand in hand after their kiss.
+	Після поцілунку двоє партнерів і далі тримаються за руки.
 Weaned
 	Без молока
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Замело
 Snow lies on the ground.
 	Сніг лежить на землі.
+The Turn of the Leaf
+	Золота осінь
+Autumn is at its height.
+	Осінь у самому розпалі.
 After the Rain
 	Після дощу
 The desert blooms.
@@ -1627,8 +1635,8 @@ A creature swam when you told it to.
 	Істота попливла, коли ви їй сказали.
 A Queen Rises
 	Сходження королеви
-A female of the Hive-Mind Ettins comes of age.
-	Самиця з породи Hive-Mind Ettins дорослішає.
+A female of the Hivemind Ettins comes of age.
+	Самиця з породи Hivemind Ettins дорослішає.
 Some ettins answer to a queen.
 	Деякі еттіни коряться королеві.
 Long Live the Queen
@@ -1639,15 +1647,15 @@ What she needs, they need.
 	Що треба їй, те треба їм.
 One Mind
 	Єдиний розум
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Істота приєднується до колективного розуму.
 Hive of Activity
 	Вулик гуде
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Десять істот ділять один колективний розум.
 Rival Hives
 	Рої-суперники
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	У світі одночасно живуть два колективні розуми.
 Something Stirs
 	Щось ворушиться
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Несподівана дружба
 A grendel and a norn become friends.
 	Грендель і норн стають друзями.
+Odd Couple
+	Дивна парочка
+An ettin becomes friends with a norn or a grendel.
+	Еттін заводить дружбу з норном або гренделем.
+All for One
+	Усі за одного
+A creature joins in when a friend picks a fight.
+	Друг починає бійку, й істота стає на його бік.
+The Better Part of Valour
+	Від гріха подалі
+A creature walks away from someone they do not get on with.
+	Істота йде геть від того, з ким не ладнає.
 Change of Heart
 	Серце відтануло
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,24 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Мелодія віків храмового дзвона називає найдавнішого предка роду.
 Listen to the temple at the turn of the year.
 	Послухайте храм на зламі року.
+Weather Maker
+	Заклинач погоди
+A creature does something because they believe that it changes the weather.
+	Істота робить щось, бо вірить, що це змінює погоду.
+Some creatures think the sky is listening.
+	Деяким істотам здається, що небо їх чує.
+Common Knowledge
+	Це всі знають
+Five creatures share the same superstition.
+	П'ять істот вірять в одну й ту саму прикмету.
+What one believes, others may come to believe.
+	У що вірить хтось один, у те можуть повірити й інші.
+Pigeon Logic
+	Голубина логіка
+A creature does something because they believe that it makes something good happen.
+	Істота робить щось, бо вірить, що це приносить щось хороше.
+It worked once. Surely it will work again.
+	Один раз подіяло. Напевно, подіє і знову.
 A Moment's Peace
 	Хвилина спокою
 A creature presses the memorial stone.
@@ -2749,8 +2787,18 @@ would not come
 	не захотіла йти
 danger ahead
 	попереду небезпека
+hurt or afraid
+	біль або страх
 switched off
 	вимкнено
+hands joined with its mate (after the kiss), out of reach
+	за руку з партнером (після поцілунку), не дотягнутися
+hands joined with its mate (after the kiss)
+	за руку з партнером (після поцілунку)
+hands joined with its mate (kissing), out of reach
+	за руку з партнером (поцілунок), не дотягнутися
+hands joined with its mate (kissing)
+	за руку з партнером (поцілунок)
 holds nobody's hand
 	ні з ким не тримається за руки
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2813,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	веде за собою {1}, воля {2}, стоїть за руку, кроків за руку: {3}
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	веде за собою {1}, воля {2}, підходить, кроків за руку: {3}
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Сердечка після парування
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Серце над кожною з двох істот, які щойно спарувалися. Воно розсипається на маленькі сердечка й за три секунди зникає.
+Hiveminds
+	Колективний розум
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Комірка стільника над головою кожної істоти, яка має колективний розум, свій колір для кожного рою.\nВона виростає, коли істоти приєднуються, і яскравішає, коли між ними передається урок.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	знак серця
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +2967,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Королева рою
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Королева колективного розуму, яку видає власний запах. Коли вона голодна, хоче пари чи злиться, трутні поряд це відчувають і дбають про все. Те, чого вчиться хтось із рою, засвоюють і ті, хто поруч.
 Young queen of a hive
 	Молода королева рою
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Частка колективного розуму: чого вчиться одна, того вчаться й інші поряд. Королевою стає в підлітковому віці.
 Hive drone
 	Трутень рою
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Частка колективного розуму: чого вчиться одна, того вчаться й інші поряд. Трутні тримаються біля королеви, носять їй їжу й заступаються за неї. Її потреби стають їхніми.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3683,6 +3745,18 @@ Minds machines
 	Пильнує машини
 Drawn to machines, and switches them on.
 	Тягнеться до машин і вмикає їх.
+Reads the room
+	Чує, хто за кого
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Засвоює, що вдається, коли поруч друзі, і що погано кінчається в меншості.
+Sees signs
+	Бачить знамення
+Thinks that what they did just before something good happened is what did it.
+	Думає, що щось хороше сталося завдяки тому, що вона робила саме перед тим.
+Open to other kinds
+	Приймає інші види
+Slowly takes to creatures of other kinds that leave them in peace.
+	Потроху звикає до істот інших видів, якщо ті її не чіпають.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6727,8 @@ Boney grendels
 	кістляві гренделі
 Grouchy grendels
 	сварливі гренделі
+Usual in every kind
+	Зазвичай мають усі види
 Usual in {1}
 	Зазвичай мають: {1}
 Never.
@@ -7673,7 +7749,7 @@ Goes after whoever hurts a baby or a child.
 	Кидається на кожного, хто кривдить малюка чи дитину.
 They tire and hunger sooner, and fights hurt more.
 	Швидше втомлюється й голодніє, а бійки болять дужче.
-Hive mind
+Hivemind
 	Колективний розум
 What one of the hive learns, the others learn too.
 	Чого навчиться хтось із рою, того вчаться й інші.
@@ -9903,10 +9979,10 @@ Selected creature only
 	Лише вибрана істота
 Thought bubbles
 	Хмаринки думок
-Signs over hive minds
-	Знаки над колективним розумом
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Комірка стільника над головою кожної істоти, яка має колективний розум, свій колір для кожного рою.\nВона виростає, коли істоти приєднуються, і яскравішає, коли між ними передається урок.
+Signs over creatures
+	Знаки над істотами
+Small signs over creatures' heads. Unticked, none are shown.
+	Маленькі знаки над головами істот. Без прапорця не видно жодного.
 The eye's lids:
 	Повіки очей:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10149,12 @@ Every frame
 	12 за секунду
 Weather frame rate
 	Частота кадрів погоди
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Як часто дощ, град, сніг, пил і хмари рухаються на екрані: у кожному кадрі\nчи кроками, завмираючи між ними, ближче до того, як рухаються істоти.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Як часто на екрані рухаються дощ, град, сніг, пил, хмари й марево гарячого повітря: у кожному кадрі\nабо кроками з нерухомими паузами, ближче до того, як рухаються істоти.
+Water light frame rate
+	Частота кадрів світла у воді
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Як часто на екрані рухається світло у воді: у кожному кадрі або кроками з нерухомими паузами,\nближче до того, як рухаються істоти. Для всіх світів.
 Screen
 	Екран
 Smooth scrolling
@@ -10119,6 +10199,36 @@ Remember where kit windows were
 	Пам'ятати, де були вікна наборів
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Набори, залишені поза вікном гри, відкриваються там знову при запуску Zeetures;\nбез прапорця вони відкриваються у вікні гри.\nНабір на від'єднаному моніторі завжди повертається у вікно гри.
+Picture effects
+	Ефекти зображення
+Leaves turn in autumn
+	Листя жовтіє восени
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	У перші дні осені листя Альбії стає золотим, помаранчевим і рудим, усю зиму лишається бурим,\nа в перші дні весни знову зеленіє. Пальми завжди зелені. Для всіх світів.
+Light in the water
+	Світло у воді
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Сонячне світло грає на морському дні й косо падає з поверхні: угорі яскравіше, у глибині слабше.\nВоно змінюється протягом дня: рожеве зі сходу на світанку, біле опівдні, бурштинове із заходу в смерк,\nслабке й сріблясте при місяці. Хмари ховають промені, дощ брижить поверхню, а від вітру світло стає неспокійним.\nДля всіх світів.
+Glow round bright things
+	Сяйво довкола яскравих речей
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Лава, полум'я та лампи розливають довкола себе трохи світла, найпомітніше в темряві. Для всіх світів.
+Sharper when zoomed in
+	Чіткіше при збільшенні
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	На 150%, 200% і 300% світ збільшується з чіткішими краями, а не з м'яким розмиттям. Для всіх світів.
+Snow settles where it would
+	Сніг лягає там, де ліг би насправді
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Коли йде сніг, він накопичується на виступах, схилах і гілках, але не під тим, що над ними нависає,\nа потім знову тане. Без прапорця він лежить лише на землі. Для всіх світів Creatures 2.
+Zeetures closed while starting these last time, so they have been left out.
+	Минулого разу Zeetures закрилася, коли запускала ці ефекти, тому зараз їх вимкнено.
+Try Again Next Time
+	Спробувати під час наступного запуску
+Turn On When Zeetures Next Starts
+	Увімкнути під час наступного запуску Zeetures
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Вони запускаються разом із Zeetures на відеокартах, які вміють їх малювати (з Vulkan, Direct3D 12 або Metal).
 Text labels under the buttons
 	Підписи під кнопками
 Tips
@@ -11807,6 +11917,8 @@ go to nurse {1}
 	піти погодувати молоком істоту {1}
 go where a quirk leads them
 	піти, куди веде дивацтво
+go where a superstition leads them
+	піти, куди веде забобон
 go back to the water
 	повернутися у воду
 go to something that eases pain
@@ -11821,6 +11933,10 @@ explore a room they have not been in
 	дослідити ще не відвідану кімнату
 do as they were told
 	зробити, як ви сказали
+away from
+	подалі від
+shy of
+	цурається
 the scent of a female norn
 	запах самиці норна
 the scent of a male norn
@@ -11911,8 +12027,12 @@ standing up for the young
 	заступається за малечу
 standing up for {1}
 	заступається за істоту {1}
+joining in with {1}
+	підтримує в бійці істоту {1}
 to nurse
 	щоб попити молока
+a superstition of theirs
+	його забобон
 shade from the sun
 	щоб сховатися в тіні
 a quirk of theirs: {1}
@@ -12045,6 +12165,12 @@ tried {1} times; little to gain
 	{1}; лоскотали за це: {2}
 {1}; tickled for it {2} times
 	{1}; лоскотали за це: {2}
+they are outnumbered, and were hit back
+	істота в меншості й уже дістала здачі
+they are outnumbered
+	істота в меншості
+they have friends by them
+	поруч друзі
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Ви ляснули її {1} тому, але вона була між двома справами й нічого не навчилася.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12201,76 @@ Doing: {1}
 	Робить: {1}
 Doing: {1} (done; about to choose again)
 	Робить: {1} (готово; зараз вибиратиме знову)
+Superstitions
+	Забобони
+stop the rain
+	зупинити дощ
+make it rain
+	викликати дощ
+end a storm
+	припинити бурю
+bring a storm
+	викликати бурю
+end a heatwave
+	припинити хвилю спеки
+bring a heatwave
+	викликати хвилю спеки
+stop the snow
+	зупинити сніг
+make it snow
+	викликати сніг
+bring the morning
+	наблизити ранок
+bring the night
+	наблизити ніч
+make the hand go away
+	прогнати руку
+make the hand come
+	прикликати руку
+make food turn up
+	з'явилася їжа
+bring a friend
+	привабити друга
+make an enemy leave
+	прогнати ворога
+get well
+	одужати
+stop hurting
+	вгамувати біль
+feel less afraid
+	менше боятися
+feel less lonely
+	менше страждати від самотності
+To {1}: {2}.
+	Щоб {1}, треба {2}.
+To {1}: {2} the {3}.
+	Щоб {1}, треба {2}: {3}.
+They wonder if it works.
+	Істота гадає, чи це діє.
+They think it works.
+	Істота думає, що це діє.
+They believe in it.
+	Істота в це вірить.
+They are certain of it.
+	Істота в цьому впевнена.
+It has seemed to work once.
+	Здається, один раз це подіяло.
+It has seemed to work twice.
+	Здається, це подіяло двічі.
+It has seemed to work {1} times.
+	Здається, це подіяло вже {1} {1?раз|рази|разів}.
+It has not worked for them yet.
+	У неї самої це поки не подіяло.
+They have only seen others do it.
+	Істота лише бачила, як це роблять інші.
+Nobody else thinks so.
+	Більше ніхто так не думає.
+{1} other thinks so too.
+	Так {1?думає|думають|думають} ще {1} {1?істота|істоти|істот}.
+{1} others think so too.
+	Так {1?думає|думають|думають} ще {1} {1?істота|істоти|істот}.
+This time they are leaving it out, to see.
+	Цього разу істота вирішила цього не робити й подивитися, що буде.
 They have not learned anything from experience yet.
 	Вона ще нічого не навчилася з досвіду.
 (by themselves)
@@ -12105,6 +12301,18 @@ raises {1} by {2#}%
 	{1}: посилення на {2}%
 changes nothing they can tell
 	не змінює нічого помітного
+When outnumbered
+	У меншості
+When even
+	Коли сили рівні
+With friends near
+	Коли поруч друзі
+{1} (only seen in others):
+	{1} (лише бачила в інших):
+{1} ({2} time):
+	{1} ({2} {2?раз|рази|разів}):
+{1} ({2} times):
+	{1} ({2} {2?раз|рази|разів}):
 Names in pink are creatures this creature knows one by one.
 	Рожеві імена — це істоти, яких ця істота знає особисто.
 No map to show here.

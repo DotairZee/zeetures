@@ -364,6 +364,10 @@ class oldCreature : public Creature {
 	unsigned int defendUntil = 0;
 	std::string defendFor;
 	float defendWeight = 0; // (0 a friend; a rule's weight: phase 5's serve and defend)
+	// a friend nearby has just hit this creature: it may join in
+	AgentRef joinAgainst;
+	unsigned int joinUntil = 0;
+	std::string joinWith;
 	// the owner's fertility setting for it (Breeder's Kit, owner 2026-11-14):
 	// -1 the world's (Hatchery), 0 fertile, 1 infertile; saved
 	int fertilityOverride = -1;
@@ -663,6 +667,12 @@ class c2Organ {
 };
 
 class c2Creature : public oldCreature {
+  public:
+	// the company about it, as Loneliness feels it (Creature.cpp): friends
+	// more, enemies hardly; the crowd sense itself (5) is how it is crowded
+	unsigned char companyFelt = 0;
+	const unsigned char* crowdSense() const { return &senses[5]; }
+
   protected:
 	// biochemistry
 	std::vector<std::shared_ptr<c2Organ> > organs;

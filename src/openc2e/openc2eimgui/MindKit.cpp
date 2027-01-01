@@ -42,6 +42,7 @@
 #include <cmath>
 #include <fmt/format.h>
 #include <imgui.h>
+#include <iterator>
 #include <map>
 #include <set>
 
@@ -194,6 +195,8 @@ std::string placeTrip(const std::string& place) {
 		return fmt::format("go to nurse {}", nameOf(place.substr(9)));
 	if (place.rfind("quirk:", 0) == 0)
 		return "go where a quirk leads them";
+	if (place == "rite")
+		return "go where a superstition leads them";
 	if (place == "water")
 		return "go back to the water";
 	if (place == "cure")
@@ -216,6 +219,9 @@ std::string nameOf(const std::string& moniker) {
 	// following another ("toward <moniker>", the mind's own key)
 	if (moniker.rfind("toward ", 0) == 0)
 		return "towards " + nameOf(moniker.substr(7));
+	for (const std::string from : {"away from ", "leaving ", "shy of "})
+		if (moniker.rfind(from, 0) == 0)
+			return "away from " + nameOf(moniker.substr(from.size()));
 	if (world.history && world.history->hasMoniker(moniker)) {
 		auto& m = world.history->getMoniker(moniker);
 		if (!m.name.empty()) {
@@ -308,12 +314,16 @@ std::string urgeWords(const std::string& urge) {
 		return fmt::format("caring for {}", nameOf(of));
 	if (kind == "defend")
 		return of == "the young" ? "standing up for the young" : fmt::format("standing up for {}", nameOf(of));
+	if (kind == "join")
+		return fmt::format("joining in with {}", nameOf(of));
 	if (kind == "nurse")
 		return "to nurse";
 	if (kind == "nursing")
 		return "nursing";
 	if (kind == "nursed")
 		return fmt::format("nursing {}", nameOf(of));
+	if (kind == "rite")
+		return "a superstition of theirs";
 	if (kind == "quirk" && of == "shade")
 		return "shade from the sun";
 	if (kind == "quirk")
@@ -702,6 +712,11 @@ std::string optionWhy(const MindView::Option& op) {
 		why = fmt::format("{}; slapped for it {} time{}", why, op.slaps, op.slaps == 1 ? "" : "s");
 	else if (op.pats)
 		why = fmt::format("{}; tickled for it {} time{}", why, op.pats, op.pats == 1 ? "" : "s");
+	// (how the numbers are: HomeostatMind, sideOf)
+	if (op.side == 0)
+		why += op.wary ? "; they are outnumbered, and were hit back" : "; they are outnumbered";
+	else if (op.side == 2)
+		why += "; they have friends by them";
 	return why;
 }
 
@@ -856,6 +871,45 @@ void ChoosingPage(const MindView& v) {
 	OutcomesList(v, barX, barW + 40);
 }
 
+// what it believes brings things about (HomeostatMind, "Superstitions"), and how many others do
+void BeliefsPart(const MindView& v, const Agent* self) {
+	std::vector<const MindView::Belief*> held;
+	for (auto& b : v.beliefs)
+		if (b.strength >= 0.15f && held.size() < 3)
+			held.push_back(&b);
+	if (held.empty())
+		return;
+	KitHeading("Superstitions");
+	for (auto* b : held) {
+		int others = 0;
+		for (Agent* a : world.creaturesNow()) {
+			auto* ca = a && a != self && !a->isDying() ? dynamic_cast<CreatureAgent*>(a) : nullptr;
+			auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+			if (!oc || !oc->isAlive() || !oc->getMind())
+				continue;
+			for (auto& o : oc->getMind()->beliefs())
+				others += o.happening == b->happening && o.comes == b->comes && o.category == b->category && o.decision == b->decision && o.strength >= 0.25f;
+		}
+		static const char* const does[][2] = {{"stop the rain", "make it rain"}, {"end a storm", "bring a storm"}, {"end a heatwave", "bring a heatwave"}, {"stop the snow", "make it snow"},
+			{"bring the morning", "bring the night"}, {"make the hand go away", "make the hand come"}, {"", "make food turn up"}, {"", "bring a friend"}, {"make an enemy leave", ""},
+			{"get well", ""}, {"stop hurting", ""}, {"feel less afraid", ""}, {"feel less lonely", ""}};
+		const char* what = does[std::clamp(b->happening, 0, (int)std::size(does) - 1)][b->comes];
+		std::string s = b->category < 0 ? fmt::format("To {}: {}. ", what, verb(b->decision, false)) : fmt::format("To {}: {} the {}. ", what, verb(b->decision), thing(b->category));
+		s += b->strength < 0.25f ? "They wonder if it works." : b->strength < 0.5f ? "They think it works." : b->strength < 0.8f ? "They believe in it." : "They are certain of it.";
+		if (b->worked > 0)
+			s += b->worked == 1 ? " It has seemed to work once." : b->worked == 2 ? " It has seemed to work twice." : fmt::format(" It has seemed to work {} times.", b->worked);
+		else if (b->tries > 0)
+			s += " It has not worked for them yet.";
+		else if (b->seen > 0)
+			s += " They have only seen others do it.";
+		s += others == 0 ? " Nobody else thinks so." : fmt::format(" {} other{} think{} so too.", others, others == 1 ? "" : "s", others == 1 ? "s" : "");
+		if (b->doubting)
+			s += " This time they are leaving it out, to see.";
+		ImGui::Bullet();
+		ImGui::TextWrapped("%s", s.c_str());
+	}
+}
+
 void LearnedPage(const MindView& v) {
 	if (v.lessons.empty()) {
 		ImGui::TextWrapped("They have not learned anything from experience yet.");
@@ -988,6 +1042,25 @@ void LearnedPage(const MindView& v) {
 				}
 				if (ch2.empty())
 					tip += "  changes nothing they can tell";
+				// and how it goes by the numbers there
+				for (int side = 0; who.empty() && side < 3; side++)
+					for (auto& sd : v.sided) {
+						if (sd.side != side || sd.category != cat || sd.decision != l->decision || (sd.count == 0 && sd.seen <= 0))
+							continue;
+						static const char* const WHEN[] = {"When outnumbered", "When even", "With friends near"};
+						std::vector<std::pair<float, int>> most;
+						for (int k = 0; k < 17; k++)
+							if (std::fabs(sd.delta[k]) > 0.01f)
+								most.push_back({std::fabs(sd.delta[k]), k});
+						std::sort(most.rbegin(), most.rend());
+						if (tip.back() != '\n')
+							tip += "\n";
+						tip += sd.count == 0 ? fmt::format("{} (only seen in others):\n", WHEN[side]) : fmt::format("{} ({} time{}):\n", WHEN[side], sd.count, sd.count == 1 ? "" : "s");
+						for (size_t k = 0; k < most.size() && k < 3; k++)
+							tip += fmt::format("  {} {} by {:.0f}%\n", sd.delta[most[k].second] < 0 ? "eases" : "raises", NEED_NAMES[most[k].second], most[k].first * 100);
+						if (most.empty())
+							tip += "  changes nothing they can tell\n";
+					}
 				ImGuiUtils::SetTooltip("%s", tip.c_str());
 			}
 		}
@@ -1634,6 +1707,7 @@ void DrawMindKit() {
 			ImGui::EndTabItem();
 		}
 		if (KitTab("Learned")) {
+			BeliefsPart(v, a);
 			LearnedPage(v);
 			ImGui::EndTabItem();
 		}

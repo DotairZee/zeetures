@@ -27,7 +27,7 @@
 #include "creatures/KindSounds.h"
 #include "creatures/Nursing.h"
 #include "creatures/Flight.h"
-#include "creatures/HiveSign.h"
+#include "creatures/HeadSigns.h"
 #include "creatures/HandHolding.h"
 #include "creatures/Hopping.h"
 #include "creatures/NewVerbs.h"
@@ -362,7 +362,7 @@ static const char* GenusName(int genus) {
 // 0.5.0 (2026-11-14, night): every object kept between launches (stage 3).
 // 0.6.0 (2026-11-14, night): signature scents; the hand takes things from
 // creatures and keeps its mode; the gene lab's east end sealed.
-#define OPENC2E_FORK_VERSION "0.111.0"
+#define OPENC2E_FORK_VERSION "0.112.0"
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
@@ -3251,13 +3251,26 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
 			}
-			// (HiveSign.h; owner, 2026-12-24: on by default)
+			// (HeadSigns.h: one box for all such signs, and one for each; owner, 2027-01-01)
 			{
-				bool signs = HiveSign::on();
-				if (ImGui::Checkbox("Signs over hive minds", &signs))
-					HiveSign::setOn(signs);
+				bool all = HeadSigns::on();
+				if (ImGui::Checkbox("Signs over creatures", &all))
+					HeadSigns::setOn(all);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.");
+					ImGuiUtils::SetTooltip("Small signs over creatures' heads. Unticked, none are shown.");
+				ImGui::BeginDisabled(!all);
+				ImGui::Indent();
+				for (auto& k : HeadSigns::kinds()) {
+					if (k.offered && !k.offered())
+						continue;
+					bool on = k.on();
+					if (ImGui::Checkbox(k.label, &on))
+						k.setOn(on);
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("%s", k.tip);
+				}
+				ImGui::Unindent();
+				ImGui::EndDisabled();
 			}
 			ImGui::SeparatorText("Creature's View");
 			int b = EyeViewBlinking();
@@ -3686,13 +3699,16 @@ static void DrawPreferences() {
 						ImGuiUtils::SetTooltip("%s", tip);
 				};
 				effect("Leaves turn in autumn", PictureEffects::LEAVES,
-					"The leaves of Albia turn gold, orange, and russet over the autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.");
+					"The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.");
 				effect("Light in the water", PictureEffects::WATER,
 					"Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.");
 				effect("Glow round bright things", PictureEffects::GLOW,
 					"Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.");
 				effect("Sharper when zoomed in", PictureEffects::SHARP,
 					"At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.");
+				if (PictureEffects::snowMapHere())
+					effect("Snow settles where it would", PictureEffects::SNOW,
+						"As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.");
 				ImGui::EndDisabled();
 				if (!can) {
 					ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 420);
@@ -3700,9 +3716,9 @@ static void DrawPreferences() {
 						ImGui::TextWrapped("Zeetures closed while starting these last time, so they have been left out.");
 						if (ImGui::Button("Try Again Next Time"))
 							PictureEffects::tryAgain();
-					} else if (!PictureEffects::on(PictureEffects::LEAVES) && !PictureEffects::on(PictureEffects::WATER) && !PictureEffects::on(PictureEffects::GLOW) && !PictureEffects::on(PictureEffects::SHARP)) {
+					} else if (!PictureEffects::on(PictureEffects::LEAVES) && !PictureEffects::on(PictureEffects::WATER) && !PictureEffects::on(PictureEffects::GLOW) && !PictureEffects::on(PictureEffects::SHARP) && !(PictureEffects::snowMapHere() && PictureEffects::on(PictureEffects::SNOW))) {
 						if (ImGui::Button("Turn On When Zeetures Next Starts"))
-							for (auto w : {PictureEffects::LEAVES, PictureEffects::WATER, PictureEffects::GLOW, PictureEffects::SHARP})
+							for (auto w : {PictureEffects::LEAVES, PictureEffects::WATER, PictureEffects::GLOW, PictureEffects::SHARP, PictureEffects::SNOW})
 								PictureEffects::set(w, true);
 					} else
 						ImGui::TextWrapped("They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).");

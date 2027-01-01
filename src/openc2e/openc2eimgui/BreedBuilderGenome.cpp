@@ -1804,15 +1804,17 @@ void HabitsPage() {
 	for (int w = 0; w < ::Nature::WAYS; w++) {
 		// (a heading for each group of kinds whose usual habits they are)
 		std::string of;
-		static const char* const kinds[] = {"", "bulbous grendels", "Boney grendels", "Grouchy grendels", "ettins"};
+		static const char* const kinds[] = {"norns", "bulbous grendels", "Boney grendels", "Grouchy grendels", "ettins"};
 		auto group = [](int way) {
 			int g = 0;
-			for (int k = 1; k < 5; k++)
+			for (int k = 0; k < 5; k++)
 				g |= (way >= 0 && ::Nature::usual((::Nature::Kind)k, way) > 0) << k;
 			return g;
 		};
 		if (const int g = group(w); g != group(w - 1)) {
-			for (int k = 1; k < 5; k++)
+			if (g == 31)
+				of = "Usual in every kind";
+			for (int k = 0; k < 5 && g != 31; k++)
 				if (g >> k & 1)
 					of += (of.empty() ? "Usual in " : g >> (k + 1) ? ", " : " and ") + std::string(kinds[k]);
 			ImGui::Spacing();

@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Het weer verandert hoe wezens vliegen. Storm maakt ze moe, natte vleugels zijn zwaar, en in een hittegolf cirkelen wezens met rugvleugels omhoog op de warme lucht.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	De werkwoordcomputer leert “swim” (zwemmen), en “fly” (vliegen) zolang wezens kunnen vliegen. Zeg een van beide tegen een wezen, en misschien gaat het dat doen.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importeer de Hive-Mind Ettins, en de vrouwtjes groeien op tot koninginnen. Hun darren voeden en bewaken ze en delen wat ze leren. Het ras wordt niet met Zeetures meegeleverd.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importeer de Hivemind Ettins, en de vrouwtjes groeien op tot koninginnen. Hun darren voeden en bewaken ze en delen wat ze leren. Het ras wordt niet met Zeetures meegeleverd.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Vink “Wezens kunnen springen” aan in Bestand > Voorkeuren > Wereld en kies dan wie springt en hoe: kleine sprongetjes, kikkersprongen, kangoeroesprongen, of sprongetjes bij het lopen en sprongen bij haast.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Een honingraatcel boven het hoofd van een wezen betekent dat het een zwermbewustzijn deelt. Elke zwerm heeft een eigen kleur, en de cellen lichten op als er een les overgaat.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	De Rassenbouwer, het ei met potlood op de werkbalk, maakt in zeven korte stappen een eigen ras, zonder dat je hoeft te tekenen. De Emerald Test Norns zijn er om uit elkaar te halen.
@@ -1115,6 +1115,10 @@ Follow My Leader
 	Volg de leider
 One creature takes another by the hand.
 	Een wezen neemt een ander bij de hand.
+Stay a While
+	Blijf nog even
+Two mates stay hand in hand after their kiss.
+	Twee partners blijven na hun kus hand in hand staan.
 Weaned
 	Van de borst
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Ingesneeuwd
 Snow lies on the ground.
 	Er ligt sneeuw op de grond.
+The Turn of the Leaf
+	Het blad slaat om
+Autumn is at its height.
+	De herfst is op zijn hoogtepunt.
 After the Rain
 	Na de regen
 The desert blooms.
@@ -1627,8 +1635,8 @@ A creature swam when you told it to.
 	Een wezen zwom toen je het zei.
 A Queen Rises
 	Een koningin staat op
-A female of the Hive-Mind Ettins comes of age.
-	Een vrouwtje van de Hive-Mind Ettins wordt volwassen.
+A female of the Hivemind Ettins comes of age.
+	Een vrouwtje van de Hivemind Ettins wordt volwassen.
 Some ettins answer to a queen.
 	Sommige ettins gehoorzamen een koningin.
 Long Live the Queen
@@ -1639,15 +1647,15 @@ What she needs, they need.
 	Wat zij nodig heeft, hebben zij nodig.
 One Mind
 	Eén geest
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Een wezen sluit zich aan bij een zwermbewustzijn.
 Hive of Activity
 	Druk als een bijenkorf
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Tien wezens delen één zwermbewustzijn.
 Rival Hives
 	Rivaliserende zwermen
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Twee zwermbewustzijnen leven tegelijk in de wereld.
 Something Stirs
 	Er roert zich iets
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Onwaarschijnlijke vrienden
 A grendel and a norn become friends.
 	Een grendel en een norn worden vrienden.
+Odd Couple
+	Een vreemd stel
+An ettin becomes friends with a norn or a grendel.
+	Een ettin raakt bevriend met een norn of een grendel.
+All for One
+	Allen voor één
+A creature joins in when a friend picks a fight.
+	Een wezen doet mee als een vriend ruzie zoekt.
+The Better Part of Valour
+	De wijste zijn
+A creature walks away from someone they do not get on with.
+	Een wezen loopt weg van iemand met wie het niet kan opschieten.
 Change of Heart
 	Van gedachten veranderd
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,24 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	De eeuwenmelodie van de tempelklok noemt de oudste voorouder van een lijn.
 Listen to the temple at the turn of the year.
 	Luister bij de jaarwisseling naar de tempel.
+Weather Maker
+	Weermaker
+A creature does something because they believe that it changes the weather.
+	Een wezen doet iets omdat het gelooft dat het weer daardoor verandert.
+Some creatures think the sky is listening.
+	Sommige wezens denken dat de hemel luistert.
+Common Knowledge
+	Dat weet toch iedereen
+Five creatures share the same superstition.
+	Vijf wezens delen hetzelfde bijgeloof.
+What one believes, others may come to believe.
+	Wat de een gelooft, gaan anderen misschien ook geloven.
+Pigeon Logic
+	Duivenlogica
+A creature does something because they believe that it makes something good happen.
+	Een wezen doet iets omdat het gelooft dat er daardoor iets goeds gebeurt.
+It worked once. Surely it will work again.
+	Het werkte één keer. Dan werkt het vast nog eens.
 A Moment's Peace
 	Een moment van rust
 A creature presses the memorial stone.
@@ -2749,8 +2787,18 @@ would not come
 	wilde niet mee
 danger ahead
 	gevaar verderop
+hurt or afraid
+	gewond of bang
 switched off
 	uitgezet
+hands joined with its mate (after the kiss), out of reach
+	hand in hand met de partner (na de kus), buiten bereik
+hands joined with its mate (after the kiss)
+	hand in hand met de partner (na de kus)
+hands joined with its mate (kissing), out of reach
+	hand in hand met de partner (tijdens de kus), buiten bereik
+hands joined with its mate (kissing)
+	hand in hand met de partner (tijdens de kus)
 holds nobody's hand
 	houdt niemands hand vast
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2813,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	leidt {1}, wil {2}, staat hand in hand, {3} stappen hand in hand
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	leidt {1}, wil {2}, komt mee, {3} stappen hand in hand
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Paringshartjes
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Een hart boven elk van twee wezens die net hebben gepaard. Het spat uiteen in kleine hartjes en is na drie seconden weg.
+Hiveminds
+	Zwermbewustzijn
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Een honingraatcel boven het hoofd van elk wezen dat een zwermbewustzijn deelt, met een kleur per zwerm.\nDe cel groeit als ze zich aansluiten en licht op als een les van de een naar de ander gaat.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	hartteken
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +2967,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Zwermkoningin
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Een koningin van het zwermbewustzijn, door haar eigen geur. Als ze honger heeft, een partner wil of boos is, voelen de darren om haar heen dat en zorgen ervoor. Wat een van de zwerm leert, leren de anderen in de buurt ook.
 Young queen of a hive
 	Jonge zwermkoningin
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Een van het zwermbewustzijn: wat de een leert, leren de anderen in de buurt ook. Als puber wordt ze koningin.
 Hive drone
 	Zwermdar
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Een van het zwermbewustzijn: wat de een leert, leren de anderen in de buurt ook. Darren blijven bij hun koningin, brengen haar voedsel en komen voor haar op. Haar behoeften worden de hunne.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3683,6 +3745,18 @@ Minds machines
 	Past op machines
 Drawn to machines, and switches them on.
 	Aangetrokken door machines, en zet ze aan.
+Reads the room
+	Voelt de sfeer aan
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Leert wat goed gaat met vrienden in de buurt, en wat slecht gaat in de minderheid.
+Sees signs
+	Ziet voortekens
+Thinks that what they did just before something good happened is what did it.
+	Denkt dat er iets goeds gebeurde door wat het wezen vlak daarvoor deed.
+Open to other kinds
+	Staat open voor andere soorten
+Slowly takes to creatures of other kinds that leave them in peace.
+	Raakt langzaam gesteld op wezens van andere soorten die het met rust laten.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6727,8 @@ Boney grendels
 	knokige grendels
 Grouchy grendels
 	chagrijnige grendels
+Usual in every kind
+	Gewoon bij elke soort
 Usual in {1}
 	Gewoon bij {1}
 Never.
@@ -7673,7 +7749,7 @@ Goes after whoever hurts a baby or a child.
 	Gaat achter iedereen aan die een baby of kind pijn doet.
 They tire and hunger sooner, and fights hurt more.
 	Ze krijgen eerder honger en worden eerder moe, en gevechten doen meer pijn.
-Hive mind
+Hivemind
 	Zwermbewustzijn
 What one of the hive learns, the others learn too.
 	Wat een van de zwerm leert, leren de anderen ook.
@@ -9903,10 +9979,10 @@ Selected creature only
 	Alleen het geselecteerde
 Thought bubbles
 	Denkwolkjes
-Signs over hive minds
-	Tekens boven zwermbewustzijnen
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Een honingraatcel boven het hoofd van elk wezen dat een zwermbewustzijn deelt, met een kleur per zwerm.\nDe cel groeit als ze zich aansluiten en licht op als een les van de een naar de ander gaat.
+Signs over creatures
+	Tekens boven wezens
+Small signs over creatures' heads. Unticked, none are shown.
+	Kleine tekens boven de hoofden van wezens. Uitgevinkt: er worden geen tekens getoond.
 The eye's lids:
 	Oogleden:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10149,12 @@ Every frame
 	12 per seconde
 Weather frame rate
 	Beeldsnelheid weer
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Hoe vaak regen, hagel, sneeuw, stof en wolken op het scherm bewegen: bij elk getekend beeld,\nof in stapjes met stilstand ertussen, meer zoals de wezens bewegen.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Hoe vaak regen, hagel, sneeuw, stof, wolken en de trilling van hete lucht op het scherm bewegen: bij elk getekend beeld,\nof in stapjes met stilstand ertussen, meer zoals de wezens bewegen.
+Water light frame rate
+	Beeldsnelheid waterlicht
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Hoe vaak het licht in het water op het scherm beweegt: bij elk getekend beeld, of in stapjes met stilstand ertussen,\nmeer zoals de wezens bewegen. Voor elke wereld.
 Screen
 	Scherm
 Smooth scrolling
@@ -10119,6 +10199,36 @@ Remember where kit windows were
 	Plek van kitvensters onthouden
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Kits die buiten het spelvenster stonden, openen daar weer als Zeetures start;\nuitgevinkt: ze openen in het spelvenster.\nEen kit op een monitor die niet meer is aangesloten, komt altijd terug in het spelvenster.
+Picture effects
+	Beeldeffecten
+Leaves turn in autumn
+	Bladeren verkleuren in de herfst
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	De bladeren van Albia kleuren in de eerste dagen van de herfst goud, oranje en roodbruin, blijven de hele winter bruin\nen worden in de eerste dagen van de lente weer groen. Palmen blijven groen. Voor elke wereld.
+Light in the water
+	Licht in het water
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Zonlicht speelt over de zeebodem en valt schuin naar beneden vanaf het oppervlak, bovenin helder en zwakker naarmate het dieper komt.\nHet volgt de dag: roze uit het oosten bij dageraad, wit op het middaguur, amberkleurig uit het westen in de schemering,\nen zwak en zilverachtig bij maanlicht. Wolken verbergen de stralen, regen klettert op het oppervlak en wind maakt het licht onrustig.\nVoor elke wereld.
+Glow round bright things
+	Gloed rond heldere dingen
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Lava, vlammen en lampen verspreiden een beetje van hun licht om zich heen, vooral in het donker. Voor elke wereld.
+Sharper when zoomed in
+	Scherper bij inzoomen
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Bij 150%, 200% en 300% wordt de wereld vergroot met scherpere randen in plaats van een zachte waas. Voor elke wereld.
+Snow settles where it would
+	Sneeuw blijft liggen waar dat zou gebeuren
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Als het sneeuwt, hoopt de sneeuw zich op richels, hellingen en takken op, maar niet onder wat erboven uitsteekt,\nen daarna smelt hij weer. Zonder vinkje ligt hij alleen op de grond. Voor elke Creatures 2-wereld.
+Zeetures closed while starting these last time, so they have been left out.
+	Zeetures werd de vorige keer afgesloten tijdens het starten van deze effecten, dus ze zijn weggelaten.
+Try Again Next Time
+	Volgende keer opnieuw proberen
+Turn On When Zeetures Next Starts
+	Inschakelen bij de volgende start van Zeetures
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Ze starten samen met Zeetures, op grafische kaarten die ze kunnen tekenen (met Vulkan, Direct3D 12 of Metal).
 Text labels under the buttons
 	Tekstlabels onder de knoppen
 Tips
@@ -11807,6 +11917,8 @@ go to nurse {1}
 	{1} gaan zogen
 go where a quirk leads them
 	gaan waar een trekje het brengt
+go where a superstition leads them
+	gaan waar zijn bijgeloof het brengt
 go back to the water
 	teruggaan naar het water
 go to something that eases pain
@@ -11821,6 +11933,10 @@ explore a room they have not been in
 	een onbekende ruimte verkennen
 do as they were told
 	doen wat je zei
+away from
+	weg van
+shy of
+	schuw voor
 the scent of a female norn
 	de geur van een vrouwelijke norn
 the scent of a male norn
@@ -11911,8 +12027,12 @@ standing up for the young
 	komt op voor de jongen
 standing up for {1}
 	komt op voor {1}
+joining in with {1}
+	doet mee met {1}
 to nurse
 	om melk te drinken
+a superstition of theirs
+	een bijgeloof van het wezen
 shade from the sun
 	schaduw tegen de zon
 a quirk of theirs: {1}
@@ -12045,6 +12165,12 @@ tried {1} times; little to gain
 	{1}; ervoor gekieteld: {2}
 {1}; tickled for it {2} times
 	{1}; ervoor gekieteld: {2}
+they are outnumbered, and were hit back
+	het wezen is in de minderheid en kreeg klappen terug
+they are outnumbered
+	het wezen is in de minderheid
+they have friends by them
+	het wezen heeft vrienden bij zich
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Je gaf {1} geleden een tik, maar het zat tussen twee dingen in, dus het leerde er niets van.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12201,76 @@ Doing: {1}
 	Nu bezig: {1}
 Doing: {1} (done; about to choose again)
 	Nu bezig: {1} (klaar; kiest zo opnieuw)
+Superstitions
+	Bijgeloof
+stop the rain
+	de regen te laten stoppen
+make it rain
+	het te laten regenen
+end a storm
+	een storm te laten stoppen
+bring a storm
+	een storm te laten komen
+end a heatwave
+	een hittegolf te laten stoppen
+bring a heatwave
+	een hittegolf te laten komen
+stop the snow
+	de sneeuw te laten stoppen
+make it snow
+	het te laten sneeuwen
+bring the morning
+	de ochtend te laten komen
+bring the night
+	de nacht te laten komen
+make the hand go away
+	de hand te laten weggaan
+make the hand come
+	de hand te laten komen
+make food turn up
+	voedsel te laten opduiken
+bring a friend
+	een vriend te laten komen
+make an enemy leave
+	een vijand te laten weggaan
+get well
+	beter te worden
+stop hurting
+	van de pijn af te komen
+feel less afraid
+	minder bang te zijn
+feel less lonely
+	minder eenzaam te zijn
+To {1}: {2}.
+	Om {1}: {2}.
+To {1}: {2} the {3}.
+	Om {1}: {3} {2}.
+They wonder if it works.
+	Het wezen vraagt zich af of het werkt.
+They think it works.
+	Het wezen denkt dat het werkt.
+They believe in it.
+	Het wezen gelooft erin.
+They are certain of it.
+	Het wezen weet het zeker.
+It has seemed to work once.
+	Het leek al één keer te werken.
+It has seemed to work twice.
+	Het leek al twee keer te werken.
+It has seemed to work {1} times.
+	Het leek al {1} keer te werken.
+It has not worked for them yet.
+	Bij dit wezen heeft het nog niet gewerkt.
+They have only seen others do it.
+	Het wezen heeft het alleen anderen zien doen.
+Nobody else thinks so.
+	Verder denkt niemand dat.
+{1} other thinks so too.
+	{1} ander denkt dat ook.
+{1} others think so too.
+	{1} anderen denken dat ook.
+This time they are leaving it out, to see.
+	Deze keer laat het wezen het achterwege, om te zien wat er gebeurt.
 They have not learned anything from experience yet.
 	Het wezen heeft nog niets uit ervaring geleerd.
 (by themselves)
@@ -12105,6 +12301,18 @@ raises {1} by {2#}%
 	verhoogt {1} met {2}%
 changes nothing they can tell
 	verandert niets merkbaars
+When outnumbered
+	In de minderheid
+When even
+	Bij gelijke aantallen
+With friends near
+	Met vrienden in de buurt
+{1} (only seen in others):
+	{1} (alleen bij anderen gezien):
+{1} ({2} time):
+	{1} ({2} keer):
+{1} ({2} times):
+	{1} ({2} keer):
 Names in pink are creatures this creature knows one by one.
 	Namen in roze zijn wezens die dit wezen een voor een kent.
 No map to show here.

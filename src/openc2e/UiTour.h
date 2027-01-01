@@ -15,6 +15,7 @@
 //                     it up to two seconds; the window can be a kit's or a menu's
 //   rpress TEXT       a right click
 //   hover TEXT        the pointer rests on it (for its tooltip)
+//   point X Y         the pointer rests there
 //   sweep             the pointer visits everything in the front window, so
 //                     that every tooltip has been shown once ("sweep 60": at
 //                     most 60 places; "sweep NAME": the window of that name)

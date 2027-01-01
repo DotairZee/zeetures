@@ -334,8 +334,16 @@ void SDLBackend::init(const std::string& name, int32_t width, int32_t height) {
 	// (developer aid: OPENC2E_RENDERER=NAME picks one, to compare their speed)
 	if (const char* which = devenv("OPENC2E_RENDERER"))
 		renderer = SDL_CreateRenderer(window, which);
-	else if (effects_asked)
-		renderer = createEffectsRenderer();
+	else if (effects_asked) {
+		// Without a screen (tests), only when asked: NVIDIA's driver crashes
+		// there, and simulations have no use for them. Pictures taken on such
+		// a computer also need VK_DRIVER_FILES=.../lvp_icd.json.
+		const char* driver = SDL_GetCurrentVideoDriver();
+		if (driver && std::string(driver) == "offscreen" && !devenv("OPENC2E_OFFSCREEN_EFFECTS"))
+			fmt::print("* Picture effects: left out, as there is no screen\n");
+		else
+			renderer = createEffectsRenderer();
+	}
 	if (!renderer)
 		renderer = SDL_CreateRenderer(window, nullptr);
 	if (!renderer) {
@@ -811,10 +819,10 @@ void SDLRenderTarget::renderTexture(const Texture& tex_, Rect2i src, Rect2f dest
 	destrect.h = (options.override_drawsize ? options.overridden_drawheight : dest.height) * options.scale;
 
 	SDL_SetRenderTarget(parent->renderer, texture);
-	const bool leaves = parent->leavesShader(true); // (Effects.cpp)
+	const bool seasons = parent->seasonsShader(true); // (Effects.cpp)
 	SDL_RenderTextureRotated(parent->renderer, tex, &srcrect, &destrect, 0, nullptr, flip);
-	if (leaves)
-		parent->leavesShader(false);
+	if (seasons)
+		parent->seasonsShader(false);
 }
 
 void SDLRenderTarget::renderCreaturesImage(creaturesImage& img, unsigned int frame, int x, int y, RenderOptions options) {

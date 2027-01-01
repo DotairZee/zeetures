@@ -128,6 +128,12 @@ int stormOverRoomWind(int roomWind, float storm); // (the sum alone)
 float roomOpenness(Room* r);
 // each world tick: wetting and drying, cold, heat, hail, storms, huddling
 void tickCreatures();
+// how far in a storm is (a thunderstorm, torrential rain, or a wind storm):
+// 0-1, 0 in other weather; and whether a creature is where it would know:
+// under the open sky, in an open room, or near enough under it to hear
+float stormNow();
+float rainingNow(); // and how far in rain is, light or heavy, a storm's too
+bool knowsSky(Agent* creature);
 // how wet a creature is (0-1), and how it looks for it: 0 dry, 1 damp, 2
 // soaked (drawn darker: SkeletalCreature)
 float wetness(Agent* creature);

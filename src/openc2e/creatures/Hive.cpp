@@ -2,7 +2,7 @@
  *  Hive.cpp
  *  openc2e
  *
- *  The hive mind: members of a hive learn from each other's experience
+ *  The hivemind: members of a hive learn from each other's experience
  *  (see Hive.h). Our own design.
  *
  *  This library is free software; you can redistribute it and/or
@@ -22,6 +22,8 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/Experiments.h"
+#include "creatures/HeadSigns.h"
+#include "creatures/HeartSign.h"
 #include "creatures/HiveSign.h"
 #include "creatures/Pheromones.h"
 #include "creatures/oldCreature.h"
@@ -168,6 +170,8 @@ void reset() {
 	s_members.clear();
 	s_membersKnown = false;
 	HiveSign::reset();
+	HeartSign::reset();
+	HeadSigns::reset();
 }
 
 void tick() {
