@@ -3355,7 +3355,7 @@ void oldCreature::tickMind() {
 	if (zombie)
 		return;
 	// (led by the hand: it starts nothing till it is let go; HandHolding.h)
-	if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent); HandHolding::isLed(parentagent) || (sk && sk->directed()))
+	if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent); HandHolding::startsNothing(parentagent) || (sk && sk->directed()))
 		return;
 
 	// Run the world's script for the chosen action when the choice changes,

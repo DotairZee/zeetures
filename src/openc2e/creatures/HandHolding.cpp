@@ -6,6 +6,8 @@
  */
 
 #include "creatures/Quirks.h"
+#include "caosScript.h"
+#include "caosVM.h"
 #include "HandHolding.h"
 
 #include "Achievements.h"
@@ -126,6 +128,22 @@ struct Hold {
 };
 
 std::vector<Hold> s_holds; // (few at a time)
+
+// Two who mate, face to face
+struct Pair {
+	AgentRef a, b; // a: the one kissing
+	unsigned int start = 0, kissedAt = 0; // kissedAt: when the kiss was over (0: not yet)
+	unsigned int stays = 0; // ticks after that
+	float painA = 0, painB = 0; // at the start
+	int armA = -1, armB = -1;
+	int stepsLeft = 0, tries = 0; // (b steps nearer, or back, till their hands meet)
+	float stepBy = 0;
+	bool back = false; // (the kiss over, it has stepped back to arm's length)
+	unsigned int stepAt = 0;
+};
+std::vector<Pair> s_pairs;
+std::vector<std::pair<AgentRef, AgentRef>> s_mated; // this tick
+std::map<std::pair<int, int>, unsigned int> s_close; // by UNIDs (the lower first): just mated, and fond: likelier to walk off together until then
 std::map<int, unsigned int> s_restUntil; // by UNID: not taking or giving a hand before
 
 bool watching() {
@@ -186,6 +204,19 @@ Hold* holdOf(const Agent* a, bool asFollower, bool asLeader) {
 			if ((asFollower && h.follower.get() == a) || (asLeader && h.leader.get() == a))
 				return &h;
 	return nullptr;
+}
+
+Pair* pairOf(const Agent* a) {
+	if (a)
+		for (auto& p : s_pairs)
+			if (p.a.get() == a || p.b.get() == a)
+				return &p;
+	return nullptr;
+}
+
+// its kiss is going on: the script to push or pull another creature
+bool kissing(Agent* a) {
+	return a && a->vm && !a->vm->stopped() && (a->vm->currentscript->scrp == 17 || a->vm->currentscript->scrp == 18);
 }
 
 Mood moodOf(Agent* a, Agent* leader, bool toFood) {
@@ -538,7 +569,7 @@ void scan() {
 		auto it = s_restUntil.find(a->getUNID());
 		return it == s_restUntil.end() || world.tickcount >= it->second;
 	};
-	auto free = [&](Agent* a) { return able(a) && !a->falling && !a->carrying && !holdOf(a, true, true) && rested(a) && !TestCreatures::is(a); };
+	auto free = [&](Agent* a) { return able(a) && !a->falling && !a->carrying && !holdOf(a, true, true) && !pairOf(a) && rested(a) && !TestCreatures::is(a); };
 	for (Agent* l : all) {
 		if (!l || !goingSomewhere(l) || !free(l))
 			continue;
@@ -569,7 +600,10 @@ void scan() {
 			if (!parent && !friends)
 				continue;
 			const Why why = whyFor(errandOf(lc), parent);
-			if (rand_float(0.0f, 1.0f) >= reachChance(why, parent, lc->temperament.z[SOCIABILITY]) * (1 + 3 * Quirks::strength(lc, Quirks::HAND_HOLDER)))
+			float chance = reachChance(why, parent, lc->temperament.z[SOCIABILITY]) * (1 + 3 * Quirks::strength(lc, Quirks::HAND_HOLDER));
+			if (auto it = s_close.find(std::minmax(l->getUNID(), f->getUNID())); it != s_close.end() && world.tickcount < it->second)
+				chance = std::max(chance, 0.5f); // (they have just mated)
+			if (rand_float(0.0f, 1.0f) >= chance)
 				continue;
 			const float w = willing(moodOf(f, l, towardFood(l)));
 			if (w < GIVES)
@@ -580,7 +614,139 @@ void scan() {
 	}
 }
 
+// ---- mates, face to face ----
+
+void endPair(size_t i, const char* why) {
+	const Pair p = s_pairs[i];
+	s_pairs.erase(s_pairs.begin() + (std::ptrdiff_t)i);
+	Agent *a = p.a.get(), *b = p.b.get();
+	for (Agent* who : {a, b})
+		if (who)
+			unhand(who);
+	if (watching())
+		fmt::print("* HOLDING t{} mates end: {} and {} ({}), {} ticks after the kiss\n", world.tickcount, a ? monikerOf(a) : "gone", b ? monikerOf(b) : "gone", why, p.kissedAt ? world.tickcount - p.kissedAt : 0);
+}
+
+void beginPair(Agent* a, Agent* b) {
+	if (!creaturesDo() || !a || !b || a == b || !able(a) || !able(b) || a->falling || b->falling || holdOf(a, true, true) || holdOf(b, true, true) || pairOf(a) || pairOf(b) || TestCreatures::is(a) || TestCreatures::is(b))
+		return;
+	if (std::fabs(across(a, middleX(a), middleX(b))) > 90.0f || std::fabs(feetY(a) - feetY(b)) > 24.0f)
+		return;
+	// (the one whose kiss it is: its script goes on for some seconds)
+	if (!kissing(a) && kissing(b))
+		std::swap(a, b);
+	Pair p;
+	p.a = AgentRef(a), p.b = AgentRef(b);
+	p.start = world.tickcount;
+	const Mood ma = moodOf(a, b, false), mb = moodOf(b, a, false);
+	p.painA = ma.pain, p.painB = mb.pain;
+	p.stays = lingers(std::min(ma.bond, mb.bond));
+	b->stopScript();
+	bodyOf(b)->setLed(true, 0, across(b, middleX(b), middleX(a)) > 0);
+	s_pairs.push_back(p);
+	for (auto [x, y] : {std::pair(a, b), std::pair(b, a)})
+		if (const std::string m = monikerOf(y); !m.empty())
+			creatureOf(x)->bonds[m].events["held my hand"]++;
+	if (watching())
+		fmt::print("* HOLDING t{} mates {} and {} join hands ({:.0f} px between them, {} ticks after the kiss to come)\n", world.tickcount, monikerOf(a), monikerOf(b), std::fabs(across(a, middleX(a), middleX(b))), p.stays);
+}
+
+void tickPair(size_t i) {
+	Pair& p = s_pairs[i];
+	Agent *a = p.a.get(), *b = p.b.get();
+	if (!a || !b || !able(a) || !able(b) || a->falling || b->falling) {
+		endPair(i, !a || !b ? "gone" : "one not able to now");
+		return;
+	}
+	if (std::fabs(across(a, middleX(a), middleX(b))) > 100.0f || std::fabs(feetY(a) - feetY(b)) > 40.0f) {
+		endPair(i, "came apart");
+		return;
+	}
+	auto *as = bodyOf(a), *bs = bodyOf(b);
+	oldCreature *ac = creatureOf(a), *bc = creatureOf(b);
+	if (ac->getDrive(0) / 255.0f > p.painA + 0.15f || bc->getDrive(0) / 255.0f > p.painB + 0.15f || ac->getDrive(9) > 180 || bc->getDrive(9) > 180) {
+		endPair(i, "hurt or afraid");
+		return;
+	}
+	const bool east = across(a, middleX(a), middleX(b)) > 0; // (the way a looks)
+	if (!p.kissedAt && (!kissing(a) || world.tickcount - p.start > 100)) {
+		p.kissedAt = world.tickcount;
+		a->stopScript();
+	}
+	if (p.kissedAt) {
+		as->setLed(true, 0, east);
+		if (world.tickcount - p.kissedAt > p.stays) {
+			if (p.stays > 90) // (fond: likelier to walk off together)
+				s_close[std::minmax(a->getUNID(), b->getUNID())] = world.tickcount + 300;
+			endPair(i, "long enough");
+			return;
+		}
+		if (world.tickcount % 10 == 0)
+			for (oldCreature* c : {ac, bc})
+				c->subChemical(8, 1); // (company: less Loneliness)
+	}
+	constexpr float STEP_TICKS = 3;
+	if (p.stepsLeft > 0) {
+		if (world.tickcount >= p.stepAt) {
+			bs->ledInHand(!east);
+			bs->stepWith(bs->walkGait(), p.stepsLeft == 2 ? 2 : 6, STEP_TICKS, bs->neckX() + p.stepBy);
+			p.stepsLeft--;
+			p.stepAt = world.tickcount + (unsigned int)STEP_TICKS;
+		}
+		return;
+	}
+	if (world.tickcount < p.stepAt)
+		return; // (the last one still being drawn)
+	bs->setLed(true, 0, !east);
+	HandSwing::Hand ha[HandSwing::ARMS], hb[HandSwing::ARMS];
+	int x = p.armA, y = p.armB;
+	bool meet = as->facesSide() && bs->facesSide() && as->facesEast() == east && bs->facesEast() != east && as->armHands(false, ha) && bs->armHands(false, hb);
+	if (meet) {
+		for (int k = 0; k < HandSwing::ARMS; k++)
+			ha[k].forward = across(a, middleX(a), ha[k].forward), hb[k].forward = across(a, middleX(a), hb[k].forward);
+		// (about the middle of the shorter one's body)
+		const float height = std::max(feetY(a) - a->getHeight() * 0.45f, feetY(b) - b->getHeight() * 0.45f);
+		const float apart = HandSwing::meetFacing(ha, hb, height, x, y);
+		meet = apart <= 4.0f;
+		if (!meet && p.tries < 4 && world.tickcount > p.stepAt + 2) {
+			if (const float by = HandSwing::stepToMeet(ha, hb, height); std::fabs(by) >= 2.0f) {
+				p.tries++;
+				p.stepsLeft = 2, p.stepBy = by / 2;
+				if (watching())
+					fmt::print("* HOLDING t{} a step of {:.0f} px to meet ({:.1f} apart)\n", world.tickcount, by, apart);
+			}
+		}
+		// (the kiss over: back to arm's length, so that they see each other)
+		if (meet && p.kissedAt && !p.back && world.tickcount - p.kissedAt > 3) {
+			p.back = true;
+			if (const float by = HandSwing::stepBack(ha, hb, height, east ? 1 : -1); std::fabs(by) >= 3.0f)
+				p.stepsLeft = 2, p.stepBy = by / 2;
+		}
+		meet = meet || apart <= MEETS;
+		if (watching() && (x != p.armA || y != p.armB))
+			fmt::print("* HOLDING t{} mates' hands {:.1f} px apart at best (arms {} and {})\n", world.tickcount, apart, x, y);
+	}
+	if (!meet) {
+		if (p.armA >= 0)
+			as->setArm(false), bs->setArm(false);
+		p.armA = p.armB = -1;
+	} else if (x != p.armA || y != p.armB) {
+		p.armA = x, p.armB = y;
+		as->setArm(true, false, x);
+		bs->setArm(true, false, y);
+	}
+}
+
 } // namespace
+
+unsigned int lingers(float bond) {
+	return 40 + (unsigned int)(110.0f * std::clamp(bond, 0.0f, 1.0f)); // (4 to 15 seconds)
+}
+
+void mated(Agent* one, Agent* other) {
+	if (engine.version == 2 && one && other)
+		s_mated.emplace_back(AgentRef(one), AgentRef(other));
+}
 
 bool creaturesDo() {
 	static const bool off = devenv("OPENC2E_NO_HAND_HOLDING") != nullptr;
@@ -589,23 +755,33 @@ bool creaturesDo() {
 
 void setCreaturesDo(bool on) {
 	writePlayerSetting("hold-hands", on ? "1" : "0");
-	if (!on)
+	if (!on) {
 		for (size_t i = s_holds.size(); i-- > 0;)
 			end(i, "switched off");
+		for (size_t i = s_pairs.size(); i-- > 0;)
+			endPair(i, "switched off");
+	}
 }
 
 bool takeHand(Agent* l, Agent* f) {
-	if (engine.version != 2 || !l || !f || l == f || !able(l) || !able(f) || holdOf(l, true, true) || holdOf(f, true, true))
+	if (engine.version != 2 || !l || !f || l == f || !able(l) || !able(f) || holdOf(l, true, true) || holdOf(f, true, true) || pairOf(l) || pairOf(f))
 		return false;
 	return begin(l, f, false);
 }
 
 bool isLed(const Agent* a) {
+	if (!s_pairs.empty())
+		if (const Pair* p = pairOf(a)) // (the one kissing: once its kiss is over)
+			return p->b.get() == a || p->kissedAt || !kissing(p->a.get());
 	return !s_holds.empty() && holdOf(a, true, false);
 }
 
+bool startsNothing(const Agent* a) {
+	return isLed(a) || (!s_pairs.empty() && pairOf(a));
+}
+
 bool isHolding(const Agent* a) {
-	return !s_holds.empty() && holdOf(a, true, true);
+	return (!s_holds.empty() && holdOf(a, true, true)) || (!s_pairs.empty() && pairOf(a));
 }
 
 void reset() {
@@ -613,7 +789,14 @@ void reset() {
 		unhand(s_holds[i].follower.get());
 		unhand(s_holds[i].leader.get());
 	}
+	for (auto& p : s_pairs) {
+		unhand(p.a.get());
+		unhand(p.b.get());
+	}
 	s_holds.clear();
+	s_pairs.clear();
+	s_mated.clear();
+	s_close.clear();
 	s_restUntil.clear();
 }
 
@@ -622,14 +805,24 @@ void tick() {
 		return;
 	for (size_t i = s_holds.size(); i-- > 0;)
 		tickHold(i);
+	for (auto& [a, b] : s_mated) // (not at once: a script of theirs was running)
+		beginPair(a.get(), b.get());
+	s_mated.clear();
+	for (size_t i = s_pairs.size(); i-- > 0;)
+		tickPair(i);
 	if (world.tickcount % SCANS == 0)
 		scan();
-	if (world.tickcount % 6000 == 0)
+	if (world.tickcount % 6000 == 0) {
+		for (auto it = s_close.begin(); it != s_close.end();)
+			it = world.tickcount >= it->second ? s_close.erase(it) : std::next(it);
 		for (auto it = s_restUntil.begin(); it != s_restUntil.end();)
 			it = world.tickcount >= it->second ? s_restUntil.erase(it) : std::next(it);
+	}
 }
 
 std::string describe(const Agent* a) {
+	if (const Pair* p = pairOf(a))
+		return fmt::format("hands joined with its mate ({}){}", p->kissedAt ? "after the kiss" : "kissing", p->armA < 0 ? ", out of reach" : "");
 	const Hold* h = holdOf(a, true, true);
 	if (!h)
 		return "holds nobody's hand";

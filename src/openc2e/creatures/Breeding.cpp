@@ -20,6 +20,7 @@
 #include "Breeding.h"
 #include "Achievements.h"
 #include "CreatureSpeech.h"
+#include "HandHolding.h"
 #include "Lightning.h"
 #include "common/PlainFileName.h"
 #include "common/devenv.h"
@@ -1069,6 +1070,9 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	}
 	std::string mumMon = world.history->findMoniker(mum->getGenome());
 	std::string dadMon = world.history->findMoniker(dad->getGenome());
+	// (with an egg or without: but not one it dislikes)
+	if (!why || Relationships::mateFactor(a, b) > 0.0f)
+		HandHolding::mated(dynamic_cast<Agent*>(a), dynamic_cast<Agent*>(b));
 	if (why) {
 		fmt::print("* MATE {} and {}: no conception ({}; her fertile {} receptive {} stage {}, his fertile {} stage {})\n", mumMon, dadMon, why,
 			(int)mum->getFertile(), (int)mum->getReceptive(), (int)mum->getStage(), (int)dad->getFertile(), (int)dad->getStage());

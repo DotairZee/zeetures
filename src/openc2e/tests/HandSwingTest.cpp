@@ -1,5 +1,6 @@
 // Walking hand in hand (HandSwing.h): the hands meet in every step, the arms
 // swing, and short legs keep up.
+#include "creatures/HandHolding.h"
 #include "creatures/HandSwing.h"
 
 #include <cmath>
@@ -105,4 +106,33 @@ TEST(HandSwing, StandingHandsMeetWhereTheyCan) {
 	for (auto& h : l)
 		h.forward += 200;
 	EXPECT_GT(meet(f, l, fa, la), 100.0f);
+}
+
+// two who stand face to face (mates) join hands between them
+TEST(HandSwing, faceToFaceTheHandsMeetBetweenThem) {
+	HandSwing::Hand a[HandSwing::ARMS], b[HandSwing::ARMS];
+	for (int k = 0; k < HandSwing::ARMS; k++) {
+		const float reach = (float)(k / 4 + k % 4) * 3 - 4, up = (float)(k % 4) * 4;
+		a[k] = {100 + reach, 200 - up, reach, false};
+		b[k] = {126 - reach, 202 - up, reach, false};
+	}
+	int x = -1, y = -1;
+	EXPECT_LT(HandSwing::meetFacing(a, b, 195, x, y), 8.0f);
+	EXPECT_GT(a[x].swing, 0);
+	EXPECT_GT(b[y].swing, 0);
+	// (a little too far apart: how far to step)
+	HandSwing::Hand c[HandSwing::ARMS];
+	for (int k = 0; k < HandSwing::ARMS; k++)
+		c[k] = b[k], c[k].forward += 24;
+	EXPECT_LT(HandSwing::stepToMeet(a, c, 195), -4.0f);
+	// (too far off: it says so)
+	for (auto& h : b)
+		h.forward += 60;
+	EXPECT_GT(HandSwing::meetFacing(a, b, 195, x, y), 8.0f);
+}
+
+TEST(HandSwing, theFonderTheLongerTheyLinger) {
+	EXPECT_EQ(HandHolding::lingers(-0.5f), 40u);
+	EXPECT_GT(HandHolding::lingers(0.5f), HandHolding::lingers(0.1f));
+	EXPECT_EQ(HandHolding::lingers(1.0f), 150u);
 }

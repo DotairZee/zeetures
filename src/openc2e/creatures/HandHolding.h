@@ -23,6 +23,11 @@
  *  now: an unwilling one lets go. It lets go too at a drop that would hurt
  *  it, or at water it could not manage.
  *
+ *  Two who mate hold hands face to face, through the kiss and a little
+ *  after (mated). The one kissed turns to the other and stays; the other's
+ *  kiss goes on as it was, but for the arm. A fond pair may then walk off
+ *  hand in hand.
+ *
  *  Nothing here is saved with the world: a save made while hands are held
  *  opens with them let go.
  *
@@ -77,12 +82,21 @@ const char* nameOf(Why why);
 // the least willingness at which it gives its hand
 constexpr float GIVES = 0.45f;
 
+// Mates (owner, 2027-01-01: "I want two creatures mating to hold hands during
+// and a little bit after"): face to face, from the kiss until this many ticks
+// after it, by how fond they are of each other (the less fond of the two; -1..1)
+unsigned int lingers(float bond);
+
 // ---- the holds -------------------------------------------------------------
 bool creaturesDo(); // Preferences: "Creatures hold hands"
 void setCreaturesDo(bool on);
 // one takes another's hand now, whatever their feelings (developer aid)
 bool takeHand(Agent* leader, Agent* follower);
+// two have mated (Breeding.cpp; `kisser`: whose kiss it was, if known). They
+// join hands at the end of this tick, if they are face to face and can.
+void mated(Agent* one, Agent* other);
 bool isLed(const Agent* creature); // its mind starts nothing
+bool startsNothing(const Agent* creature); // ... or it is kissing: it finishes that, and begins nothing else yet
 bool isHolding(const Agent* creature); // led, or leading
 void reset(); // at each world load
 void tick(); // each world tick, once every creature has had its own, before the world's clock moves on
