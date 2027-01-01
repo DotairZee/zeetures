@@ -1286,6 +1286,8 @@ void oldCreature::handleStimulus(const StimulusEvent& s) {
 					Assimilation::blow(parentagent, felt.source.get());
 					break;
 				}
+		// what made it feel so, for when it is asked "why" (Reasons.h)
+		Reasons::felt(parentagent, this, felt);
 		// and its feeling for whoever did it moves (Relationships.h)
 		Relationships::felt(parentagent, this, felt.source.get(), felt.feltChem, felt.feltAmount);
 	}

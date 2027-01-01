@@ -622,7 +622,7 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 
 // the hand's last order, and what came of it (a playtester, 2026-12-30:
 // "Doesn't show up in their 'choosing' list at all as a consideration")
-void ToldNote(const MindView& v) {
+void ToldNote(const MindView& v, const oldCreature* c) {
 	const unsigned int SHOWN = 300; // mind ticks, 2 minutes
 	if (v.toldVerb < 0 || v.tick < v.toldAt || v.tick - v.toldAt > SHOWN)
 		return;
@@ -636,8 +636,16 @@ void ToldNote(const MindView& v) {
 		return s;
 	};
 	std::string typed = word((size_t)v.toldVerb); // (the creatures' own words: never translated)
-	if (v.toldNoun >= 0)
-		typed += " " + thing(v.toldNoun);
+	// the word as it was said, not the kind of thing it took the word to mean
+	// (a playtester, 2027-01-01: "pull norn" to one who takes "norn" to mean
+	// a flower read "pull flower")
+	std::string said, meant;
+	if (v.toldNoun >= 0) {
+		meant = thing(v.toldNoun);
+		if (c && c->spoken.noun == v.toldNoun)
+			said = c->spoken.nounWord;
+		typed += " " + (said.empty() ? meant : said);
+	}
 	const char* how = "They have not weighed it up yet.";
 	switch (v.toldHow) {
 		case MindView::TOLD_WAITING: break;
@@ -647,6 +655,8 @@ void ToldNote(const MindView& v) {
 		case MindView::TOLD_OBEYED: how = "They did as they were told."; break;
 	}
 	KitNoteColored(Cues::word(Cues::Good, TOLD_TEXT), "You told them \"%s\" %s ago. %s", typed.c_str(), secondsText(secondsOf(v.tick - v.toldAt)).c_str(), how);
+	if (!said.empty() && said != meant && c->spoken.nounListed)
+		KitNoteColored(Cues::word(Cues::Warn, ImVec4(0.9f, 0.78f, 0.4f, 1)), "They take \"%s\" to mean \"%s\". Say it while they look at the right thing, and they will learn.", said.c_str(), meant.c_str());
 }
 
 // why a choice was weighed as it was, in a few words
@@ -751,7 +761,7 @@ void ChoosingPage(const MindView& v) {
 		return;
 	}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
-	ToldNote(v);
+	ToldNote(v, KitCreature());
 	TouchNote(v);
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What they weighed at their last choice (%s ago), and how much each should ease their needs:",

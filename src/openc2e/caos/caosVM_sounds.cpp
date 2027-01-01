@@ -34,6 +34,7 @@
 #include "common/throw_ifnot.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/KindSounds.h"
+#include "creatures/Noise.h"
 
 #include <limits.h>
 #include <memory>
@@ -67,6 +68,14 @@ static bool coughHeard(Agent* a, float& pitch) {
 	return true;
 }
 
+// whose doing a script's sound is: who set the script going (the hand or a
+// creature that pushed a toy), or the creature whose own script plays it
+static Agent* noiseMaker(caosVM* vm) {
+	if (vm->owner && vm->owner->family == 4)
+		return vm->owner.get();
+	return vm->from.hasAgent() ? vm->from.getAgent().get() : nullptr;
+}
+
 /**
  SNDE (command) filename (string)
  %status maybe
@@ -95,6 +104,7 @@ void c_SNDE(caosVM* vm) {
 	VM_PARAM_STRING(filename)
 
 	valid_agent(vm->targ);
+	Noise::made(vm->targ.get(), noiseMaker(vm), filename, false); // (heard by sleepers near it, on screen or not)
 	if (engine.camera->getMetaRoom() != world.map->metaRoomAt(vm->targ->x, vm->targ->y) || !agentOnCamera(vm->targ)) {
 		SoundReport::note(filename, SoundReport::Outcome::OFF_SCREEN, "SNDE");
 		return; // TODO: is it correct behaviour for only onscreen agents to play?
@@ -128,6 +138,7 @@ void c_SNDC(caosVM* vm) {
 	VM_PARAM_STRING(filename)
 
 	valid_agent(vm->targ);
+	Noise::made(vm->targ.get(), noiseMaker(vm), filename, false); // (heard by sleepers near it, on screen or not)
 	if (engine.camera->getMetaRoom() != world.map->metaRoomAt(vm->targ->x, vm->targ->y) || !agentOnCamera(vm->targ)) {
 		SoundReport::note(filename, SoundReport::Outcome::OFF_SCREEN, "SNDC");
 		return; // TODO: is it correct behaviour for only onscreen agents to play?
@@ -155,6 +166,7 @@ void c_SNDL(caosVM* vm) {
 	VM_PARAM_STRING(filename)
 
 	valid_agent(vm->targ);
+	Noise::made(vm->targ.get(), noiseMaker(vm), filename, true); // (heard by sleepers near it, on screen or not)
 	vm->targ->playAudio(filename, true, true);
 }
 

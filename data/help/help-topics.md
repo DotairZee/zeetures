@@ -428,6 +428,8 @@ A verb is a suggestion, not an order. Whether a creature does it depends on:
 
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 
 - **They weigh it more** than the same words said without "then."
@@ -844,7 +846,7 @@ Each creature remembers every other they have met, and feels something about eac
 - Whom a creature goes to, avoids, defends, or shares food with.
 - Friends nearby ease fear and stress (as a familiar toy does while it is played with: see [[What creatures need]]); a mate who is away is missed.
 - Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
-- Those raised together as children are less drawn to each other later.
+- Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
 
 ### Kindness
 
@@ -939,7 +941,9 @@ The [[Science Kit]]'s Physical page shows the brain organ with the others, and h
 
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
 
 ### Dreams
 

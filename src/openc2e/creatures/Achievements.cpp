@@ -138,6 +138,8 @@ const std::vector<Def>& table() {
 		{"whats_my_name", WORDS, "What's My Name?", "A creature learns a name of your own.", "", false, NO, 1, 2},
 		{"do_as_told", WORDS, "Do as You're Told", "A creature does what you told them to, in words.", "", false, NO, 1, 1},
 		{"how_do_you_feel", WORDS, "How Do You Feel?", "Ask a creature about a feeling (\"sleepy?\") and they tell you how strongly they feel it.", "", false, NO, 1, 1},
+		{"tell_me_why", WORDS, "Tell Me Why", "Ask a creature why they feel as they do (\"why sad?\") and they know the reason.", "", false, NO, 1, 1},
+		{"wake_up_call", LIFE, "Wake-Up Call", "Loud music wakes a creature who was fast asleep.", "", false, NO, 1, 1},
 		{"sound_advice", WORDS, "Sound Advice", "A creature takes your answer as advice, tries it, and it goes well.", "", false, NO, 1, 2},
 		{"word_of_their_own", WORDS, "A Word of Their Own", "Your creatures settle on a word of their own making for something.", "", false, NO, 1, 3},
 		{"help_yourself", WORDS, "Help Yourself", "A creature works out that a machine makes food, and goes back to it for more.", "", false, NO, 1, 2},

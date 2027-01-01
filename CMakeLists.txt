@@ -393,6 +393,8 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/CreatureSpeech.cpp
 	src/openc2e/creatures/HandHolding.cpp
 	src/openc2e/creatures/HandSwing.cpp
+	src/openc2e/creatures/Noise.cpp
+	src/openc2e/creatures/Reasons.cpp
 	src/openc2e/creatures/HandWave.cpp
 	src/openc2e/creatures/Language.cpp
 	src/openc2e/creatures/Pheromones.cpp
@@ -593,6 +595,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/ThenAnswersTest.cpp
 	src/openc2e/tests/ObjectLocksTest.cpp
 	src/openc2e/tests/MedicineTest.cpp
+	src/openc2e/tests/ReasonsTest.cpp
 	src/openc2e/tests/AchievementsTest.cpp
 	src/openc2e/tests/LightningTest.cpp
 	src/openc2e/tests/RecipesTest.cpp

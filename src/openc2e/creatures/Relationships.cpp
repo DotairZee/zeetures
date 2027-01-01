@@ -366,6 +366,29 @@ bool metHand(const oldCreature* c) {
 	return c && (c->handBond.familiarity > 0 || !c->handBond.events.empty());
 }
 
+void annoyed(oldCreature* c, Agent* who, float harm, float fear) {
+	if (!c || !who || harm <= 0 || engine.version != 2)
+		return;
+	const std::string what = "woke me with a noise";
+	if (who == (Agent*)world.hand()) {
+		handMoved(c, 0, harm, fear, what);
+		return;
+	}
+	oldCreature* other = creatureOf(who);
+	const std::string them = other ? monikerOf(other) : std::string();
+	if (them.empty() || other == c)
+		return;
+	Bond& b = c->bonds[them];
+	const unsigned int now = world.worldtickcount;
+	const float x = moved(c, b, 0, harm, fear, now);
+	const bool wasFeared = b.fear > 0.5f;
+	move(b, x);
+	b.fear = std::clamp(b.fear + fear, 0.0f, 1.0f);
+	b.lastContact = b.lastHarm = now;
+	b.events[what]++;
+	relabelAndTell(c, monikerOf(c), them, b, wasFeared);
+}
+
 void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 4>& chems, const std::array<int, 4>& amounts) {
 	if (creature && c && source && source != creature && engine.version == 2 && !creatureOf(source))
 		warmedTogether(creature, c, source, chems, amounts);
@@ -563,6 +586,14 @@ void conceived(CreatureAgent* mum, CreatureAgent* dad) {
 	a.lastContact = b.lastContact = world.worldtickcount;
 }
 
+float bondFactor(const Bond& b, bool family) {
+	if (b.enemy || b.affinity < -0.3f || b.fear > 0.5f)
+		return 0.0f;
+	// (raised together: only family are less drawn to each other for it, not
+	// friends from childhood, nor distant relations; owner, 2027-01-01)
+	return (1.0f + 0.5f * std::max(0.0f, b.affinity)) * (b.coReared && family ? 0.5f : 1.0f);
+}
+
 float mateFactor(CreatureAgent* a, CreatureAgent* b) {
 	oldCreature* ca = a ? dynamic_cast<oldCreature*>(a->getCreature()) : nullptr;
 	oldCreature* cb = b ? dynamic_cast<oldCreature*>(b->getCreature()) : nullptr;
@@ -570,16 +601,13 @@ float mateFactor(CreatureAgent* a, CreatureAgent* b) {
 		return 1.0f;
 	const Bond* ab = bondOf(ca, monikerOf(cb));
 	const Bond* ba = bondOf(cb, monikerOf(ca));
+	const bool family = closeKin(monikerOf(ca), monikerOf(cb));
 	float f = 1.0f;
-	for (const Bond* x : {ab, ba}) {
-		if (!x)
-			continue;
-		if (x->enemy || x->affinity < -0.3f || x->fear > 0.5f)
-			return 0.0f;
-		f *= 1.0f + 0.5f * std::max(0.0f, x->affinity);
-		if (x->coReared)
-			f *= 0.5f;
-	}
+	for (const Bond* x : {ab, ba})
+		if (x)
+			f *= bondFactor(*x, family);
+	if (f <= 0)
+		return 0.0f;
 	// (a gold coat is admired, a slate one a little less: CoatEffects.h)
 	for (oldCreature* c : {ca, cb})
 		f *= CoatEffects::appeal(c->coat.coat, c->coat.poorly);

@@ -26,8 +26,9 @@
  *  Bonds act back: a liked partner of the other sex raises sex drive and
  *  the chance of conceiving, two who dislike or fear each other do not
  *  conceive, friends nearby ease fear and stress, and a bonded mate away
- *  makes the creature lonely. Children raised together are less drawn to
- *  each other as mates later.
+ *  makes the creature lonely. Brothers and sisters (and other close family)
+ *  raised together are less drawn to each other as mates later; unrelated
+ *  friends from childhood are not (owner, 2027-01-01).
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -90,12 +91,18 @@ void tick();
 void handTouched(oldCreature* c, bool pat, const std::array<int, 4>& chems, const std::array<int, 4>& amounts);
 bool metHand(const oldCreature* c);
 
+// Woken by the noise someone made (Noise.h): it thinks a little less of them,
+// the hand or a creature (harm and fear 0-1).
+void annoyed(oldCreature* c, Agent* who, float harm, float fear);
+
 // A pair conceived: each marks the other as its mate.
 void conceived(CreatureAgent* mum, CreatureAgent* dad);
 
 // For conception: 0 if either dislikes or fears the other, else 1 and up
-// for a liked partner (lower for two raised together).
+// for a liked partner (lower for close family raised together).
 float mateFactor(CreatureAgent* a, CreatureAgent* b);
+// one side's share of it (family: they are close kin)
+float bondFactor(const Bond& b, bool family);
 
 // "mate", "friend", "enemy", "feared", "fond", "wary", "known" or "".
 std::string label(const Bond& b);

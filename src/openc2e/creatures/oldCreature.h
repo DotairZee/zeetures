@@ -30,12 +30,14 @@
 #include "LanguageMemory.h"
 
 #include <cstdint>
+#include "Reasons.h"
 #include "Relationships.h"
 #include "Temperament.h"
 #include "MindGenes.h"
 #include "FlightWeather.h"
 #include "SwimPhysics.h"
 
+#include <array>
 #include <cassert>
 #include <map>
 #include <map>
@@ -260,6 +262,10 @@ class oldCreature : public Creature {
 	// verb (0-13) and the thing (a category) it knows the words for, -1 none
 	struct Spoken {
 		int verb = -1, noun = -1;
+		// the word it was said by ("norn"), which it may take to mean some
+		// other kind of thing (noun: a flower), for the Mind Kit
+		std::string nounWord;
+		bool nounListed = false; // (one of the game's words, not a name of the player's own)
 		bool named = false; // by its name
 		unsigned int tick = 0; // world ticks (0: never)
 		int answers = -1; // "then ...": the need it had just spoken of, which the line answers (-1: no answer)
@@ -341,9 +347,12 @@ class oldCreature : public Creature {
 	// says what it is doing), 2 "why" (the need behind it); or 3, told to
 	// "look" (it names what it looks at); 4, it understood none of it; or 5,
 	// asked how strongly it feels replyNeed ("sleepy?"); or 6, "look what"
+	// (and with 2, the feeling asked about: "why sad", Reasons.h)
 	// (it says what it is looking at); 0 none
 	int replyQuestion = 0;
 	int replyNeed = -1;
+	// what last raised each of its needs (Reasons.h). Not saved.
+	std::array<Reasons::Cause, Reasons::NEEDS> causes{};
 	unsigned int replyAt = 0; // and when (0: nothing)
 	// what it feels about each creature it has met, by moniker
 	// (creatures/Relationships.h); saved with the world
