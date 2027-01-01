@@ -19,6 +19,7 @@
 #include "common/io/SpanReader.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/HeartSign.h"
 #include "creatures/HiveSign.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
@@ -374,14 +375,15 @@ static void drawStates(RenderTarget* surface, int adjustx, int adjusty, int wrap
 	}
 }
 
-// The cell over the head of a hive mind's member (HiveSign.h): clear of the
+// The heart over two that have just mated (HeartSign.h), and else the cell
+// over the head of a hive mind's member (HiveSign.h): clear of the
 // selected one's halo, a sleeper's Zs and the stars of one out cold.
-static void drawHiveSigns(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip, Agent* only) {
+static void drawSigns(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip, Agent* only, bool hearts) {
 	for (Agent* a : world.creaturesNow()) {
 		std::shared_ptr<creaturesImage> picture;
 		unsigned int frame = 0;
 		float up = 0;
-		if (!a || a->isDying() || (only && a != only) || a == skip || !HiveSign::shown(a, picture, frame, up) || Bubble::hiddenRider(a))
+		if (!a || a->isDying() || (only && a != only) || a == skip || (HeartSign::shown(a, picture, frame) != hearts) || (!hearts && !HiveSign::shown(a, picture, frame, up)) || Bubble::hiddenRider(a))
 			continue;
 		auto* sc = dynamic_cast<SkeletalCreature*>(a);
 		auto* oc = sc ? dynamic_cast<oldCreature*>(sc->getCreature()) : nullptr;
@@ -391,6 +393,19 @@ static void drawHiveSigns(RenderTarget* surface, int adjustx, int adjusty, int w
 		if (sc->drawnHeadShift(dx, dy)) // (as drawn: SmoothMovement.cpp)
 			cx += dx, top += dy;
 		top += (float)sc->headSpare() - sc->hopLift() - up;
+		// (two hearts over heads close together: side by side)
+		if (Agent* mate = HeartSign::mateOf(a); mate && !only)
+			if (auto* ms = dynamic_cast<SkeletalCreature*>(mate)) {
+				float mx, mtop, mdx, mdy;
+				if (ms->headTop(mx, mtop)) {
+					if (ms->drawnHeadShift(mdx, mdy))
+						mx += mdx, mtop += mdy;
+					mtop += (float)ms->headSpare() - ms->hopLift();
+					const float mine = a->x + a->getWidth() / 2.0f, theirs = mate->x + mate->getWidth() / 2.0f;
+					if (std::fabs(cx - mx) < 100) // (not across the seam of the world)
+						cx += HeartSign::apart(cx - mx, top - mtop, mine != theirs ? (mine > theirs ? 1 : -1) : a->getUNID() > mate->getUNID() ? 1 : -1);
+				}
+			}
 		const bool haloed = !only && a == world.selectedcreature.get() && std::any_of(world.agents.begin(), world.agents.end(), [](const auto& h) { return h && h->family == 2 && h->genus == 1 && h->species == 3 && h->visible && !h->isDying(); });
 		if (oc->isUnconscious() || haloed)
 			top -= 14;
@@ -416,7 +431,7 @@ static unsigned int bubbleFrame(int n, bool leftside) {
 
 static void drawAll(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip, Agent* only, bool photo) {
 	if (engine.version == 2) {
-		drawHiveSigns(surface, adjustx, adjusty, wrapWidth, skip, only);
+		drawSigns(surface, adjustx, adjusty, wrapWidth, skip, only, false);
 		drawStates(surface, adjustx, adjusty, wrapWidth, skip, only, photo);
 	}
 	// developer aid: OPENC2E_TEST_THOUGHT="hungry,east" (symbol names) makes
@@ -522,10 +537,14 @@ static void drawAll(RenderTarget* surface, int adjustx, int adjusty, int wrapWid
 
 void draw(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip) {
 	drawAll(surface, adjustx, adjusty, wrapWidth, skip, nullptr, false);
+	if (engine.version == 2) // (hearts over the bubbles: they are soon gone)
+		drawSigns(surface, adjustx, adjusty, wrapWidth, skip, nullptr, true);
 }
 
 void drawInPhoto(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* only) {
 	drawAll(surface, adjustx, adjusty, wrapWidth, nullptr, only, true);
+	if (engine.version == 2)
+		drawSigns(surface, adjustx, adjusty, wrapWidth, nullptr, only, true);
 }
 
 bool photoBubbleSize(Agent* c, int& w, int& h) {

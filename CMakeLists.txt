@@ -482,6 +482,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Nature.cpp
 	src/openc2e/creatures/Quirks.cpp
 	src/openc2e/creatures/QuirkWishes.cpp
+	src/openc2e/creatures/HeartSign.cpp
 	src/openc2e/creatures/HiveSign.cpp
 	src/openc2e/creatures/Hops.cpp
 	src/openc2e/creatures/Swimming.cpp
@@ -641,6 +642,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/NatureTest.cpp
 	src/openc2e/tests/QuirksTest.cpp
 	src/openc2e/tests/PoseTurnTest.cpp
+	src/openc2e/tests/HeartSignTest.cpp
 	src/openc2e/tests/HiveSignTest.cpp
 	src/openc2e/tests/FlightWeatherTest.cpp
 	src/openc2e/tests/YoyoTest.cpp
