@@ -1197,6 +1197,13 @@ static std::string analyseName(Agent* a) {
 	return kindName(a->family, a->genus, a->species, a->category);
 }
 
+std::string KitObjectName(Agent* a) {
+	// (an add-on's by the add-on's own name, if C2 and our list have none)
+	if (!a->injectedFrom.empty() && catalogue.getAgentName(a->family, a->genus, a->species).empty() && !objectNameOf(a->family, a->genus, a->species))
+		return a->injectedFrom;
+	return analyseName(a);
+}
+
 // the object's picture as it looks now
 static void analysePicture(Agent* a, float box) {
 	static std::map<std::pair<const creaturesImage*, unsigned int>, Texture> cache;

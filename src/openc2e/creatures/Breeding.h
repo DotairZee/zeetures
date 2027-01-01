@@ -49,6 +49,12 @@ std::shared_ptr<genomeFile> crossGenomes(genomeFile& mum, genomeFile& dad, const
 // name (as an egg's genome is named in C2) and returns that name, or "" if
 // it could not be written.
 std::string storeGenome(genomeFile& g);
+// The same genome again under a new name, with the traits kept beside it: an
+// identical twin's (the Bag of Holding). "" if it could not be.
+std::string copyGenome(const std::string& name);
+// Another child of the parents a genome names, crossed afresh, its name; ""
+// (and why) if either one's genes are not at hand.
+std::string siblingGenome(const std::string& name, std::string& why);
 
 // A copy of a genome with `count` more mutations (as a child's: a small
 // change to one byte of a gene that may mutate, its generation counted up),

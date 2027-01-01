@@ -19,6 +19,7 @@ namespace Openc2eImgui {
 
 // the name a creature was given in the Owner's Kit, or empty
 std::string KitGivenName(Agent* a);
+std::string KitObjectName(Agent* a); // an object's, as the Ecology Kit calls it (EcologyKit.cpp)
 
 // Kit ids: "health", "science", "breeders", "owners", "observation".
 bool IsC2KitAvailable(const char* id);
@@ -27,6 +28,8 @@ bool IsC2KitOpen(const char* id); // (minimized too)
 // and menu item show), and its snowflake (our own art, data/toolbar)
 bool IsCryolabUnlocked();
 Texture CryolabIcon();
+Texture BagIcon(); // (the Bag of Holding's sack)
+bool BagPutHeld(); // what the hand holds into the Bag of Holding (BagKit.cpp)
 Texture AchievementsIcon(); // (its own medal: the Achievements Kit's button)
 // the Cryolab's toolbar button asks for a highlight once it is unlocked
 // (until clicked, or for two minutes)

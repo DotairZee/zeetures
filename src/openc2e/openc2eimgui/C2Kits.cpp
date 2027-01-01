@@ -97,6 +97,8 @@ static const KitDef s_kits[] = {
 	{"cryolab", "Cryolab", "Cryolab", -1, DrawCryolabKit},
 	// (its own medal: -2)
 	{"achievements", "Achievements Kit", "Achievements", -2, DrawAchievementsKit, true, ImVec2(540, 400)},
+	// (its own sack: -3)
+	{"bag", "Bag of Holding", "Bag", -3, DrawBagKit, true, ImVec2(480, 420)},
 };
 
 struct KitState {
@@ -186,6 +188,26 @@ Texture AchievementsIcon() {
 	return t;
 }
 
+Texture BagIcon() {
+	static Texture t;
+	static bool tried = false;
+	if (!tried) {
+		tried = true;
+		auto bytes = EmbeddedFile("bag.png");
+		try {
+			if (!bytes.empty()) {
+				SpanReader r(bytes);
+				auto images = ReadPngFile(r);
+				if (!images.empty())
+					t = get_backend()->createTextureFromImage(images[0]);
+			}
+		} catch (std::exception& e) {
+			fmt::print("* Bag of Holding: its toolbar picture: {}\n", e.what());
+		}
+	}
+	return t;
+}
+
 // the highlight round the snowflake once the Cryolab unlocks: until it is
 // clicked, or for two minutes (real time)
 static uint32_t s_cryolabHighlightUntil = 0;
@@ -212,7 +234,7 @@ void OpenC2Kit(const char* id) {
 	st.open = true;
 	st.minimized = false;
 	s_focus_next = id;
-	if (std::strcmp(id, "achievements") != 0)
+	if (std::strcmp(id, "achievements") != 0 && std::strcmp(id, "bag") != 0)
 		Achievements::noteItem("every_kit", id);
 	ImGui::MarkIniSettingsDirty();
 }
@@ -1738,6 +1760,11 @@ static Texture appletIcons() {
 static void drawAppletIcon(int icon, ImVec2 p, float size) {
 	if (icon == -2) { // (the Achievements Kit's medal)
 		if (Texture s = AchievementsIcon())
+			ImGui::GetWindowDrawList()->AddImage(s.as<ImTextureID>(), p, p + ImVec2(size, size * 21 / 22));
+		return;
+	}
+	if (icon == -3) { // (the Bag of Holding's sack)
+		if (Texture s = BagIcon())
 			ImGui::GetWindowDrawList()->AddImage(s.as<ImTextureID>(), p, p + ImVec2(size, size * 21 / 22));
 		return;
 	}

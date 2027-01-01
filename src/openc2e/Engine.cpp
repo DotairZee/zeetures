@@ -19,6 +19,7 @@
 
 #include "creatures/BreedTraits.h"
 #include "C1Layer.h"
+#include "Bag.h"
 #include "HandMovable.h"
 #include "ObjectLocks.h"
 #include "Profile.h"
@@ -2223,6 +2224,46 @@ static void runDirector() {
 						h.directed = true;
 						hearWord(dynamic_cast<oldCreature*>(ca->getCreature()), w, HEAR_HAND, h);
 					}
+		} else if (cmd == "bag") {
+			// bag put F G S | hold | list | take N | dup N | sib N | pour X Y | pack NAME |
+			// unpack N | send WORLD: the Bag of Holding (Bag.h)
+			std::string what, why;
+			l >> what;
+			bool ok = true;
+			if (what == "put" || what == "hold") {
+				Agent* a = world.hand() ? world.hand()->carrying.get() : nullptr;
+				if (what == "put") {
+					a = nullptr;
+					int f = 0, g = 0, s = 0;
+					l >> f >> g >> s;
+					for (auto& o : world.agents)
+						// (an egg: one whose genome's file is here)
+						if (!a && o && !o->isDying() && o->family == f && o->genus == g && (int)o->species == s &&
+							!(f == 2 && g == 5 && (!o->var[0].hasInt() || findGeneticsFiles(genomeNameFromInt(o->var[0].getInt()) + ".gen").empty())))
+							a = o.get();
+				}
+				ok = Bag::put(a, a ? Openc2eImgui::KitObjectName(a) : "", why);
+			} else if (what == "pour") {
+				float x = 0, y = 0;
+				l >> x >> y;
+				ok = Bag::pour({}, x, y, why) > 0;
+			} else if (what == "pack" || what == "send") {
+				std::string name;
+				std::getline(l, name);
+				name.erase(0, name.find_first_not_of(" \t"));
+				ok = what == "pack" ? Bag::pack(name, {}, why) : Bag::send({}, engine.currentworlddir.parent_path() / name, why);
+			} else if (what != "list") {
+				size_t n = 0;
+				l >> n;
+				ok = what == "take" ? Bag::take(n, why) != nullptr : what == "dup" ? Bag::duplicate(n, why) : what == "sib" ? Bag::sibling(n, why) : Bag::unpack(n, why);
+			}
+			fmt::print("* Director bag {}: {}{}; {} in the bag, {} sets\n", what, ok ? "done" : "refused ", why, Bag::items().size(), Bag::sets().size());
+			for (size_t n = 0; what == "list" && n < Bag::items().size(); n++)
+				fmt::print("* Bag {}: {} ({} {} {}) {}\n", n, Bag::items()[n].name, Bag::items()[n].family, Bag::items()[n].genus, Bag::items()[n].species, Bag::items()[n].genome);
+		} else if (cmd == "wordlist") { // prints the world's words with their numbers
+			for (size_t w = 0; w < engine.wordlist.size(); w++)
+				fmt::print("{}{} {}", w ? ", " : "* Director wordlist: ", w, engine.wordlist[w]);
+			fmt::print("\n");
 		} else if (cmd == "wordsall") { // prints each creature's words known and temperament
 			for (auto& a : world.agents)
 				if (auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)
@@ -5108,6 +5149,7 @@ bool Engine::initialSetup() {
 		Kinds::reset();
 		C1Layer::reset();
 		HandMovable::reset();
+		Bag::reset();
 		ObjectLocks::reset();
 		// (a save that breaks the loader part way is kept aside, not
 		// overwritten by the next autosave; the world goes on from what loaded)
@@ -5304,6 +5346,9 @@ bool Engine::initialSetup() {
 	// made again at their places just now
 	if (version == 2)
 		HandMovable::afterAdditions();
+	// what other worlds have sent for this one's Bag of Holding
+	if (version == 2)
+		Bag::takeDeliveries();
 	if (version == 2)
 		ObjectLocks::afterAdditions();
 	// the Cryolab's unlock: the cabinet and its counter made anew just now,

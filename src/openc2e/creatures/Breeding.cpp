@@ -417,6 +417,80 @@ std::string storeGenome(genomeFile& g) {
 	return "";
 }
 
+std::string copyGenome(const std::string& from) {
+	const auto files = findGeneticsFiles(from + ".gen");
+	if (files.empty())
+		return "";
+	try {
+		genomeFile g;
+		FileReader f(files.front());
+		f >> g;
+		const std::string to = storeGenome(g);
+		std::error_code ec;
+		const fs::path dir = getUserDataDir() / "Genetics";
+		for (const char* ext : {".season", ".temperament", ".mind"})
+			if (!to.empty() && fs::exists(dir / (from + ext), ec))
+				fs::copy_file(dir / (from + ext), dir / (to + ext), fs::copy_options::overwrite_existing, ec);
+		return to;
+	} catch (std::exception& e) {
+		fmt::print("* Couldn't copy the genome {}: {}\n", from, e.what());
+		return "";
+	}
+}
+
+std::string siblingGenome(const std::string& from, std::string& why) {
+	std::string mon[2];
+	try {
+		const auto files = findGeneticsFiles(from + ".gen");
+		if (files.empty())
+			return "";
+		genomeFile g;
+		FileReader f(files.front());
+		f >> g;
+		for (auto& gn : g.genes)
+			if (auto* gg = dynamic_cast<creatureGenusGene*>(gn.get())) {
+				mon[0] = gg->mum;
+				mon[1] = gg->dad;
+				break;
+			}
+	} catch (std::exception& e) {
+		fmt::print("* Couldn't read the genome {}: {}\n", from, e.what());
+		return "";
+	}
+	std::shared_ptr<genomeFile> genes[2];
+	for (int i = 0; i < 2; i++) {
+		if (mon[i].empty() || !world.history || !world.history->hasMoniker(mon[i])) {
+			why = "Its parents aren't known in this world.";
+			return "";
+		}
+		if (Agent* a = world.history->getMoniker(mon[i]).owner.get())
+			if (auto* ca = dynamic_cast<CreatureAgent*>(a); ca && ca->getCreature())
+				genes[i] = ca->getCreature()->getGenome();
+		if (!genes[i]) {
+			Temperament t;
+			bool traits = false;
+			float seasonal = 0;
+			loadDepartedGenes(mon[i], genes[i], t, traits, seasonal);
+		}
+		if (!genes[i]) {
+			why = "The genes of one of its parents are gone.";
+			return "";
+		}
+	}
+	CrossReport rep;
+	std::shared_ptr<genomeFile> child = crossGenomes(*genes[0], *genes[1], mon[0], mon[1], &rep);
+	const Flight::Gene flight = Flight::conceive(*child, mon[0], mon[1], false);
+	const Hopping::Gene hops = Hopping::conceive(mon[0], mon[1], false);
+	const std::string name = storeGenome(*child);
+	if (name.empty())
+		return "";
+	Experiments::conceived(name, mon[0], mon[1]);
+	Flight::conceived(name, flight);
+	Hopping::conceived(name, hops);
+	fmt::print("* SIBLING of {} from {} and {}: genome {} ({} genes, {} mutations)\n", from, mon[0], mon[1], name, rep.genes, rep.mutations);
+	return name;
+}
+
 // Fertility by life stage (owner, 2026-11-10): none as a baby or child, low
 // as an adolescent, moderate as a youth, highest as an adult, low again when
 // old (0.2), none when senile. Both partners' shares multiply the chance.

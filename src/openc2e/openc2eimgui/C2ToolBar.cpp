@@ -798,6 +798,8 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::MenuItem("Ecology Kit", nullptr, false, IsC2KitAvailable("ecology")))
 			OpenC2Kit("ecology");
 		ImGui::Separator();
+		if (ImGui::MenuItem("Bag of Holding", nullptr, false, IsC2KitAvailable("bag")))
+			OpenC2Kit("bag");
 		if (ImGui::MenuItem("Achievements Kit", nullptr, false, IsC2KitAvailable("achievements")))
 			OpenC2Kit("achievements");
 		if (IsCryolabUnlocked()) {
@@ -1909,8 +1911,19 @@ void DrawC2Toolbar() {
 		// snowflake, ringed for a while when it first unlocks, and usable only
 		// while a creature is frozen
 		auto bandSpecial = [&] {
-		// first here, the Breed Builder (owner, 2026-12-23: "first in the
-		// Special group")
+		// first here, the Bag of Holding (owner, 2027-01-01: "the first icon in
+		// the Special toolbar"); a right click puts in what the hand holds
+		{
+			Texture sack = BagIcon();
+			if (sack ? KitToolButton("bag", TextureRect{sack, 0, 0, 22, 21}, "Bag") : ImGui::Button("Bag"))
+				ToggleC2Kit("bag");
+			if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+				BagPutHeld();
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+				ImGuiUtils::SetTooltip("Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.");
+		}
+		// then the Breed Builder (owner, 2026-12-23: "first in the Special
+		// group")
 		{
 			static TextureRect icon_breed_builder{BuilderIcon(0), 0, 0, 22, 21};
 			if (ToggleToolButton(IsBreedBuilderOpen(), icon_breed_builder, IsBreedBuilderEnabled(), "Breed"))

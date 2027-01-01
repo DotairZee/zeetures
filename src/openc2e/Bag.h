@@ -1,0 +1,112 @@
+/*
+ *  Bag.h
+ *  openc2e (Zeetures)
+ *
+ *  The Bag of Holding (late's idea, 2027-01-01: "a 'bag of holding' type
+ *  pocket dimension. would make it a lot more convenient to transport
+ *  items/eggs around"; owner: it can duplicate items too, and is the first
+ *  icon of the Special toolbar). C2 only.
+ *
+ *  Each world has one. What the hand holds goes in, an object or an egg, and
+ *  comes out anywhere. Time stands still inside: an item is kept as the text
+ *  the world's save would keep of it (WorldSave.h, objectRecord), so food
+ *  does not rot and eggs do not grow. Creatures, lifts, doors, vehicles,
+ *  fixed machines, and scenery do not go in.
+ *
+ *  A copy of an object is the same again. A copy of an egg hatches an
+ *  identical twin: the same genes, and the same of Zeetures' own genes still
+ *  waiting for it to hatch, under a genome name of its own, so the two are
+ *  two creatures with a moniker and a life each. An egg whose parents' genes
+ *  are at hand can have a sibling too, made from both as theirs was.
+ *
+ *  Sets are packed items kept to be taken out again and again. Things can be
+ *  poured out all at once, and sent to another of the player's worlds: that
+ *  is a file in the other world's folder (bag-incoming.txt), taken into its
+ *  bag when it next opens.
+ *
+ *  Saved with the world ("bag-" lines).
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2 of the License, or (at your option) any later version.
+ */
+
+#pragma once
+
+#include <filesystem>
+#include <iosfwd>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Agent;
+
+namespace Bag {
+
+// one picture of an item: a frame of a sprite file, at a place
+struct Pic {
+	std::string sprite;
+	unsigned int frame = 0;
+	int x = 0, y = 0;
+};
+struct Item {
+	std::string name; // as shown
+	std::string record; // WorldSave::objectRecord
+	// read from the record (read())
+	int family = 0, genus = 0, species = 0;
+	bool egg = false;
+	std::string genome; // an egg's
+	std::string from; // the add-on it came from
+	std::vector<Pic> pics;
+};
+struct Set {
+	std::string name;
+	std::vector<Item> items;
+};
+
+// an item of this name from a record: what is shown of it read out
+Item read(const std::string& name, const std::string& record);
+// the record with its egg's genome named `to` instead of `from`
+std::string renamed(const std::string& record, const std::string& from, const std::string& to);
+// whether two look the same in the bag, so are shown as one with a count
+// (eggs never: each holds somebody else)
+bool alike(const Item& a, const Item& b);
+
+const std::vector<Item>& items();
+std::vector<Set>& sets();
+
+// why it cannot go in; "" if it can
+std::string refusal(Agent* a);
+// into the bag, out of the world
+bool put(Agent* a, const std::string& name, std::string& why);
+// out of the bag to the world: into the hand, or at a place (the middle of
+// its foot), set down there. nullptr (and why) if it could not be made.
+Agent* take(size_t i, std::string& why);
+Agent* takeTo(size_t i, float x, float y, std::string& why);
+// another just like it, in the bag beside it (an egg's: a twin)
+bool duplicate(size_t i, std::string& why);
+// an egg's sibling: another child of the same parents
+bool sibling(size_t i, std::string& why);
+void throwAway(size_t i);
+// these (all, if empty) out at a place, side by side; how many came out
+int pour(std::vector<size_t> which, float x, float y, std::string& why);
+
+// these packed as a set: copies, the bag's own left as they are
+bool pack(const std::string& name, const std::vector<size_t>& which, std::string& why);
+// a set's things, copied into the bag
+bool unpack(size_t set, std::string& why);
+
+// these sent to another world, out of this bag
+bool send(std::vector<size_t> which, const std::filesystem::path& worlddir, std::string& why);
+
+void reset();
+void save(std::ostream& out);
+void readLine(const std::string& key, std::istringstream& l);
+// once a load: what other worlds have sent
+void takeDeliveries();
+// how many came at this load, for a message (once)
+int delivered();
+
+} // namespace Bag

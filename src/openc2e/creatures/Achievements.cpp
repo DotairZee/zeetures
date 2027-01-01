@@ -178,6 +178,10 @@ const std::vector<Def>& table() {
 		{"sharp_scratch", KITS, "Sharp Scratch", "Inject a chemical with the Science Kit's syringe.", "", false, NO, 1, 1},
 		{"mirror_image", KITS, "Mirror Image", "A creature changed by the Metamorph Device hatches.", "", false, NO, 1, 2},
 		{"every_kit", KITS, "Every Kit", "Open every kit at least once.", "", false, NO, 10, 2},
+		// the Bag of Holding (Bag.h; late's idea, 2027-01-01)
+		{"bigger_on_the_inside", KITS, "Bigger on the Inside", "Have twenty things in the Bag of Holding at once.", "", false, NO, 1, 2},
+		{"seeing_double", KITS, "Seeing Double", "Copy an egg in the Bag of Holding.", "", false, NO, 1, 1},
+		{"forwarding_address", KITS, "Forwarding Address", "Send something to another world from the Bag of Holding.", "", false, NO, 1, 2},
 		{"lab_wakes", KITS, "The Lab Wakes", "Unlock the Cryolab.", "", false, NO, 1, 4},
 		{"cold_feet", KITS, "Cold Feet", "Freeze a creature in the cryo cabinet and thaw them.", "", false, NO, 1, 3},
 		{"hand_me_down", KITS, "Hand-Me-Down", "A Cryolab change passes down to a creature's young.", "", false, NO, 1, 4},

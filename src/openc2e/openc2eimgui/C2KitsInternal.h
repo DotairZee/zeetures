@@ -32,6 +32,7 @@ void DrawGraveyardKit();
 void DrawMindKit(); // MindKit.cpp
 void DrawEcologyKit(); // EcologyKit.cpp
 void DrawCryolabKit(); // CryolabKit.cpp
+void DrawBagKit(); // BagKit.cpp
 void DrawAchievementsKit(); // AchievementsKit.cpp
 void SetUpAchievements(); // (the kit's opener and the chime: once)
 void TickAchievementChime(); // each frame

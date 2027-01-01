@@ -46,6 +46,9 @@ float SinksInto(const Agent* a);
 bool HandTouchesSelectedOnly();
 void SetHandTouchesSelectedOnly(bool on);
 
+// sets what the hand let go of down where it fits (PointerAgent.cpp)
+void SettleWhereLetGo(Agent* held);
+
 class PointerAgent : public SimpleAgent {
   private:
 	DullPart* overlay;

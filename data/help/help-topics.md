@@ -204,7 +204,7 @@ The Hatchery, the Agent Injector, and the kits. See [[About the kits]].
 
 ### Special
 
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
 
 ## The status bar and notices
 
@@ -1957,6 +1957,23 @@ The pinned rooms over the last quarter of an hour, with what each is now and how
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].
 
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
+
+## Bag of Holding
+
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+
+- **Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar.
+- **Take something out:** double-click it, and it is in your hand.
+- **Time stands still in the bag.** Food does not rot, and eggs do not grow.
+- **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+- **Duplicate** makes another just like it.
+- **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+- **Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+- **Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+- **Send to a world** moves things to the bag of another world of yours. They are there when you next open it.
+- **Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
 
 ## Achievements Kit
 

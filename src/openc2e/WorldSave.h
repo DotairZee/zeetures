@@ -58,4 +58,12 @@ bool ExportCreature(std::shared_ptr<Agent> creature, const std::filesystem::path
 bool IsCreatureExport(const std::filesystem::path& file);
 bool ImportCreatureExport(const std::filesystem::path& file, std::string& message);
 
+// One object or egg as the save keeps it, and made again from that (the Bag
+// of Holding, Bag.h). An egg's record also has its genome's name ("genome")
+// and what Zeetures keeps for the child till it hatches ("unborn" lines:
+// unbornLines, for a genome).
+std::string objectRecord(Agent* a);
+Agent* objectFromRecord(const std::string& record); // (nullptr: it could not be)
+std::string unbornLines(const std::string& genome);
+
 } // namespace WorldSave

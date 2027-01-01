@@ -354,3 +354,5 @@ zeetures-world-lock 1
 {1}@{2#},{3#} unreachable fixed
 {1}@{2#},{3#} unreachable fixed inedible
 {1}@{2#},{3#} unreachable inedible
+unborn spliced-genome {1} {2} {3}
+unborn metamorph-genome {1} {2}

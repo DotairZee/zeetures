@@ -220,6 +220,20 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 # src/openc2e/Additions.cpp
 Additions
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+It needs the add-on "{1}", which isn't here any more.
+It couldn't be taken out.
+There is nothing in the hand to put in.
+Creatures can't go in the bag.
+Lifts, doors, and vehicles can't go in the bag.
+Scenery and fixed machines can't go in the bag.
+That can't go in the bag.
+The hand is already holding something.
+Nobody knows who its parents are.
+There is nothing in the bag to pack.
+It couldn't be sent there.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 shy: turned away, peeking back
@@ -705,6 +719,10 @@ Do as You're Told
 A creature does what you told them to, in words.
 How Do You Feel?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
+Tell Me Why
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+Wake-Up Call
+Loud music wakes a creature who was fast asleep.
 Sound Advice
 A creature takes your answer as advice, tries it, and it goes well.
 A Word of Their Own
@@ -772,6 +790,12 @@ Mirror Image
 A creature changed by the Metamorph Device hatches.
 Every Kit
 Open every kit at least once.
+Bigger on the Inside
+Have twenty things in the Bag of Holding at once.
+Seeing Double
+Copy an egg in the Bag of Holding.
+Forwarding Address
+Send something to another world from the Bag of Holding.
 The Lab Wakes
 Unlock the Cryolab.
 Cold Feet
@@ -1138,6 +1162,8 @@ Breed Traits
 Sounds
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+The genes of one of its parents are gone.
 only in Creatures 2
 they are not alive
 only a female can carry an egg
@@ -2168,6 +2194,7 @@ punished me
 pleased me
 patted me
 slapped me
+woke me with a noise
 said no
 said yes
 gave me something that eased my
@@ -2455,6 +2482,52 @@ You can put it back from Uninstalled.
 Build it in
 Uninstall it
 Cancel
+
+# src/openc2e/openc2eimgui/BagKit.cpp
+One thing poured out.
+{1} things poured out.
+Here, in the middle of the view
+At a place of yours
+Sent. It will be in the bag in {1} when you next open that world.
+You have no other world yet.
+Something came from another world.
+{1} things came from another world.
+Click in the bag to put in what the hand holds.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+Double-click a thing to take it out into the hand. Nothing rots or grows in the bag.
+{1} is in the bag.
+Take out
+Twin
+Duplicate
+A twin's egg: the same genes, but a creature of their own.
+Another egg with the same genes: an identical twin, with their own name and life
+Another just like it
+Sibling
+A brother's or sister's egg, from the same parents.
+Another egg of the same parents, with their genes mixed afresh
+Throw away
+Throw one of these away for good?
+Throw it away for good?
+Throw it away
+Keep it
+Pour out these...
+Pour out all...
+Send these to a world...
+Send all to a world...
+Pack these as a set...
+Pack all as a set...
+What is the set called?
+Pack
+Packed: see the Sets page. What is in the bag stays there.
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+Put a copy in the bag
+It's in the bag.
+Forget this set
+Forget this set for good?
+Forget it
+Things
+Sets
 
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
@@ -3952,7 +4025,6 @@ Couldn't move {1} to the {2}, so they are still here.
 My Norns
 Couldn't make a folder for the new breed.
 Advanced
-Duplicate
 Delete...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
 Carry on with one of yours
@@ -4610,6 +4682,8 @@ Ecology Kit
 Cryolab
 Achievements Kit
 Achievements
+Bag of Holding
+Bag
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 Births
 Pregnancies
@@ -4876,6 +4950,7 @@ Injector
 Agent Injector: add objects to the world
 Chronicles Kit: the world's history and statistics
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 Achievements Kit: what this world, and you in every world, have achieved
 Cryolab: change the creature frozen in the cryo cabinet, then thaw them
@@ -6130,6 +6205,7 @@ They can't do that here just now.
 They thought about it, but wanted something else more.
 They did as they were told.
 You told them "{1=}" {2} ago. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
 you told them to
 following the scent of {1}
 to get out of the water
@@ -6411,7 +6487,6 @@ No photos yet. The camera frames the creature where they stand; the boxes above 
 delete photo
 Delete this photo for good?
 Delete it
-Keep it
 Egg laid
 Unconscious
 Came round
@@ -6489,7 +6564,6 @@ related in {1} more ways
 This creature
 Sister
 Brother
-Sibling
 Half-sister
 Half-brother
 Half-sibling
@@ -6798,7 +6872,6 @@ Back to the words before {1}
 Meaning
 Word
 What to do
-Things
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word

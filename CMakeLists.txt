@@ -337,6 +337,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/UiTour.cpp
 	src/openc2e/Additions.cpp
 	src/openc2e/C1Layer.cpp
+	src/openc2e/Bag.cpp
 	src/openc2e/HandMovable.cpp
 	src/openc2e/Yoyo.cpp
 	src/openc2e/ObjectLocks.cpp
@@ -392,9 +393,9 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Breeding.cpp
 	src/openc2e/creatures/CreatureSpeech.cpp
 	src/openc2e/creatures/HandHolding.cpp
-	src/openc2e/creatures/HandSwing.cpp
 	src/openc2e/creatures/Noise.cpp
 	src/openc2e/creatures/Reasons.cpp
+	src/openc2e/creatures/HandSwing.cpp
 	src/openc2e/creatures/HandWave.cpp
 	src/openc2e/creatures/Language.cpp
 	src/openc2e/creatures/Pheromones.cpp
@@ -535,6 +536,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/MindKit.cpp
 	src/openc2e/openc2eimgui/EcologyKit.cpp
 	src/openc2e/openc2eimgui/AchievementsKit.cpp
+	src/openc2e/openc2eimgui/BagKit.cpp
 	src/openc2e/openc2eimgui/CryolabKit.cpp
 	src/openc2e/openc2eimgui/HelpWindow.cpp
 	src/openc2e/openc2eimgui/LanguageWindow.cpp
@@ -593,9 +595,10 @@ add_executable(test_openc2e
 	src/openc2e/tests/TemperamentLearningTest.cpp
 	src/openc2e/tests/MindGenesWordingTest.cpp
 	src/openc2e/tests/ThenAnswersTest.cpp
+	src/openc2e/tests/ReasonsTest.cpp
+	src/openc2e/tests/BagTest.cpp
 	src/openc2e/tests/ObjectLocksTest.cpp
 	src/openc2e/tests/MedicineTest.cpp
-	src/openc2e/tests/ReasonsTest.cpp
 	src/openc2e/tests/AchievementsTest.cpp
 	src/openc2e/tests/LightningTest.cpp
 	src/openc2e/tests/RecipesTest.cpp
@@ -742,6 +745,7 @@ set(EMBEDDED_FILES
 	${SRC}/data/statusbar/weather.png
 	${SRC}/data/toolbar/cryolab.png
 	${SRC}/data/toolbar/achievements.png
+	${SRC}/data/toolbar/bag.png
 	${SRC}/data/breeds/emerald-test-norns.txt
 	${SRC}/data/breeds/emerald-test-norns-egg.png
 	${SRC}/data/breeds/emerald-test-norns-laugh.wav
