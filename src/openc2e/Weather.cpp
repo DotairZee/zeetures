@@ -4154,6 +4154,10 @@ float mixNow() {
 	return s_mix;
 }
 
+float frostNow() {
+	return on() ? s_frost : 0.0f;
+}
+
 unsigned int spellEnds() {
 	return s_until;
 }

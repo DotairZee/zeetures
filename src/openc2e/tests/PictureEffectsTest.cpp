@@ -56,6 +56,10 @@ TEST(PictureEffects, TheWeatherReachesTheWater) {
 	EXPECT_GT(waterWeatherAt(Weather::WINDSTORM, 1).speed, 2);
 	EXPECT_LT(waterWeatherAt(Weather::FOG, 1).speed, 1);
 	EXPECT_GT(waterWeatherAt(Weather::HEATWAVE, 1).rays, 1);
+	const auto frozen = waterWeatherAt(Weather::CLEAR, 1, 1);
+	EXPECT_EQ(frozen.rays, 0);
+	EXPECT_LT(frozen.speed, 0.5f);
+	EXPECT_GT(frozen.ripples, 0);
 	// (and it comes on as the spell does)
 	EXPECT_EQ(waterWeatherAt(Weather::THUNDERSTORM, 0).ripples, clear.ripples);
 	EXPECT_NEAR(waterWeatherAt(Weather::THUNDERSTORM, 0.5f).ripples, (clear.ripples + storm.ripples) / 2, 1e-5f);

@@ -376,7 +376,7 @@ WaterLight waterLightAt(int timeofday, float through) {
 	return l;
 }
 
-WaterWeather waterWeatherAt(int spell, float mix) {
+WaterWeather waterWeatherAt(int spell, float mix, float frost) {
 	static const WaterWeather weathers[Weather::SPELL_COUNT] = {
 		{1.00f, 1.00f, 1.0f, 0.00f, 0.00f}, // clear
 		{0.80f, 0.55f, 1.1f, 0.10f, 0.35f}, // light showers
@@ -393,6 +393,12 @@ WaterWeather waterWeatherAt(int spell, float mix) {
 	mix = std::clamp(mix, 0.0f, 1.0f);
 	for (float WaterWeather::*part : {&WaterWeather::ripples, &WaterWeather::rays, &WaterWeather::speed, &WaterWeather::chop, &WaterWeather::patter})
 		w.*part += (to.*part - w.*part) * mix;
+	const float ice = smooth(0.3f, 1.0f, frost);
+	w.ripples *= 1 - 0.45f * ice;
+	w.rays *= 1 - ice;
+	w.speed *= 1 - 0.65f * ice;
+	w.chop *= 1 - ice;
+	w.patter *= 1 - ice;
 	return w;
 }
 
@@ -452,7 +458,7 @@ void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom) {
 	g_effects.glow = on(GLOW) ? 1.0f : 0.0f;
 	g_effects.viewx = vx;
 	g_effects.viewy = vy;
-	const WaterWeather weather = waterWeatherAt(Weather::on() ? Weather::spell() : Weather::CLEAR, Weather::mixNow());
+	const WaterWeather weather = waterWeatherAt(Weather::on() ? Weather::spell() : Weather::CLEAR, Weather::mixNow(), Weather::frostNow());
 	{
 		// (a clock of its own, which the wind hurries: were the time itself
 		// multiplied, all of it would leap as the wind rose)

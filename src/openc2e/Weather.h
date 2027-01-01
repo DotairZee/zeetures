@@ -115,6 +115,8 @@ void shimmer(RenderTarget* window, RenderTarget* world, float zoom, int camx, in
 // 2026-11-27: "build those weather effects on creatures") ----
 // how far in the spell is (0 to 1), and the world tick it ends
 float mixNow();
+// how hard the cold snap's frost is (0-1): ice gathers on the seas with it
+float frostNow();
 unsigned int spellEnds();
 // under the open sky there (rain, hail and snow reach it)
 bool openSky(float wx, float wy);

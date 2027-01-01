@@ -65,13 +65,13 @@ WaterLight waterLightAt(int timeofday, float through);
 
 // What the weather does to it (a Weather::Spell, and how far in it is, 0-1):
 // clouds take the rays and dim the ripples, rain patters on the surface, wind
-// hurries and breaks them up, fog and snow make them faint and slow, and a
-// heatwave makes them strong and lazy.
+// hurries and breaks them up, fog and snow make them faint and slow, a
+// heatwave makes them strong and lazy, and ice (frost, 0-1) all but stills them.
 struct WaterWeather {
 	float ripples, rays; // how much of the light is left
 	float speed, chop; // how fast it moves, and how broken up it is (0-1)
 	float patter; // how hard the rain falls on it (0-1)
 };
-WaterWeather waterWeatherAt(int spell, float mix);
+WaterWeather waterWeatherAt(int spell, float mix, float frost = 0);
 
 } // namespace PictureEffects
