@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Niektórym stworzeniom wydaje się, że niebo ich słucha.
 Common Knowledge
 	Wszyscy to wiedzą
-Five creatures believe that the same thing changes the weather.
-	Pięć stworzeń wierzy, że pogodę zmienia to samo.
-What one thinks of the sky, others may come to think.
-	Co jedno myśli o niebie, to mogą pomyśleć i inne.
+Five creatures share the same superstition.
+	Pięć stworzeń ma ten sam przesąd.
+What one believes, others may come to believe.
+	W co wierzy jedno, w to mogą uwierzyć i inne.
+Pigeon Logic
+	Gołębia logika
+A creature does something because they believe that it makes something good happen.
+	Stworzenie robi coś, bo wierzy, że to przynosi coś dobrego.
+It worked once. Surely it will work again.
+	Raz zadziałało. Na pewno zadziała znowu.
 A Moment's Peace
 	Chwila spokoju
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Uczy się, co się udaje, gdy przyjaciele są blisko, a co źle się kończy w mniejszości.
 Sees signs
 	Widzi znaki na niebie
-Thinks that what they did just before the weather got better is what did it.
-	Myśli, że pogoda poprawiła się dzięki temu, co robiło tuż przedtem.
+Thinks that what they did just before something good happened is what did it.
+	Myśli, że coś dobrego zdarzyło się dzięki temu, co robiło tuż przedtem.
 Open to other kinds
 	Otwarte na inne gatunki
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	iść nakarmić mlekiem stworzenie {1}
 go where a quirk leads them
 	iść tam, dokąd prowadzi dziwactwo
-go to do what they think changes the weather
-	iść robić to, co zdaniem stworzenia zmienia pogodę
+go where a superstition leads them
+	iść tam, dokąd prowadzi przesąd
 go back to the water
 	wrócić do wody
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	wspiera w bójce stworzenie {1}
 to nurse
 	żeby napić się mleka
-they think it will change the weather
-	myśli, że to zmieni pogodę
+a superstition of theirs
+	jeden z jego przesądów
 shade from the sun
 	żeby schować się w cieniu
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	Robi: {1}
 Doing: {1} (done; about to choose again)
 	Robi: {1} (skończone; zaraz nowy wybór)
-What changes the weather
-	Co zmienia pogodę
+Superstitions
+	Przesądy
 stop the rain
 	zatrzymać deszcz
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	zatrzymać śnieg
 make it snow
 	sprowadzić śnieg
+bring the morning
+	sprowadzić poranek
+bring the night
+	sprowadzić noc
+make the hand go away
+	przegonić rękę
+make the hand come
+	przywołać rękę
+make food turn up
+	pojawiło się jedzenie
+bring a friend
+	przywabić przyjaciela
+make an enemy leave
+	przegonić wroga
+get well
+	wyzdrowieć
+stop hurting
+	uśmierzyć ból
+feel less afraid
+	mniej się bać
+feel less lonely
+	czuć się mniej samotnie
+To {1}: {2}.
+	Żeby {1}, trzeba {2}.
 To {1}: {2} the {3}.
 	Żeby {1}, trzeba {2} „{3}”.
 They wonder if it works.

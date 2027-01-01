@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Někteří tvorové si myslí, že nebe poslouchá.
 Common Knowledge
 	To přece ví každý
-Five creatures believe that the same thing changes the weather.
-	Pět tvorů věří, že počasí mění jedna a tatáž věc.
-What one thinks of the sky, others may come to think.
-	Co si o nebi myslí jeden, tomu mohou časem uvěřit i ostatní.
+Five creatures share the same superstition.
+	Pět tvorů má stejnou pověru.
+What one believes, others may come to believe.
+	Čemu věří jeden, tomu mohou časem uvěřit i ostatní.
+Pigeon Logic
+	Holubí logika
+A creature does something because they believe that it makes something good happen.
+	Tvor něco udělá, protože věří, že se díky tomu stane něco dobrého.
+It worked once. Surely it will work again.
+	Jednou to vyšlo. Určitě to vyjde znovu.
 A Moment's Peace
 	Chvilka klidu
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Učí se, co se daří s přáteli nablízku a co dopadá špatně v menšině.
 Sees signs
 	Věří na znamení
-Thinks that what they did just before the weather got better is what did it.
-	Myslí si, že počasí se zlepšilo díky tomu, co dělal těsně předtím.
+Thinks that what they did just before something good happened is what did it.
+	Myslí si, že něco dobrého se stalo díky tomu, co dělal těsně předtím.
 Open to other kinds
 	Otevřený jiným druhům
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	jít nakojit miminko {1}
 go where a quirk leads them
 	jít tam, kam ho vede zvláštnost
-go to do what they think changes the weather
-	jít udělat to, co podle něj mění počasí
+go where a superstition leads them
+	jít tam, kam ho vede pověra
 go back to the water
 	vrátit se k vodě
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	přidává se k tvorovi {1}
 to nurse
 	chce se napít mléka
-they think it will change the weather
-	myslí si, že to změní počasí
+a superstition of theirs
+	jedna z jeho pověr
 shade from the sun
 	chce se schovat do stínu
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	Dělá: {1}
 Doing: {1} (done; about to choose again)
 	Dělá: {1} (hotovo; brzy vybere znovu)
-What changes the weather
-	Co mění počasí
+Superstitions
+	Pověry
 stop the rain
 	přestalo pršet
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	přestalo sněžit
 make it snow
 	začalo sněžit
+bring the morning
+	přišlo ráno
+bring the night
+	přišla noc
+make the hand go away
+	ruka odešla
+make the hand come
+	přišla ruka
+make food turn up
+	se objevilo jídlo
+bring a friend
+	přišel přítel
+make an enemy leave
+	odešel nepřítel
+get well
+	se uzdravil
+stop hurting
+	to přestalo bolet
+feel less afraid
+	se méně bál
+feel less lonely
+	byl méně osamělý
+To {1}: {2}.
+	Aby {1}: {2}.
 To {1}: {2} the {3}.
 	Aby {1}: {2} ({3}).
 They wonder if it works.

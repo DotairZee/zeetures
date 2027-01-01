@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Sommige wezens denken dat de hemel luistert.
 Common Knowledge
 	Dat weet toch iedereen
-Five creatures believe that the same thing changes the weather.
-	Vijf wezens geloven dat hetzelfde het weer verandert.
-What one thinks of the sky, others may come to think.
-	Wat de een van de hemel denkt, gaan anderen misschien ook denken.
+Five creatures share the same superstition.
+	Vijf wezens delen hetzelfde bijgeloof.
+What one believes, others may come to believe.
+	Wat de een gelooft, gaan anderen misschien ook geloven.
+Pigeon Logic
+	Duivenlogica
+A creature does something because they believe that it makes something good happen.
+	Een wezen doet iets omdat het gelooft dat er daardoor iets goeds gebeurt.
+It worked once. Surely it will work again.
+	Het werkte één keer. Dan werkt het vast nog eens.
 A Moment's Peace
 	Een moment van rust
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Leert wat goed gaat met vrienden in de buurt, en wat slecht gaat in de minderheid.
 Sees signs
 	Ziet voortekens
-Thinks that what they did just before the weather got better is what did it.
-	Denkt dat het weer beter werd door wat het wezen vlak daarvoor deed.
+Thinks that what they did just before something good happened is what did it.
+	Denkt dat er iets goeds gebeurde door wat het wezen vlak daarvoor deed.
 Open to other kinds
 	Staat open voor andere soorten
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	{1} gaan zogen
 go where a quirk leads them
 	gaan waar een trekje het brengt
-go to do what they think changes the weather
-	gaan doen wat volgens het wezen het weer verandert
+go where a superstition leads them
+	gaan waar zijn bijgeloof het brengt
 go back to the water
 	teruggaan naar het water
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	doet mee met {1}
 to nurse
 	om melk te drinken
-they think it will change the weather
-	het wezen denkt dat dit het weer verandert
+a superstition of theirs
+	een bijgeloof van het wezen
 shade from the sun
 	schaduw tegen de zon
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	Nu bezig: {1}
 Doing: {1} (done; about to choose again)
 	Nu bezig: {1} (klaar; kiest zo opnieuw)
-What changes the weather
-	Wat het weer verandert
+Superstitions
+	Bijgeloof
 stop the rain
 	de regen te laten stoppen
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	de sneeuw te laten stoppen
 make it snow
 	het te laten sneeuwen
+bring the morning
+	de ochtend te laten komen
+bring the night
+	de nacht te laten komen
+make the hand go away
+	de hand te laten weggaan
+make the hand come
+	de hand te laten komen
+make food turn up
+	voedsel te laten opduiken
+bring a friend
+	een vriend te laten komen
+make an enemy leave
+	een vijand te laten weggaan
+get well
+	beter te worden
+stop hurting
+	van de pijn af te komen
+feel less afraid
+	minder bang te zijn
+feel less lonely
+	minder eenzaam te zijn
+To {1}: {2}.
+	Om {1}: {2}.
 To {1}: {2} the {3}.
 	Om {1}: {3} {2}.
 They wonder if it works.

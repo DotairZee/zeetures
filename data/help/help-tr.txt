@@ -940,18 +940,22 @@ Learning
 	**İçgüdüyle.** Genler zayıf ilk tahminler verir; deneyim bunları geçersiz kılar.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Meyveyle.** Yaratıklar yanardağ meyvesinin acıyı hafiflettiğini, çürük meyvenin ise can yaktığını öğrenebilir.
-Ideas about the weather
-	Havayla ilgili fikirler
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	Yağmura, fırtınaya, sıcak hava dalgasına veya kara yakalanan bir yaratık kendini daha kötü, bunlar bitince daha iyi hisseder. Arada bir, içlerinden biri bunu hemen öncesinde yaptığı şeye bağlar: bir oyuncağı itmiştir ve yağmur durmuştur. Ne kadar çok işe yarıyor gibi görünürse o kadar emin olur ve hava bir daha bozduğunda gidip aynısını yapar. Yaptıkları hiçbir şey havayı değiştirmez.
+Superstitions
+	Batıl inançlar
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	1948'de psikolog B. F. Skinner birkaç güvercini, ne yaptıklarına bakmadan, saat tutarak belli aralıklarla besledi. Çoğu, yemek geldiği sırada ne yapıyorsa onu tekrar tekrar yapmaya başladı: biri kendi çevresinde dönüyor, bir başkası başını sallıyordu. Yaratıklar da böyledir. İyi bir şey olduğunda bunu hemen öncesinde yaptıkları şeye bağlayabilirler: bir oyuncağı itmişlerdir ve yağmur durmuştur. Ne kadar çok işe yarıyor gibi görünürse o kadar emin olurlar ve aynı şeyi bir daha istediklerinde gidip yine yaparlar. Genellikle yaptıklarının bununla hiçbir ilgisi yoktur.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Neyle ilgili olabilir:** havanın değişmesi, sabahın gelmesi, ortaya yemek çıkması, bir arkadaşın uğraması, bir düşmanın gitmesi, elin gelmesi ya da gitmesi, iyileşmek ya da bir acının, bir korkunun veya yalnız bir dönemin geçmesi.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**Bunun için ne yaparlar:** bir tür şeyi iter, çeker ya da durdururlar, ne istediklerini söylerler veya bir yöne yürürler.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Şüphe:** her işe yaramadığında buna biraz daha az inanırlar. Meraklılar bazen ne olacağını görmek için yapmaz.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Başkaları:** izleyenler de bunu deneyebilir; birlikte yapan yaratıklar birbirine daha çok ısınır. Böylece bir aile, hatta bütün bir koloni aynı alışkanlığı edinebilir; hiç kimse edinmeyebilir de.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Kimler kapılır:** en çok korkaklar ve batıl inançlılar. Bu, “Alamet görür” alışkanlığı olarak genlerde de vardır.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	Bu fikirlerin neyle ilgili olduğu her dünyada farklıdır. [[Mind Kit|Zihin Kiti'nin]] Öğrenilen sayfası bir yaratığın neye inandığını ve bundan ne kadar emin olduğunu listeler.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Neye inanmaya başladıkları her dünyada farklıdır. [[Mind Kit|Zihin Kiti'nin]] Öğrenilen sayfası bir yaratığın neye inandığını ve bundan ne kadar emin olduğunu listeler.
 Remembering places
 	Yerleri hatırlamak
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Denediği her şey, türlerine göre: her eylemden ne beklediği, o eylemin olağan sonucuyla karşılaştırmalı olarak. Yeşil daha iyi, kırmızı daha kötüdür; nokta ne kadar büyükse o kadar sık yapmıştır. Önce yemek, meyve ve içecek gelir, ardından en çok işi olan türler; gerisi için aşağı kaydır. Sondaki pembe adlar tek tek tanıdığı yaratıklardır. Bir noktanın çevresindeki halka senin payındır: bunun için gıdıkladıysan yeşil, şaplak attıysan kırmızı.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Daha fazlası için işaretçiyi bir noktanın üzerinde tut: hangi ihtiyaçları azalttığı ya da artırdığı ve yaratık öğrendiyse sayıca azken, sayılar eşitken ve yakında arkadaşları varken ne beklediği.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Havayla ilgili fikirleri olan bir yaratıkta tablonun üstünde **Havayı ne değiştirir** bölümü bulunur: havayı neyin değiştirdiğine inandığı, bundan ne kadar emin olduğu ve kaç yaratığın daha aynı şeyi düşündüğü. Bkz. [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Batıl inancı olan bir yaratıkta tablonun üstünde **Batıl inançlar** bölümü bulunur: neyin neyi getirdiğine inandığı, bundan ne kadar emin olduğu ve kaç yaratığın daha aynı şeyi düşündüğü. Bkz. [[How creatures learn and choose]].
 Genes
 	Genler
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

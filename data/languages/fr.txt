@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Certaines créatures pensent que le ciel les écoute.
 Common Knowledge
 	De notoriété publique
-Five creatures believe that the same thing changes the weather.
-	Cinq créatures croient que la même chose change la météo.
-What one thinks of the sky, others may come to think.
-	Ce que l'une pense du ciel, d'autres peuvent finir par le penser.
+Five creatures share the same superstition.
+	Cinq créatures partagent la même superstition.
+What one believes, others may come to believe.
+	Ce que l'une croit, d'autres peuvent finir par le croire.
+Pigeon Logic
+	Logique de pigeon
+A creature does something because they believe that it makes something good happen.
+	Une créature fait quelque chose parce qu'elle croit que ça fait arriver quelque chose de bien.
+It worked once. Surely it will work again.
+	Ça a marché une fois. Ça marchera sûrement encore.
 A Moment's Peace
 	Un instant de paix
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Apprend ce qui réussit avec des amis tout près, et ce qui tourne mal en infériorité numérique.
 Sees signs
 	Voit des présages
-Thinks that what they did just before the weather got better is what did it.
-	Pense que ce qu'elle a fait juste avant que la météo s'améliore en est la cause.
+Thinks that what they did just before something good happened is what did it.
+	Pense que ce qu'elle a fait juste avant un heureux événement en est la cause.
 Open to other kinds
 	Ouverte aux autres espèces
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	aller allaiter {1}
 go where a quirk leads them
 	aller là où une manie la mène
-go to do what they think changes the weather
-	aller faire ce qui, selon elle, change la météo
+go where a superstition leads them
+	aller là où une superstition la mène
 go back to the water
 	retourner à l'eau
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	prête main-forte à {1}
 to nurse
 	pour téter
-they think it will change the weather
-	elle pense que ça changera la météo
+a superstition of theirs
+	une de ses superstitions
 shade from the sun
 	de l'ombre pour s'abriter du soleil
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	Action : {1}
 Doing: {1} (done; about to choose again)
 	Action : {1} (fini ; va choisir de nouveau)
-What changes the weather
-	Ce qui change la météo
+Superstitions
+	Superstitions
 stop the rain
 	arrêter la pluie
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	arrêter la neige
 make it snow
 	faire neiger
+bring the morning
+	faire venir le matin
+bring the night
+	faire venir la nuit
+make the hand go away
+	faire partir la main
+make the hand come
+	faire venir la main
+make food turn up
+	faire apparaître à manger
+bring a friend
+	faire venir un ami
+make an enemy leave
+	faire partir un ennemi
+get well
+	guérir
+stop hurting
+	ne plus avoir mal
+feel less afraid
+	avoir moins peur
+feel less lonely
+	se sentir moins seule
+To {1}: {2}.
+	Pour {1} : {2}.
 To {1}: {2} the {3}.
 	Pour {1} : {2} « {3} ».
 They wonder if it works.

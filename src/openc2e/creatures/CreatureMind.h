@@ -713,7 +713,7 @@ class CreatureMind {
 	virtual std::string debugState() const { return {}; }
 	// a snapshot for the Mind Kit; false if this mind has none
 	virtual bool view(MindView&) const { return false; }
-	// what it believes changes the weather, strongest first (all of a view's, cheaply)
+	// what it believes brings something about, strongest first (all of a view's, cheaply)
 	virtual std::vector<MindView::Belief> beliefs() const { return {}; }
 	// how content it is now, 0-1 (the Mind Kit's measure), or -1 if this
 	// mind has none; cheap enough to ask every tick (the music follows it)

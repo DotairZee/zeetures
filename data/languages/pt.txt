@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Algumas criaturas acham que o céu está ouvindo.
 Common Knowledge
 	Todo mundo sabe
-Five creatures believe that the same thing changes the weather.
-	Cinco criaturas acreditam que a mesma coisa muda o clima.
-What one thinks of the sky, others may come to think.
-	O que uma pensa do céu, outras podem passar a pensar.
+Five creatures share the same superstition.
+	Cinco criaturas têm a mesma superstição.
+What one believes, others may come to believe.
+	No que uma acredita, outras podem passar a acreditar.
+Pigeon Logic
+	Lógica de pombo
+A creature does something because they believe that it makes something good happen.
+	Uma criatura faz algo porque acredita que isso faz acontecer uma coisa boa.
+It worked once. Surely it will work again.
+	Funcionou uma vez. Com certeza vai funcionar de novo.
 A Moment's Peace
 	Um momento de paz
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Aprende o que dá certo com amigos por perto e o que dá errado em minoria.
 Sees signs
 	Vê presságios
-Thinks that what they did just before the weather got better is what did it.
-	Acha que o clima melhorou por causa do que fez logo antes.
+Thinks that what they did just before something good happened is what did it.
+	Acha que algo bom aconteceu por causa do que fez logo antes.
 Open to other kinds
 	Aceita outras espécies
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	ir amamentar {1}
 go where a quirk leads them
 	ir aonde uma mania a leva
-go to do what they think changes the weather
-	ir fazer o que acha que muda o clima
+go where a superstition leads them
+	ir aonde uma superstição a leva
 go back to the water
 	voltar para a água
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	entrando na briga ao lado de {1}
 to nurse
 	para mamar
-they think it will change the weather
-	acha que isso vai mudar o clima
+a superstition of theirs
+	uma superstição dela
 shade from the sun
 	sombra para se proteger do sol
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	Fazendo: {1}
 Doing: {1} (done; about to choose again)
 	Fazendo: {1} (terminou; vai escolher de novo)
-What changes the weather
-	O que muda o clima
+Superstitions
+	Superstições
 stop the rain
 	fazer a chuva parar
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	fazer a neve parar
 make it snow
 	fazer nevar
+bring the morning
+	fazer a manhã chegar
+bring the night
+	fazer a noite chegar
+make the hand go away
+	fazer a mão ir embora
+make the hand come
+	fazer a mão vir
+make food turn up
+	fazer aparecer comida
+bring a friend
+	trazer um amigo
+make an enemy leave
+	fazer um inimigo ir embora
+get well
+	ficar boa
+stop hurting
+	parar de sentir dor
+feel less afraid
+	sentir menos medo
+feel less lonely
+	sentir menos solidão
+To {1}: {2}.
+	Para {1}: {2}.
 To {1}: {2} the {3}.
 	Para {1}: {2} {3}.
 They wonder if it works.

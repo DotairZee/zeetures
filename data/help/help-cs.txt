@@ -940,18 +940,22 @@ Learning
 	**Instinktem.** Geny dávají slabé první odhady, které zkušenost přebije.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Z ovoce.** Tvorové se mohou naučit, že ovoce od sopky tiší bolest a že shnilé ovoce škodí.
-Ideas about the weather
-	Představy o počasí
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	Tvorovi, kterého zastihne déšť, bouře, vlna veder nebo sníh, je hůř, a když to skončí, uleví se mu. Občas to některý z nich přičte tomu, co zrovna předtím dělal: strčil do hračky a přestalo pršet. Čím častěji to zdánlivě funguje, tím je si jistější, a až se počasí zase zkazí, jde a udělá to znovu. Nic z toho, co tvorové dělají, ale počasí nemění.
+Superstitions
+	Pověry
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	V roce 1948 krmil psycholog B. F. Skinner několik holubů podle hodin, ať dělali cokoli. Většina z nich začala pořád dokola opakovat to, co zrovna dělali, když jídlo přišlo: jeden se točil dokola, jiný kýval hlavou. Tvorové jsou na tom stejně. Když se stane něco dobrého, mohou to přičíst tomu, co zrovna předtím dělali: strčili do hračky a přestalo pršet. Čím častěji to zdánlivě funguje, tím jsou si jistější, a až to budou chtít příště, jdou a udělají to znovu. To, co dělají, s tím zpravidla nemá nic společného.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Čeho se pověra může týkat:** změny počasí, příchodu rána, objevení jídla, návštěvy přítele, odchodu nepřítele, příchodu nebo odchodu ruky, uzdravení nebo toho, že přejde bolest, leknutí či chvíle osamění.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**Co pro to dělají:** tlačí, táhnou nebo zastavují určitý druh věcí, říkají, co potřebují, nebo jdou jedním směrem.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Pochybnosti:** pokaždé, když to nevyjde, tomu věří o trochu méně. Zvědaví to někdy vynechají, aby viděli, co se stane.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Ostatní:** kdo se dívá, může to sám zkusit, a tvorové, kteří to dělají spolu, se mají čím dál raději. Tak může mít stejný zvyk celá rodina nebo i celá kolonie, anebo taky nikdo.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Kdo tomu propadne:** nejvíc ze všech bojácní a pověrčiví. Je to i v genech, jako způsob „Věří na znamení“.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	Čeho se taková představa týká, je v každém světě jiné. Stránka Naučené v [[Mind Kit|Kitu mysli]] vypisuje, čemu tvor věří a jak moc si je tím jistý.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Čemu tvorové uvěří, je v každém světě jiné. Stránka Naučené v [[Mind Kit|Kitu mysli]] vypisuje, čemu tvor věří a jak moc si je tím jistý.
 Remembering places
 	Pamatování si míst
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Všechno, co tvor zkusil, po druzích věcí: co od každé činnosti čeká ve srovnání s jejím obvyklým výsledkem. Zelená je lepší a červená horší; čím větší tečka, tím častěji to dělal. Nejdřív jídlo, ovoce a pití, potom druhy, se kterými má nejvíc do činění; na zbytek sjeď dolů. Jména růžově na konci jsou tvorové, které zná jednotlivě. Kroužek kolem tečky je tvůj podíl: zelený, když za to dostal polechtání, červený, když dostal plácnutí.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Podrž kurzor na tečce a dozvíš se víc: které potřeby to zmírňuje nebo zesiluje, a pokud se to tvor naučil, i co čeká, když je v menšině, když jsou síly vyrovnané a když má přátele nablízku.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Nad tabulkou je u tvora, který má své představy o počasí, část **Co mění počasí**: co ho podle něj mění, jak moc si je tím jistý a kolik ostatních si myslí totéž. Viz [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Nad tabulkou je u tvora, který nějaké má, část **Pověry**: co podle něj něco způsobuje, jak moc si je tím jistý a kolik ostatních si myslí totéž. Viz [[How creatures learn and choose]].
 Genes
 	Geny
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

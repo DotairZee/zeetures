@@ -6070,7 +6070,7 @@ stay near {1}
 go to nurse from {1}
 go to nurse {1}
 go where a quirk leads them
-go to do what they think changes the weather
+go where a superstition leads them
 go back to the water
 go to something that eases pain
 go to a favourite place {1}
@@ -6127,7 +6127,7 @@ standing up for the young
 standing up for {1}
 joining in with {1}
 to nurse
-they think it will change the weather
+a superstition of theirs
 shade from the sun
 a quirk of theirs: {1}
 something they feel like doing

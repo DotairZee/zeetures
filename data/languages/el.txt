@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Μερικά πλάσματα νομίζουν ότι ο ουρανός τα ακούει.
 Common Knowledge
 	Το ξέρουν όλοι
-Five creatures believe that the same thing changes the weather.
-	Πέντε πλάσματα πιστεύουν ότι το ίδιο πράγμα αλλάζει τον καιρό.
-What one thinks of the sky, others may come to think.
-	Ό,τι πιστεύει ένα για τον ουρανό, μπορεί να το πιστέψουν κι άλλα.
+Five creatures share the same superstition.
+	Πέντε πλάσματα έχουν την ίδια πρόληψη.
+What one believes, others may come to believe.
+	Ό,τι πιστεύει ένα, μπορεί να το πιστέψουν κι άλλα.
+Pigeon Logic
+	Λογική περιστεριού
+A creature does something because they believe that it makes something good happen.
+	Ένα πλάσμα κάνει κάτι επειδή πιστεύει ότι φέρνει κάτι καλό.
+It worked once. Surely it will work again.
+	Έπιασε μία φορά. Σίγουρα θα ξαναπιάσει.
 A Moment's Peace
 	Μια στιγμή γαλήνης
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Μαθαίνει τι πάει καλά με φίλους κοντά και τι πάει στραβά όταν οι άλλοι είναι πιο πολλοί.
 Sees signs
 	Βλέπει οιωνούς
-Thinks that what they did just before the weather got better is what did it.
-	Νομίζει ότι ο καιρός έφτιαξε χάρη σε αυτό που έκανε λίγο πριν.
+Thinks that what they did just before something good happened is what did it.
+	Νομίζει ότι κάτι καλό έγινε χάρη σε αυτό που έκανε λίγο πριν.
 Open to other kinds
 	Ανοιχτό σε άλλα είδη
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	πάει να θηλάσει το πλάσμα {1}
 go where a quirk leads them
 	πάει όπου το οδηγεί μια παραξενιά
-go to do what they think changes the weather
-	πάει να κάνει αυτό που νομίζει ότι αλλάζει τον καιρό
+go where a superstition leads them
+	πάει όπου το οδηγεί μια πρόληψη
 go back to the water
 	γυρίζει στο νερό
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	μπαίνει στον καβγά στο πλευρό του πλάσματος {1}
 to nurse
 	για να θηλάσει
-they think it will change the weather
-	νομίζει ότι έτσι θα αλλάξει ο καιρός
+a superstition of theirs
+	μια πρόληψή του
 shade from the sun
 	σκιά από τον ήλιο
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	Κάνει: {1}
 Doing: {1} (done; about to choose again)
 	Κάνει: {1} (τέλειωσε, θα διαλέξει ξανά)
-What changes the weather
-	Τι αλλάζει τον καιρό
+Superstitions
+	Προλήψεις
 stop the rain
 	σταματήσει η βροχή
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	σταματήσει το χιόνι
 make it snow
 	χιονίσει
+bring the morning
+	έρθει το πρωί
+bring the night
+	έρθει η νύχτα
+make the hand go away
+	φύγει το χέρι
+make the hand come
+	έρθει το χέρι
+make food turn up
+	βρεθεί φαγητό
+bring a friend
+	έρθει ένας φίλος
+make an enemy leave
+	φύγει ένας εχθρός
+get well
+	γίνει καλά
+stop hurting
+	σταματήσει να πονάει
+feel less afraid
+	φοβάται λιγότερο
+feel less lonely
+	νιώθει λιγότερη μοναξιά
+To {1}: {2}.
+	Για να {1}: {2}.
 To {1}: {2} the {3}.
 	Για να {1}: {2} {3}.
 They wonder if it works.

@@ -940,18 +940,22 @@ Learning
 	**本能で学ぶ。**遺伝子はぼんやりした最初の見当を与えますが、経験がそれを上書きします。
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**果物で学ぶ。**火山の実が痛みを和らげること、腐った果物が害になることを覚えられます。
-Ideas about the weather
-	天気についての思い込み
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	雨、嵐、熱波、雪にあった生き物は気分が悪くなり、それが終わると良くなります。ときどき、その直前にたまたましていたことのおかげだと思い込む生き物がいます。おもちゃを押したら雨が止んだ、というようにです。うまくいったように見えるたびに確信は強まり、次に天気がくずれると、また同じことをしに行きます。実際には、生き物が何をしても天気は変わりません。
+Superstitions
+	迷信
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	1948年、心理学者のB・F・スキナーは、ハトが何をしていても、時計に合わせて決まった間隔で餌を与えました。すると、ほとんどのハトが、餌が出たときにしていたことを何度も繰り返すようになりました。くるくる回るハトもいれば、頭を振るハトもいました。生き物にも同じところがあります。いいことが起きると、その直前にたまたましていたことのおかげだと思い込むことがあります。おもちゃを押したら雨が止んだ、というようにです。うまくいったように見えるたびに確信は強まり、次に同じことを望むと、また同じことをしに行きます。たいていは、生き物がしたこととは何の関係もありません。
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**何についての迷信か：**天気が変わる、朝が来る、食べ物が現れる、友だちが来る、敵が立ち去る、手が来るか離れる、元気になる、あるいは痛み、恐怖、寂しさがおさまること。
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**そのためにすること：**ある種類の物を押す、引く、止める、欲しいものを伝える、または決まった方向へ歩くこと。
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**疑い：**うまくいかないたびに、信じる気持ちは少しずつ弱まります。好奇心の強い生き物は、どうなるか見るために、わざとしないこともあります。
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**ほかの生き物：**見ていた生き物が自分でも試すことがあり、一緒にする生き物同士は仲良くなっていきます。そのため、家族や群れ全体が同じ習慣を持つこともあれば、誰も持たないこともあります。
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**信じやすい生き物：**いちばん信じやすいのは、怖がりな生き物と迷信深い生き物です。信じやすさは「縁起かつぎ」の性質として遺伝子にもあります。
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	何についての思い込みかは、ワールドごとに違います。[[Mind Kit]]の「学んだこと」ページには、生き物が何を信じ、どれくらい確信しているかが並びます。
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	何を信じるようになるかは、ワールドごとに違います。[[Mind Kit]]の「学んだこと」ページには、生き物が何を信じ、どれくらい確信しているかが並びます。
 Remembering places
 	場所を覚える
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	これまでに試したことすべてを、種類ごとに表示します：それぞれの行動に何を期待しているかを、ふだんの結果と比べたものです。緑はよりよく、赤はより悪く、点が大きいほどよくやっています。食べ物、果物、飲み物が最初で、次に関わりの多い種類の順です。下にスクロールすると残りが出ます。最後のピンクの名前は、1匹ずつ知っている生き物です。点を囲む輪は、あなたが関わった分です。そのことでくすぐったなら緑、たたいたなら赤です。
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	点にポインターを重ねると、さらに詳しくわかります。どの欲求がやわらぎ、どの欲求が高まるか、そして学んでいれば、数で負けているとき、互角のとき、友だちが近くにいるときに、それぞれ何を期待しているかです。
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	天気について思い込みのある生き物では、表の上に**天気を変えるもの**が表示されます。何が天気を変えると信じているか、どれくらい確信しているか、ほかに何匹が同じように思っているかがわかります。[[How creatures learn and choose]]をご覧ください。
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	迷信を持つ生き物では、表の上に**迷信**が表示されます。何をすると何が起きると信じているか、どれくらい確信しているか、ほかに何匹が同じように思っているかがわかります。[[How creatures learn and choose]]をご覧ください。
 Genes
 	遺伝子
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

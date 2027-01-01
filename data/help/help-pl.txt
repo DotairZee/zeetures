@@ -940,18 +940,22 @@ Learning
 	**Przez instynkt.** Geny dają słabe pierwsze domysły, nad którymi górę bierze doświadczenie.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Przez owoce.** Stworzenia mogą się nauczyć, że owoc z wulkanu łagodzi ból, a zgniły owoc szkodzi.
-Ideas about the weather
-	Domysły o pogodzie
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	W deszczu, burzy, fali upałów czy śniegu stworzenie czuje się gorzej, a gdy to minie, lepiej. Czasem któreś uznaje, że to zasługa tego, co akurat robiło tuż przedtem: pchnęło zabawkę i deszcz ustał. Im częściej to jakby działa, tym większa pewność, a gdy pogoda znów się psuje, stworzenie idzie i robi to samo. Tak naprawdę nic, co robią, nie zmienia pogody.
+Superstitions
+	Przesądy
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	W 1948 roku psycholog B. F. Skinner karmił gołębie według zegara, bez względu na to, co robiły. Większość z nich zaczęła wciąż powtarzać to, co akurat robiła, gdy pojawiało się jedzenie: jeden kręcił się w kółko, inny kiwał głową. Stworzenia też takie są. Gdy zdarzy się coś dobrego, mogą uznać, że to zasługa tego, co robiły tuż przedtem: pchnęły zabawkę i deszcz ustał. Im częściej to jakby działa, tym większa pewność, a gdy znów tego zechcą, idą i robią to samo. Zwykle to, co robią, nie ma z tym nic wspólnego.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Czego to może dotyczyć:** zmienia się pogoda, nadchodzi poranek, pojawia się jedzenie, przychodzi przyjaciel, odchodzi wróg, pojawia się lub znika ręka, mija choroba, ból, przestrach albo samotność.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**Co w tym celu robią:** pchają, ciągną lub zatrzymują rzeczy jakiegoś rodzaju, mówią, czego potrzebują, albo idą w jedną stronę.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Wątpliwości:** za każdym razem, gdy to nie działa, stworzenie wierzy w to trochę mniej. Ciekawskie czasem umyślnie tego nie robią, żeby zobaczyć, co będzie.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Inni:** kto to widział, może sam spróbować, a stworzenia, które robią to razem, bardziej się do siebie przywiązują. Tak wspólny zwyczaj może się przyjąć w rodzinie albo nawet w całej kolonii, a może nie przyjąć się nigdzie.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Kto ma do tego skłonność:** najbardziej stworzenia lękliwe i przesądne. Jest to też w genach, jako sposób bycia „Widzi znaki na niebie”.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	W każdym świecie domysły są inne. Strona „Wyuczone” w [[Mind Kit|Zestawie umysłu]] podaje, w co stworzenie wierzy i jak bardzo jest tego pewne.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	W każdym świecie stworzenia zaczynają wierzyć w coś innego. Strona „Wyuczone” w [[Mind Kit|Zestawie umysłu]] podaje, w co stworzenie wierzy i jak bardzo jest tego pewne.
 Remembering places
 	Pamiętanie miejsc
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Wszystko, czego stworzenie próbowało, rodzaj po rodzaju: czego oczekuje po każdej czynności w porównaniu z jej zwykłym wynikiem. Zielony to lepiej, czerwony gorzej; im większa kropka, tym częściej to robiło. Najpierw są jedzenie, owoce i napoje, potem rodzaje, z którymi ma najwięcej do czynienia; przewiń niżej po resztę. Różowe nazwy na końcu to stworzenia, które zna pojedynczo. Obwódka wokół kropki to twój udział: zielona, jeśli były za to łaskotki, czerwona, jeśli był klaps.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Zatrzymaj wskaźnik na kropce, żeby zobaczyć więcej: które potrzeby to łagodzi lub nasila, a jeśli stworzenie się tego nauczyło, także czego oczekuje w mniejszości, przy równych siłach i z przyjaciółmi w pobliżu.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Nad tabelą, jeśli stworzenie ma domysły o pogodzie, jest lista **Co zmienia pogodę**: co jego zdaniem na nią działa, jak bardzo jest tego pewne i ile innych myśli tak samo. Zobacz: [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Nad tabelą, jeśli stworzenie jakieś ma, jest lista **Przesądy**: co jego zdaniem do czego prowadzi, jak bardzo jest tego pewne i ile innych myśli tak samo. Zobacz: [[How creatures learn and choose]].
 Genes
 	Geny
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

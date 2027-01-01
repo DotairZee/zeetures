@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	สิ่ง​มี​ชีวิต​บาง​ตัว​คิด​ว่า​ท้อง​ฟ้า​กำลัง​ฟัง​อยู่
 Common Knowledge
 	ใครๆ ก็​รู้
-Five creatures believe that the same thing changes the weather.
-	สิ่ง​มี​ชีวิต​ห้า​ตัว​เชื่อ​ว่า​สิ่ง​เดียวกัน​เปลี่ยน​สภาพ​อากาศ​ได้
-What one thinks of the sky, others may come to think.
-	ตัว​หนึ่ง​คิด​อย่างไร​เรื่อง​ท้อง​ฟ้า ตัว​อื่น​ก็​อาจ​คิด​ตาม​ได้
+Five creatures share the same superstition.
+	สิ่ง​มี​ชีวิต​ห้า​ตัว​มี​ความ​เชื่อ​โชค​ลาง​เดียวกัน
+What one believes, others may come to believe.
+	ตัว​หนึ่ง​เชื่อ​อย่างไร ตัว​อื่น​ก็​อาจ​เชื่อ​ตาม​ได้
+Pigeon Logic
+	ตรรกะ​นก​พิราบ
+A creature does something because they believe that it makes something good happen.
+	สิ่ง​มี​ชีวิต​ทำ​อะไร​บาง​อย่าง​เพราะ​เชื่อ​ว่า​มัน​ทำให้​เกิด​เรื่อง​ดีๆ
+It worked once. Surely it will work again.
+	เคย​ได้​ผล​มา​แล้ว​ครั้ง​หนึ่ง คราว​นี้​ก็​ต้อง​ได้​ผล​อีก​แน่
 A Moment's Peace
 	ชั่ว​ขณะ​แห่ง​ความ​สงบ
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	เรียนรู้​ว่า​อะไร​ไป​ได้​ดี​เมื่อ​มี​เพื่อน​อยู่​ใกล้ และ​อะไร​จบ​ไม่​สวย​เมื่อ​อีก​ฝ่าย​มี​พวก​มาก​กว่า
 Sees signs
 	เชื่อ​ลาง
-Thinks that what they did just before the weather got better is what did it.
-	คิด​ว่า​สิ่ง​ที่​ตัวเอง​ทำ​ก่อน​สภาพ​อากาศ​ดี​ขึ้น​พอดี​คือ​สิ่ง​ที่​ทำให้​ดี​ขึ้น
+Thinks that what they did just before something good happened is what did it.
+	คิด​ว่า​สิ่ง​ที่​ตัวเอง​ทำ​ก่อน​เกิด​เรื่อง​ดีๆ พอดี​คือ​สิ่ง​ที่​ทำให้​เกิด​ขึ้น
 Open to other kinds
 	เปิด​ใจ​ให้​ต่าง​เผ่า
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	ไป​ให้​นม {1}
 go where a quirk leads them
 	ไป​ตาม​ที่​นิสัย​เฉพาะ​ตัว​พา​ไป
-go to do what they think changes the weather
-	ไป​ทำ​สิ่ง​ที่​คิด​ว่า​เปลี่ยน​สภาพ​อากาศ​ได้
+go where a superstition leads them
+	ไป​ตาม​ที่​ความ​เชื่อ​โชค​ลาง​พา​ไป
 go back to the water
 	กลับ​ลง​น้ำ
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	เข้า​ไป​ช่วย {1}
 to nurse
 	เพื่อ​กิน​นม
-they think it will change the weather
-	คิด​ว่า​จะ​เปลี่ยน​สภาพ​อากาศ​ได้
+a superstition of theirs
+	ความ​เชื่อ​โชค​ลาง​ของ​ตัวเอง
 shade from the sun
 	หา​ร่ม​หลบ​แดด
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	กำลัง​ทำ: {1}
 Doing: {1} (done; about to choose again)
 	กำลัง​ทำ: {1} (เสร็จ​แล้ว กำลัง​จะ​เลือก​ใหม่)
-What changes the weather
-	อะไร​เปลี่ยน​สภาพ​อากาศ
+Superstitions
+	ความ​เชื่อ​โชค​ลาง
 stop the rain
 	ทำให้​ฝน​หยุด
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	ทำให้​หิมะ​หยุด
 make it snow
 	ทำให้​หิมะ​ตก
+bring the morning
+	ทำให้​ถึง​ตอน​เช้า
+bring the night
+	ทำให้​ถึง​ตอน​กลางคืน
+make the hand go away
+	ทำให้​มือ​ไป​ที่​อื่น
+make the hand come
+	ทำให้​มือ​มา​หา
+make food turn up
+	ทำให้​มี​อาหาร​โผล่​มา
+bring a friend
+	เรียก​เพื่อน​มา
+make an enemy leave
+	ทำให้​ศัตรู​จาก​ไป
+get well
+	ให้​หาย​ป่วย
+stop hurting
+	ให้​หาย​เจ็บ
+feel less afraid
+	ให้​กลัว​น้อย​ลง
+feel less lonely
+	ให้​เหงา​น้อย​ลง
+To {1}: {2}.
+	ถ้า​จะ{1}: {2}
 To {1}: {2} the {3}.
 	ถ้า​จะ{1}: {2} {3}
 They wonder if it works.

@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Jotkut olennot luulevat, että taivas kuuntelee.
 Common Knowledge
 	Kaikkihan sen tietävät
-Five creatures believe that the same thing changes the weather.
-	Viisi olentoa uskoo saman asian muuttavan säätä.
-What one thinks of the sky, others may come to think.
-	Mitä yksi uskoo taivaasta, sitä muutkin voivat alkaa uskoa.
+Five creatures share the same superstition.
+	Viidellä olennolla on sama taikauskomus.
+What one believes, others may come to believe.
+	Mihin yksi uskoo, siihen muutkin voivat alkaa uskoa.
+Pigeon Logic
+	Pululogiikkaa
+A creature does something because they believe that it makes something good happen.
+	Olento tekee jotain, koska uskoo sen tuovan jotain hyvää.
+It worked once. Surely it will work again.
+	Se toimi kerran. Kai se toimii toistekin.
 A Moment's Peace
 	Hetken rauha
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Oppii, mikä onnistuu ystävien lähellä ja mikä menee pieleen alivoimaisena.
 Sees signs
 	Näkee enteitä
-Thinks that what they did just before the weather got better is what did it.
-	Luulee, että sää parani sen ansiosta, mitä hän juuri sitä ennen teki.
+Thinks that what they did just before something good happened is what did it.
+	Luulee, että jotain hyvää tapahtui sen ansiosta, mitä hän juuri sitä ennen teki.
 Open to other kinds
 	Avoin muille lajeille
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	menee imettämään: {1}
 go where a quirk leads them
 	menee, minne oikku vie
-go to do what they think changes the weather
-	menee tekemään sitä, minkä uskoo muuttavan säätä
+go where a superstition leads them
+	menee, minne taikauskomus vie
 go back to the water
 	palaa veteen
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	asettuu samalle puolelle: {1}
 to nurse
 	imemään maitoa
-they think it will change the weather
-	uskoo sen muuttavan säätä
+a superstition of theirs
+	sen oma taikauskomus
 shade from the sun
 	varjoa auringolta
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	Tekee: {1}
 Doing: {1} (done; about to choose again)
 	Tekee: {1} (valmis; kohta valitsee uudelleen)
-What changes the weather
-	Mikä muuttaa säätä
+Superstitions
+	Taikauskomukset
 stop the rain
 	sade loppuisi
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	lumisade loppuisi
 make it snow
 	alkaisi sataa lunta
+bring the morning
+	tulisi aamu
+bring the night
+	tulisi yö
+make the hand go away
+	käsi menisi pois
+make the hand come
+	käsi tulisi
+make food turn up
+	löytyisi ruokaa
+bring a friend
+	ystävä tulisi
+make an enemy leave
+	vihamies lähtisi
+get well
+	olo paranisi
+stop hurting
+	kipu hellittäisi
+feel less afraid
+	pelko helpottaisi
+feel less lonely
+	yksinäisyys helpottaisi
+To {1}: {2}.
+	Jotta {1}: {2}.
 To {1}: {2} the {3}.
 	Jotta {1}: {2} ({3}).
 They wonder if it works.

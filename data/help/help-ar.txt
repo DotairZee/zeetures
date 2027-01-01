@@ -940,18 +940,22 @@ Learning
 	**بالغريزة.** تعطي الجينات تخمينات أولى ضعيفة، وتغلبها الخبرة.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**بالفاكهة.** يمكن للمخلوقات أن تتعلم أن فاكهة البركان تخفف الألم، وأن الفاكهة العفنة تؤذي.
-Ideas about the weather
-	أفكار عن الطقس
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	المخلوق الذي يدركه مطر أو عاصفة أو موجة حر أو ثلج يسوء شعوره، ويتحسن حين ينتهي ذلك. ومن حين لآخر ينسب أحدها ذلك إلى ما صادف أن كان يفعله قبله مباشرة: دفع لعبة، فتوقف المطر. وكلما بدا أن الأمر ينجح زادت ثقته به، وحين يسوء الطقس في المرة التالية يذهب ويفعله من جديد. ولا شيء مما تفعله المخلوقات يغير الطقس.
+Superstitions
+	الخرافات
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	في عام 1948 أطعم عالم النفس ب. ف. سكينر بعض الحمام وفق الساعة، مهما كان ما يفعله. فأخذ معظم الحمام يكرر مرة بعد مرة ما كان يفعله حين جاء الطعام: واحدة تدور حول نفسها، وأخرى تهز رأسها. والمخلوقات كذلك أيضا. فحين يحدث أمر طيب، قد تنسبه إلى ما كانت تفعله قبله مباشرة: دفعت لعبة، فتوقف المطر. وكلما بدا أن الأمر ينجح زادت ثقتها به، وحين تريده في المرة التالية تذهب وتفعله من جديد. وفي الغالب لا علاقة لما تفعله بما يحدث.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**ما قد تدور حوله:** تغير الطقس، أو مجيء الصباح، أو ظهور الطعام، أو مرور صديق، أو رحيل عدو، أو مجيء اليد أو ابتعادها، أو الشفاء، أو زوال ألم أو خوف أو فترة وحدة.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**ما تفعله من أجلها:** تدفع نوعا من الأشياء أو تسحبه أو توقفه، أو تقول ما تحتاجه، أو تمشي في اتجاه واحد.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**الشك:** في كل مرة لا ينجح فيها الأمر، يقل إيمانه به قليلا. والفضوليون يتركونه أحيانا، ليروا ما سيحدث.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**الآخرون:** من يشاهد قد يجرب الأمر بنفسه، والمخلوقات التي تفعله معا تزداد مودة فيما بينها. وهكذا قد تشترك عائلة، أو مستعمرة كاملة، في عادة واحدة، وقد لا يعتادها أحد.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**من يميل إليها:** الخائفون والمؤمنون بالخرافات أكثر من غيرهم. وهي في الجينات أيضا، في صورة طبع «يؤمن بالفأل».
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	يختلف موضوع الفكرة من عالم إلى آخر. وتعرض صفحة «المكتسب» في [[Mind Kit]] ما يؤمن به المخلوق، ومدى ثقته به.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	يختلف ما تؤمن به المخلوقات من عالم إلى آخر. وتعرض صفحة «المكتسب» في [[Mind Kit]] ما يؤمن به المخلوق، ومدى ثقته به.
 Remembering places
 	تذكر الأماكن
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	كل ما جربه، نوعا بنوع: ما يتوقعه من كل فعل، مقارنة بنتيجته المعتادة. الأخضر أفضل والأحمر أسوأ، وكلما كبرت النقطة كان فعله له أكثر. يأتي الطعام والفاكهة والشراب أولا، ثم الأنواع التي له معها أكثر التعامل، ومرر للأسفل لرؤية الباقي. والأسماء الوردية في النهاية هي مخلوقات يعرفها واحدا واحدا. الحلقة حول النقطة هي دورك أنت فيها: خضراء إن دغدغته على ذلك، وحمراء إن صفعته.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	ضع المؤشر على نقطة لمعرفة المزيد: أي الاحتياجات يخففها الفعل أو يزيدها، وإن كان المخلوق قد تعلم ذلك، فما يتوقعه حين يفوقه الآخرون عددا، وحين تتساوى القوى، وحين يكون أصدقاؤه قربه.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	فوق الجدول، لدى المخلوق الذي له أفكار عن الطقس، يظهر **ما يغير الطقس**: ما يؤمن بأنه يغيره، ومدى ثقته به، وكم من الآخرين يظنون مثله. انظر [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	فوق الجدول، لدى المخلوق الذي له شيء منها، تظهر **الخرافات**: ما يؤمن بأنه يسبب أمرا ما، ومدى ثقته به، وكم من الآخرين يظنون مثله. انظر [[How creatures learn and choose]].
 Genes
 	الجينات
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

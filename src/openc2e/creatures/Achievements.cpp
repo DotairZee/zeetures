@@ -253,7 +253,7 @@ const std::vector<Def>& table() {
 		{"born_different", RARE, "Born Different", "An egg struck by lightning hatches a changed baby.", "Something an egg went through.", true, SL, 1, 4},
 		{"sdrawkcab", RARE, "Sdrawkcab", "A backwards talker's words are picked up by a listener.", "Something said the wrong way round.", true, SL, 1, 3},
 		{"bell_remembers", RARE, "The Bell Remembers", "The temple bell's tune of ages names a line's oldest ancestor.", "Listen to the temple at the turn of the year.", true, NO, 1, 2},
-		// (what they believe changes the weather: HomeostatMind, "Rites")
+		// (what they believe brings something about: HomeostatMind, "Superstitions")
 		{"weather_maker", RARE, "Weather Maker", "A creature does something because they believe that it changes the weather.", "Some creatures think the sky is listening.", true, ZW, 1, 2},
 		{"common_knowledge", RARE, "Common Knowledge", "Five creatures share the same superstition.", "What one believes, others may come to believe.", true, NO, 1, 4},
 		{"pigeon_logic", RARE, "Pigeon Logic", "A creature does something because they believe that it makes something good happen.", "It worked once. Surely it will work again.", true, NO, 1, 2},

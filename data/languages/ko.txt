@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	하늘이 듣고 있다고 생각하는 생물도 있어요.
 Common Knowledge
 	모두가 아는 상식
-Five creatures believe that the same thing changes the weather.
-	생물 5마리가 같은 일이 날씨를 바꾼다고 믿어요.
-What one thinks of the sky, others may come to think.
-	하나가 하늘을 두고 하는 생각을 다른 생물도 하게 될지 몰라요.
+Five creatures share the same superstition.
+	생물 5마리가 같은 미신을 믿어요.
+What one believes, others may come to believe.
+	하나가 믿는 것을 다른 생물도 믿게 될지 몰라요.
+Pigeon Logic
+	비둘기의 논리
+A creature does something because they believe that it makes something good happen.
+	생물이 좋은 일이 생긴다고 믿고 어떤 일을 해요.
+It worked once. Surely it will work again.
+	한 번 통했으니 분명 또 통할 거예요.
 A Moment's Peace
 	잠깐의 평화
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	친구가 곁에 있을 때 잘되는 일과 수적으로 밀릴 때 잘 안되는 일을 배워요.
 Sees signs
 	징조를 믿음
-Thinks that what they did just before the weather got better is what did it.
-	날씨가 좋아지기 직전에 자기가 한 일 덕분이라고 생각해요.
+Thinks that what they did just before something good happened is what did it.
+	좋은 일이 생기기 직전에 자기가 한 일 덕분이라고 생각해요.
 Open to other kinds
 	다른 종족에 열린 마음
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	{1}에게 젖을 먹이러 가기
 go where a quirk leads them
 	버릇이 이끄는 곳으로 가기
-go to do what they think changes the weather
-	날씨를 바꾼다고 생각하는 일을 하러 가기
+go where a superstition leads them
+	미신이 이끄는 곳으로 가기
 go back to the water
 	물로 돌아가기
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	{1}을(를) 거드는 중
 to nurse
 	젖을 먹으려고
-they think it will change the weather
-	이러면 날씨가 바뀐다고 생각함
+a superstition of theirs
+	스스로 믿는 미신
 shade from the sun
 	햇볕을 피해 그늘로
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	하는 중: {1}
 Doing: {1} (done; about to choose again)
 	하는 중: {1} (끝, 곧 다시 선택)
-What changes the weather
-	날씨를 바꾸는 것
+Superstitions
+	미신
 stop the rain
 	비를 그치게 하려면
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	눈을 그치게 하려면
 make it snow
 	눈을 내리게 하려면
+bring the morning
+	아침을 부르려면
+bring the night
+	밤을 부르려면
+make the hand go away
+	손을 물러가게 하려면
+make the hand come
+	손을 오게 하려면
+make food turn up
+	음식이 나타나게 하려면
+bring a friend
+	친구를 부르려면
+make an enemy leave
+	적을 떠나게 하려면
+get well
+	병이 나으려면
+stop hurting
+	아픔을 멎게 하려면
+feel less afraid
+	덜 무서워지려면
+feel less lonely
+	덜 외로워지려면
+To {1}: {2}.
+	{1}: {2}.
 To {1}: {2} the {3}.
 	{1}: {3} {2}.
 They wonder if it works.

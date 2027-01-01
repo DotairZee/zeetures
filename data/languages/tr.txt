@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Bazı yaratıklar göğün onları dinlediğini sanır.
 Common Knowledge
 	Bunu herkes bilir
-Five creatures believe that the same thing changes the weather.
-	Beş yaratık, aynı şeyin havayı değiştirdiğine inanır.
-What one thinks of the sky, others may come to think.
-	Birinin gök hakkında düşündüğünü zamanla başkaları da düşünebilir.
+Five creatures share the same superstition.
+	Beş yaratığın batıl inancı aynı.
+What one believes, others may come to believe.
+	Birinin inandığına zamanla başkaları da inanabilir.
+Pigeon Logic
+	Güvercin mantığı
+A creature does something because they believe that it makes something good happen.
+	Bir yaratık, iyi bir şey getirdiğine inandığı bir şeyi yapar.
+It worked once. Surely it will work again.
+	Bir kez işe yaradı. Yine yarar elbet.
 A Moment's Peace
 	Bir anlık huzur
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Yakında arkadaşları varken neyin iyi, sayıca azken neyin kötü gittiğini öğrenir.
 Sees signs
 	Alamet görür
-Thinks that what they did just before the weather got better is what did it.
-	Havanın, hemen öncesinde yaptığı şey sayesinde düzeldiğini sanır.
+Thinks that what they did just before something good happened is what did it.
+	İyi bir şeyin, hemen öncesinde yaptığı şey sayesinde olduğunu sanır.
 Open to other kinds
 	Diğer türlere açık
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	{1} adlı bebeği emzirmeye gider
 go where a quirk leads them
 	bir huyunun götürdüğü yere gider
-go to do what they think changes the weather
-	havayı değiştirdiğini düşündüğü şeyi yapmaya gider
+go where a superstition leads them
+	bir batıl inancın götürdüğü yere gider
 go back to the water
 	suya geri döner
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	kavgada {1} ile birlik oluyor
 to nurse
 	süt emmek için
-they think it will change the weather
-	bunun havayı değiştireceğini düşünüyor
+a superstition of theirs
+	kendi batıl inancı
 shade from the sun
 	güneşten korunacak bir gölge
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	Yaptığı: {1}
 Doing: {1} (done; about to choose again)
 	Yaptığı: {1} (bitti; yeniden seçmek üzere)
-What changes the weather
-	Havayı ne değiştirir
+Superstitions
+	Batıl inançlar
 stop the rain
 	Yağmuru durdurmak
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	Karı durdurmak
 make it snow
 	Kar yağdırmak
+bring the morning
+	Sabahı getirmek
+bring the night
+	Geceyi getirmek
+make the hand go away
+	Eli uzaklaştırmak
+make the hand come
+	Eli yanına getirmek
+make food turn up
+	Ortaya yemek çıkarmak
+bring a friend
+	Bir arkadaş getirmek
+make an enemy leave
+	Bir düşmanı uzaklaştırmak
+get well
+	İyileşmek
+stop hurting
+	Acısını dindirmek
+feel less afraid
+	Daha az korkmak
+feel less lonely
+	Yalnızlığını azaltmak
+To {1}: {2}.
+	{1} için {2}.
 To {1}: {2} the {3}.
 	{1} için {2}: {3}.
 They wonder if it works.

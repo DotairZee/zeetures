@@ -940,18 +940,22 @@ Learning
 	**Por instinto.** Os genes dão primeiros palpites fracos, que a experiência pode derrubar.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Pelas frutas.** As criaturas podem aprender que a fruta do vulcão alivia a dor e que fruta podre faz mal.
-Ideas about the weather
-	Ideias sobre o clima
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	Uma criatura pega pela chuva, por uma tempestade, por uma onda de calor ou pela neve se sente pior, e melhor quando aquilo acaba. De vez em quando, uma delas atribui isso ao que estava fazendo logo antes: empurrou um brinquedo, e a chuva parou. Quanto mais parece funcionar, mais certeza ela tem, e da próxima vez que o clima vira ela vai lá e faz de novo. Nada do que elas fazem muda o clima.
+Superstitions
+	Superstições
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	Em 1948, o psicólogo B. F. Skinner alimentou alguns pombos em intervalos marcados por um relógio, não importava o que fizessem. A maioria passou a repetir sem parar o que estava fazendo quando a comida chegou: um andava em círculos, outro balançava a cabeça. As criaturas também são assim. Quando algo bom acontece, elas podem atribuir isso ao que estavam fazendo logo antes: empurraram um brinquedo, e a chuva parou. Quanto mais parece funcionar, mais certeza elas têm, e da próxima vez que querem aquilo, vão lá e fazem de novo. Em geral, o que elas fazem não tem nada a ver com isso.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Do que pode tratar:** o clima mudando, a manhã chegando, comida aparecendo, um amigo passando por perto, um inimigo indo embora, a mão vindo ou indo, a recuperação de uma doença, ou uma dor, um susto ou um período de solidão que passa.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**O que fazem para isso:** empurrar, puxar ou parar um tipo de coisa, dizer do que precisam ou andar para um lado.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Dúvida:** cada vez que não funciona, a criatura acredita um pouco menos. As curiosas às vezes deixam de fazer, para ver o que acontece.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Os outros:** quem observa pode querer experimentar também, e criaturas que fazem aquilo juntas se afeiçoam mais umas às outras. Assim, uma família ou uma colônia inteira pode acabar com o mesmo hábito, ou ninguém o adota.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Quem adere:** sobretudo as medrosas e as supersticiosas. Está também nos genes, como o jeito “Vê presságios”.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	O assunto dessas ideias é diferente em cada mundo. A página Aprendido do [[Mind Kit]] lista no que uma criatura acredita e quanta certeza ela tem.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Aquilo em que elas passam a acreditar é diferente em cada mundo. A página Aprendido do [[Mind Kit]] lista no que uma criatura acredita e quanta certeza ela tem.
 Remembering places
 	Lembrar lugares
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Tudo o que ela já tentou, tipo por tipo: o que espera de cada ação, em comparação com o resultado habitual dela. Verde é melhor e vermelho é pior; quanto maior o ponto, mais vezes ela fez. Comida, frutas e bebidas vêm primeiro, depois os tipos com que ela mais tem a ver; role para baixo para ver o resto. Os nomes em rosa, no fim, são criaturas que ela conhece uma a uma. Um anel em volta de um ponto é a sua parte nisso: verde se você fez cócegas por isso, vermelho se deu um tapa.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Deixe o ponteiro sobre um ponto para saber mais: quais necessidades aquilo alivia ou aumenta e, se a criatura já aprendeu, o que ela espera em minoria, em igualdade e com amigos por perto.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Acima da tabela, para uma criatura com ideias sobre o clima, fica **O que muda o clima**: o que ela acredita que o muda, quanta certeza tem e quantas outras acham o mesmo. Veja [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Acima da tabela, para uma criatura que tenha alguma, fica **Superstições**: o que ela acredita que faz algo acontecer, quanta certeza tem e quantas outras acham o mesmo. Veja [[How creatures learn and choose]].
 Genes
 	Genes
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

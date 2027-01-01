@@ -940,18 +940,22 @@ Learning
 	**Dengan naluri.** Gen memberi tebakan awal yang lemah, yang bisa dikalahkan pengalaman.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Dari buah.** Makhluk bisa belajar bahwa buah gunung berapi meredakan nyeri, dan buah busuk menyakitkan.
-Ideas about the weather
-	Kepercayaan tentang cuaca
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	Makhluk yang terkena hujan, badai, gelombang panas, atau salju merasa lebih buruk karenanya, dan lebih baik saat itu berakhir. Sesekali, ada yang mengira itu berkat apa pun yang kebetulan dilakukannya tepat sebelumnya: ia mendorong mainan, lalu hujan berhenti. Makin sering tampak manjur, makin yakin ia, dan saat cuaca memburuk lagi, ia pergi melakukannya lagi. Padahal apa pun yang mereka lakukan tidak mengubah cuaca.
+Superstitions
+	Takhayul
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	Pada tahun 1948, psikolog B. F. Skinner memberi makan beberapa merpati menurut jam, apa pun yang sedang mereka lakukan. Kebanyakan merpati itu jadi terus mengulang apa yang sedang dilakukannya saat makanan datang: yang satu berputar-putar, yang lain mengayunkan kepala. Makhluk juga begitu. Saat hal baik terjadi, mereka mungkin mengira itu berkat apa pun yang dilakukannya tepat sebelumnya: ia mendorong mainan, lalu hujan berhenti. Makin sering tampak manjur, makin yakin ia, dan saat menginginkannya lagi, ia pergi melakukannya lagi. Biasanya, yang mereka lakukan tidak ada hubungannya.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Bisa tentang apa saja:** cuaca berubah, pagi tiba, makanan muncul, teman mampir, musuh pergi, tangan datang atau pergi, sembuh dari sakit, atau rasa nyeri, rasa takut, atau kesepian yang berlalu.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**Apa yang dilakukan untuk itu:** mendorong, menarik, atau menghentikan suatu jenis benda, mengatakan kebutuhannya, atau berjalan ke satu arah.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Keraguan:** setiap kali tidak manjur, kepercayaan mereka berkurang sedikit. Yang ingin tahu kadang sengaja tidak melakukannya, untuk melihat apa yang terjadi.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Makhluk lain:** yang menonton mungkin mencobanya sendiri, dan makhluk yang melakukannya bersama jadi makin sayang satu sama lain. Jadi satu keluarga, atau seluruh koloni, bisa punya kebiasaan yang sama, atau tidak satu pun.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Siapa yang mudah percaya:** terutama yang penakut dan yang percaya takhayul. Ini juga ada dalam gen, sebagai tingkah “Percaya pertanda”.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	Isi kepercayaan itu berbeda di setiap dunia. Halaman Dipelajari di [[Mind Kit]] mendaftar apa yang dipercayai suatu makhluk, dan seberapa yakin ia.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Apa yang akhirnya dipercayai berbeda di setiap dunia. Halaman Dipelajari di [[Mind Kit]] mendaftar apa yang dipercayai suatu makhluk, dan seberapa yakin ia.
 Remembering places
 	Mengingat tempat
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Semua yang pernah dicobanya, jenis demi jenis: apa yang diharapkannya dari tiap tindakan, dibanding hasil yang biasa. Hijau berarti lebih baik dan merah lebih buruk; makin besar titiknya, makin sering dilakukan. Makanan, buah, dan minuman di urutan awal, lalu jenis yang paling banyak berurusan dengannya; gulir ke bawah untuk sisanya. Nama berwarna merah muda, di akhir, adalah makhluk yang dikenalnya satu per satu. Lingkaran di sekeliling titik adalah bagianmu sendiri: hijau jika kamu menggelitiknya karena itu, merah jika kamu menamparnya.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Arahkan penunjuk ke sebuah titik untuk melihat lebih banyak: kebutuhan mana yang diredakan atau dinaikkannya, dan, jika sudah dipelajari, apa yang diharapkannya saat kalah jumlah, saat seimbang, dan saat ada teman di dekatnya.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Di atas tabel, untuk makhluk yang punya kepercayaan tentang cuaca, ada **Yang mengubah cuaca**: apa yang dipercayainya sebagai penyebab, seberapa yakin ia, dan berapa banyak makhluk lain yang berpikiran sama. Lihat [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Di atas tabel, untuk makhluk yang memilikinya, ada **Takhayul**: apa yang dipercayainya mendatangkan sesuatu, seberapa yakin ia, dan berapa banyak makhluk lain yang berpikiran sama. Lihat [[How creatures learn and choose]].
 Genes
 	Gen
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

@@ -1781,10 +1781,16 @@ Some creatures think the sky is listening.
 	Некоторым существам кажется, что небо их слышит.
 Common Knowledge
 	Это все знают
-Five creatures believe that the same thing changes the weather.
-	Пять существ верят, что погоду меняет одно и то же.
-What one thinks of the sky, others may come to think.
-	Что один думает о небе, то могут подумать и другие.
+Five creatures share the same superstition.
+	Пять существ верят в одну и ту же примету.
+What one believes, others may come to believe.
+	Во что верит один, в то могут поверить и другие.
+Pigeon Logic
+	Голубиная логика
+A creature does something because they believe that it makes something good happen.
+	Существо делает что-то, потому что верит, что это приносит что-то хорошее.
+It worked once. Surely it will work again.
+	Один раз сработало. Наверняка сработает и снова.
 A Moment's Peace
 	Минута покоя
 A creature presses the memorial stone.
@@ -3745,8 +3751,8 @@ Learns what goes well with friends near, and what goes badly when outnumbered.
 	Узнаёт, что удаётся, когда рядом друзья, и что плохо кончается в меньшинстве.
 Sees signs
 	Видит знамения
-Thinks that what they did just before the weather got better is what did it.
-	Думает, что погода наладилась благодаря тому, что оно делало прямо перед этим.
+Thinks that what they did just before something good happened is what did it.
+	Думает, что что-то хорошее случилось благодаря тому, что оно делало прямо перед этим.
 Open to other kinds
 	Принимает другие виды
 Slowly takes to creatures of other kinds that leave them in peace.
@@ -11907,8 +11913,8 @@ go to nurse {1}
 	пойти покормить молоком существо {1}
 go where a quirk leads them
 	пойти, куда ведёт причуда
-go to do what they think changes the weather
-	пойти делать то, что, по мнению существа, меняет погоду
+go where a superstition leads them
+	пойти, куда ведёт суеверие
 go back to the water
 	вернуться в воду
 go to something that eases pain
@@ -12021,8 +12027,8 @@ joining in with {1}
 	поддерживает в драке существо {1}
 to nurse
 	чтобы попить молока
-they think it will change the weather
-	думает, что это изменит погоду
+a superstition of theirs
+	его суеверие
 shade from the sun
 	чтобы укрыться в тени
 a quirk of theirs: {1}
@@ -12191,8 +12197,8 @@ Doing: {1}
 	Делает: {1}
 Doing: {1} (done; about to choose again)
 	Делает: {1} (готово; сейчас выберет снова)
-What changes the weather
-	Что меняет погоду
+Superstitions
+	Суеверия
 stop the rain
 	остановить дождь
 make it rain
@@ -12209,6 +12215,30 @@ stop the snow
 	остановить снег
 make it snow
 	вызвать снег
+bring the morning
+	приблизить утро
+bring the night
+	приблизить ночь
+make the hand go away
+	прогнать руку
+make the hand come
+	подозвать руку
+make food turn up
+	появилась еда
+bring a friend
+	приманить друга
+make an enemy leave
+	прогнать врага
+get well
+	выздороветь
+stop hurting
+	унять боль
+feel less afraid
+	меньше бояться
+feel less lonely
+	меньше страдать от одиночества
+To {1}: {2}.
+	Чтобы {1}, надо {2}.
 To {1}: {2} the {3}.
 	Чтобы {1}, нужно {2}: {3}.
 They wonder if it works.

@@ -940,18 +940,22 @@ Learning
 	**Qua bản năng.** Gen cho những phỏng đoán ban đầu còn yếu, và kinh nghiệm sẽ lấn át.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Qua các loại quả.** Sinh vật có thể học được rằng quả núi lửa làm dịu cơn đau, còn quả thối thì gây đau.
-Ideas about the weather
-	Niềm tin về thời tiết
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	Sinh vật gặp mưa, bão, đợt nắng nóng hay tuyết thì thấy khó chịu, và dễ chịu hơn khi thời tiết ấy qua đi. Thỉnh thoảng, có con cho rằng đó là nhờ việc mình tình cờ làm ngay trước đó: nó đẩy một món đồ chơi, và mưa tạnh. Càng có vẻ hiệu nghiệm, nó càng tin chắc, và lần sau trời trở xấu nó lại đi làm việc ấy. Thật ra chẳng việc gì chúng làm thay đổi được thời tiết.
+Superstitions
+	Điều mê tín
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	Năm 1948, nhà tâm lý học B. F. Skinner cho mấy con bồ câu ăn theo đồng hồ, bất kể chúng làm gì. Phần lớn chúng đâm ra cứ lặp đi lặp lại việc đang làm lúc đồ ăn đến: con thì xoay vòng, con thì lắc đầu. Sinh vật cũng vậy. Khi có điều tốt lành, chúng có thể cho rằng đó là nhờ việc mình làm ngay trước đó: nó đẩy một món đồ chơi, và mưa tạnh. Càng có vẻ hiệu nghiệm, nó càng tin chắc, và lần sau muốn điều đó nó lại đi làm việc ấy. Thường thì việc chúng làm chẳng liên quan gì.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Có thể là về điều gì:** thời tiết thay đổi, buổi sáng đến, đồ ăn xuất hiện, bạn ghé qua, kẻ thù bỏ đi, bàn tay đến hoặc đi, khỏi bệnh, hoặc một cơn đau, một nỗi sợ hay một lúc cô đơn qua đi.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**Chúng làm gì để có điều đó:** đẩy, kéo hoặc dừng một loại đồ vật, nói điều mình cần, hoặc đi về một phía.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Nghi ngờ:** mỗi lần không hiệu nghiệm, chúng bớt tin một chút. Những con tò mò đôi khi thử không làm, để xem chuyện gì xảy ra.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Con khác:** những con đứng xem có thể tự mình làm thử, và các sinh vật cùng làm việc đó trở nên quý mến nhau hơn. Vì vậy cả một gia đình, hay cả bầy, có thể cùng có một thói quen, hoặc chẳng con nào có.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Ai dễ tin:** nhiều nhất là những con hay sợ và mê tín. Điều này cũng nằm trong gen, là thói “Tin điềm báo”.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	Niềm tin xoay quanh việc gì thì mỗi thế giới một khác. Trang Đã học của [[Mind Kit]] liệt kê những gì một sinh vật tin, và nó tin chắc đến đâu.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Chúng đi đến chỗ tin điều gì thì mỗi thế giới một khác. Trang Đã học của [[Mind Kit]] liệt kê những gì một sinh vật tin, và nó tin chắc đến đâu.
 Remembering places
 	Ghi nhớ nơi chốn
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Mọi thứ nó đã thử, xếp theo từng loại: nó kỳ vọng gì ở mỗi hành động, so với kết quả thường thấy. Xanh lá là tốt hơn, đỏ là tệ hơn; chấm càng to là làm càng nhiều lần. Đồ ăn, quả và đồ uống xếp đầu, rồi đến những loại nó tiếp xúc nhiều nhất; cuộn xuống để xem phần còn lại. Những tên màu hồng ở cuối là các sinh vật nó biết riêng từng con. Vòng tròn quanh một chấm là phần của chính bạn: xanh lá nếu bạn đã cù nó vì việc đó, đỏ nếu bạn đã tát nó.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Đặt con trỏ lên một chấm để xem thêm: việc đó làm dịu hay làm tăng những nhu cầu nào, và, nếu nó đã học được, nó trông đợi gì khi bị áp đảo về số lượng, khi ngang sức và khi có bạn ở gần.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Phía trên bảng, với sinh vật có niềm tin về thời tiết, là mục **Điều làm đổi thời tiết**: nó tin việc gì làm được điều đó, nó tin chắc đến đâu, và có bao nhiêu con khác cũng nghĩ vậy. Xem [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Phía trên bảng, với sinh vật có điều mê tín, là mục **Điều mê tín**: nó tin việc gì đem lại điều gì, nó tin chắc đến đâu, và có bao nhiêu con khác cũng nghĩ vậy. Xem [[How creatures learn and choose]].
 Genes
 	Gen
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

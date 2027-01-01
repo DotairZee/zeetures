@@ -940,18 +940,22 @@ Learning
 	**Durch Instinkt.** Die Gene geben schwache erste Vermutungen vor, über die sich die Erfahrung hinwegsetzt.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Durch Früchte.** Wesen können lernen, dass die Früchte des Vulkans Schmerzen lindern und dass verfaulte Früchte wehtun.
-Ideas about the weather
-	Vorstellungen vom Wetter
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	Ein Wesen, das in Regen, ein Unwetter, eine Hitzewelle oder Schnee gerät, fühlt sich schlechter, und wieder besser, wenn es vorbei ist. Ab und zu schreibt eines das dem zu, was es kurz davor zufällig getan hat: Es hat ein Spielzeug gedrückt, und der Regen hörte auf. Je öfter es zu wirken scheint, desto sicherer ist es sich, und wenn das Wetter das nächste Mal umschlägt, geht es hin und tut es wieder. Nichts, was die Wesen tun, ändert das Wetter.
+Superstitions
+	Aberglaube
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	Im Jahr 1948 fütterte der Psychologe B. F. Skinner einige Tauben nach der Uhr, ganz gleich, was sie taten. Die meisten gewöhnten sich an, immer wieder das zu tun, womit sie gerade beschäftigt waren, als das Futter kam: Eine drehte sich im Kreis, eine andere schwang den Kopf hin und her. So sind auch die Wesen. Wenn etwas Gutes geschieht, schreiben sie es vielleicht dem zu, was sie kurz davor getan haben: Sie haben ein Spielzeug gedrückt, und der Regen hörte auf. Je öfter es zu wirken scheint, desto sicherer sind sie sich, und wenn sie es das nächste Mal wollen, gehen sie hin und tun es wieder. In aller Regel hat das, was sie tun, nichts damit zu tun.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Worum es gehen kann:** dass das Wetter umschlägt, der Morgen kommt, Futter auftaucht, ein Freund vorbeikommt, ein Feind weggeht, die Hand kommt oder verschwindet, dass sie gesund werden oder dass ein Schmerz, ein Schreck oder eine einsame Zeit vorübergeht.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**Was sie dafür tun:** eine bestimmte Art von Dingen drücken, ziehen oder anhalten, sagen, was sie brauchen, oder in eine Richtung gehen.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Zweifel:** Jedes Mal, wenn es nicht wirkt, glaubt das Wesen etwas weniger daran. Neugierige lassen es manchmal bleiben, um zu sehen, was passiert.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Andere:** Wer zusieht, probiert es vielleicht selbst aus, und Wesen, die es gemeinsam tun, gewinnen einander lieber. So kann es sein, dass eine Familie oder eine ganze Kolonie irgendwann eine Gewohnheit teilt, oder dass niemand eine hat.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Wer dafür empfänglich ist:** am allermeisten die Ängstlichen und die Abergläubischen. Es liegt auch in den Genen, als die Eigenart „Sieht Vorzeichen“.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	Worum es bei einer solchen Vorstellung geht, ist in jeder Welt anders. Die Seite „Gelerntes“ im [[Mind Kit]] listet auf, was ein Wesen glaubt und wie sicher es sich ist.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Was sie mit der Zeit glauben, ist in jeder Welt anders. Die Seite „Gelerntes“ im [[Mind Kit]] listet auf, was ein Wesen glaubt und wie sicher es sich ist.
 Remembering places
 	Sich Orte merken
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Alles, was das Wesen je probiert hat, Art für Art: was es von jeder Handlung erwartet, verglichen mit ihrem üblichen Ergebnis. Grün ist besser, Rot schlechter; je größer der Punkt, desto öfter hat es das getan. Futter, Obst und Getränke stehen am Anfang, dann kommen die Arten, mit denen es am meisten zu tun hat; der Rest folgt weiter unten. Rosa Namen am Ende sind Wesen, die es einzeln kennt. Ein Ring um einen Punkt ist dein eigener Anteil daran: grün, wenn du es dafür gekitzelt hast, rot, wenn es einen Klaps bekam.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Lass den Mauszeiger auf einem Punkt ruhen, um mehr zu erfahren: welche Bedürfnisse die Handlung lindert oder steigert und, falls das Wesen es gelernt hat, was es in Unterzahl, bei Gleichstand und mit Freunden in der Nähe erwartet.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Über der Tabelle steht bei einem Wesen, das Vorstellungen vom Wetter hat, **Was das Wetter ändert**: was es für die Ursache hält, wie sicher es sich ist und wie viele andere dasselbe glauben. Siehe [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Über der Tabelle steht, falls das Wesen einen hat, **Aberglaube**: was seiner Meinung nach etwas herbeiführt, wie sicher es sich ist und wie viele andere dasselbe glauben. Siehe [[How creatures learn and choose]].
 Genes
 	Gene
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

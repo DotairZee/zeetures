@@ -940,18 +940,22 @@ Learning
 	**Par instinct.** Les gènes donnent de vagues premières intuitions, que l'expérience corrige.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Par les fruits.** Les créatures peuvent apprendre que le fruit du volcan soulage la douleur, et que les fruits pourris font mal.
-Ideas about the weather
-	Des idées sur la météo
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	Une créature surprise par la pluie, un orage, une canicule ou la neige se sent moins bien, et mieux quand ça s'arrête. De temps en temps, l'une d'elles attribue cela à ce qu'elle faisait juste avant : elle a poussé un jouet, et la pluie s'est arrêtée. Plus ça semble marcher, plus elle en est sûre, et la prochaine fois que la météo se gâte, elle va le refaire. Rien de ce que font les créatures ne change la météo.
+Superstitions
+	Superstitions
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	En 1948, le psychologue B. F. Skinner a nourri des pigeons à intervalles réguliers, quoi qu'ils fassent. La plupart se sont mis à répéter sans cesse ce qu'ils étaient en train de faire quand la nourriture était arrivée : l'un tournait en rond, un autre balançait la tête. Les créatures sont pareilles. Quand quelque chose de bien arrive, elles peuvent l'attribuer à ce qu'elles faisaient juste avant : elles ont poussé un jouet, et la pluie s'est arrêtée. Plus ça semble marcher, plus elles en sont sûres, et la prochaine fois qu'elles veulent la même chose, elles vont le refaire. En général, ce qu'elles font n'y est pour rien.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Sur quoi ça peut porter :** la météo qui change, le matin qui vient, de la nourriture qui apparaît, un ami qui passe, un ennemi qui s'en va, la main qui vient ou qui part, une guérison, ou une douleur, une frayeur ou un moment de solitude qui passe.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**Ce qu'elles font pour ça :** pousser, tirer ou arrêter une sorte de chose, dire leurs besoins, ou marcher dans une direction.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**Le doute :** chaque fois que ça ne marche pas, elle y croit un peu moins. Les curieuses s'en passent parfois, pour voir ce qui arrive.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**Les autres :** celles qui regardent peuvent essayer à leur tour, et les créatures qui le font ensemble s'attachent l'une à l'autre. Une famille, ou toute une colonie, peut donc finir par partager une habitude, ou aucune.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**Qui s'y laisse prendre :** surtout les craintives et les superstitieuses. C'est aussi dans les gènes, avec le comportement « Voit des présages ».
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	L'objet de ces idées est différent dans chaque monde. La page Appris du [[Mind Kit]] liste ce qu'une créature croit, et à quel point elle en est sûre.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Ce qu'elles finissent par croire est différent dans chaque monde. La page Appris du [[Mind Kit]] liste ce qu'une créature croit, et à quel point elle en est sûre.
 Remembering places
 	Se souvenir des lieux
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	Tout ce qu'elle a essayé, sorte par sorte : ce qu'elle attend de chaque action, comparé à son résultat habituel. Le vert est meilleur et le rouge moins bon ; plus le point est gros, plus souvent elle l'a fait. La nourriture, les fruits et les boissons viennent d'abord, puis les sortes auxquelles elle a le plus affaire ; fais défiler pour voir le reste. Les noms en rose, à la fin, sont les créatures qu'elle connaît individuellement. Un anneau autour d'un point, c'est ta part à toi : vert si tu l'as chatouillée pour ça, rouge si tu lui as donné une tape.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	Arrête le pointeur sur un point pour en savoir plus : quels besoins l'action apaise ou accroît et, si la créature l'a appris, ce qu'elle attend en infériorité numérique, à forces égales et avec des amis tout près.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	Au-dessus du tableau, pour une créature qui a des idées sur la météo, se trouve **Ce qui change la météo** : ce qui la change selon elle, à quel point elle en est sûre, et combien d'autres pensent la même chose. Voir [[How creatures learn and choose]].
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Au-dessus du tableau, pour une créature qui en a, se trouve **Superstitions** : ce qui, selon elle, fait arriver quelque chose, à quel point elle en est sûre, et combien d'autres pensent la même chose. Voir [[How creatures learn and choose]].
 Genes
 	Gènes
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

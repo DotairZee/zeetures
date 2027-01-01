@@ -940,18 +940,22 @@ Learning
 	**본능으로.** 유전자가 어렴풋한 첫 짐작을 주지만, 경험이 그것을 뒤집어요.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**열매에서.** 생물은 화산의 열매가 통증을 덜어 주고, 썩은 열매는 탈이 난다는 것을 배울 수 있어요.
-Ideas about the weather
-	날씨에 대한 믿음
-A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
-	비, 폭풍, 폭염, 눈을 만난 생물은 기분이 나빠지고, 그치면 나아져요. 가끔은 그 직전에 우연히 하던 일 덕분이라고 여기는 생물이 나와요. 장난감을 밀었더니 비가 그쳤다는 식이에요. 효과가 있는 듯할수록 더 확신하고, 다음에 날씨가 나빠지면 가서 또 그 일을 해요. 하지만 생물이 무엇을 해도 날씨는 바뀌지 않아요.
+Superstitions
+	미신
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	1948년에 심리학자 B. F. 스키너는 비둘기들이 무엇을 하든 상관없이 시계에 맞춰 일정한 간격으로 먹이를 주었어요. 그러자 비둘기 대부분이 먹이가 나왔을 때 하던 행동을 자꾸 되풀이하게 됐어요. 한 마리는 빙글빙글 돌았고, 다른 한 마리는 머리를 흔들었어요. 생물도 마찬가지예요. 좋은 일이 생기면 바로 직전에 하던 일 덕분이라고 여기기도 해요. 장난감을 밀었더니 비가 그쳤다는 식이에요. 효과가 있는 듯할수록 더 확신하고, 다음에 같은 일을 바랄 때 가서 또 그 일을 해요. 대개는 생물이 한 일과 아무 상관이 없어요.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**무엇에 대한 미신인지:** 날씨가 바뀌는 것, 아침이 오는 것, 음식이 나타나는 것, 친구가 들르는 것, 적이 떠나는 것, 손이 오거나 가는 것, 병이 낫는 것, 또는 아픔이나 두려움이나 외로움이 지나가는 것이에요.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, or walk one way.
+	**그러려고 하는 일:** 어떤 종류의 물건을 밀거나 당기거나 멈추기, 필요한 것 말하기, 또는 한쪽으로 걷기예요.
 **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
 	**의심:** 효과가 없을 때마다 믿음이 조금씩 줄어요. 호기심 많은 생물은 어떻게 되나 보려고 일부러 하지 않을 때도 있어요.
 **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
 	**다른 생물:** 지켜보던 생물이 직접 해 보기도 하고, 함께 하는 생물끼리는 서로 더 좋아하게 돼요. 그래서 한 가족이나 무리 전체가 같은 습관을 갖게 될 수도 있고, 아무도 갖지 않을 수도 있어요.
 **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
 	**잘 믿는 생물:** 겁 많은 생물과 미신을 잘 믿는 생물이 가장 쉽게 믿어요. 이런 성향은 “징조를 믿음” 방식으로 유전자에도 담겨 있어요.
-What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
-	무엇에 대한 믿음인지는 월드마다 달라요. [[Mind Kit]]의 “배운 것” 페이지에는 생물이 무엇을 믿고 얼마나 확신하는지 나와요.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	무엇을 믿게 되는지는 월드마다 달라요. [[Mind Kit]]의 “배운 것” 페이지에는 생물이 무엇을 믿고 얼마나 확신하는지 나와요.
 Remembering places
 	장소 기억하기
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -2606,8 +2610,8 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 	해 본 모든 일이 종류별로 있어요. 행동마다 무엇을 기대하는지를 평소 결과와 비교해요. 초록은 더 좋고 빨강은 더 나쁘며, 점이 클수록 자주 해 본 거예요. 음식, 열매, 음료가 먼저 나오고, 그다음 가장 많이 접한 종류가 나와요. 나머지는 아래로 스크롤하세요. 끝의 분홍색 이름은 하나하나 알아보는 생물이에요. 점을 둘러싼 고리는 내가 한 몫이에요. 이 일로 간지럽혔으면 초록, 때렸으면 빨강이에요.
 Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
 	점에 포인터를 올리면 더 자세히 나와요. 어떤 욕구를 덜어 주거나 키우는지, 그리고 배운 것이 있으면 수적으로 밀릴 때, 수가 비슷할 때, 친구가 곁에 있을 때 각각 무엇을 기대하는지 보여 줘요.
-Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
-	날씨에 대한 믿음이 있는 생물이면 표 위에 **날씨를 바꾸는 것**이 나와요. 무엇이 날씨를 바꾼다고 믿는지, 얼마나 확신하는지, 다른 생물 몇 마리가 똑같이 생각하는지 보여 줘요. [[How creatures learn and choose]]을 참고하세요.
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	미신이 있는 생물이면 표 위에 **미신**이 나와요. 무엇을 하면 어떤 일이 생긴다고 믿는지, 얼마나 확신하는지, 다른 생물 몇 마리가 똑같이 생각하는지 보여 줘요. [[How creatures learn and choose]]을 참고하세요.
 Genes
 	유전자
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

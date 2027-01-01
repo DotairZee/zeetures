@@ -196,7 +196,7 @@ std::string placeTrip(const std::string& place) {
 	if (place.rfind("quirk:", 0) == 0)
 		return "go where a quirk leads them";
 	if (place == "rite")
-		return "go to do what they think changes the weather";
+		return "go where a superstition leads them";
 	if (place == "water")
 		return "go back to the water";
 	if (place == "cure")
@@ -323,7 +323,7 @@ std::string urgeWords(const std::string& urge) {
 	if (kind == "nursed")
 		return fmt::format("nursing {}", nameOf(of));
 	if (kind == "rite")
-		return "they think it will change the weather";
+		return "a superstition of theirs";
 	if (kind == "quirk" && of == "shade")
 		return "shade from the sun";
 	if (kind == "quirk")
