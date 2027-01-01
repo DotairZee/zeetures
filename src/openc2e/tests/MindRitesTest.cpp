@@ -292,3 +292,29 @@ TEST(mindRites, savedAndBackWithWhatItDoesByItself) {
 	back.mind->loadState(c.mind->saveState());
 	EXPECT_EQ(back.mind->beliefs().size(), 1u);
 }
+
+// (B. F. Skinner's other way round: to it, the player is what comes by a clock)
+TEST(mindRites, whatItSaidAsTheHandCameIsWhatBroughtIt) {
+	const int HAND = 5, LONELINESS = 7, SAY = 24, FIDGET = 16;
+	std::vector<MindAction> alone = {{SAY, false}, {FIDGET, false}, {0, false}};
+	Stormy c("SKI6");
+	c.sky = false, c.toy = false, c.body = Stormy::MINDS_NOT;
+	for (int i = 0; i < 1600; i++) {
+		c.tick++;
+		const bool here = i % 400 >= 250 && i % 400 < 320;
+		MindPerception p = c.at(0);
+		p.actions = &alone;
+		p.handHere = here;
+		p.drives[LONELINESS] = here || i % 400 >= 320 ? 20 : 140;
+		p.actionFinished = c.tick % 5 == 0;
+		c.mind->tick(p);
+	}
+	float most = 0;
+	for (auto& b : c.mind->beliefs())
+		if (b.happening == HAND && b.comes) {
+			EXPECT_EQ(b.category, -1);
+			EXPECT_TRUE(b.decision == SAY || b.decision == FIDGET) << b.decision;
+			most = std::max(most, b.strength);
+		}
+	EXPECT_GT(most, 0.1f);
+}
