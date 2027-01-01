@@ -8,6 +8,7 @@
 #include "Room.h"
 #include "SkyTint.h"
 #include "SpritePart.h"
+#include "Weather.h"
 #include "Workers.h"
 #include "World.h"
 #include "common/Image.h"
@@ -25,6 +26,7 @@
 #include <cmath>
 #include <fmt/format.h>
 #include <future>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -149,6 +151,7 @@ Image mapOf(MetaRoom* m) {
 	// water: each column's spans, from its rooms of water
 	struct Span {
 		float top, foot;
+		bool sky = false; // it meets the sky
 	};
 	std::vector<std::vector<Span>> spans(map.width);
 	for (auto& r : m->rooms) {
@@ -176,6 +179,7 @@ Image mapOf(MetaRoom* m) {
 				joined.push_back(s);
 		c = joined;
 	}
+	bool anySky = false;
 	// the surface is where it is painted: the east sea's rooms start 40 px
 	// under it, so up from a room's top to the sky, if that is near
 	for (int x = 0; x < map.width; x++)
@@ -184,26 +188,47 @@ Image mapOf(MetaRoom* m) {
 			for (int y = top; y > top - 60; y--)
 				if (SkyTint::isSky(m, wx, y - 1) == 1) {
 					s.top = (float)y;
+					s.sky = anySky = true;
 					break;
 				}
 		}
 	// how deep a place is counts from its sea's surface, not its own room's
-	// roof: the highest top among the columns beside it that it joins
+	// roof: of all the columns that join, the level most of them have (the sky
+	// stops short of the east sea along part of it, 38 px up). A pool indoors,
+	// that meets the sky nowhere, gets neither sun nor rain: it is left out,
+	// unless this background has no such sea at all.
+	const float INDOORS = 1e9f;
 	std::vector<std::vector<float>> surface(map.width);
 	for (int x = 0; x < map.width; x++)
-		for (auto& s : spans[x])
-			surface[x].push_back(s.top);
-	for (int pass = 0; pass < 2; pass++)
-		for (int k = 1; k < map.width; k++) {
-			const int x = pass ? map.width - 1 - k : k, from = pass ? x + 1 : x - 1;
-			for (size_t i = 0; i < spans[x].size(); i++)
-				for (size_t j = 0; j < spans[from].size(); j++)
-					if (spans[x][i].top < spans[from][j].foot && spans[from][j].top < spans[x][i].foot)
-						surface[x][i] = std::min(surface[x][i], surface[from][j]);
+		surface[x].assign(spans[x].size(), -1.0f);
+	for (int x0 = 0; x0 < map.width; x0++)
+		for (size_t i0 = 0; i0 < spans[x0].size(); i0++) {
+			if (surface[x0][i0] >= 0)
+				continue;
+			std::vector<std::pair<int, size_t>> sea{{x0, i0}};
+			std::map<int, int> levels; // (to the nearest 4 px: how many columns)
+			surface[x0][i0] = 0;
+			bool open = !anySky;
+			for (size_t k = 0; k < sea.size(); k++) {
+				const auto [x, i] = sea[k];
+				const Span s = spans[x][i];
+				levels[(int)std::lround(s.top / 4)]++;
+				open = open || s.sky;
+				for (int beside : {x - 1, x + 1})
+					if (beside >= 0 && beside < map.width)
+						for (size_t j = 0; j < spans[beside].size(); j++)
+							if (surface[beside][j] < 0 && s.top < spans[beside][j].foot && spans[beside][j].top < s.foot) {
+								surface[beside][j] = 0;
+								sea.push_back({beside, j});
+							}
+			}
+			const int level = std::max_element(levels.begin(), levels.end(), [](auto& a, auto& b) { return a.second < b.second; })->first;
+			for (auto& [x, i] : sea)
+				surface[x][i] = open ? (float)level * 4 : INDOORS;
 		}
 	for (int x = 0; x < map.width; x++)
 		for (size_t i = 0; i < spans[x].size(); i++)
-			for (int y = std::max(0, (int)(spans[x][i].top - m->y()) / 2); y < std::min(map.height, (int)(spans[x][i].foot - m->y()) / 2); y++) {
+			for (int y = surface[x][i] == INDOORS ? map.height : std::max(0, (int)(spans[x][i].top - m->y()) / 2); y < std::min(map.height, (int)(spans[x][i].foot - m->y()) / 2); y++) {
 				uint8_t* q = p + ((size_t)y * map.width + x) * 4;
 				q[0] = (uint8_t)std::clamp((y * 2 + (float)m->y() - surface[x][i]) * 0.5f, 0.0f, 255.0f);
 				q[2] = 255;
@@ -351,6 +376,26 @@ WaterLight waterLightAt(int timeofday, float through) {
 	return l;
 }
 
+WaterWeather waterWeatherAt(int spell, float mix) {
+	static const WaterWeather weathers[Weather::SPELL_COUNT] = {
+		{1.00f, 1.00f, 1.0f, 0.00f, 0.00f}, // clear
+		{0.80f, 0.55f, 1.1f, 0.10f, 0.35f}, // light showers
+		{0.60f, 0.20f, 1.3f, 0.25f, 0.65f}, // showers
+		{0.40f, 0.00f, 1.9f, 0.75f, 0.85f}, // thunderstorm
+		{0.35f, 0.00f, 1.6f, 0.55f, 1.00f}, // torrential rain
+		{0.45f, 0.00f, 0.6f, 0.00f, 0.00f}, // fog
+		{0.55f, 0.20f, 0.7f, 0.00f, 0.00f}, // snow
+		{1.25f, 1.35f, 0.8f, 0.00f, 0.00f}, // heatwave
+		{0.85f, 0.60f, 2.2f, 1.00f, 0.00f}, // windstorm
+	};
+	WaterWeather w = weathers[Weather::CLEAR];
+	const WaterWeather& to = weathers[std::clamp(spell, 0, Weather::SPELL_COUNT - 1)];
+	mix = std::clamp(mix, 0.0f, 1.0f);
+	for (float WaterWeather::*part : {&WaterWeather::ripples, &WaterWeather::rays, &WaterWeather::speed, &WaterWeather::chop, &WaterWeather::patter})
+		w.*part += (to.*part - w.*part) * mix;
+	return w;
+}
+
 // now: this time of day's, the last one's fading into it as the sky's does
 static WaterLight waterLightNow() {
 	const auto [from, to, f] = SkyTint::currentFade();
@@ -407,11 +452,21 @@ void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom) {
 	g_effects.glow = on(GLOW) ? 1.0f : 0.0f;
 	g_effects.viewx = vx;
 	g_effects.viewy = vy;
-	g_effects.seconds = stepped(((float)(world.worldtickcount % 36000) + engine.tickFraction()) * 0.1f, frameRate());
+	const WaterWeather weather = waterWeatherAt(Weather::on() ? Weather::spell() : Weather::CLEAR, Weather::mixNow());
+	{
+		// (a clock of its own, which the wind hurries: were the time itself
+		// multiplied, all of it would leap as the wind rose)
+		static float last = 0, clock = 0;
+		const float now = stepped(((float)(world.worldtickcount % 36000) + engine.tickFraction()) * 0.1f, frameRate());
+		clock = std::fmod(clock + std::clamp(now - last, 0.0f, 1.0f) * weather.speed, 3600.0f);
+		last = now;
+		g_effects.seconds = clock;
+	}
 	if (g_effects.water > 0) {
 		const WaterLight l = waterLightNow();
-		g_effects.sun = {l.color[0], l.color[1], l.color[2], l.ripples};
-		g_effects.rays = {l.slant, l.rays, l.fade, l.own};
+		g_effects.sun = {l.color[0], l.color[1], l.color[2], l.ripples * weather.ripples};
+		g_effects.rays = {l.slant, l.rays * weather.rays, l.fade, l.own};
+		g_effects.sky = {weather.chop, weather.patter, 0, 0};
 		g_effects.surface = (float)m->height();
 		for (auto& r : m->rooms)
 			if (r && r->type == 2)

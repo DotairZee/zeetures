@@ -3675,7 +3675,7 @@ static void DrawPreferences() {
 				effect("Leaves turn in autumn", PictureEffects::LEAVES,
 					"The leaves of Albia turn gold, orange, and russet over the autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.");
 				effect("Light in the water", PictureEffects::WATER,
-					"Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. For every world.");
+					"Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.");
 				effect("Glow round bright things", PictureEffects::GLOW,
 					"Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.");
 				effect("Sharper when zoomed in", PictureEffects::SHARP,

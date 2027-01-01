@@ -2,6 +2,8 @@
 // calendar, the light in the water by the time of day, and its frame rate.
 #include "PictureEffects.h"
 
+#include "Weather.h"
+
 #include <cmath>
 #include <gtest/gtest.h>
 
@@ -39,6 +41,24 @@ TEST(PictureEffects, TheWaterTakesTheColorOfTheHour) {
 	EXPECT_GT(noon.ripples, dusk.ripples);
 	EXPECT_GT(dusk.ripples, night.ripples);
 	EXPECT_GT(night.fade, noon.fade); // the moon's light goes less deep
+}
+
+TEST(PictureEffects, TheWeatherReachesTheWater) {
+	const auto clear = waterWeatherAt(Weather::CLEAR, 1), storm = waterWeatherAt(Weather::THUNDERSTORM, 1);
+	EXPECT_EQ(clear.rays, 1);
+	EXPECT_EQ(clear.patter, 0);
+	for (int s : {Weather::THUNDERSTORM, Weather::TORRENTIAL, Weather::FOG})
+		EXPECT_EQ(waterWeatherAt(s, 1).rays, 0); // no sunbeams through those
+	for (int s : {Weather::LIGHT_SHOWERS, Weather::SHOWERS, Weather::THUNDERSTORM, Weather::TORRENTIAL})
+		EXPECT_GT(waterWeatherAt(s, 1).patter, 0);
+	for (int s : {Weather::FOG, Weather::SNOW, Weather::HEATWAVE, Weather::WINDSTORM})
+		EXPECT_EQ(waterWeatherAt(s, 1).patter, 0);
+	EXPECT_GT(waterWeatherAt(Weather::WINDSTORM, 1).speed, 2);
+	EXPECT_LT(waterWeatherAt(Weather::FOG, 1).speed, 1);
+	EXPECT_GT(waterWeatherAt(Weather::HEATWAVE, 1).rays, 1);
+	// (and it comes on as the spell does)
+	EXPECT_EQ(waterWeatherAt(Weather::THUNDERSTORM, 0).ripples, clear.ripples);
+	EXPECT_NEAR(waterWeatherAt(Weather::THUNDERSTORM, 0.5f).ripples, (clear.ripples + storm.ripples) / 2, 1e-5f);
 }
 
 TEST(PictureEffects, TheFrameRateHoldsItStillBetweenSteps) {

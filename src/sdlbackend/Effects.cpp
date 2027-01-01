@@ -66,7 +66,7 @@ SDL_GPUShader* makeShader(SDL_GPUDevice* device, const Code& c) {
 
 // (shaders/view.glsl)
 struct ViewParams {
-	float view[4], size[4], how[4], sun[4], rays[4], keep[16][4];
+	float view[4], size[4], how[4], sun[4], rays[4], sky[4], keep[16][4];
 };
 
 } // namespace
@@ -304,9 +304,10 @@ void SDLRenderTarget::blitFinished(RenderTarget* s, Rect2f dest) {
 	float mw = 1, mh = 1;
 	SDL_GetTextureSize(e->map, &mw, &mh);
 	ViewParams p{{g_effects.viewx, g_effects.viewy, g_effects.seconds, g_effects.surface}, {(float)w, (float)h, mw * 2, mh * 2},
-		{g_effects.water, glow, g_effects.dark, (float)std::min<size_t>(16, g_effects.keep.size())}, {}, {}, {}};
+		{g_effects.water, glow, g_effects.dark, (float)std::min<size_t>(16, g_effects.keep.size())}, {}, {}, {}, {}};
 	std::copy(g_effects.sun.begin(), g_effects.sun.end(), p.sun);
 	std::copy(g_effects.rays.begin(), g_effects.rays.end(), p.rays);
+	std::copy(g_effects.sky.begin(), g_effects.sky.end(), p.sky);
 	for (size_t i = 0; i < std::min<size_t>(16, g_effects.keep.size()); i++)
 		std::copy(g_effects.keep[i].begin(), g_effects.keep[i].end(), p.keep[i]);
 	if (glow > 0) {

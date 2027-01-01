@@ -60,7 +60,7 @@ struct EffectsNow {
 	float water = 0, glow = 0; // how strong the light in the water is, and the glow
 	float viewx = 0, viewy = 0, seconds = 0, dark = 0; // where the view is in the background, the time, how far night has fallen
 	float surface = 0; // where the water's surface is in the background
-	std::array<float, 4> sun{}, rays{}; // the light in the water by the time of day (shaders/view.glsl)
+	std::array<float, 4> sun{}, rays{}, sky{}; // the light in the water by the time of day and the weather (shaders/view.glsl)
 	bool sharp = false; // the world zoomed in is enlarged sharply
 	std::vector<std::array<float, 4>> keep; // parts of the view left as drawn (at most 16)
 	int drawing = 0; // whose green turns: 1 the background, 2 an object, 0 what is drawn now has none
