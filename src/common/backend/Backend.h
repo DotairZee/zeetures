@@ -25,11 +25,13 @@
 #include "common/Image.h"
 #include "common/math/Rect.h"
 
+#include <array>
 #include <functional>
 #include <memory>
 #include <span>
 #include <stdint.h>
 #include <string>
+#include <vector>
 
 // reasonable defaults
 constexpr int32_t OPENC2E_DEFAULT_WIDTH = 800;
@@ -51,6 +53,20 @@ struct RenderOptions {
 	int overridden_drawheight;
 };
 
+// Effects the graphics card makes (PictureEffects.h): what the engine wants
+// drawn now, for the backend's shaders. All 0 where there are none.
+struct EffectsNow {
+	float leaves = 0, browned = 0; // how far they have turned in autumn
+	float water = 0, glow = 0; // how strong the light in the water is, and the glow
+	float viewx = 0, viewy = 0, seconds = 0, dark = 0; // where the view is in the background, the time, how far night has fallen
+	float surface = 0; // where the water's surface is in the background
+	std::array<float, 4> sun{}, rays{}, sky{}; // the light in the water by the time of day and the weather (shaders/view.glsl)
+	bool sharp = false; // the world zoomed in is enlarged sharply
+	std::vector<std::array<float, 4>> keep; // parts of the view left as drawn (at most 16)
+	int drawing = 0; // whose green turns: 1 the background, 2 an object, 0 what is drawn now has none
+};
+inline EffectsNow g_effects;
+
 class RenderTarget {
   public:
 	virtual void renderTexture(const Texture& tex, Rect2i src, Rect2f dest, RenderOptions options = {}) = 0;
@@ -61,6 +77,9 @@ class RenderTarget {
 	}
 	virtual void renderLine(float x1, float y1, float x2, float y2, Color color) = 0;
 	virtual void blitRenderTarget(RenderTarget* src, Rect2f dest) = 0;
+	// the world's finished picture onto dest, with the effects over it that
+	// g_effects asks for (by default, and where there are none, as it is)
+	virtual void blitFinished(RenderTarget* src, Rect2f dest) { blitRenderTarget(src, dest); }
 	// part of another target (from, in its pixels) onto dest (the heatwave's
 	// shimmer: Weather.h); by default the whole of it, clipped to dest
 	virtual void blitRenderTargetPart(RenderTarget* src, Rect2f from, Rect2f dest) {
@@ -126,6 +145,13 @@ class Backend {
 		updateTexture(tex, Rect2i{}, image);
 		return tex;
 	}
+
+	// Effects the graphics card makes (PictureEffects.h). Asked for before
+	// init, they choose the renderer; effectsReady: it runs them.
+	virtual void askEffects() {}
+	virtual bool effectsReady() { return false; }
+	// the background's map for them (rgba, half its size: PictureEffects.cpp)
+	virtual void setEffectsMap(const Image&) {}
 
 	virtual void run(std::function<bool()> render_callback) = 0;
 	virtual void setWindowTitle(const std::string&) {}

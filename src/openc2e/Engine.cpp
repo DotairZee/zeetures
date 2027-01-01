@@ -137,6 +137,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Language.h"
 #include "creatures/Lightning.h"
+#include "PictureEffects.h"
 #include "Weather.h"
 #include "creatures/Kinds.h"
 #include "openc2eimgui/WorldChooser.h"
@@ -600,9 +601,10 @@ void Engine::drawWorld() {
 		const bool overWindow = UiPointer::overInterface();
 		const int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 		const bool hotAir = Weather::shimmering((int)camera->getX(), (int)camera->getY(), zw, zh);
+		PictureEffects::frame(camera->getMetaRoom(), (int)camera->getX(), (int)camera->getY(), zw, zh, zoom);
 		if (g_unseenFrames)
 			; // (a test run's: Backend.h)
-		else if (zoom == 1.0f && !hotAir) {
+		else if (zoom == 1.0f && !hotAir && g_effects.water <= 0 && g_effects.glow <= 0) {
 			world.drawWorld(camera.get(), main, overWindow);
 		} else {
 			// draw the world at 1:1 into a texture the size of the view in
@@ -613,10 +615,16 @@ void Engine::drawWorld() {
 			world.drawWorld(camera.get(), zoomtarget.get(), true);
 			main->renderClear();
 			// (the shimmer of hot air copies it on in wavering rows: Weather.h)
-			if (hotAir)
+			if (hotAir && (g_effects.water > 0 || g_effects.glow > 0 || g_effects.sharp)) {
+				static std::shared_ptr<RenderTarget> wavering;
+				if (!wavering || wavering->getWidth() != zoomtarget->getWidth() || wavering->getHeight() != zoomtarget->getHeight())
+					wavering = get_backend()->newRenderTarget(zw, zh);
+				Weather::shimmer(wavering.get(), zoomtarget.get(), 1.0f, (int)camera->getX(), (int)camera->getY());
+				main->blitFinished(wavering.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
+			} else if (hotAir)
 				Weather::shimmer(main, zoomtarget.get(), zoom, (int)camera->getX(), (int)camera->getY());
 			else
-				main->blitRenderTarget(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
+				main->blitFinished(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
 			PointerAgent* hand = world.hand();
 			if (hand && hand->visible && !overWindow) {
 				// (what hangs from it, the yo-yo's string, too: it showed at
@@ -4849,6 +4857,8 @@ bool Engine::initialSetup() {
 	// asked for before the window opens, as it can choose the window system
 	if (version == 2 && !welcome && readPlayerSetting("kit-windows") == "1")
 		b->setUiWindows(true);
+	if (version == 2 && !welcome)
+		PictureEffects::ask(b);
 	int window_width = OPENC2E_DEFAULT_WIDTH, window_height = OPENC2E_DEFAULT_HEIGHT;
 	if (const char* size = getenv("OPENC2E_WINDOW_SIZE")) // developer aid, e.g. 1200x950
 		sscanf(size, "%dx%d", &window_width, &window_height);
@@ -5373,6 +5383,7 @@ bool Engine::saveForQuit() {
 }
 
 void Engine::shutdown() {
+	PictureEffects::survived();
 	WorldSave::FinishSaving();
 	// C1/C2: auto-save the open world (on quit and when switching worlds)
 	if (version < 3 && worldready && autosave && !currentworlddir.empty()) {

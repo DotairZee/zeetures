@@ -346,7 +346,10 @@ void rendererCreateWindow(ImGuiViewport* vp) {
 	Uint64 t0 = SDL_GetTicksNS();
 	auto* wr = new WindowRenderer();
 	// the same kind of renderer as the game window's
-	wr->renderer = SDL_CreateRenderer(window, SDL_GetRendererName(s_main));
+	// (not SDL's GPU renderer, which the game's window may have for its
+	// effects: a kit needs none, and the pictures are copied over anyway)
+	const char* name = SDL_GetRendererName(s_main);
+	wr->renderer = name && std::string(name) != "gpu" ? SDL_CreateRenderer(window, name) : nullptr;
 	if (!wr->renderer)
 		wr->renderer = SDL_CreateRenderer(window, nullptr);
 	if (!wr->renderer) {

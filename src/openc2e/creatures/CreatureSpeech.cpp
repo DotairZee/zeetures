@@ -292,6 +292,8 @@ std::map<int, AgentRef> bubbles; // each speaker's bubble, by UNID
 // the machine's: until 2026-12-10 Preferences > World kept it in the world
 // open, where the launch never looked; a playtester ticked it in one world
 // and the world chooser's old choice kept opening)
+// (the effects the graphics card makes are the machine's: they choose the
+// renderer before the window opens, PictureEffects.h)
 // (the keys, Preferences > Keys, were the machine's from 2026-12-12, after a
 // playtester's new world lost hers, until 2026-12-13, when each world kept
 // its own again (owner, choosing among the designs for Caitlin's "save
@@ -307,7 +309,7 @@ static const char* const kKeysOwn = "keys-own";
 
 bool machineSetting(const std::string& key) {
 	return key == "language" || key == "colour-marks" || key == "default-world" || key == "default-world-opening" || key == "update-auto" || key == "update-check" || key == "words-all-worlds" || key == "tips-at-launch" ||
-		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key == "clip-keep" || key == "cryolab-earned" || key == "cryolab-everywhere" || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
+		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key == "clip-keep" || key == "cryolab-earned" || key == "cryolab-everywhere" || key.rfind("effect", 0) == 0 || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
 }
 
 std::filesystem::path settingsFile() {

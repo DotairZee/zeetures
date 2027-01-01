@@ -56,6 +56,7 @@
 #include "WordEditor.h"
 #include "WorldChooser.h"
 #include "SkyTint.h"
+#include "PictureEffects.h"
 #include "ClipWindow.h"
 #include "CrashReport.h"
 #include "common/backend/Backend.h"
@@ -3586,20 +3587,28 @@ static void DrawPreferences() {
 				// (owner, 2026-12-01: the weather's motion beside the creatures')
 				static const std::pair<int, const char*> wrates[] = {{0, "Every frame"}, {30, "30 per second (default)"}, {20, "20 per second"},
 					{15, "15 per second"}, {12, "12 per second"}, {10, "10 per second (world pace)"}};
-				const int wnow = Weather::frameRate();
-				std::string wshown = fmt::format("{} per second", wnow);
-				for (auto& [r, n] : wrates)
-					if (r == wnow)
-						wshown = n;
-				ImGui::SetNextItemWidth(ratesW);
-				if (ImGui::BeginCombo("Weather frame rate", wshown.c_str())) {
+				auto steps = [&](const char* name, int rate, void (*set)(int), const char* tip) {
+					std::string rshown = fmt::format("{} per second", rate);
 					for (auto& [r, n] : wrates)
-						if (ImGui::Selectable(n, r == wnow))
-							Weather::setFrameRate(r);
-					ImGui::EndCombo();
-				}
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.");
+						if (r == rate)
+							rshown = n;
+					ImGui::SetNextItemWidth(ratesW);
+					if (ImGui::BeginCombo(name, rshown.c_str())) {
+						for (auto& [r, n] : wrates)
+							if (ImGui::Selectable(n, r == rate))
+								set(r);
+						ImGui::EndCombo();
+					}
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("%s", tip);
+				};
+				steps("Weather frame rate", Weather::frameRate(), Weather::setFrameRate,
+					"How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.");
+				// (owner, 2027-01-01: the same choice for the light in the water)
+				ImGui::BeginDisabled(!get_backend()->effectsReady() || !PictureEffects::on(PictureEffects::WATER));
+				steps("Water light frame rate", PictureEffects::frameRate(), PictureEffects::setFrameRate,
+					"How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.");
+				ImGui::EndDisabled();
 			}
 			ImGui::SeparatorText("Screen");
 			PrefCheck("Smooth scrolling", s_smooth_scrolling, "smooth-scrolling", "Glide to places and creatures you choose, instead of jumping");
@@ -3665,6 +3674,42 @@ static void DrawPreferences() {
 						"unticked, they open in the game window.\n"
 						"A kit on a monitor that is no longer connected always comes back into the game window.");
 					ImGui::Unindent();
+				}
+			}
+			// effects the graphics card makes (PictureEffects.h; owner, 2027-01-01)
+			ImGui::SeparatorText("Picture effects");
+			{
+				const bool can = get_backend()->effectsReady();
+				ImGui::BeginDisabled(!can);
+				auto effect = [&](const char* name, PictureEffects::Which w, const char* tip) {
+					bool now = PictureEffects::on(w);
+					if (ImGui::Checkbox(name, &now))
+						PictureEffects::set(w, now);
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("%s", tip);
+				};
+				effect("Leaves turn in autumn", PictureEffects::LEAVES,
+					"The leaves of Albia turn gold, orange, and russet over the autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.");
+				effect("Light in the water", PictureEffects::WATER,
+					"Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.");
+				effect("Glow round bright things", PictureEffects::GLOW,
+					"Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.");
+				effect("Sharper when zoomed in", PictureEffects::SHARP,
+					"At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.");
+				ImGui::EndDisabled();
+				if (!can) {
+					ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 420);
+					if (PictureEffects::gaveUp()) {
+						ImGui::TextWrapped("Zeetures closed while starting these last time, so they have been left out.");
+						if (ImGui::Button("Try Again Next Time"))
+							PictureEffects::tryAgain();
+					} else if (!PictureEffects::on(PictureEffects::LEAVES) && !PictureEffects::on(PictureEffects::WATER) && !PictureEffects::on(PictureEffects::GLOW) && !PictureEffects::on(PictureEffects::SHARP)) {
+						if (ImGui::Button("Turn On When Zeetures Next Starts"))
+							for (auto w : {PictureEffects::LEAVES, PictureEffects::WATER, PictureEffects::GLOW, PictureEffects::SHARP})
+								PictureEffects::set(w, true);
+					} else
+						ImGui::TextWrapped("They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).");
+					ImGui::PopTextWrapPos();
 				}
 			}
 			ImGui::SeparatorText("Toolbars");

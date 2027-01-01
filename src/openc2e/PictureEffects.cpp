@@ -1,0 +1,515 @@
+#include "PictureEffects.h"
+
+#include "Agent.h"
+#include "Bubble.h"
+#include "Engine.h"
+#include "Map.h"
+#include "MetaRoom.h"
+#include "Room.h"
+#include "SkyTint.h"
+#include "SpritePart.h"
+#include "Weather.h"
+#include "Workers.h"
+#include "World.h"
+#include "common/Image.h"
+#include "common/backend/Backend.h"
+#include "common/creaturesImage.h"
+#include "common/devenv.h"
+#include "creatures/Achievements.h"
+#include "creatures/CreatureAgent.h"
+#include "creatures/CreatureSpeech.h"
+#include "fileformats/ImageUtils.h"
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <fmt/format.h>
+#include <future>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace PictureEffects {
+
+namespace {
+
+const char* const KEYS[COUNT] = {"effect-leaves", "effect-water", "effect-glow", "effect-sharp"};
+int s_on[COUNT] = {-1, -1, -1, -1};
+
+float smooth(float a, float b, float x) {
+	const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f);
+	return t * t * (3 - 2 * t);
+}
+
+struct Box {
+	int x0, y0, x1, y1;
+	bool has(float x, float y) const { return x >= x0 && x < x1 && y >= y0 && y < y1; }
+};
+
+// The places in Creatures 2's own background (8352x2400). Everywhere else,
+// and in other backgrounds, leaves are looked for wherever it is outdoors.
+bool eden(MetaRoom* m) {
+	return m->width() == 8352 && m->height() == 2400;
+}
+const Box JUNGLE{2150, 600, 4050, 2300}; // (indoors by the sky's trace, but full of leaves)
+const Box SURFACE{900, 0, 6900, 620}; // (not the beach at either side: palms stay green)
+const Box NOT_LEAVES[] = {{2290, 1548, 3580, 1760}, {3580, 1400, 6000, 1760}}; // the glass tube, what lies east of it
+
+// How surely each pixel is a leaf: green for its surroundings, and broken up.
+// Worked out at half the background's size, in the boxes asked for.
+std::vector<uint8_t> findLeaves(const Image& rgb, const std::vector<Box>& where) {
+	const int W = rgb.width, H = rgb.height, w2 = W / 2, h2 = H / 2;
+	std::vector<uint8_t> out((size_t)w2 * h2, 0);
+	// (in tiles, shared out over the processor's cores; a few at a time, as
+	// the creatures' thinking wants the same threads)
+	const int TILE = 256, EDGE = 14;
+	for (const Box& b : where) {
+		const int across = (b.x1 - b.x0 + TILE - 1) / TILE, down = (b.y1 - b.y0 + TILE - 1) / TILE, tiles = across * down;
+		const int batch = (int)Workers::count() * 2;
+		for (int first = 0; first < tiles; first += batch)
+			Workers::each(std::min(batch, tiles - first), [&](size_t item) {
+				const int left = b.x0 + (first + (int)item) % across * TILE, top = b.y0 + (first + (int)item) / across * TILE;
+				const int x0 = std::max(0, left - EDGE), x1 = std::min(W, std::min(b.x1, left + TILE) + EDGE);
+				const int y0 = std::max(0, top - EDGE), y1 = std::min(H, std::min(b.y1, top + TILE) + EDGE);
+				const int w = x1 - x0, h = y1 - y0;
+				if (w <= 0 || h <= 0)
+					return;
+				std::vector<float> green((size_t)w * h), rough((size_t)w * h), light((size_t)w * h);
+				for (int y = 0; y < h; y++)
+					for (int x = 0; x < w; x++) {
+						const uint8_t* p = rgb.data.data() + ((size_t)(y + y0) * W + x + x0) * 3;
+						const float r = p[0] / 255.0f, g = p[1] / 255.0f, bl = p[2] / 255.0f;
+						const float hi = std::max({r, g, bl}), lo = std::min({r, g, bl});
+						light[(size_t)y * w + x] = 0.3f * r + 0.59f * g + 0.11f * bl;
+						green[(size_t)y * w + x] = g >= r * 0.97f && g > bl * 1.06f && hi - lo > 0.12f * std::max(hi, 1e-3f) && hi > 0.07f ? 1.0f : 0.0f;
+					}
+				for (int y = 0; y < h; y++)
+					for (int x = 0; x < w; x++) {
+						const size_t i = (size_t)y * w + x;
+						rough[i] = std::min(1.0f, 4 * (std::fabs(light[i] - light[y ? i - w : i]) + std::fabs(light[i] - light[x ? i - 1 : i])));
+					}
+				auto blur = [&](std::vector<float> a, int r) {
+					std::vector<float> t(a.size());
+					const float k = 1.0f / (2 * r + 1);
+					for (int y = 0; y < h; y++) {
+						float sum = 0;
+						for (int x = -r; x < w; x++) {
+							sum += x + r < w ? a[(size_t)y * w + x + r] : 0;
+							if (x - r - 1 >= 0)
+								sum -= a[(size_t)y * w + x - r - 1];
+							if (x >= 0)
+								t[(size_t)y * w + x] = sum * k;
+						}
+					}
+					std::vector<float> sums(w, 0.0f);
+					for (int y = -r; y < h; y++)
+						for (int x = 0; x < w; x++) {
+							sums[x] += y + r < h ? t[(size_t)(y + r) * w + x] : 0;
+							if (y - r - 1 >= 0)
+								sums[x] -= t[(size_t)(y - r - 1) * w + x];
+							if (y >= 0)
+								a[(size_t)y * w + x] = sums[x] * k;
+						}
+					return a;
+				};
+				const auto around = blur(green, 4), close = blur(green, 1), broken = blur(rough, 5);
+				for (int y = std::max(top, 0); y < std::min({b.y1, top + TILE, h2 * 2}); y++)
+					for (int x = std::max(0, left); x < std::min({b.x1, left + TILE, w2 * 2}); x++) {
+						const size_t i = (size_t)(y - y0) * w + x - x0;
+						const float leaf = std::clamp((around[i] * std::min(1.0f, broken[i] * 3.5f) - 0.28f) / 0.25f, 0.0f, 1.0f) * std::min(1.0f, green[i] + close[i]);
+						uint8_t& o = out[(size_t)(y / 2) * w2 + x / 2];
+						o = std::max(o, (uint8_t)(leaf * 255));
+					}
+			});
+	}
+	return out;
+}
+
+// The background's map for the shaders, half its size: r depth under water
+// (255 is 500 px down), g how far outdoors, b water, a leaves.
+Image mapOf(MetaRoom* m) {
+	Image map;
+	const int W = (int)m->width(), H = (int)m->height();
+	map.width = W / 2;
+	map.height = H / 2;
+	map.format = if_rgba32;
+	map.data = shared_array<uint8_t>((size_t)map.width * map.height * 4);
+	uint8_t* p = map.data.data();
+	std::fill(p, p + (size_t)map.width * map.height * 4, (uint8_t)0);
+	const int CELL = 8;
+	// (on one core: it is some 15 ms' work, and took 20 shared out)
+	for (int y = 0; y < map.height; y += CELL / 2)
+		for (int x = 0; x < map.width; x += CELL / 2) {
+			const int wx = (int)m->x() + x * 2, wy = (int)m->y() + y * 2;
+			const uint8_t v = (uint8_t)(255 * std::clamp(SkyTint::outdoors(m, wx, wy, wx + CELL - 1, wy + CELL - 1), 0.0f, 1.0f));
+			for (int yy = y; yy < std::min(map.height, y + CELL / 2); yy++)
+				for (int xx = x; xx < std::min(map.width, x + CELL / 2); xx++)
+					p[((size_t)yy * map.width + xx) * 4 + 1] = v;
+		}
+	// water: each column's spans, from its rooms of water
+	struct Span {
+		float top, foot;
+		bool sky = false; // it meets the sky
+	};
+	std::vector<std::vector<Span>> spans(map.width);
+	for (auto& r : m->rooms) {
+		if (!r || r->type != 2)
+			continue;
+		const float across = std::max(1.0f, (float)r->x_right - (float)r->x_left);
+		for (int x = 0; x < map.width; x++) {
+			const float wx = (float)m->x() + x * 2 + 1, t = (wx - (float)r->x_left) / across;
+			if (t < 0 || t >= 1)
+				continue;
+			spans[x].push_back({(float)r->y_left_ceiling + ((float)r->y_right_ceiling - (float)r->y_left_ceiling) * t,
+				(float)r->y_left_floor + ((float)r->y_right_floor - (float)r->y_left_floor) * t});
+		}
+	}
+	// (joined where they meet, or nearly: a sea is several rooms with gaps of
+	// rock between them that the rooms leave out)
+	const float GAP = 100;
+	for (auto& c : spans) {
+		std::sort(c.begin(), c.end(), [](const Span& a, const Span& b) { return a.top < b.top; });
+		std::vector<Span> joined;
+		for (auto& s : c)
+			if (!joined.empty() && s.top <= joined.back().foot + GAP)
+				joined.back().foot = std::max(joined.back().foot, s.foot);
+			else
+				joined.push_back(s);
+		c = joined;
+	}
+	bool anySky = false;
+	// the surface is where it is painted: the east sea's rooms start 40 px
+	// under it, so up from a room's top to the sky, if that is near
+	for (int x = 0; x < map.width; x++)
+		for (auto& s : spans[x]) {
+			const int wx = (int)m->x() + x * 2, top = (int)s.top;
+			for (int y = top; y > top - 60; y--)
+				if (SkyTint::isSky(m, wx, y - 1) == 1) {
+					s.top = (float)y;
+					s.sky = anySky = true;
+					break;
+				}
+		}
+	// how deep a place is counts from its sea's surface, not its own room's
+	// roof: of all the columns that join, the level most of them have (the sky
+	// stops short of the east sea along part of it, 38 px up). A pool indoors,
+	// that meets the sky nowhere, gets neither sun nor rain: it is left out,
+	// unless this background has no such sea at all.
+	const float INDOORS = 1e9f;
+	std::vector<std::vector<float>> surface(map.width);
+	for (int x = 0; x < map.width; x++)
+		surface[x].assign(spans[x].size(), -1.0f);
+	for (int x0 = 0; x0 < map.width; x0++)
+		for (size_t i0 = 0; i0 < spans[x0].size(); i0++) {
+			if (surface[x0][i0] >= 0)
+				continue;
+			std::vector<std::pair<int, size_t>> sea{{x0, i0}};
+			std::map<int, int> levels; // (to the nearest 4 px: how many columns)
+			surface[x0][i0] = 0;
+			bool open = !anySky;
+			for (size_t k = 0; k < sea.size(); k++) {
+				const auto [x, i] = sea[k];
+				const Span s = spans[x][i];
+				levels[(int)std::lround(s.top / 4)]++;
+				open = open || s.sky;
+				for (int beside : {x - 1, x + 1})
+					if (beside >= 0 && beside < map.width)
+						for (size_t j = 0; j < spans[beside].size(); j++)
+							if (surface[beside][j] < 0 && s.top < spans[beside][j].foot && spans[beside][j].top < s.foot) {
+								surface[beside][j] = 0;
+								sea.push_back({beside, j});
+							}
+			}
+			const int level = std::max_element(levels.begin(), levels.end(), [](auto& a, auto& b) { return a.second < b.second; })->first;
+			for (auto& [x, i] : sea)
+				surface[x][i] = open ? (float)level * 4 : INDOORS;
+		}
+	for (int x = 0; x < map.width; x++)
+		for (size_t i = 0; i < spans[x].size(); i++)
+			for (int y = surface[x][i] == INDOORS ? map.height : std::max(0, (int)(spans[x][i].top - m->y()) / 2); y < std::min(map.height, (int)(spans[x][i].foot - m->y()) / 2); y++) {
+				uint8_t* q = p + ((size_t)y * map.width + x) * 4;
+				q[0] = (uint8_t)std::clamp((y * 2 + (float)m->y() - surface[x][i]) * 0.5f, 0.0f, 255.0f);
+				q[2] = 255;
+			}
+	return map;
+}
+
+struct Made {
+	std::string background;
+	Image map;
+	std::future<std::vector<uint8_t>> leaves;
+	std::shared_ptr<std::atomic<int>> leavesMs = std::make_shared<std::atomic<int>>(0);
+	bool sent = false;
+} s_made;
+
+// makes the map for this background, and the leaves in it on another thread
+// (about a tenth of a second's work): they join it when they are ready
+void prepare(MetaRoom* m) {
+	auto bkgd = m->getCurrentBackground();
+	if (!bkgd || bkgd->images.empty() || SkyTint::outdoors(m, (int)m->x(), (int)m->y(), (int)m->x() + 1, (int)m->y() + 1) < 0)
+		return; // (the sky is not traced yet: it is as the world is first drawn)
+	if (s_made.background != bkgd->getName()) {
+		if (s_made.leaves.valid())
+			s_made.leaves.wait();
+		const auto t0 = std::chrono::steady_clock::now();
+		s_made = {};
+		s_made.background = bkgd->getName();
+		s_made.map = mapOf(m);
+		std::vector<Box> where{{0, 0, (int)m->width(), (int)m->height()}};
+		if (eden(m))
+			where = {SURFACE, JUNGLE};
+		s_made.leaves = std::async(std::launch::async, [picture = bkgd->images[0], where, ms = s_made.leavesMs] {
+			const auto from = std::chrono::steady_clock::now();
+			auto found = findLeaves(ImageUtils::ToRGB24(picture), where);
+			*ms = (int)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - from).count();
+			return found;
+		});
+		get_backend()->setEffectsMap(s_made.map);
+		fmt::print("* Picture effects: the background's map in {} ms\n", std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
+	} else if (s_made.leaves.valid() && s_made.leaves.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+		const auto leaves = s_made.leaves.get();
+		const bool ours = eden(m);
+		size_t n = 0;
+		for (int y = 0; y < s_made.map.height; y++)
+			for (int x = 0; x < s_made.map.width; x++) {
+				const size_t i = (size_t)y * s_made.map.width + x;
+				bool may = ours || s_made.map.data.data()[i * 4 + 1] > 128;
+				if (ours)
+					for (auto& b : NOT_LEAVES)
+						may = may && !b.has((float)x * 2, (float)y * 2);
+				s_made.map.data.data()[i * 4 + 3] = may ? leaves[i] : 0;
+				n += may && leaves[i] > 128;
+			}
+		get_backend()->setEffectsMap(s_made.map);
+		fmt::print("* Picture effects: leaves found, {} px, in {} ms\n", n * 4, s_made.leavesMs->load());
+	}
+}
+
+} // namespace
+
+bool on(Which w) {
+	if (s_on[w] < 0)
+		s_on[w] = readPlayerSetting(KEYS[w]) != "0";
+	return s_on[w] > 0;
+}
+
+void set(Which w, bool on) {
+	s_on[w] = on;
+	writePlayerSetting(KEYS[w], on ? "1" : "0");
+}
+
+static int s_frameRate = -1;
+
+int frameRate() {
+	if (s_frameRate < 0) {
+		const std::string saved = readPlayerSetting("effect-frame-rate");
+		s_frameRate = saved.empty() ? 30 : std::clamp(atoi(saved.c_str()), 0, 60);
+	}
+	return s_frameRate;
+}
+
+void setFrameRate(int rate) {
+	s_frameRate = std::max(0, rate);
+	writePlayerSetting("effect-frame-rate", std::to_string(s_frameRate));
+}
+
+float stepped(float seconds, int rate) {
+	return rate > 0 ? std::floor(seconds * rate + 0.001f) / rate : seconds;
+}
+
+bool gaveUp() {
+	return readPlayerSetting("effects-starting") == "failed";
+}
+
+void tryAgain() {
+	writePlayerSetting("effects-starting", "");
+}
+
+static bool s_trying = false;
+
+void ask(Backend* b) {
+	if (!on(LEAVES) && !on(WATER) && !on(GLOW) && !on(SHARP))
+		return;
+	// (written down before the try and cleared once it has worked, so that a
+	// graphics driver that ends the program does so once)
+	const std::string was = readPlayerSetting("effects-starting");
+	if (was == "1")
+		writePlayerSetting("effects-starting", "failed");
+	if (!was.empty()) {
+		fmt::print("* Picture effects: left out, as the program ended while starting them last time\n");
+		return;
+	}
+	writePlayerSetting("effects-starting", "1");
+	s_trying = true;
+	b->askEffects();
+}
+
+void survived() {
+	if (s_trying)
+		writePlayerSetting("effects-starting", "");
+	s_trying = false;
+}
+
+Autumn autumnAt(int season, float days) {
+	switch (season) {
+		case 2: return {smooth(0.2f, 2.4f, days), 0};
+		case 3: return {1, smooth(0, 2.5f, days)};
+		case 0: return {1 - smooth(0, 1.5f, days), 1};
+		default: return {0, 0};
+	}
+}
+
+WaterLight waterLightAt(int timeofday, float through) {
+	static const WaterLight lights[5] = {
+		{{1.30f, 0.98f, 0.80f}, 0.60f, 0.85f, 0, 1.45f, 0.02f}, // dawn
+		{{1.08f, 1.00f, 0.90f}, 0.90f, 1.00f, 0, 1.15f, 0}, // morning
+		{{1.00f, 1.00f, 1.00f}, 1.00f, 1.00f, 0, 1.00f, 0}, // afternoon
+		{{1.55f, 0.92f, 0.50f}, 0.65f, 0.95f, 0, 1.45f, 0.05f}, // evening
+		{{0.80f, 0.95f, 1.10f}, 0.50f, 0.70f, 0, 1.60f, 0.10f}, // night
+	};
+	WaterLight l = lights[std::clamp(timeofday, 0, 4)];
+	// (the sun crosses the sky from dawn to evening, the moon in the night)
+	const float gone = timeofday == 4 ? through : (timeofday + through) / 4;
+	l.slant = (timeofday == 4 ? 0.7f : 1.1f) * (1 - 2 * std::clamp(gone, 0.0f, 1.0f));
+	return l;
+}
+
+WaterWeather waterWeatherAt(int spell, float mix, float frost) {
+	static const WaterWeather weathers[Weather::SPELL_COUNT] = {
+		{1.00f, 1.00f, 1.0f, 0.00f, 0.00f}, // clear
+		{0.80f, 0.55f, 1.1f, 0.10f, 0.35f}, // light showers
+		{0.60f, 0.20f, 1.3f, 0.25f, 0.65f}, // showers
+		{0.40f, 0.00f, 1.9f, 0.75f, 0.85f}, // thunderstorm
+		{0.35f, 0.00f, 1.6f, 0.55f, 1.00f}, // torrential rain
+		{0.45f, 0.00f, 0.6f, 0.00f, 0.00f}, // fog
+		{0.55f, 0.20f, 0.7f, 0.00f, 0.00f}, // snow
+		{1.25f, 1.35f, 0.8f, 0.00f, 0.00f}, // heatwave
+		{0.85f, 0.60f, 2.2f, 1.00f, 0.00f}, // windstorm
+	};
+	WaterWeather w = weathers[Weather::CLEAR];
+	const WaterWeather& to = weathers[std::clamp(spell, 0, Weather::SPELL_COUNT - 1)];
+	mix = std::clamp(mix, 0.0f, 1.0f);
+	for (float WaterWeather::*part : {&WaterWeather::ripples, &WaterWeather::rays, &WaterWeather::speed, &WaterWeather::chop, &WaterWeather::patter})
+		w.*part += (to.*part - w.*part) * mix;
+	const float ice = smooth(0.3f, 1.0f, frost);
+	w.ripples *= 1 - 0.45f * ice;
+	w.rays *= 1 - ice;
+	w.speed *= 1 - 0.65f * ice;
+	w.chop *= 1 - ice;
+	w.patter *= 1 - ice;
+	return w;
+}
+
+// now: this time of day's, the last one's fading into it as the sky's does
+static WaterLight waterLightNow() {
+	const auto [from, to, f] = SkyTint::currentFade();
+	const float through = (world.worldtickcount % 3600) / 3600.0f;
+	WaterLight b = waterLightAt(to, through);
+	if (f >= 1 || from < 0 || from == to)
+		return b;
+	const WaterLight a = waterLightAt(from, 1);
+	for (int i = 0; i < 3; i++)
+		b.color[i] = a.color[i] + (b.color[i] - a.color[i]) * f;
+	b.ripples = a.ripples + (b.ripples - a.ripples) * f;
+	b.fade = a.fade + (b.fade - a.fade) * f;
+	b.own = a.own + (b.own - a.own) * f;
+	b.rays = a.rays + (b.rays - a.rays) * f;
+	if (from == 4 || to == 4) { // the sun and the moon change places: one's rays go before the other's come
+		b.rays *= std::fabs(2 * f - 1);
+		if (f < 0.5f)
+			b.slant = a.slant;
+	}
+	return b;
+}
+
+void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom) {
+	g_effects.leaves = g_effects.water = g_effects.glow = 0;
+	g_effects.sharp = zoom > 1 && get_backend()->effectsReady() && on(SHARP);
+	static int frames = 0;
+	if (++frames == 30)
+		survived();
+	if (engine.version == 2 && world.season == 2 && world.dayofseason >= 2)
+		Achievements::note("leaf_fall");
+	if (!get_backend()->effectsReady() || !m || engine.version != 2)
+		return;
+	prepare(m);
+	if (s_made.map.width == 0)
+		return;
+	if (on(LEAVES)) {
+		Autumn a = autumnAt((int)world.season, world.dayofseason + (world.timeofday + (world.worldtickcount % 3600) / 3600.0f) / 5.0f);
+		if (const char* s = devenv("OPENC2E_AUTUMN")) // developer aid: how far they have turned, and browned
+			sscanf(s, "%f,%f", &a.turned, &a.browned);
+		g_effects.leaves = a.turned;
+		g_effects.browned = a.browned;
+	}
+	const float vx = (float)(camx - (int)m->x()), vy = (float)(camy - (int)m->y());
+	if (on(WATER)) {
+		// (only where there is any in view)
+		for (auto& r : m->rooms) {
+			if (!r || r->type != 2 || (float)r->y_left_ceiling - 60 > camy + h || (float)r->y_left_floor < camy)
+				continue;
+			for (int k : {-1, 0, 1})
+				if ((float)r->x_left + k * (float)m->width() < camx + w && (float)r->x_right + k * (float)m->width() > camx)
+					g_effects.water = 1;
+		}
+	}
+	g_effects.glow = on(GLOW) ? 1.0f : 0.0f;
+	g_effects.viewx = vx;
+	g_effects.viewy = vy;
+	const WaterWeather weather = waterWeatherAt(Weather::on() ? Weather::spell() : Weather::CLEAR, Weather::mixNow(), Weather::frostNow());
+	{
+		// (a clock of its own, which the wind hurries: were the time itself
+		// multiplied, all of it would leap as the wind rose)
+		static float last = 0, clock = 0;
+		const float now = stepped(((float)(world.worldtickcount % 36000) + engine.tickFraction()) * 0.1f, frameRate());
+		clock = std::fmod(clock + std::clamp(now - last, 0.0f, 1.0f) * weather.speed, 3600.0f);
+		last = now;
+		g_effects.seconds = clock;
+	}
+	if (g_effects.water > 0) {
+		const WaterLight l = waterLightNow();
+		g_effects.sun = {l.color[0], l.color[1], l.color[2], l.ripples * weather.ripples};
+		g_effects.rays = {l.slant, l.rays * weather.rays, l.fade, l.own};
+		g_effects.sky = {weather.chop, weather.patter, 0, 0};
+		g_effects.surface = (float)m->height();
+		for (auto& r : m->rooms)
+			if (r && r->type == 2)
+				g_effects.surface = std::min(g_effects.surface, (float)r->y_left_ceiling - m->y());
+	}
+	const auto c = SkyTint::currentLight();
+	g_effects.dark = std::clamp((3.0f - c[0] - c[1] - c[2]) / 3.0f / 0.55f, 0.0f, 1.0f);
+	g_effects.keep.clear();
+	if (g_effects.water > 0 || g_effects.glow > 0)
+		for (auto& a : world.agents)
+			if (a && !a->isDying() && dynamic_cast<Bubble*>(a.get()) && g_effects.keep.size() < 16)
+				for (int k : {0, 1, -1}) {
+					const float x = a->x - camx + k * (float)m->width(), y = a->y - camy;
+					if (x < w && x + a->getWidth() > 0 && y < h && y + a->getHeight() > 0) {
+						g_effects.keep.push_back({x - 1, y - 1, x + a->getWidth() + 1, y + a->getHeight() + 1});
+						break;
+					}
+				}
+}
+
+bool turns(Agent* a) {
+	if (g_effects.leaves <= 0 || !a || a->carriedby || a->invehicle || dynamic_cast<CreatureAgent*>(a))
+		return false;
+	// plants, scenery (foliage in front), and the waterfalls' and trees'
+	// pictures, which carry leaves; not what flies, crawls or swims
+	const bool leafy = a->family == 1 || (a->family == 2 && a->genus == 3) || a->category == 4 || a->category == 24;
+	if (!leafy || (a->family == 2 && a->genus >= 13 && a->genus <= 20) || a->getWidth() < 10)
+		return false;
+	if (auto* part = dynamic_cast<SpritePart*>(a->part(0)); part && part->getSprite() && part->getSprite()->getName() == "hall")
+		return false; // (the jungle's glass tube, scenery like the foliage)
+	MetaRoom* m = world.map->metaRoomAt((unsigned int)std::max(0.0f, a->x), (unsigned int)std::max(0.0f, a->y));
+	if (!m)
+		return false;
+	const float x = a->x - m->x() + a->getWidth() / 2, y = a->y - m->y() + a->getHeight() / 2;
+	if (eden(m))
+		return JUNGLE.has(x, y) || (SURFACE.has(x, y) && SkyTint::outdoors(m, (int)a->x, (int)a->y, (int)(a->x + a->getWidth()), (int)(a->y + a->getHeight())) > 0.5f);
+	return SkyTint::outdoors(m, (int)a->x, (int)a->y, (int)(a->x + a->getWidth()), (int)(a->y + a->getHeight())) > 0.5f;
+}
+
+} // namespace PictureEffects

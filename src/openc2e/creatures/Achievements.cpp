@@ -161,6 +161,8 @@ const std::vector<Def>& table() {
 		{"year_goes_by", ECOLOGY, "A Year Goes By", "See all four seasons in one world.", "", false, NO, 4, 3},
 		{"every_sky", ECOLOGY, "Every Sky", "See all eight kinds of weather in one world.", "", false, ZW, 8, 3},
 		{"snowed_in", ECOLOGY, "Snowed In", "Snow lies on the ground.", "", false, ZW, 1, 2},
+		// (PictureEffects.cpp: by the calendar, whether or not this computer can draw it)
+		{"leaf_fall", ECOLOGY, "The Turn of the Leaf", "Autumn is at its height.", "", false, NO, 1, 2},
 		{"after_the_rain", ECOLOGY, "After the Rain", "The desert blooms.", "", false, NO, 1, 2},
 		{"prickly_treat", ECOLOGY, "Prickly Treat", "A creature eats a barrel cactus's sweet fruit.", "", false, NO, 1, 3},
 		{"bad_apple", ECOLOGY, "Bad Apple", "A creature eats rotten fruit.", "", false, NO, 1, 1},

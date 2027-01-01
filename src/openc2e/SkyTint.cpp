@@ -1045,9 +1045,8 @@ float outdoors(MetaRoom* m, int x0, int y0, int x1, int y1) {
 	return std::clamp((sum / n - 0.5f) * 2.0f, 0.0f, 1.0f); // the share runs 0.5 (caves) to 1
 }
 
-// the colour the outdoors is multiplied by now: the last time of day's
-// light fading to this one's over about 30 seconds
-std::array<float, 3> currentLight() {
+// the last time of day fading to this one over about 30 seconds
+Fade currentFade() {
 	static int s_from = -2, s_to = -2;
 	static unsigned int s_changed = 0;
 	int want = (int)world.timeofday;
@@ -1067,7 +1066,13 @@ std::array<float, 3> currentLight() {
 		s_from = s_to = k == 0 ? 0 : k == 1 ? 3 : k == 2 ? 4 : 1;
 		f = 1.0f;
 	}
-	auto a = lightFor(s_from), b = lightFor(s_to);
+	return {s_from, s_to, f};
+}
+
+// the colour the outdoors is multiplied by now
+std::array<float, 3> currentLight() {
+	const auto [from, to, f] = currentFade();
+	auto a = lightFor(from), b = lightFor(to);
 	std::array<float, 3> c;
 	for (int ch = 0; ch < 3; ch++)
 		c[ch] = a[ch] + (b[ch] - a[ch]) * f;

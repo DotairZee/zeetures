@@ -744,6 +744,8 @@ Every Sky
 See all eight kinds of weather in one world.
 Snowed In
 Snow lies on the ground.
+The Turn of the Leaf
+Autumn is at its height.
 After the Rain
 The desert blooms.
 Prickly Treat
@@ -5130,7 +5132,9 @@ Every frame
 15 per second
 12 per second
 Weather frame rate
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+Water light frame rate
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
 Screen
 Smooth scrolling
 Glide to places and creatures you choose, instead of jumping
@@ -5153,6 +5157,19 @@ Drag a kit, the Creature's View, or this window by its title bar out of the game
 Kits leave the game window once Zeetures is started again.
 Remember where kit windows were
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
+Picture effects
+Leaves turn in autumn
+The leaves of Albia turn gold, orange, and russet over the autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+Light in the water
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+Glow round bright things
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+Sharper when zoomed in
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+Zeetures closed while starting these last time, so they have been left out.
+Try Again Next Time
+Turn On When Zeetures Next Starts
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
 Text labels under the buttons
 Tips
 Show a tip when Zeetures starts

@@ -25,6 +25,7 @@
 #include "Bubble.h"
 #include "SpritePart.h"
 #include "Camera.h"
+#include "PictureEffects.h"
 #include "PointerAgent.h"
 #include "creatures/Creature.h"
 #include "creatures/CreatureAgent.h"
@@ -4104,7 +4105,7 @@ bool shimmering(int camx, int camy, int w, int h) {
 void shimmer(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, int camy) {
 	const int zw = drawn->getWidth(), zh = drawn->getHeight();
 	window->blitRenderTarget(drawn, Rect2f(0, 0, zw * zoom, zh * zoom));
-	const float t = ((float)world.worldtickcount + engine.tickFraction()) * 0.1f; // (seconds, at the world's pace)
+	const float t = PictureEffects::stepped(((float)(world.worldtickcount % 36000) + engine.tickFraction()) * 0.1f, frameRate()); // (seconds, at the world's pace)
 	const int ROW = 3;
 	// speech bubbles stay steady (owner, 2026-11-27): the parts of rows they
 	// cover are left where they are
@@ -4174,6 +4175,10 @@ void shimmer(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, in
 
 float mixNow() {
 	return s_mix;
+}
+
+float frostNow() {
+	return on() ? s_frost : 0.0f;
 }
 
 unsigned int spellEnds() {

@@ -15,6 +15,9 @@
 namespace NewVerbs {
 
 constexpr int FLY = 14, SWIM = 15;
+// "message": the game left it blank in Spanish, German, and Italian (late,
+// 2027-01-01)
+constexpr int MESSAGE = 46;
 constexpr int LAST_VERB = 15; // (the word list's verbs are 0 to 15)
 
 // "Creatures can swim" (Preferences > World; "swimming" in settings.txt, on
@@ -28,7 +31,8 @@ void setSwimming(bool on);
 bool inUse(int word);
 
 // the two words filled into a list in that language ("en", "de" ...), where
-// it has none; an unknown language's are English
+// it has none; an unknown language's are English (and "message" in
+// the languages that lack it)
 void fill(std::vector<std::string>& words, const std::string& language);
 
 // the verb computers in the world given the words in use after their

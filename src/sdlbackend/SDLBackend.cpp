@@ -316,16 +316,36 @@ void SDLBackend::init(const std::string& name, int32_t width, int32_t height) {
 	// start maximized, on whichever monitor the window opened on; it is
 	// created hidden so that the position above is where it first appears
 	// (a window placed after it is shown stays where the window manager put it)
-	SDL_ShowWindow(window);
-	if (placed) {
+	// (developer aid: OPENC2E_HIDDEN_WINDOW=1 never shows it, for test runs on
+	// a computer someone is using, where SDL's offscreen driver has no Metal
+	// or Direct3D)
+	static const bool hidden = devenv("OPENC2E_HIDDEN_WINDOW") != nullptr;
+	if (!hidden)
+		SDL_ShowWindow(window);
+	if (placed && !hidden) {
 		// the window manager may place a new window itself as it maps it:
 		// move it again once shown, and wait for that before maximizing
 		SDL_SetWindowPosition(window, wx, wy);
 		SDL_SyncWindow(window);
 	}
-	SDL_MaximizeWindow(window);
+	if (!hidden)
+		SDL_MaximizeWindow(window);
 
-	renderer = SDL_CreateRenderer(window, nullptr);
+	// (developer aid: OPENC2E_RENDERER=NAME picks one, to compare their speed)
+	if (const char* which = devenv("OPENC2E_RENDERER"))
+		renderer = SDL_CreateRenderer(window, which);
+	else if (effects_asked) {
+		// Without a screen (tests), only when asked: NVIDIA's driver crashes
+		// there, and simulations have no use for them. Pictures taken on such
+		// a computer also need VK_DRIVER_FILES=.../lvp_icd.json.
+		const char* driver = SDL_GetCurrentVideoDriver();
+		if (driver && std::string(driver) == "offscreen" && !devenv("OPENC2E_OFFSCREEN_EFFECTS"))
+			fmt::print("* Picture effects: left out, as there is no screen\n");
+		else
+			renderer = createEffectsRenderer();
+	}
+	if (!renderer)
+		renderer = SDL_CreateRenderer(window, nullptr);
 	if (!renderer) {
 		throw Exception(std::string("SDL error creating renderer: ") + SDL_GetError());
 	}
@@ -353,6 +373,7 @@ void SDLBackend::shutdown() {
 		ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
 	if (ImGui::GetCurrentContext())
 		SDLViewports::shutdown();
+	effects = nullptr;
 	SDL_Quit();
 }
 
@@ -798,7 +819,10 @@ void SDLRenderTarget::renderTexture(const Texture& tex_, Rect2i src, Rect2f dest
 	destrect.h = (options.override_drawsize ? options.overridden_drawheight : dest.height) * options.scale;
 
 	SDL_SetRenderTarget(parent->renderer, texture);
+	const bool leaves = parent->leavesShader(true); // (Effects.cpp)
 	SDL_RenderTextureRotated(parent->renderer, tex, &srcrect, &destrect, 0, nullptr, flip);
+	if (leaves)
+		parent->leavesShader(false);
 }
 
 void SDLRenderTarget::renderCreaturesImage(creaturesImage& img, unsigned int frame, int x, int y, RenderOptions options) {
@@ -1113,6 +1137,12 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 		ImGui::NewFrame();
 		ImGui_ImplSDL3_Openc2eKeepOnOneDisplay(); // (macOS only)
 
+		effectsFrame();
+		// developer aid: OPENC2E_FRAME_TIME=N prints, every N frames, how long
+		// a frame takes to work out and draw, waiting for the graphics card to
+		// finish it (by reading one pixel back)
+		static const int timed = devenv("OPENC2E_FRAME_TIME") ? std::max(1, atoi(devenv("OPENC2E_FRAME_TIME"))) : 0;
+		const Uint64 frameFrom = timed ? SDL_GetTicksNS() : 0;
 		bool result = update_callback();
 		if (should_quit || !result) {
 			break;
@@ -1232,6 +1262,19 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 				fmt::print("* Screenshot saved: {}\n", pending_screenshot);
 			}
 			pending_screenshot.clear();
+		}
+
+		if (timed) {
+			static std::vector<float> took;
+			SDL_SetRenderTarget(renderer, nullptr);
+			const SDL_Rect one{0, 0, 1, 1};
+			SDL_DestroySurface(SDL_RenderReadPixels(renderer, &one));
+			took.push_back((SDL_GetTicksNS() - frameFrom) / 1e6f);
+			if ((int)took.size() >= timed) {
+				std::sort(took.begin(), took.end());
+				fmt::print("* FRAME TIME {} frames: middle {:.2f} ms, fastest tenth {:.2f}, slowest tenth {:.2f}\n", took.size(), took[took.size() / 2], took[took.size() / 10], took[took.size() * 9 / 10]);
+				took.clear();
+			}
 		}
 
 		// (Help > Record a Clip: ClipRecorder.h)

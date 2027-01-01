@@ -258,6 +258,7 @@ target_link_libraries(openc2e-mngmusic PRIVATE openc2e-fileformats)
 add_library(openc2e_sdlbackend OBJECT
 	src/sdlbackend/SDLBackend.cpp
 	src/sdlbackend/SDLViewports.cpp
+	src/sdlbackend/Effects.cpp
 	src/sdlbackend/SDLMixerBackend.cpp
 )
 target_link_libraries(openc2e_sdlbackend
@@ -466,6 +467,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/Room.cpp
 	src/openc2e/Scriptorium.cpp
 	src/openc2e/SkyTint.cpp
+	src/openc2e/PictureEffects.cpp
 	src/openc2e/Weather.cpp
 	src/openc2e/WeatherCreatures.cpp
 	src/openc2e/BirthPortrait.cpp
@@ -635,6 +637,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/FlightPicturesTest.cpp
 	src/openc2e/tests/GrendelFacesTest.cpp
 	src/openc2e/tests/HandHoldingTest.cpp
+	src/openc2e/tests/PictureEffectsTest.cpp
 	src/openc2e/tests/HandSwingTest.cpp
 	src/openc2e/tests/HoppingTest.cpp
 	src/openc2e/tests/InbreedingTest.cpp

@@ -47,6 +47,7 @@
 #include "creatures/Kinds.h"
 #include "creatures/Starfreckle.h"
 #include "SkyTint.h"
+#include "PictureEffects.h"
 #include "Weather.h"
 #include "ObjectLocks.h"
 #include "openc2eimgui/Cues.h"
@@ -1486,11 +1487,13 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	// TODO: clear the rendertarget background to black
 	const int destx = m->x() - adjustx;
 	const int desty = m->y() - adjusty;
+	g_effects.drawing = only_creature ? 0 : 1; // (its leaves may be turning: PictureEffects.h)
 	surface->renderCreaturesImage(bkgd, 0, destx, desty);
 	if (m->wraparound()) {
 		// if we're on the second pass, render to the *right* of the normal area
 		surface->renderCreaturesImage(bkgd, 0, destx + m->width(), desty);
 	}
+	g_effects.drawing = 0;
 	// and the picture under the map, when it has one (C1Layer.h)
 	if (auto below = m->belowBackground()) {
 		surface->renderCreaturesImage(below, 0, destx, desty + (int)m->height());
@@ -1743,11 +1746,13 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			const int newx = -adjustx + gx, newy = -adjusty + gy;
 			if (footed) // (each time: a creature in water sets and clears its own)
 				surface->setClip(Rect2f(0, 0, (float)surface->getWidth(), (float)foot));
+			g_effects.drawing = !only_creature && !front && PictureEffects::turns(owner) ? 2 : 0;
 			render->render(surface, newx, newy);
 			if (passRight)
 				render->render(surface, newx + (int)m->width(), newy);
 			if (passLeft)
 				render->render(surface, newx - (int)m->width(), newy);
+			g_effects.drawing = 0;
 		}
 	}
 	drawingPieces.reset();
