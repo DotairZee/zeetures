@@ -82,7 +82,7 @@ TEST(Nature, FoundersAreSpreadAsBefore) {
 			EXPECT_NEAR(linked / N, 0.3, 0.08);
 	}
 	for (int k = 0; k < Nature::WAYS; k++)
-		if (k == Nature::COMPANY_SENSE) // (every kind's)
+		if (k == Nature::COMPANY_SENSE || k == Nature::SIGN_SENSE || k == Nature::OPEN_KINDS) // (every kind's)
 			EXPECT_NEAR(Nature::wayOf("F1", k), 1, 0.51);
 		else
 			EXPECT_EQ(Nature::wayOf("F1", k), 0) << k; // (norns have none)

@@ -573,7 +573,8 @@ Words in a bubble are spoken. View > Speech Bubbles hides them; the voices go on
 - **Stars round the head:** unconscious.
 - **Faces:** creatures show anger, distress, contentment, and the rest as they feel them. A few add-on breeds, and those made for the first game, have fewer faces.
 - **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
-- **A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hiveminds to hide them.
+- **A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them.
+- **A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
 
 ## What creatures need
 
@@ -650,6 +651,16 @@ Then they pick, usually the best. The [[Mind Kit]]'s Choosing page shows all of 
 - **By watching.** Creatures learn from what they see others do, what it does to them, where they eat, and where they are hurt or fall. Family teach the most, and the young learn the most.
 - **By instinct.** Genes give weak first guesses, which experience overrules.
 - **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
+
+### Ideas about the weather
+
+A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
+
+- **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+- **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+- **Who takes to it:** the fearful and the superstitious most, and by how much of the way "Sees signs" is in their genes.
+
+What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
 
 ### Remembering places
 
@@ -844,6 +855,17 @@ Each creature remembers every other they have met, and feels something about eac
 - Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 - Those raised together as children are less drawn to each other later.
 
+### Company, good and bad
+
+- **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+- **Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+- **Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+- **Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+
+### Friends of another kind
+
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
+
 ### Kindness
 
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
@@ -855,6 +877,8 @@ A creature on their way somewhere may take a friend, a mate, or their own baby o
 - Whoever is led can refuse, or let go. They come more readily with someone they like and trust, and less so when they are tired, hungry, or frightened.
 - They let go at the edge of danger, when they come apart, and once they have arrived.
 - Babies are led, but lead nobody.
+
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
 
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 
@@ -1386,7 +1410,7 @@ A rule begins with who it is for:
 - **breed:** one of the breed whose rules these are. Only in the Breed Builder.
 - **others:** any creature who is not of the breed. Only in the Breed Builder.
 - **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
-- **any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
+- **any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
 - **:female** or **:male** after it: that sex alone, as in breed:female.
 - **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
 - **object** and three numbers, its family, genus, and species: a thing instead of a creature. A 0 stands for any. Things can only emit.
@@ -1825,6 +1849,8 @@ What a creature feels, how they decide, and what they know. (It shows nothing fo
 ### Learned
 
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
+
+Below are two more lists, for those who have something in them: **When outnumbered**, or with friends near, what they expect of hitting and the like; and **What changes the weather**, what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
 
 ### Genes
 

@@ -1996,6 +1996,10 @@ MindPerception oldCreature::buildPerception() {
 	p.machineMinder = Nature::way(this, Nature::MACHINE_MINDER);
 	static const bool noSides = devenv("OPENC2E_NO_SIDES") != nullptr; // (to compare)
 	p.companySense = noSides ? 0.0f : Nature::way(this, Nature::COMPANY_SENSE);
+	// (the superstitious make half as much again of a sign)
+	p.signSense = Nature::way(this, Nature::SIGN_SENSE) * (1.0f + 0.5f * std::min(1.0f, Quirks::strength(this, Quirks::SUPERSTITIOUS)));
+	p.sky = {Weather::rainingNow(), Weather::stormNow(), Weather::spell() == Weather::HEATWAVE && Weather::on() ? Weather::mixNow() : 0.0f, Weather::spell() == Weather::SNOW && Weather::on() ? Weather::mixNow() : 0.0f};
+	p.skySeen = Weather::knowsSky(parentagent);
 	p.breedsWith = Interbreeding::partners((int)genus);
 	unsigned int ndrives = (engine.version == 1) ? 16 : 17;
 	for (unsigned int i = 0; i < ndrives; i++)
@@ -2015,6 +2019,20 @@ MindPerception oldCreature::buildPerception() {
 		look.visible.clear();
 	} else
 		seeAround(p, chosenagents);
+	// who keeps company with whom (SeenAgent::friends)
+	if (engine.version == 2 && Relationships::groupsOn())
+		for (auto& s : p.visible) {
+			auto* ca = s.who.empty() ? nullptr : dynamic_cast<CreatureAgent*>(s.agent.get());
+			auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+			if (!oc)
+				continue;
+			for (auto& o : p.visible)
+				if (!o.who.empty() && o.who != s.who && std::hypot(o.x - s.x, o.y - s.y) < 250.0f)
+					if (const Bond* b = Relationships::bondOf(oc, o.who); b && b->affinity >= 0.25f)
+						s.friends.push_back(o.who);
+			if (const Bond* b = Relationships::bondOf(oc, p.self); b && b->affinity >= 0.25f && s.distance < 250.0f)
+				s.friends.push_back(p.self);
+		}
 
 	p.stimuli = pendingstimuli;
 	p.wordPraise = pendingPraise;
@@ -2088,6 +2106,12 @@ MindPerception oldCreature::buildPerception() {
 		if (MetaRoom* m = world.map->wrappingMetaRoomNear(cx, cy))
 			p.wrapWidth = (float)m->width();
 	p.riding = (bool)parentagent->invehicle;
+	p.groups = Relationships::groupsOn();
+	p.openKinds = Nature::way(this, Nature::OPEN_KINDS);
+	if (joinAgainst && world.worldtickcount < joinUntil) {
+		p.joinAgainst = joinAgainst;
+		p.joinWith = joinWith;
+	}
 	if (defendFrom && world.worldtickcount < defendUntil) {
 		p.defendFrom = defendFrom;
 		p.defendFor = defendFor;
@@ -3241,8 +3265,20 @@ void oldCreature::tickMind() {
 	}
 	wasriding = p.riding;
 	MindOutput out = [&] { PROFILE_SCOPE("creature: mind"); return mind->tick(p); }();
-	for (auto& h : out.happened) // (Achievements.h)
+	for (auto& who : out.sharedRite)
+		Relationships::sharedRite(this, who);
+	for (auto& h : out.happened) { // (Achievements.h)
 		Achievements::note(h, world.history->findMoniker(getGenome()));
+		if (h == "weather_maker" && !Achievements::earned("common_knowledge")) { // (five who believe the same)
+			std::map<std::tuple<int, bool, int, int>, int> held;
+			for (Agent* ag : world.creaturesNow())
+				if (auto* ca = dynamic_cast<CreatureAgent*>(ag))
+					if (auto* oc = dynamic_cast<c2Creature*>(ca->getCreature()); oc && oc->getMind())
+						for (auto& b : oc->getMind()->beliefs())
+							if (b.strength >= 0.25f && ++held[{b.sky, b.comes, b.category, b.decision}] == 5)
+								Achievements::note("common_knowledge", world.history->findMoniker(getGenome()));
+		}
+	}
 	mindIntoWater = out.intoWater;
 	mindSwimTo = out.swimToX;
 	mindDive = out.dive, mindDiveX = out.diveX, mindDiveY = out.diveY;

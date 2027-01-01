@@ -90,12 +90,23 @@ void tick();
 void handTouched(oldCreature* c, bool pat, const std::array<int, 4>& chems, const std::array<int, 4>& amounts);
 bool metHand(const oldCreature* c);
 
+// It did the same as `other`, in sight of it, to end a storm (HomeostatMind,
+// "Rites"): it likes it a little better, whatever its kind, unless it fears it.
+void sharedRite(oldCreature* c, const std::string& other);
+
 // A pair conceived: each marks the other as its mate.
 void conceived(CreatureAgent* mum, CreatureAgent* dad);
 
 // For conception: 0 if either dislikes or fears the other, else 1 and up
 // for a liked partner (lower for two raised together).
 float mateFactor(CreatureAgent* a, CreatureAgent* b);
+
+// Groups (the owner, 2027-01-01): what another is to it, for crowding,
+// leaving, and hitting; off only to compare (OPENC2E_NO_GROUPS)
+enum To { FOE, NEUTRAL, FOND };
+bool groupsOn();
+To whatIs(float affinity, float fear);
+To whatIs(oldCreature* c, Agent* other);
 
 // "mate", "friend", "enemy", "feared", "fond", "wary", "known" or "".
 std::string label(const Bond& b);

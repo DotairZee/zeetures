@@ -1230,6 +1230,8 @@ void c2Organ::processEmitter(c2Emitter& d) {
 	if (!d.locus)
 		return;
 	unsigned char f = *d.locus;
+	if (g.invert && d.locus == parent->crowdSense()) // (Loneliness: no company)
+		f = parent->companyFelt;
 	if (g.clear)
 		*d.locus = 0;
 	if (g.invert)

@@ -62,6 +62,7 @@ const std::vector<Def>& table() {
 		{"wet_nurse", CARE, "Wet Nurse", "A father nurses a baby whose mother is not around.", "", false, NO, 1, 2},
 		// (HandHolding.cpp)
 		{"follow_my_leader", CARE, "Follow My Leader", "One creature takes another by the hand.", "", false, NO, 1, 1},
+		{"stay_a_while", CARE, "Stay a While", "Two mates stay hand in hand after their kiss.", "", false, NO, 1, 1},
 		{"weaned", CARE, "Weaned", "A baby who nursed at least three times grows into a child.", "", false, NO, 1, 2},
 		// breeding and genetics
 		{"birds_and_bees", BREEDING, "The Birds and the Bees", "Two creatures conceive.", "", false, NO, 1, 1},
@@ -229,6 +230,10 @@ const std::vector<Def>& table() {
 		{"grumpy_old_grendel", GRENDELS, "Grumpy Old Grendel", "A Grouchy grendel goes grey.", "", false, NO, 1, 3},
 		{"the_full_set", GRENDELS, "The Full Set", "All three kinds of grendel alive at once.", "", false, NO, 1, 3},
 		{"unlikely_friends", GRENDELS, "Unlikely Friends", "A grendel and a norn become friends.", "", false, NO, 1, 3},
+		{"odd_couple", GRENDELS, "Odd Couple", "An ettin becomes friends with a norn or a grendel.", "", false, NO, 1, 3},
+		// (groups: HomeostatMind::addJoin, addLeave)
+		{"all_for_one", LIFE, "All for One", "A creature joins in when a friend picks a fight.", "", false, NO, 1, 2},
+		{"better_part_of_valour", LIFE, "The Better Part of Valour", "A creature walks away from someone they do not get on with.", "", false, NO, 1, 1},
 		{"change_of_heart", GRENDELS, "Change of Heart", "A Bulbous grendel won over by a norn stands up for them.", "A grendel, a norn, and a long kindness.", true, PE, 1, 4},
 		{"the_hoard", GRENDELS, "The Hoard", "An ettin's hoard holds ten gadgets and toys.", "", false, PE, 1, 3},
 		{"special_delivery", GRENDELS, "Special Delivery", "An ettin carries a stray egg to the incubator.", "", false, PE, 1, 2},
@@ -246,6 +251,9 @@ const std::vector<Def>& table() {
 		{"born_different", RARE, "Born Different", "An egg struck by lightning hatches a changed baby.", "Something an egg went through.", true, SL, 1, 4},
 		{"sdrawkcab", RARE, "Sdrawkcab", "A backwards talker's words are picked up by a listener.", "Something said the wrong way round.", true, SL, 1, 3},
 		{"bell_remembers", RARE, "The Bell Remembers", "The temple bell's tune of ages names a line's oldest ancestor.", "Listen to the temple at the turn of the year.", true, NO, 1, 2},
+		// (what they believe changes the weather: HomeostatMind, "Rites")
+		{"weather_maker", RARE, "Weather Maker", "A creature does something because they believe that it changes the weather.", "Some creatures think the sky is listening.", true, ZW, 1, 2},
+		{"common_knowledge", RARE, "Common Knowledge", "Five creatures believe that the same thing changes the weather.", "What one thinks of the sky, others may come to think.", true, ZW, 1, 4},
 		{"moments_peace", RARE, "A Moment's Peace", "A creature presses the memorial stone.", "", false, NO, 1, 2},
 		// long-haul and community
 		{"hundred_hatchings", LONG_HAUL, "A Hundred Hatchings", "A hundred creatures hatched in this world.", "", false, NO, 100, 3},
@@ -638,6 +646,8 @@ void lookAtStory(const std::string& mon, const storyEntry& e) {
 			int a = world.history->getMoniker(mon).genus, b = world.history->getMoniker(e.other).genus;
 			if ((a == 2 && b == 1) || (a == 1 && b == 2))
 				award("unlikely_friends", a == 2 ? mon : e.other, "");
+			else if (a != b && (a == 3 || b == 3) && a > 0 && b > 0)
+				award("odd_couple", a == 3 ? mon : e.other, "");
 			break;
 		}
 		case storyEntry::photo: award("say_cheese", mon, ""); break;

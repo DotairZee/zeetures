@@ -855,6 +855,7 @@ void c2Creature::tick() {
 	// rise per pixel (the genes' digital emitters fire above 64, about 7
 	// degrees). Time of day, season and wind are read by no genome: left 0.
 	senses[5] = 0;
+	companyFelt = 0;
 	senses[6] = 0;
 	senses[10] = 0;
 	senses[11] = 0;
@@ -872,11 +873,20 @@ void c2Creature::tick() {
 				if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()); ca && !a->isDying() && ca->getCreature() && ca->getCreature()->isAlive() && !Experiments::frozen(a.get()))
 					living.push_back({a.get(), {a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f}});
 		}
-		int near = 0;
+		// (by what they are to it, the owner, 2027-01-01: "I definitely want
+		// the crowding experience to have some conditions relative to
+		// friend/neutral/enemy": a friend crowds half as much as a stranger and
+		// is half as much company again; an enemy crowds twice as much and is
+		// hardly company)
+		float crowd = 0, company = 0;
 		for (auto& [a, pos] : living)
-			if (a != parentagent && std::fabs(pos.first - cx) < 200.0f && std::fabs(pos.second - cy) < 120.0f)
-				near++;
-		senses[5] = (unsigned char)std::min(255, near * 40);
+			if (a != parentagent && std::fabs(pos.first - cx) < 200.0f && std::fabs(pos.second - cy) < 120.0f) {
+				const Relationships::To to = Relationships::groupsOn() ? Relationships::whatIs(this, a) : Relationships::NEUTRAL;
+				crowd += to == Relationships::FOND ? 0.5f : to == Relationships::FOE ? 2.0f : 1.0f;
+				company += to == Relationships::FOND ? 1.5f : to == Relationships::FOE ? 0.25f : 1.0f;
+			}
+		senses[5] = (unsigned char)std::min(255, (int)std::lround(crowd * 40));
+		companyFelt = (unsigned char)std::min(255, (int)std::lround(company * 40));
 		if (std::shared_ptr<Room> r = world.map->roomAt(cx, cy)) {
 			senses[6] = (unsigned char)std::clamp(r->radn, 0, 255);
 			if (r->floorpoints.size()) {

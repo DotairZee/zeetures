@@ -92,6 +92,9 @@ struct SeenAgent {
 	// a teaching machine (the world's computers): the share of the words it
 	// shows that this creature does not know yet, 0-1 (0 for anything else)
 	float newWords = 0;
+	// another creature: those in sight and near it that it likes, by moniker
+	// (any creature can see who keeps company with whom)
+	std::vector<std::string> friends;
 };
 
 // An instinct from the genome, translated into neutral terms (see
@@ -211,6 +214,13 @@ struct MindPerception {
 	bool female = false;
 	int genus = -1; // 0 norn, 1 grendel, 2 ettin, 3 geat (the genus gene)
 	float machineMinder = 0; // how strong its gene is for minding machines (Nature.h; an ettin's usual 1)
+	// the sky, and what it takes for a sign (HomeostatMind, "Rites"): how much
+	// of each there is (0-1: rain, a storm, great heat, snow), whether it is
+	// where it would know (out in it, or near enough to hear it), and how much
+	// it makes of what goes with what (Nature.h, SIGN_SENSE; usual 1)
+	std::array<float, 4> sky{};
+	bool skySeen = false;
+	float signSense = 0;
 	float companySense = 0; // how much it heeds who is on its side and who is not (Nature.h; usual 1)
 	unsigned int breedsWith = 0; // the kinds it may have young with, a bit each (Interbreeding.h)
 	bool mayBreedWith(int kind) const { return kind >= 0 && kind <= 31 && (kind == genus || (breedsWith >> kind & 1u)); }
@@ -256,6 +266,12 @@ struct MindPerception {
 	// weight, phase 5: a servant guarding its master, a guardian the young):
 	// more wanted, and less held back by its own fear of the foe
 	float defendWeight = 0;
+	// ... and a friend nearby has just hit this creature (or none): it may
+	// join in (HomeostatMind, addJoin)
+	AgentRef joinAgainst;
+	std::string joinWith;
+	float openKinds = 1; // how readily it takes to other kinds (Nature.h; usual 1)
+	bool groups = false; // crowds, leaving, and hitting go by who the others are to it
 	bool carried = false; // held by the hand (or another agent): not moving by itself
 	int carryingCategory = -1; // the category of what this creature holds, or -1
 	bool scriptMoved = false; // moved by a script in the last few ticks (a stream, a launcher): not by its own power
@@ -494,6 +510,9 @@ struct MindOutput {
 	// actions on things just ended, with what each felt need did (a hive's
 	// members learn them: Hive.h)
 	std::vector<MindLesson> lessons;
+	// creatures in sight that did what it did for the weather at about the same
+	// time (by moniker): it likes them the better for it (Relationships.h)
+	std::vector<std::string> sharedRite;
 	// things just done worth marking, each a plain name the engine knows
 	// (Achievements.h): "do_as_told" (did what it was told), "sound_advice"
 	// (advice taken turned out well), "shees_shelter" (went to the Shee
@@ -595,6 +614,19 @@ struct MindView {
 		std::array<float, 17> delta{};
 	};
 	std::vector<Sided> sided;
+	// what it believes changes the weather (it does not, as a rule): doing
+	// `decision` to a thing of `category` makes `sky` (0 rain, 1 a storm, 2
+	// great heat, 3 snow) come, or go
+	struct Belief {
+		int sky = 0;
+		bool comes = false;
+		int category = -1, decision = 0;
+		float strength = 0; // 0-1
+		int tries = 0, worked = 0; // and how often it then happened
+		float seen = 0; // of others doing it, in tries of its own
+		bool doubting = false; // leaves it out this time, to see
+	};
+	std::vector<Belief> beliefs;
 
 	// what it remembers of the world
 	struct Spot {
@@ -677,6 +709,8 @@ class CreatureMind {
 	virtual std::string debugState() const { return {}; }
 	// a snapshot for the Mind Kit; false if this mind has none
 	virtual bool view(MindView&) const { return false; }
+	// what it believes changes the weather, strongest first (all of a view's, cheaply)
+	virtual std::vector<MindView::Belief> beliefs() const { return {}; }
 	// how content it is now, 0-1 (the Mind Kit's measure), or -1 if this
 	// mind has none; cheap enough to ask every tick (the music follows it)
 	virtual float contentment() const { return -1; }

@@ -55,6 +55,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <fmt/core.h>
 #include <map>
 #include <set>
@@ -1548,8 +1549,19 @@ void bellRung(int note) {
 		Pheromones::markFor(s_bellRope.get(), "bell", 1.0f, 1200);
 	if (!on())
 		return;
+	// enough of them together at the rope, and a storm really does end (owner,
+	// 2027-01-01): the one rite that works, and nothing tells them so
+	if (note < 0 && stormNow() > 0.3f && world.worldtickcount < s_until && s_bellRope) {
+		int there = 0;
+		for (Agent* a : world.creaturesNow())
+			there += a && !a->isDying() && std::fabs(a->x + a->getWidth() / 2.0f - BELL_X) < 400.0f && std::fabs(a->y + a->getHeight() - 396.0f) < 120.0f;
+		if (there >= 4) {
+			s_until = now;
+			fmt::print("* Weather: {} creatures at the bell ended the storm\n", there);
+		}
+	}
 	// the storm bell
-	if (s_spell == THUNDERSTORM && s_mix > 0.3f) {
+	if (s_spell == THUNDERSTORM && s_mix > 0.3f && world.worldtickcount < s_until) {
 		s_stormBellUntil = now + 300;
 		if (!s_stormStrikeAt)
 			s_stormStrikeAt = now + rand_uint32(20, 60);
@@ -3032,6 +3044,17 @@ void tick() {
 			begin(s, w == "hail", 1000000);
 			s_mix = 1.0f;
 		}
+	}
+	// developer aid: OPENC2E_TEST_STORMS=LENGTH,GAP: thunderstorms that long
+	// (ticks, half to half as long again), with clear skies between
+	static const char* const storms = devenv("OPENC2E_TEST_STORMS");
+	if (storms && world.worldtickcount >= s_until && s_mix <= 1.0f / 300.0f) {
+		int length = 3000, gap = 3000;
+		std::sscanf(storms, "%d,%d", &length, &gap);
+		const int s = s_spell == THUNDERSTORM ? CLEAR : THUNDERSTORM;
+		if (rainy(s_spell))
+			s_rainEndedAt = std::max(1u, world.worldtickcount);
+		begin(s, false, (unsigned int)(rand_float(0.5f, 1.5f) * (float)(s == CLEAR ? gap : length)));
 	}
 	// the next spell when this one ends (it fades out first)
 	if (s_until == 0) {

@@ -702,6 +702,7 @@ void tickPair(size_t i) {
 	if (p.kissedAt) {
 		as->setLed(true, 0, east);
 		if (world.tickcount - p.kissedAt > p.stays) {
+			Achievements::note("stay_a_while", monikerOf(a));
 			if (p.stays > 90) // (fond: likelier to walk off together)
 				s_close[std::minmax(a->getUNID(), b->getUNID())] = world.tickcount + 300;
 			endPair(i, "long enough");

@@ -194,6 +194,8 @@ std::string placeTrip(const std::string& place) {
 		return fmt::format("go to nurse {}", nameOf(place.substr(9)));
 	if (place.rfind("quirk:", 0) == 0)
 		return "go where a quirk leads them";
+	if (place == "rite")
+		return "go to do what they think changes the weather";
 	if (place == "water")
 		return "go back to the water";
 	if (place == "cure")
@@ -216,6 +218,9 @@ std::string nameOf(const std::string& moniker) {
 	// following another ("toward <moniker>", the mind's own key)
 	if (moniker.rfind("toward ", 0) == 0)
 		return "towards " + nameOf(moniker.substr(7));
+	for (const std::string from : {"away from ", "leaving ", "shy of "})
+		if (moniker.rfind(from, 0) == 0)
+			return "away from " + nameOf(moniker.substr(from.size()));
 	if (world.history && world.history->hasMoniker(moniker)) {
 		auto& m = world.history->getMoniker(moniker);
 		if (!m.name.empty()) {
@@ -308,12 +313,16 @@ std::string urgeWords(const std::string& urge) {
 		return fmt::format("caring for {}", nameOf(of));
 	if (kind == "defend")
 		return of == "the young" ? "standing up for the young" : fmt::format("standing up for {}", nameOf(of));
+	if (kind == "join")
+		return fmt::format("joining in with {}", nameOf(of));
 	if (kind == "nurse")
 		return "to nurse";
 	if (kind == "nursing")
 		return "nursing";
 	if (kind == "nursed")
 		return fmt::format("nursing {}", nameOf(of));
+	if (kind == "rite")
+		return "they think it will change the weather";
 	if (kind == "quirk" && of == "shade")
 		return "shade from the sun";
 	if (kind == "quirk")
@@ -849,6 +858,42 @@ void ChoosingPage(const MindView& v) {
 	// (its bars reach almost to the box's scroll bar; owner, 2026-12-05: "the
 	// last choices bars might as well extend closer to the scrollbar")
 	OutcomesList(v, barX, barW + 40);
+}
+
+// what it believes changes the weather (HomeostatMind, "Rites"), and how many others do
+void BeliefsPart(const MindView& v, const Agent* self) {
+	std::vector<const MindView::Belief*> held;
+	for (auto& b : v.beliefs)
+		if (b.strength >= 0.15f && held.size() < 3)
+			held.push_back(&b);
+	if (held.empty())
+		return;
+	KitHeading("What changes the weather");
+	for (auto* b : held) {
+		int others = 0;
+		for (Agent* a : world.creaturesNow()) {
+			auto* ca = a && a != self && !a->isDying() ? dynamic_cast<CreatureAgent*>(a) : nullptr;
+			auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+			if (!oc || !oc->isAlive() || !oc->getMind())
+				continue;
+			for (auto& o : oc->getMind()->beliefs())
+				others += o.sky == b->sky && o.comes == b->comes && o.category == b->category && o.decision == b->decision && o.strength >= 0.25f;
+		}
+		static const char* const does[][2] = {{"stop the rain", "make it rain"}, {"end a storm", "bring a storm"}, {"end a heatwave", "bring a heatwave"}, {"stop the snow", "make it snow"}};
+		std::string s = fmt::format("To {}: {} {}. ", does[std::clamp(b->sky, 0, 3)][b->comes], verb(b->decision), thing(b->category));
+		s += b->strength < 0.25f ? "They wonder if it works." : b->strength < 0.5f ? "They think it works." : b->strength < 0.8f ? "They believe in it." : "They are certain of it.";
+		if (b->worked > 0)
+			s += b->worked == 1 ? " It has seemed to work once." : b->worked == 2 ? " It has seemed to work twice." : fmt::format(" It has seemed to work {} times.", b->worked);
+		else if (b->tries > 0)
+			s += " It has not worked for them yet.";
+		else if (b->seen > 0)
+			s += " They have only seen others do it.";
+		s += others == 0 ? " Nobody else thinks so." : fmt::format(" {} other{} think{} so too.", others, others == 1 ? "" : "s", others == 1 ? "s" : "");
+		if (b->doubting)
+			s += " This time they are leaving it out, to see.";
+		ImGui::Bullet();
+		ImGui::TextWrapped("%s", s.c_str());
+	}
 }
 
 void LearnedPage(const MindView& v) {
@@ -1648,6 +1693,7 @@ void DrawMindKit() {
 			ImGui::EndTabItem();
 		}
 		if (KitTab("Learned")) {
+			BeliefsPart(v, a);
 			LearnedPage(v);
 			ImGui::EndTabItem();
 		}
