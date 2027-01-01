@@ -88,4 +88,8 @@ float stepToMeet(const Hand a[ARMS], const Hand b[ARMS], float height);
 // keep hold
 float stepBack(const Hand a[ARMS], const Hand b[ARMS], float height, int way);
 
+// The arm that holds nothing, out of the way: hanging at its own side, a
+// little back, not over the one in front of it
+int tucked(const Hand hands[ARMS]);
+
 } // namespace HandSwing

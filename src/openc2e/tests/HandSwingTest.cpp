@@ -136,3 +136,12 @@ TEST(HandSwing, theFonderTheLongerTheyLinger) {
 	EXPECT_GT(HandHolding::lingers(0.5f), HandHolding::lingers(0.1f));
 	EXPECT_EQ(HandHolding::lingers(1.0f), 150u);
 }
+
+TEST(HandSwing, TheFreeHandHangsAtItsOwnSide) {
+	HandSwing::Hand h[HandSwing::ARMS];
+	for (int k = 0; k < HandSwing::ARMS; k++)
+		h[k].swing = -12.0f + 8.0f * (float)(k / 4) + 6.0f * (float)(k % 4), h[k].y = 200;
+	const int k = HandSwing::tucked(h);
+	EXPECT_LE(h[k].swing, 0.0f);
+	EXPECT_LT(k % 4, 2); // (not folded)
+}

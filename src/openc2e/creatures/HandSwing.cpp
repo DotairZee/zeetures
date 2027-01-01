@@ -216,4 +216,16 @@ float stepBack(const Hand a[ARMS], const Hand b[ARMS], float height, int way) {
 	return 0;
 }
 
+int tucked(const Hand hands[ARMS]) {
+	float best = 1e9f;
+	int arm = 0;
+	for (int k = 0; k < ARMS; k++) {
+		const float s = hands[k].swing;
+		const float c = (s > -5 ? 2.0f : 1.0f) * std::fabs(s + 5) + (k % 4 >= 2 ? 6.0f : 0.0f) + (k / 4 == 3 ? 6.0f : 0.0f) + (hands[k].face ? 20.0f : 0.0f);
+		if (c < best)
+			best = c, arm = k;
+	}
+	return arm;
+}
+
 } // namespace HandSwing

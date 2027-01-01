@@ -143,6 +143,7 @@ struct Pair {
 };
 std::vector<Pair> s_pairs;
 std::vector<std::pair<AgentRef, AgentRef>> s_mated; // this tick
+std::vector<AgentRef> s_tucked; // kissing, a hand kept out of the way
 std::map<std::pair<int, int>, unsigned int> s_close; // by UNIDs (the lower first): just mated, and fond: likelier to walk off together until then
 std::map<int, unsigned int> s_restUntil; // by UNID: not taking or giving a hand before
 
@@ -238,6 +239,7 @@ Mood moodOf(Agent* a, Agent* leader, bool toFood) {
 void unhand(Agent* a) {
 	if (auto* sk = bodyOf(a)) {
 		sk->setArm(false);
+		sk->tuckFarArm(false);
 		if (!sk->directed())
 			sk->setLed(false);
 		sk->setLeading(false);
@@ -651,6 +653,30 @@ void beginPair(Agent* a, Agent* b) {
 		fmt::print("* HOLDING t{} mates {} and {} join hands ({:.0f} px between them, {} ticks after the kiss to come)\n", world.tickcount, monikerOf(a), monikerOf(b), std::fabs(across(a, middleX(a), middleX(b))), p.stays);
 }
 
+// Whoever kisses keeps its far hand to itself: drawn in front, it would lie
+// over the other (the owner, 2027-01-01: "get that one out of the way when
+// they kiss").
+void tuckKissers() {
+	for (size_t i = s_tucked.size(); i-- > 0;)
+		if (Agent* a = s_tucked[i].get(); !a || !kissing(a) || pairOf(a)) {
+			if (a && !pairOf(a) && bodyOf(a))
+				bodyOf(a)->tuckFarArm(false);
+			s_tucked.erase(s_tucked.begin() + (std::ptrdiff_t)i);
+		}
+	if (!creaturesDo())
+		return;
+	for (Agent* a : world.creaturesNow()) {
+		if (!a || !a->vm || a->vm->stopped() || a->vm->currentscript->scrp != 17 || pairOf(a) || holdOf(a, true, true) || !bodyOf(a))
+			continue;
+		Agent* b = a->vm->_it_.get();
+		if (!b || b == a || !creatureOf(b) || std::fabs(across(a, middleX(a), middleX(b))) > 60.0f || std::fabs(feetY(a) - feetY(b)) > 24.0f)
+			continue;
+		bodyOf(a)->tuckFarArm(true);
+		if (std::none_of(s_tucked.begin(), s_tucked.end(), [&](const AgentRef& r) { return r.get() == a; }))
+			s_tucked.emplace_back(a);
+	}
+}
+
 void tickPair(size_t i) {
 	Pair& p = s_pairs[i];
 	Agent *a = p.a.get(), *b = p.b.get();
@@ -698,6 +724,7 @@ void tickPair(size_t i) {
 	if (world.tickcount < p.stepAt)
 		return; // (the last one still being drawn)
 	bs->setLed(true, 0, !east);
+	as->tuckFarArm(true), bs->tuckFarArm(true);
 	HandSwing::Hand ha[HandSwing::ARMS], hb[HandSwing::ARMS];
 	int x = p.armA, y = p.armB;
 	bool meet = as->facesSide() && bs->facesSide() && as->facesEast() == east && bs->facesEast() != east && as->armHands(false, ha) && bs->armHands(false, hb);
@@ -796,6 +823,7 @@ void reset() {
 	s_holds.clear();
 	s_pairs.clear();
 	s_mated.clear();
+	s_tucked.clear();
 	s_close.clear();
 	s_restUntil.clear();
 }
@@ -808,6 +836,7 @@ void tick() {
 	for (auto& [a, b] : s_mated) // (not at once: a script of theirs was running)
 		beginPair(a.get(), b.get());
 	s_mated.clear();
+	tuckKissers();
 	for (size_t i = s_pairs.size(); i-- > 0;)
 		tickPair(i);
 	if (world.tickcount % SCANS == 0)

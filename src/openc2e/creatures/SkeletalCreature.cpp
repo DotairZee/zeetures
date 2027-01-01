@@ -3896,6 +3896,16 @@ void SkeletalCreature::setArm(bool on, bool farOne, int angles, bool withStep) {
 		reachNow();
 }
 
+void SkeletalCreature::tuckFarArm(bool on) {
+	if (on == (reach.tuck >= 0))
+		return;
+	HandSwing::Hand hands[HandSwing::ARMS];
+	if (on && !armHands(true, hands))
+		return;
+	reach.tuck = on ? HandSwing::tucked(hands) : -1;
+	reachNow();
+}
+
 bool SkeletalCreature::armHands(bool farOne, HandSwing::Hand hands[HandSwing::ARMS]) const {
 	if (posedirection > 1)
 		return false;
@@ -3933,18 +3943,25 @@ bool SkeletalCreature::reachRestore() {
 
 // The arm held, over whatever pose it is in.
 void SkeletalCreature::reachNow() {
-	if (engine.version != 2 || (!reach.on && !reach.posed))
+	const bool holds = reach.on || reach.tuck >= 0;
+	if (engine.version != 2 || (!holds && !reach.posed))
 		return;
 	unsigned int before[4];
 	for (int k = 0; k < 4; k++)
 		before[k] = pose[REACH_PARTS[k]];
 	reachRestore();
-	if (reach.on && !eyesclosed && !water.on && !air.on && !swim.on && !hop.on && posedirection < 2) {
+	if (holds && !eyesclosed && !water.on && !air.on && !swim.on && !hop.on && posedirection < 2) {
 		for (int k = 0; k < 4; k++)
 			reach.own[k] = pose[REACH_PARTS[k]];
-		const int upper = armPart(reach.farOne, posedirection == 0);
-		pose[upper] = (unsigned int)(reach.angles / 4) + posedirection * 4;
-		pose[upper + 5] = (unsigned int)(reach.angles % 4) + posedirection * 4;
+		auto put = [&](bool farOne, int angles) {
+			const int upper = armPart(farOne, posedirection == 0);
+			pose[upper] = (unsigned int)(angles / 4) + posedirection * 4;
+			pose[upper + 5] = (unsigned int)(angles % 4) + posedirection * 4;
+		};
+		if (reach.tuck >= 0)
+			put(true, reach.tuck);
+		if (reach.on)
+			put(reach.farOne, reach.angles);
 		for (int k = 0; k < 4; k++)
 			reach.set[k] = pose[REACH_PARTS[k]];
 		reach.posed = true;
