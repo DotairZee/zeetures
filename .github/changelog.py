@@ -1100,6 +1100,7 @@ def commits():
         body = "\n".join(lines[1:]).strip("\n")
         # (one word, the owner, 2027-01-01; older commits have it as two)
         subject, body = (re.sub(r"([Hh])ive[ -][Mm]ind", r"\1ivemind", t) for t in (subject, body))
+        subject = subject.replace(" (a test, not for release yet)", "")  # (kept apart until the owner had tried them)
         result.append((h, date, subject, body))
     return result
 
