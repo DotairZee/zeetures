@@ -51,7 +51,7 @@ void main() {
 			float light = caustic(w * vec2(1.0, 1.6), t) * (1.0 - 0.75 * depth);
 			float shaft = noise(vec2((w.x + w.y * 0.45) / 26.0 + t * 0.10, t * 0.15)) * noise(vec2((w.x + w.y * 0.45) / 61.0 - t * 0.06, 3.0));
 			shaft = smoothstep(0.22, 0.6, shaft) * (1.0 - depth);
-			c *= 1.0 + k * smoothstep(0.0, 0.12, depth) * (0.40 * light + 0.50 * shaft) * mix(1.0, 0.3, u.how.w);
+			c *= 1.0 + k * smoothstep(0.0, 0.03, depth) * (0.40 * light + 0.50 * shaft) * mix(1.0, 0.3, u.how.w);
 		}
 	} else if (effect == 3) { // an old monitor
 		vec2 q = v_uv * 2.0 - 1.0;

@@ -10,6 +10,9 @@ bool solid(ivec2 p, ivec2 s) {
 		return p.y >= 0 && texelFetch(u_map, p, 0).g < 0.5;
 	return p.x >= 0 && p.y >= 0 && p.x < s.x && p.y < s.y && texelFetch(u_picture, p, 0).a > 0.5;
 }
+bool sky(ivec2 p) { // (the map's b: 1 of 255)
+	return p.y < 0 || abs(texelFetch(u_map, p, 0).b * 255.0 - 1.0) < 0.5;
+}
 float lum(ivec2 p, ivec2 s) {
 	return dot(texelFetch(u_picture, clamp(p, ivec2(0), s - 1), 0).rgb, vec3(0.3, 0.59, 0.11));
 }
@@ -32,7 +35,9 @@ void main() {
 		dead = mix(dead, vec3(0.80, 0.33, 0.20), smoothstep(0.58, 0.75, kind));
 		c.rgb = mix(c.rgb, clamp(dead * c.g * 1.02, 0.0, 1.0), green * k * m.a * 0.9);
 	}
-	if (amount > 0.0 && solid(p, s)) {
+	// (the painting's trees stand in what is open air to the weather, which
+	// falls in front of them: they are judged by the painted sky instead)
+	if (amount > 0.0 && (ground ? !sky(p) : solid(p, s))) {
 		// how deep the cover is here, uneven along its length
 		float deep = amount * (2.0 + 7.0 * noise(vec2(p.x, p.y * 0.35) / 7.0)) - 0.5;
 		int k = 1;
@@ -40,8 +45,15 @@ void main() {
 			if (!solid(p - ivec2(0, k), s))
 				break;
 		// (open for a way above, so that pinholes do not fill)
-		bool open = k <= 9 && !solid(p - ivec2(0, k + 2), s) && !solid(p - ivec2(0, k + 5), s);
+		bool open = solid(p, s) && k <= 9 && !solid(p - ivec2(0, k + 2), s) && !solid(p - ivec2(0, k + 5), s);
 		float cover = open ? deep - float(k) + 1.0 : 0.0;
+		if (ground && cover < 1.0 && texelFetch(u_map, p, 0).b > 0.6) { // what stands against the painted sky
+			for (k = 1; k <= 6; k++)
+				if (sky(p - ivec2(0, k)) && !solid(p - ivec2(0, k), s)) // (open to the weather too: the sky's trace has a saucer's shine in a cave)
+					break;
+			if (k <= 6 && sky(p - ivec2(0, k + 1)))
+				cover = max(cover, deep * 0.7 - float(k) + 1.0);
+		}
 		// (the background's leaves too, by the map: nowhere else in it, or its
 		// painted rock and sand would be spotted)
 		float leaf = ground ? texelFetch(u_map, p, 0).a * smoothstep(0.55, 0.8, texelFetch(u_map, p, 0).b) : 1.0;

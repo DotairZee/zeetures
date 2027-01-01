@@ -27,7 +27,8 @@ namespace {
 const char* const EFFECTS[] = {"plain", "glow", "water", "crt", "sharp", "mist"};
 
 // r water (255 at its surface, less the deeper, 0 where there is none), g open
-// to falling snow, b how far outdoors, a leaves (OPENC2E_SHADER_LEAVES: a
+// to falling snow, b how far outdoors
+// (1 the painted sky itself, 2 and up all else), a leaves (OPENC2E_SHADER_LEAVES: a
 // byte a pixel, worked out from the player's own background by the project
 // folder's tools/shaders/leafmap.py; a release would do that as it loads)
 Image make(MetaRoom* m) {
@@ -60,7 +61,7 @@ Image make(MetaRoom* m) {
 			const uint8_t v = (uint8_t)(255 * std::clamp(out, 0.0f, 1.0f));
 			for (int yy = y; yy < std::min(H, y + CELL); yy++)
 				for (int xx = x; xx < std::min(W, x + CELL); xx++)
-					p[((size_t)yy * W + xx) * 4 + 2] = v;
+					p[((size_t)yy * W + xx) * 4 + 2] = SkyTint::isSky(m, (int)m->x() + xx, (int)m->y() + yy) == 1 ? 1 : std::max<uint8_t>(2, v);
 		}
 	// (a sea is several rooms: its depth is from the highest of those that
 	// touch, or a straight line shows where one ends)
@@ -96,12 +97,19 @@ Image make(MetaRoom* m) {
 			const float t = (x - (float)r->x_left) / span;
 			const int top = (int)(r->y_left_ceiling + ((float)r->y_right_ceiling - (float)r->y_left_ceiling) * t);
 			const int foot = (int)(r->y_left_floor + ((float)r->y_right_floor - (float)r->y_left_floor) * t);
-			for (int y = top; y < foot; y++) {
+			// (the room's top is not where the water is painted: in the east
+			// sea it is 40 px under, so up from it to the sky, if that is near)
+			int painted = top;
+			while (painted > top - 60 && SkyTint::isSky(m, x, painted - 1) == 0)
+				painted--;
+			if (painted <= top - 60)
+				painted = top;
+			for (int y = painted; y < foot; y++) {
 				const int bx = x - (int)m->x(), by = y - (int)m->y();
 				if (bx < 0 || by < 0 || bx >= W || by >= H)
 					continue;
 				uint8_t* q = p + ((size_t)by * W + bx) * 4;
-				q[0] = (uint8_t)(255 - std::clamp((int)((y - surface[i]) * 0.5f), 0, 250));
+				q[0] = (uint8_t)(255 - std::clamp((int)((y - surface[i] + (top - painted)) * 0.5f), 0, 250));
 			}
 		}
 	}
@@ -151,7 +159,7 @@ void frame(MetaRoom* m, int camx, int camy, float zoom) {
 int coverOn(Agent* a) {
 	if (!a || a->carriedby || a->invehicle || dynamic_cast<CreatureAgent*>(a))
 		return 0;
-	if (a->family == 2 && a->genus == 3) // waterfalls, waves
+	if (a->family == 2 && a->genus == 3 && a->species != 8) // waterfalls, waves (not the great tree's branch)
 		return 4;
 	if (a->family == 2 && a->genus >= 13 && a->genus <= 20) // what flies, crawls and swims
 		return 0;
@@ -163,7 +171,7 @@ int coverOn(Agent* a) {
 	int open = 0;
 	for (float f : {0.25f, 0.5f, 0.75f})
 		open += Weather::openSky(a->x + w * f, a->y + h * 0.3f) || Weather::openSky(a->x + w * f, a->y - 2);
-	const bool leafy = a->family == 1 || a->category == 4 || a->category == 24;
+	const bool leafy = a->family == 1 || (a->family == 2 && a->genus == 3) || a->category == 4 || a->category == 24;
 	return open >= 2 ? (leafy ? 3 : 1) : leafy ? 4 : 0;
 }
 
