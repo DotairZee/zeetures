@@ -1115,6 +1115,10 @@ Follow My Leader
 	Πίσω από τον αρχηγό
 One creature takes another by the hand.
 	Ένα πλάσμα πιάνει άλλο από το χέρι.
+Stay a While
+	Μείνε λίγο ακόμα
+Two mates stay hand in hand after their kiss.
+	Δύο ταίρια μένουν χέρι χέρι μετά το φιλί τους.
 Weaned
 	Απογαλακτισμός
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Αποκλεισμένοι από το χιόνι
 Snow lies on the ground.
 	Το χιόνι στρώνεται στο έδαφος.
+The Turn of the Leaf
+	Γύρισε το φύλλο
+Autumn is at its height.
+	Το φθινόπωρο είναι στο απόγειό του.
 After the Rain
 	Μετά τη βροχή
 The desert blooms.
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Απρόσμενοι φίλοι
 A grendel and a norn become friends.
 	Ένα γκρέντελ και ένα νορν γίνονται φίλοι.
+Odd Couple
+	Παράξενο ζευγάρι
+An ettin becomes friends with a norn or a grendel.
+	Ένα έτιν πιάνει φιλία με ένα νορν ή ένα γκρέντελ.
+All for One
+	Ένας για όλους
+A creature joins in when a friend picks a fight.
+	Ένα πλάσμα μπαίνει κι αυτό στον καβγά που άρχισε ένας φίλος του.
+The Better Part of Valour
+	Ο πιο έξυπνος υποχωρεί
+A creature walks away from someone they do not get on with.
+	Ένα πλάσμα απομακρύνεται από ένα άλλο που δεν χωνεύει.
 Change of Heart
 	Μαλάκωσε η καρδιά του
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Η μελωδία των αιώνων της καμπάνας του ναού ονομάζει τον παλαιότερο πρόγονο μιας γενιάς.
 Listen to the temple at the turn of the year.
 	Άκου τον ναό όταν αλλάζει ο χρόνος.
+Weather Maker
+	Ο χορός της βροχής
+A creature does something because they believe that it changes the weather.
+	Ένα πλάσμα κάνει κάτι επειδή πιστεύει ότι αλλάζει τον καιρό.
+Some creatures think the sky is listening.
+	Μερικά πλάσματα νομίζουν ότι ο ουρανός τα ακούει.
+Common Knowledge
+	Το ξέρουν όλοι
+Five creatures believe that the same thing changes the weather.
+	Πέντε πλάσματα πιστεύουν ότι το ίδιο πράγμα αλλάζει τον καιρό.
+What one thinks of the sky, others may come to think.
+	Ό,τι πιστεύει ένα για τον ουρανό, μπορεί να το πιστέψουν κι άλλα.
 A Moment's Peace
 	Μια στιγμή γαλήνης
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	δεν ερχόταν
 danger ahead
 	κίνδυνος μπροστά
+hurt or afraid
+	πονάει ή φοβάται
 switched off
 	απενεργοποιήθηκε
+hands joined with its mate (after the kiss), out of reach
+	χέρι χέρι με το ταίρι του (μετά το φιλί), δεν φτάνει
+hands joined with its mate (after the kiss)
+	χέρι χέρι με το ταίρι του (μετά το φιλί)
+hands joined with its mate (kissing), out of reach
+	χέρι χέρι με το ταίρι του (στο φιλί), δεν φτάνει
+hands joined with its mate (kissing)
+	χέρι χέρι με το ταίρι του (στο φιλί)
 holds nobody's hand
 	δεν κρατάει το χέρι κανενός
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	οδηγεί: {1}, θέληση {2}, στέκονται χέρι χέρι, {3} βήματα χέρι χέρι
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	οδηγεί: {1}, θέληση {2}, έρχεται, {3} βήματα χέρι χέρι
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Καρδιές ζευγαρώματος
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Μια καρδιά πάνω από καθένα από δύο πλάσματα που μόλις ζευγάρωσαν. Σκάει σε μικρές καρδούλες και χάνεται μετά από τρία δευτερόλεπτα.
+Hiveminds
+	Νόες κυψέλης
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Ένα κελί κηρήθρας πάνω από το κεφάλι κάθε πλάσματος σε νου κυψέλης, με άλλο χρώμα για κάθε κυψέλη.\nΜεγαλώνει όταν μπαίνουν και φωτίζει όταν περνάει μάθημα από το ένα στο άλλο.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	σημάδι καρδιάς
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -3683,6 +3739,18 @@ Minds machines
 	Νοιάζεται για τις μηχανές
 Drawn to machines, and switches them on.
 	Το τραβούν οι μηχανές, και τις ανάβει.
+Reads the room
+	Πιάνει το κλίμα
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Μαθαίνει τι πάει καλά με φίλους κοντά και τι πάει στραβά όταν οι άλλοι είναι πιο πολλοί.
+Sees signs
+	Βλέπει οιωνούς
+Thinks that what they did just before the weather got better is what did it.
+	Νομίζει ότι ο καιρός έφτιαξε χάρη σε αυτό που έκανε λίγο πριν.
+Open to other kinds
+	Ανοιχτό σε άλλα είδη
+Slowly takes to creatures of other kinds that leave them in peace.
+	Σιγά σιγά συμπαθεί πλάσματα άλλων ειδών που το αφήνουν ήσυχο.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	Κοκαλιάρικα γκρέντελ
 Grouchy grendels
 	Κατσούφικα γκρέντελ
+Usual in every kind
+	Συνηθισμένο σε κάθε είδος
 Usual in {1}
 	Συνηθισμένο σε: {1}
 Never.
@@ -9903,10 +9973,10 @@ Selected creature only
 	Μόνο το επιλεγμένο πλάσμα
 Thought bubbles
 	Συννεφάκια σκέψης
-Signs over hiveminds
-	Σήματα πάνω από νόες κυψέλης
-A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Ένα κελί κηρήθρας πάνω από το κεφάλι κάθε πλάσματος σε νου κυψέλης, με άλλο χρώμα για κάθε κυψέλη.\nΜεγαλώνει όταν μπαίνουν και φωτίζει όταν περνάει μάθημα από το ένα στο άλλο.
+Signs over creatures
+	Σημάδια πάνω από τα πλάσματα
+Small signs over creatures' heads. Unticked, none are shown.
+	Μικρά σημάδια πάνω από τα κεφάλια των πλασμάτων. Αν δεν είναι επιλεγμένο, δεν εμφανίζεται κανένα.
 The eye's lids:
 	Τα βλέφαρα του ματιού:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	12 το δευτερόλεπτο
 Weather frame rate
 	Ρυθμός καρέ καιρού
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Πόσο συχνά κινούνται στην οθόνη η βροχή, το χαλάζι, το χιόνι, η σκόνη και τα σύννεφα: σε κάθε καρέ\nή με βήματα, ακίνητα στο ενδιάμεσο, πιο κοντά στην κίνηση των πλασμάτων.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Πόσο συχνά κινούνται στην οθόνη η βροχή, το χαλάζι, το χιόνι, η σκόνη, τα σύννεφα και το τρεμόπαιγμα του ζεστού αέρα: σε κάθε καρέ\nή με βήματα, ακίνητα στο ενδιάμεσο, πιο κοντά στην κίνηση των πλασμάτων.
+Water light frame rate
+	Ρυθμός καρέ φωτός στο νερό
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Πόσο συχνά κινείται στην οθόνη το φως μέσα στο νερό: σε κάθε καρέ ή με βήματα, ακίνητο στο ενδιάμεσο,\nπιο κοντά στην κίνηση των πλασμάτων. Για κάθε κόσμο.
 Screen
 	Οθόνη
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	Θυμάται πού ήταν τα παράθυρα των κιτ
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Τα κιτ που έμειναν έξω από το παράθυρο του παιχνιδιού ανοίγουν πάλι εκεί όταν ξεκινάει το Zeetures.\nΑν δεν είναι επιλεγμένο, ανοίγουν μέσα στο παράθυρο του παιχνιδιού.\nΈνα κιτ σε οθόνη που δεν είναι πια συνδεδεμένη γυρίζει πάντα στο παράθυρο του παιχνιδιού.
+Picture effects
+	Εφέ εικόνας
+Leaves turn in autumn
+	Τα φύλλα αλλάζουν χρώμα το φθινόπωρο
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Τα φύλλα της Albia γίνονται χρυσά, πορτοκαλί και κοκκινωπά τις πρώτες μέρες του φθινοπώρου, μένουν καφέ όλο τον χειμώνα\nκαι πρασινίζουν ξανά τις πρώτες μέρες της άνοιξης. Οι φοίνικες μένουν πράσινοι. Για κάθε κόσμο.
+Light in the water
+	Φως στο νερό
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Το φως του ήλιου παίζει πάνω στον βυθό και πέφτει λοξά από την επιφάνεια, έντονο κοντά στην κορυφή και πιο αχνό όσο βαθαίνει.\nΑκολουθεί τη μέρα: ροδαλό από την ανατολή την αυγή, λευκό το μεσημέρι, κεχριμπαρένιο από τη δύση το σούρουπο,\nαχνό και ασημένιο στο φεγγαρόφωτο. Τα σύννεφα κρύβουν τις ακτίνες, η βροχή χτυπάει την επιφάνεια και ο άνεμος κάνει το φως ανήσυχο.\nΓια κάθε κόσμο.
+Glow round bright things
+	Λάμψη γύρω από φωτεινά πράγματα
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Η λάβα, οι φλόγες και οι λάμπες σκορπίζουν λίγο από το φως τους γύρω τους, πιο πολύ στο σκοτάδι. Για κάθε κόσμο.
+Sharper when zoomed in
+	Πιο ευκρινές στο ζουμ
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Στο 150%, 200% και 300%, ο κόσμος μεγεθύνεται με πιο καθαρές άκρες αντί για απαλό θόλωμα. Για κάθε κόσμο.
+Zeetures closed while starting these last time, so they have been left out.
+	Την τελευταία φορά το Zeetures έκλεισε ενώ ξεκινούσε αυτά τα εφέ, γι' αυτό έμειναν έξω.
+Try Again Next Time
+	Νέα δοκιμή την επόμενη φορά
+Turn On When Zeetures Next Starts
+	Ενεργοποίηση στην επόμενη εκκίνηση του Zeetures
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Ξεκινούν μαζί με το Zeetures, σε κάρτες γραφικών που μπορούν να τα σχεδιάσουν (με Vulkan, Direct3D 12 ή Metal).
 Text labels under the buttons
 	Ετικέτες κειμένου κάτω από τα κουμπιά
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	πάει να θηλάσει το πλάσμα {1}
 go where a quirk leads them
 	πάει όπου το οδηγεί μια παραξενιά
+go to do what they think changes the weather
+	πάει να κάνει αυτό που νομίζει ότι αλλάζει τον καιρό
 go back to the water
 	γυρίζει στο νερό
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	εξερευνά χώρο όπου δεν έχει πάει
 do as they were told
 	κάνει ό,τι του είπες
+away from
+	μακριά από
+shy of
+	διστάζει μπροστά σε
 the scent of a female norn
 	τη μυρωδιά ενός θηλυκού νορν
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	υπερασπίζεται τα μικρά
 standing up for {1}
 	υπερασπίζεται το πλάσμα {1}
+joining in with {1}
+	μπαίνει στον καβγά στο πλευρό του πλάσματος {1}
 to nurse
 	για να θηλάσει
+they think it will change the weather
+	νομίζει ότι έτσι θα αλλάξει ο καιρός
 shade from the sun
 	σκιά από τον ήλιο
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}· γαργαλητά γι' αυτό: {2}
 {1}; tickled for it {2} times
 	{1}· γαργαλητά γι' αυτό: {2}
+they are outnumbered, and were hit back
+	οι άλλοι είναι πιο πολλοί, και του το ανταπέδωσαν
+they are outnumbered
+	οι άλλοι είναι πιο πολλοί
+they have friends by them
+	έχει φίλους κοντά του
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Το χαστούκισες πριν από {1}, αλλά ήταν ανάμεσα σε δύο πράγματα, οπότε δεν του έμαθε τίποτα.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	Κάνει: {1}
 Doing: {1} (done; about to choose again)
 	Κάνει: {1} (τέλειωσε, θα διαλέξει ξανά)
+What changes the weather
+	Τι αλλάζει τον καιρό
+stop the rain
+	σταματήσει η βροχή
+make it rain
+	βρέξει
+end a storm
+	τελειώσει μια καταιγίδα
+bring a storm
+	έρθει καταιγίδα
+end a heatwave
+	τελειώσει ένας καύσωνας
+bring a heatwave
+	έρθει καύσωνας
+stop the snow
+	σταματήσει το χιόνι
+make it snow
+	χιονίσει
+To {1}: {2} the {3}.
+	Για να {1}: {2} {3}.
+They wonder if it works.
+	Αναρωτιέται αν πιάνει.
+They think it works.
+	Νομίζει ότι πιάνει.
+They believe in it.
+	Το πιστεύει.
+They are certain of it.
+	Είναι βέβαιο γι' αυτό.
+It has seemed to work once.
+	Φάνηκε να πιάνει μία φορά.
+It has seemed to work twice.
+	Φάνηκε να πιάνει δύο φορές.
+It has seemed to work {1} times.
+	Φάνηκε να πιάνει {1} φορές.
+It has not worked for them yet.
+	Δεν του έχει πιάσει ακόμα.
+They have only seen others do it.
+	Έχει δει μόνο άλλα πλάσματα να το κάνουν.
+Nobody else thinks so.
+	Κανένα άλλο δεν το πιστεύει.
+{1} other thinks so too.
+	Το πιστεύει και {1} άλλο.
+{1} others think so too.
+	Το πιστεύουν και {1} άλλα.
+This time they are leaving it out, to see.
+	Αυτή τη φορά το παραλείπει, για να δει τι θα γίνει.
 They have not learned anything from experience yet.
 	Δεν έχει μάθει τίποτα ακόμα από την πείρα.
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	αυξάνει {1} κατά {2}%
 changes nothing they can tell
 	δεν αλλάζει κάτι που να το καταλαβαίνει
+When outnumbered
+	Όταν οι άλλοι είναι πιο πολλοί
+When even
+	Όταν είναι ίσοι
+With friends near
+	Με φίλους κοντά
+{1} (only seen in others):
+	{1} (το έχει δει μόνο σε άλλα):
+{1} ({2} time):
+	{1} ({2} φορά):
+{1} ({2} times):
+	{1} ({2} φορές):
 Names in pink are creatures this creature knows one by one.
 	Τα ονόματα με ροζ είναι πλάσματα που αυτό το πλάσμα ξέρει ένα ένα.
 No map to show here.

@@ -1115,6 +1115,10 @@ Follow My Leader
 	Theo người dẫn đường
 One creature takes another by the hand.
 	Một sinh vật nắm tay dắt một sinh vật khác.
+Stay a While
+	Nán lại chút đã
+Two mates stay hand in hand after their kiss.
+	Hai bạn đời vẫn tay trong tay sau nụ hôn.
 Weaned
 	Cai sữa
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Tuyết phủ
 Snow lies on the ground.
 	Tuyết đọng trên mặt đất.
+The Turn of the Leaf
+	Mùa lá đổi màu
+Autumn is at its height.
+	Mùa thu vào độ đẹp nhất.
 After the Rain
 	Sau cơn mưa
 The desert blooms.
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Đôi bạn khó ngờ
 A grendel and a norn become friends.
 	Một grendel và một norn thành bạn.
+Odd Couple
+	Cặp bài lạ đời
+An ettin becomes friends with a norn or a grendel.
+	Một ettin kết bạn với một norn hoặc grendel.
+All for One
+	Mọi người vì mình
+A creature joins in when a friend picks a fight.
+	Một sinh vật nhảy vào giúp khi bạn mình gây sự.
+The Better Part of Valour
+	Một điều nhịn
+A creature walks away from someone they do not get on with.
+	Một sinh vật bỏ đi khỏi kẻ mà nó không hợp.
 Change of Heart
 	Đổi lòng
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Khúc chuông thời đại của đền xướng tên tổ tiên xa nhất của một dòng họ.
 Listen to the temple at the turn of the year.
 	Hãy lắng nghe ngôi đền lúc giao thừa.
+Weather Maker
+	Hô mưa gọi gió
+A creature does something because they believe that it changes the weather.
+	Một sinh vật làm một việc vì tin rằng việc đó làm đổi thời tiết.
+Some creatures think the sky is listening.
+	Có những sinh vật nghĩ rằng bầu trời đang lắng nghe.
+Common Knowledge
+	Chuyện ai cũng biết
+Five creatures believe that the same thing changes the weather.
+	Năm sinh vật cùng tin rằng một việc làm đổi thời tiết.
+What one thinks of the sky, others may come to think.
+	Một con nghĩ sao về bầu trời, những con khác rồi cũng có thể nghĩ vậy.
 A Moment's Peace
 	Phút bình yên
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	không chịu đi theo
 danger ahead
 	nguy hiểm phía trước
+hurt or afraid
+	bị đau hoặc sợ
 switched off
 	đã tắt
+hands joined with its mate (after the kiss), out of reach
+	nắm tay bạn đời (sau nụ hôn), ngoài tầm với
+hands joined with its mate (after the kiss)
+	nắm tay bạn đời (sau nụ hôn)
+hands joined with its mate (kissing), out of reach
+	nắm tay bạn đời (đang hôn), ngoài tầm với
+hands joined with its mate (kissing)
+	nắm tay bạn đời (đang hôn)
 holds nobody's hand
 	không nắm tay ai
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	dắt {1}, ý chí {2}, đứng tay trong tay, {3} bước tay trong tay
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	dắt {1}, ý chí {2}, đang đi tới, {3} bước tay trong tay
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Trái tim khi giao phối
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Một trái tim trên đầu mỗi con trong hai sinh vật vừa giao phối. Nó vỡ thành những trái tim nhỏ và biến mất sau ba giây.
+Hiveminds
+	Ý thức bầy đàn
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Một ô tổ ong trên đầu mỗi sinh vật chung ý thức bầy đàn, mỗi bầy một màu.\nÔ lớn dần khi chúng gia nhập và sáng lên khi một bài học truyền giữa chúng.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	dấu trái tim
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -3683,6 +3739,18 @@ Minds machines
 	Mê máy móc
 Drawn to machines, and switches them on.
 	Bị máy móc thu hút, và bật chúng lên.
+Reads the room
+	Biết nhìn tình thế
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Học được điều gì suôn sẻ khi có bạn ở gần, và điều gì hỏng chuyện khi bị áp đảo về số lượng.
+Sees signs
+	Tin điềm báo
+Thinks that what they did just before the weather got better is what did it.
+	Nghĩ rằng việc mình làm ngay trước khi thời tiết đẹp lên chính là nguyên nhân.
+Open to other kinds
+	Cởi mở với loài khác
+Slowly takes to creatures of other kinds that leave them in peace.
+	Dần quý mến những sinh vật khác loài để cho mình yên.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	grendel xương xẩu
 Grouchy grendels
 	grendel cáu kỉnh
+Usual in every kind
+	Thường có ở mọi loài
 Usual in {1}
 	Thường thấy ở {1}
 Never.
@@ -9903,10 +9973,10 @@ Selected creature only
 	Chỉ sinh vật đang chọn
 Thought bubbles
 	Bong bóng suy nghĩ
-Signs over hiveminds
-	Dấu trên ý thức bầy đàn
-A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Một ô tổ ong trên đầu mỗi sinh vật chung ý thức bầy đàn, mỗi bầy một màu.\nÔ lớn dần khi chúng gia nhập và sáng lên khi một bài học truyền giữa chúng.
+Signs over creatures
+	Dấu trên đầu sinh vật
+Small signs over creatures' heads. Unticked, none are shown.
+	Các dấu nhỏ trên đầu sinh vật. Khi bỏ dấu, không dấu nào được hiện.
 The eye's lids:
 	Mí mắt:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	12 lần mỗi giây
 Weather frame rate
 	Tốc độ khung hình thời tiết
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Độ thường xuyên mưa, mưa đá, tuyết, bụi và mây chuyển động trên màn hình: ở mọi khung hình,\nhoặc từng nấc, đứng yên giữa các nấc, gần với cách sinh vật cử động.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Độ thường xuyên mưa, mưa đá, tuyết, bụi, mây và làn hơi nóng rung rinh chuyển động trên màn hình: ở mọi khung hình,\nhoặc từng nấc, đứng yên giữa các nấc, gần với cách sinh vật cử động.
+Water light frame rate
+	Tốc độ khung hình ánh sáng dưới nước
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Độ thường xuyên ánh sáng dưới nước chuyển động trên màn hình: ở mọi khung hình, hoặc từng nấc, đứng yên giữa các nấc,\ngần với cách sinh vật cử động. Cho mọi thế giới.
 Screen
 	Màn hình
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	Nhớ vị trí cửa sổ kit
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Kit để ngoài cửa sổ game sẽ mở lại ở đó khi Zeetures khởi động;\nkhi bỏ dấu, chúng mở trong cửa sổ game.\nKit trên màn hình không còn kết nối luôn quay về cửa sổ game.
+Picture effects
+	Hiệu ứng hình ảnh
+Leaves turn in autumn
+	Lá đổi màu vào mùa thu
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Lá cây ở Albia chuyển sang vàng, cam và nâu đỏ trong những ngày đầu mùa thu, giữ màu nâu suốt mùa đông,\nrồi xanh lại vào những ngày đầu xuân. Cây cọ luôn xanh. Cho mọi thế giới.
+Light in the water
+	Ánh sáng dưới nước
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Ánh nắng lung linh trên đáy biển và chiếu xiên từ mặt nước xuống, sáng ở gần mặt nước và nhạt dần theo độ sâu.\nÁnh sáng đổi theo giờ trong ngày: hồng từ phía đông lúc bình minh, trắng lúc giữa trưa, hổ phách từ phía tây lúc hoàng hôn,\nvà mờ nhạt ánh bạc dưới trăng. Mây che các tia nắng, mưa lộp độp trên mặt nước, và gió làm ánh sáng xao động.\nCho mọi thế giới.
+Glow round bright things
+	Quầng sáng quanh vật sáng
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Dung nham, ngọn lửa và đèn hắt một chút ánh sáng ra xung quanh, rõ nhất là trong bóng tối. Cho mọi thế giới.
+Sharper when zoomed in
+	Sắc nét hơn khi phóng to
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Ở mức 150%, 200% và 300%, thế giới được phóng to với đường nét sắc hơn thay vì nhòe đi. Cho mọi thế giới.
+Zeetures closed while starting these last time, so they have been left out.
+	Lần trước Zeetures đã bị đóng khi đang khởi động các hiệu ứng này, nên chúng được bỏ qua.
+Try Again Next Time
+	Thử lại lần sau
+Turn On When Zeetures Next Starts
+	Bật khi khởi động Zeetures lần sau
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Chúng khởi động cùng Zeetures, trên các card đồ họa vẽ được chúng (có Vulkan, Direct3D 12 hoặc Metal).
 Text labels under the buttons
 	Nhãn chữ dưới nút
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	đến cho {1} bú
 go where a quirk leads them
 	đến nơi nét riêng dẫn lối
+go to do what they think changes the weather
+	đi làm việc mà nó nghĩ là làm đổi thời tiết
 go back to the water
 	quay lại chỗ có nước
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	khám phá phòng chưa vào
 do as they were told
 	làm theo lời bạn
+away from
+	tránh xa
+shy of
+	ngại đến gần
 the scent of a female norn
 	mùi norn cái
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	đang bênh vực con non
 standing up for {1}
 	đang bênh vực {1}
+joining in with {1}
+	đang nhảy vào giúp {1}
 to nurse
 	để bú
+they think it will change the weather
+	nó nghĩ việc này sẽ làm đổi thời tiết
 shade from the sun
 	tìm bóng râm tránh nắng
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}; được cù vì việc đó {2} lần
 {1}; tickled for it {2} times
 	{1}; được cù vì việc đó {2} lần
+they are outnumbered, and were hit back
+	nó bị áp đảo về số lượng, và đã bị đánh trả
+they are outnumbered
+	nó bị áp đảo về số lượng
+they have friends by them
+	nó có bạn ở bên
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Bạn đã tát nó {1} trước, nhưng nó đang ở giữa hai việc nên không học được gì.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	Đang làm: {1}
 Doing: {1} (done; about to choose again)
 	Đang làm: {1} (xong; sắp chọn lại)
+What changes the weather
+	Điều làm đổi thời tiết
+stop the rain
+	làm tạnh mưa
+make it rain
+	gọi mưa xuống
+end a storm
+	làm tan bão
+bring a storm
+	gọi bão đến
+end a heatwave
+	chấm dứt đợt nắng nóng
+bring a heatwave
+	gọi đợt nắng nóng đến
+stop the snow
+	làm tuyết ngừng rơi
+make it snow
+	làm tuyết rơi
+To {1}: {2} the {3}.
+	Để {1}: {2} {3}.
+They wonder if it works.
+	Nó tự hỏi không biết có hiệu nghiệm không.
+They think it works.
+	Nó nghĩ là hiệu nghiệm.
+They believe in it.
+	Nó tin vào điều đó.
+They are certain of it.
+	Nó tin chắc vào điều đó.
+It has seemed to work once.
+	Có vẻ đã hiệu nghiệm một lần.
+It has seemed to work twice.
+	Có vẻ đã hiệu nghiệm hai lần.
+It has seemed to work {1} times.
+	Có vẻ đã hiệu nghiệm {1} lần.
+It has not worked for them yet.
+	Nó làm mà chưa thấy hiệu nghiệm.
+They have only seen others do it.
+	Nó mới chỉ thấy con khác làm.
+Nobody else thinks so.
+	Không con nào khác nghĩ vậy.
+{1} other thinks so too.
+	{1} con khác cũng nghĩ vậy.
+{1} others think so too.
+	{1} con khác cũng nghĩ vậy.
+This time they are leaving it out, to see.
+	Lần này nó thử không làm, để xem sao.
 They have not learned anything from experience yet.
 	Nó chưa học được gì từ trải nghiệm.
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	làm tăng {1} {2}%
 changes nothing they can tell
 	nó không thấy đổi gì
+When outnumbered
+	Khi bị áp đảo về số lượng
+When even
+	Khi ngang sức
+With friends near
+	Khi có bạn ở gần
+{1} (only seen in others):
+	{1} (chỉ mới thấy ở con khác):
+{1} ({2} time):
+	{1} ({2} lần):
+{1} ({2} times):
+	{1} ({2} lần):
 Names in pink are creatures this creature knows one by one.
 	Tên màu hồng là những sinh vật mà con này biết từng con.
 No map to show here.

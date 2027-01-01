@@ -1115,6 +1115,10 @@ Follow My Leader
 	Иди за мной
 One creature takes another by the hand.
 	Одно существо берёт другое за руку.
+Stay a While
+	Побудь со мной
+Two mates stay hand in hand after their kiss.
+	После поцелуя двое партнёров так и стоят, держась за руки.
 Weaned
 	Отняли от груди
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Замело
 Snow lies on the ground.
 	На земле лежит снег.
+The Turn of the Leaf
+	Золотая осень
+Autumn is at its height.
+	Осень в самом разгаре.
 After the Rain
 	После дождя
 The desert blooms.
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Странная дружба
 A grendel and a norn become friends.
 	Грендель и норн становятся друзьями.
+Odd Couple
+	Странная парочка
+An ettin becomes friends with a norn or a grendel.
+	Эттин заводит дружбу с норном или гренделем.
+All for One
+	Все за одного
+A creature joins in when a friend picks a fight.
+	Друг затевает драку, и существо вступает в неё вместе с ним.
+The Better Part of Valour
+	От греха подальше
+A creature walks away from someone they do not get on with.
+	Существо уходит от того, с кем не ладит.
 Change of Heart
 	Перемена в сердце
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Мелодия веков храмового колокола называет самого древнего предка рода.
 Listen to the temple at the turn of the year.
 	Послушайте храм на рубеже года.
+Weather Maker
+	Заклинатель погоды
+A creature does something because they believe that it changes the weather.
+	Существо делает что-то, потому что верит, что это меняет погоду.
+Some creatures think the sky is listening.
+	Некоторым существам кажется, что небо их слышит.
+Common Knowledge
+	Это все знают
+Five creatures believe that the same thing changes the weather.
+	Пять существ верят, что погоду меняет одно и то же.
+What one thinks of the sky, others may come to think.
+	Что один думает о небе, то могут подумать и другие.
 A Moment's Peace
 	Минута покоя
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	не захотело идти
 danger ahead
 	впереди опасность
+hurt or afraid
+	боль или страх
 switched off
 	выключено
+hands joined with its mate (after the kiss), out of reach
+	за руку с партнёром (после поцелуя), не дотянуться
+hands joined with its mate (after the kiss)
+	за руку с партнёром (после поцелуя)
+hands joined with its mate (kissing), out of reach
+	за руку с партнёром (поцелуй), не дотянуться
+hands joined with its mate (kissing)
+	за руку с партнёром (поцелуй)
 holds nobody's hand
 	ни с кем не держится за руки
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	ведомый: {1}, воля {2}, стоят за руку, шагов за руку: {3}
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	ведомый: {1}, воля {2}, подходит, шагов за руку: {3}
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Сердечки после спаривания
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Сердце над каждым из двух существ, которые только что спарились. Оно рассыпается на маленькие сердечки и через три секунды исчезает.
+Hiveminds
+	Коллективный разум
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Шестиугольная сота над головой каждого существа с коллективным разумом, у каждого роя свой цвет.\nОна вырастает, когда существо вступает в рой, и светлеет, когда по рою передаётся урок.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	значок сердца
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -3683,6 +3739,18 @@ Minds machines
 	Дружит с машинами
 Drawn to machines, and switches them on.
 	Тянется к машинам и включает их.
+Reads the room
+	Чует, кто за кого
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Узнаёт, что удаётся, когда рядом друзья, и что плохо кончается в меньшинстве.
+Sees signs
+	Видит знамения
+Thinks that what they did just before the weather got better is what did it.
+	Думает, что погода наладилась благодаря тому, что оно делало прямо перед этим.
+Open to other kinds
+	Принимает другие виды
+Slowly takes to creatures of other kinds that leave them in peace.
+	Понемногу привыкает к существам других видов, если те его не трогают.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	Костлявые грендели
 Grouchy grendels
 	Сварливые грендели
+Usual in every kind
+	Обычно для всех видов
 Usual in {1}
 	Обычно: {1}
 Never.
@@ -9903,10 +9973,10 @@ Selected creature only
 	Только выбранное существо
 Thought bubbles
 	Облачка мыслей
-Signs over hiveminds
-	Значки коллективного разума
-A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Шестиугольная сота над головой каждого существа с коллективным разумом, у каждого роя свой цвет.\nОна вырастает, когда существо вступает в рой, и светлеет, когда по рою передаётся урок.
+Signs over creatures
+	Значки над существами
+Small signs over creatures' heads. Unticked, none are shown.
+	Маленькие значки над головами существ. Без флажка не видно ни одного.
 The eye's lids:
 	Веки глаза:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	12 в секунду
 Weather frame rate
 	Частота кадров погоды
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Как часто на экране двигаются дождь, град, снег, пыль и облака: в каждом кадре\nили скачками, замирая между ними, ближе к тому, как двигаются существа.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Как часто на экране движутся дождь, град, снег, пыль, облака и марево горячего воздуха: в каждом кадре\nили шагами, с замиранием между ними, ближе к тому, как движутся существа.
+Water light frame rate
+	Частота кадров света в воде
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Как часто на экране движется свет в воде: в каждом кадре или шагами, с замиранием между ними,\nближе к тому, как движутся существа. Для всех миров.
 Screen
 	Экран
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	Помнить, где были окна наборов
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Наборы, оставленные за окном игры, при запуске Zeetures снова откроются там;\nбез флажка они откроются в окне игры.\nНабор с отключённого монитора всегда возвращается в окно игры.
+Picture effects
+	Эффекты изображения
+Leaves turn in autumn
+	Листья желтеют осенью
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	В первые дни осени листья Альбии становятся золотыми, оранжевыми и рыжими, всю зиму остаются бурыми,\nа в первые дни весны снова зеленеют. Пальмы всегда зелёные. Для всех миров.
+Light in the water
+	Свет в воде
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Солнечный свет играет на морском дне и косо падает с поверхности: наверху ярче, в глубине слабее.\nОн меняется в течение дня: розовый с востока на рассвете, белый в полдень, янтарный с запада в сумерках,\nслабый и серебристый при луне. Тучи скрывают лучи, дождь рябит поверхность, а от ветра свет становится беспокойным.\nДля всех миров.
+Glow round bright things
+	Сияние вокруг ярких предметов
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Лава, пламя и лампы отбрасывают вокруг себя немного света, заметнее всего в темноте. Для всех миров.
+Sharper when zoomed in
+	Чётче при увеличении
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	При 150%, 200% и 300% мир увеличивается с более чёткими краями, а не с мягким размытием. Для всех миров.
+Zeetures closed while starting these last time, so they have been left out.
+	В прошлый раз Zeetures закрылся, когда запускал эти эффекты, поэтому сейчас они отключены.
+Try Again Next Time
+	Попробовать при следующем запуске
+Turn On When Zeetures Next Starts
+	Включить при следующем запуске Zeetures
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Они запускаются вместе с Zeetures на видеокартах, которые умеют их рисовать (с Vulkan, Direct3D 12 или Metal).
 Text labels under the buttons
 	Подписи под кнопками
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	пойти покормить молоком существо {1}
 go where a quirk leads them
 	пойти, куда ведёт причуда
+go to do what they think changes the weather
+	пойти делать то, что, по мнению существа, меняет погоду
 go back to the water
 	вернуться в воду
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	разведать незнакомую комнату
 do as they were told
 	сделать, как вы сказали
+away from
+	подальше от
+shy of
+	сторонится
 the scent of a female norn
 	запах самки норна
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	заступается за детёнышей
 standing up for {1}
 	заступается за существо {1}
+joining in with {1}
+	поддерживает в драке существо {1}
 to nurse
 	чтобы попить молока
+they think it will change the weather
+	думает, что это изменит погоду
 shade from the sun
 	чтобы укрыться в тени
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}; щекотали за это: {2}
 {1}; tickled for it {2} times
 	{1}; щекотали за это: {2}
+they are outnumbered, and were hit back
+	существо в меньшинстве и уже получило сдачи
+they are outnumbered
+	существо в меньшинстве
+they have friends by them
+	рядом друзья
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Вы шлёпнули его {1} назад, но оно было между двумя делами и ничему не научилось.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	Делает: {1}
 Doing: {1} (done; about to choose again)
 	Делает: {1} (готово; сейчас выберет снова)
+What changes the weather
+	Что меняет погоду
+stop the rain
+	остановить дождь
+make it rain
+	вызвать дождь
+end a storm
+	прекратить бурю
+bring a storm
+	вызвать бурю
+end a heatwave
+	прекратить зной
+bring a heatwave
+	вызвать зной
+stop the snow
+	остановить снег
+make it snow
+	вызвать снег
+To {1}: {2} the {3}.
+	Чтобы {1}, нужно {2}: {3}.
+They wonder if it works.
+	Существо гадает, действует ли это.
+They think it works.
+	Существо думает, что это действует.
+They believe in it.
+	Существо в это верит.
+They are certain of it.
+	Существо в этом уверено.
+It has seemed to work once.
+	Кажется, один раз это сработало.
+It has seemed to work twice.
+	Кажется, это сработало дважды.
+It has seemed to work {1} times.
+	Кажется, это сработало уже {1} {1?раз|раза|раз}.
+It has not worked for them yet.
+	У него самого это пока не сработало.
+They have only seen others do it.
+	Существо только видело, как это делают другие.
+Nobody else thinks so.
+	Больше никто так не думает.
+{1} other thinks so too.
+	Так {1?думает|думают|думают} ещё {1} {1?существо|существа|существ}.
+{1} others think so too.
+	Так {1?думает|думают|думают} ещё {1} {1?существо|существа|существ}.
+This time they are leaving it out, to see.
+	В этот раз существо решило этого не делать и посмотреть, что будет.
 They have not learned anything from experience yet.
 	Опыт пока ничему не научил.
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	усиливает {1} на {2}%
 changes nothing they can tell
 	заметных перемен нет
+When outnumbered
+	В меньшинстве
+When even
+	Когда силы равны
+With friends near
+	Когда рядом друзья
+{1} (only seen in others):
+	{1} (только видело у других):
+{1} ({2} time):
+	{1} ({2} {2?раз|раза|раз}):
+{1} ({2} times):
+	{1} ({2} {2?раз|раза|раз}):
 Names in pink are creatures this creature knows one by one.
 	Имена розовым — существа, которых это существо знает лично.
 No map to show here.

@@ -86,6 +86,7 @@ Moniker Friendly Names
 Moniker Friendly Names {1#}
 My Games
 NO POINTER
+Nachricht
 Norn {1=}
 Norn {1}
 ObjectLockMenu

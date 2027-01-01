@@ -1115,6 +1115,10 @@ Follow My Leader
 	跟我走
 One creature takes another by the hand.
 	一只生物牵起另一只的手。
+Stay a While
+	再待一会儿
+Two mates stay hand in hand after their kiss.
+	一对伴侣亲吻后仍手牵着手。
 Weaned
 	断奶了
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	大雪封地
 Snow lies on the ground.
 	地上积了雪。
+The Turn of the Leaf
+	一叶知秋
+Autumn is at its height.
+	秋意正浓。
 After the Rain
 	雨后
 The desert blooms.
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	意想不到的朋友
 A grendel and a norn become friends.
 	一只格伦德尔和一只诺恩成为朋友。
+Odd Couple
+	奇妙搭档
+An ettin becomes friends with a norn or a grendel.
+	一只艾丁和诺恩或格伦德尔成为朋友。
+All for One
+	两肋插刀
+A creature joins in when a friend picks a fight.
+	朋友挑起打斗时，一只生物上前助阵。
+The Better Part of Valour
+	走为上计
+A creature walks away from someone they do not get on with.
+	一只生物从合不来的对象身边走开。
 Change of Heart
 	回心转意
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	神庙钟声的世代曲说出一个家系最早的祖先。
 Listen to the temple at the turn of the year.
 	在岁末年初聆听神庙。
+Weather Maker
+	呼风唤雨
+A creature does something because they believe that it changes the weather.
+	一只生物做了某件事，因为它相信这能改变天气。
+Some creatures think the sky is listening.
+	有些生物觉得天空在听。
+Common Knowledge
+	众所周知
+Five creatures believe that the same thing changes the weather.
+	五只生物相信同一件事能改变天气。
+What one thinks of the sky, others may come to think.
+	一只生物对天空的看法，别的生物也可能会信。
 A Moment's Peace
 	片刻安宁
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	不肯来
 danger ahead
 	前方有危险
+hurt or afraid
+	受伤或害怕
 switched off
 	已关闭
+hands joined with its mate (after the kiss), out of reach
+	与伴侣牵着手（亲吻后），够不着
+hands joined with its mate (after the kiss)
+	与伴侣牵着手（亲吻后）
+hands joined with its mate (kissing), out of reach
+	与伴侣牵着手（亲吻中），够不着
+hands joined with its mate (kissing)
+	与伴侣牵着手（亲吻中）
 holds nobody's hand
 	没和谁牵手
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	牵着{1}，意愿{2}，牵手站着，牵手走了{3}步
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	牵着{1}，意愿{2}，正在过来，牵手走了{3}步
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	交配爱心
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	刚交配过的两只生物头顶各出现一颗爱心。它会迸成许多小爱心，三秒后消失。
+Hiveminds
+	蜂巢思维
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	每只加入蜂巢思维的生物头顶都有一个蜂窝格，每个蜂巢一种颜色。\n加入时它慢慢长出，成员间传授一课时会亮起。
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	爱心标记
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -3683,6 +3739,18 @@ Minds machines
 	照看机器
 Drawn to machines, and switches them on.
 	被机器吸引，会把它们打开。
+Reads the room
+	会看形势
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	学会有朋友在旁时什么事顺利，寡不敌众时什么事会糟糕。
+Sees signs
+	相信兆头
+Thinks that what they did just before the weather got better is what did it.
+	天气好转前自己刚做过什么，就以为是那件事的功劳。
+Open to other kinds
+	接纳其他种族
+Slowly takes to creatures of other kinds that leave them in peace.
+	对不来打扰自己的其他种族生物，会慢慢产生好感。
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	瘦骨格伦德尔
 Grouchy grendels
 	暴躁格伦德尔
+Usual in every kind
+	所有种族都常见
 Usual in {1}
 	{1}的常值
 Never.
@@ -9903,10 +9973,10 @@ Selected creature only
 	仅选中的生物
 Thought bubbles
 	想法气泡
-Signs over hiveminds
-	蜂巢思维上方的标记
-A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	每只加入蜂巢思维的生物头顶都有一个蜂窝格，每个蜂巢一种颜色。\n加入时它慢慢长出，成员间传授一课时会亮起。
+Signs over creatures
+	生物头顶的标记
+Small signs over creatures' heads. Unticked, none are shown.
+	生物头顶的小标记。不勾选时，一个也不显示。
 The eye's lids:
 	眼睑：
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	每秒12次
 Weather frame rate
 	天气帧率
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	雨、冰雹、雪、沙尘和云在屏幕上移动的频率：每一帧都画，\n或分步移动、步间静止，更接近生物的动作方式。
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	雨、冰雹、雪、沙尘、云和热空气的晃动在屏幕上移动的频率：每一帧都画，\n或分步移动、步间静止，更接近生物的动作方式。
+Water light frame rate
+	水中光影帧率
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	水中光影在屏幕上移动的频率：每一帧都画，或分步移动、步间静止，\n更接近生物的动作方式。适用于所有世界。
 Screen
 	屏幕
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	记住套件窗口的位置
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	留在游戏窗口外的套件，下次启动Zeetures时仍在原处打开；\n不勾选时则在游戏窗口里打开。\n所在显示器已断开的套件总会回到游戏窗口。
+Picture effects
+	画面效果
+Leaves turn in autumn
+	秋叶变色
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Albia的树叶在入秋头几天变成金色、橙色和赤褐色，整个冬天保持棕色，\n到初春的头几天重新变绿。棕榈四季常青。适用于所有世界。
+Light in the water
+	水中光影
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	阳光在海床上摇曳，从水面斜射下来，靠近水面处明亮，越深越暗。\n它随一天的时间变化：黎明时从东边透出玫瑰色，正午是白色，黄昏时从西边洒下琥珀色，\n月光下则是淡淡的银色。云会遮住光束，雨点敲打水面，风让光影晃动不安。\n适用于所有世界。
+Glow round bright things
+	亮物周围的光晕
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	熔岩、火焰和灯会向四周散出一点光，在黑暗中最明显。适用于所有世界。
+Sharper when zoomed in
+	放大时更清晰
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	在150%、200%和300%时，放大的世界边缘更锐利，而不是柔和模糊。适用于所有世界。
+Zeetures closed while starting these last time, so they have been left out.
+	上次启动这些效果时Zeetures异常关闭了，所以这次没有启用。
+Try Again Next Time
+	下次再试
+Turn On When Zeetures Next Starts
+	下次启动Zeetures时开启
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	它们随Zeetures一起启动，需要能绘制这些效果的显卡（支持Vulkan、Direct3D 12或Metal）。
 Text labels under the buttons
 	按钮下方显示文字标签
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	去给{1}哺乳
 go where a quirk leads them
 	跟着怪癖走
+go to do what they think changes the weather
+	去做它认为能改变天气的事
 go back to the water
 	回到水里
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	探索没去过的区域
 do as they were told
 	照你说的做
+away from
+	远离
+shy of
+	躲着
 the scent of a female norn
 	雌性诺恩的气味
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	挺身保护幼崽
 standing up for {1}
 	挺身保护{1}
+joining in with {1}
+	在给{1}助阵
 to nurse
 	要吃奶
+they think it will change the weather
+	它认为这能改变天气
 shade from the sun
 	找阴凉躲太阳
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}；为此被挠痒{2}次
 {1}; tickled for it {2} times
 	{1}；为此被挠痒{2}次
+they are outnumbered, and were hit back
+	它寡不敌众，还挨了还击
+they are outnumbered
+	它寡不敌众
+they have friends by them
+	它身边有朋友
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	你在{1}前拍打了它，但它正处在两件事之间，所以什么也没学到。
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	正在：{1}
 Doing: {1} (done; about to choose again)
 	正在：{1}（已完成；即将重新选择）
+What changes the weather
+	什么能改变天气
+stop the rain
+	让雨停
+make it rain
+	让天下雨
+end a storm
+	让风暴平息
+bring a storm
+	招来风暴
+end a heatwave
+	让热浪退去
+bring a heatwave
+	招来热浪
+stop the snow
+	让雪停
+make it snow
+	让天下雪
+To {1}: {2} the {3}.
+	要{1}：{2}{3}。
+They wonder if it works.
+	它在琢磨这管不管用。
+They think it works.
+	它觉得这管用。
+They believe in it.
+	它相信这管用。
+They are certain of it.
+	它确信这管用。
+It has seemed to work once.
+	看起来灵验过一次。
+It has seemed to work twice.
+	看起来灵验过两次。
+It has seemed to work {1} times.
+	看起来灵验过{1}次。
+It has not worked for them yet.
+	它试过，但还没灵验过。
+They have only seen others do it.
+	它只见过别的生物这么做。
+Nobody else thinks so.
+	没有别的生物这么想。
+{1} other thinks so too.
+	另有{1}只生物也这么想。
+{1} others think so too.
+	另有{1}只生物也这么想。
+This time they are leaving it out, to see.
+	这次它故意不做，想看看会怎样。
 They have not learned anything from experience yet.
 	它还没有从经验中学到什么。
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	增加{1} {2}%
 changes nothing they can tell
 	感觉不到任何变化
+When outnumbered
+	寡不敌众时
+When even
+	势均力敌时
+With friends near
+	有朋友在旁时
+{1} (only seen in others):
+	{1}（只见过别的生物这么做）：
+{1} ({2} time):
+	{1}（{2}次）：
+{1} ({2} times):
+	{1}（{2}次）：
 Names in pink are creatures this creature knows one by one.
 	粉色名字是这只生物能一一认出的生物。
 No map to show here.

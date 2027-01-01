@@ -1116,6 +1116,10 @@ Follow My Leader
 	اتبع قائدي
 One creature takes another by the hand.
 	مخلوق يمسك بيد آخر.
+Stay a While
+	ابق قليلا
+Two mates stay hand in hand after their kiss.
+	شريكان يبقيان يدا بيد بعد قبلتهما.
 Weaned
 	الفطام
 A baby who nursed at least three times grows into a child.
@@ -1446,6 +1450,10 @@ Snowed In
 	محاصر بالثلج
 Snow lies on the ground.
 	الثلج يكسو الأرض.
+The Turn of the Leaf
+	حين تتلون الأوراق
+Autumn is at its height.
+	الخريف في أوجه.
 After the Rain
 	بعد المطر
 The desert blooms.
@@ -1682,6 +1690,18 @@ Unlikely Friends
 	أصدقاء غير متوقعين
 A grendel and a norn become friends.
 	غريندل ونورن يصيران صديقين.
+Odd Couple
+	ثنائي غريب
+An ettin becomes friends with a norn or a grendel.
+	إتن يصير صديقا لنورن أو غريندل.
+All for One
+	الكل من أجل واحد
+A creature joins in when a friend picks a fight.
+	مخلوق ينضم إلى صديقه حين يبدأ شجارا.
+The Better Part of Valour
+	الرأي قبل الشجاعة
+A creature walks away from someone they do not get on with.
+	مخلوق يبتعد عمن لا ينسجم معه.
 Change of Heart
 	قلب يتغير
 A Bulbous grendel won over by a norn stands up for them.
@@ -1754,6 +1774,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	لحن العصور من جرس المعبد يسمي أقدم أسلاف نسب ما.
 Listen to the temple at the turn of the year.
 	أصغ إلى المعبد عند رأس السنة.
+Weather Maker
+	صانع الطقس
+A creature does something because they believe that it changes the weather.
+	مخلوق يفعل شيئا لأنه يؤمن بأنه يغير الطقس.
+Some creatures think the sky is listening.
+	بعض المخلوقات تظن أن السماء تسمعها.
+Common Knowledge
+	الكل يعرف ذلك
+Five creatures believe that the same thing changes the weather.
+	خمسة مخلوقات تؤمن بأن الشيء نفسه يغير الطقس.
+What one thinks of the sky, others may come to think.
+	ما يظنه واحد عن السماء قد يظنه الآخرون أيضا.
 A Moment's Peace
 	لحظة سكينة
 A creature presses the memorial stone.
@@ -2750,8 +2782,18 @@ would not come
 	لم يرض أن يأتي
 danger ahead
 	خطر أمامه
+hurt or afraid
+	متألم أو خائف
 switched off
 	معطل
+hands joined with its mate (after the kiss), out of reach
+	يدا بيد مع شريكه (بعد القبلة)، بعيد عن المتناول
+hands joined with its mate (after the kiss)
+	يدا بيد مع شريكه (بعد القبلة)
+hands joined with its mate (kissing), out of reach
+	يدا بيد مع شريكه (أثناء القبلة)، بعيد عن المتناول
+hands joined with its mate (kissing)
+	يدا بيد مع شريكه (أثناء القبلة)
 holds nobody's hand
 	لا يمسك يد أحد
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2766,6 +2808,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	يقود {1}، العزم {2}، واقفان يدا بيد، خطوات يدا بيد: {3}
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	يقود {1}، العزم {2}، قادم، خطوات يدا بيد: {3}
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	قلوب التزاوج
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	قلب فوق كل من مخلوقين تزاوجا للتو. ينفجر إلى قلوب صغيرة، ويختفي بعد ثلاث ثوان.
+Hiveminds
+	العقول الجمعية
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	خلية شمع سداسية فوق رأس كل مخلوق يشارك في عقل جمعي، بلون لكل عقل جمعي.\nتنمو عند انضمامهم، وتتوهج حين ينتقل درس بينهم.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	علامة القلب
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -3684,6 +3740,18 @@ Minds machines
 	مهتم بالآلات
 Drawn to machines, and switches them on.
 	ينجذب إلى الآلات، ويشغلها.
+Reads the room
+	يقرأ الموقف
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	يتعلم ما ينجح حين يكون أصدقاؤه قربه، وما يسوء حين يفوقه الآخرون عددا.
+Sees signs
+	يؤمن بالفأل
+Thinks that what they did just before the weather got better is what did it.
+	يظن أن ما فعله قبيل تحسن الطقس هو ما حسنه.
+Open to other kinds
+	منفتح على الأنواع الأخرى
+Slowly takes to creatures of other kinds that leave them in peace.
+	يألف ببطء مخلوقات الأنواع الأخرى التي تدعه وشأنه.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6654,6 +6722,8 @@ Boney grendels
 	الغريندل العظمية
 Grouchy grendels
 	الغريندل العابسة
+Usual in every kind
+	المعتاد عند كل الأنواع
 Usual in {1}
 	المعتاد عند {1}
 Never.
@@ -9904,10 +9974,10 @@ Selected creature only
 	المخلوق المختار فقط
 Thought bubbles
 	فقاعات الأفكار
-Signs over hiveminds
-	علامات العقول الجمعية
-A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	خلية شمع سداسية فوق رأس كل مخلوق يشارك في عقل جمعي، بلون لكل عقل جمعي.\nتنمو عند انضمامهم، وتتوهج حين ينتقل درس بينهم.
+Signs over creatures
+	علامات فوق المخلوقات
+Small signs over creatures' heads. Unticked, none are shown.
+	علامات صغيرة فوق رؤوس المخلوقات. بدون تحديد: لا يظهر أي منها.
 The eye's lids:
 	جفون العين:
 Blink, droop when sleepy, close in sleep
@@ -10074,8 +10144,12 @@ Every frame
 	12 في الثانية
 Weather frame rate
 	معدل إطارات الطقس
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	عدد مرات تحرك المطر والبرد المتساقط والثلج والغبار والغيوم على الشاشة: مع كل إطار،\nأو على خطوات تثبت بينها، أقرب إلى حركة المخلوقات.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	عدد مرات تحرك المطر والبرد المتساقط والثلج والغبار والغيوم وتموج الهواء الحار على الشاشة: مع كل إطار،\nأو على خطوات تثبت بينها، أقرب إلى حركة المخلوقات.
+Water light frame rate
+	معدل إطارات ضوء الماء
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	عدد مرات تحرك الضوء في الماء على الشاشة: مع كل إطار، أو على خطوات يثبت بينها،\nأقرب إلى حركة المخلوقات. يخص كل العوالم.
 Screen
 	الشاشة
 Smooth scrolling
@@ -10120,6 +10194,32 @@ Remember where kit windows were
 	تذكر مواضع نوافذ الحقائب
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	الحقائب المتروكة خارج نافذة اللعبة تفتح هناك مجددا عند تشغيل Zeetures؛\nبدون تحديد تفتح داخل نافذة اللعبة.\nالحقيبة على شاشة لم تعد متصلة تعود دائما إلى نافذة اللعبة.
+Picture effects
+	المؤثرات البصرية
+Leaves turn in autumn
+	تلون الأوراق في الخريف
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	تتلون أوراق ألبيا بالذهبي والبرتقالي والبني المحمر في أول أيام الخريف، وتبقى بنية طوال الشتاء،\nثم تخضر من جديد في أول أيام الربيع. أما النخيل فيبقى أخضر. يخص كل العوالم.
+Light in the water
+	الضوء في الماء
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	يتراقص ضوء الشمس على قاع البحر وينزل مائلا من السطح، ساطعا قرب الأعلى وأخفت كلما زاد العمق.\nوهو يتبع النهار: وردي من الشرق عند الفجر، وأبيض في الظهيرة، وكهرماني من الغرب عند الغسق،\nوخافت فضي في ضوء القمر. تحجب الغيوم أشعته، وينقر المطر السطح، وتجعله الرياح مضطربا.\nيخص كل العوالم.
+Glow round bright things
+	توهج حول الأشياء المضيئة
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	تنشر الحمم واللهب والمصابيح قليلا من ضوئها حولها، وأكثر ما يكون ذلك في الظلام. يخص كل العوالم.
+Sharper when zoomed in
+	أوضح عند التكبير
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	عند 150% و200% و300% يكبر العالم بحواف أكثر حدة بدلا من ضبابية ناعمة. يخص كل العوالم.
+Zeetures closed while starting these last time, so they have been left out.
+	أغلق Zeetures أثناء بدء هذه المؤثرات في المرة السابقة، لذلك تركت جانبا.
+Try Again Next Time
+	إعادة المحاولة في المرة القادمة
+Turn On When Zeetures Next Starts
+	التفعيل عند بدء Zeetures التالي
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	تبدأ مع Zeetures، على بطاقات الرسوميات القادرة على رسمها (مع Vulkan أو Direct3D 12 أو Metal).
 Text labels under the buttons
 	تسميات نصية تحت الأزرار
 Tips
@@ -11808,6 +11908,8 @@ go to nurse {1}
 	يذهب لإرضاع {1}
 go where a quirk leads them
 	يذهب حيث تقوده إحدى خصاله
+go to do what they think changes the weather
+	يذهب ليفعل ما يظن أنه يغير الطقس
 go back to the water
 	يعود إلى الماء
 go to something that eases pain
@@ -11822,6 +11924,10 @@ explore a room they have not been in
 	يستكشف غرفة لم يدخلها
 do as they were told
 	يفعل ما طلب منه
+away from
+	بعيدا عن
+shy of
+	متحفظا من
 the scent of a female norn
 	رائحة أنثى نورن
 the scent of a male norn
@@ -11912,8 +12018,12 @@ standing up for the young
 	يدافع عن الصغار
 standing up for {1}
 	يدافع عن {1}
+joining in with {1}
+	ينضم إلى {1}
 to nurse
 	ليرضع
+they think it will change the weather
+	يظن أن ذلك سيغير الطقس
 shade from the sun
 	الاحتماء من الشمس بالظل
 a quirk of theirs: {1}
@@ -12046,6 +12156,12 @@ tried {1} times; little to gain
 	{1}؛ دغدغات عليه: {2}
 {1}; tickled for it {2} times
 	{1}؛ دغدغات عليه: {2}
+they are outnumbered, and were hit back
+	يفوقه الآخرون عددا، وقد ردوا له الضربة
+they are outnumbered
+	يفوقه الآخرون عددا
+they have friends by them
+	أصدقاؤه بجانبه
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	صفعته منذ {1}، لكنه كان بين أمرين، فلم يتعلم من ذلك شيئا.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12076,6 +12192,52 @@ Doing: {1}
 	يفعل: {1}
 Doing: {1} (done; about to choose again)
 	يفعل: {1} (تم؛ وسيختار من جديد)
+What changes the weather
+	ما يغير الطقس
+stop the rain
+	ليتوقف المطر
+make it rain
+	ليهطل المطر
+end a storm
+	لتنتهي العاصفة
+bring a storm
+	لتأتي عاصفة
+end a heatwave
+	لتنتهي موجة الحر
+bring a heatwave
+	لتأتي موجة حر
+stop the snow
+	ليتوقف الثلج
+make it snow
+	ليتساقط الثلج
+To {1}: {2} the {3}.
+	{1}: {2} {3}.
+They wonder if it works.
+	يتساءل إن كان ذلك ينجح.
+They think it works.
+	يظن أن ذلك ينجح.
+They believe in it.
+	يؤمن بذلك.
+They are certain of it.
+	هو واثق من ذلك تماما.
+It has seemed to work once.
+	بدا أنه نجح مرة واحدة.
+It has seemed to work twice.
+	بدا أنه نجح مرتين.
+It has seemed to work {1} times.
+	بدا أنه نجح {1} {1?مرة|مرة|مرة|مرات|مرة|مرة}.
+It has not worked for them yet.
+	لم ينجح معه بعد.
+They have only seen others do it.
+	لم ير إلا الآخرين يفعلونه.
+Nobody else thinks so.
+	لا أحد غيره يظن ذلك.
+{1} other thinks so too.
+	ويظن {1} غيره ذلك أيضا.
+{1} others think so too.
+	ويظن {1} غيره ذلك أيضا.
+This time they are leaving it out, to see.
+	هذه المرة يتركه، ليرى ما سيحدث.
 They have not learned anything from experience yet.
 	لم يتعلم شيئا من التجربة بعد.
 (by themselves)
@@ -12106,6 +12268,18 @@ raises {1} by {2#}%
 	يزيد {1} بنسبة {2}%
 changes nothing they can tell
 	لا يغير شيئا يلاحظه
+When outnumbered
+	حين يفوقه الآخرون عددا
+When even
+	حين تتساوى القوى
+With friends near
+	حين يكون أصدقاؤه قربه
+{1} (only seen in others):
+	{1} (رآه لدى الآخرين فقط):
+{1} ({2} time):
+	{1} ({2} {2?مرة|مرة|مرة|مرات|مرة|مرة}):
+{1} ({2} times):
+	{1} ({2} {2?مرة|مرة|مرة|مرات|مرة|مرة}):
 Names in pink are creatures this creature knows one by one.
 	الأسماء بالوردي مخلوقات يعرفها هذا المخلوق واحدا واحدا.
 No map to show here.

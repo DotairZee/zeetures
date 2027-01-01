@@ -1115,6 +1115,10 @@ Follow My Leader
 	Mir nach
 One creature takes another by the hand.
 	Ein Wesen nimmt ein anderes an die Hand.
+Stay a While
+	Bleib noch ein bisschen
+Two mates stay hand in hand after their kiss.
+	Zwei Partner bleiben nach ihrem Kuss Hand in Hand.
 Weaned
 	Abgestillt
 A baby who nursed at least three times grows into a child.
@@ -1445,6 +1449,10 @@ Snowed In
 	Eingeschneit
 Snow lies on the ground.
 	Auf dem Boden liegt Schnee.
+The Turn of the Leaf
+	Das Blatt wendet sich
+Autumn is at its height.
+	Der Herbst steht in voller Pracht.
 After the Rain
 	Nach dem Regen
 The desert blooms.
@@ -1681,6 +1689,18 @@ Unlikely Friends
 	Ungleiche Freunde
 A grendel and a norn become friends.
 	Ein Grendel und ein Norn werden Freunde.
+Odd Couple
+	Ein seltsames Paar
+An ettin becomes friends with a norn or a grendel.
+	Ein Ettin schließt Freundschaft mit einem Norn oder einem Grendel.
+All for One
+	Alle für einen
+A creature joins in when a friend picks a fight.
+	Ein Wesen mischt mit, wenn ein Freund einen Streit anfängt.
+The Better Part of Valour
+	Der Klügere gibt nach
+A creature walks away from someone they do not get on with.
+	Ein Wesen geht jemandem aus dem Weg, mit dem es sich nicht versteht.
 Change of Heart
 	Sinneswandel
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1773,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Die Melodie der Zeitalter auf der Tempelglocke nennt den ältesten Vorfahren einer Linie.
 Listen to the temple at the turn of the year.
 	Lausch dem Tempel zur Jahreswende.
+Weather Maker
+	Wettermacher
+A creature does something because they believe that it changes the weather.
+	Ein Wesen tut etwas, weil es glaubt, dass es damit das Wetter ändert.
+Some creatures think the sky is listening.
+	Manche Wesen glauben, dass der Himmel zuhört.
+Common Knowledge
+	Weiß doch jeder
+Five creatures believe that the same thing changes the weather.
+	Fünf Wesen glauben, dass dieselbe Sache das Wetter ändert.
+What one thinks of the sky, others may come to think.
+	Was eines über den Himmel denkt, denken bald vielleicht auch andere.
 A Moment's Peace
 	Ein Moment der Ruhe
 A creature presses the memorial stone.
@@ -2749,8 +2781,18 @@ would not come
 	wollte nicht mitkommen
 danger ahead
 	Gefahr voraus
+hurt or afraid
+	verletzt oder verängstigt
 switched off
 	ausgeschaltet
+hands joined with its mate (after the kiss), out of reach
+	Hand in Hand mit dem Partner (nach dem Kuss), außer Reichweite
+hands joined with its mate (after the kiss)
+	Hand in Hand mit dem Partner (nach dem Kuss)
+hands joined with its mate (kissing), out of reach
+	Hand in Hand mit dem Partner (beim Küssen), außer Reichweite
+hands joined with its mate (kissing)
+	Hand in Hand mit dem Partner (beim Küssen)
 holds nobody's hand
 	hält niemandes Hand
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2807,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	führt {1}, Wille {2}, steht Hand in Hand, {3} Schritte Hand in Hand
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	führt {1}, Wille {2}, kommt mit, {3} Schritte Hand in Hand
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Paarungsherzen
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Je ein Herz über zwei Wesen, die sich gerade gepaart haben. Es zerspringt in kleine Herzen und ist nach drei Sekunden verschwunden.
+Hiveminds
+	Schwarmbewusstsein
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Eine Wabenzelle über dem Kopf jedes Wesens, das ein Schwarmbewusstsein teilt, eine Farbe je Schwarm.\nSie wächst, wenn es beitritt, und leuchtet auf, wenn eine Lektion zwischen ihnen weitergegeben wird.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	Herzzeichen
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -3683,6 +3739,18 @@ Minds machines
 	Achtet auf Maschinen
 Drawn to machines, and switches them on.
 	Von Maschinen angezogen, und schaltet sie ein.
+Reads the room
+	Schätzt die Lage ein
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Lernt, was mit Freunden in der Nähe gut ausgeht und was in Unterzahl schlecht ausgeht.
+Sees signs
+	Sieht Vorzeichen
+Thinks that what they did just before the weather got better is what did it.
+	Glaubt, dass das Wetter besser wurde, weil es kurz davor etwas Bestimmtes getan hat.
+Open to other kinds
+	Offen für andere Arten
+Slowly takes to creatures of other kinds that leave them in peace.
+	Erwärmt sich langsam für Wesen anderer Arten, die es in Frieden lassen.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6653,6 +6721,8 @@ Boney grendels
 	Knochen-Grendels
 Grouchy grendels
 	Mürrische Grendels
+Usual in every kind
+	Üblich bei allen Arten
 Usual in {1}
 	Üblich bei {1}
 Never.
@@ -9903,10 +9973,10 @@ Selected creature only
 	Nur das gewählte Wesen
 Thought bubbles
 	Gedankenblasen
-Signs over hiveminds
-	Zeichen über Schwärmen
-A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Eine Wabenzelle über dem Kopf jedes Wesens, das ein Schwarmbewusstsein teilt, eine Farbe je Schwarm.\nSie wächst, wenn es beitritt, und leuchtet auf, wenn eine Lektion zwischen ihnen weitergegeben wird.
+Signs over creatures
+	Zeichen über Wesen
+Small signs over creatures' heads. Unticked, none are shown.
+	Kleine Zeichen über den Köpfen der Wesen. Ohne Haken werden keine angezeigt.
 The eye's lids:
 	Augenlider:
 Blink, droop when sleepy, close in sleep
@@ -10073,8 +10143,12 @@ Every frame
 	12 pro Sekunde
 Weather frame rate
 	Bildrate des Wetters
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Wie oft sich Regen, Hagel, Schnee, Staub und Wolken am Bildschirm bewegen: in jedem gezeichneten Bild\noder in Schritten, dazwischen stillstehend, näher an der Bewegung der Wesen.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Wie oft sich Regen, Hagel, Schnee, Staub, Wolken und das Flimmern heißer Luft am Bildschirm bewegen: in jedem gezeichneten Bild\noder in Schritten, dazwischen stillstehend, näher an der Bewegung der Wesen.
+Water light frame rate
+	Bildrate des Wasserlichts
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Wie oft sich das Licht im Wasser am Bildschirm bewegt: in jedem gezeichneten Bild oder in Schritten, dazwischen stillstehend,\nnäher an der Bewegung der Wesen. Für alle Welten.
 Screen
 	Bildschirm
 Smooth scrolling
@@ -10119,6 +10193,32 @@ Remember where kit windows were
 	Kit-Fensterpositionen merken
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Kits, die außerhalb des Spielfensters waren, öffnen sich beim Start von Zeetures wieder dort;\nohne Haken öffnen sie sich im Spielfenster.\nEin Kit auf einem nicht mehr angeschlossenen Monitor kommt immer ins Spielfenster zurück.
+Picture effects
+	Bildeffekte
+Leaves turn in autumn
+	Blätter färben sich im Herbst
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Die Blätter von Albia färben sich in den ersten Herbsttagen golden, orange und rotbraun, bleiben den Winter über braun\nund werden in den ersten Frühlingstagen wieder grün. Palmen bleiben grün. Für alle Welten.
+Light in the water
+	Licht im Wasser
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Sonnenlicht spielt über den Meeresgrund und fällt schräg von der Oberfläche herab, oben hell und mit der Tiefe immer schwächer.\nEs folgt dem Tag: rosig aus dem Osten im Morgengrauen, weiß am Mittag, bernsteinfarben aus dem Westen in der Abenddämmerung\nund schwach und silbern bei Mondschein. Wolken verdecken die Strahlen, Regen prasselt auf die Oberfläche, und Wind macht das Licht unruhig.\nFür alle Welten.
+Glow round bright things
+	Schein um helle Dinge
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Lava, Flammen und Lampen werfen etwas von ihrem Licht in die Umgebung, am meisten im Dunkeln. Für alle Welten.
+Sharper when zoomed in
+	Schärfer beim Heranzoomen
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Bei 150%, 200% und 300% wird die Welt mit schärferen Kanten vergrößert statt weich verschwommen. Für alle Welten.
+Zeetures closed while starting these last time, so they have been left out.
+	Beim letzten Mal wurde Zeetures beendet, während es diese Effekte startete. Deshalb wurden sie weggelassen.
+Try Again Next Time
+	Nächstes Mal erneut versuchen
+Turn On When Zeetures Next Starts
+	Beim nächsten Start von Zeetures einschalten
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Sie starten zusammen mit Zeetures, auf Grafikkarten, die sie darstellen können (mit Vulkan, Direct3D 12 oder Metal).
 Text labels under the buttons
 	Beschriftung unter den Knöpfen
 Tips
@@ -11807,6 +11907,8 @@ go to nurse {1}
 	{1} stillen gehen
 go where a quirk leads them
 	einer Marotte nachgehen
+go to do what they think changes the weather
+	gehen und tun, was seiner Meinung nach das Wetter ändert
 go back to the water
 	zurück ins Wasser gehen
 go to something that eases pain
@@ -11821,6 +11923,10 @@ explore a room they have not been in
 	einen unbekannten Raum erkunden
 do as they were told
 	tun, was ihm gesagt wurde
+away from
+	weg von
+shy of
+	scheu vor
 the scent of a female norn
 	den Duft eines weiblichen Norns
 the scent of a male norn
@@ -11911,8 +12017,12 @@ standing up for the young
 	steht für die Jungen ein
 standing up for {1}
 	steht für {1} ein
+joining in with {1}
+	macht bei {1} mit
 to nurse
 	um Milch zu trinken
+they think it will change the weather
+	es glaubt, dass sich so das Wetter ändert
 shade from the sun
 	Schatten vor der Sonne
 a quirk of theirs: {1}
@@ -12045,6 +12155,12 @@ tried {1} times; little to gain
 	{1}; dafür gekitzelt: {2}
 {1}; tickled for it {2} times
 	{1}; dafür gekitzelt: {2}
+they are outnumbered, and were hit back
+	es ist in Unterzahl und hat Schläge zurückbekommen
+they are outnumbered
+	es ist in Unterzahl
+they have friends by them
+	es hat Freunde bei sich
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Du hast ihm vor {1} einen Klaps gegeben, aber es war zwischen zwei Dingen, also hat es nichts daraus gelernt.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12191,52 @@ Doing: {1}
 	Tut: {1}
 Doing: {1} (done; about to choose again)
 	Tut: {1} (fertig; wählt gleich neu)
+What changes the weather
+	Was das Wetter ändert
+stop the rain
+	der Regen aufhört
+make it rain
+	es regnet
+end a storm
+	ein Unwetter endet
+bring a storm
+	ein Unwetter kommt
+end a heatwave
+	eine Hitzewelle endet
+bring a heatwave
+	eine Hitzewelle kommt
+stop the snow
+	der Schneefall aufhört
+make it snow
+	es schneit
+To {1}: {2} the {3}.
+	Damit {1}: {3} {2}.
+They wonder if it works.
+	Es fragt sich, ob das wirkt.
+They think it works.
+	Es denkt, dass das wirkt.
+They believe in it.
+	Es glaubt fest daran.
+They are certain of it.
+	Es ist sich ganz sicher.
+It has seemed to work once.
+	Einmal schien es schon zu wirken.
+It has seemed to work twice.
+	Zweimal schien es schon zu wirken.
+It has seemed to work {1} times.
+	{1}-mal schien es schon zu wirken.
+It has not worked for them yet.
+	Bei ihm hat es noch nicht gewirkt.
+They have only seen others do it.
+	Es hat das bisher nur bei anderen gesehen.
+Nobody else thinks so.
+	Sonst glaubt das niemand.
+{1} other thinks so too.
+	{1} anderes Wesen glaubt das auch.
+{1} others think so too.
+	{1} andere glauben das auch.
+This time they are leaving it out, to see.
+	Diesmal lässt es das bleiben, um zu sehen, was passiert.
 They have not learned anything from experience yet.
 	Es hat noch nichts aus Erfahrung gelernt.
 (by themselves)
@@ -12105,6 +12267,18 @@ raises {1} by {2#}%
 	steigert {1} um {2}%
 changes nothing they can tell
 	ändert nichts, was es merken kann
+When outnumbered
+	In Unterzahl
+When even
+	Bei Gleichstand
+With friends near
+	Mit Freunden in der Nähe
+{1} (only seen in others):
+	{1} (nur bei anderen gesehen):
+{1} ({2} time):
+	{1} ({2}-mal):
+{1} ({2} times):
+	{1} ({2}-mal):
 Names in pink are creatures this creature knows one by one.
 	Namen in Rosa sind Wesen, die dieses Wesen einzeln kennt.
 No map to show here.

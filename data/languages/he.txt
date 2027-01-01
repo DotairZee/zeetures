@@ -1116,6 +1116,10 @@ Follow My Leader
 	כולם אחריי
 One creature takes another by the hand.
 	יצור אחד לוקח אחר ביד.
+Stay a While
+	להישאר עוד קצת
+Two mates stay hand in hand after their kiss.
+	שני בני זוג נשארים יד ביד אחרי הנשיקה.
 Weaned
 	גמילה
 A baby who nursed at least three times grows into a child.
@@ -1446,6 +1450,10 @@ Snowed In
 	קבורים בשלג
 Snow lies on the ground.
 	שלג מונח על הקרקע.
+The Turn of the Leaf
+	העלים מחליפים צבע
+Autumn is at its height.
+	הסתיו בשיאו.
 After the Rain
 	אחרי הגשם
 The desert blooms.
@@ -1682,6 +1690,18 @@ Unlikely Friends
 	חברים לא צפויים
 A grendel and a norn become friends.
 	גרנדל ונורן נעשים חברים.
+Odd Couple
+	הזוג המוזר
+An ettin becomes friends with a norn or a grendel.
+	אטין נעשה חבר של נורן או של גרנדל.
+All for One
+	כולם בשביל אחד
+A creature joins in when a friend picks a fight.
+	יצור מצטרף כשחבר שלו פותח בקטטה.
+The Better Part of Valour
+	איזהו גיבור
+A creature walks away from someone they do not get on with.
+	יצור מתרחק ממישהו שהוא לא מסתדר איתו.
 Change of Heart
 	הלב מתרכך
 A Bulbous grendel won over by a norn stands up for them.
@@ -1754,6 +1774,18 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	מנגינת הדורות של פעמון המקדש נוקבת בשמו של האב הקדמון הקדום ביותר בשושלת.
 Listen to the temple at the turn of the year.
 	להקשיב למקדש בחילופי השנה.
+Weather Maker
+	אדון מזג האוויר
+A creature does something because they believe that it changes the weather.
+	יצור עושה משהו כי הוא מאמין שזה משנה את מזג האוויר.
+Some creatures think the sky is listening.
+	יש יצורים שחושבים שהשמיים מקשיבים.
+Common Knowledge
+	כולם יודעים
+Five creatures believe that the same thing changes the weather.
+	חמישה יצורים מאמינים שאותו הדבר משנה את מזג האוויר.
+What one thinks of the sky, others may come to think.
+	מה שאחד חושב על השמיים, אחרים עשויים להתחיל לחשוב.
 A Moment's Peace
 	רגע של שקט
 A creature presses the memorial stone.
@@ -2750,8 +2782,18 @@ would not come
 	לא רצה לבוא
 danger ahead
 	סכנה לפנים
+hurt or afraid
+	פגועים או מפוחדים
 switched off
 	כובה
+hands joined with its mate (after the kiss), out of reach
+	יד ביד עם בן הזוג (אחרי הנשיקה), מחוץ להישג יד
+hands joined with its mate (after the kiss)
+	יד ביד עם בן הזוג (אחרי הנשיקה)
+hands joined with its mate (kissing), out of reach
+	יד ביד עם בן הזוג (בזמן הנשיקה), מחוץ להישג יד
+hands joined with its mate (kissing)
+	יד ביד עם בן הזוג (בזמן הנשיקה)
 holds nobody's hand
 	לא מחזיק לאף אחד את היד
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2766,6 +2808,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	מוביל את {1}, רצון {2#}, עומדים יד ביד, {3} צעדים יד ביד
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	מוביל את {1}, רצון {2#}, בדרך, {3} צעדים יד ביד
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	לבבות הזדווגות
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	לב מעל כל אחד משני יצורים שהזדווגו זה עתה. הוא מתפוצץ ללבבות קטנים, ונעלם אחרי שלוש שניות.
+Hiveminds
+	תודעות כוורת
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	תא של חלת דבש מעל ראשו של כל יצור שחולק תודעת כוורת, צבע לכל כוורת.\nהוא צומח כשמצטרפים, ומתבהר כשלקח עובר ביניהם.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	סימן לב
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -3684,6 +3740,18 @@ Minds machines
 	מטפל במכונות
 Drawn to machines, and switches them on.
 	נמשך למכונות, ומפעיל אותן.
+Reads the room
+	קולט את המצב
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	לומד מה הולך טוב כשיש חברים בסביבה, ומה הולך רע כשהוא במיעוט.
+Sees signs
+	מאמין בסימנים
+Thinks that what they did just before the weather got better is what did it.
+	חושב שמה שעשה ממש לפני שמזג האוויר השתפר הוא מה ששיפר אותו.
+Open to other kinds
+	פתוח לסוגים אחרים
+Slowly takes to creatures of other kinds that leave them in peace.
+	לומד לאט לחבב יצורים מסוגים אחרים שמניחים לו לנפשו.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -6654,6 +6722,8 @@ Boney grendels
 	גרנדלים גרמיים
 Grouchy grendels
 	גרנדלים זועפים
+Usual in every kind
+	רגיל בכל הסוגים
 Usual in {1}
 	רגיל אצל {1}
 Never.
@@ -9904,10 +9974,10 @@ Selected creature only
 	רק היצור הנבחר
 Thought bubbles
 	בועות מחשבה
-Signs over hiveminds
-	סימנים מעל תודעות כוורת
-A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	תא של חלת דבש מעל ראשו של כל יצור שחולק תודעת כוורת, צבע לכל כוורת.\nהוא צומח כשמצטרפים, ומתבהר כשלקח עובר ביניהם.
+Signs over creatures
+	סימנים מעל יצורים
+Small signs over creatures' heads. Unticked, none are shown.
+	סימנים קטנים מעל הראשים של היצורים. כשלא מסומן, אף אחד מהם לא מוצג.
 The eye's lids:
 	עפעפי העין:
 Blink, droop when sleepy, close in sleep
@@ -10074,8 +10144,12 @@ Every frame
 	12 בשנייה
 Weather frame rate
 	קצב פריימים של מזג האוויר
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	כמה פעמים בשנייה הגשם, הברד, השלג, האבק והעננים זזים על המסך: בכל פריים שמצויר,\nאו בקפיצות, עם עצירות ביניהן, קרוב יותר לאופן שבו היצורים זזים.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	כמה פעמים בשנייה הגשם, הברד, השלג, האבק, העננים והריצוד של האוויר החם זזים על המסך: בכל פריים שמצויר,\nאו בקפיצות, עם עצירות ביניהן, קרוב יותר לאופן שבו היצורים זזים.
+Water light frame rate
+	קצב פריימים של האור במים
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	כמה פעמים בשנייה האור במים זז על המסך: בכל פריים שמצויר, או בקפיצות, עם עצירות ביניהן,\nקרוב יותר לאופן שבו היצורים זזים. לכל העולמות.
 Screen
 	מסך
 Smooth scrolling
@@ -10120,6 +10194,32 @@ Remember where kit windows were
 	זכירת מיקום חלונות הערכות
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	ערכות שנשארו מחוץ לחלון המשחק נפתחות שם שוב כש-Zeetures מופעל;\nכשלא מסומן, הן נפתחות בחלון המשחק.\nערכה על מסך שכבר לא מחובר תמיד חוזרת לחלון המשחק.
+Picture effects
+	אפקטים חזותיים
+Leaves turn in autumn
+	העלים מחליפים צבע בסתיו
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	העלים של אלביה נצבעים בזהב, בכתום ובחום-אדמדם בימים הראשונים של הסתיו, נשארים חומים כל החורף,\nומוריקים שוב בימים הראשונים של האביב. הדקלים נשארים ירוקים. לכל העולמות.
+Light in the water
+	אור במים
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	אור השמש משחק על קרקעית הים ויורד באלכסון מפני המים, בהיר למעלה וחלש יותר ככל שמעמיקים.\nהוא משתנה עם שעות היום: ורדרד מהמזרח בשחר, לבן בצהריים, ענברי מהמערב בדמדומים,\nוחלש וכסוף לאור הירח. עננים מסתירים את הקרניים, גשם מטפטף על פני המים, והרוח עושה את האור חסר מנוחה.\nלכל העולמות.
+Glow round bright things
+	זוהר סביב דברים מאירים
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	לבה, להבות ומנורות מפזרות מעט מהאור שלהן סביבן, בעיקר בחושך. לכל העולמות.
+Sharper when zoomed in
+	חד יותר בזום
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	ב-150%, ב-200% וב-300%, העולם מוגדל עם קצוות חדים יותר במקום טשטוש רך. לכל העולמות.
+Zeetures closed while starting these last time, so they have been left out.
+	Zeetures נסגר בזמן ההפעלה של אלה בפעם הקודמת, ולכן הם הושארו בחוץ.
+Try Again Next Time
+	ניסיון נוסף בפעם הבאה
+Turn On When Zeetures Next Starts
+	להדליק בהפעלה הבאה של Zeetures
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	הם מופעלים יחד עם Zeetures, בכרטיסי מסך שיכולים לצייר אותם (עם Vulkan, Direct3D 12 או Metal).
 Text labels under the buttons
 	תוויות טקסט מתחת ללחצנים
 Tips
@@ -11808,6 +11908,8 @@ go to nurse {1}
 	ללכת להיניק את {1}
 go where a quirk leads them
 	ללכת לאן שהשיגיון שלו מוביל
+go to do what they think changes the weather
+	ללכת לעשות את מה שלדעתו משנה את מזג האוויר
 go back to the water
 	לחזור למים
 go to something that eases pain
@@ -11822,6 +11924,10 @@ explore a room they have not been in
 	לחקור חדר שעוד לא ביקר בו
 do as they were told
 	לעשות מה שאמרו לו
+away from
+	מתרחק מפני
+shy of
+	נרתע מפני
 the scent of a female norn
 	הריח של נורן נקבה
 the scent of a male norn
@@ -11912,8 +12018,12 @@ standing up for the young
 	מגן על הצעירים
 standing up for {1}
 	מגן על {1}
+joining in with {1}
+	מצטרף אל {1}
 to nurse
 	כדי לינוק
+they think it will change the weather
+	הוא חושב שזה ישנה את מזג האוויר
 shade from the sun
 	צל מהשמש
 a quirk of theirs: {1}
@@ -12046,6 +12156,12 @@ tried {1} times; little to gain
 	{1}; דגדוגים על כך: {2}
 {1}; tickled for it {2} times
 	{1}; דגדוגים על כך: {2}
+they are outnumbered, and were hit back
+	הוא במיעוט, וחטף מכה בחזרה
+they are outnumbered
+	הוא במיעוט
+they have friends by them
+	יש לו חברים לידו
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	קיבל ממך סטירה לפני {1}, אבל הוא היה בין שני דברים, ולכן לא למד ממנה כלום.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12076,6 +12192,52 @@ Doing: {1}
 	עושה: {1}
 Doing: {1} (done; about to choose again)
 	עושה: {1} (סיים; עומד לבחור שוב)
+What changes the weather
+	מה משנה את מזג האוויר
+stop the rain
+	כדי שהגשם ייפסק
+make it rain
+	כדי שירד גשם
+end a storm
+	כדי שהסופה תיגמר
+bring a storm
+	כדי שתבוא סופה
+end a heatwave
+	כדי שגל החום ייגמר
+bring a heatwave
+	כדי שיבוא גל חום
+stop the snow
+	כדי שהשלג ייפסק
+make it snow
+	כדי שירד שלג
+To {1}: {2} the {3}.
+	{1}: {2} {3}.
+They wonder if it works.
+	הוא תוהה אם זה עובד.
+They think it works.
+	הוא חושב שזה עובד.
+They believe in it.
+	הוא מאמין בזה.
+They are certain of it.
+	הוא בטוח בזה.
+It has seemed to work once.
+	נראה שזה עבד פעם אחת.
+It has seemed to work twice.
+	נראה שזה עבד פעמיים.
+It has seemed to work {1} times.
+	נראה שזה עבד {1} פעמים.
+It has not worked for them yet.
+	זה עוד לא עבד לו.
+They have only seen others do it.
+	הוא רק ראה אחרים עושים את זה.
+Nobody else thinks so.
+	אף אחד אחר לא חושב כך.
+{1} other thinks so too.
+	עוד {1} חושב כך.
+{1} others think so too.
+	עוד {1} חושבים כך.
+This time they are leaving it out, to see.
+	הפעם הוא מוותר על זה, כדי לראות מה יקרה.
 They have not learned anything from experience yet.
 	עדיין לא למד כלום מניסיון.
 (by themselves)
@@ -12106,6 +12268,18 @@ raises {1} by {2#}%
 	מגביר {1} ב-{2}%
 changes nothing they can tell
 	לא משנה שום דבר שהוא מרגיש
+When outnumbered
+	כשהוא במיעוט
+When even
+	כשהכוחות שקולים
+With friends near
+	כשיש חברים בסביבה
+{1} (only seen in others):
+	{1} (רק ראה אצל אחרים):
+{1} ({2} time):
+	{1} (פעמים: {2}):
+{1} ({2} times):
+	{1} ({2} פעמים):
 Names in pink are creatures this creature knows one by one.
 	שמות בוורוד הם יצורים שהיצור הזה מכיר אחד אחד.
 No map to show here.

@@ -104,8 +104,12 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**平滑滚动**（文件 > 首选项 > 显示）：画面滑向地点和生物，而不是直接跳过去。
 **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
 	**生物帧率**（文件 > 首选项 > 显示）：生物在屏幕上多久动一次。“每秒5次（原版）”就是原版游戏的效果，从一个姿势跳到下一个姿势。高于它时，生物在姿势之间平滑移动，每秒绘制10、15（默认）、20、30或60次；世界中的其他物体每秒大约变化10次，所以帧率低一些会和它们更协调。所有品种都支持。
-**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
-	**天气帧率**（文件 > 首选项 > 显示）：雨、冰雹、雪、尘土和云在屏幕上多久动一次。“每一帧”（默认）按屏幕能达到的程度尽量平滑；每秒30、20、15、12或10次则让它们一步一步地移动，中间保持不动，更接近生物的动法。每个世界各自保存这个选择。
+**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen. Every frame is as smooth as the screen allows; 30 (the default), 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
+	**天气帧率**（文件 > 首选项 > 显示）：雨、冰雹、雪、尘土、云和热空气的晃动在屏幕上多久动一次。“每一帧”按屏幕能达到的程度尽量平滑；每秒30（默认）、20、15、12或10次则让它们一步一步地移动，中间保持不动，更接近生物的动法。每个世界各自保存这个选择。
+**Water light frame rate** (File > Preferences > Display): the same choices for the light that plays in the water (see [[Time, seasons, and weather]]). One choice for every world.
+	**水中光影帧率**（文件 > 首选项 > 显示）：水中摇曳的光（见[[Time, seasons, and weather|时间、季节和天气]]）也有同样的选项。所有世界共用一个选择。
+**Sharper when zoomed in** (File > Preferences > Display, under Picture effects): at 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur, on graphics cards that can do it.
+	**放大时更清晰**（文件 > 首选项 > 显示，在“画面效果”下）：在150%、200%和300%时，放大的世界边缘更锐利，而不是柔和模糊。需要显卡支持。
 **Tooltips for objects** (File > Preferences > Display): names whatever the hand rests on.
 	**显示物体说明**（文件 > 首选项 > 显示）：手停在什么东西上，就显示它的名称。
 
@@ -378,12 +382,12 @@ Preferences
 	首选项
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 	文件 > 首选项把设置集中在一个窗口里，分为九个部分。每项设置立即生效，并随正在玩的世界一起记住：每个世界保留自己的设置。新世界一开始全部使用默认设置，除非你按了窗口底部的**用于新世界**：那样新世界就会沿用当前世界的首选项（“使用默认设置”则改回游戏本来的默认值）。用基础世界创建的世界沿用该基础世界的首选项。无论哪种情况，“新建世界”窗口都可以改用别的设置。旁边的**复制到...**可以把当前世界的首选项给另一个世界，或给所有其他世界。**保存到文件...**把它们（包括按键）存成一个文件，你可以自己命名、放在任何地方（备份盘，或为每位玩家各存一个）；**从文件载入...**经询问后把它们应用到当前世界，然后世界保存并带着这些设置重新打开。只有启动时打开哪个世界、更新、词语是否在所有世界通用、色盲配色与标记，以及启动时的每日提示，是所有世界共用的。
-**Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-	**显示：**世界里的文字（见[[Words and languages|词语与语言]]）、生物帧率和天气帧率、平滑滚动、画面如何跟随生物（仅在接近边缘时移动，或让它保持在中央）、滚动条、色盲配色与标记（见[[Colour-blind colours and marks|色盲配色与标记]]）、物体说明、全屏、工具栏及其文字标签，以及启动时的每日提示。
+**Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, picture effects (see [[Time, seasons, and weather]]), colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+	**显示：**世界里的文字（见[[Words and languages|词语与语言]]）、生物帧率、天气帧率和水中光影帧率、平滑滚动、画面如何跟随生物（仅在接近边缘时移动，或让它保持在中央）、滚动条、画面效果（见[[Time, seasons, and weather|时间、季节和天气]]）、色盲配色与标记（见[[Colour-blind colours and marks|色盲配色与标记]]）、物体说明、全屏、工具栏及其文字标签，以及启动时的每日提示。
 **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 	**声音：**环境音乐、世界音效（机器、物体和生物发出的响动）和咿呀语（生物说话声）：分别设定是否播放以及音量。
-**Creatures:** speech and thought bubbles; the signs over those who share a hivemind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
-	**生物：**对话气泡和想法气泡；共享蜂巢思维的生物头上的标记；生物视角：眼睑（眨眼；不眨眼，只在困倦和睡觉时耷拉与合上；或一直睁着）、是否显示生物自己、它自己的气泡和标题中的名字，以及视角窗口的大小；头是否会转向手，新生儿是否颜色更鲜艳（默认开启，除非取消勾选：宝宝在长成儿童之前按两倍饱和度绘制），是否按颜色基因着色（默认开启，除非取消勾选；见[[Breeding and eggs|繁殖与蛋]]），宝宝是否会说出第一个词，以及还没学会的词是否说得有点走样（见[[Talking to creatures|与生物交谈]]）；还有词语是否会被忘记（见[[Learning to talk|学说话]]）。
+**Creatures:** speech and thought bubbles; the small signs over creatures' heads (each kind has a box of its own); the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+	**生物：**对话气泡和想法气泡；生物头顶的小标记（每种标记各有一个勾选框）；生物视角：眼睑（眨眼；不眨眼，只在困倦和睡觉时耷拉与合上；或一直睁着）、是否显示生物自己、它自己的气泡和标题中的名字，以及视角窗口的大小；头是否会转向手，新生儿是否颜色更鲜艳（默认开启，除非取消勾选：宝宝在长成儿童之前按两倍饱和度绘制），是否按颜色基因着色（默认开启，除非取消勾选；见[[Breeding and eggs|繁殖与蛋]]），宝宝是否会说出第一个词，以及还没学会的词是否说得有点走样（见[[Talking to creatures|与生物交谈]]）；还有词语是否会被忘记（见[[Learning to talk|学说话]]）。
 **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 	**词语：**生物学习、教学电脑显示的那些词语。见[[Words and languages|词语与语言]]。
 **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
@@ -832,8 +836,10 @@ Other signs
 	**表情：**生物会随着感受流露出愤怒、苦恼、满足等表情。少数附加品种，以及为初代游戏制作的品种，表情较少。
 **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
 	**打喷嚏和咳嗽：**生病了。见[[Illness and medicine]]。
-**A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hiveminds to hide them.
-	**头顶有蜂巢格子：**它们共享蜂巢思维，每个蜂巢有自己的颜色。生物加入时格子会长出来，彼此传递经验时会变亮。取消勾选文件 > 首选项 > 生物 > 蜂巢思维上方的标记，即可隐藏。
+**A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them (the box is there once a breed with a hivemind is installed, or a creature in the world has one).
+	**头顶有蜂巢格子：**它们共享蜂巢思维，每个蜂巢有自己的颜色。生物加入时格子会长出来，彼此传递经验时会变亮。取消勾选文件 > 首选项 > 生物 > 蜂巢思维，即可隐藏（安装了带蜂巢思维的品种，或世界里有生物拥有蜂巢思维时，才会出现这个选项）。
+**A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
+	**头顶有爱心：**它们刚刚交配过。爱心会迸成许多小爱心，三秒后消失。取消勾选文件 > 首选项 > 生物 > 交配爱心，即可隐藏；取消勾选“生物头顶的标记”，则隐藏所有这类标记。
 
 # What creatures need
 What creatures need
@@ -934,6 +940,18 @@ Learning
 	**凭本能。**基因给出粗略的最初猜测，经验会将其推翻。
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**靠果实。**生物能学会火山的果实可以缓解疼痛，而腐烂的果实会伤身。
+Ideas about the weather
+	关于天气的想法
+A creature caught in rain, a storm, a heatwave, or snow feels worse for it, and better when it ends. Now and then, one of them puts that down to whatever they happened to be doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and next time the weather turns they go and do it again. Nothing they do changes the weather.
+	生物遇上雨、风暴、热浪或雪时会不好受，天气过去后就会好转。偶尔，有的生物会把这归功于自己之前碰巧在做的事：它推了一下玩具，雨就停了。看起来越灵验，它就越确信，下次变天时还会再去做一遍。其实它们做什么都改变不了天气。
+**Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+	**怀疑：**每次不灵验，它们就少信一点。好奇的生物有时会故意不做，看看会怎样。
+**Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+	**其他生物：**旁观的生物可能会自己试试，一起这么做的生物也会越来越喜欢彼此。所以一个家族，甚至整个群体，都可能养成同一个习惯，也可能谁都没有。
+**Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
+	**谁容易相信：**胆小的和迷信的最容易相信。这也写在基因里，就是“相信兆头”这种习性。
+What an idea is about is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	这些想法和什么有关，每个世界都不一样。[[Mind Kit|心智套件]]的“所学”页面会列出一只生物相信什么，以及有多确信。
 Remembering places
 	记住地点
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -1250,6 +1268,20 @@ Two who dislike or fear one another do not conceive; a liked partner makes it li
 	互相讨厌或害怕的两只生物不会怀孕；喜欢对方则更容易怀孕。
 Those raised together as children are less drawn to each other later.
 	儿童期一起长大的生物，日后彼此的吸引力较低。
+Company, good and bad
+	好相处的与合不来的
+**Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+	**拥挤：**朋友带来的拥挤感只有陌生者的一半，讨厌或害怕的对象则是两倍。孤单正好相反：朋友的陪伴最能缓解，敌人的陪伴几乎没有用。
+**Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+	**动手还是走开：**讨厌的对象在近旁时，脾气火爆、大胆的更可能动手，胆小、性情平和的更可能离开。
+**Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+	**站在哪一边：**生物会留意谁有朋友在附近，也会从中学习：有朋友在旁时什么事顺利，寡不敌众时什么事会糟糕。朋友打了谁，它可能会上前助阵，除非它喜欢挨打的那只。身边没有朋友的生物更容易被欺负。
+**Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+	**和好：**两只生物在彼此附近相安无事地待着，讨厌的感觉会慢慢消退，除非其中一只记仇。
+Friends of another kind
+	其他种族的朋友
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
+	诺恩、格伦德尔和艾丁可以彼此成为朋友，只是需要更久。和平共处能让它们亲近到一定程度，合群的生物，以及基因里“接纳其他种族”这种习性较强的生物，会更快一些。要真正成为朋友，它们还得善待彼此。
 Kindness
 	善意
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
@@ -1264,6 +1296,8 @@ They let go at the edge of danger, when they come apart, and once they have arri
 	到了危险边缘、走散了，或到达目的地后，它们就会松手。
 Babies are led, but lead nobody.
 	宝宝会被牵着走，但不会牵别人。
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
+	一对伴侣亲吻时会牵起手，之后还会牵上一小会儿，感情越深牵得越久。
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 	要停止牵手，请在文件 > 首选项 > 世界中取消勾选“生物会牵手”。
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
@@ -1764,14 +1798,16 @@ A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms,
 	新世界从春季开始。户外光照随昼夜变化，有灯照明的房间、洞穴和建筑保持自己的光照。
 After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go. To have none of these lights, untick **Lights after dark** in File > Preferences > World, under Weather (each world keeps its own choice).
 	天黑后，有些东西会自己发光：发光虫、神庙的火盆、实验室水池上方闪烁的灯、喷发时的火山火焰、传送时的传送器、水母和洞穴真菌的蘑菇。被雷击后发光的生物走到哪里都照亮周围的黑暗。如果不想要这些光，请在文件 > 首选项 > 世界的“天气”下取消勾选**天黑后亮灯**（每个世界分别保存自己的选择）。
+On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
+	在能绘制这些效果的显卡上，阳光还会在海床上摇曳：黎明时从东边斜射，呈玫瑰色；正午时近乎直射，呈白色；黄昏时从西边照来，呈琥珀色；月光下则是淡淡的银色。天气也会影响它：云遮住光束，雨在水面打出圈圈涟漪，雷暴或风暴让光影晃动不安，雾和雪让它变淡变慢，冰几乎让它静止，热浪让它明亮而慵懒。熔岩、火焰和灯会向四周散出柔和的光晕。这些效果和秋叶变色，都可以在文件 > 首选项 > 显示的**画面效果**下分别勾选。
 What the seasons do
 	季节的影响
 **Spring** is the breeding season, and bushes blossom.
 	**春季**是繁殖季节，灌木开花。
 **Summer** is for play: creatures explore more, the young most of all.
 	**夏季**适合玩耍：生物探索得更多，年幼的尤其如此。
-**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten.
-	**秋季**带来最好的收成。生物感觉比实际更饿，会长胖。
+**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten. The leaves turn gold, orange, and russet over its first days, and stay brown until spring.
+	**秋季**带来最好的收成。生物感觉比实际更饿，会长胖。树叶在入秋头几天变成金色、橙色和赤褐色，之后一直是棕色，直到春天。
 **Winter** makes them sleepier and lonelier. They breed less, save their strength, and keep warm in company.
 	**冬季**让它们更困、更孤单。它们较少繁殖，节省体力，靠彼此陪伴取暖。
 Each effect is stronger or weaker with the creature's own inherited rhythm and their age: breeding matters to the grown, company to the young and old, rest to the old, and play to the young.
@@ -1982,8 +2018,8 @@ A rule begins with who it is for:
 	**others：**任何不属于该品种的生物。仅用于品种工坊。
 **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
 	**any, norn, grendel, ettin：**任何生物，或该种族的一只。某一类格伦德尔写作grendel.bulbous、grendel.boney或grendel.grouchy。
-**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
-	**any.**后接一种习性（如any.egg-thief）：基因里带有该习性的生物，不论种族（见[[Grendel and ettin personalities]]）。习性在每只身上有多强，规则就有多强。习性有：lair-by-day、night-prowler、ettin-bully、egg-thief、lair-by-night、pack、hunter、crowd-wary、egg-guard、scavenger、food-thief、loner、ettin-company、hoarder、egg-keeper、feeder、norn-company、crowd-leaver和grendel-shy。
+**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
+	**any.**后接一种习性（如any.egg-thief）：基因里带有该习性的生物，不论种族（见[[Grendel and ettin personalities]]）。习性在每只身上有多强，规则就有多强。习性有：lair-by-day、night-prowler、ettin-bully、egg-thief、lair-by-night、pack、hunter、crowd-wary、egg-guard、scavenger、food-thief、loner、ettin-company、hoarder、egg-keeper、feeder、norn-company、crowd-leaver、grendel-shy、machine-minder、company-sense、sign-sense和open-kinds。
 **:female** or **:male** after it: that sex alone, as in breed:female.
 	**:female**或**:male**写在后面：只针对该性别，如breed:female。
 **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
@@ -2568,6 +2604,10 @@ Learned
 	所学
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 	它尝试过的一切，按种类排列：它对每个动作的预期，与该动作通常结果的对比。绿色较好，红色较差；圆点越大，做得越多。食物、水果和饮料排在最前，然后是它打交道最多的种类；向下滚动查看其余。末尾的粉色名字是它逐个认识的生物。圆点外的圆环是你自己的影响：为此给它挠过痒是绿色，拍打过它是红色。
+Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
+	把指针停在圆点上可以看到更多：它会缓解或增加哪些需求；如果这只生物学到过，还会显示它在寡不敌众时、势均力敌时和有朋友在旁时，分别预期会有什么结果。
+Above the table, for a creature with ideas about the weather, is **What changes the weather**: what they believe does it, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	如果生物对天气有自己的想法，表格上方会显示**什么能改变天气**：它相信什么能改变天气、有多确信，以及还有多少生物也这么想。见[[How creatures learn and choose|生物如何学习和选择]]。
 Genes
 	基因
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].

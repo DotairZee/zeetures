@@ -107,6 +107,17 @@ Researched on 2026-11-11 for bonds between creatures (familiarity, liking, fear,
 - Roberts, S. G. B., & Dunbar, R. I. M. (2011). Communication in social networks: effects of kinship, network size, and emotional closeness. *Personal Relationships.* [Record](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_887497992) Informed: bonds fading after long apart, slowest for mates.
 - How other games keep relationships, consulted for design: The Sims 2 [StrategyWiki](https://strategywiki.org/wiki/The_Sims_2/Social_Interactions), RimWorld, Dwarf Fortress [wiki](https://dwarffortresswiki.org/index.php/Friend), and the Creatures series' own brain [Alan Zucconi](https://www.alanzucconi.com/2020/07/27/the-ai-of-creatures/). Informed: two speeds of feeling (recent, and the slow "affinity" meter), and one-sided friendships and grudges.
 
+## Groups, and ideas about the weather
+
+Researched on 2027-01-01. Entries were read from abstracts and summaries. How strong each effect is here is a design choice, tried in test worlds.
+
+- McComb, K., Packer, C., & Pusey, A. (1994). Roaring and numerical assessment in contests between groups of female lions, *Panthera leo*. *Animal Behaviour, 47*(2), 379-387. [Link](https://doi.org/10.1006/anbe.1994.1052) Informed: creatures heeding who has more friends near before they hit, and walking away when outnumbered.
+- Pettigrew, T. F., & Tropp, L. R. (2006). A meta-analytic test of intergroup contact theory. *Journal of Personality and Social Psychology, 90*(5), 751-783. [Link](https://doi.org/10.1037/0022-3514.90.5.751) Informed: norns, grendels, and ettins slowly growing fond of one another through time together in peace.
+  - Since then: Paluck, E. L., Green, S. A., & Green, D. P. (2019). The contact hypothesis re-evaluated. *Behavioural Public Policy, 3*(2), 129-158. [Link](https://doi.org/10.1017/bpp.2018.25) The evidence is thinner than it looked; here time together only goes part of the way.
+- Skinner, B. F. (1948). "Superstition" in the pigeon. *Journal of Experimental Psychology, 38*(2), 168-172. [Text](https://psychclassics.yorku.ca/Skinner/Pigeon/) Informed: a creature giving the credit for better weather to whatever it was doing just before.
+  - Since then: later work (Staddon and Simmelhag, 1971) put most of what the pigeons did down to the expectation of food. Creatures here do what the older account describes.
+- Foster, K. R., & Kokko, H. (2009). The evolution of superstitious and superstition-like behaviour. *Proceedings of the Royal Society B, 276*(1654), 31-37. [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC2615824) Informed: wrong ideas as the price of a mind that is quick to learn causes, and the readiness for them as an inherited way.
+
 ## Comfort objects
 
 Researched on 2026-11-30 and built on 2026-12-02, after a player asked whether any items take away fear: a familiar toy calms a frightened creature a little, and creatures learn to reach for it when afraid. The details of each entry were checked against the publishers' records (Crossref) on 2026-12-02; the findings were read from secondary accounts, not the full papers.
