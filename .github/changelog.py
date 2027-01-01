@@ -1070,6 +1070,21 @@ VERSIONS = [
      "colours and marks, in Preferences > Display, an idea from late. Also "
      "new: snow white patches on piebald creatures, five achievements, and a "
      "submarine that waits for the airlock's sea door to open."),
+    ("0.112.0", "958dbed0",
+     "Albia has never looked like this: snow settles on ledges, roofs, "
+     "ropes, and branches, leaves turn in autumn, sunlight plays through the "
+     "seas, lava and lamps glow, and zooming in is sharper (each has a box "
+     "in Preferences > Display). Creatures have a richer social life, too. "
+     "Friends crowd them less than strangers, they can take sides in a "
+     "fight, and norns, grendels, and ettins who live together in peace may "
+     "slowly grow fond of each other. They can also become superstitious: if "
+     "food turns up just as one of them pushes a toy, they may decide that "
+     "the toy did it, and others may copy them. The Mind Kit lists what they "
+     "believe. Mates hold hands and share a heart, and every sign over "
+     "creatures' heads can be turned off in Preferences. Also new: eight "
+     "achievements, clips of up to two minutes, and the missing word for "
+     "\"message\" in Spanish, German, and Italian. Thank you for the ideas on "
+     "Discord that started much of this!"),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
@@ -1101,6 +1116,10 @@ def commits():
         # (one word, the owner, 2027-01-01; older commits have it as two)
         subject, body = (re.sub(r"([Hh])ive[ -][Mm]ind", r"\1ivemind", t) for t in (subject, body))
         subject = subject.replace(" (a test, not for release yet)", "")  # (kept apart until the owner had tried them)
+        # (the shaders began as a trial, and shipped in 0.112.0)
+        if subject.startswith("Shader trial: "):
+            subject = subject[len("Shader trial: "):].replace(" (off by default, not for release)", "")
+            subject = subject[0].upper() + subject[1:]
         result.append((h, date, subject, body))
     return result
 
