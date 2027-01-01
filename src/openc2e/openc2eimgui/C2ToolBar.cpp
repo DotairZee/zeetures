@@ -27,8 +27,7 @@
 #include "creatures/KindSounds.h"
 #include "creatures/Nursing.h"
 #include "creatures/Flight.h"
-#include "creatures/HeartSign.h"
-#include "creatures/HiveSign.h"
+#include "creatures/HeadSigns.h"
 #include "creatures/HandHolding.h"
 #include "creatures/Hopping.h"
 #include "creatures/NewVerbs.h"
@@ -3239,26 +3238,24 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
 			}
-			// (HiveSign.h, HeartSign.h; owner, 2026-12-24: on by default;
-			// 2027-01-01: one switch for all such signs, and one for each)
+			// (HeadSigns.h: one box for all such signs, and one for each; owner, 2027-01-01)
 			{
-				bool all = Thoughts::signsOn();
+				bool all = HeadSigns::on();
 				if (ImGui::Checkbox("Signs over creatures", &all))
-					Thoughts::setSignsOn(all);
+					HeadSigns::setOn(all);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Small signs over creatures' heads. Unticked, none of those below are shown.");
+					ImGuiUtils::SetTooltip("Small signs over creatures' heads. Unticked, none are shown.");
 				ImGui::BeginDisabled(!all);
 				ImGui::Indent();
-				bool signs = HiveSign::on();
-				if (ImGui::Checkbox("Hiveminds", &signs))
-					HiveSign::setOn(signs);
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.");
-				bool hearts = HeartSign::on();
-				if (ImGui::Checkbox("Mating hearts", &hearts))
-					HeartSign::setOn(hearts);
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.");
+				for (auto& k : HeadSigns::kinds()) {
+					if (k.offered && !k.offered())
+						continue;
+					bool on = k.on();
+					if (ImGui::Checkbox(k.label, &on))
+						k.setOn(on);
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("%s", k.tip);
+				}
 				ImGui::Unindent();
 				ImGui::EndDisabled();
 			}
@@ -3689,7 +3686,7 @@ static void DrawPreferences() {
 						ImGuiUtils::SetTooltip("%s", tip);
 				};
 				effect("Leaves turn in autumn", PictureEffects::LEAVES,
-					"The leaves of Albia turn gold, orange, and russet over the autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.");
+					"The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.");
 				effect("Light in the water", PictureEffects::WATER,
 					"Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.");
 				effect("Glow round bright things", PictureEffects::GLOW,

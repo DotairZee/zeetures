@@ -19,8 +19,8 @@
 #include "common/io/SpanReader.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/HeadSigns.h"
 #include "creatures/HeartSign.h"
-#include "creatures/HiveSign.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/pngImage.h"
@@ -243,18 +243,6 @@ void setMode(Mode m) {
 	writePlayerSetting("thought-bubbles", std::to_string((int)m));
 }
 
-static int s_signs = -1;
-bool signsOn() {
-	if (s_signs < 0)
-		s_signs = readPlayerSetting("creature-signs") == "0" ? 0 : 1;
-	return s_signs == 1;
-}
-
-void setSignsOn(bool on) {
-	s_signs = on ? 1 : 0;
-	writePlayerSetting("creature-signs", on ? "1" : "0");
-}
-
 static void show(Agent* creature, const std::vector<std::string>& items, const std::string& key, bool dream, bool nightmare);
 
 void think(Agent* creature, const std::vector<std::string>& items, const std::string& key) {
@@ -388,16 +376,19 @@ static void drawStates(RenderTarget* surface, int adjustx, int adjusty, int wrap
 }
 
 // The heart over two that have just mated (HeartSign.h), and else the cell
-// over the head of a hivemind's member (HiveSign.h): clear of the
+// over the head: a small sign of something (HeadSigns.h): clear of the
 // selected one's halo, a sleeper's Zs and the stars of one out cold.
-static void drawSigns(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip, Agent* only, bool hearts) {
-	if (!signsOn())
+static void drawSigns(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip, Agent* only, bool overBubbles) {
+	if (!HeadSigns::on())
 		return;
 	for (Agent* a : world.creaturesNow()) {
 		std::shared_ptr<creaturesImage> picture;
 		unsigned int frame = 0;
 		float up = 0;
-		if (!a || a->isDying() || (only && a != only) || a == skip || (HeartSign::shown(a, picture, frame) != hearts) || (!hearts && !HiveSign::shown(a, picture, frame, up)) || Bubble::hiddenRider(a))
+		if (!a || a->isDying() || (only && a != only) || a == skip)
+			continue;
+		const HeadSigns::Kind* kind = HeadSigns::over(a, picture, frame, up);
+		if (!kind || kind->overBubbles != overBubbles || Bubble::hiddenRider(a))
 			continue;
 		auto* sc = dynamic_cast<SkeletalCreature*>(a);
 		auto* oc = sc ? dynamic_cast<oldCreature*>(sc->getCreature()) : nullptr;

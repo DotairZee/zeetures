@@ -880,7 +880,7 @@ void BeliefsPart(const MindView& v, const Agent* self) {
 				others += o.sky == b->sky && o.comes == b->comes && o.category == b->category && o.decision == b->decision && o.strength >= 0.25f;
 		}
 		static const char* const does[][2] = {{"stop the rain", "make it rain"}, {"end a storm", "bring a storm"}, {"end a heatwave", "bring a heatwave"}, {"stop the snow", "make it snow"}};
-		std::string s = fmt::format("To {}: {} {}. ", does[std::clamp(b->sky, 0, 3)][b->comes], verb(b->decision), thing(b->category));
+		std::string s = fmt::format("To {}: {} the {}. ", does[std::clamp(b->sky, 0, 3)][b->comes], verb(b->decision), thing(b->category));
 		s += b->strength < 0.25f ? "They wonder if it works." : b->strength < 0.5f ? "They think it works." : b->strength < 0.8f ? "They believe in it." : "They are certain of it.";
 		if (b->worked > 0)
 			s += b->worked == 1 ? " It has seemed to work once." : b->worked == 2 ? " It has seemed to work twice." : fmt::format(" It has seemed to work {} times.", b->worked);

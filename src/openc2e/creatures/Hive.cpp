@@ -22,6 +22,7 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/Experiments.h"
+#include "creatures/HeadSigns.h"
 #include "creatures/HeartSign.h"
 #include "creatures/HiveSign.h"
 #include "creatures/Pheromones.h"
@@ -170,6 +171,7 @@ void reset() {
 	s_membersKnown = false;
 	HiveSign::reset();
 	HeartSign::reset();
+	HeadSigns::reset();
 }
 
 void tick() {

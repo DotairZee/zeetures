@@ -25,6 +25,10 @@ namespace HiveSign {
 
 bool on(); // Preferences: "Hiveminds", under "Signs over creatures" (on by default)
 void setOn(bool on);
+// whether that box is there: an installed breed has the hivemind (in what its
+// founders are born with, its rules, or its genome, as the Hivemind Ettins do),
+// or someone in this world is in a hive (owner, 2027-01-01)
+bool offered();
 
 void tick(); // each world tick: who is in which hive
 void reset(); // at each world load

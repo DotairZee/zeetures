@@ -17,21 +17,31 @@
 #include "World.h"
 #include "common/creaturesImage.h"
 #include "creatures/Achievements.h"
+#include "creatures/BreedSlots.h"
+#include "creatures/BreedTraits.h"
 #include "creatures/Collective.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureSpeech.h" // readPlayerSetting
 #include "creatures/Experiments.h"
 #include "creatures/HiveQueen.h"
 #include "creatures/Pheromones.h"
+#include "creatures/RuleText.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 #include "imageManager.h"
+#include "openc2eimgui/Breeds.h"
+#include "PathResolver.h"
+#include "common/io/SpanReader.h"
+#include "fileformats/genomeFile.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <fstream>
+#include <iterator>
 #include <map>
+#include <span>
 #include <vector>
 
 namespace HiveSign {
@@ -144,6 +154,48 @@ bool on() {
 void setOn(bool o) {
 	s_on = o ? 1 : 0;
 	writePlayerSetting("hive-signs", o ? "1" : "0");
+}
+
+static bool breedHasIt(const Openc2eImgui::BreedInfo& b) {
+	if (const BreedTraits::Traits* t = BreedTraits::of(b.species, b.slot)) {
+		if (std::any_of(t->gifts.begin(), t->gifts.end(), [](const auto& g) { return g.key == "recipe:hive"; }))
+			return true;
+		if (t->rules.find("hive") != std::string::npos) {
+			// (with the Breed Builder's own word for its breed)
+			RuleText::Options o;
+			o.scentKnown = [](const std::string&) { return true; };
+			o.extraWho = RuleText::breedWords("breed");
+			const auto p = RuleText::parse(t->rules, o);
+			if (std::any_of(p.rules.begin(), p.rules.end(), [](const auto& r) { return r.kind == RuleText::Rule::Hive; }))
+				return true;
+		}
+	}
+	if (b.genome.empty())
+		return false;
+	try {
+		std::ifstream in(Openc2eImgui::BreedDataSubdir(getUserDataDir(), "Genetics") / b.genome, std::ios::binary);
+		if (!in)
+			return false;
+		const std::vector<uint8_t> data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		SpanReader r(std::span<const uint8_t>(data.data(), data.size()));
+		genomeFile g;
+		r >> g;
+		return HiveQueen::genesOf(g);
+	} catch (...) { // (not a genome after all)
+		return false;
+	}
+}
+
+bool offered() {
+	if (!s_signs.empty())
+		return true;
+	static unsigned seen = 0;
+	static int breeds = -1;
+	if (breedFilesChangedSince(seen) || breeds < 0) {
+		const auto& all = Openc2eImgui::KnownBreeds();
+		breeds = std::any_of(all.begin(), all.end(), breedHasIt) ? 1 : 0;
+	}
+	return breeds == 1;
 }
 
 int growth(float age) {
