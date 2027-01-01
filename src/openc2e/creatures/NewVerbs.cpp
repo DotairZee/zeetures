@@ -56,6 +56,9 @@ void fill(std::vector<std::string>& words, const std::string& language) {
 		words[FLY] = w.first;
 	if (blank(words[SWIM]))
 		words[SWIM] = w.second;
+	static const std::map<std::string, const char*> message = {{"de", "Nachricht"}, {"it", "messaggio"}, {"es", "mensaje"}};
+	if (auto m = message.find(language); m != message.end() && words.size() > (size_t)MESSAGE && blank(words[MESSAGE]))
+		words[MESSAGE] = m->second;
 }
 
 void syncComputers() {
