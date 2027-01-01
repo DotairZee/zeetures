@@ -23,9 +23,11 @@
 #include "PathResolver.h"
 #include "PointerAgent.h"
 #include "SimpleAgent.h"
+#include "UiLanguage.h"
 #include "Vehicle.h"
 #include "World.h"
 #include "WorldSave.h"
+#include "common/Ascii.h"
 #include "common/Random.h"
 #include "creatures/Achievements.h"
 #include "creatures/Breeding.h"
@@ -84,9 +86,10 @@ std::string rest(std::istringstream& l) {
 	return r;
 }
 
-// "NAME<tab>RECORD<tab>POCKET<tab>CAME", each escaped
+// "NAME<tab>RECORD<tab>POCKET<tab>CAME", each escaped, and "<tab>X<tab>Y" if
+// it was left somewhere
 std::string line(const Item& i) {
-	return fmt::format("{}\t{}\t{}\t{}", escaped(i.name), escaped(i.record), escaped(i.pocket), i.came);
+	return fmt::format("{}\t{}\t{}\t{}", escaped(i.name), escaped(i.record), escaped(i.pocket), i.came) + (i.placed ? fmt::format("\t{:.0f}\t{:.0f}", i.x, i.y) : "");
 }
 bool fromLine(const std::string& t, Item& i) {
 	std::vector<std::string> f;
@@ -100,11 +103,22 @@ bool fromLine(const std::string& t, Item& i) {
 		i.pocket = plain(f[2]);
 	if (f.size() > 3)
 		i.came = (unsigned int)std::strtoul(f[3].c_str(), nullptr, 10);
+	if (f.size() > 5) {
+		i.x = (float)std::atoi(f[4].c_str());
+		i.y = (float)std::atoi(f[5].c_str());
+		i.placed = true;
+	}
 	return !i.pics.empty();
 }
 
 bool isPocket(const std::string& name) {
 	return std::find(s_pockets.begin(), s_pockets.end(), name) != s_pockets.end();
+}
+
+// left nowhere yet in the bag's space
+void nowhere(Item& i) {
+	i.placed = false;
+	i.x = i.y = 0;
 }
 
 // new in the bag
@@ -122,6 +136,7 @@ std::string trimmed(const std::string& t) {
 // under a new name
 bool copyOf(const Item& i, Item& copy, std::string& why) {
 	copy = i;
+	copy.placed = false;
 	if (!i.egg || i.genome.empty())
 		return true;
 	const std::string name = copyGenome(i.genome);
@@ -131,6 +146,7 @@ bool copyOf(const Item& i, Item& copy, std::string& why) {
 	}
 	copy = read(i.name, renamed(i.record, i.genome, name));
 	copy.pocket = i.pocket;
+	copy.x = i.x, copy.y = i.y;
 	return true;
 }
 
@@ -303,6 +319,28 @@ void toPocket(const std::vector<size_t>& which, const std::string& pocket) {
 		Achievements::note("a_place_for_everything");
 }
 
+void leave(size_t i, float x, float y) {
+	if (i < s_items.size())
+		s_items[i].x = std::round(x), s_items[i].y = std::round(y), s_items[i].placed = true;
+}
+
+Box freeSpot(const std::vector<Box>& taken, Box wanted) {
+	const float x = wanted.x, y = wanted.y;
+	for (float r = 0; r < 6000; r += 16) {
+		const int n = std::max(1, (int)(r * 6.2832f / 32));
+		for (int k = 0; k < n; k++) {
+			const float t = 6.2832f * (float)k / (float)n;
+			wanted.x = std::round(x + std::cos(t) * r), wanted.y = std::round(y + std::sin(t) * r);
+			if (std::none_of(taken.begin(), taken.end(), [&](const Box& b) {
+					return std::fabs(b.x - wanted.x) < (b.w + wanted.w) / 2 && std::fabs(b.y - wanted.y) < (b.h + wanted.h) / 2;
+				}))
+				return wanted;
+		}
+	}
+	wanted.x = x, wanted.y = y;
+	return wanted;
+}
+
 void arrange(const std::vector<size_t>& order, std::vector<size_t>& keep, size_t& one) {
 	std::vector<size_t> all; // (what was where)
 	for (size_t i : order)
@@ -356,11 +394,41 @@ std::string refusal(Agent* a) {
 	return "";
 }
 
+std::string evenCapitals(const std::string& name) {
+	auto upper = [](char c) { return c >= 'A' && c <= 'Z'; };
+	auto lower = [](char c) { return c >= 'a' && c <= 'z'; };
+	static const std::set<std::string> proper = {"christmas", "claus", "easter", "halloween", "hanukkah", "santa", "valentine", "valentines"};
+	const bool shouted = std::none_of(name.begin(), name.end(), lower) && std::count_if(name.begin(), name.end(), upper) > 4;
+	std::string out;
+	bool first = true; // (of the name, or after a full stop or the like)
+	for (size_t i = 0; i < name.size();) {
+		const size_t end = std::min(name.find_first_of(" -", i), name.size());
+		std::string w = name.substr(i, end - i);
+		const bool word = w.size() > 1 && upper(w[0]) && std::none_of(w.begin(), w.end(), [](char c) { return c >= '0' && c <= '9'; }) &&
+						  (shouted || std::none_of(w.begin() + 1, w.end(), upper));
+		if (word) {
+			const std::string low = to_ascii_lowercase(w);
+			w = low;
+			if (first || proper.count(low.substr(0, low.find('\''))))
+				w[0] = (char)(w[0] - 'a' + 'A');
+		} else if (first && !w.empty() && lower(w[0]) && std::none_of(w.begin(), w.end(), upper))
+			w[0] = (char)(w[0] - 'a' + 'A');
+		if (!w.empty())
+			first = w.back() == ':' || w.back() == '.' || w.back() == '!' || w.back() == '?';
+		out += w;
+		if (end < name.size())
+			out += name[end];
+		i = end + 1;
+	}
+	return out;
+}
+
 bool put(Agent* a, const std::string& name, std::string& why, const std::string& pocket) {
 	why = refusal(a);
 	if (!why.empty())
 		return false;
-	Item i = read(name, WorldSave::objectRecord(a));
+	// (German's nouns all have capitals)
+	Item i = read(UiLanguage::current() == "de" ? name : evenCapitals(name), WorldSave::objectRecord(a));
 	if (i.pics.empty()) {
 		why = "That can't go in the bag.";
 		return false;
@@ -433,6 +501,7 @@ bool sibling(size_t i, std::string& why) {
 			bare += l + "\n";
 	Item child = read(egg.name, renamed(bare, egg.genome, name) + WorldSave::unbornLines(name));
 	child.pocket = egg.pocket;
+	child.x = egg.x, child.y = egg.y;
 	s_items.insert(s_items.begin() + (long)i + 1, arrived(child));
 	return true;
 }
@@ -462,6 +531,7 @@ bool pack(const std::string& name, const std::vector<size_t>& which, std::string
 		if (!copyOf(s_items[i], copy, why))
 			return false;
 		copy.pocket.clear();
+		nowhere(copy);
 		s.items.push_back(copy);
 	}
 	if (s.items.empty()) {
@@ -543,6 +613,7 @@ void takeDeliveries() {
 			if (fromLine(rest(w), i)) {
 				if (std::string why; !i.pocket.empty() && !isPocket(i.pocket))
 					addPocket(i.pocket, why);
+				nowhere(i);
 				s_items.push_back(arrived(i));
 				s_delivered++;
 			}

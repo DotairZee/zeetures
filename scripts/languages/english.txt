@@ -796,6 +796,8 @@ Bigger on the Inside
 Have twenty things in the Bag of Holding at once.
 A Place for Everything
 Have things in three pockets of the Bag of Holding.
+Common Threads
+In the Bag of Holding's Space view, click a thing with five others like it.
 Seeing Double
 Copy an egg in the Bag of Holding.
 Forwarding Address
@@ -2489,6 +2491,7 @@ Cancel
 
 # src/openc2e/openc2eimgui/BagKit.cpp
 Small tiles
+Space
 My own order
 Name
 Most of
@@ -2496,9 +2499,48 @@ Nothing
 Pocket
 Kind
 Add-on
+Anything
+What it does
+Parents
 Its parents aren't known here.
 The only parent is {1}.
 The parents are {1} and {2}.
+Same parents
+The same
+Bug
+Also a bug
+Critter
+Also a critter
+Dispenser
+Also a dispenser
+Drink
+Also a drink
+Egg
+Also an egg
+Also food
+Fruit
+Also a fruit
+Harmful bug
+Also a harmful bug
+Harmful critter
+Also a harmful critter
+Harmful plant
+Also a harmful plant
+Implement
+Also an implement
+Machine
+Also a machine
+Also medicine
+Plant
+Also a plant
+Seed
+Also a seed
+Toy
+Also a toy
+The same kind
+Also poisonous
+Also eases {1}
+Alike by:
 Group by:
 Search the bag...
 One thing poured out.
@@ -2507,6 +2549,7 @@ Here, in the middle of the view
 At a place of yours
 Sent. It will be in the bag in {1} when you next open that world.
 You have no other world yet.
+Take out
 Pour it out
 Send it to a world
 Pack it as a set
@@ -2521,13 +2564,19 @@ Something came from another world.
 {1} things came from another world.
 Click in the bag to put in what the hand holds.
 Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
 Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+Gather these
+Put them back
+Bring the things like the chosen one round it
+Back to where they were
+Show everything
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
 Loose in the bag
 Creatures 2 and Zeetures
 Empty. Drag things onto its name.
 Nothing in the bag is like that.
 {1} is in the bag.
-Take out
 Twin
 Duplicate
 A twin's egg: the same genes, but a creature of their own.
@@ -2799,7 +2848,6 @@ Females are the same, until you change something with Female on.
 Make a new breed: Project > New breed, with a name and a species. Each breed is a project of its own, saved as you go.
 Rules
 Colour
-Egg
 Voice
 Description
 Breed Builder   -   {1} (project)
@@ -3631,7 +3679,6 @@ Organs
 Only those changed
 {1} genes, {2#} shown
 No.
-What it does
 In
 Changed by
 taken out
@@ -5003,7 +5050,6 @@ Zoom: the size of the view (also Ctrl+wheel; Ctrl+0 for actual size)
 Speed:
 Game speed: how fast the world runs (1x is normal, up to 10x).
 The world is busy and is running at about {1#}x.
-Space
 Tab
 Insert
 Home
@@ -5648,10 +5694,6 @@ one creature
 medicine or the immune system
 a need (eased or raised)
 body chemistry
-Harmful plant
-Harmful bug
-Harmful critter
-Dispenser
 Media box
 Something
 To {1}
@@ -6439,7 +6481,6 @@ Illnesses their antibodies keep off for now
 Gen.
 Generation
 Generations back to the first creatures (0: no parents)
-Parents
 Their mother and father
 Children
 How many children they have had

@@ -181,6 +181,7 @@ const std::vector<Def>& table() {
 		// the Bag of Holding (Bag.h; late's idea, 2027-01-01)
 		{"bigger_on_the_inside", KITS, "Bigger on the Inside", "Have twenty things in the Bag of Holding at once.", "", false, NO, 1, 2},
 		{"a_place_for_everything", KITS, "A Place for Everything", "Have things in three pockets of the Bag of Holding.", "", false, NO, 1, 1},
+		{"common_threads", KITS, "Common Threads", "In the Bag of Holding's Space view, click a thing with five others like it.", "", false, NO, 1, 1},
 		{"seeing_double", KITS, "Seeing Double", "Copy an egg in the Bag of Holding.", "", false, NO, 1, 1},
 		{"forwarding_address", KITS, "Forwarding Address", "Send something to another world from the Bag of Holding.", "", false, NO, 1, 2},
 		{"lab_wakes", KITS, "The Lab Wakes", "Unlock the Cryolab.", "", false, NO, 1, 4},

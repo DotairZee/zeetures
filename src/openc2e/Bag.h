@@ -61,6 +61,11 @@ struct Item {
 	std::string record; // WorldSave::objectRecord
 	std::string pocket; // the pocket it is in; "" loose
 	unsigned int came = 0; // the newer, the higher
+	// Where the player left it in the bag's space (the window's Space view):
+	// its middle, in pixels of its picture. Not placed: nowhere yet, or near
+	// x, y if they are not 0 (a copy, beside what it is a copy of).
+	bool placed = false;
+	float x = 0, y = 0;
 	// read from the record (read())
 	int family = 0, genus = 0, species = 0;
 	bool egg = false;
@@ -96,6 +101,18 @@ void movePocket(const std::string& name, int by);
 void removePocket(const std::string& name);
 // these into a pocket ("": loose)
 void toPocket(const std::vector<size_t>& which, const std::string& pocket);
+// left here in the bag's space
+void leave(size_t i, float x, float y);
+// The free place nearest to x, y for something this size (its middle), clear
+// of the boxes there are: middles and sizes.
+struct Box {
+	float x = 0, y = 0, w = 0, h = 0;
+};
+Box freeSpot(const std::vector<Box>& taken, Box wanted);
+// A name with its capitals as the bag's own are, one at the front: an add-on's
+// is as its author typed it ("Baby's Milk", "FLOOD VOLCANO"). Initials, names
+// with numbers or capitals inside, and holidays keep theirs.
+std::string evenCapitals(const std::string& name);
 // The things put in this order (all the numbers; one left out goes last). The
 // numbers in `keep` and `one` are changed to where those things are now.
 void arrange(const std::vector<size_t>& order, std::vector<size_t>& keep, size_t& one);

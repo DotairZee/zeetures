@@ -182,6 +182,7 @@ std::string KitKindWord(int category);
 // what a kind of object does to creatures, in a few words: "Food. Eases
 // boredom." (EcologyKit.cpp)
 std::string KitObjectEffects(int family, int genus, int species);
+std::vector<std::string> KitObjectTraits(int family, int genus, int species); // one by one: "poisonous", "eases boredom"
 
 // ---- layout shared by the kits ----
 // The creature kits' header: the selected creature's name in a list of

@@ -4,6 +4,7 @@
 #include "openc2e/Bag.h"
 #include "openc2e/creatures/Breeding.h"
 
+#include <cmath>
 #include <fmt/format.h>
 #include <gtest/gtest.h>
 
@@ -141,4 +142,55 @@ TEST(Bag, Pockets) {
 	Bag::removePocket(Bag::pockets()[1]);
 	EXPECT_EQ(order(), "abc");
 	Bag::reset();
+}
+
+TEST(Bag, ThingsStayWhereTheyWereLeft) {
+	carrots("ab");
+	Bag::leave(1, -40.4f, 312.0f);
+	std::ostringstream out;
+	Bag::save(out);
+	Bag::reset();
+	std::istringstream in(out.str());
+	for (std::string l; std::getline(in, l);) {
+		std::istringstream w(l);
+		std::string key;
+		w >> key;
+		Bag::readLine(key, w);
+	}
+	EXPECT_FALSE(Bag::items()[0].placed);
+	EXPECT_TRUE(Bag::items()[1].placed);
+	EXPECT_EQ(Bag::items()[1].x, -40.0f);
+	EXPECT_EQ(Bag::items()[1].y, 312.0f);
+	// a copy is to go beside it, not on it
+	std::string why;
+	ASSERT_TRUE(Bag::duplicate(1, why));
+	EXPECT_FALSE(Bag::items()[2].placed);
+	EXPECT_EQ(Bag::items()[2].y, 312.0f);
+	Bag::reset();
+}
+
+TEST(Bag, AFreeSpotIsClearOfTheRest) {
+	EXPECT_EQ(Bag::freeSpot({}, {5, 6, 10, 10}).x, 5.0f);
+	std::vector<Bag::Box> taken;
+	for (int i = 0; i < 60; i++) {
+		const Bag::Box b = Bag::freeSpot(taken, {100, 100, 60.0f + (float)(i % 3) * 30, 80});
+		for (auto& o : taken)
+			EXPECT_TRUE(std::abs(o.x - b.x) >= (o.w + b.w) / 2 || std::abs(o.y - b.y) >= (o.h + b.h) / 2);
+		EXPECT_LT(std::abs(b.x - 100), 700); // (close by)
+		taken.push_back(b);
+	}
+}
+
+TEST(Bag, NamesHaveEvenCapitals) {
+	EXPECT_EQ(Bag::evenCapitals("Baby's Milk"), "Baby's milk");
+	EXPECT_EQ(Bag::evenCapitals("FLOOD VOLCANO"), "Flood volcano");
+	EXPECT_EQ(Bag::evenCapitals("red berries"), "Red berries");
+	EXPECT_EQ(Bag::evenCapitals("Pearl-Drop Seed"), "Pearl-drop seed");
+	EXPECT_EQ(Bag::evenCapitals("Vitamin C"), "Vitamin C");
+	EXPECT_EQ(Bag::evenCapitals("Big Easter Egg"), "Big Easter egg");
+	EXPECT_EQ(Bag::evenCapitals("The DS9 TV Set"), "The DS9 TV set");
+	EXPECT_EQ(Bag::evenCapitals("Toy: Blue Ball"), "Toy: Blue ball");
+	EXPECT_EQ(Bag::evenCapitals("Pink Valentine's Card"), "Pink Valentine's card");
+	EXPECT_EQ(Bag::evenCapitals("TV"), "TV");
+	EXPECT_EQ(Bag::evenCapitals(""), "");
 }

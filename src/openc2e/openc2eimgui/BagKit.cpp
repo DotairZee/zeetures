@@ -7,14 +7,20 @@
 //
 // The things can be shown as tiles, small tiles, or a list; sorted; put under
 // headings (by pocket, kind, or add-on); and searched. Dragging one puts it
-// beside another, or in a pocket (owner, 2027-01-01). How they are shown is
-// the player's, for every world (settings.txt, bag-view, bag-sort, and
-// bag-group); the order and the pockets are the world's (Bag.h).
+// beside another, or in a pocket (owner, 2027-01-01). Or as Space: a black
+// space where each thing stays where the player left it, and a click on one
+// draws threads to those like it, with why (the owner's choice of three kinds
+// of line, 2027-01-01). Things can be dragged in from the world with the
+// button held, and out past the window's edge. How they are shown is the
+// player's, for every world (settings.txt, bag-view, bag-sort, bag-group,
+// and bag-alike); the order, the pockets, and where things were left are the
+// world's (Bag.h).
 
 #include "Agent.h"
 #include "Bag.h"
 #include "C2Kits.h"
 #include "C2KitsInternal.h"
+#include "creatures/Achievements.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureSpeech.h"
 #include "historyManager.h"
@@ -25,6 +31,7 @@
 #include "UiLanguage.h"
 #include "World.h"
 #include "WorldChooser.h"
+#include "common/Ascii.h"
 
 #include <algorithm>
 #include <cmath>
@@ -34,6 +41,7 @@
 #include <map>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 namespace Openc2eImgui {
@@ -46,7 +54,8 @@ char s_setName[40] = "", s_pocketName[40] = "", s_rename[40] = "", s_find[60] = 
 
 enum View { TILES,
 	SMALL,
-	LIST };
+	LIST,
+	SPACE };
 enum Sort { OWN,
 	NAME,
 	NEWEST,
@@ -55,13 +64,19 @@ enum Group { NOTHING,
 	POCKET,
 	KIND,
 	ADDON };
-const char* const VIEW_NAMES[] = {"Tiles", "Small tiles", "List"};
+enum Alike { ANYTHING,
+	SAME_KIND,
+	SAME_EFFECT,
+	SAME_PARENTS };
+const char* const VIEW_NAMES[] = {"Tiles", "Small tiles", "List", "Space"};
 const char* const SORT_NAMES[] = {"My own order", "Name", "Newest first", "Most of"};
 const char* const GROUP_NAMES[] = {"Nothing", "Pocket", "Kind", "Add-on"};
-const char* const VIEW_KEYS[] = {"tiles", "small", "list"};
+const char* const ALIKE_NAMES[] = {"Anything", "Kind", "What it does", "Parents"};
+const char* const VIEW_KEYS[] = {"tiles", "small", "list", "space"};
 const char* const SORT_KEYS[] = {"own", "name", "newest", "most"};
 const char* const GROUP_KEYS[] = {"nothing", "pocket", "kind", "add-on"};
-int s_view = TILES, s_sort = OWN, s_group = NOTHING;
+const char* const ALIKE_KEYS[] = {"anything", "kind", "effect", "parents"};
+int s_view = TILES, s_sort = OWN, s_group = NOTHING, s_alike = ANYTHING;
 
 int keyed(const char* const* keys, int n, const std::string& key) {
 	for (int i = 0; i < n; i++)
@@ -73,9 +88,10 @@ void readShown() {
 	static bool read = false;
 	if (std::exchange(read, true))
 		return;
-	s_view = keyed(VIEW_KEYS, 3, readPlayerSetting("bag-view"));
+	s_view = keyed(VIEW_KEYS, 4, readPlayerSetting("bag-view"));
 	s_sort = keyed(SORT_KEYS, 4, readPlayerSetting("bag-sort"));
 	s_group = keyed(GROUP_KEYS, 4, readPlayerSetting("bag-group"));
+	s_alike = keyed(ALIKE_KEYS, 4, readPlayerSetting("bag-alike"));
 }
 void setSort(int sort) {
 	if (std::exchange(s_sort, sort) != sort)
@@ -104,31 +120,42 @@ std::vector<std::vector<size_t>> groups(const std::vector<Bag::Item>& items, boo
 	return out;
 }
 
-// an item's picture, put together from its parts, fitted into a box
-void picture(ImDrawList* dl, const Bag::Item& item, ImVec2 mn, ImVec2 mx) {
-	float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+// an item's picture: its parts, and the room they take
+struct Picture {
 	struct Part {
 		Texture t;
 		float x, y;
 	};
 	std::vector<Part> parts;
+	float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+	float w() const { return parts.empty() ? 24 : x1 - x0; }
+	float h() const { return parts.empty() ? 24 : y1 - y0; }
+};
+Picture pictureOf(const Bag::Item& item) {
+	Picture out;
 	for (auto& p : item.pics) {
-		const auto& frames = KitSprites("Images/" + p.sprite + ".s16");
+		const std::string file = "Images/" + p.sprite + ".s16";
+		const auto& frames = KitSprites(file);
 		if (p.frame >= frames.size() || !frames[p.frame])
 			continue;
 		const Texture& t = frames[p.frame];
-		parts.push_back({t, (float)p.x, (float)p.y});
-		x0 = std::min(x0, (float)p.x), y0 = std::min(y0, (float)p.y);
-		x1 = std::max(x1, (float)(p.x + t.width)), y1 = std::max(y1, (float)(p.y + t.height));
+		out.parts.push_back({t, (float)p.x, (float)p.y});
+		out.x0 = std::min(out.x0, (float)p.x), out.y0 = std::min(out.y0, (float)p.y);
+		out.x1 = std::max(out.x1, (float)(p.x + t.width)), out.y1 = std::max(out.y1, (float)(p.y + t.height));
 	}
-	if (parts.empty())
-		return;
-	const float s = std::min({1.0f, (mx.x - mn.x) / (x1 - x0), (mx.y - mn.y) / (y1 - y0)});
-	const ImVec2 at(std::floor((mn.x + mx.x - (x1 - x0) * s) / 2), std::floor((mn.y + mx.y - (y1 - y0) * s) / 2));
-	for (auto& p : parts) {
-		const ImVec2 a(at.x + (p.x - x0) * s, at.y + (p.y - y0) * s);
-		dl->AddImage(p.t.as<ImTextureID>(), a, a + ImVec2(p.t.width * s, p.t.height * s));
+	return out;
+}
+void drawPicture(ImDrawList* dl, const Picture& pic, ImVec2 middle, float scale, ImU32 tint = IM_COL32_WHITE) {
+	const ImVec2 at(std::floor(middle.x - pic.w() * scale / 2), std::floor(middle.y - pic.h() * scale / 2));
+	for (auto& p : pic.parts) {
+		const ImVec2 a(at.x + (p.x - pic.x0) * scale, at.y + (p.y - pic.y0) * scale);
+		dl->AddImage(p.t.as<ImTextureID>(), a, a + ImVec2(p.t.width * scale, p.t.height * scale), ImVec2(0, 0), ImVec2(1, 1), tint);
 	}
+}
+// fitted into a box
+void picture(ImDrawList* dl, const Bag::Item& item, ImVec2 mn, ImVec2 mx) {
+	const Picture pic = pictureOf(item);
+	drawPicture(dl, pic, (mn + mx) / 2, std::min({1.0f, (mx.x - mn.x) / pic.w(), (mx.y - mn.y) / pic.h()}));
 }
 
 const float TILE_W = 104, PIC_H = 64, SMALL_W = 52, ROW_PIC = 34;
@@ -216,33 +243,77 @@ std::string kindOf(const Bag::Item& i, bool heading = false) {
 
 // what there is to say of a thing: an egg's parents, what an object does to
 // creatures. Kept while the window is open: a genome's file is read for it.
-std::map<std::string, std::string> s_parents;
-std::map<std::tuple<int, int, int>, std::string> s_effects;
-std::string infoOf(const Bag::Item& i) {
-	if (!i.egg) {
-		const auto key = std::make_tuple(i.family, i.genus, i.species);
-		auto it = s_effects.find(key);
-		if (it == s_effects.end())
-			it = s_effects.emplace(key, KitObjectEffects(i.family, i.genus, i.species)).first;
-		return it->second;
-	}
+struct Parents {
+	std::string mon[2];
+	std::string text;
+};
+struct Effects {
+	std::string text;
+	std::vector<std::string> traits;
+};
+std::map<std::string, Parents> s_parents;
+std::map<std::tuple<int, int, int>, Effects> s_effects;
+const Effects& effectsOf(const Bag::Item& i) {
+	const auto key = std::make_tuple(i.family, i.genus, i.species);
+	auto it = s_effects.find(key);
+	if (it == s_effects.end())
+		it = s_effects.emplace(key, Effects{KitObjectEffects(i.family, i.genus, i.species), KitObjectTraits(i.family, i.genus, i.species)}).first;
+	return it->second;
+}
+const Parents& parentsOf(const Bag::Item& i) {
 	auto it = s_parents.find(i.genome);
 	if (it == s_parents.end()) {
-		std::string mon[2], who[2], t = "Its parents aren't known here.";
-		if (!i.genome.empty() && genomeParents(i.genome, mon)) {
+		Parents p;
+		std::string who[2];
+		p.text = "Its parents aren't known here.";
+		if (!i.genome.empty() && genomeParents(i.genome, p.mon)) {
 			for (int k = 0; k < 2; k++)
-				if (!mon[k].empty() && world.history && world.history->hasMoniker(mon[k])) {
-					who[k] = world.history->getMoniker(mon[k]).name;
+				if (!p.mon[k].empty() && world.history && world.history->hasMoniker(p.mon[k])) {
+					who[k] = world.history->getMoniker(p.mon[k]).name;
 					if (who[k].empty())
-						who[k] = mon[k];
+						who[k] = p.mon[k];
 					UiLanguage::keep(who[k]);
 				}
 			if (!who[0].empty() && !who[1].empty())
-				t = who[0] == who[1] ? fmt::format("The only parent is {}.", who[0]) : fmt::format("The parents are {} and {}.", who[0], who[1]);
+				p.text = p.mon[0] == p.mon[1] ? fmt::format("The only parent is {}.", who[0]) : fmt::format("The parents are {} and {}.", who[0], who[1]);
 		}
-		it = s_parents.emplace(i.genome, t).first;
+		it = s_parents.emplace(i.genome, p).first;
 	}
 	return it->second;
+}
+const std::string& infoOf(const Bag::Item& i) {
+	return i.egg ? parentsOf(i).text : effectsOf(i).text;
+}
+
+// how b is like a: in what (0: it is not), and in words
+struct Likeness {
+	int in = ANYTHING;
+	std::string why;
+};
+Likeness likeness(const Bag::Item& a, const Bag::Item& b) {
+	const bool any = s_alike == ANYTHING;
+	if ((any || s_alike == SAME_PARENTS) && a.egg && b.egg) {
+		const Parents &p = parentsOf(a), &q = parentsOf(b);
+		if (!p.mon[0].empty() && !p.mon[1].empty() && ((p.mon[0] == q.mon[0] && p.mon[1] == q.mon[1]) || (p.mon[0] == q.mon[1] && p.mon[1] == q.mon[0])))
+			return {SAME_PARENTS, "Same parents"};
+	}
+	if (any || s_alike == SAME_KIND) {
+		if (Bag::alike(a, b))
+			return {SAME_KIND, "The same"};
+		if (const std::string kind = kindOf(a); kind == kindOf(b)) {
+			static const std::map<std::string, const char*> also = {{"Bug", "Also a bug"}, {"Critter", "Also a critter"}, {"Dispenser", "Also a dispenser"},
+				{"Drink", "Also a drink"}, {"Egg", "Also an egg"}, {"Food", "Also food"}, {"Fruit", "Also a fruit"}, {"Harmful bug", "Also a harmful bug"},
+				{"Harmful critter", "Also a harmful critter"}, {"Harmful plant", "Also a harmful plant"}, {"Implement", "Also an implement"},
+				{"Machine", "Also a machine"}, {"Medicine", "Also medicine"}, {"Plant", "Also a plant"}, {"Seed", "Also a seed"}, {"Toy", "Also a toy"}};
+			const auto it = also.find(kind);
+			return {SAME_KIND, it != also.end() ? it->second : "The same kind"};
+		}
+	}
+	if ((any || s_alike == SAME_EFFECT) && !a.egg && !b.egg)
+		for (auto& t : effectsOf(a).traits)
+			if (const auto& u = effectsOf(b).traits; std::find(u.begin(), u.end(), t) != u.end())
+				return {SAME_EFFECT, t == "poisonous" ? "Also poisonous" : t == "medicine" ? "Also medicine" : fmt::format("Also eases {}", t.substr(6))};
+	return {};
 }
 
 bool found(const Bag::Item& i, const std::string& what) {
@@ -282,7 +353,7 @@ bool combo(const char* label, const char* id, const char* const* names, int n, i
 
 // how the things are shown
 void shownAs() {
-	for (int v = 0; v < 3; v++) {
+	for (int v = 0; v < 4; v++) {
 		const bool on = s_view == v;
 		if (v)
 			ImGui::SameLine(0, 2);
@@ -295,10 +366,15 @@ void shownAs() {
 		if (on)
 			ImGui::PopStyleColor();
 	}
-	if (int v = s_sort; combo("Sort:", "##sort", SORT_NAMES, 4, v))
-		setSort(v);
-	if (int v = s_group; combo("Group by:", "##group", GROUP_NAMES, 4, v))
-		setGroup(v);
+	if (s_view == SPACE) {
+		if (combo("Alike by:", "##alike", ALIKE_NAMES, 4, s_alike))
+			writePlayerSetting("bag-alike", ALIKE_KEYS[s_alike]);
+	} else {
+		if (int v = s_sort; combo("Sort:", "##sort", SORT_NAMES, 4, v))
+			setSort(v);
+		if (int v = s_group; combo("Group by:", "##group", GROUP_NAMES, 4, v))
+			setGroup(v);
+	}
 	besideIfRoom(150);
 	ImGui::SetNextItemWidth(std::min(190.0f, ImGui::GetContentRegionAvail().x));
 	ImGui::InputTextWithHint("##find", "Search the bag...", s_find, sizeof s_find);
@@ -377,6 +453,259 @@ void sendMenu(const std::vector<size_t>& which) {
 
 std::vector<size_t> s_dragged; // the things being dragged
 
+// the pointer is outside the kit's window (dragged out of it: taken out)
+bool outsideWindow() {
+	return !ImGui::GetCurrentWindow()->RootWindow->Rect().Contains(ImGui::GetMousePos());
+}
+
+// what the hand holds was brought here with the button held since it was
+// picked up in the world, and is let go over the things
+bool letGoHere() {
+	static bool fromWorld[2] = {};
+	bool here = false;
+	for (int b = 0; b < 2; b++) {
+		if (ImGui::IsMouseClicked(b))
+			fromWorld[b] = outsideWindow();
+		if (ImGui::IsMouseReleased(b))
+			here = here || (std::exchange(fromWorld[b], false) && ImGui::GetCurrentWindow()->Rect().Contains(ImGui::GetMousePos()));
+	}
+	return here;
+}
+
+// ---- the bag's space --------------------------------------------------------
+
+float s_zoom = 1;
+ImVec2 s_middle; // the place in the space that is in the middle of the view
+std::string s_spaceOf; // the world it was last shown for
+struct Was { // where a thing was before it was gathered
+	unsigned int came;
+	float x, y;
+};
+std::vector<Was> s_before;
+ImVec2 s_middleBefore;
+int s_grabbed = -2; // the thing held with the button, -1 the space itself, -2 nothing
+ImVec2 s_grabbedAt, s_grabbedFrom; // the pointer's place then, and what it held
+bool s_grabMoved = false, s_showAll = false, s_gather = false;
+const ImU32 THREAD[] = {0, IM_COL32(255, 211, 107, 255), IM_COL32(127, 224, 160, 255), IM_COL32(255, 158, 207, 255)}; // by Alike
+
+Bag::Box roomFor(const Bag::Item& i, const Picture& p) { // (with its name under it)
+	return {i.x, i.y, std::max(p.w(), 40.0f) + 24, p.h() + 44};
+}
+
+// every thing where it was left. Those left nowhere yet get a free place.
+// takeOut: one double-clicked, or dragged out; putAt: where the pointer is.
+void space(const std::vector<Bag::Item>& items, const std::string& what, bool hand, size_t& takeOut, ImVec2& putAt) {
+	const ImVec2 corner = ImGui::GetCursorScreenPos(), size = ImGui::GetContentRegionAvail(), mid = corner + size / 2, mouse = ImGui::GetMousePos();
+	const size_t n = items.size();
+	std::vector<Picture> pics;
+	for (auto& i : items)
+		pics.push_back(pictureOf(i));
+	const std::string here = engine.currentworlddir.string();
+	if (std::exchange(s_spaceOf, here) != here) {
+		s_showAll = true;
+		s_middle = ImVec2(0, 0);
+		s_before.clear();
+	}
+	auto taken = [&](auto&& counts) {
+		std::vector<Bag::Box> out;
+		for (size_t i = 0; i < n; i++)
+			if (items[i].placed && counts(i))
+				out.push_back(roomFor(items[i], pics[i]));
+		return out;
+	};
+	for (size_t i = 0; i < n; i++)
+		if (!items[i].placed) {
+			Bag::Box want = roomFor(items[i], pics[i]);
+			if (want.x == 0 && want.y == 0)
+				want.x = s_middle.x, want.y = s_middle.y;
+			const Bag::Box at = Bag::freeSpot(taken([](size_t) { return true; }), want);
+			Bag::leave(i, at.x, at.y);
+		}
+	const size_t chosen = s_chosen.empty() ? n : s_chosen.front();
+	std::vector<Likeness> like(n);
+	for (size_t i = 0; i < n && chosen < n; i++)
+		if (i != chosen)
+			like[i] = likeness(items[chosen], items[i]);
+	if (std::exchange(s_gather, false)) {
+		if (!s_before.empty()) {
+			for (auto& w : s_before)
+				for (size_t i = 0; i < n; i++)
+					if (items[i].came == w.came)
+						Bag::leave(i, w.x, w.y);
+			s_before.clear();
+			s_middle = s_middleBefore;
+		} else if (chosen < n) {
+			s_middleBefore = s_middle;
+			// (each at the nearest free place to the chosen one)
+			std::vector<bool> stays(n);
+			for (size_t i = 0; i < n; i++)
+				stays[i] = !like[i].in;
+			for (size_t i = 0; i < n; i++)
+				if (like[i].in) {
+					s_before.push_back({items[i].came, items[i].x, items[i].y});
+					Bag::Box want = roomFor(items[i], pics[i]);
+					want.x = items[chosen].x, want.y = items[chosen].y;
+					const Bag::Box at = Bag::freeSpot(taken([&](size_t k) { return stays[k]; }), want);
+					Bag::leave(i, at.x, at.y);
+					stays[i] = true;
+				}
+			s_middle = ImVec2(items[chosen].x, items[chosen].y);
+		}
+	}
+	if (std::exchange(s_showAll, false) && n) {
+		float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+		for (size_t i = 0; i < n; i++) {
+			const Bag::Box b = roomFor(items[i], pics[i]);
+			x0 = std::min(x0, b.x - b.w / 2), x1 = std::max(x1, b.x + b.w / 2);
+			y0 = std::min(y0, b.y - b.h / 2), y1 = std::max(y1, b.y + b.h / 2);
+		}
+		s_zoom = std::clamp(std::min(size.x / (x1 - x0), size.y / (y1 - y0)), 0.2f, 1.0f);
+		s_middle = ImVec2((x0 + x1) / 2, (y0 + y1) / 2);
+	}
+	auto toScreen = [&](float x, float y) { return mid + s_zoom * (ImVec2(x, y) - s_middle); };
+	auto toSpace = [&](ImVec2 p) { return s_middle + (p - mid) / s_zoom; };
+
+	ImGui::InvisibleButton("space", ImVec2(std::max(1.0f, size.x), std::max(1.0f, size.y)));
+	const bool over = ImGui::IsItemHovered();
+	if (over)
+		ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
+	if (const float wheel = ImGui::GetIO().MouseWheel; over && wheel != 0) { // (about the pointer)
+		const ImVec2 at = toSpace(mouse);
+		s_zoom = std::clamp(s_zoom * std::pow(1.12f, wheel), 0.2f, 3.0f);
+		s_middle = at - (mouse - mid) / s_zoom;
+	}
+	putAt = toSpace(mouse);
+	size_t under = n; // the thing under the pointer, the topmost
+	if (over)
+		for (size_t i = 0; i < n; i++) {
+			const ImVec2 p = toScreen(items[i].x, items[i].y);
+			if (std::fabs(mouse.x - p.x) <= std::max(10.0f, pics[i].w() * s_zoom / 2) && std::fabs(mouse.y - p.y) <= std::max(10.0f, pics[i].h() * s_zoom / 2))
+				under = i;
+		}
+	if (!hand && ImGui::IsItemActivated()) {
+		s_grabbed = under < n ? (int)under : -1;
+		s_grabbedAt = mouse;
+		s_grabbedFrom = under < n ? ImVec2(items[under].x, items[under].y) : s_middle;
+		s_grabMoved = false;
+		if (under < n && ImGui::IsMouseDoubleClicked(0)) {
+			takeOut = under;
+			s_grabbed = -2;
+		}
+	}
+	if (s_grabbed >= (int)n || hand)
+		s_grabbed = -2;
+	bool leaving = false;
+	if (s_grabbed > -2) {
+		const ImVec2 by = mouse - s_grabbedAt;
+		s_grabMoved = s_grabMoved || std::hypot(by.x, by.y) >= ImGui::GetIO().MouseDragThreshold;
+		if (s_grabMoved && s_grabbed < 0)
+			s_middle = s_grabbedFrom - by / s_zoom;
+		else if (s_grabMoved) {
+			Bag::leave((size_t)s_grabbed, s_grabbedFrom.x + by.x / s_zoom, s_grabbedFrom.y + by.y / s_zoom);
+			s_before.clear();
+			leaving = outsideWindow();
+		}
+		if (!ImGui::IsMouseDown(0)) {
+			if (leaving) {
+				Bag::leave((size_t)s_grabbed, s_grabbedFrom.x, s_grabbedFrom.y); // (if it cannot be taken)
+				takeOut = (size_t)s_grabbed;
+			} else if (!s_grabMoved) {
+				if (s_grabbed >= 0 && (size_t)s_grabbed != chosen) {
+					s_chosen = {(size_t)s_grabbed};
+					int others = 0;
+					for (auto& i : items)
+						others += &i != &items[s_chosen.front()] && likeness(items[s_chosen.front()], i).in;
+					if (others >= 5)
+						Achievements::note("common_threads");
+				} else
+					s_chosen.clear();
+				s_before.clear();
+			}
+			s_grabbed = -2;
+		}
+	}
+
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	// the threads, under the things
+	for (size_t i = 0; i < n; i++)
+		if (like[i].in)
+			dl->AddLine(toScreen(items[chosen].x, items[chosen].y), toScreen(items[i].x, items[i].y), (THREAD[like[i].in] & ~IM_COL32_A_MASK) | IM_COL32(0, 0, 0, 205), 1.5f);
+	auto plain = [&](size_t i) { return (chosen < n && i != chosen && !like[i].in) || (!what.empty() && !found(items[i], what)); };
+	for (size_t i = 0; i < n; i++) {
+		if ((int)i == s_grabbed && s_grabMoved)
+			continue;
+		const ImVec2 p = toScreen(items[i].x, items[i].y);
+		if (i == chosen)
+			dl->AddRect(p - s_zoom / 2 * ImVec2(pics[i].w(), pics[i].h()) - ImVec2(4, 4), p + s_zoom / 2 * ImVec2(pics[i].w(), pics[i].h()) + ImVec2(4, 4), IM_COL32(255, 224, 138, 150), 5);
+		drawPicture(dl, pics[i], p, s_zoom, plain(i) ? IM_COL32(255, 255, 255, 85) : IM_COL32_WHITE);
+	}
+
+	// the names, each with why it is here under it: below the thing, or above
+	// it where something is in the way
+	std::vector<ImRect> names;
+	auto label = [&](size_t i, const std::string& second, ImU32 color) {
+		const float wrap = 190;
+		const ImVec2 a = ImGui::CalcTextSize(items[i].name.c_str(), nullptr, false, wrap), b = second.empty() ? ImVec2(0, 0) : ImGui::CalcTextSize(second.c_str(), nullptr, false, wrap);
+		const ImVec2 p = toScreen(items[i].x, items[i].y), room(std::max(a.x, b.x) + 6, a.y + b.y + 2);
+		const float half = pics[i].h() * s_zoom / 2 + 6;
+		const float x = std::clamp(p.x - room.x / 2, corner.x + 2, std::max(corner.x + 2, corner.x + size.x - room.x - 2));
+		// (one row further off is the last resort)
+		auto at = [&](int k) {
+			const float off = half + (k > 1 ? room.y + 2 : 0), y = k % 2 ? p.y - off - room.y : p.y + off;
+			return ImRect(ImVec2(x, y), ImVec2(x, y) + room);
+		};
+		auto inTheWay = [&](const ImRect& r) {
+			int c = r.Min.y < corner.y || r.Max.y > corner.y + size.y ? 100 : 0;
+			for (size_t k = 0; k < n; k++)
+				if (const ImVec2 q = toScreen(items[k].x, items[k].y), s = s_zoom / 2 * ImVec2(pics[k].w(), pics[k].h()); k != i && r.Overlaps(ImRect(q - s, q + s)))
+					c++;
+			for (auto& o : names)
+				c += r.Overlaps(o) ? 10 : 0;
+			return c;
+		};
+		int best = 0, least = inTheWay(at(0));
+		for (int k = 1; k < 4 && least; k++)
+			if (const int c = inTheWay(at(k)); c < least)
+				best = k, least = c;
+		const ImRect r = at(best);
+		names.push_back(r);
+		dl->AddRectFilled(r.Min, r.Max, IM_COL32(0, 0, 0, 175), 3);
+		const float cx = (r.Min.x + r.Max.x) / 2;
+		dl->AddText(nullptr, 0, ImVec2(std::floor(cx - a.x / 2), r.Min.y), IM_COL32(240, 240, 240, 255), items[i].name.c_str(), nullptr, wrap);
+		if (!second.empty())
+			dl->AddText(nullptr, 0, ImVec2(std::floor(cx - b.x / 2), r.Min.y + a.y), color, second.c_str(), nullptr, wrap);
+	};
+	if (chosen < n) {
+		const Bag::Item& c = items[chosen];
+		const std::string kind = kindOf(c);
+		std::string info = infoOf(c);
+		if (kind == "Fruit" && info.rfind("Food.", 0) == 0) // (it says so)
+			info.erase(0, 6);
+		label(chosen, c.egg || kind == c.name || kind + "." == info.substr(0, kind.size() + 1) ? info : kind + "." + (info.empty() ? "" : " " + info), IM_COL32(190, 200, 214, 255));
+		for (size_t i = 0; i < n; i++)
+			if (like[i].in)
+				label(i, like[i].why, THREAD[like[i].in]);
+	} else if (!what.empty())
+		for (size_t i = 0; i < n; i++)
+			if (!plain(i))
+				label(i, "", 0);
+	if (under < n && under != chosen && !like[under].in && s_grabbed == -2 && (chosen < n || what.empty() || plain(under)))
+		label(under, "", 0);
+	if (s_grabbed >= 0 && s_grabMoved) {
+		// (over everything, and past the window's edge)
+		const size_t g = (size_t)s_grabbed;
+		ImDrawList* top = leaving ? ImGui::GetForegroundDrawList() : dl;
+		const ImVec2 p = toScreen(items[g].x, items[g].y);
+		drawPicture(top, pics[g], p, s_zoom);
+		if (leaving) {
+			const char* t = "Take out";
+			const ImVec2 w = ImGui::CalcTextSize(t), a(p.x - w.x / 2, p.y + pics[g].h() * s_zoom / 2 + 4);
+			top->AddRectFilled(a - ImVec2(4, 1), a + w + ImVec2(4, 2), IM_COL32(0, 0, 0, 190), 3);
+			top->AddText(a, IM_COL32(255, 235, 150, 255), t);
+		}
+	}
+}
+
 bool dropped() { // the dragged let go over the last item
 	bool now = false;
 	if (ImGui::BeginDragDropTarget()) {
@@ -439,11 +768,24 @@ void thingsPage() {
 	else if (items.empty())
 		KitNote("Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.");
 	else
-		KitNote("Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.");
+		KitNote("%s", s_view == SPACE ? "Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out." : "Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.");
 	if (!items.empty() || !Bag::pockets().empty())
 		shownAs();
+	const bool inSpace = s_view == SPACE;
+	if (inSpace && !items.empty()) {
+		ImGui::BeginDisabled(s_before.empty() && s_chosen.empty());
+		if (ImGui::Button(beside(s_before.empty() ? "Gather these" : "Put them back")))
+			s_gather = true;
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip(s_before.empty() ? "Bring the things like the chosen one round it" : "Back to where they were");
+		ImGui::EndDisabled();
+		if (ImGui::Button(beside("Show everything")))
+			s_showAll = true;
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.");
+	}
 
-	const bool byPocket = s_group == POCKET;
+	const bool byPocket = s_group == POCKET && !inSpace;
 	const std::string what = UiLanguage::forSearch(s_find);
 	auto all = groups(items, byPocket);
 	all.erase(std::remove_if(all.begin(), all.end(), [&](auto& g) { return !found(items[g.front()], what); }), all.end());
@@ -465,7 +807,7 @@ void thingsPage() {
 		return s_sort == NEWEST && came(a) > came(b);
 	});
 	// (numbers that are out of date, or a thing no longer shown)
-	if (!s_chosen.empty() && std::find(all.begin(), all.end(), s_chosen) == all.end())
+	if (!s_chosen.empty() && (inSpace ? s_chosen.size() > 1 || std::find(shown.begin(), shown.end(), s_chosen.front()) == shown.end() : std::find(all.begin(), all.end(), s_chosen) == all.end()))
 		s_chosen.clear();
 
 	// under headings
@@ -474,7 +816,8 @@ void thingsPage() {
 		std::vector<std::vector<size_t>> things;
 	};
 	std::vector<Section> sections;
-	if (s_group == NOTHING)
+	if (inSpace) {
+	} else if (s_group == NOTHING)
 		sections.push_back({"", "", all});
 	else {
 		if (byPocket)
@@ -500,8 +843,17 @@ void thingsPage() {
 	size_t takeOut = items.size(), beforeOrAfter = items.size(), pile = 1;
 	std::string intoPocket, overPocket;
 	bool pocketDrop = false, changed = false, put = false;
-	ImGui::BeginChild("things", ImVec2(0, std::max(120.0f, ImGui::GetContentRegionAvail().y - below)), ImGuiChildFlags_Borders);
+	ImVec2 putAt(0, 0);
+	if (inSpace)
+		ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32_BLACK), ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(1, 1));
+	ImGui::BeginChild("things", ImVec2(0, std::max(120.0f, ImGui::GetContentRegionAvail().y - below)), ImGuiChildFlags_Borders, inSpace ? ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse : 0);
+	if (inSpace)
+		ImGui::PopStyleVar(), ImGui::PopStyleColor();
 	put = hand && refusal.empty() && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows | ImGuiHoveredFlags_AllowWhenBlockedByActiveItem) && (ImGui::IsMouseClicked(0) || ImGui::IsMouseClicked(1));
+	const bool letGo = letGoHere(); // (asked every frame: it watches the buttons)
+	put = put || (hand && refusal.empty() && letGo);
+	if (inSpace)
+		space(items, what, hand != nullptr, takeOut, putAt);
 	const float height = tileHeight(items), gap = ImGui::GetStyle().ItemSpacing.x;
 	for (auto& s : sections) {
 		ImGui::PushID(s.key.c_str());
@@ -562,8 +914,11 @@ void thingsPage() {
 			overPocket = s.key;
 		ImGui::PopID();
 	}
-	if (all.empty() && !items.empty() && !what.empty())
+	if (all.empty() && !items.empty() && !what.empty() && !inSpace)
 		ImGui::TextDisabled("Nothing in the bag is like that.");
+	// (a tile dragged out of the window)
+	if (const ImGuiPayload* d = ImGui::GetDragDropPayload(); d && d->IsDataType("BAG THING") && !s_dragged.empty() && s_dragged.back() < items.size() && ImGui::IsMouseReleased(0) && outsideWindow())
+		takeOut = s_dragged.back();
 	ImGui::EndChild();
 	const float under = ImGui::GetCursorScreenPos().y;
 
@@ -571,6 +926,8 @@ void thingsPage() {
 	if (put) {
 		const std::string name = KitObjectName(hand);
 		const bool ok = Bag::put(hand, name, why, byPocket ? overPocket : "");
+		if (ok && inSpace)
+			Bag::leave(items.size() - 1, putAt.x, putAt.y);
 		say(ok, fmt::format("{} is in the bag.", name), why);
 		s_chosen.clear();
 		return;
@@ -782,7 +1139,7 @@ bool BagPutHeld() {
 
 void BagShow(const std::string& view, const std::string& sort, const std::string& group, const std::string& find) {
 	readShown();
-	s_view = keyed(VIEW_KEYS, 3, view);
+	s_view = keyed(VIEW_KEYS, 4, view);
 	s_sort = keyed(SORT_KEYS, 4, sort);
 	s_group = keyed(GROUP_KEYS, 4, group);
 	std::snprintf(s_find, sizeof s_find, "%s", find.c_str());

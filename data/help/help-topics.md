@@ -1962,14 +1962,16 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 
 A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
 
-- **Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar.
-- **Take something out:** double-click it, and it is in your hand.
+- **Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+- **Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
 - **Time stands still in the bag.** Food does not rot, and eggs do not grow.
 - **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 - **Duplicate** makes another just like it.
 - **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
 - **Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
 - **How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+- **Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+- **Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
 - **Your own order:** drag a thing onto another to put it there.
 - **Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
 - **Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
