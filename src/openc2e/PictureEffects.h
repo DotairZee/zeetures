@@ -1,11 +1,13 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
+#include <vector>
 
 // Effects the graphics card makes (owner, 2027-01-01, from a player's idea on
 // Discord; File > Preferences > Display): leaves that turn in autumn, light
-// playing through the water, a glow round lava, flames and lamps, and a
-// sharper picture when the world is zoomed in. They
+// playing through the water, a glow round lava, flames and lamps, a sharper
+// picture when the world is zoomed in, and snow that settles by slope. They
 // need SDL's GPU renderer (Vulkan, Direct3D 12 or Metal): where it cannot
 // start, the game is drawn as it always was, and the ticks are greyed out.
 //
@@ -14,12 +16,13 @@
 // need to know of the background is worked out from the player's own.
 
 class Agent;
+class Image;
 class MetaRoom;
 class Backend;
 
 namespace PictureEffects {
 
-enum Which { LEAVES, WATER, GLOW, SHARP, COUNT };
+enum Which { LEAVES, WATER, GLOW, SHARP, SNOW, COUNT };
 bool on(Which w);
 void set(Which w, bool on);
 
@@ -45,6 +48,31 @@ void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom);
 // whether this object's green turns in autumn: a plant or scenery, out in
 // the open or in the jungle
 bool turns(Agent* a);
+// before an object is drawn, and after (nullptr): says to the backend
+// whether its leaves turn and how much snow reaches it
+void drawing(Agent* a);
+
+// Snow that settles by slope: on what faces up, ledges, and boughs, and not
+// under what overhangs. It wants a map of the background, which says for each
+// pixel how deep the snow must be before it lies there, and how bright it is.
+// That map is made outside the game from the painting itself, so it is not
+// in the repository or the packages (the game's art stays the player's own):
+// where there is none (beside the program, zeetures-art/snow/eden.png), this
+// effect is not offered, and snow lies as it always has (Weather.cpp).
+bool snowMapHere();
+// it is on, the card can, and there is a map: the snow on the ground keeps
+// step with it (Weather.cpp)
+bool snowLies();
+// the map's own bytes, from a picture of it: r when (0 at the first flakes,
+// 254 at the deepest, 255 never), g how bright, b how far out in the snow
+struct SnowMap {
+	int w = 0, h = 0;
+	std::vector<uint8_t> look; // r and g
+	std::vector<uint8_t> open; // b, one for each 8x8 px
+	// how far out in the snow a place is, 0-4, the most along its top edge
+	int exposed(int x0, int y0, int x1, int y1) const;
+};
+SnowMap readSnowMap(const Image& picture);
 
 // How far the leaves have turned (0-1) and browned, by the calendar: season
 // 0 spring to 3 winter, and the days into it (0-4, with fractions).

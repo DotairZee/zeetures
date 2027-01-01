@@ -5204,6 +5204,8 @@ Glow round bright things
 Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
 Sharper when zoomed in
 At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+Snow settles where it would
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every world.
 Zeetures closed while starting these last time, so they have been left out.
 Try Again Next Time
 Turn On When Zeetures Next Starts

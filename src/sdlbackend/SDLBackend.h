@@ -79,7 +79,7 @@ class SDLBackend : public Backend {
 	std::shared_ptr<struct SDLEffects> effects; // none when they cannot be drawn
 	SDL_Renderer* createEffectsRenderer();
 	void effectsFrame();
-	bool leavesShader(bool begin); // for what is drawn now, if its leaves are turning
+	bool seasonsShader(bool begin); // for what is drawn now, if the season changes it
 	std::shared_ptr<SDLRenderTarget> mainrendertarget;
 
 	SDLBackend();
@@ -103,6 +103,7 @@ class SDLBackend : public Backend {
 	void askEffects() override { effects_asked = true; }
 	bool effectsReady() override { return effects != nullptr; }
 	void setEffectsMap(const Image& map) override;
+	void setSnowMap(int w, int h, const uint8_t* look) override;
 	bool uiWindows() override { return ui_windows; }
 	bool uiWindowsActive() override;
 	bool ui_windows = false; // asked for

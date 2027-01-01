@@ -819,10 +819,10 @@ void SDLRenderTarget::renderTexture(const Texture& tex_, Rect2i src, Rect2f dest
 	destrect.h = (options.override_drawsize ? options.overridden_drawheight : dest.height) * options.scale;
 
 	SDL_SetRenderTarget(parent->renderer, texture);
-	const bool leaves = parent->leavesShader(true); // (Effects.cpp)
+	const bool seasons = parent->seasonsShader(true); // (Effects.cpp)
 	SDL_RenderTextureRotated(parent->renderer, tex, &srcrect, &destrect, 0, nullptr, flip);
-	if (leaves)
-		parent->leavesShader(false);
+	if (seasons)
+		parent->seasonsShader(false);
 }
 
 void SDLRenderTarget::renderCreaturesImage(creaturesImage& img, unsigned int frame, int x, int y, RenderOptions options) {

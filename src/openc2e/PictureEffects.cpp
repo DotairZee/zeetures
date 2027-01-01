@@ -5,6 +5,7 @@
 #include "Engine.h"
 #include "Map.h"
 #include "MetaRoom.h"
+#include "PathResolver.h"
 #include "Room.h"
 #include "SkyTint.h"
 #include "SpritePart.h"
@@ -19,24 +20,30 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureSpeech.h"
 #include "fileformats/ImageUtils.h"
+#include "fileformats/pngImage.h"
+#include "common/io/FileReader.h"
 
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <filesystem>
 #include <fmt/format.h>
+#include <fstream>
 #include <future>
 #include <map>
 #include <memory>
 #include <string>
 #include <vector>
 
+namespace fs = std::filesystem;
+
 namespace PictureEffects {
 
 namespace {
 
-const char* const KEYS[COUNT] = {"effect-leaves", "effect-water", "effect-glow", "effect-sharp"};
-int s_on[COUNT] = {-1, -1, -1, -1};
+const char* const KEYS[COUNT] = {"effect-leaves", "effect-water", "effect-glow", "effect-sharp", "effect-snow"};
+int s_on[COUNT] = {-1, -1, -1, -1, -1};
 
 float smooth(float a, float b, float x) {
 	const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f);
@@ -244,6 +251,102 @@ struct Made {
 	bool sent = false;
 } s_made;
 
+// ---- snow by slope ----
+
+fs::path snowMapFile() {
+	if (const char* f = devenv("OPENC2E_SNOW_MAP")) // developer aid: a map to try
+		return f;
+	return findZeeturesArtFile("snow/eden.png");
+}
+
+// (read as snow is on its way and let go of once it has melted: it is some
+// 40 MB of the card's memory)
+struct Snow {
+	std::future<std::shared_ptr<SnowMap>> reading;
+	std::shared_ptr<SnowMap> map;
+	bool failed = false;
+} s_snow;
+
+// developer aid: OPENC2E_DUMP_SNOW_PLACES=file writes what a map of the snow
+// is made from: the background as raw RGB, then a byte for each pixel (1 sky,
+// 2 water, 4 rain and snow fall there), then one for how far outdoors it is
+void dumpPlaces(MetaRoom* m, const Image& picture) {
+	static const char* file = devenv("OPENC2E_DUMP_SNOW_PLACES");
+	if (!file)
+		return;
+	const Image rgb = ImageUtils::ToRGB24(picture);
+	const int W = rgb.width, H = rgb.height;
+	std::vector<uint8_t> places((size_t)W * H), outdoors((size_t)W * H);
+	for (int y = 0; y < H; y++)
+		for (int x = 0; x < W; x++) {
+			const int wx = (int)m->x() + x, wy = (int)m->y() + y;
+			places[(size_t)y * W + x] = (uint8_t)((SkyTint::isSky(m, wx, wy) == 1) | (s_made.map.data.data()[((size_t)(y / 2) * s_made.map.width + x / 2) * 4 + 2] ? 2 : 0) | (Weather::openSky((float)wx, (float)wy) ? 4 : 0));
+			outdoors[(size_t)y * W + x] = s_made.map.data.data()[((size_t)(y / 2) * s_made.map.width + x / 2) * 4 + 1];
+		}
+	std::ofstream out(fs::path(file), std::ios::binary);
+	out.write((const char*)rgb.data.data(), (std::streamsize)W * H * 3);
+	out.write((const char*)places.data(), (std::streamsize)places.size());
+	out.write((const char*)outdoors.data(), (std::streamsize)outdoors.size());
+	fmt::print("* Picture effects: {}x{} written to {}\n", W, H, file);
+	file = nullptr;
+}
+
+void snowFrame(MetaRoom* m) {
+	const float depth = snowLies() && eden(m) ? Weather::frostNow() : 0.0f;
+	const bool coming = snowLies() && eden(m) && (depth > 0 || (Weather::on() && Weather::spell() == Weather::SNOW));
+	if (!coming) {
+		if (s_snow.map)
+			get_backend()->setSnowMap(0, 0, nullptr);
+		s_snow.map = nullptr;
+		return;
+	}
+	if (!s_snow.map && !s_snow.failed) {
+		if (!s_snow.reading.valid())
+			s_snow.reading = std::async(std::launch::async, [file = snowMapFile()]() -> std::shared_ptr<SnowMap> {
+				try {
+					FileReader in(file);
+					auto pictures = ReadPngFile(in);
+					return pictures.empty() ? nullptr : std::make_shared<SnowMap>(readSnowMap(pictures[0]));
+				} catch (const std::exception& e) {
+					fmt::print("* Picture effects: the snow's map cannot be read ({})\n", e.what());
+					return nullptr;
+				}
+			});
+		if (s_snow.reading.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+			return;
+		s_snow.map = s_snow.reading.get();
+		if (!s_snow.map || s_snow.map->w != (int)m->width() || s_snow.map->h > (int)m->height()) {
+			fmt::print("* Picture effects: the snow's map is not this background's\n");
+			s_snow.map = nullptr;
+			s_snow.failed = true;
+			return;
+		}
+		get_backend()->setSnowMap(s_snow.map->w, s_snow.map->h, s_snow.map->look.data());
+		s_snow.map->look = {};
+		fmt::print("* Picture effects: the snow's map is ready\n");
+	}
+	if (s_snow.map)
+		g_effects.snow = depth;
+}
+
+// how far out in the snow an object stands, 0-4: what stands still, or goes
+// up and down on a rope, and is not alive
+int snowOn(Agent* a) {
+	if (g_effects.snow <= 0 || !s_snow.map || a->carriedby || a->invehicle || dynamic_cast<CreatureAgent*>(a) || dynamic_cast<Bubble*>(a))
+		return 0;
+	const bool plant = a->family == 1 || (a->family == 2 && a->genus == 3) || a->category == 4 || a->category == 24;
+	const bool critter = a->family == 2 && a->genus >= 13 && a->genus <= 20;
+	if (critter || !(plant || a->family == 3) || a->getWidth() < 10 || (a->getHeight() > 400 && a->getWidth() < 80)) // (the last: a lift's ropes, which go down into the ground)
+		return 0;
+	if (auto* part = dynamic_cast<SpritePart*>(a->part(0)); part && part->getSprite() && part->getSprite()->getName() == "dung")
+		return 0; // (the earth cut away in front of the caves: its top edge is not the ground's)
+	MetaRoom* m = world.map->metaRoomAt((unsigned int)std::max(0.0f, a->x), (unsigned int)std::max(0.0f, a->y));
+	if (!m || !eden(m))
+		return 0;
+	const int x = (int)(a->x - m->x()), y = (int)(a->y - m->y());
+	return s_snow.map->exposed(x, y, x + (int)a->getWidth(), y + (int)a->getHeight());
+}
+
 // makes the map for this background, and the leaves in it on another thread
 // (about a tenth of a second's work): they join it when they are ready
 void prepare(MetaRoom* m) {
@@ -330,7 +433,7 @@ void tryAgain() {
 static bool s_trying = false;
 
 void ask(Backend* b) {
-	if (!on(LEAVES) && !on(WATER) && !on(GLOW) && !on(SHARP))
+	if (!on(LEAVES) && !on(WATER) && !on(GLOW) && !on(SHARP) && !(on(SNOW) && snowMapHere()))
 		return;
 	// (written down before the try and cleared once it has worked, so that a
 	// graphics driver that ends the program does so once)
@@ -425,7 +528,7 @@ static WaterLight waterLightNow() {
 }
 
 void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom) {
-	g_effects.leaves = g_effects.water = g_effects.glow = 0;
+	g_effects.leaves = g_effects.water = g_effects.glow = g_effects.snow = 0;
 	g_effects.sharp = zoom > 1 && get_backend()->effectsReady() && on(SHARP);
 	static int frames = 0;
 	if (++frames == 30)
@@ -444,6 +547,8 @@ void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom) {
 		g_effects.leaves = a.turned;
 		g_effects.browned = a.browned;
 	}
+	dumpPlaces(m, m->getCurrentBackground()->images[0]);
+	snowFrame(m);
 	const float vx = (float)(camx - (int)m->x()), vy = (float)(camy - (int)m->y());
 	if (on(WATER)) {
 		// (only where there is any in view)
@@ -493,16 +598,118 @@ void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom) {
 				}
 }
 
+bool snowMapHere() {
+	static const bool here = [] { const fs::path f = snowMapFile(); std::error_code ec; return !f.empty() && fs::exists(f, ec); }();
+	return here;
+}
+
+bool snowLies() {
+	return on(SNOW) && snowMapHere() && !s_snow.failed && engine.version == 2 && get_backend()->effectsReady();
+}
+
+SnowMap readSnowMap(const Image& picture) {
+	SnowMap s;
+	if (picture.format != if_rgba32 || picture.width <= 0 || picture.height <= 0)
+		return s;
+	const int w = picture.width, h = picture.height, CELL = 8, ow = (w + CELL - 1) / CELL, oh = (h + CELL - 1) / CELL;
+	s.w = w;
+	s.h = h;
+	s.look.resize((size_t)w * h * 2);
+	s.open.assign((size_t)ow * oh, 0);
+	const uint8_t* p = picture.data.data();
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++, p += 4) {
+			uint8_t* q = s.look.data() + ((size_t)y * w + x) * 2;
+			q[0] = p[0];
+			q[1] = p[1];
+			uint8_t& o = s.open[(size_t)(y / CELL) * ow + x / CELL];
+			o = std::max(o, p[2]);
+		}
+	return s;
+}
+
+int SnowMap::exposed(int x0, int y0, int x1, int y1) const {
+	if (w <= 0 || x1 <= x0 || y1 <= y0)
+		return 0;
+	// (its upper third, sampled: a tall thing's foot may stand in a hollow)
+	const int ow = (w + 7) / 8, foot = y0 + std::max(1, (y1 - y0) / 3);
+	int sum = 0, n = 0;
+	for (int y = std::max(0, y0); y < std::min(foot, h); y += 8)
+		for (int x = x0; x < x1; x += 8, n++)
+			sum += open[(size_t)(y / 8) * ow + ((x % w + w) % w) / 8];
+	return n ? (int)std::lround(sum / (float)n / 255 * 4) : 0;
+}
+
+// a picture cut out of the background, rock and all, so that the water in it
+// can move: nothing in it is see-through, and its edges are the background's own
+static bool pieceOfBackground(Agent* a, MetaRoom* m) {
+	auto* part = dynamic_cast<SpritePart*>(a->part(0));
+	if (!part || !part->getSprite() || a->getWidth() < 40 || a->getHeight() < 40)
+		return false;
+	static std::map<std::pair<std::string, unsigned int>, bool> known;
+	auto& sprite = *part->getSprite();
+	const unsigned int first = part->getFirstImg();
+	if (first >= sprite.numframes())
+		return false;
+	const auto [at, fresh] = known.try_emplace({sprite.getName(), first}, false);
+	if (!fresh)
+		return at->second;
+	const Image image = sprite.getImageForFrame(first);
+	bool whole = true;
+	for (int y = 0; y < image.height && whole; y += 3)
+		for (int x = 0; x < image.width && whole; x += 3) {
+			const Color c = ImageUtils::GetPixelColor(image, x, y);
+			whole = c.a > 0 && (c.r || c.g || c.b); // (pure black is see-through)
+		}
+	auto bkgd = m->getCurrentBackground();
+	if (!whole || !bkgd || bkgd->images.empty())
+		return at->second;
+	const Image& ground = bkgd->images[0];
+	int edge = 0, same = 0;
+	const auto compare = [&](int x, int y) {
+		const int gx = (int)(a->x - m->x()) + x, gy = (int)(a->y - m->y()) + y;
+		if (gx < 0 || gy < 0 || gx >= (int)ground.width || gy >= (int)ground.height)
+			return;
+		const Color c = ImageUtils::GetPixelColor(image, x, y), g = ImageUtils::GetPixelColor(ground, gx, gy);
+		edge++;
+		same += std::abs(c.r - g.r) + std::abs(c.g - g.g) + std::abs(c.b - g.b) < 40;
+	};
+	for (int x = 0; x < image.width; x += 2)
+		compare(x, 0), compare(x, image.height - 1);
+	for (int y = 0; y < image.height; y += 2)
+		compare(0, y), compare(image.width - 1, y);
+	return at->second = edge && same * 2 > edge;
+}
+
+static bool leafy(Agent* a);
+
+void drawing(Agent* a) {
+	g_effects.greens = a && (g_effects.leaves > 0 || g_effects.snow > 0) && leafy(a) ? (a->category == 4 ? 2 : 1) : 0;
+	g_effects.exposed = a ? snowOn(a) : 0;
+	g_effects.piece = 0;
+	if (g_effects.exposed) {
+		MetaRoom* m = world.map->metaRoomAt((unsigned int)std::max(0.0f, a->x), (unsigned int)std::max(0.0f, a->y));
+		g_effects.piece = pieceOfBackground(a, m) ? 1 : a->family == 1 || a->category == 3 ? 2 : 0;
+		g_effects.piecex = std::floor(a->x - m->x());
+		g_effects.piecey = std::floor(a->y - m->y());
+	}
+	g_effects.drawing = g_effects.greens || g_effects.exposed ? 2 : 0;
+}
+
 bool turns(Agent* a) {
-	if (g_effects.leaves <= 0 || !a || a->carriedby || a->invehicle || dynamic_cast<CreatureAgent*>(a))
+	return g_effects.leaves > 0 && leafy(a);
+}
+
+static bool leafy(Agent* a) {
+	if (!a || a->carriedby || a->invehicle || dynamic_cast<CreatureAgent*>(a))
 		return false;
 	// plants, scenery (foliage in front), and the waterfalls' and trees'
 	// pictures, which carry leaves; not what flies, crawls or swims
-	const bool leafy = a->family == 1 || (a->family == 2 && a->genus == 3) || a->category == 4 || a->category == 24;
-	if (!leafy || (a->family == 2 && a->genus >= 13 && a->genus <= 20) || a->getWidth() < 10)
+	const bool kind = a->family == 1 || (a->family == 2 && a->genus == 3) || a->category == 4 || a->category == 24;
+	if (!kind || (a->family == 2 && a->genus >= 13 && a->genus <= 20) || a->getWidth() < 10)
 		return false;
-	if (auto* part = dynamic_cast<SpritePart*>(a->part(0)); part && part->getSprite() && part->getSprite()->getName() == "hall")
-		return false; // (the jungle's glass tube, scenery like the foliage)
+	if (auto* part = dynamic_cast<SpritePart*>(a->part(0)); part && part->getSprite() && (part->getSprite()->getName() == "hall" || part->getSprite()->getName() == "zths"))
+		return false; // (the jungle's glass tubes, scenery like the foliage)
 	MetaRoom* m = world.map->metaRoomAt((unsigned int)std::max(0.0f, a->x), (unsigned int)std::max(0.0f, a->y));
 	if (!m)
 		return false;

@@ -3818,7 +3818,8 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		lying = std::min(8.0f, lying + sec * 0.25f * mix);
 	else
 		lying = std::max(0.0f, lying - sec * 0.5f);
-	if (lying > 0.3f) {
+	// (what settles by slope lies on the floors, too, behind their railings)
+	if (lying > 0.3f && !PictureEffects::snowLies()) {
 		for (int sx = 0; sx < vw; sx++) {
 			int c = ((sx + vx) % P->W + P->W) % P->W;
 			if (P->s0kind[c] != FLOOR && P->s0kind[c] != ROCK)

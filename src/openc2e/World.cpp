@@ -1746,13 +1746,13 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			const int newx = -adjustx + gx, newy = -adjusty + gy;
 			if (footed) // (each time: a creature in water sets and clears its own)
 				surface->setClip(Rect2f(0, 0, (float)surface->getWidth(), (float)foot));
-			g_effects.drawing = !only_creature && !front && PictureEffects::turns(owner) ? 2 : 0;
+			PictureEffects::drawing(only_creature || front ? nullptr : owner);
 			render->render(surface, newx, newy);
 			if (passRight)
 				render->render(surface, newx + (int)m->width(), newy);
 			if (passLeft)
 				render->render(surface, newx - (int)m->width(), newy);
-			g_effects.drawing = 0;
+			PictureEffects::drawing(nullptr);
 		}
 	}
 	drawingPieces.reset();

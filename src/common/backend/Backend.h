@@ -63,7 +63,12 @@ struct EffectsNow {
 	std::array<float, 4> sun{}, rays{}, sky{}; // the light in the water by the time of day and the weather (shaders/view.glsl)
 	bool sharp = false; // the world zoomed in is enlarged sharply
 	std::vector<std::array<float, 4>> keep; // parts of the view left as drawn (at most 16)
-	int drawing = 0; // whose green turns: 1 the background, 2 an object, 0 what is drawn now has none
+	float snow = 0; // how deep the snow lies (0-1)
+	int drawing = 0; // whose picture is drawn now: 1 the background, 2 an object that changes with the seasons, 0 anything else
+	int greens = 0; // whether that object has leaves (1), or is a plant (2)
+	int exposed = 0; // how far out in the snow that object stands, 0 (not at all) to 4
+	int piece = 0; // whether that object is a piece of the background (1), or scenery cut out to stand before it (2), and where in it that is
+	float piecex = 0, piecey = 0; // where in the background its picture is
 };
 inline EffectsNow g_effects;
 
@@ -152,6 +157,9 @@ class Backend {
 	virtual bool effectsReady() { return false; }
 	// the background's map for them (rgba, half its size: PictureEffects.cpp)
 	virtual void setEffectsMap(const Image&) {}
+	// and the map of where snow lies on it, two bytes a pixel (when, and how
+	// bright: PictureEffects.cpp); nullptr lets go of it
+	virtual void setSnowMap(int, int, const uint8_t*) {}
 
 	virtual void run(std::function<bool()> render_callback) = 0;
 	virtual void setWindowTitle(const std::string&) {}
