@@ -636,6 +636,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/FlightPicturesTest.cpp
 	src/openc2e/tests/GrendelFacesTest.cpp
 	src/openc2e/tests/HandHoldingTest.cpp
+	src/openc2e/tests/PictureEffectsTest.cpp
 	src/openc2e/tests/HandSwingTest.cpp
 	src/openc2e/tests/HoppingTest.cpp
 	src/openc2e/tests/InbreedingTest.cpp

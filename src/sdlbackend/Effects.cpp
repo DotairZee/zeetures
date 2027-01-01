@@ -19,13 +19,16 @@
 // in for its own for some of it (SDL 3.4). So nothing else of the drawing
 // changes: leaves.frag stands in for the background and the plants, and
 // finish.frag for the last copy of the world's picture to the window, with
-// shine.frag and spread.frag making the glow it adds, on small copies.
+// shine.frag and spread.frag making the glow it adds, on small copies. Zoomed
+// in, that copy is made at the world's own size instead, and enlarge.frag and
+// sharpen.frag take it to the window's.
 
 #include "SDLBackend.h"
 
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cassert>
+#include <cmath>
 #include <fmt/format.h>
 #include <memory>
 #include <vector>
@@ -63,7 +66,7 @@ SDL_GPUShader* makeShader(SDL_GPUDevice* device, const Code& c) {
 
 // (shaders/view.glsl)
 struct ViewParams {
-	float view[4], size[4], how[4], keep[16][4];
+	float view[4], size[4], how[4], sun[4], rays[4], keep[16][4];
 };
 
 } // namespace
@@ -71,13 +74,14 @@ struct ViewParams {
 struct SDLEffects {
 	SDL_Renderer* renderer;
 	SDL_GPUDevice* device;
-	SDL_GPUShader *leaves = nullptr, *shine = nullptr, *spread = nullptr, *finish = nullptr;
+	SDL_GPUShader *leaves = nullptr, *shine = nullptr, *spread = nullptr, *finish = nullptr, *enlarge = nullptr, *sharpen = nullptr;
 	SDL_GPUSampler *clamped = nullptr, *round = nullptr; // (both blended; the second repeats across, as the world does)
 	SDL_Texture* map = nullptr;
 	SDL_Texture *nearBy[2] = {}, *farOff[2] = {}; // the glow, at a quarter and a sixteenth of the view's size
 	int glowW = 0, glowH = 0;
+	SDL_Texture *finished = nullptr, *enlarged = nullptr; // zoomed in: the finished picture at the world's size, and at the window's
 	SDL_GPURenderState* leafStates[2] = {}; // the background's, and objects'
-	SDL_GPURenderState *shineState = nullptr, *finishState = nullptr, *spreadStates[4] = {};
+	SDL_GPURenderState *shineState = nullptr, *finishState = nullptr, *spreadStates[4] = {}, *enlargeState = nullptr, *sharpenState = nullptr;
 
 	// (before the renderer, whose device they are)
 	~SDLEffects() {
@@ -87,9 +91,11 @@ struct SDLEffects {
 			drop(s);
 		drop(shineState);
 		drop(finishState);
-		for (auto* t : {&map, &nearBy[0], &nearBy[1], &farOff[0], &farOff[1]})
+		drop(enlargeState);
+		drop(sharpenState);
+		for (auto* t : {&map, &nearBy[0], &nearBy[1], &farOff[0], &farOff[1], &finished, &enlarged})
 			drop(*t);
-		for (auto* s : {leaves, shine, spread, finish})
+		for (auto* s : {leaves, shine, spread, finish, enlarge, sharpen})
 			if (s)
 				SDL_ReleaseGPUShader(device, s);
 		for (auto* s : {clamped, round})
@@ -130,18 +136,25 @@ struct SDLEffects {
 		finishState = nearBy[0] ? state(finish, {map, nearBy[0], farOff[0]}) : state(finish, {map, map, map});
 		return leafStates[0] && leafStates[1] && shineState && finishState;
 	}
+	// a picture to draw into of this size, kept until another is asked for
+	bool picture(SDL_Texture*& t, int w, int h) {
+		float tw = 0, th = 0;
+		if (t && SDL_GetTextureSize(t, &tw, &th) && tw == w && th == h)
+			return true;
+		drop(t);
+		t = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
+		if (!t)
+			return false;
+		SDL_SetTextureScaleMode(t, SDL_SCALEMODE_LINEAR);
+		SDL_SetTextureBlendMode(t, SDL_BLENDMODE_NONE);
+		return true;
+	}
 	bool glowPictures(int w, int h) {
 		if (w == glowW && h == glowH && nearBy[0])
 			return true;
 		glowW = w, glowH = h;
 		auto make = [&](SDL_Texture*& t, int div) {
-			drop(t);
-			t = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, std::max(1, (w + div - 1) / div), std::max(1, (h + div - 1) / div));
-			if (t) {
-				SDL_SetTextureScaleMode(t, SDL_SCALEMODE_LINEAR);
-				SDL_SetTextureBlendMode(t, SDL_BLENDMODE_NONE);
-			}
-			return t != nullptr;
+			return picture(t, std::max(1, (w + div - 1) / div), std::max(1, (h + div - 1) / div));
 		};
 		if (!make(nearBy[0], 4) || !make(nearBy[1], 4) || !make(farOff[0], 16) || !make(farOff[1], 16)) {
 			for (auto* p : {&nearBy[0], &nearBy[1], &farOff[0], &farOff[1]})
@@ -189,13 +202,19 @@ SDL_Renderer* SDLBackend::createEffectsRenderer() {
 	e->shine = makeShader(e->device, CODE(shine, 2));
 	e->spread = makeShader(e->device, CODE(spread, 1));
 	e->finish = makeShader(e->device, CODE(finish, 4));
+	e->enlarge = makeShader(e->device, CODE(enlarge, 1));
+	e->sharpen = makeShader(e->device, CODE(sharpen, 1));
 	SDL_GPUSamplerCreateInfo si{};
 	si.min_filter = si.mag_filter = SDL_GPU_FILTER_LINEAR;
 	si.address_mode_u = si.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
 	e->clamped = SDL_CreateGPUSampler(e->device, &si);
 	si.address_mode_u = SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
 	e->round = SDL_CreateGPUSampler(e->device, &si);
-	if (!e->leaves || !e->shine || !e->spread || !e->finish || !e->clamped || !e->round) {
+	if (e->enlarge && e->sharpen) {
+		e->enlargeState = e->state(e->enlarge, {});
+		e->sharpenState = e->state(e->sharpen, {});
+	}
+	if (!e->leaves || !e->shine || !e->spread || !e->finish || !e->enlargeState || !e->sharpenState || !e->clamped || !e->round) {
 		fmt::print("* Picture effects: none here, {} refused a shader ({})\n", SDL_GetGPUDeviceDriver(e->device), SDL_GetError());
 		e.reset();
 		SDL_DestroyRenderer(r);
@@ -249,17 +268,45 @@ void SDLRenderTarget::blitFinished(RenderTarget* s, Rect2f dest) {
 	assert(src);
 	SDLEffects* e = parent->effects.get();
 	float glow = g_effects.glow;
-	if (!e || !e->finishState || (g_effects.water <= 0 && glow <= 0)) {
-		blitRenderTarget(s, dest);
+	const bool finish = e && e->finishState && (g_effects.water > 0 || glow > 0);
+	const int w = (int)src->getWidth(), h = (int)src->getHeight();
+	// the picture to the window: as it is, or enlarged and sharpened
+	auto show = [&](SDL_Texture* from) {
+		float sx = 1, sy = 1; // (the window's pixels to each of ours: its display's scale)
+		SDL_SetRenderTarget(parent->renderer, texture);
+		SDL_GetRenderScale(parent->renderer, &sx, &sy);
+		const int ow = (int)std::lround(dest.width * sx), oh = (int)std::lround(dest.height * sy);
+		if (!e->picture(e->enlarged, ow, oh))
+			return false;
+		const float small[4] = {(float)w, (float)h, 0, 0}, large[4] = {(float)ow, (float)oh, 0, 0};
+		SDL_SetGPURenderStateFragmentUniforms(e->enlargeState, 0, small, sizeof small);
+		SDL_SetGPURenderStateFragmentUniforms(e->sharpenState, 0, large, sizeof large);
+		SDL_ScaleMode was = SDL_SCALEMODE_LINEAR;
+		SDL_GetTextureScaleMode(from, &was);
+		SDL_SetTextureScaleMode(from, SDL_SCALEMODE_LINEAR);
+		e->pass(from, e->enlarged, e->enlargeState);
+		SDL_SetTextureScaleMode(from, was);
+		const SDL_FRect r{dest.x, dest.y + viewport_offset_top, dest.width, dest.height};
+		SDL_SetRenderTarget(parent->renderer, texture);
+		SDL_SetGPURenderState(parent->renderer, e->sharpenState);
+		SDL_RenderTexture(parent->renderer, e->enlarged, nullptr, &r);
+		SDL_SetGPURenderState(parent->renderer, nullptr);
+		return true;
+	};
+	const bool sharp = e && g_effects.sharp && dest.width > w;
+	if (!finish) {
+		if (!sharp || !show(src->texture))
+			blitRenderTarget(s, dest);
 		return;
 	}
-	const int w = (int)src->getWidth(), h = (int)src->getHeight();
 	if (glow > 0 && !e->glowPictures(w, h))
 		glow = 0;
 	float mw = 1, mh = 1;
 	SDL_GetTextureSize(e->map, &mw, &mh);
-	ViewParams p{{g_effects.viewx, g_effects.viewy, g_effects.seconds, 0}, {(float)w, (float)h, mw * 2, mh * 2},
-		{g_effects.water, glow, g_effects.dark, (float)std::min<size_t>(16, g_effects.keep.size())}, {}};
+	ViewParams p{{g_effects.viewx, g_effects.viewy, g_effects.seconds, g_effects.surface}, {(float)w, (float)h, mw * 2, mh * 2},
+		{g_effects.water, glow, g_effects.dark, (float)std::min<size_t>(16, g_effects.keep.size())}, {}, {}, {}};
+	std::copy(g_effects.sun.begin(), g_effects.sun.end(), p.sun);
+	std::copy(g_effects.rays.begin(), g_effects.rays.end(), p.rays);
 	for (size_t i = 0; i < std::min<size_t>(16, g_effects.keep.size()); i++)
 		std::copy(g_effects.keep[i].begin(), g_effects.keep[i].end(), p.keep[i]);
 	if (glow > 0) {
@@ -272,6 +319,11 @@ void SDLRenderTarget::blitFinished(RenderTarget* s, Rect2f dest) {
 		e->pass(e->farOff[1], e->farOff[0], e->spreadStates[3]);
 	}
 	SDL_SetGPURenderStateFragmentUniforms(e->finishState, 0, &p, sizeof p);
+	if (sharp && e->picture(e->finished, w, h)) {
+		e->pass(src->texture, e->finished, e->finishState);
+		if (show(e->finished))
+			return;
+	}
 	const SDL_FRect r{dest.x, dest.y + viewport_offset_top, dest.width, dest.height};
 	SDL_SetRenderTarget(parent->renderer, texture);
 	SDL_SetGPURenderState(parent->renderer, e->finishState);

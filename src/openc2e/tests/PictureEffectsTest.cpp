@@ -1,0 +1,56 @@
+// The effects the graphics card makes (PictureEffects.h): the leaves by the
+// calendar, the light in the water by the time of day, and its frame rate.
+#include "PictureEffects.h"
+
+#include <cmath>
+#include <gtest/gtest.h>
+
+using namespace PictureEffects;
+
+TEST(PictureEffects, LeavesTurnInAutumnAndGrowGreenInSpring) {
+	EXPECT_EQ(autumnAt(1, 3.9f).turned, 0);
+	EXPECT_EQ(autumnAt(2, 0).turned, 0);
+	EXPECT_GT(autumnAt(2, 1.5f).turned, 0.3f);
+	EXPECT_EQ(autumnAt(2, 3).turned, 1);
+	EXPECT_EQ(autumnAt(2, 3).browned, 0);
+	EXPECT_EQ(autumnAt(3, 3).browned, 1);
+	EXPECT_EQ(autumnAt(0, 0).turned, 1);
+	EXPECT_EQ(autumnAt(0, 2).turned, 0);
+}
+
+TEST(PictureEffects, TheSunCrossesTheSkyInOneSweep) {
+	EXPECT_GT(waterLightAt(0, 0).slant, 1); // from the east
+	EXPECT_LT(waterLightAt(3, 1).slant, -1); // from the west
+	float last = 9;
+	for (int part = 0; part < 4; part++)
+		for (float through : {0.0f, 0.5f, 0.99f}) {
+			const float s = waterLightAt(part, through).slant;
+			EXPECT_LT(s, last);
+			last = s;
+		}
+	for (int part = 0; part < 3; part++) // (no jump from one part of the day to the next)
+		EXPECT_NEAR(waterLightAt(part, 1).slant, waterLightAt(part + 1, 0).slant, 1e-4f);
+}
+
+TEST(PictureEffects, TheWaterTakesTheColorOfTheHour) {
+	const auto noon = waterLightAt(2, 0.5f), dusk = waterLightAt(3, 0.5f), night = waterLightAt(4, 0.5f);
+	EXPECT_GT(dusk.color[0], 2 * dusk.color[2]); // amber
+	EXPECT_GT(night.color[2], night.color[0]); // silver-blue
+	EXPECT_GT(noon.ripples, dusk.ripples);
+	EXPECT_GT(dusk.ripples, night.ripples);
+	EXPECT_GT(night.fade, noon.fade); // the moon's light goes less deep
+}
+
+TEST(PictureEffects, TheFrameRateHoldsItStillBetweenSteps) {
+	EXPECT_FLOAT_EQ(stepped(1.2345f, 0), 1.2345f); // every frame
+	EXPECT_FLOAT_EQ(stepped(1.01f, 10), stepped(1.09f, 10));
+	EXPECT_GT(stepped(1.11f, 10), stepped(1.09f, 10));
+	for (int rate : {30, 20, 15, 12, 10}) { // that many steps in a second, and no more
+		int steps = 0;
+		float last = -1;
+		for (int i = 0; i < 600; i++)
+			if (const float t = stepped(i / 600.0f, rate); t != last)
+				last = t, steps++;
+		EXPECT_EQ(steps, rate);
+	}
+}

@@ -21,6 +21,12 @@ void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty);
 
 // the colour the outdoors is multiplied by now (1, 1, 1 by day)
 std::array<float, 3> currentLight();
+// the time of day that light fades from and to (-1 as the world opens), and how far (0-1)
+struct Fade {
+	int from, to;
+	float f;
+};
+Fade currentFade();
 
 // How far outdoors a rectangle of the metaroom is, 0 (caves, indoors) to 1
 // (under the painted sky), averaged from the outdoors map traced from its

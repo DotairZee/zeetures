@@ -601,7 +601,7 @@ void Engine::drawWorld() {
 		const bool overWindow = UiPointer::overInterface();
 		const int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 		const bool hotAir = Weather::shimmering((int)camera->getX(), (int)camera->getY(), zw, zh);
-		PictureEffects::frame(camera->getMetaRoom(), (int)camera->getX(), (int)camera->getY(), zw, zh);
+		PictureEffects::frame(camera->getMetaRoom(), (int)camera->getX(), (int)camera->getY(), zw, zh, zoom);
 		if (g_unseenFrames)
 			; // (a test run's: Backend.h)
 		else if (zoom == 1.0f && !hotAir && g_effects.water <= 0 && g_effects.glow <= 0) {
@@ -615,7 +615,7 @@ void Engine::drawWorld() {
 			world.drawWorld(camera.get(), zoomtarget.get(), true);
 			main->renderClear();
 			// (the shimmer of hot air copies it on in wavering rows: Weather.h)
-			if (hotAir && (g_effects.water > 0 || g_effects.glow > 0)) {
+			if (hotAir && (g_effects.water > 0 || g_effects.glow > 0 || g_effects.sharp)) {
 				static std::shared_ptr<RenderTarget> wavering;
 				if (!wavering || wavering->getWidth() != zoomtarget->getWidth() || wavering->getHeight() != zoomtarget->getHeight())
 					wavering = get_backend()->newRenderTarget(zw, zh);

@@ -8,6 +8,7 @@
 #include "Room.h"
 #include "SkyTint.h"
 #include "SpritePart.h"
+#include "Workers.h"
 #include "World.h"
 #include "common/Image.h"
 #include "common/backend/Backend.h"
@@ -19,10 +20,12 @@
 #include "fileformats/ImageUtils.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <fmt/format.h>
 #include <future>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -30,8 +33,8 @@ namespace PictureEffects {
 
 namespace {
 
-const char* const KEYS[COUNT] = {"effect-leaves", "effect-water", "effect-glow"};
-int s_on[COUNT] = {-1, -1, -1};
+const char* const KEYS[COUNT] = {"effect-leaves", "effect-water", "effect-glow", "effect-sharp"};
+int s_on[COUNT] = {-1, -1, -1, -1};
 
 float smooth(float a, float b, float x) {
 	const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f);
@@ -57,61 +60,68 @@ const Box NOT_LEAVES[] = {{2290, 1548, 3580, 1760}, {3580, 1400, 6000, 1760}}; /
 std::vector<uint8_t> findLeaves(const Image& rgb, const std::vector<Box>& where) {
 	const int W = rgb.width, H = rgb.height, w2 = W / 2, h2 = H / 2;
 	std::vector<uint8_t> out((size_t)w2 * h2, 0);
-	const int BAND = 256, EDGE = 14;
-	for (const Box& b : where)
-		for (int top = b.y0; top < b.y1; top += BAND) {
-			const int x0 = std::max(0, b.x0 - EDGE), x1 = std::min(W, b.x1 + EDGE);
-			const int y0 = std::max(0, top - EDGE), y1 = std::min(H, std::min(b.y1, top + BAND) + EDGE);
-			const int w = x1 - x0, h = y1 - y0;
-			if (w <= 0 || h <= 0)
-				continue;
-			std::vector<float> green((size_t)w * h), rough((size_t)w * h), light((size_t)w * h);
-			for (int y = 0; y < h; y++)
-				for (int x = 0; x < w; x++) {
-					const uint8_t* p = rgb.data.data() + ((size_t)(y + y0) * W + x + x0) * 3;
-					const float r = p[0] / 255.0f, g = p[1] / 255.0f, bl = p[2] / 255.0f;
-					const float hi = std::max({r, g, bl}), lo = std::min({r, g, bl});
-					light[(size_t)y * w + x] = 0.3f * r + 0.59f * g + 0.11f * bl;
-					green[(size_t)y * w + x] = g >= r * 0.97f && g > bl * 1.06f && hi - lo > 0.12f * std::max(hi, 1e-3f) && hi > 0.07f ? 1.0f : 0.0f;
-				}
-			for (int y = 0; y < h; y++)
-				for (int x = 0; x < w; x++) {
-					const size_t i = (size_t)y * w + x;
-					rough[i] = std::min(1.0f, 4 * (std::fabs(light[i] - light[y ? i - w : i]) + std::fabs(light[i] - light[x ? i - 1 : i])));
-				}
-			auto blur = [&](std::vector<float> a, int r) {
-				std::vector<float> t(a.size());
-				const float k = 1.0f / (2 * r + 1);
-				for (int y = 0; y < h; y++) {
-					float sum = 0;
-					for (int x = -r; x < w; x++) {
-						sum += x + r < w ? a[(size_t)y * w + x + r] : 0;
-						if (x - r - 1 >= 0)
-							sum -= a[(size_t)y * w + x - r - 1];
-						if (x >= 0)
-							t[(size_t)y * w + x] = sum * k;
-					}
-				}
-				std::vector<float> sums(w, 0.0f);
-				for (int y = -r; y < h; y++)
+	// (in tiles, shared out over the processor's cores; a few at a time, as
+	// the creatures' thinking wants the same threads)
+	const int TILE = 256, EDGE = 14;
+	for (const Box& b : where) {
+		const int across = (b.x1 - b.x0 + TILE - 1) / TILE, down = (b.y1 - b.y0 + TILE - 1) / TILE, tiles = across * down;
+		const int batch = (int)Workers::count() * 2;
+		for (int first = 0; first < tiles; first += batch)
+			Workers::each(std::min(batch, tiles - first), [&](size_t item) {
+				const int left = b.x0 + (first + (int)item) % across * TILE, top = b.y0 + (first + (int)item) / across * TILE;
+				const int x0 = std::max(0, left - EDGE), x1 = std::min(W, std::min(b.x1, left + TILE) + EDGE);
+				const int y0 = std::max(0, top - EDGE), y1 = std::min(H, std::min(b.y1, top + TILE) + EDGE);
+				const int w = x1 - x0, h = y1 - y0;
+				if (w <= 0 || h <= 0)
+					return;
+				std::vector<float> green((size_t)w * h), rough((size_t)w * h), light((size_t)w * h);
+				for (int y = 0; y < h; y++)
 					for (int x = 0; x < w; x++) {
-						sums[x] += y + r < h ? t[(size_t)(y + r) * w + x] : 0;
-						if (y - r - 1 >= 0)
-							sums[x] -= t[(size_t)(y - r - 1) * w + x];
-						if (y >= 0)
-							a[(size_t)y * w + x] = sums[x] * k;
+						const uint8_t* p = rgb.data.data() + ((size_t)(y + y0) * W + x + x0) * 3;
+						const float r = p[0] / 255.0f, g = p[1] / 255.0f, bl = p[2] / 255.0f;
+						const float hi = std::max({r, g, bl}), lo = std::min({r, g, bl});
+						light[(size_t)y * w + x] = 0.3f * r + 0.59f * g + 0.11f * bl;
+						green[(size_t)y * w + x] = g >= r * 0.97f && g > bl * 1.06f && hi - lo > 0.12f * std::max(hi, 1e-3f) && hi > 0.07f ? 1.0f : 0.0f;
 					}
-				return a;
-			};
-			const auto around = blur(green, 4), close = blur(green, 1), broken = blur(rough, 5);
-			for (int y = std::max(top, 0); y < std::min({b.y1, top + BAND, h2 * 2}); y++)
-				for (int x = std::max(0, b.x0); x < std::min(b.x1, w2 * 2); x++) {
-					const size_t i = (size_t)(y - y0) * w + x - x0;
-					const float leaf = std::clamp((around[i] * std::min(1.0f, broken[i] * 3.5f) - 0.28f) / 0.25f, 0.0f, 1.0f) * std::min(1.0f, green[i] + close[i]);
-					uint8_t& o = out[(size_t)(y / 2) * w2 + x / 2];
-					o = std::max(o, (uint8_t)(leaf * 255));
-				}
-		}
+				for (int y = 0; y < h; y++)
+					for (int x = 0; x < w; x++) {
+						const size_t i = (size_t)y * w + x;
+						rough[i] = std::min(1.0f, 4 * (std::fabs(light[i] - light[y ? i - w : i]) + std::fabs(light[i] - light[x ? i - 1 : i])));
+					}
+				auto blur = [&](std::vector<float> a, int r) {
+					std::vector<float> t(a.size());
+					const float k = 1.0f / (2 * r + 1);
+					for (int y = 0; y < h; y++) {
+						float sum = 0;
+						for (int x = -r; x < w; x++) {
+							sum += x + r < w ? a[(size_t)y * w + x + r] : 0;
+							if (x - r - 1 >= 0)
+								sum -= a[(size_t)y * w + x - r - 1];
+							if (x >= 0)
+								t[(size_t)y * w + x] = sum * k;
+						}
+					}
+					std::vector<float> sums(w, 0.0f);
+					for (int y = -r; y < h; y++)
+						for (int x = 0; x < w; x++) {
+							sums[x] += y + r < h ? t[(size_t)(y + r) * w + x] : 0;
+							if (y - r - 1 >= 0)
+								sums[x] -= t[(size_t)(y - r - 1) * w + x];
+							if (y >= 0)
+								a[(size_t)y * w + x] = sums[x] * k;
+						}
+					return a;
+				};
+				const auto around = blur(green, 4), close = blur(green, 1), broken = blur(rough, 5);
+				for (int y = std::max(top, 0); y < std::min({b.y1, top + TILE, h2 * 2}); y++)
+					for (int x = std::max(0, left); x < std::min({b.x1, left + TILE, w2 * 2}); x++) {
+						const size_t i = (size_t)(y - y0) * w + x - x0;
+						const float leaf = std::clamp((around[i] * std::min(1.0f, broken[i] * 3.5f) - 0.28f) / 0.25f, 0.0f, 1.0f) * std::min(1.0f, green[i] + close[i]);
+						uint8_t& o = out[(size_t)(y / 2) * w2 + x / 2];
+						o = std::max(o, (uint8_t)(leaf * 255));
+					}
+			});
+	}
 	return out;
 }
 
@@ -127,6 +137,7 @@ Image mapOf(MetaRoom* m) {
 	uint8_t* p = map.data.data();
 	std::fill(p, p + (size_t)map.width * map.height * 4, (uint8_t)0);
 	const int CELL = 8;
+	// (on one core: it is some 15 ms' work, and took 20 shared out)
 	for (int y = 0; y < map.height; y += CELL / 2)
 		for (int x = 0; x < map.width; x += CELL / 2) {
 			const int wx = (int)m->x() + x * 2, wy = (int)m->y() + y * 2;
@@ -204,11 +215,12 @@ struct Made {
 	std::string background;
 	Image map;
 	std::future<std::vector<uint8_t>> leaves;
+	std::shared_ptr<std::atomic<int>> leavesMs = std::make_shared<std::atomic<int>>(0);
 	bool sent = false;
 } s_made;
 
 // makes the map for this background, and the leaves in it on another thread
-// (about half a second's work): they join it when they are ready
+// (about a tenth of a second's work): they join it when they are ready
 void prepare(MetaRoom* m) {
 	auto bkgd = m->getCurrentBackground();
 	if (!bkgd || bkgd->images.empty() || SkyTint::outdoors(m, (int)m->x(), (int)m->y(), (int)m->x() + 1, (int)m->y() + 1) < 0)
@@ -223,7 +235,12 @@ void prepare(MetaRoom* m) {
 		std::vector<Box> where{{0, 0, (int)m->width(), (int)m->height()}};
 		if (eden(m))
 			where = {SURFACE, JUNGLE};
-		s_made.leaves = std::async(std::launch::async, [rgb = ImageUtils::ToRGB24(bkgd->images[0]), where] { return findLeaves(rgb, where); });
+		s_made.leaves = std::async(std::launch::async, [picture = bkgd->images[0], where, ms = s_made.leavesMs] {
+			const auto from = std::chrono::steady_clock::now();
+			auto found = findLeaves(ImageUtils::ToRGB24(picture), where);
+			*ms = (int)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - from).count();
+			return found;
+		});
 		get_backend()->setEffectsMap(s_made.map);
 		fmt::print("* Picture effects: the background's map in {} ms\n", std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
 	} else if (s_made.leaves.valid() && s_made.leaves.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
@@ -241,7 +258,7 @@ void prepare(MetaRoom* m) {
 				n += may && leaves[i] > 128;
 			}
 		get_backend()->setEffectsMap(s_made.map);
-		fmt::print("* Picture effects: leaves found, {} px\n", n * 4);
+		fmt::print("* Picture effects: leaves found, {} px, in {} ms\n", n * 4, s_made.leavesMs->load());
 	}
 }
 
@@ -258,6 +275,25 @@ void set(Which w, bool on) {
 	writePlayerSetting(KEYS[w], on ? "1" : "0");
 }
 
+static int s_frameRate = -1;
+
+int frameRate() {
+	if (s_frameRate < 0) {
+		const std::string saved = readPlayerSetting("effect-frame-rate");
+		s_frameRate = saved.empty() ? 30 : std::clamp(atoi(saved.c_str()), 0, 60);
+	}
+	return s_frameRate;
+}
+
+void setFrameRate(int rate) {
+	s_frameRate = std::max(0, rate);
+	writePlayerSetting("effect-frame-rate", std::to_string(s_frameRate));
+}
+
+float stepped(float seconds, int rate) {
+	return rate > 0 ? std::floor(seconds * rate + 0.001f) / rate : seconds;
+}
+
 bool gaveUp() {
 	return readPlayerSetting("effects-starting") == "failed";
 }
@@ -269,7 +305,7 @@ void tryAgain() {
 static bool s_trying = false;
 
 void ask(Backend* b) {
-	if (!on(LEAVES) && !on(WATER) && !on(GLOW))
+	if (!on(LEAVES) && !on(WATER) && !on(GLOW) && !on(SHARP))
 		return;
 	// (written down before the try and cleared once it has worked, so that a
 	// graphics driver that ends the program does so once)
@@ -300,8 +336,46 @@ Autumn autumnAt(int season, float days) {
 	}
 }
 
-void frame(MetaRoom* m, int camx, int camy, int w, int h) {
+WaterLight waterLightAt(int timeofday, float through) {
+	static const WaterLight lights[5] = {
+		{{1.30f, 0.98f, 0.80f}, 0.60f, 0.85f, 0, 1.45f, 0.02f}, // dawn
+		{{1.08f, 1.00f, 0.90f}, 0.90f, 1.00f, 0, 1.15f, 0}, // morning
+		{{1.00f, 1.00f, 1.00f}, 1.00f, 1.00f, 0, 1.00f, 0}, // afternoon
+		{{1.55f, 0.92f, 0.50f}, 0.65f, 0.95f, 0, 1.45f, 0.05f}, // evening
+		{{0.80f, 0.95f, 1.10f}, 0.50f, 0.70f, 0, 1.60f, 0.10f}, // night
+	};
+	WaterLight l = lights[std::clamp(timeofday, 0, 4)];
+	// (the sun crosses the sky from dawn to evening, the moon in the night)
+	const float gone = timeofday == 4 ? through : (timeofday + through) / 4;
+	l.slant = (timeofday == 4 ? 0.7f : 1.1f) * (1 - 2 * std::clamp(gone, 0.0f, 1.0f));
+	return l;
+}
+
+// now: this time of day's, the last one's fading into it as the sky's does
+static WaterLight waterLightNow() {
+	const auto [from, to, f] = SkyTint::currentFade();
+	const float through = (world.worldtickcount % 3600) / 3600.0f;
+	WaterLight b = waterLightAt(to, through);
+	if (f >= 1 || from < 0 || from == to)
+		return b;
+	const WaterLight a = waterLightAt(from, 1);
+	for (int i = 0; i < 3; i++)
+		b.color[i] = a.color[i] + (b.color[i] - a.color[i]) * f;
+	b.ripples = a.ripples + (b.ripples - a.ripples) * f;
+	b.fade = a.fade + (b.fade - a.fade) * f;
+	b.own = a.own + (b.own - a.own) * f;
+	b.rays = a.rays + (b.rays - a.rays) * f;
+	if (from == 4 || to == 4) { // the sun and the moon change places: one's rays go before the other's come
+		b.rays *= std::fabs(2 * f - 1);
+		if (f < 0.5f)
+			b.slant = a.slant;
+	}
+	return b;
+}
+
+void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom) {
 	g_effects.leaves = g_effects.water = g_effects.glow = 0;
+	g_effects.sharp = zoom > 1 && get_backend()->effectsReady() && on(SHARP);
 	static int frames = 0;
 	if (++frames == 30)
 		survived();
@@ -333,7 +407,16 @@ void frame(MetaRoom* m, int camx, int camy, int w, int h) {
 	g_effects.glow = on(GLOW) ? 1.0f : 0.0f;
 	g_effects.viewx = vx;
 	g_effects.viewy = vy;
-	g_effects.seconds = ((float)(world.worldtickcount % 36000) + engine.tickFraction()) * 0.1f;
+	g_effects.seconds = stepped(((float)(world.worldtickcount % 36000) + engine.tickFraction()) * 0.1f, frameRate());
+	if (g_effects.water > 0) {
+		const WaterLight l = waterLightNow();
+		g_effects.sun = {l.color[0], l.color[1], l.color[2], l.ripples};
+		g_effects.rays = {l.slant, l.rays, l.fade, l.own};
+		g_effects.surface = (float)m->height();
+		for (auto& r : m->rooms)
+			if (r && r->type == 2)
+				g_effects.surface = std::min(g_effects.surface, (float)r->y_left_ceiling - m->y());
+	}
 	const auto c = SkyTint::currentLight();
 	g_effects.dark = std::clamp((3.0f - c[0] - c[1] - c[2]) / 3.0f / 0.55f, 0.0f, 1.0f);
 	g_effects.keep.clear();

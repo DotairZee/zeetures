@@ -22,11 +22,14 @@ void main() {
 		vec4 m = mapAt(px);
 		if (u.how.x > 0.0 && m.b > 0.01) {
 			vec2 w = u.view.xy + px;
-			float t = u.view.z, depth = clamp(m.r / max(m.b, 0.01), 0.0, 1.0);
-			float light = ripples(w * vec2(1.0, 1.6), t) * (1.0 - 0.75 * depth);
-			float beam = noise(vec2((w.x + w.y * 0.45) / 26.0 + t * 0.10, t * 0.15)) * noise(vec2((w.x + w.y * 0.45) / 61.0 - t * 0.06, 3.0));
-			beam = smoothstep(0.22, 0.6, beam) * (1.0 - depth);
-			c *= 1.0 + u.how.x * m.b * smoothstep(0.0, 0.03, depth) * (0.40 * light + 0.50 * beam) * mix(1.0, 0.3, u.how.z);
+			float t = u.view.z, depth = clamp(m.r / max(m.b, 0.01), 0.0, 1.0), deep = min(depth * u.rays.z, 1.0);
+			float light = ripples(w * vec2(1.0, 1.6), t) * (1.0 - 0.75 * deep) * u.sun.a;
+			// (the rays swing round where they enter the water, as the sun crosses the sky)
+			float along = w.x + (w.y - u.view.w) * u.rays.x;
+			float beam = noise(vec2(along / 26.0 + t * 0.10, t * 0.15)) * noise(vec2(along / 61.0 - t * 0.06, 3.0));
+			beam = smoothstep(0.22, 0.6, beam) * (1.0 - deep) * u.rays.y;
+			vec3 shine = u.how.x * m.b * smoothstep(0.0, 0.03, depth) * (0.40 * light + 0.50 * beam) * u.sun.rgb;
+			c += shine * (c + u.rays.w);
 		}
 		if (u.how.y > 0.0) {
 			vec3 spill = (texture(u_near, v_uv).rgb * 0.45 + texture(u_far, v_uv).rgb * 0.85) * u.how.y * mix(0.7, 1.0, u.how.z);
