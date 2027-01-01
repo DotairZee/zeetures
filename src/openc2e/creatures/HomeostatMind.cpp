@@ -534,13 +534,13 @@ struct Params {
 	float riteCredit = 0.7f; // of the way to certain, it was much better right after (the fearful more)
 	float skyBefore = 250.0f; // mind ticks: how it has been is felt over about this long (100 s)
 	unsigned int skyAfter = 150; // and how it is now over this long after the change (60 s)
-	float skyRelief = 0.05f, skyReliefFull = 0.2f; // needs down by this much in all: better; by this: much better
+	float skyRelief = 0.03f, skyReliefFull = 0.12f; // needs down by this much in all: better; by this: much better
 	float skyRest = 0.3f; // what it did to its other needs counts for this much, beside the one it minded most
 	float skyLearn = 0.5f; // each time, of the way to what it felt this time
 	float skyFirst = 0.5f; // the first time may be chance: it counts for this much; after that, what it does each time
 	float skyPress = 0.08f, skyPressFull = 0.25f; // a need that weather eases: not yet pressing; pressing in full
 	float riteFear = 0.7f; // how much more, by temperament: reactive and shy, against steady-nerved and bold
-	float riteCreditTicks = 150.0f; // mind ticks (1 minute) back that it looks for what did it
+	float riteCreditTicks = 300.0f; // mind ticks (2 minutes) back that it looks for what did it
 	float riteCopy = 0.45f, riteCopyTo = 0.3f; // seeing another do it makes it want to try, no more
 	float riteTogether = 0.08f, riteTogetherTicks = 100.0f; // doing it with others: the more convinced
 	float riteFail = 0.03f, riteFailBy = 0.01f; // did it for that, and nothing has changed; or happened to do it
@@ -3235,7 +3235,7 @@ class HomeostatMind : public CreatureMind {
 			{"obey", &prm.obey}, {"toldReluctance", &prm.toldReluctance}, {"callPull", &prm.callPull}, {"toldInterrupts", &prm.toldInterrupts},
 			{"sideWary", &prm.sideWary}, {"foeNear", &prm.foeNear}, {"foeLeave", &prm.foeLeave}, {"foeHit", &prm.foeHit}, {"makeFriends", &prm.makeFriends}, {"gangHit", &prm.gangHit}, {"joinWant", &prm.joinWant}, {"waryHalf", &prm.waryHalf},
 			{"riteCredit", &prm.riteCredit}, {"riteFear", &prm.riteFear}, {"riteCopy", &prm.riteCopy}, {"riteCopyTo", &prm.riteCopyTo}, {"riteTogether", &prm.riteTogether}, {"riteFail", &prm.riteFail},
-			{"riteDoubt", &prm.riteDoubt}, {"skyRest", &prm.skyRest}, {"riteFailBy", &prm.riteFailBy}, {"skyFirst", &prm.skyFirst}, {"riteTest", &prm.riteTest}, {"riteWant", &prm.riteWant}, {"riteRest", &prm.riteRest}, {"riteReach", &prm.riteReach}};
+			{"riteDoubt", &prm.riteDoubt}, {"skyRest", &prm.skyRest}, {"skyRelief", &prm.skyRelief}, {"skyReliefFull", &prm.skyReliefFull}, {"riteCreditTicks", &prm.riteCreditTicks}, {"riteFailBy", &prm.riteFailBy}, {"skyFirst", &prm.skyFirst}, {"riteTest", &prm.riteTest}, {"riteWant", &prm.riteWant}, {"riteRest", &prm.riteRest}, {"riteReach", &prm.riteReach}};
 		std::stringstream ss(env);
 		std::string item;
 		while (std::getline(ss, item, ',')) {
