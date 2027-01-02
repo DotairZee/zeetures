@@ -4,6 +4,7 @@
 // rest of the game sees): its projects, pictures and drawing helpers. Each
 // tab is a file of its own (BreedBuilder*.cpp).
 
+#include "CreatureFacing.h"
 #include "common/Image.h"
 #include "common/backend/BackendTexture.h"
 #include "creatures/BreedTraits.h"
@@ -55,11 +56,6 @@ inline int PartnerOf(int part) {
 }
 // the list's order: head, body, the near leg, the far leg, the arms, the tail
 inline const int LIST[14] = {1, 0, 3, 8, 12, 2, 7, 11, 5, 10, 4, 9, 6, 13};
-// drawing order for each direction faced (right, left, toward, away)
-inline const int ZORDER[4][14] = {{6, 13, 2, 7, 11, 4, 9, 0, 1, 5, 3, 8, 10, 12},
-	{6, 13, 3, 8, 12, 5, 10, 0, 1, 2, 7, 11, 4, 9},
-	{6, 13, 2, 4, 9, 5, 3, 7, 8, 10, 0, 11, 12, 1},
-	{2, 4, 9, 1, 5, 3, 7, 8, 10, 11, 12, 0, 6, 13}};
 // pose string position -> part
 inline const int LOOKUP[14] = {1, 0, 2, 7, 11, 3, 8, 12, 4, 9, 5, 10, 6, 13};
 inline const char* const AGES[7] = {"Baby", "Child", "Adolescent", "Youth", "Adult", "Old", "Senile"};
@@ -348,7 +344,7 @@ WalkSteps StepsOf(const std::vector<std::array<Pt, 2>>& feet); // (each pose's f
 // breed is a grey shape, and a baby or an ancient one has the game's colours
 // for their age (AgeTint). False if there is nothing to show
 // (at: the time to show, in seconds; -1 now. joints: where each part hangs, by part, on the screen.
-// facing: 0 as above; 1 right, 2 toward you, 3 left, 4 away, standing, the body in the middle of the box)
+// facing: 0 as above; else standing, turned that way (CreatureFacing.h) with the body where it is as they face right)
 void Strewn(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, float gone, float z);
 Pic Grey(Pic p);
 // (kind: Hopping::Kind)
@@ -380,6 +376,8 @@ bool SourceGone(const Project& p, int from); // the installed breed that was the
 void SettleSources(Project& p); // finds those that are in another slot now
 extern bool s_whole;
 extern std::string s_goTab, s_goPage;
+extern int s_facing; // standing still, in every preview: the way they face (CreatureFacing.h)
+int FacingRound(); // turning round on the spot: the way they face now
 extern bool s_previewFemale; // the toggle: which sex is worked on, shown, heard, and tested
 bool Choice(const char* label, bool chosen); // a button lit while it is the one chosen
 void Heading(const char* text);

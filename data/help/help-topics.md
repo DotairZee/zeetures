@@ -1735,7 +1735,7 @@ Two pages: **Eggs**, every egg you can hatch, on its shelf (norns, grendels, ett
 
 Every breed you have, by kind.
 
-- **Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
+- **Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
 - **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 - **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
 - **Flight:** whether the breed can fly, and how (see [[Flying]]). Its nests on the shelf wear a badge to show it. It can also be set on an egg's card.
@@ -2260,6 +2260,8 @@ New to it? The [[Breed Builder Tutorial]] takes you from a first breed in ten mi
 - **7. Finish:** try them, keep them, or share them.
 
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
+
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
 
 ### Males and females
 

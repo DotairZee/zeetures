@@ -2294,6 +2294,11 @@ std::string s_goTab = "Sprites"; // a tab to turn to
 std::string s_goPage; // and a page of it
 int s_dragJoint = -1;
 bool s_previewFemale = false;
+int s_facing = FACING_RIGHT;
+int FacingRound() {
+	static const int ROUND[4] = {FACING_RIGHT, FACING_YOU, FACING_LEFT, FACING_AWAY};
+	return ROUND[(int)(ImGui::GetTime() / 0.9) % 4];
+}
 int s_previewAge = 4;
 int s_previewMode = 1; // 0 stand, 1 walk, 2 turn
 int s_previewExpr = 0;
@@ -2809,42 +2814,20 @@ void LivePreview(bool small) {
 	static const char* about = "Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.";
 	ImVec2 a = ImGui::GetCursorScreenPos(), size(ImGui::GetContentRegionAvail().x, 300);
 	// (a little shorter where the window is, so that nothing below needs scrolling to)
-	const float below = 6 * ImGui::GetFrameHeightWithSpacing() + ImGui::CalcTextSize(about, nullptr, false, size.x).y;
-	size.y = small ? std::floor(std::clamp(ImGui::GetContentRegionAvail().y - 2 * ImGui::GetFrameHeightWithSpacing(), 110.f, 300.f))
+	const int more = size.x < ButtonWidth("Stand") + ButtonWidth("Walk") + ButtonWidth("Turn") + 2 * ImGui::GetStyle().ItemSpacing.x + 18 + FacingArrowsWidth(); // (the arrows on a row of their own)
+	const float below = (6 + more) * ImGui::GetFrameHeightWithSpacing() + ImGui::CalcTextSize(about, nullptr, false, size.x).y;
+	size.y = small ? std::floor(std::clamp(ImGui::GetContentRegionAvail().y - (2 + more) * ImGui::GetFrameHeightWithSpacing(), 110.f, 300.f))
 				   : std::floor(std::clamp(ImGui::GetContentRegionAvail().y - below, 200.f, 300.f));
 	ImDrawList* dl = ImGui::GetWindowDrawList();
-	dl->AddRectFilled(a, a + ImVec2(size.x, size.y - 50), IM_COL32(38, 52, 44, 255));
-	dl->AddRectFilled(a + ImVec2(0, size.y - 50), a + size, IM_COL32(84, 70, 52, 255));
+	const float soil = size.y < 200 ? 20 : 50; // (little of it in a low box: the room is theirs)
+	dl->AddRectFilled(a, a + ImVec2(size.x, size.y - soil), IM_COL32(38, 52, 44, 255));
+	dl->AddRectFilled(a + ImVec2(0, size.y - soil), a + size, IM_COL32(84, 70, 52, 255));
 	ImGui::Dummy(size);
 	const double now = ImGui::GetTime();
 	const int expr = s_previewFaces ? (int)(now / 1.2) % 6 : s_previewExpr;
 	const bool shut = s_previewBlink && std::fmod(now, 3.1) < 0.16;
-	if (s_previewMode < 2) {
-		if (!DrawWalker(dl, a, a + size, a.y + size.y - 44, s_previewMode == 1, s_previewAge, s_previewFemale, expr, shut, 3))
-			PaintText(dl, a + ImVec2(10, 40), IM_COL32(220, 220, 220, 255), "No body or head to show.", size.x - 20);
-	} else {
-		const std::string rest = StandPose(s_previewAge, s_previewFemale);
-		const std::string TURN[4] = {rest, "1" + rest.substr(1), "3" + rest.substr(1), "0" + rest.substr(1)}; // (right, towards you, left, away)
-		const std::string& pose = TURN[(int)(now / 0.9) % 4];
-		// (each with the middle of the body in the middle, on the lower of
-		// its feet, and all at one size: they turn on the spot)
-		int ox = 0, oy = 0;
-		const std::string pkey = fmt::format("preview/{}/{}/{}/{}/{}", s_previewAge, (int)s_previewFemale, pose, expr, (int)shut);
-		const auto parts = PlaceParts(s_previewAge, s_previewFemale, pose, expr, shut);
-		const Tex& t = TexOf(pkey, PaintParts(parts, &ox, &oy), s_gen);
-		if (t.t) {
-			float mid = 0;
-			for (auto& p : parts)
-				if (p.part == 0)
-					mid = p.x + p.pic->w / 2.0f;
-			const float z = std::clamp(std::floor(std::min((size.x - 20) / (1.25f * t.h), (size.y - 60) / (1.1f * t.h)) * 4) / 4, 0.5f, 3.f);
-			const ImVec2 p0(std::floor(a.x + size.x / 2 + (ox - mid) * z), a.y + size.y - 42 - t.h * z);
-			const ImGui::KeepLeftToRight kept(dl, a.x, a.x + size.x, false);
-			dl->PushClipRect(a, a + size, true);
-			dl->AddImage(t.t.as<ImTextureID>(), p0, p0 + ImVec2(t.w * z, t.h * z));
-			dl->PopClipRect();
-		}
-	}
+	if (!DrawWalker(dl, a, a + size, a.y + size.y - soil + 6, s_previewMode == 1, s_previewAge, s_previewFemale, expr, shut, 3, false, -1, nullptr, s_previewMode == 1 ? 0 : s_previewMode == 2 ? FacingRound() : s_facing))
+		PaintText(dl, a + ImVec2(10, 40), IM_COL32(220, 220, 220, 255), "No body or head to show.", size.x - 20);
 	if (!MissingParts().empty())
 		PaintText(dl, a + ImVec2(8, 6), IM_COL32(200, 210, 200, 255), Mine(0, s_previewFemale) || Mine(1, s_previewFemale) ? "Yours (with the reference's parts where none are chosen)" : "The reference breed until you draw a part", size.x - 16);
 	for (int m = 0; m < 3; m++) {
@@ -2856,6 +2839,9 @@ void LivePreview(bool small) {
 			s_previewMode = m;
 		ImGui::PopStyleColor();
 	}
+	Along(FacingArrowsWidth(), 18);
+	if (int facing = s_previewMode ? 0 : s_facing; FacingArrows(facing))
+		s_previewMode = 0, s_facing = facing;
 	ImGui::SetNextItemWidth(std::min(200.f, ImGui::GetContentRegionAvail().x - TextWidth("Age") - 8));
 	ImGui::SliderInt("Age##preview", &s_previewAge, 0, 6, AGES[s_previewAge]);
 	ImGui::SetNextItemWidth(110);
@@ -2916,7 +2902,7 @@ void SpritesTab() {
 	const bool narrow = all < side + 600 + 220 + 2 * gap;
 	ImGui::BeginGroup();
 	if (narrow) {
-		BeginPanel("preview", ImVec2(side, std::floor(std::clamp(ImGui::GetContentRegionAvail().y * 0.46f, 200.f, 400.f))), ImGuiChildFlags_Borders);
+		BeginPanel("preview", ImVec2(side, std::floor(std::clamp(ImGui::GetContentRegionAvail().y * 0.46f, 224.f, 400.f))), ImGuiChildFlags_Borders);
 		LivePreview(true);
 		ImGui::EndChild();
 	}

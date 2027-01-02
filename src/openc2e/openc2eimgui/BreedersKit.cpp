@@ -16,6 +16,7 @@
 #include "common/devenv.h"
 #include "BreedBuilder.h"
 #include "BreedPictures.h"
+#include "CreatureFacing.h"
 #include "SlotBox.h"
 #include "Breeds.h"
 #include "creatures/BreedTraits.h"
@@ -762,12 +763,11 @@ static std::string partFile(const BreedInfo& b, char part, bool female, int stag
 	return {};
 }
 
-// ---- the whole body, facing the camera (owner, 2026-11-21: "full-body breed
-// preview", option B from a sheet of poses) ---------------------------------------
+// ---- the whole body, standing, facing any of the four ways (owner, 2026-11-21:
+// "full-body breed preview", option B from a sheet of poses) ------------------------
 // Drawn as the engine draws a creature (SkeletalCreature): each part's
-// picture 8 (C2's one picture toward the camera), hung from its parent's
-// joint by the body data's ATT points, in the engine's order for facing the
-// camera. A part the breed lacks comes from its younger stages, then the
+// picture for that side, hung from its parent's joint by the body data's ATT
+// points, in the engine's order for that direction (CreatureFacing.h). A part the breed lacks comes from its younger stages, then the
 // standard breed (norns Hebe, h; grendels and ettins a), as creatures do.
 
 namespace {
@@ -775,12 +775,10 @@ struct FullPart {
 	char letter;
 	int parent, attorder;
 };
-// the engine's tables (SkeletalCreature.cpp cee_bodyparts, cee_zorder's row
-// for facing the camera, without Creatures Village's ears and hair)
+// the engine's table (SkeletalCreature.cpp cee_bodyparts, without Creatures
+// Village's ears and hair)
 const FullPart FULL_PARTS[14] = {{'b', -1, -1}, {'a', 0, 0}, {'c', 0, 1}, {'f', 0, 2}, {'i', 0, 3}, {'k', 0, 4}, {'m', 0, 5},
 	{'d', 2, 1}, {'g', 3, 1}, {'j', 4, 1}, {'l', 5, 1}, {'e', 7, 1}, {'h', 8, 1}, {'n', 6, 1}};
-const int FULL_FRONT_ORDER[14] = {6, 13, 2, 4, 9, 5, 3, 7, 8, 10, 0, 11, 12, 1};
-const int FULL_FRAME = 8;
 
 // a part's picture file stem and its body data, the given breed's or a fallback's
 bool fullPartFiles(int species, int slot, char letter, bool female, int stage, std::string& image, attFile& att, int& foundStage) {
@@ -834,41 +832,42 @@ bool fullPartFiles(int species, int slot, char letter, bool female, int stage, s
 } // namespace
 
 // the Borg Norns' limbs kept from childhood, gray as the engine draws them
-static Texture grayLimb(const std::string& limb, const std::string& body) {
-	static std::map<std::pair<std::string, std::string>, Texture> made;
+static Texture grayLimb(const std::string& limb, const std::string& body, int frame) {
+	static std::map<std::tuple<std::string, std::string, int>, Texture> made;
 	static unsigned seen = 0;
 	if (breedFilesChangedSince(seen))
 		made.clear();
-	auto it = made.find({limb, body});
+	auto it = made.find({limb, body, frame});
 	if (it == made.end()) {
 		auto picture = [](const std::string& f) { return world.gallery->getImage(f.substr(0, f.find('.')), true); };
 		auto gray = BorgNorns::machineGray(picture(limb), picture(body));
-		it = made.emplace(std::make_pair(limb, body), Texture()).first;
-		if (gray && gray->numframes() > (unsigned int)FULL_FRAME)
-			it->second = get_backend()->createTextureFromImage(gray->getImageForFrame(FULL_FRAME));
+		it = made.emplace(std::make_tuple(limb, body, frame), Texture()).first;
+		if (gray && gray->numframes() > (unsigned int)frame)
+			it->second = get_backend()->createTextureFromImage(gray->getImageForFrame(frame));
 	}
 	return it->second;
 }
 
 // the Hivemind Ettins' females' head, with the green eyes they have in the world
-static Texture queensHead(const std::string& head) {
-	static std::map<std::string, Texture> made;
+static Texture queensHead(const std::string& head, int frame) {
+	static std::map<std::pair<std::string, int>, Texture> made;
 	static unsigned seen = 0;
 	if (breedFilesChangedSince(seen))
 		made.clear();
-	auto it = made.find(head);
+	auto it = made.find({head, frame});
 	if (it == made.end()) {
-		it = made.emplace(head, Texture()).first;
+		it = made.emplace(std::make_pair(head, frame), Texture()).first;
 		auto green = HiveQueen::greenEyed(world.gallery->getImage(head.substr(0, head.find('.')), true));
-		if (green && green->numframes() > (unsigned int)FULL_FRAME)
-			it->second = get_backend()->createTextureFromImage(green->getImageForFrame(FULL_FRAME));
+		if (green && green->numframes() > (unsigned int)frame)
+			it->second = get_backend()->createTextureFromImage(green->getImageForFrame(frame));
 	}
 	return it->second;
 }
 
-// Draws the breed's whole body facing the camera at `at`, `scale` times its
+// Draws the breed's whole body, facing that way, at `at`, `scale` times its
 // size; returns the size drawn (0, 0 if the body or head cannot be made)
-static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at, float scale) {
+static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, int facing, ImVec2 at, float scale) {
+	const int frame = StandingPicture(facing);
 	Texture tex[14];
 	attFile att[14];
 	bool have[14] = {};
@@ -880,11 +879,11 @@ static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at
 			if (i == 0)
 				bodyImage = img;
 			if (BorgNorns::childsLimb(FULL_PARTS[i].letter, foundStage, stage) && BorgNorns::isPack(b.species, b.slot))
-				tex[i] = grayLimb(img, bodyImage);
+				tex[i] = grayLimb(img, bodyImage, frame);
 			else if (HiveQueen::pictureSlot(FULL_PARTS[i].letter, b.species, female, b.slot) != b.slot)
-				tex[i] = queensHead(img);
+				tex[i] = queensHead(img, frame);
 			else
-				tex[i] = breedPicture(img, FULL_FRAME);
+				tex[i] = breedPicture(img, frame);
 			have[i] = (bool)tex[i];
 		}
 	}
@@ -897,10 +896,10 @@ static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at
 			have[i] = false;
 			continue;
 		}
-		int ax = (int)att[i].attachments[FULL_FRAME][0], ay = (int)att[i].attachments[FULL_FRAME][1];
+		int ax = (int)att[i].attachments[frame][0], ay = (int)att[i].attachments[frame][1];
 		const attFile& pa = att[part.parent];
-		int jx = px[part.parent] + (int)pa.attachments[FULL_FRAME][part.attorder * 2];
-		int jy = py[part.parent] + (int)pa.attachments[FULL_FRAME][part.attorder * 2 + 1];
+		int jx = px[part.parent] + (int)pa.attachments[frame][part.attorder * 2];
+		int jy = py[part.parent] + (int)pa.attachments[frame][part.attorder * 2 + 1];
 		px[i] = jx - ax;
 		py[i] = jy - ay;
 	}
@@ -914,7 +913,7 @@ static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at
 		}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const ImGui::KeepLeftToRight kept(at.x, at.x + (hx - lx) * scale);
-	for (int i : FULL_FRONT_ORDER)
+	for (int i : ZORDER[DirectionOf(facing)])
 		if (have[i]) {
 			ImVec2 p0 = at + ImVec2((px[i] - lx) * scale, (py[i] - ly) * scale);
 			dl->AddImage(tex[i].as<ImTextureID>(), p0, p0 + ImVec2(tex[i].width * scale, tex[i].height * scale));
@@ -3017,17 +3016,36 @@ void BreedsPage() {
 		ImGui::TextDisabled("* marks breeds in your own data folder.");
 	} else {
 		// the whole adult (or the oldest there is), each sex, facing the
-		// camera; just the face when the body cannot be put together
+		// camera, or as the arrows below turned them; just the face when the
+		// body cannot be put together
+		static int s_turned = FACING_YOU;
 		int stage = b->stages.empty() ? 0 : std::min(4, *b->stages.rbegin());
 		ImDrawList* dl = ImGui::GetWindowDrawList();
 		// measure both at their own size first (drawn clipped away), then
-		// draw them as large as fits beside each other, up to twice their size
-		ImVec2 own[2];
-		for (int k = 0; k < 2; k++) {
+		// draw them as large as fits beside each other, up to twice their
+		// size: room for the widest of the four sides, so that neither they
+		// nor the page change size as they are turned
+		auto measure = [&](bool female, int facing, float scale) {
 			dl->PushClipRect(ImVec2(-10000, -10000), ImVec2(-9000, -9000));
-			own[k] = drawFullBody(*b, k == 1, stage, ImVec2(-10000, -10000), 1.0f);
+			const ImVec2 size = drawFullBody(*b, female, stage, facing, ImVec2(-10000, -10000), scale);
 			dl->PopClipRect();
+			return size;
+		};
+		static std::map<std::tuple<int, int, int>, std::array<ImVec2, 2>> s_own;
+		static unsigned s_ownFiles = 0;
+		if (breedFilesChangedSince(s_ownFiles))
+			s_own.clear();
+		auto measured = s_own.find({b->species, b->slot, stage});
+		if (measured == s_own.end()) {
+			std::array<ImVec2, 2> most{};
+			for (int k = 0; k < 2; k++)
+				for (int facing = FACING_RIGHT; facing <= FACING_AWAY; facing++) {
+					const ImVec2 size = measure(k == 1, facing, 1.0f);
+					most[k] = ImVec2(std::max(most[k].x, size.x), std::max(most[k].y, size.y));
+				}
+			measured = s_own.emplace(std::make_tuple(b->species, b->slot, stage), most).first;
 		}
+		const std::array<ImVec2, 2>& own = measured->second;
 		float scale = std::clamp(256.0f / std::max(1.0f, own[0].x + own[1].x), 1.0f, 2.0f);
 		// this side is as wide as the two pictures and a little more, and its
 		// text wraps to that (owner, 2026-11-21: one long line widened the
@@ -3057,6 +3075,7 @@ void BreedsPage() {
 		ImVec2 p = ImGui::GetCursorScreenPos();
 		float x = 0, tallest = 0;
 		float boxH = 95.0f * scale; // room for the tallest adult
+		bool whole = false;
 		for (bool female : {false, true}) {
 			ImVec2 size = (double)scale * own[female ? 1 : 0];
 			float w, h;
@@ -3064,7 +3083,9 @@ void BreedsPage() {
 				w = std::max(size.x, 60.0f * scale);
 				h = std::max(boxH, size.y);
 				dl->AddRectFilled(p + ImVec2(x, 0), p + ImVec2(x + w + 8, h + 8), IM_COL32(60, 70, 90, 255), 4);
-				drawFullBody(*b, female, stage, p + ImVec2(x + 4 + (w - size.x) / 2, 4 + h - size.y), scale);
+				size = measure(female, s_turned, scale); // (turned this way)
+				drawFullBody(*b, female, stage, s_turned, p + ImVec2(x + 4 + (w - size.x) / 2, 4 + h - size.y), scale);
+				whole = true;
 			} else {
 				std::string f = partFile(*b, 'a', female, stage);
 				Texture t = f.empty() ? Texture() : breedPicture(f, 8);
@@ -3081,6 +3102,8 @@ void BreedsPage() {
 		}
 		if (x > 0)
 			ImGui::Dummy(ImVec2(paneW, tallest + 22));
+		if (whole)
+			FacingArrows(s_turned); // (Caitlin Koi, 2027-01-01: every angle, before choosing one to hatch)
 		std::set<std::string> parts;
 		for (char c : b->parts)
 			parts.insert(partName(c));

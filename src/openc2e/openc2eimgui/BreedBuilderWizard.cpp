@@ -49,11 +49,15 @@ bool s_fresh = false; // the project was made here, and nothing is done to it ye
 bool s_toTop = false;
 std::string s_name; // as typed
 bool s_viewAdult = true, s_viewWalk = true;
-int s_viewFacing = 0; // standing: DrawWalker's `facing`; -1 turning round
+bool s_viewTurn = false; // (not walking) turning round; else they stand as s_facing says
 // the sheet worked on, and them turned the same way, to see it on
 void WorkOn(int view) {
 	s_drawView = view;
-	s_viewWalk = !view, s_viewFacing = view == 8 ? 2 : view == 9 ? 4 : 0;
+	s_viewWalk = !view, s_viewTurn = false, s_facing = view == 8 ? FACING_YOU : view == 9 ? FACING_AWAY : FACING_RIGHT;
+}
+// the way those beside the pages face, for all the previews to follow
+int ViewFacing() {
+	return s_viewWalk ? 0 : s_viewTurn ? FacingRound() : s_facing;
 }
 double s_said = 0; // when the message shown came up
 std::string s_saying;
@@ -1197,7 +1201,7 @@ void SideBySide(float grow) {
 	static const char* const names[4] = {"Male", "Female", "Baby male", "Baby female"};
 	for (int i = 0; i < 4; i++) {
 		cards[i].title = names[i], cards[i].centred = true, cards[i].room = 124;
-		cards[i].picture = [i](ImDrawList* dl, ImVec2 a, ImVec2 b) { DrawWalker(dl, a, b, b.y - 2, false, i < 2 ? 4 : 0, i % 2, 0, false, SameSize(b - a, {0, 4}, 2.5f), true); };
+		cards[i].picture = [i](ImDrawList* dl, ImVec2 a, ImVec2 b) { DrawWalker(dl, a, b, b.y - 2, false, i < 2 ? 4 : 0, i % 2, 0, false, SameSize(b - a, {0, 4}, 2.5f), true, -1, nullptr, ViewFacing()); };
 		cards[i].on = s_previewFemale == (i % 2 != 0) && s_viewAdult == (i < 2);
 		cards[i].point = "";
 	}
@@ -2248,7 +2252,7 @@ void FinishPage() {
 			const int age = i % 7;
 			const float ground = a.y + row * (i / 7 + 1) - words;
 			const ImVec2 p(a.x + w * age, a.y + row * (i / 7) + 4), q(a.x + w * (age + 1), ground + 2);
-			DrawWalker(dl, p - ImVec2(over, 0), q + ImVec2(over, 0), ground, false, age, rows == 2 ? i >= 7 : s_previewFemale, 0, false, z, true);
+			DrawWalker(dl, p - ImVec2(over, 0), q + ImVec2(over, 0), ground, false, age, rows == 2 ? i >= 7 : s_previewFemale, 0, false, z, true, -1, nullptr, ViewFacing());
 			dl->AddText(ImVec2(std::floor((p.x + q.x - ImGui::CalcTextSize(AGES[age]).x) / 2), ground + 5), DIM, AGES[age]);
 		}
 	}
@@ -2304,8 +2308,14 @@ void SoFar() {
 	const ImVec2 room = ImGui::GetContentRegionAvail();
 	const std::string words = InWords();
 	const bool grey = WayNow() == DRAWN && !MissingParts().empty();
-	const float buttons = ButtonWidth("Baby") + ButtonWidth("Adult") + ButtonWidth("Walk") + ButtonWidth("Stand") + ButtonWidth("Turn") + ImGui::GetStyle().ItemSpacing.x * 3 + 18;
-	const float below = ImGui::GetFrameHeightWithSpacing() * (room.x < buttons ? 2 : 1) + TextHeight(words, room.x) + ImGui::GetStyle().ItemSpacing.y * 3 + (grey ? ImGui::GetTextLineHeightWithSpacing() * 2 : 0);
+	// (the buttons in up to three rows: the age, what they do, and the way they face)
+	const float apart = ImGui::GetStyle().ItemSpacing.x;
+	int rows = 1;
+	float across = ButtonWidth("Baby") + ButtonWidth("Adult") + apart;
+	for (const float w : {ButtonWidth("Walk") + ButtonWidth("Stand") + ButtonWidth("Turn") + 2 * apart, FacingArrowsWidth()})
+		if (across += 18 + w; across > room.x)
+			rows++, across = w;
+	const float below = ImGui::GetFrameHeightWithSpacing() * rows + TextHeight(words, room.x) + ImGui::GetStyle().ItemSpacing.y * 3 + (grey ? ImGui::GetTextLineHeightWithSpacing() * 2 : 0);
 	const ImVec2 size(room.x, std::max(room.y - below, 150.f));
 	ImGui::Dummy(size);
 	const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
@@ -2319,10 +2329,9 @@ void SoFar() {
 		// (developer aid: OPENC2E_TEST_BREED_FACING=2 stands them toward you, -1 turns them)
 		static const char* const aid = devenv("OPENC2E_TEST_BREED_FACING");
 		if (aid)
-			s_viewWalk = false, s_viewFacing = atoi(aid);
-		const int facing = s_viewWalk ? 0 : s_viewFacing < 0 ? 1 + (int)(ImGui::GetTime() / 0.9) % 4 : s_viewFacing;
+			s_viewWalk = false, s_viewTurn = atoi(aid) < 0, s_facing = std::max(atoi(aid), 1);
 		if (!(hops && s_viewWalk && DrawHopper(dl, a, b, ground, Hopping::kindFor(hops, hurry), s_viewAdult ? 4 : 0, female, s_viewAdult ? 2.5f : 3)))
-			DrawWalker(dl, a, b, ground, s_viewWalk, s_viewAdult ? 4 : 0, female, 0, std::fmod(ImGui::GetTime(), 4.7) < 0.18, s_viewAdult ? 2.5f : 3, true, -1, nullptr, facing);
+			DrawWalker(dl, a, b, ground, s_viewWalk, s_viewAdult ? 4 : 0, female, 0, std::fmod(ImGui::GetTime(), 4.7) < 0.18, s_viewAdult ? 2.5f : 3, true, -1, nullptr, ViewFacing());
 	};
 	if (size.y < 700)
 		show(a, b, s_previewFemale);
@@ -2340,14 +2349,17 @@ void SoFar() {
 	if (Choice(hops ? "Hop###walk" : "Walk###walk", s_viewWalk))
 		s_viewWalk = true;
 	Along(ButtonWidth("Stand"));
-	if (Choice("Stand", !s_viewWalk && s_viewFacing >= 0))
-		s_viewWalk = false, s_viewFacing = 0;
+	if (Choice("Stand", !s_viewWalk && !s_viewTurn))
+		s_viewWalk = s_viewTurn = false;
 	Along(ButtonWidth("Turn"));
-	if (Choice("Turn", !s_viewWalk && s_viewFacing < 0))
-		s_viewWalk = false, s_viewFacing = -1;
-	PointTo("Turn", !s_viewWalk && s_viewFacing < 0);
+	if (Choice("Turn", !s_viewWalk && s_viewTurn))
+		s_viewWalk = false, s_viewTurn = true;
+	PointTo("Turn", !s_viewWalk && s_viewTurn);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Round on the spot: right, toward you, left, and away.");
+	Along(FacingArrowsWidth(), 18);
+	if (int facing = s_viewWalk || s_viewTurn ? 0 : s_facing; FacingArrows(facing))
+		s_viewWalk = s_viewTurn = false, s_facing = facing;
 	ImGui::TextUnformatted(words.c_str());
 	if (grey)
 		Hint("Grey until your drawings are in.");

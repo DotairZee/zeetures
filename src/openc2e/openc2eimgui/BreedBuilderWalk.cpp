@@ -174,6 +174,7 @@ struct Film {
 	std::vector<Shot> shots; // of one cycle
 	float seconds = 1, gone = 0; // how long it lasts, and how far it takes them
 	int lx = 0, ly = 0, hx = 0, hy = 0; // the room they need, from their neck and the ground
+	float body = 0; // (turned: MakeTurned)
 	int id = 0; // (its pictures' generation)
 };
 
@@ -239,10 +240,13 @@ Film MakeStand(int age, bool female, int expression, bool shut, bool grey) {
 }
 
 // standing, turned to one side of the four (DrawWalker's `facing`): the middle
-// of the body at 0
+// of the body at 0, and in `body` where it is when they face right
 Film MakeTurned(int facing, int age, bool female, int expression, bool shut, bool grey) {
 	Film f;
 	std::string pose = StandPose(age, female);
+	pose[0] = '2';
+	for (auto& p : PlaceParts(age, female, pose, expression, shut)) // (from the neck, which is at 0 in MakeStand)
+		f.body += p.part == 0 ? p.x + p.pic->w / 2.0f : p.part == 1 ? -p.jx : 0;
 	pose[0] = "2130"[facing - 1]; // (right, toward you, left, away)
 	auto parts = PlaceParts(age, female, pose, expression, shut);
 	if (parts.empty())
@@ -485,6 +489,8 @@ bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int
 	const Film& room = FilmOf(true, age, female, 0, false, grey);
 	if (room.shots.empty() || room.shots[0].pic.empty())
 		return false;
+	if (facing == FACING_RIGHT) // (as they stand)
+		walk = false, facing = 0;
 	const Film& f = FilmOf(walk && !facing, age, female, expression, shut, grey, facing);
 	if (f.shots.empty())
 		return false;
@@ -499,7 +505,12 @@ bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int
 	Strewn(dl, a, b, ground, walk && !facing ? (float)std::fmod((std::floor(cycles) + (double)k / n) * f.gone * z, 46 * z * 3) : 0, z);
 	const Tex& t = TexOf(fmt::format("walker/{}/{}/{}/{}/{}/{}/{}", facing ? facing + 1 : (int)walk, age, (int)female, expression, (int)shut, (int)grey, k), s.pic, f.id);
 	if (t.t) {
-		const ImVec2 p(std::floor((a.x + b.x) / 2 - (facing ? 0 : (room.lx + room.hx) / 2.0f * z) + s.x * z), std::floor(ground + s.y * z));
+		// (facing left, as far from the middle as facing right, the other way:
+		// the tail has its room on that side then)
+		const float middle = (room.lx + room.hx) / 2.0f, off = !facing ? -middle : facing == FACING_LEFT ? middle - f.body : 0;
+		ImVec2 p(std::floor((a.x + b.x) / 2 + (off + s.x) * z), std::floor(ground + s.y * z));
+		if (facing && t.w * z <= b.x - a.x) // (a long tail the other way, in a narrow box)
+			p.x = std::clamp(p.x, a.x, b.x - t.w * z);
 		dl->AddImage(t.t.as<ImTextureID>(), p, p + ImVec2(t.w * z, t.h * z));
 		if (joints)
 			for (auto& [part, q] : s.joints)
