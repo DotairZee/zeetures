@@ -106,6 +106,7 @@ class TextureRect {
 	int32_t y;
 	int32_t w;
 	int32_t h;
+	bool flipped = false; // drawn with its left to the right
 };
 // (drawn at size, when given; else at the picture's own)
 bool ImageButton(TextureRect texture, bool enabled = true, ImVec2 size = ImVec2(0, 0));

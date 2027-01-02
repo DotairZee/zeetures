@@ -128,11 +128,11 @@ bool ImageButton(TextureRect tex, bool enabled, ImVec2 size) {
 	// ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
 	// ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
 	bool ret = ImGui::ImageButton(
-		fmt::format("{}_{}_{}_{}_{}", tex.parent.as<uintptr_t>(), tex.x, tex.y, tex.w, tex.h).c_str(),
+		fmt::format("{}_{}_{}_{}_{}{}", tex.parent.as<uintptr_t>(), tex.x, tex.y, tex.w, tex.h, tex.flipped ? "_flipped" : "").c_str(),
 		tex.parent.as<ImTextureID>(),
 		size.x > 0 ? size : ImVec2(tex.w, tex.h),
-		ImVec2(tex.x * 1.0 / tex.parent.width, tex.y * 1.0 / tex.parent.height),
-		ImVec2((tex.x + tex.w) * 1.0 / tex.parent.width, (tex.y + tex.h) * 1.0 / tex.parent.height),
+		ImVec2((tex.x + (tex.flipped ? tex.w : 0)) * 1.0 / tex.parent.width, tex.y * 1.0 / tex.parent.height),
+		ImVec2((tex.x + (tex.flipped ? 0 : tex.w)) * 1.0 / tex.parent.width, (tex.y + tex.h) * 1.0 / tex.parent.height),
 		ImVec4(0, 0, 0, 0), // bgcolor
 		tint);
 	// ImGui::PopStyleColor();

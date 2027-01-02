@@ -54,7 +54,7 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 
 - **Moving the view:** the wheel, the arrow keys, the middle button, or the scroll bars.
 - **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
-- **Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
+- **Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
 - **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 - **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
 - **Places:** press the star beside Places on the Favourites toolbar to name the spot you are looking at (six at most), and choose it from the list to go back. To move a place, look at the new spot and give the same name again. Camera > Remove Favourite Place takes one off.
@@ -180,7 +180,7 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 
 ### Standard
 
-- **Next:** select the next creature.
+- **Previous** and **Next:** select the creature before or after this one, and go to them.
 - **Eye View:** the [[Creature's View]].
 - **Follow** and **Halo:** see [[Looking round the world]].
 - **Play** and **Pause:** stop the world and start it again. You can look about, open kits, and read while it is stopped.
@@ -1372,7 +1372,7 @@ Every creature inherits, from both parents, how warm they like it.
 
 So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
 
-The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Body page.
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
 
 To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
 

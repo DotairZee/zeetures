@@ -318,9 +318,9 @@ static void GoToFavoritePlace(int i) {
 	engine.camera->moveToGlobal(f.x, f.y, UiPanStyle());
 }
 
-// Selects the next living creature after the current selection and centers
-// the camera on it.
-static void SelectNextCreature() {
+// Selects the next living creature after the current selection, or the one
+// before it, and centers the camera on it.
+static void SelectNextCreature(bool back = false) {
 	std::vector<std::shared_ptr<Agent>> creatures;
 	for (auto& a : world.agents) {
 		if (!a)
@@ -331,11 +331,11 @@ static void SelectNextCreature() {
 	}
 	if (creatures.empty())
 		return;
-	size_t next = 0;
+	size_t next = back ? creatures.size() - 1 : 0;
 	std::shared_ptr<Agent> current = world.selectedcreature.lock();
 	for (size_t i = 0; i < creatures.size(); i++) {
 		if (creatures[i] == current)
-			next = (i + 1) % creatures.size();
+			next = (i + (back ? creatures.size() - 1 : 1)) % creatures.size();
 	}
 	std::shared_ptr<Agent> c = creatures[next];
 	world.selectCreature(c);
@@ -1766,6 +1766,14 @@ void DrawC2Toolbar() {
 
 		// each toolbar is a band (see DrawToolbarBands)
 		auto bandStandard = [&] {
+		// (the same picture turned round: the arrow points the way the button
+		// lies, which in a language written from right to left is the other)
+		TextureRect icon_previous = icon_next;
+		(ImGui::g_Mirrored ? icon_next : icon_previous).flipped = true;
+		if (ToolButton(icon_previous, true, "Previous")) // (late, 2027-01-02)
+			SelectNextCreature(true);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Previous Creature: select the previous creature in the world");
 		if (ToolButton(icon_next, true, "Next")) {
 			SelectNextCreature();
 		}
@@ -2233,6 +2241,7 @@ const std::vector<ActionDef>& actionDefs() {
 				 engine.camera->trackAgent(world.selectedcreature, 0, 0, flexible, none);
 		 }},
 		{"nextcreature", "Creatures", "Select the next creature", [] { SelectNextCreature(); }},
+		{"prevcreature", "Creatures", "Select the previous creature", [] { SelectNextCreature(true); }},
 		// (unassigned until the player picks keys, as the kits; a playtester's
 		// list, 2026-12-05: "Creature's View ... Halo ... These could be left
 		// unassigned by default like the kits, but having the option would be
