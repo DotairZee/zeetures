@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1764 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1783 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.114.0](#version-01140): 19 commits, 2 January 2027
 - [0.113.0](#version-01130): 16 commits, 1 January 2027
 - [0.112.0](#version-01120): 40 commits, 31 December 2026 to 1 January 2027
 - [0.111.0](#version-01110): 9 commits, 31 December 2026
@@ -244,6 +245,186 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.114.0
+
+The Breed Builder takes parts from any creature now: give a norn an ettin's arms or a grendel's legs, paint every part its own colour, and add stars, lightning, spots, or stripes. Small arrows turn a creature to any side. Albia's climate changes over the years, through mild, warm, and cold ages, and creatures inherit how warm they like it; the Ecology Kit's new Generations page shows how each trait drifts. Crabs breed, and turn red in the sauna. Flytraps eat harmful bugs and grow from seed. Light ripples over the sea floor, more leaves turn in autumn, and snow settles on eggs, which wait for the thaw, and on drums, until somebody strikes one. A sneeze can be seen. The Bag of Holding can hoover up everything of a kind, the toolbar has a Previous Creature button, and sections of the kits fold away and stay folded. Also mended: a crash with the Breed Builder open, babies with heads too large, and swimmers lifted onto the ice when they had plenty of breath. Thanks to late, Hex, Plague Bunni, and Caitlin Koi for the ideas and reports.
+
+### 2 January 2027
+
+#### Version 0.114.0
+
+[`1ed07a45`](https://github.com/DotairZee/zeetures/commit/1ed07a45175e71a3ea052673a7bff9fd98ca2df1)
+
+#### The new colour page in all 24 languages
+
+[`5cceed5e`](https://github.com/DotairZee/zeetures/commit/5cceed5edea7539288b7de16b6b3f98338d16ced)
+
+- 43 texts of the windows and 12 of the Help, and the opacity and size
+  sliders in the player's language.
+
+#### Breed Builder: any creature's parts, and a colour and pattern for each
+
+[`64490cec`](https://github.com/DotairZee/zeetures/commit/64490cec31f4a6d2cecfae221479b0f96b996e13)
+
+- Look: pieces can be norns', grendels', or ettins' (late's idea). The breed
+  stays the kind it was started as. Advanced, drawing sheets, and exported
+  zips take parts from any kind as well.
+- Colour: every part has its own hue, saturation, brightness, and strength,
+  hands apart from arms (late's idea). Press a part on the creature to choose
+  it. A part can have the same colour as the mouth, or take another's.
+- Patterns: stars, lightning, spots, and stripes, with a colour, opacity, and
+  size of their own. They stay in place as the creature moves and grows.
+- Painted heads keep their own eyes whatever their color: eyes are found by
+  what a blink changes. Yellow and red eyes used to be painted over, and some
+  hair was left as it was from the side.
+- Two achievements: Odds and Ends, and Spots and Stripes.
+- Help and tutorial updated.
+
+#### Crabs and flytraps in all 24 languages
+
+[`3abbbe2c`](https://github.com/DotairZee/zeetures/commit/3abbbe2c9397b46969a9392c0c26ab9d594c215d)
+
+#### Crabs breed, the sauna steams them, and flytraps eat bugs and seed
+
+[`eccb6d4e`](https://github.com/DotairZee/zeetures/commit/eccb6d4e7daf06dfac3072c7eb964f66e185af8e)
+
+late's suggestions (2027-01).
+
+- Crabs (additions/crabs.cos): the game's crabs never bred. Two grown ones
+  close together in the water now have 1 to 3 young in spring and again in
+  summer; the young grow up in an hour, in two smaller sizes. At most 16 in
+  a world and 5 within 400 px. They live 2 to 3 of the world's years, but
+  the last two never die of old age.
+- Steamed crab (additions/sauna.cos): a crab put on the sauna's lift starts
+  it and comes down red: a food (2 6 220), warming while hot, stale after 15
+  minutes, and gone after 18.
+- Flytraps (additions/flytraps.cos): they catch harmful bugs near their
+  mouths, and drop a seed after one fed by hand (and one in six of their
+  own). A seed grows into another on dry ground with soil, 600 px or more
+  from any other and with fewer than 8 in the world; else it withers. The
+  hand can pick up gnats.
+- The pictures are made from the player's own copy (madeart/critters.cpp),
+  with tests.
+- Three achievements, names for the Ecology Kit, and help.
+- The director's "eat" cue holds the object it has eaten: a script that
+  ended with it gone in its first tick stopped the game.
+
+#### Under the ice, rescue goes by the breath a creature has left
+
+[`6eba49dc`](https://github.com/DotairZee/zeetures/commit/6eba49dc8757b385264b4b8c8f10b04f815967c9)
+
+- A creature in the frozen sea is set on the ice once three quarters of the breath it holds is gone, however quickly it used it up. It went by the time under water, which takes no account of a creature born short of breath or one that talks under water.
+
+#### The facing arrows in all 24 languages
+
+[`48e91cc4`](https://github.com/DotairZee/zeetures/commit/48e91cc4b574508ccab9ef53083346640dc4e410)
+
+#### Breed Builder and Hatchery: turn the creature to any side
+
+[`afd4a048`](https://github.com/DotairZee/zeetures/commit/afd4a0483ed289faa2d18e2920ee5c70e0291b25)
+
+- Four small arrows below the Breed Builder's previews choose which way the creature faces: left, toward you, away, or right. They stand still that way, still blinking, until you choose Walk or Turn (suggested by Plague Bunni and Caitlin Koi).
+- Step by Step: the side-by-side pictures and the row of ages on the last page face the same way.
+- Hatchery, Breeds tab: the same arrows turn the pictures of a breed, so that you can see every side before you choose one to hatch.
+- Advanced: the small preview over the list of parts shows the creature larger.
+
+#### Breed Builder: a baby with another breed's head has one of the right size
+
+[`c1fb6073`](https://github.com/DotairZee/zeetures/commit/c1fb6073b6bb839cce5820abb26130f0c4a4e410)
+
+- A breed made in Zeetures is shown at every age just as the Breed Builder made it. The game judged such a breed's young a second time, as if it were a pack: a Kai baby's bare head looked too small beside the grown-up's with its mohawk, and was enlarged by more than a third (found by late). Children and adolescents with such a head were a little off too.
+- Breeds already installed are right without installing them again. The game's own breeds and breed packs look as before.
+
+#### The newest texts in all 24 languages
+
+[`e73936f5`](https://github.com/DotairZee/zeetures/commit/e73936f549139a99de513c47711724ff3dd0c3b8)
+
+- The bag's hoover, snow on eggs and drums, and the sneezes: 15 window texts
+  and 3 of the Help, each in every language.
+
+#### Light on the sea floor, and snow that lies where it should (late)
+
+[`740162b1`](https://github.com/DotairZee/zeetures/commit/740162b188eea388be53b8bdbf88cbe9f08b9f4a)
+
+- The light that dapples the seas falls on the sand alone, brightest in
+  drifting patches, and not on the earth cut through below it. The beams are
+  as they were.
+- The great tree's ivy stays green in autumn.
+- Snow no longer lies on things under the seas' surface or in the cave beside
+  the west sea, and it lies on the trees by the waterfall that it missed.
+- Snow gathers on drums, lift call buttons, and eggs. Striking a drum sends
+  its snow flying, and it gathers again as more falls.
+- An egg with snow lying on it does not grow, and comes to no harm: it goes on
+  at the thaw, or once it is carried indoors.
+- A creature who sneezes gives off a small spray of droplets, so that you can
+  tell who it was in a group. It has its own box in Preferences.
+- While a sea is frozen, only a creature short of breath is lifted onto the
+  ice. Every swimmer was, every two seconds, and dived back in.
+- Desert blooms come up in the desert only, not on the bridge.
+
+#### Tooltips of the front window only, and one count of who shares a belief (late)
+
+[`7c46bdd0`](https://github.com/DotairZee/zeetures/commit/7c46bdd02e2f28a0bae63f37225858bdb495ac22)
+
+- A window behind another no longer shows its tooltips through it.
+- The Mind Kit and the Common Knowledge achievement count those who share a
+  superstition in the same way, and the kit shows a shared one among the three
+  it lists. The achievement goes to whoever holds the belief most firmly.
+
+#### The Bag of Holding hoovers up all things of a kind (late)
+
+[`4e4901e6`](https://github.com/DotairZee/zeetures/commit/4e4901e693b405f22414cb67f7487b9e9233242d)
+
+- Hoover up the rest: puts all the others like the chosen thing, or like the
+  one just put in, into the bag. What somebody is holding, and what is locked
+  in its place, stays where it is.
+- Putting a thing in says how many more like it there are in the world.
+
+#### The game no longer crashes when the view reaches the world's top left corner with the Breed Builder open
+
+[`38ffc9a3`](https://github.com/DotairZee/zeetures/commit/38ffc9a3f7514b1fd26afc80b05cf7d4d93b9f07)
+
+- The body the Breed Builder poses for its previews joined the world's drawing list as it was made, and stood unseen in that corner; drawing it there stopped the game (found from a playtester's crash report)
+
+#### The newest texts in all 24 languages
+
+[`8f6a7715`](https://github.com/DotairZee/zeetures/commit/8f6a771510da57763d416b83ab1b5048f0054248)
+
+- The climate, the warmth creatures inherit, the Generations page, folding sections, and the Previous Creature button, with their Help.
+- The language check no longer takes a temperature for an unknown word.
+
+#### A Previous Creature button on the toolbar
+
+[`5134346c`](https://github.com/DotairZee/zeetures/commit/5134346c6e55be83783b16f11256b2c9ae4ec1c5)
+
+- Beside Next Creature: it goes back to the creature before this one (suggested by late). It can have a key of its own, too, in Preferences &gt; Keys.
+
+#### More leaves turn in autumn
+
+[`6866cc0d`](https://github.com/DotairZee/zeetures/commit/6866cc0d422350f2a93f1609e1135ddbafcbf95d)
+
+- The jungle's bushes by the glass tube and the blue globe, the fern, the palm, and the big-leaved plant at the ruins, the trees in the cave below them, the great tree's ivy, and the palms at the rope bridge's east end now turn with the rest. Stone, wood, rope, and glass beside them keep their colors.
+- Pieces of the background drawn in front of creatures turn just where the background behind them does.
+
+#### Albia's climate changes over the years, and creatures inherit how warm they like it
+
+[`63ac3fc8`](https://github.com/DotairZee/zeetures/commit/63ac3fc8faab26ec6235554c87e2343bb699719f)
+
+- Mild times give way to warm ages and cold ages, each years long, with more heatwaves or more snow (suggested by Hex on Discord).
+- Every creature inherits how warm they like it. It sets what feels comfortable, and how many of their matings give an egg where they live. Nobody falls ill or dies of it.
+- The Ecology Kit's new Generations page charts the average of each inherited trait over the world's life, beside what chance alone would do.
+- The Health Kit shows what warmth suits a creature, and says when the air where they live does not. The Breed Builder can set it for a breed.
+- Preferences &gt; World can turn it all off, or begin an age now.
+- Two new achievements, and Help pages.
+
+#### Kits: sections fold away and stay folded, and tall pages scroll
+
+[`90f562ea`](https://github.com/DotairZee/zeetures/commit/90f562eafc4a14781301ce21ca620805e8c58580)
+
+- Click a heading with an arrow to fold what is under it, and again to open it: in the Health, Mind, Breeder's, Ecology, and Science Kits, the Cryolab, the Bag of Holding, Preferences, and About.
+- What is folded is remembered in every world and from one launch to the next.
+- A kit page taller than the screen scrolls, and so do the longest pages of text (Fitness, Body, Feelings, Words, Insemination, and Census). The Fitness page of an ill creature used to run off the bottom of the screen.
 
 ## Version 0.113.0
 

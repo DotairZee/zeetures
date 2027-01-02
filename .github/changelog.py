@@ -1101,6 +1101,23 @@ VERSIONS = [
      "keep norns in, biodomes and ivy that stay green in autumn, a mended "
      "temple bell, and a guitar held the right way. Many of these ideas and "
      "reports came from late and Caitlin Koi on Discord: thank you both!"),
+    ("0.114.0", "1ed07a45",
+     "The Breed Builder takes parts from any creature now: give a norn an "
+     "ettin's arms or a grendel's legs, paint every part its own colour, and "
+     "add stars, lightning, spots, or stripes. Small arrows turn a creature "
+     "to any side. Albia's climate changes over the years, through mild, "
+     "warm, and cold ages, and creatures inherit how warm they like it; the "
+     "Ecology Kit's new Generations page shows how each trait drifts. Crabs "
+     "breed, and turn red in the sauna. Flytraps eat harmful bugs and grow "
+     "from seed. Light ripples over the sea floor, more leaves turn in "
+     "autumn, and snow settles on eggs, which wait for the thaw, and on "
+     "drums, until somebody strikes one. A sneeze can be seen. The Bag of "
+     "Holding can hoover up everything of a kind, the toolbar has a Previous "
+     "Creature button, and sections of the kits fold away and stay folded. "
+     "Also mended: a crash with the Breed Builder open, babies with heads "
+     "too large, and swimmers lifted onto the ice when they had plenty of "
+     "breath. Thanks to late, Hex, Plague Bunni, and Caitlin Koi for the "
+     "ideas and reports."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
