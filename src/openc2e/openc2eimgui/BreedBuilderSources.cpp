@@ -154,6 +154,7 @@ bool SameBreed(const BreedInfo& b, const Source& s) {
 // for or else male; an installed breed's, also a male's from the females, and
 // an older one's
 const PartSet& PartsOf(int species, int slot, int pi, int age, bool female) {
+	Settle(species, slot);
 	static std::map<std::string, PartSet> cache, before;
 	static unsigned files = 0;
 	static int changed = -1;
@@ -195,6 +196,7 @@ const PartSet& PartsOf(int slot, int pi, int age, bool female) {
 }
 
 bool HasTail(int species, int slot) {
+	Settle(species, slot);
 	static std::map<std::pair<int, int>, bool> kept;
 	static unsigned files = 0;
 	if (breedFilesChangedSince(files))
@@ -232,6 +234,7 @@ const std::vector<GameBreed>& GameBreeds(int species) {
 }
 
 const GameBreed* FindGameBreed(int species, int slot) {
+	Settle(species, slot);
 	for (auto& b : GameBreeds(species))
 		if (b.slot == slot)
 			return &b;
@@ -270,13 +273,30 @@ std::vector<GameBreed> StartBreeds(int species) {
 	return out;
 }
 
+std::vector<GameBreed> PartBreeds(int own) {
+	auto out = StartBreeds(own);
+	for (int k = 0; k < 3; k++)
+		if (k != own)
+			for (auto b : StartBreeds(k)) {
+				b.slot = FromOf(k, b.slot, own);
+				out.push_back(std::move(b));
+			}
+	return out;
+}
+
+std::string KindWord(int from) {
+	return SpeciesWord(KindOf(from, s_proj.species));
+}
+
 std::string TakenName(int species, int slot) {
 	if (slot == LEFT_OUT)
 		return "none at all";
+	const auto s = species == s_proj.species ? s_proj.sources.find(slot) : s_proj.sources.end();
+	Settle(species, slot);
 	if (const GameBreed* b = FindGameBreed(species, slot))
 		return b->name;
 	const BreedInfo* b = FindBreed(species, slot);
-	if (auto s = s_proj.sources.find(slot); species == s_proj.species && s != s_proj.sources.end() && !s->second.name.empty() && !(b && SameBreed(*b, s->second)))
+	if (s != s_proj.sources.end() && !s->second.name.empty() && !(b && SameBreed(*b, s->second)))
 		return s->second.name;
 	return b ? NameOf(*b) : "breed " + breedSlotName(slot);
 }
@@ -284,7 +304,9 @@ std::string TakenName(int species, int slot) {
 void NoteSource(Project& p, int from) {
 	if (from < 0)
 		return;
-	const BreedInfo* b = Installed(p.species, from) ? FindBreed(p.species, from) : nullptr;
+	int species = p.species, slot = from;
+	Settle(species, slot);
+	const BreedInfo* b = Installed(species, slot) ? FindBreed(species, slot) : nullptr;
 	if (b)
 		p.sources[from] = {b->name, b->source};
 	else
@@ -295,7 +317,9 @@ bool SourceGone(const Project& p, int from) {
 	auto s = p.sources.find(from);
 	if (from < 0 || s == p.sources.end())
 		return false;
-	const BreedInfo* b = FindBreed(p.species, from);
+	int species = p.species, slot = from;
+	Settle(species, slot);
+	const BreedInfo* b = FindBreed(species, slot);
 	return !b || !SameBreed(*b, s->second);
 }
 
@@ -304,8 +328,8 @@ void SettleSources(Project& p) {
 	for (auto& [slot, s] : p.sources)
 		if (SourceGone(p, slot) && !s.name.empty())
 			for (auto& b : KnownBreeds())
-				if (b.species == p.species && b.name == s.name && Installed(b.species, b.slot)) {
-					moved[slot] = b.slot;
+				if (b.species == KindOf(slot, p.species) && b.name == s.name && Installed(b.species, b.slot)) {
+					moved[slot] = FromOf(b.species, b.slot, p.species);
 					break;
 				}
 	if (moved.empty())

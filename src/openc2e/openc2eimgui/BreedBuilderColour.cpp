@@ -28,69 +28,7 @@ namespace Openc2eImgui::Builder {
 
 namespace {
 
-struct Area {
-	const char* name;
-	std::vector<int> parts;
-};
-const std::vector<Area>& Areas() { // (parts by PARTS)
-	static const std::vector<Area> a = {{"Head", {1}}, {"Body", {0}}, {"Arms", {4, 5}}, {"Hands", {9, 10}}, {"Legs", {2, 3, 7, 8}}, {"Feet", {11, 12}}, {"Tail", {6}}, {"Tail tip", {13}}};
-	return a;
-}
-
 bool s_eachPart = false;
-
-} // namespace
-
-const Paint* PaintFor(int part, bool female) {
-	for (int w : {female ? FEMALES : MALES, BOTH})
-		if (auto it = s_proj.paint[w].find(part); it != s_proj.paint[w].end())
-			return it->second.percent > 0 ? &it->second : nullptr;
-	return nullptr;
-}
-
-void SetPaint(int part, bool female, const Paint& p) {
-	s_proj.paint[female ? FEMALES : s_proj.paint[MALES].count(part) ? MALES : BOTH][part] = p;
-}
-void ClearPaint(int part, bool female) {
-	if (female)
-		s_proj.paint[FEMALES].erase(part);
-	else
-		s_proj.paint[BOTH].erase(part), s_proj.paint[MALES].erase(part);
-}
-
-void PaintPictures(int part, bool female, std::vector<Pic>& frames) {
-	const Paint* p = PaintFor(part, female);
-	if (!p || !Mine(part, female))
-		return;
-	// each pixel the colour at its own lightness, against the part's, so its
-	// shading and its blacks stay (ImageUtils::Monochrome, as the
-	// monochrome morph's coat)
-	double sum = 0, n = 0;
-	size_t opaque = 0, eyeish = 0;
-	for (auto& f : frames) {
-		ImageUtils::AddMidLuminance(ToImage(f), sum, n);
-		for (size_t i = 0; i + 3 < f.px.size(); i += 4)
-			if (f.px[i + 3]) {
-				opaque++;
-				eyeish += f.px[i + 2] - std::max(f.px[i], f.px[i + 1]) > 25 || f.px[i + 1] - std::max(f.px[i], f.px[i + 2]) > 30;
-			}
-	}
-	// (eyes are told by their blue or green, which a blue or green face has all over)
-	const bool keepEyes = part == 1 && !s_proj.paintEyes && eyeish * 8 < opaque;
-	const float mean = n > 0 ? (float)(sum / n) : 128.0f, share = p->percent / 100.0f;
-	for (auto& f : frames) {
-		if (f.empty())
-			continue;
-		const Pic painted = FromImage(ImageUtils::Monochrome(ToImage(f), p->rgb[0], p->rgb[1], p->rgb[2], 1, 0, false, keepEyes, mean));
-		if (painted.px.size() != f.px.size())
-			continue;
-		for (size_t i = 0; i < f.px.size(); i++)
-			if (i % 4 != 3)
-				f.px[i] = (uint8_t)std::lround(f.px[i] + (painted.px[i] - f.px[i]) * share);
-	}
-}
-
-namespace {
 
 // ---- the pictures of the breed in its colours ----
 
@@ -161,18 +99,19 @@ void PaintRow(const char* name, const std::vector<int>& parts) {
 	Paint now = shown ? *shown : Paint();
 	bool drawn = false;
 	for (int p : parts)
-		drawn |= Mine(p, female);
+		drawn |= Mine(ArmOf(p), female);
 	ImGui::BeginDisabled(!drawn);
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted(name);
-	static float column[2] = {124, 78}; // (each part's, each area's)
+	static float column[2] = {124, 92}; // (each part's, each area's)
 	float& at = column[!s_eachPart];
 	at = UiLanguage::room(at, {name}, 16);
 	ImGui::SameLine(at);
+	now.rgb = ColourOf(now, female); // (the mouth's, as it is)
 	float c[3] = {now.rgb[0] / 255.f, now.rgb[1] / 255.f, now.rgb[2] / 255.f};
 	auto put = [&](bool save) {
-		for (int p : parts)
-			SetPaint(p, female, now);
+		now.mouth = false;
+		GiveColour(parts, female, now);
 		if (save)
 			Changed();
 		else
@@ -216,9 +155,10 @@ void PaintRow(const char* name, const std::vector<int>& parts) {
 
 struct Colourway {
 	const char* name;
-	std::array<std::array<uint8_t, 3>, 8> rgb; // by Areas()
+	std::array<std::array<uint8_t, 3>, 8> rgb; // by COLOURED
 	int percent;
 };
+const int COLOURED[10] = {0, 1, 2, 2, 3, 4, 4, 5, 6, 7}; // (Areas(): head, body, arms, hands, legs, feet, tail, tail tip)
 const std::vector<Colourway>& Colourways() {
 	static const std::vector<Colourway> c = {
 		{"Emerald", {{{70, 150, 96}, {58, 140, 86}, {58, 140, 86}, {222, 196, 140}, {52, 128, 80}, {222, 196, 140}, {52, 128, 80}, {210, 176, 90}}}, 80},
@@ -231,12 +171,85 @@ const std::vector<Colourway>& Colourways() {
 	return c;
 }
 
+// a pattern for one of them at a time
+void PatternRows() {
+	static int which = 1;
+	which = std::clamp(which, 0, (int)Areas().size());
+	static const char* const label = "Pattern on";
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted(label);
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(std::max(90.f, ImGui::GetContentRegionAvail().x - 110));
+	if (ImGui::BeginCombo("##on", which ? Areas()[which - 1].name : "Every part", ImGuiComboFlags_HeightLarge)) {
+		for (int i = 0; i <= (int)Areas().size(); i++)
+			if (ImGui::Selectable(i ? Areas()[i - 1].name : "Every part", i == which))
+				which = i;
+		ImGui::EndCombo();
+	}
+	std::vector<int> parts = which ? Areas()[which - 1].parts : std::vector<int>();
+	for (int i = 0; !which && i < PAINTED_PARTS; i++)
+		parts.push_back(i);
+	const bool female = s_previewFemale;
+	const Pattern* shown = PatternFor(parts[0], female);
+	Pattern now = shown ? *shown : Pattern();
+	auto put = [&](bool save) {
+		for (int p : parts)
+			SetPattern(p, female, now);
+		if (save)
+			Changed();
+		else
+			s_gen++, ChangedText(false);
+	};
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+	if (ImGui::BeginCombo("##kind", PATTERNS[now.kind])) {
+		for (int k = 0; k < 5; k++)
+			if (ImGui::Selectable(PATTERNS[k], k == now.kind) && k != now.kind) {
+				Change();
+				const Pattern usual = UsualPattern(k);
+				now.kind == Pattern::NONE || !k ? now = usual : (now.kind = k, now);
+				put(true);
+			}
+		ImGui::EndCombo();
+	}
+	if (now.kind == Pattern::NONE)
+		return;
+	float c[3] = {now.rgb[0] / 255.f, now.rgb[1] / 255.f, now.rgb[2] / 255.f};
+	static bool open = false;
+	if (ImGui::ColorEdit3("##patterncolour", c, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel)) {
+		if (!open)
+			Change(), open = true;
+		for (int k = 0; k < 3; k++)
+			now.rgb[k] = (uint8_t)std::lround(c[k] * 255);
+		put(false);
+	}
+	if (open && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId) && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
+		open = false, Changed();
+	const float half = (ImGui::GetContentRegionAvail().x - ImGui::GetFrameHeight() - 2 * ImGui::GetStyle().ItemSpacing.x) / 2;
+	auto slide = [&](const char* id, int& v, int least, const char* shownAs) {
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(half);
+		ImGui::SliderInt(id, &v, least, 100, shownAs);
+		if (ImGui::IsItemActivated())
+			Change();
+		if (ImGui::IsItemEdited())
+			put(false);
+		if (ImGui::IsItemDeactivatedAfterEdit())
+			put(true);
+	};
+	slide("##opacity", now.percent, 5, "opacity %d%%");
+	slide("##size", now.size, 0, "size %d%%");
+}
+
 void PaintPanel() {
 	Heading("1  Paint: in the pictures");
 	Hint("Every one of the breed has this. It colours their pictures and keeps the shading.");
 	if (s_eachPart)
-		for (int i : LIST)
+		for (int i : LIST) {
 			PaintRow(PARTS[i].name, {i});
+			if (HandOn(i) >= 0)
+				PaintRow(HandOn(i) == NEAR_HAND ? "Hand, near" : "Hand, far", {HandOn(i)});
+		}
 	else
 		for (auto& a : Areas())
 			PaintRow(a.name, a.parts);
@@ -253,12 +266,12 @@ void PaintPanel() {
 		ImGui::OpenPopup("colourways");
 	ImGui::SameLine();
 	bool any = false;
-	for (int i = 0; i < 14; i++)
+	for (int i = 0; i < PAINTED_PARTS; i++)
 		any |= PaintFor(i, s_previewFemale) != nullptr;
 	ImGui::BeginDisabled(!any);
 	if (ImGui::Button("No paint")) {
 		Change();
-		for (int i = 0; i < 14; i++)
+		for (int i = 0; i < PAINTED_PARTS; i++)
 			if (s_previewFemale)
 				SetPaint(i, true, Paint());
 			else
@@ -278,12 +291,13 @@ void PaintPanel() {
 				Change();
 				for (size_t i = 0; i < Areas().size(); i++)
 					for (int part : Areas()[i].parts)
-						SetPaint(part, s_previewFemale, Paint{c.rgb[i], c.percent});
+						SetPaint(part, s_previewFemale, Paint{c.rgb[COLOURED[i]], c.percent});
 				Changed();
 			}
 		}
 		ImGui::EndPopup();
 	}
+	PatternRows();
 }
 
 // ---- Tint ----

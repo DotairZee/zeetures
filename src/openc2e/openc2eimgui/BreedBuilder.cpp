@@ -421,8 +421,15 @@ std::string JointsText(const std::vector<Pt>& j) {
 // a slot, where a project file may say "none" instead: the slot of that name
 // goes in capitals, which are read as any others
 std::string SlotOrNone(int slot) {
-	const std::string name = breedSlotName(slot);
-	return slot == LEFT_OUT ? "none" : name == "none" ? "NONE" : name;
+	if (slot >= OTHER_KIND) // ("1/h": a grendel's. An older Builder makes nothing of it, and has the part to be drawn)
+		return fmt::format("{}/{}", slot / OTHER_KIND - 1, breedSlotName(slot % OTHER_KIND));
+	const std::string name = slot == LEFT_OUT ? "none" : breedSlotName(slot);
+	return slot != LEFT_OUT && name == "none" ? "NONE" : name;
+}
+int SlotFrom(const std::string& text) { // (-1: none)
+	const bool other = text.size() > 2 && text[1] == '/' && text[0] >= '0' && text[0] <= '2';
+	const int slot = breedSlotFromName(other ? text.substr(2) : text);
+	return slot < 0 || slot >= BREED_SLOTS ? -1 : other ? slot + OTHER_KIND * (text[0] - '0' + 1) : slot;
 }
 
 std::string Serialize(const Project& p) {
@@ -438,7 +445,9 @@ std::string Serialize(const Project& p) {
 		s += fmt::format("step={}\n", p.step);
 	for (int w = 0; w < 3; w++) {
 		for (auto& [part, c] : p.paint[w])
-			s += fmt::format("paint={},{},{},{},{},{}\n", w, PARTS[part].letter, c.rgb[0], c.rgb[1], c.rgb[2], c.percent);
+			s += fmt::format("paint={},{},{},{},{},{}{}\n", w, PaintLetter(part), c.rgb[0], c.rgb[1], c.rgb[2], c.percent, c.mouth ? ",mouth" : "");
+		for (auto& [part, c] : p.pattern[w])
+			s += fmt::format("pattern={},{},{},{},{},{},{},{}\n", w, PaintLetter(part), c.kind, c.rgb[0], c.rgb[1], c.rgb[2], c.percent, c.size);
 		if (const TintGenes& t = p.tint[w]; t.on)
 			s += fmt::format("tint={},{},{},{},{},{}\n", w, t.v[0], t.v[1], t.v[2], t.v[3], t.v[4]);
 	}
@@ -470,7 +479,7 @@ std::string Serialize(const Project& p) {
 		s += "trait " + line + "\n";
 	for (auto& [slot, from] : p.sources) // (which breeds those are: BreedBuilderSources.cpp)
 		if (std::any_of(std::begin(p.parts), std::end(p.parts), [&](auto& pt) { return pt.from == slot; }) || std::any_of(std::begin(p.hers), std::end(p.hers), [&](auto& h) { return h.taken && h.from == slot; }))
-			s += fmt::format("taken={}|{}|{}\n", breedSlotName(slot), from.name, from.file);
+			s += fmt::format("taken={}|{}|{}\n", SlotOrNone(slot), from.name, from.file);
 	for (int i = 0; i < 14; i++) {
 		const Part& pt = p.parts[i];
 		s += fmt::format("part {} drawEach={} auto={} percent={:.1f} mirror={}{}\n", PARTS[i].letter, (int)pt.drawEach, (int)pt.autoSize, pt.percent, (int)pt.mirror, pt.from >= 0 || pt.from == LEFT_OUT ? " from=" + SlotOrNone(pt.from) : "");
@@ -511,8 +520,7 @@ bool Deserialize(const std::string& text, Project& p) {
 		return l.substr(at, end == std::string::npos ? std::string::npos : end - at);
 	};
 	auto fromField = [](const std::string& from) {
-		const int slot = from.empty() || from == "drawn" ? NOT_TAKEN : from == "none" ? LEFT_OUT : breedSlotFromName(from);
-		return slot >= BREED_SLOTS || slot < LEFT_OUT ? NOT_TAKEN : slot;
+		return from.empty() || from == "drawn" ? NOT_TAKEN : from == "none" ? LEFT_OUT : SlotFrom(from);
 	};
 	while (std::getline(in, line)) {
 		if (!line.empty() && line.back() == '\r')
@@ -581,8 +589,8 @@ bool Deserialize(const std::string& text, Project& p) {
 				p.refSlot = v.empty() ? -1 : breedSlotFromName(v);
 			else if (k == "taken") {
 				const size_t one = v.find('|'), two = one == std::string::npos ? one : v.find('|', one + 1);
-				const int slot = two == std::string::npos ? -1 : breedSlotFromName(v.substr(0, one));
-				if (slot >= 0 && slot < BREED_SLOTS)
+				const int slot = two == std::string::npos ? -1 : SlotFrom(v.substr(0, one));
+				if (slot >= 0)
 					p.sources[slot] = {v.substr(one + 1, two - one - 1), v.substr(two + 1)};
 			} else if (k == "way")
 				p.way = v == "drawn" ? DRAWN : MIXED;
@@ -590,8 +598,10 @@ bool Deserialize(const std::string& text, Project& p) {
 				p.step = std::clamp(std::atoi(v.c_str()), 0, 7);
 			else if (k == "flight")
 				p.traits.flight = std::clamp(std::atoi(v.c_str()), 0, 3); // (before the Genome tab)
-			else if (k == "paint" && std::sscanf(v.c_str(), "%d,%c,%d,%d,%d,%d", &a, &letter, &b, &c, &d, &e) == 6 && a >= 0 && a < 3 && PartIndex(letter) >= 0)
-				p.paint[a][PartIndex(letter)] = Paint{{(uint8_t)b, (uint8_t)c, (uint8_t)d}, std::clamp(e, 0, 100)};
+			else if (k == "paint" && std::sscanf(v.c_str(), "%d,%c,%d,%d,%d,%d", &a, &letter, &b, &c, &d, &e) == 6 && a >= 0 && a < 3 && PaintIndex(letter) >= 0)
+				p.paint[a][PaintIndex(letter)] = Paint{{(uint8_t)b, (uint8_t)c, (uint8_t)d}, std::clamp(e, 0, 100), v.size() > 6 && v.compare(v.size() - 6, 6, ",mouth") == 0};
+			else if (int size = 0; k == "pattern" && std::sscanf(v.c_str(), "%d,%c,%d,%d,%d,%d,%d,%d", &a, &letter, &f, &b, &c, &d, &e, &size) == 8 && a >= 0 && a < 3 && PaintIndex(letter) >= 0)
+				p.pattern[a][PaintIndex(letter)] = Pattern{f < 0 || f > Pattern::STRIPES ? Pattern::NONE : f, {(uint8_t)b, (uint8_t)c, (uint8_t)d}, std::clamp(e, 0, 100), std::clamp(size, 0, 100)};
 			else if (k == "painteyes")
 				p.paintEyes = v == "1";
 			else if (k == "tint" && std::sscanf(v.c_str(), "%d,%d,%d,%d,%d,%d", &a, &b, &c, &d, &e, &f) == 6 && a >= 0 && a < 3) {
@@ -1080,7 +1090,7 @@ void DropView(int pi, bool female, int age, int key) {
 }
 
 bool SexesDiffer() {
-	return std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) || !s_proj.paint[MALES].empty() || !s_proj.paint[FEMALES].empty() || s_proj.tint[MALES].on || s_proj.tint[FEMALES].on;
+	return std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) || !s_proj.paint[MALES].empty() || !s_proj.paint[FEMALES].empty() || !s_proj.pattern[MALES].empty() || !s_proj.pattern[FEMALES].empty() || s_proj.tint[MALES].on || s_proj.tint[FEMALES].on;
 }
 
 // the direction a part points in one of its pictures: first joint to second
@@ -1379,8 +1389,9 @@ Made TakePart(int pi, int age, bool female) {
 	// the game would have it: down the slots)
 	int whose = from;
 	const PartSet* it = &(from >= 0 ? PartsOf(from, pi, age, female) : Reference(pi, age, female));
-	while (whose > 0 && !it->ok() && pi != 6 && pi != 13)
-		it = &PartsOf(whose = whose > 26 ? 25 : whose - 1, pi, age, female);
+	const int others = whose >= OTHER_KIND ? whose / OTHER_KIND * OTHER_KIND : 0;
+	while (whose > others && !it->ok() && pi != 6 && pi != 13)
+		it = &PartsOf(whose = others + (whose - others > 26 ? 25 : whose - others - 1), pi, age, female);
 	const PartSet& set = *it;
 	if (!set.ok() && (pi == 6 || pi == 13)) {
 		// (a breed with no tail at all, not even an empty one)
@@ -1394,6 +1405,20 @@ Made TakePart(int pi, int age, bool female) {
 	}
 	m.frames = set.frames;
 	m.joints = set.joints;
+	// (the magenta dots the game's own artists marked joints with, where one
+	// was left on its own beside the picture: hidden behind the part that
+	// belongs there, but not always behind another breed's)
+	for (auto& f : m.frames)
+		for (int y = 0; y < f.h; y++)
+			for (int x = 0; x < f.w; x++)
+				if (uint8_t* p = f.at(x, y); p[3] && p[0] > 90 && p[2] > 90 && p[1] < 50 && std::abs(p[0] - p[2]) < 60) {
+					int beside = 0;
+					for (int dy = -1; dy <= 1; dy++)
+						for (int dx = -1; dx <= 1; dx++)
+							beside += (dx || dy) && x + dx >= 0 && y + dy >= 0 && x + dx < f.w && y + dy < f.h && f.at(x + dx, y + dy)[3];
+					if (!beside)
+						p[3] = 0;
+				}
 	if (from == LEFT_OUT) {
 		for (auto& f : m.frames)
 			f = NewPic(4, 4);
@@ -1402,7 +1427,9 @@ Made TakePart(int pi, int age, bool female) {
 	}
 	// (grown as the game grows that breed for the ages it has no pictures of
 	// its own for: SkeletalCreature::growthOf)
-	const float grown = SkeletalCreature::growthOf(PARTS[pi].letter, s_proj.species, set.female, whose, set.age, age);
+	int species = s_proj.species;
+	Settle(species, whose);
+	const float grown = SkeletalCreature::growthOf(PARTS[pi].letter, species, set.female, whose, set.age, age);
 	if (const float k = SizeDial() * (std::fabs(grown - 1) > 0.01f ? grown : 1); std::fabs(k - 1) > 0.001f) {
 		for (auto& f : m.frames) {
 			f = ScalePic(f, k);
@@ -1413,7 +1440,7 @@ Made TakePart(int pi, int age, bool female) {
 			for (auto& q : line)
 				q = {(q.x + 0.5f) * k - 0.5f, (q.y + 0.5f) * k - 0.5f};
 	}
-	PaintPictures(pi, female, m.frames);
+	PaintPictures(pi, female, m.frames, m.joints, age);
 	return m;
 }
 
@@ -1431,7 +1458,7 @@ Made MakePart(int pi, int age, bool female) {
 	if (pi != 1) {
 		MakeFace(pt, pi, age, female, 0, m);
 		if (m.error.empty())
-			PaintPictures(pi, female, m.frames);
+			PaintPictures(pi, female, m.frames, m.joints, age);
 		return m;
 	}
 	m.frames.reserve(120);
@@ -1444,7 +1471,7 @@ Made MakePart(int pi, int age, bool female) {
 	if (!m.error.empty())
 		m.frames.clear();
 	else
-		PaintPictures(pi, female, m.frames);
+		PaintPictures(pi, female, m.frames, m.joints, age);
 	return m;
 }
 
@@ -1532,7 +1559,7 @@ Made MakeFlight(int age, bool female, int position) {
 	body.joints = *jt;
 	MakeViews(pt, 0, src, FlightScale(pt, src, age, female, base), body, base, m);
 	if (m.error.empty())
-		PaintPictures(0, female, m.frames);
+		PaintPictures(0, female, m.frames, m.joints, age);
 	return m;
 }
 
@@ -2080,6 +2107,18 @@ bool Install(std::string& msg) {
 		Achievements::note("a_good_egg");
 	if (traits.babiesAsDrawn || traits.ancientsAsDrawn)
 		Achievements::note("true_colours");
+	std::set<int> kinds, patterns;
+	for (int i = 0; i < PAINTED_PARTS; i++)
+		for (bool female : {false, true}) {
+			if (const int from = i < 14 ? PartOf(i, female).from : NOT_TAKEN; from >= 0)
+				kinds.insert(KindOf(from, s_proj.species));
+			if (const Pattern* p = PatternFor(i, female))
+				patterns.insert(p->kind);
+		}
+	if (kinds.size() > 1)
+		Achievements::note("odds_and_ends");
+	if (patterns.size() > 1)
+		Achievements::note("spots_and_stripes");
 	if (!traits.flightPictures.empty())
 		Achievements::note("spread_your_wings");
 	if (WingPositions(4, false).size() > 1)
@@ -2533,9 +2572,13 @@ void TakenMenu(int part) {
 		offer("Your drawings", NOT_TAKEN);
 		if (tail)
 			offer("No tail", LEFT_OUT);
-		for (auto& b : StartBreeds(s_proj.species))
+		int kind = s_proj.species;
+		for (auto& b : PartBreeds(s_proj.species)) {
+			if (const int k = KindOf(b.slot, s_proj.species); k != kind)
+				ImGui::SeparatorText(Plural(kind = k).c_str());
 			if (!tail || b.tail)
 				offer(fmt::format("{}##{}", b.name, b.slot).c_str(), b.slot);
+		}
 		ImGui::EndCombo();
 	}
 	if (ImGui::IsItemHovered())
@@ -2574,7 +2617,7 @@ void PartsColumn() {
 		if (from == NOT_TAKEN)
 			ImGui::TextDisabled("%d of %d", n, of);
 		else
-			ImGui::TextDisabled("%s", from == LEFT_OUT ? "none" : breedSlotName(from).c_str());
+			ImGui::TextDisabled("%s", from == LEFT_OUT ? "none" : from >= OTHER_KIND ? KindWord(from).c_str() : breedSlotName(from).c_str());
 		if (from >= 0 && ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Taken from %s.", TakenName(s_proj.species, from).c_str());
 	}
@@ -3291,7 +3334,7 @@ void SexToggle(Section what) {
 	if (Choice("Female", s_previewFemale))
 		s_previewFemale = true;
 	PointTo("Female", s_previewFemale);
-	const bool own = what == LOOKS ? std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) : what == COLOURS && (!s_proj.paint[FEMALES].empty() || s_proj.tint[FEMALES].on);
+	const bool own = what == LOOKS ? std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) : what == COLOURS && (!s_proj.paint[FEMALES].empty() || !s_proj.pattern[FEMALES].empty() || s_proj.tint[FEMALES].on);
 	ImGui::SameLine(0, 10);
 	if (own && s_previewFemale) {
 		if (ImGui::Button("Same as Males")) {
@@ -3300,7 +3343,7 @@ void SexToggle(Section what) {
 				for (auto& h : s_proj.hers)
 					h = Hers();
 			else
-				s_proj.paint[FEMALES].clear(), s_proj.tint[FEMALES] = TintGenes();
+				s_proj.paint[FEMALES].clear(), s_proj.pattern[FEMALES].clear(), s_proj.tint[FEMALES] = TintGenes();
 			Changed();
 		}
 		if (ImGui::IsItemHovered())
@@ -3624,10 +3667,6 @@ void DrawBreedBuilder() {
 						NudgeJoint(gaps[0]);
 				}
 			}
-			if (steps.find("install") != std::string::npos) {
-				Install(s_message);
-				fmt::print("* Breed Builder: {}\n", s_message);
-			}
 			bodies = steps.find("bodies") != std::string::npos;
 			layWhenReady = steps.find("lay") != std::string::npos;
 			s_showTestPopup = steps.find("popup") != std::string::npos;
@@ -3660,6 +3699,27 @@ void DrawBreedBuilder() {
 				for (int i = 0; i < 14; i++)
 					SetFromBoth(i, slot);
 				Changed();
+			}
+			// "wear:cdfg=1/a": those parts from that one (1/a: a grendel's); more of them after a +
+			if (const size_t at = steps.find("wear:"); at != std::string::npos) {
+				std::stringstream all(steps.substr(at + 5, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 5));
+				for (std::string one; std::getline(all, one, '+');)
+					if (const size_t is = one.find('='); is != std::string::npos)
+						for (char letter : one.substr(0, is))
+							if (const int i = PartIndex(letter); i >= 0)
+								SetFromBoth(i, SlotFrom(one.substr(is + 1)) < 0 ? LEFT_OUT : FromOf(KindOf(SlotFrom(one.substr(is + 1)), s_proj.species), SlotFrom(one.substr(is + 1)) % OTHER_KIND, s_proj.species));
+				Changed();
+			}
+			// (a file of lines as in a project's own, "pattern=0,b,3,108,74,160,75,40", over what it has)
+			if (const char* lines = devenv("OPENC2E_TEST_BREED_LINES")) {
+				std::ifstream in(lines);
+				Project p;
+				if (Deserialize(Serialize(s_proj) + std::string(std::istreambuf_iterator<char>(in), {}), p))
+					s_proj = std::move(p), Changed();
+			}
+			if (steps.find("install") != std::string::npos) {
+				Install(s_message);
+				fmt::print("* Breed Builder: {} ({})\n", s_message, GenomeFileName(s_proj.slot));
 			}
 			// (the drawing sheet written, and one brought in)
 			if (const char* sheet = devenv("OPENC2E_TEST_SHEET_OUT"))

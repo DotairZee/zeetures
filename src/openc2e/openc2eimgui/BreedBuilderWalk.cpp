@@ -128,7 +128,33 @@ struct Shot {
 	Pic pic;
 	int x = 0, y = 0;
 	std::vector<std::pair<int, Pt>> joints; // each part's, from the picture's corner
+	std::vector<uint8_t> whose; // (WalkerMap)
 };
+// which part each pixel of it shows (parts as PaintParts was given them; each
+// one's own joint at `own`, and its picture turned by `turned`)
+struct Turned {
+	Pt own;
+	float turned = 0;
+};
+std::vector<uint8_t> WhoseOf(const Set& set, const std::vector<Placed>& parts, const std::vector<Turned>& lie, const Shot& s, float lx, float ly) {
+	std::vector<uint8_t> out((size_t)s.pic.w * s.pic.h, 0);
+	for (size_t i = 0; i < parts.size(); i++) {
+		const Placed& p = parts[i];
+		const auto& j = (*set.joints[p.part])[p.frame % 10];
+		float end = 1, a = 0, l = 0;
+		if (HandOn(p.part) >= 0 && Direction(p.part, j, a, l))
+			for (int y = 0; y < p.pic->h; y++)
+				for (int x = 0; x < p.pic->w; x++)
+					if (p.pic->at(x, y)[3] >= 128)
+						end = std::max(end, (x - lie[i].own.x) * std::cos(a + lie[i].turned) + (y - lie[i].own.y) * std::sin(a + lie[i].turned));
+		for (int y = 0; y < p.pic->h; y++)
+			for (int x = 0; x < p.pic->w; x++)
+				if (p.pic->at(x, y)[3] >= 128)
+					if (const int xx = p.x - (int)lx + x, yy = p.y - (int)ly + y; xx >= 0 && yy >= 0 && xx < s.pic.w && yy < s.pic.h)
+						out[(size_t)yy * s.pic.w + xx] = (uint8_t)(1 + AreaAt(p.part, set.age, set.female, j, lie[i].turned, {x - lie[i].own.x, y - lie[i].own.y}, end));
+	}
+	return out;
+}
 // (in the steps, a baby in the colours the game gives them)
 void AsAged(Pic& pic, int age) {
 	if (float share, lift; !pic.empty() && AgeTint(age, &s_proj.traits, share, lift))
@@ -138,6 +164,7 @@ Shot Take(const Set& set, const Pose& p, float nx, float ny, int expression, boo
 	const auto at = Joints(set, p);
 	std::array<Pic, 14> made;
 	std::vector<Placed> parts;
+	std::vector<Turned> lie;
 	const int ox = (int)std::lround(nx), oy = (int)std::lround(ny);
 	for (int i : ZORDER[0]) {
 		if (!set.pics[i])
@@ -150,7 +177,9 @@ Shot Take(const Set& set, const Pose& p, float nx, float ny, int expression, boo
 		own = {std::round(own.x), std::round(own.y)};
 		Placed q;
 		q.part = i, q.frame = frame, q.pic = &(*set.pics[i])[frame];
+		float turned = 0;
 		if (const float turn = set.turn(i, p[i]); std::fabs(turn) > 0.04f) {
+			turned = turn;
 			std::vector<Pt> j = {own};
 			made[i] = RotatePic(*q.pic, turn, own, j);
 			q.pic = &made[i], own = j[0];
@@ -159,9 +188,11 @@ Shot Take(const Set& set, const Pose& p, float nx, float ny, int expression, boo
 			made[i] = Grey(*q.pic), q.pic = &made[i];
 		q.x = ox + (int)std::lround(at[i].x - own.x), q.y = oy + (int)std::lround(at[i].y - own.y);
 		parts.push_back(q);
+		lie.push_back({own, turned});
 	}
 	Shot s;
 	s.pic = PaintParts(parts, &s.x, &s.y);
+	s.whose = WhoseOf(set, parts, lie, s, (float)s.x, (float)s.y);
 	for (auto& q : parts)
 		if (q.part)
 			s.joints.push_back({q.part, {ox + at[q.part].x - s.x, oy + at[q.part].y - s.y}});
@@ -261,6 +292,15 @@ Film MakeTurned(int facing, int age, bool female, int expression, bool shut, boo
 	}
 	Shot s;
 	s.pic = PaintParts(parts, &s.x, &s.y);
+	if (const Set set(age, female); set.ok) {
+		std::vector<Turned> lie;
+		for (auto& p : parts) {
+			const auto& j = set.pics[p.part] ? (*set.joints[p.part])[p.frame % 10] : std::vector<Pt>();
+			lie.push_back({j.empty() ? Pt{0, 0} : Pt{std::round(j[0].x), std::round(j[0].y)}, 0});
+		}
+		if (std::all_of(parts.begin(), parts.end(), [&](auto& p) { return set.pics[p.part]; }))
+			s.whose = WhoseOf(set, parts, lie, s, (float)s.x, (float)s.y);
+	}
 	if (grey)
 		AsAged(s.pic, age);
 	s.x = (int)std::lround(s.x - mid), s.y = 2 - s.pic.h; // (on the lower foot)
@@ -483,7 +523,7 @@ void DrawPortrait(ImDrawList* dl, ImVec2 a, ImVec2 b, int age, bool female, int 
 
 // Them, walking or standing, in the box from a to b, the top of the ground
 // at `ground`; false if there is no body or head to show
-bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey, double at, std::vector<std::pair<int, ImVec2>>* joints, int facing) {
+bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey, double at, std::vector<std::pair<int, ImVec2>>* joints, int facing, WalkerMap* map) {
 	// (the room is the walk's, whatever is shown, so that they never change
 	// size or place)
 	const Film& room = FilmOf(true, age, female, 0, false, grey);
@@ -512,6 +552,8 @@ bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int
 		if (facing && t.w * z <= b.x - a.x) // (a long tail the other way, in a narrow box)
 			p.x = std::clamp(p.x, a.x, b.x - t.w * z);
 		dl->AddImage(t.t.as<ImTextureID>(), p, p + ImVec2(t.w * z, t.h * z));
+		if (map)
+			*map = {p, z, s.whose.empty() ? 0 : s.pic.w, s.whose.empty() ? 0 : s.pic.h, s.whose};
 		if (joints)
 			for (auto& [part, q] : s.joints)
 				joints->push_back({part, p + ImVec2((q.x + 0.5f) * z, (q.y + 0.5f) * z)});

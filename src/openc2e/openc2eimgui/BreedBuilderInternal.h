@@ -85,8 +85,23 @@ inline int ViewOf(int key) {
 }
 // (Part::from: not taken from one of the game's breeds; and left out altogether)
 const int NOT_TAKEN = -1, LEFT_OUT = -2;
+// ... and one of another kind of creature (late, 2027-01-02: "parts from
+// grendels and ettins too"): its slot, and this many times its species and 1
+// more. Whatever takes a species and a slot takes such a one too, and goes by
+// the species in it
+const int OTHER_KIND = 1 << 20;
+inline int FromOf(int species, int slot, int own) {
+	return species == own || slot < 0 ? slot : slot + OTHER_KIND * (species + 1);
+}
+inline void Settle(int& species, int& slot) {
+	if (slot >= OTHER_KIND)
+		species = slot / OTHER_KIND - 1, slot %= OTHER_KIND;
+}
+inline int KindOf(int from, int own) { // (its species)
+	return from >= OTHER_KIND ? from / OTHER_KIND - 1 : own;
+}
 struct Part {
-	int from = NOT_TAKEN; // the game's own breed (its slot) it is taken from while it is not drawn
+	int from = NOT_TAKEN; // the breed (its slot, or FromOf) it is taken from while it is not drawn
 	bool drawEach = false;
 	bool autoSize = true;
 	float percent = 100;
@@ -130,8 +145,25 @@ struct Hers {
 struct Paint {
 	std::array<uint8_t, 3> rgb{128, 128, 128};
 	int percent = 0; // 0 none
+	bool mouth = false; // the colour of their mouth, whatever that comes to be (rgb: what it was when last known)
 	bool operator==(const Paint&) const = default;
 };
+// ... and a pattern over it, in a colour of its own
+struct Pattern {
+	enum Kind { NONE,
+		STARS,
+		LIGHTNING,
+		SPOTS,
+		STRIPES };
+	int kind = NONE;
+	std::array<uint8_t, 3> rgb{128, 128, 128};
+	int percent = 75; // how much of what is under it it hides
+	int size = 40; // 0 to 100
+	bool operator==(const Pattern&) const = default;
+};
+// (the hands have colours and patterns of their own, though each is in the
+// picture of its lower arm: two more, after the 14 parts)
+const int FAR_HAND = 14, NEAR_HAND = 15, PAINTED_PARTS = 16;
 // which sex a colour is for. The toggle sets BOTH (the males', which the
 // females follow) or FEMALES; a project from before it can have MALES too
 enum Who { BOTH, MALES, FEMALES };
@@ -158,6 +190,7 @@ struct Project {
 	Hers hers[14];
 	std::map<int, Source> sources; // by slot: those parts are from that are not the game's own
 	std::array<std::map<int, Paint>, 3> paint; // [Who][part]: a sex's own, else BOTH's
+	std::array<std::map<int, Pattern>, 3> pattern; // likewise
 	bool paintEyes = false; // (else a painted head keeps its eyes)
 	// the genome: one to start from ("" the species' ordinary one, else a
 	// file in the project's folder), the changes the sliders make to it
@@ -354,7 +387,15 @@ const char* HopWords(int style); // (Hopping::Style)
 ImVec2 WalkerRoom(int age, bool female); // what DrawWalker takes at 100%, above the ground
 float SameSize(ImVec2 box, const std::vector<int>& ages, float most);
 void DrawPortrait(ImDrawList* dl, ImVec2 a, ImVec2 b, int age, bool female, int expression);
-bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false, double at = -1, std::vector<std::pair<int, ImVec2>>* joints = nullptr, int facing = 0);
+// (map: which of them is where, for one to be pressed: part + 1, by PARTS and
+// the hands, for each pixel of the picture, whose corner is at `at`)
+struct WalkerMap {
+	ImVec2 at;
+	float z = 0;
+	int w = 0, h = 0;
+	std::vector<uint8_t> parts;
+};
+bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false, double at = -1, std::vector<std::pair<int, ImVec2>>* joints = nullptr, int facing = 0, WalkerMap* map = nullptr);
 void PrintWalks(); // (developer aid)
 // a part of the breed's own: drawn, or taken from one of the game's
 bool Mine(int part, bool female);
@@ -371,6 +412,10 @@ const std::vector<GameBreed>& GameBreeds(int species);
 const GameBreed* FindGameBreed(int species, int slot);
 // ... and those the player has installed: all that a new one can start from
 std::vector<GameBreed> StartBreeds(int species);
+// ... and those a part can be from: of the breed's own kind, then the others',
+// each with its slot as Part::from has it
+std::vector<GameBreed> PartBreeds(int own);
+std::string KindWord(int from); // "Grendel"
 void NoteSource(Project& p, int from); // (a part is taken from it now)
 bool SourceGone(const Project& p, int from); // the installed breed that was there is not
 void SettleSources(Project& p); // finds those that are in another slot now
@@ -467,7 +512,36 @@ bool Dial(const char* id, float width, float& v, float lo, float hi, float mark,
 const Paint* PaintFor(int part, bool female); // null: none
 void SetPaint(int part, bool female, const Paint& p); // (none at all: percent 0)
 void ClearPaint(int part, bool female); // as drawn; the females': as the males'
-void PaintPictures(int part, bool female, std::vector<Pic>& frames);
+// (joints: a line for each picture, or for each view; keys: which picture each
+// one is, if they are not all of them in order)
+void PaintPictures(int part, bool female, std::vector<Pic>& frames, const std::vector<std::vector<Pt>>& joints, int age, const std::vector<int>* keys = nullptr);
+struct Area { // what is coloured as one
+	const char* name;
+	std::vector<int> parts; // (by PARTS, and the hands)
+};
+const std::vector<Area>& Areas();
+int ArmOf(int part); // a hand's lower arm; else the part itself
+int HandOn(int part); // a lower arm's hand, or -1
+char PaintLetter(int part); // (in a project's file)
+int PaintIndex(char letter); // ... -1: none
+const Pattern* PatternFor(int part, bool female); // null: none
+void SetPattern(int part, bool female, const Pattern& p);
+void ClearPattern(int part, bool female);
+bool Painted(int part, bool female); // a picture that has a colour or a pattern, its hand's too
+bool PaintedApart(int part); // ... the females' their own
+void Unpaint(int part, bool female); // neither, and its hand
+// a colour for some of them, or none (percent 0); the hands of arms coloured
+// without them stay as they are
+void GiveColour(const std::vector<int>& parts, bool female, const Paint& p);
+bool MouthColour(bool female, std::array<uint8_t, 3>& rgb); // false: no head to see it on
+bool ColourShown(int part, bool female, std::array<uint8_t, 3>& rgb); // what a part's pictures have most of
+std::array<uint8_t, 3> ColourOf(const Paint& p, bool female);
+float HandBegins(int arm, int age, bool female); // how far along the lower arm, 0 to 1
+// (at: from the part's joint; end: how far its picture goes along it)
+int AreaAt(int part, int age, bool female, const std::vector<Pt>& j, float turned, Pt at, float end);
+extern const char* const PATTERNS[5]; // by Pattern::Kind
+Pattern UsualPattern(int kind); // as one is when it is chosen
+Pic PatternSample(const std::array<uint8_t, 3>& rgb, const Pattern& p); // on an egg of a colour
 void ColourTab();
 
 // ---- rules, egg, voice (BreedBuilderRules.cpp, BreedBuilderEgg.cpp) ----

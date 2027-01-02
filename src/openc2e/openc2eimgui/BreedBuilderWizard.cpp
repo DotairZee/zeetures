@@ -28,6 +28,7 @@
 #include <fmt/format.h>
 #include <fstream>
 #include <imgui_internal.h>
+#include <optional>
 #include <random>
 #include <sstream>
 #include <tuple>
@@ -387,9 +388,8 @@ struct Piece {
 	std::vector<int> parts;
 };
 const Piece PIECES[4] = {{"Head", {1}}, {"Body", {0}}, {"Arms and legs", {2, 3, 4, 5, 7, 8, 9, 10, 11, 12}}, {"Tail", {6, 13}}};
-const Piece AREAS[3] = {{"Body, arms, legs, and tail", {0, 2, 3, 4, 5, 6, 7, 8}}, {"Hands, feet, and tail tip", {9, 10, 11, 12, 13}}, {"Head", {1}}};
+const std::vector<int> COAT = {0, 2, 3, 4, 5, 6, 7, 8, 9, 10}, ENDS = {11, 12, 13, FAR_HAND, NEAR_HAND}; // (body, arms, legs, and tail; hands, feet, and tail tip)
 const int OTHERWISE = -3; // (neither one breed's, nor anything a step chooses)
-const int AS_MALES = -4; // (a colour of the females': none of their own)
 
 int PieceNow(const Piece& p) {
 	const int from = PartOf(p.parts[0], s_previewFemale).from;
@@ -515,39 +515,6 @@ struct Swatch {
 };
 const Swatch SWATCHES[12] = {{"Sapphire", {58, 90, 190}}, {"Sky", {120, 170, 225}}, {"Teal", {40, 150, 150}}, {"Moss", {96, 140, 60}}, {"Gold", {226, 178, 50}}, {"Amber", {214, 120, 40}},
 	{"Scarlet", {190, 50, 44}}, {"Rose", {226, 120, 150}}, {"Plum", {128, 66, 150}}, {"Chocolate", {110, 70, 44}}, {"Charcoal", {62, 62, 72}}, {"Snow", {226, 228, 236}}};
-const int STRENGTHS[4] = {30, 55, 80, 100};
-
-int s_strong = 80;
-int StrengthNow(bool female) {
-	for (int i = 0; i < 14; i++)
-		if (const Paint* p = PaintFor(i, female))
-			return p->percent;
-	return s_strong;
-}
-// an area's colour for a sex: a swatch, -1 none, AS_MALES, OTHERWISE
-int ColourNow(bool female, const Piece& area) {
-	int found = 99;
-	for (int i : area.parts) {
-		const Paint* p = PaintFor(i, female);
-		int one = female && !s_proj.paint[FEMALES].count(i) ? AS_MALES : p ? OTHERWISE : -1;
-		for (int s = 0; s < 12 && one == OTHERWISE; s++)
-			if (SWATCHES[s].rgb == p->rgb)
-				one = s;
-		if (found != 99 && found != one)
-			return OTHERWISE;
-		found = one;
-	}
-	return found;
-}
-void PaintArea(bool female, const Piece& area, int swatch) {
-	const int percent = StrengthNow(female);
-	for (int i : area.parts)
-		if (swatch == AS_MALES || (swatch < 0 && !female))
-			ClearPaint(i, female);
-		else
-			SetPaint(i, female, swatch < 0 ? Paint() : Paint{SWATCHES[swatch].rgb, percent});
-}
-
 // ---- gifts ----
 
 struct GiftCard {
@@ -1160,10 +1127,15 @@ void PaintExamples(ImDrawList* dl, ImVec2 a, ImVec2 b, int species) {
 			for (auto [piece, from] : {std::pair{&PIECES[1], slot(e.body)}, {&PIECES[3], slot(e.tail)}})
 				for (int part : piece->parts)
 					p.parts[part].from = from;
-			for (int part : AREAS[0].parts)
+			for (int part : COAT)
 				p.paint[BOTH][part] = Paint{SWATCHES[e.coat].rgb, 80};
-			for (int part : AREAS[1].parts)
+			for (int part : ENDS)
 				p.paint[BOTH][part] = Paint{SWATCHES[e.ends].rgb, 80};
+			for (int part : {0, 2, 3, 4, 5}) { // (with spots, as they are, and with stars)
+				Pattern q = UsualPattern(i == 0 ? Pattern::SPOTS : i == 2 ? Pattern::STARS : Pattern::NONE);
+				if (q.kind)
+					p.pattern[BOTH][part] = q;
+			}
 			Aside other(std::move(p), {});
 			return Compose(4, e.female, STANDING);
 		}),
@@ -1362,21 +1334,44 @@ void SwapPieces();
 const float SIDES = 215; // (what SideBySide takes, at its least)
 
 void MixPage() {
-	const auto breeds = StartBreeds(s_proj.species);
-	const bool many = breeds.size() > 1;
-	if (Intro("Put them together", many ? "Start from a whole breed, the game's own or one you have installed, then swap any piece for another's." : fmt::format("The game has one breed of {}. The next step makes yours different.", Kind(s_proj.species)), many)) {
+	const auto all = PartBreeds(s_proj.species);
+	const bool many = all.size() > 1;
+	static const char* const stay[3] = {"Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.", "Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.", "Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear."};
+	if (Intro("Put them together", many ? stay[s_proj.species] : fmt::format("The game has one breed of {}. The next step makes yours different.", Kind(s_proj.species)), many)) {
 		OneChange change;
 		for (auto& p : PIECES)
-			TakePiece(p, breeds[Any((int)breeds.size())].slot, false);
+			TakePiece(p, all[Any((int)all.size())].slot, false);
 	}
 	const bool sides = Spare(SIDES, SIDES) > 0;
-	// (the game's own, then those the player has installed: owner, 2026-12-29)
+	// (the game's own, then those the player has installed: owner, 2026-12-29;
+	// of any kind, a button for each: owner, 2027-01-02)
 	Heading("Start from");
+	static int shown = 0, shownFor = -1;
+	static std::string shownOf;
+	if (shownFor != s_proj.species || shownOf != s_dir.string()) { // (the kind they are, or that they are wholly one of)
+		shownFor = shown = s_proj.species, shownOf = s_dir.string();
+		if (const int now = PieceNow(PIECES[0]); now >= 0 && IsWhole(now))
+			shown = KindOf(now, s_proj.species);
+	}
+	static const char* const kinds[3] = {"Norns", "Grendels", "Ettins"};
+	for (int i = 0; i < 3; i++) {
+		const int k = !i ? s_proj.species : i - (i <= s_proj.species); // (their own first)
+		const auto n = std::count_if(all.begin(), all.end(), [&](auto& b) { return KindOf(b.slot, s_proj.species) == k; });
+		if (!n)
+			continue;
+		const std::string label = fmt::format("{} ({})##kind{}", UiLanguage::shown(kinds[k]), n, k);
+		Along(ButtonWidth(label.c_str()), i ? -1 : 14);
+		if (Choice(label.c_str(), shown == k))
+			shown = k;
+		PointTo(kinds[k], shown == k);
+	}
+	std::vector<GameBreed> breeds;
+	std::copy_if(all.begin(), all.end(), std::back_inserter(breeds), [&](auto& b) { return KindOf(b.slot, s_proj.species) == shown; });
 	std::vector<Card> cards;
 	for (auto& b : breeds) {
 		Card c;
 		c.title = b.name, c.named = true, c.on = IsWhole(b.slot), c.centred = true, c.room = 92;
-		c.picture = [slot = b.slot](ImDrawList* dl, ImVec2 a, ImVec2 to) { PaintBreed(dl, a, to, s_proj.species, slot, s_previewFemale, std::max(1.f, (to.y - a.y) / 92)); };
+		c.picture = [slot = b.slot](ImDrawList* dl, ImVec2 a, ImVec2 to) { PaintBreed(dl, a, to, KindOf(slot, s_proj.species), slot % OTHER_KIND, s_previewFemale, std::max(1.f, (to.y - a.y) / 92)); };
 		cards.push_back(std::move(c));
 	}
 	if (const int k = Cards("breeds", cards, breeds.size() > 10 ? 7 : 5, 110, many ? 130 : 480); k >= 0) {
@@ -1391,7 +1386,7 @@ void MixPage() {
 }
 
 void SwapPieces() {
-	const auto breeds = StartBreeds(s_proj.species);
+	const auto breeds = PartBreeds(s_proj.species);
 	Section("Swap a piece");
 	if (!BeginBoxes("pieces", 4, 190))
 		return;
@@ -1410,6 +1405,14 @@ void SwapPieces() {
 		const int at = (int)(std::find(from.begin(), from.end(), now) - from.begin());
 		int go = 0;
 		const float w = ImGui::GetContentRegionAvail().x, button = ImGui::GetFrameHeight();
+		if (now >= 0) { // (whose kind it is)
+			static const ImU32 colours[3] = {IM_COL32(236, 150, 72, 255), IM_COL32(96, 190, 96, 255), IM_COL32(120, 168, 232, 255)};
+			const std::string kind = UiLanguage::shown(KindWord(now));
+			const ImVec2 size = ImGui::CalcTextSize(kind.c_str()), b(ImGui::GetCursorScreenPos().x + w, ImGui::GetItemRectMax().y + 1), a(b.x - size.x - 8, b.y - size.y - 3);
+			const ImU32 c = colours[KindOf(now, s_proj.species)];
+			ImGui::GetWindowDrawList()->AddRect(a, b, c);
+			ImGui::GetWindowDrawList()->AddText(ImVec2(a.x + 4, a.y + 2), c, kind.c_str());
+		}
 		const ImVec2 corner = ImGui::GetCursorScreenPos();
 		if (ImGui::ArrowButton("back", ImGuiDir_Left))
 			go = -1;
@@ -1433,7 +1436,10 @@ void SwapPieces() {
 		if (go)
 			take = from[at >= n ? 0 : (at + go + n) % n];
 		if (ImGui::BeginPopup("which")) {
+			int kind = s_proj.species;
 			for (int f : from) {
+				if (const int k = KindOf(f, s_proj.species); k != kind)
+					ImGui::SeparatorText(Plural(kind = k).c_str());
 				ImGui::g_TextAsIs += f != LEFT_OUT;
 				if (ImGui::Selectable(fmt::format("{}##{}", f == LEFT_OUT ? "No tail" : TakenName(s_proj.species, f), f).c_str(), f == now))
 					take = f;
@@ -1736,80 +1742,353 @@ void TakeSheets() { // (whatever step it is by the time the player has chosen a 
 	}
 }
 
-void ColourPage() {
-	if (Intro("Colour them", "Their shading, eyes, and markings stay. Leave any of it as it is.", true)) {
-		OneChange change;
-		for (int i = 0; i < 14; i++)
-			ClearPaint(i, s_previewFemale);
-		PaintArea(s_previewFemale, AREAS[0], Any(12));
-		PaintArea(s_previewFemale, AREAS[1], Any(12));
-		if (Any(2))
-			PaintArea(s_previewFemale, AREAS[2], Any(12));
+// ---- their colours, a part at a time (owner, 2027-01-02: "A for both") ----
+
+int s_area = 0; // the one worked on: 0 all of them, else by Areas(), from 1
+
+std::vector<int> PartsIn(int area) {
+	if (area > 0)
+		return Areas()[area - 1].parts;
+	std::vector<int> all;
+	for (int i = 0; i < PAINTED_PARTS; i++)
+		all.push_back(i);
+	return all;
+}
+ImU32 Solid(const std::array<uint8_t, 3>& c) {
+	return IM_COL32(c[0], c[1], c[2], 255);
+}
+// what a part has most of, as it is now: kept until something is changed
+const std::array<uint8_t, 3>* Shows(int part, bool female) {
+	static std::map<std::pair<int, bool>, std::array<uint8_t, 3>> kept;
+	static std::map<std::pair<int, bool>, bool> has;
+	static int gen = -1;
+	static fs::path of;
+	if (gen != s_gen || of != s_dir)
+		gen = s_gen, of = s_dir, kept.clear(), has.clear();
+	const std::pair<int, bool> key{part, female};
+	if (!has.count(key))
+		has[key] = ColourShown(part, female, kept[key]);
+	return has[key] ? &kept[key] : nullptr;
+}
+
+// a slider on a strip of the colours it would give: true while it is moved.
+// Undo has each move as one change
+bool Strip(const char* name, float& v, const std::function<ImU32(float)>& colour, const std::string& number) {
+	ImGui::PushID(name);
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted(name);
+	ImGui::SameLine(LABELS);
+	const float h = ImGui::GetFrameHeight(), w = std::max(80.f, std::min(460.f, ImGui::GetContentRegionAvail().x - 56));
+	const ImVec2 p = ImGui::GetCursorScreenPos();
+	ImGui::InvisibleButton("strip", ImVec2(w, h));
+	PointTo(name);
+	const float pad = 4, room = w - 2 * pad;
+	bool moved = false;
+	if (ImGui::IsItemActivated())
+		Change();
+	if (ImGui::IsItemActive()) {
+		const float to = std::clamp((ImGui::GetIO().MousePos.x - p.x - pad) / room, 0.f, 1.f);
+		moved = std::fabs(to - v) > 0.0005f;
+		v = to;
 	}
+	if (ImGui::IsItemDeactivated())
+		Changed(); // (let go: saved)
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	const float top = p.y + 4, foot = p.y + h - 4;
+	const int n = 24;
+	for (int i = 0; i < n; i++) {
+		const ImU32 a = colour((float)i / n), b = colour((float)(i + 1) / n);
+		dl->AddRectFilledMultiColor(ImVec2(p.x + pad + room * i / n, top), ImVec2(p.x + pad + room * (i + 1) / n, foot), a, b, b, a);
+	}
+	dl->AddRect(ImVec2(p.x + pad - 1, top - 1), ImVec2(p.x + pad + room + 1, foot + 1), PANEL_EDGE);
+	const float at = std::floor(p.x + pad + room * std::clamp(v, 0.f, 1.f));
+	const bool lit = ImGui::IsItemHovered() || ImGui::IsItemActive();
+	dl->AddRectFilled(ImVec2(at - 3, p.y + 1), ImVec2(at + 4, p.y + h - 1), IM_COL32(20, 22, 28, 255));
+	dl->AddRect(ImVec2(at - 3, p.y + 1), ImVec2(at + 4, p.y + h - 1), lit ? GOLD : WHITE, 0, 0, 2);
+	ImGui::SameLine();
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted(number.c_str());
+	ImGui::PopID();
+	return moved;
+}
+
+// hue, saturation, and brightness for a colour: true while one is moved. (A
+// grey has no hue: the one it was given is kept while the page is open.)
+bool HueStrips(const char* id, std::array<uint8_t, 3>& rgb) {
+	struct Kept {
+		std::array<uint8_t, 3> rgb{};
+		float h = 0, s = 0, v = -1;
+	};
+	static std::map<std::string, Kept> kept;
+	auto back = [](float h, float s, float v) {
+		float r, g, b;
+		ImGui::ColorConvertHSVtoRGB(std::min(h, 0.9999f), s, v, r, g, b);
+		return std::array<uint8_t, 3>{(uint8_t)std::lround(r * 255), (uint8_t)std::lround(g * 255), (uint8_t)std::lround(b * 255)};
+	};
+	Kept& k = kept[id];
+	if (k.v < 0 || k.rgb != rgb) {
+		const float h = k.h, s = k.s;
+		ImGui::ColorConvertRGBtoHSV(rgb[0] / 255.f, rgb[1] / 255.f, rgb[2] / 255.f, k.h, k.s, k.v);
+		if (k.s < 0.004f)
+			k.h = h;
+		if (k.v < 0.004f)
+			k.h = h, k.s = s;
+		k.rgb = rgb;
+	}
+	ImGui::PushID(id);
+	bool moved = Strip("Hue", k.h, [&](float t) { return Solid(back(t, std::max(0.45f, k.s), std::max(0.55f, k.v))); }, fmt::format("{:.0f}", k.h * 360));
+	moved |= Strip("Saturation", k.s, [&](float t) { return Solid(back(k.h, t, std::max(0.35f, k.v))); }, fmt::format("{:.0f}%", k.s * 100));
+	moved |= Strip("Brightness", k.v, [&](float t) { return Solid(back(k.h, k.s, t)); }, fmt::format("{:.0f}%", k.v * 100));
+	ImGui::PopID();
+	if (moved)
+		rgb = k.rgb = back(k.h, k.s, k.v);
+	return moved;
+}
+
+void AreaChips() {
 	const bool female = s_previewFemale;
-	const std::vector<int> none = female ? std::vector<int>{AS_MALES, -1} : std::vector<int>{-1}; // (before the swatches)
-	auto nameOf = [](int s) { return s == OTHERWISE ? "Set in Advanced" : s == AS_MALES ? "As the males" : s < 0 ? "As they are" : SWATCHES[s].name; };
-	// (larger where there is room to spare, down and across)
-	const float across = ImGui::GetContentRegionAvail().x - LABELS - ImGui::CalcTextSize("Set in Advanced").x - 12;
-	const float grown = Spare(std::clamp(std::floor((across / (none.size() + 12) - 7 - 30) / 1.25f), 0.f, 18.f), 0, 3);
-	for (auto& area : AREAS) {
-		ImGui::PushID(area.name);
-		const int now = ColourNow(female, area);
-		ImGui::BeginGroup();
-		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + LABELS - 10);
-		ImGui::TextUnformatted(area.name);
-		ImGui::PopTextWrapPos();
-		ImGui::EndGroup();
-		ImGui::SameLine(LABELS);
-		ImGui::BeginGroup();
-		const ImVec2 size(std::floor(30 + grown * 1.25f), 24 + grown);
-		std::vector<int> all = none;
-		for (int s = 0; s < 12; s++)
-			all.push_back(s);
-		for (int s : all) {
-			ImGui::PushID(s);
-			if (s != all[0])
-				Along(size.x, 7);
-			if (ImGui::InvisibleButton("swatch", size) && s != now) {
-				OneChange change;
-				PaintArea(female, area, s);
-			}
-			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("%s", nameOf(s));
-			const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
-			ImDrawList* dl = ImGui::GetWindowDrawList();
-			if (s == AS_MALES) { // (their colour there, if it is one, in the lower half)
-				dl->AddRectFilled(a, b, IM_COL32(43, 46, 54, 255));
-				if (const int his = ColourNow(false, area); his >= 0)
-					dl->AddRectFilled(ImVec2(a.x, (a.y + b.y) / 2), b, IM_COL32(SWATCHES[his].rgb[0], SWATCHES[his].rgb[1], SWATCHES[his].rgb[2], 255));
-				const ImVec2 t = ImGui::CalcTextSize("=");
-				dl->AddText(ImVec2(std::floor((a.x + b.x - t.x) / 2), a.y - 1), WHITE, "=");
-			} else if (s < 0) {
-				dl->AddRectFilled(a, b, IM_COL32(43, 46, 54, 255));
-				dl->AddLine(ImVec2(a.x + 4, b.y - 4), ImVec2(b.x - 5, a.y + 3), IM_COL32(150, 154, 164, 255), 2);
-			} else
-				dl->AddRectFilled(a, b, IM_COL32(SWATCHES[s].rgb[0], SWATCHES[s].rgb[1], SWATCHES[s].rgb[2], 255));
-			dl->AddRect(a - ImVec2(1, 1), b + ImVec2(1, 1), s == now ? GOLD : ImGui::IsItemHovered() ? WHITE : IM_COL32(69, 74, 85, 255), 0, 0, s == now ? 3.f : 1.f);
-			ImGui::PopID();
-		}
-		Along(ImGui::CalcTextSize("Set in Advanced").x, 12);
-		ImGui::AlignTextToFramePadding();
-		Hint(nameOf(now));
-		ImGui::EndGroup();
-		PointTo(area.name, now != -1 && now != AS_MALES);
+	const float box = ImGui::GetTextLineHeight() - 3, dot = 8;
+	for (int i = 0; i <= (int)Areas().size(); i++) {
+		const char* const name = i ? Areas()[i - 1].name : "Every part";
+		const auto parts = PartsIn(i);
+		const bool pattern = std::any_of(parts.begin(), parts.end(), [&](int p) { return PatternFor(p, female) && Mine(ArmOf(p), female); });
+		const ImVec2 pad = ImGui::GetStyle().FramePadding, size(ImGui::CalcTextSize(name).x + box + 6 + (pattern && i ? dot + 3 : 0) + pad.x * 2 + 2, ImGui::GetFrameHeight());
+		if (i)
+			Along(size.x);
+		ImGui::PushID(i);
+		if (ImGui::InvisibleButton("chip", size))
+			s_area = i;
+		PointTo(name, s_area == i);
+		const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+		ImDrawList* dl = ImGui::GetWindowDrawList();
+		dl->AddRectFilled(a, b, s_area == i ? IM_COL32(66, 110, 171, 255) : ImGui::IsItemHovered() ? OVER : IM_COL32(33, 46, 69, 255));
+		if (s_area == i)
+			dl->AddRect(a - ImVec2(1, 1), b + ImVec2(1, 1), GOLD, 0, 0, 2);
+		const ImVec2 c(a.x + pad.x, std::floor((a.y + b.y - box) / 2));
+		if (const auto* rgb = Shows(i ? parts.back() : 0, female))
+			dl->AddRectFilled(c, c + ImVec2(box, box), Solid(*rgb));
+		dl->AddRect(c, c + ImVec2(box, box), IM_COL32(12, 14, 18, 255));
+		dl->AddText(ImVec2(c.x + box + 6, a.y + pad.y), WHITE, name);
+		if (pattern && i)
+			dl->AddCircleFilled(ImVec2(b.x - pad.x - dot / 2, (a.y + b.y) / 2), 2.5f, GOLD);
 		ImGui::PopID();
-		ImGui::Dummy(ImVec2(0, 4));
 	}
-	const int strong = StrengthNow(female);
-	if (const int k = Pick("How strong", {"A hint", "Light", "Strong", "Full"}, (int)(std::find(STRENGTHS, STRENGTHS + 4, strong) - STRENGTHS)); k >= 0) {
-		s_strong = STRENGTHS[k];
-		if (std::any_of(std::begin(LIST), std::end(LIST), [&](int i) { return PaintFor(i, female); })) {
+}
+
+void SurpriseColours() {
+	OneChange change;
+	const bool female = s_previewFemale;
+	const auto all = PartsIn(0);
+	for (int i : all)
+		ClearPaint(i, female), ClearPattern(i, female);
+	const Paint coat{SWATCHES[Any(12)].rgb, 80};
+	GiveColour(COAT, female, coat);
+	if (Any(2))
+		GiveColour({1}, female, coat);
+	for (const std::vector<int>& ends : {std::vector<int>{FAR_HAND, NEAR_HAND, 11, 12}, {13}})
+		switch (Any(3)) {
+			case 0: GiveColour(ends, female, Paint{SWATCHES[Any(12)].rgb, 80}); break;
+			case 1: {
+				Paint p{{200, 150, 120}, 90, true};
+				p.rgb = ColourOf(p, female);
+				GiveColour(ends, female, p);
+				break;
+			}
+			default: break; // (as they are)
+		}
+	if (!Any(3))
+		return;
+	Pattern p = UsualPattern(1 + Any(4));
+	for (int tries = 0; tries < 12; tries++) { // (one that shows on the coat)
+		int apart = 0;
+		for (int k = 0; k < 3; k++)
+			apart += std::abs(p.rgb[k] - coat.rgb[k]);
+		if (tries && apart > 190)
+			break;
+		if (tries || apart <= 190 || Any(2))
+			p.rgb = SWATCHES[Any(12)].rgb;
+	}
+	p.size = 20 + Any(50);
+	std::vector<int> on = {0};
+	for (const std::vector<int>& more : {std::vector<int>{2, 3}, {4, 5}, {7, 8}, {6}, {9, 10}})
+		if (Any(2))
+			on.insert(on.end(), more.begin(), more.end());
+	for (int i : on)
+		SetPattern(i, female, p);
+}
+
+void ColourPage() {
+	if (Intro("Colour them", "Press a part on the creature, or choose it here. A gold dot: it has a pattern.", true))
+		SurpriseColours();
+	const bool female = s_previewFemale;
+	s_area = std::clamp(s_area, 0, (int)Areas().size());
+	AreaChips();
+	const auto parts = PartsIn(s_area);
+	const std::string name = s_area ? Areas()[s_area - 1].name : "Every part";
+	const bool mine = std::any_of(parts.begin(), parts.end(), [&](int i) { return Mine(ArmOf(i), female); });
+
+	// ---- the colour ----
+	auto asMales = [&](int i) { return female && !s_proj.paint[FEMALES].count(i) && !s_proj.pattern[FEMALES].count(i); };
+	const bool males = female && std::all_of(parts.begin(), parts.end(), asMales);
+	const int first = parts.size() > 2 ? 0 : parts.back(); // (of all: the body's)
+	std::optional<Paint> had; // (copies: what they are in changes as things are chosen)
+	if (const Paint* p = PaintFor(first, female))
+		had = *p;
+	Paint now = had ? *had : Paint();
+	// (are they all the same? If not, no choice is lit, and the sliders begin at the first's)
+	const bool even = std::all_of(parts.begin(), parts.end(), [&](int i) {
+		const Paint* p = PaintFor(i, female);
+		return !Mine(ArmOf(i), female) || (p ? had && *p == *had : !had);
+	});
+	const bool alike = std::all_of(parts.begin(), parts.end(), [&](int i) {
+		const Pattern *p = PatternFor(i, female), *q = PatternFor(first, female);
+		return !Mine(ArmOf(i), female) || (p ? q && *p == *q : !q);
+	});
+	const bool none = even && !had && !males, own = even && had && !had->mouth && !males, mouthed = even && had && had->mouth && !males;
+	std::optional<std::array<uint8_t, 3>> shown;
+	if (const auto* rgb = Shows(first, female))
+		shown = *rgb;
+	now.rgb = had ? ColourOf(*had, female) : shown ? *shown : now.rgb;
+	auto give = [&](const Paint& p, bool whole) {
+		GiveColour(parts, female, p);
+		if (whole)
+			Changed();
+		else
+			s_gen++, ChangedText(false);
+	};
+	auto choose = [&](const Paint& p) {
+		Change();
+		give(p, true);
+	};
+	Section(name.c_str());
+	if (!mine)
+		Hint("Draw this part first, or take one of a breed's: the page before.");
+	ImGui::BeginDisabled(!mine);
+	if (Choice("As they are", none) && !none)
+		choose(Paint());
+	PointTo("As they are", none);
+	Along(ButtonWidth("A colour"));
+	if (Choice("A colour", own) && !own)
+		choose(Paint{now.rgb, had ? now.percent : 90});
+	PointTo("A colour", own);
+	if (s_area != 1 && s_area) { // (the mouth is on the head)
+		Along(ButtonWidth("Same as the mouth"));
+		std::array<uint8_t, 3> mouth;
+		ImGui::BeginDisabled(!MouthColour(female, mouth));
+		if (Choice("Same as the mouth", mouthed) && !mouthed)
+			choose(Paint{mouth, 90, true});
+		ImGui::EndDisabled();
+		PointTo("Same as the mouth", mouthed);
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip("The skin about their mouth, whatever head or colour you give them later.");
+	}
+	Along(ButtonWidth("Take from..."));
+	if (ImGui::Button("Take from..."))
+		ImGui::OpenPopup("take");
+	if (ImGui::BeginPopup("take")) {
+		const float box = ImGui::GetTextLineHeight();
+		auto offer = [&](const char* what, const std::array<uint8_t, 3>& rgb, int id) {
+			ImGui::PushID(id);
+			const ImVec2 at = ImGui::GetCursorScreenPos();
+			ImGui::GetWindowDrawList()->AddRectFilled(at, at + ImVec2(box, box), Solid(rgb));
+			ImGui::Dummy(ImVec2(box, box));
+			ImGui::SameLine();
+			if (ImGui::Selectable(what))
+				choose(Paint{rgb, had ? std::max(now.percent, 30) : 90});
+			ImGui::PopID();
+		};
+		for (int i = 1; i <= (int)Areas().size(); i++)
+			if (const int p = PartsIn(i).back(); i != s_area && Mine(ArmOf(p), female))
+				if (const auto* rgb = Shows(p, female))
+					offer(Areas()[i - 1].name, *rgb, i);
+		ImGui::Separator();
+		for (int i = 0; i < 12; i++)
+			offer(SWATCHES[i].name, SWATCHES[i].rgb, 100 + i);
+		ImGui::EndPopup();
+	}
+	if (female) {
+		Along(ButtonWidth("As the males"));
+		if (Choice("As the males", males) && !males) {
 			OneChange change;
-			for (int i = 0; i < 14; i++)
-				if (const Paint* p = PaintFor(i, female))
-					SetPaint(i, female, Paint{p->rgb, s_strong});
+			for (int i : parts)
+				ClearPaint(i, true), ClearPattern(i, true);
+		}
+		PointTo("As the males", males);
+	}
+	if (HueStrips("colour", now.rgb)) {
+		now.mouth = false;
+		if (!had)
+			now.percent = 90;
+		give(now, false);
+	}
+	float strong = now.percent / 100.f;
+	if (Strip("Strength", strong, [&](float t) {
+			const std::array<uint8_t, 3> dark = {46, 48, 54};
+			std::array<uint8_t, 3> c;
+			for (int k = 0; k < 3; k++)
+				c[k] = (uint8_t)std::lround(dark[k] + (now.rgb[k] - dark[k]) * t);
+			return Solid(c);
+		},
+			now.percent ? fmt::format("{}%", now.percent) : "none")) {
+		now.percent = (int)std::lround(strong * 100);
+		give(now, false);
+	}
+
+	// ---- the pattern ----
+	const bool laid = PatternFor(first, female);
+	Pattern pattern = laid ? *PatternFor(first, female) : Pattern();
+	static const char* const on[11] = {"A pattern on every part", "A pattern on the head", "A pattern on the body", "A pattern on the upper arms", "A pattern on the lower arms", "A pattern on the hands", "A pattern on the thighs", "A pattern on the shins", "A pattern on the feet", "A pattern on the tail", "A pattern on the tail tip"};
+	Section(on[s_area]);
+	auto lay = [&](const Pattern& p, bool whole) {
+		for (int i : parts)
+			SetPattern(i, female, p);
+		if (whole)
+			Changed();
+		else
+			s_gen++, ChangedText(false);
+	};
+	// (one in colours the player chose keeps them as another kind; else each has its own)
+	auto as = [&](int k) {
+		Pattern p = laid && pattern != UsualPattern(pattern.kind) ? pattern : UsualPattern(k);
+		p.kind = k;
+		return p;
+	};
+	std::vector<Card> cards(5);
+	const std::array<uint8_t, 3> ground = shown && !laid ? *shown : had ? now.rgb : shown ? *shown : now.rgb;
+	for (int k = 0; k < 5; k++) {
+		const Pattern p = as(k);
+		cards[k].title = PATTERNS[k], cards[k].centred = true, cards[k].room = 44, cards[k].on = alike && pattern.kind == k;
+		cards[k].picture = [k, p, ground](ImDrawList* dl, ImVec2 a, ImVec2 b) {
+			const std::string key = fmt::format("pattern/{}", k), of = fmt::format("{},{},{},{},{},{},{},{}", p.rgb[0], p.rgb[1], p.rgb[2], p.percent, p.size, ground[0], ground[1], ground[2]);
+			PaintThumb(dl, a, b, key, ThumbOf(key, of, [&] { return PatternSample(ground, p); }), 1);
+		};
+	}
+	if (const int k = Cards("patterns", cards, 5, 74); k >= 0 && (k != pattern.kind || !alike) && mine) {
+		Change();
+		pattern = k ? as(k) : Pattern();
+		lay(pattern, true);
+	}
+	if (pattern.kind != Pattern::NONE) {
+		if (HueStrips("pattern", pattern.rgb))
+			lay(pattern, false);
+		float opaque = pattern.percent / 100.f, size = pattern.size / 100.f;
+		if (Strip("Opacity", opaque, [&](float t) {
+				std::array<uint8_t, 3> c;
+				for (int k = 0; k < 3; k++)
+					c[k] = (uint8_t)std::lround(ground[k] + (pattern.rgb[k] - ground[k]) * t);
+				return Solid(c);
+			},
+				fmt::format("{}%", pattern.percent))) {
+			pattern.percent = std::max(5, (int)std::lround(opaque * 100)); // (none at all is None)
+			lay(pattern, false);
+		}
+		if (Strip("Size", size, [](float t) { return IM_COL32(60 + 70 * t, 70 + 74 * t, 84 + 78 * t, 255); }, fmt::format("{}%", pattern.size))) {
+			pattern.size = (int)std::lround(size * 100);
+			lay(pattern, false);
 		}
 	}
+	ImGui::EndDisabled();
+	ImGui::Dummy(ImVec2(0, 4));
 	// (the game's own changes with age, which a breed can go without)
 	auto aged = [](const char* label, const char* usual, bool& asDrawn) {
 		if (const int k = Pick(label, {usual, "As drawn"}, asDrawn); k >= 0 && (k == 1) != asDrawn) {
@@ -1819,7 +2098,7 @@ void ColourPage() {
 	};
 	aged("Newborns", "Extra vivid", s_proj.traits.babiesAsDrawn);
 	aged("The very old", "Greyed", s_proj.traits.ancientsAsDrawn);
-	SideBySide(560);
+	SideBySide(320);
 }
 
 void NaturePage() {
@@ -2194,13 +2473,20 @@ void FinishPage() {
 		}
 		row("Look", look.empty() ? "Your drawings are not in yet" : Capital(ListOf(look)), 2, look.empty());
 		std::vector<std::string> colours;
+		auto add = [&](const std::string& name) {
+			if (std::find(colours.begin(), colours.end(), name) == colours.end())
+				colours.push_back(name);
+		};
 		for (bool f : {false, true})
-			for (auto& area : AREAS)
-				if (const int c = ColourNow(f, area); c != -1 && c != AS_MALES) {
-					const std::string name = c >= 0 ? SWATCHES[c].name : "set in Advanced";
-					if (std::find(colours.begin(), colours.end(), name) == colours.end())
-						colours.push_back(name);
+			for (int i = 0; i < PAINTED_PARTS; i++)
+				if (const Paint* p = PaintFor(i, f)) {
+					const auto named = std::find_if(std::begin(SWATCHES), std::end(SWATCHES), [&](auto& w) { return w.rgb == p->rgb; });
+					add(p->mouth ? "the colour of their mouth" : named != std::end(SWATCHES) ? named->name : "colours of your own");
 				}
+		for (bool f : {false, true})
+			for (int i = 0; i < PAINTED_PARTS; i++)
+				if (const Pattern* p = PatternFor(i, f))
+					add(Lowered(PATTERNS[p->kind]));
 		row("Colour", colours.empty() ? "As they are" : Capital(ListOf(colours)), 3);
 		const int nature = NatureNow(), size = Third(DialNow("size")), life = Third(DialNow("lifespan")), eggs = Third(DialNow("fertility"));
 		row("Nature", ListOf({nature < 0 || NatureByHand(s_proj) ? "Set in Advanced" : Natures()[nature].name, size == 0 ? "small" : size == 2 ? "large" : "", life == 0 ? "short lives" : life == 2 ? "long lives" : "", eggs == 0 ? "few eggs" : eggs == 2 ? "many eggs" : "", HabitsNow() < 0 ? "habits of their own" : HabitsNow() != HabitsOfKind() ? std::array<const char*, 5>{"no grendel's or ettin's habits", "a bulbous grendel's habits", "a Boney grendel's habits", "a Grouchy grendel's habits", "an ettin's habits"}[HabitsNow()] : "", s_proj.traits.stock > 4 ? "from a small herd" : s_proj.traits.stock ? "from one family" : ""}), 4);
@@ -2303,6 +2589,50 @@ std::string InWords() {
 	return s;
 }
 
+// the part worked on outlined on them, and another chosen by a press on it
+void PressParts(ImDrawList* dl, ImVec2 a, ImVec2 b, const WalkerMap& map, bool over) {
+	if (!map.w)
+		return;
+	dl->PushClipRect(a, b, true);
+	auto outline = [&](int area, ImU32 colour) {
+		const auto parts = PartsIn(area);
+		std::array<bool, PAINTED_PARTS + 1> in{};
+		for (int p : parts)
+			in[p + 1] = true;
+		auto has = [&](int x, int y) { return x >= 0 && y >= 0 && x < map.w && y < map.h && in[std::min<int>(map.parts[(size_t)y * map.w + x], PAINTED_PARTS)]; };
+		const float thick = std::max(1.f, std::floor(map.z / 2));
+		for (int y = 0; y < map.h; y++)
+			for (int x = 0; x < map.w; x++) {
+				if (!has(x, y))
+					continue;
+				const ImVec2 p = map.at + ImVec2(x * map.z, y * map.z), q = p + ImVec2(map.z, map.z);
+				if (!has(x - 1, y))
+					dl->AddRectFilled(ImVec2(p.x - thick, p.y), ImVec2(p.x, q.y), colour);
+				if (!has(x + 1, y))
+					dl->AddRectFilled(ImVec2(q.x, p.y), ImVec2(q.x + thick, q.y), colour);
+				if (!has(x, y - 1))
+					dl->AddRectFilled(ImVec2(p.x, p.y - thick), ImVec2(q.x, p.y), colour);
+				if (!has(x, y + 1))
+					dl->AddRectFilled(ImVec2(p.x, q.y), ImVec2(q.x, q.y + thick), colour);
+			}
+	};
+	if (s_area)
+		outline(s_area, GOLD);
+	const ImVec2 mouse = ImGui::GetIO().MousePos;
+	if (const int x = (int)std::floor((mouse.x - map.at.x) / map.z), y = (int)std::floor((mouse.y - map.at.y) / map.z); over && x >= 0 && y >= 0 && x < map.w && y < map.h && mouse.x >= a.x && mouse.x < b.x && mouse.y >= a.y && mouse.y < b.y)
+		if (const int part = map.parts[(size_t)y * map.w + x]; part)
+			for (int i = 1; i <= (int)Areas().size(); i++)
+				if (const auto& parts = Areas()[i - 1].parts; std::find(parts.begin(), parts.end(), part - 1) != parts.end()) {
+					if (i != s_area)
+						outline(i, IM_COL32(255, 255, 255, 130));
+					ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+					ImGuiUtils::SetTooltip("%s", Areas()[i - 1].name);
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+						s_area = i;
+				}
+	dl->PopClipRect();
+}
+
 void SoFar() {
 	Heading("So far");
 	const ImVec2 room = ImGui::GetContentRegionAvail();
@@ -2322,6 +2652,7 @@ void SoFar() {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const int hops = s_proj.traits.hops;
 	const bool hurry = std::fmod(ImGui::GetTime(), 10.0) >= 5; // (those who do both, by turns)
+	const bool pressed = s_page == 3 && ImGui::IsItemHovered(); // (at Colour, a part of them can be)
 	auto show = [&](ImVec2 a, ImVec2 b, bool female) {
 		const float ground = std::floor(b.y - (b.y - a.y) * 0.13f);
 		dl->AddRectFilledMultiColor(a, ImVec2(b.x, ground), IM_COL32(38, 51, 45, 255), IM_COL32(38, 51, 45, 255), IM_COL32(50, 64, 54, 255), IM_COL32(50, 64, 54, 255));
@@ -2330,8 +2661,11 @@ void SoFar() {
 		static const char* const aid = devenv("OPENC2E_TEST_BREED_FACING");
 		if (aid)
 			s_viewWalk = false, s_viewTurn = atoi(aid) < 0, s_facing = std::max(atoi(aid), 1);
+		WalkerMap map;
 		if (!(hops && s_viewWalk && DrawHopper(dl, a, b, ground, Hopping::kindFor(hops, hurry), s_viewAdult ? 4 : 0, female, s_viewAdult ? 2.5f : 3)))
-			DrawWalker(dl, a, b, ground, s_viewWalk, s_viewAdult ? 4 : 0, female, 0, std::fmod(ImGui::GetTime(), 4.7) < 0.18, s_viewAdult ? 2.5f : 3, true, -1, nullptr, ViewFacing());
+			DrawWalker(dl, a, b, ground, s_viewWalk, s_viewAdult ? 4 : 0, female, 0, std::fmod(ImGui::GetTime(), 4.7) < 0.18, s_viewAdult ? 2.5f : 3, true, -1, nullptr, ViewFacing(), &map);
+		if (s_page == 3)
+			PressParts(dl, a, b, map, pressed);
 	};
 	if (size.y < 700)
 		show(a, b, s_previewFemale);

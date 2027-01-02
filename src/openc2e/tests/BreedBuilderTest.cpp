@@ -177,6 +177,94 @@ TEST(BreedBuilder, FemalesHaveTheMalesColoursOrTheirOwn) {
 	EXPECT_FALSE(PaintFor(1, true));
 }
 
+TEST(BreedBuilder, PartsCanBeFromAnotherKind) {
+	using namespace Openc2eImgui::Builder;
+	Project p;
+	p.name = "Fen Norns", p.species = 0, p.refSlot = 7;
+	const int grendels = FromOf(1, 0, 0), ettins = FromOf(2, breedSlotFromName("ax"), 0);
+	EXPECT_EQ(FromOf(0, 7, 0), 7); // (their own kind's: the slot, as ever)
+	EXPECT_EQ(FromOf(1, LEFT_OUT, 0), LEFT_OUT);
+	EXPECT_EQ(KindOf(grendels, 0), 1);
+	EXPECT_EQ(KindOf(ettins, 0), 2);
+	EXPECT_EQ(KindOf(7, 0), 0);
+	int species = 0, slot = ettins;
+	Settle(species, slot);
+	EXPECT_EQ(species, 2);
+	EXPECT_EQ(slot, breedSlotFromName("ax"));
+	p.parts[0].from = 7, p.parts[2].from = grendels, p.parts[4].from = ettins;
+	p.hers[3].taken = true, p.hers[3].from = grendels;
+	p.sources[ettins] = {"Leopard", "leopard.zip"};
+	Project back;
+	const std::string text = Serialize(p);
+	ASSERT_TRUE(Deserialize(text, back));
+	EXPECT_NE(text.find("from=1/a"), std::string::npos);
+	EXPECT_NE(text.find("taken=2/ax|Leopard|leopard.zip"), std::string::npos);
+	EXPECT_EQ(back.parts[0].from, 7);
+	EXPECT_EQ(back.parts[2].from, grendels);
+	EXPECT_EQ(back.parts[4].from, ettins);
+	EXPECT_EQ(back.hers[3].from, grendels);
+	ASSERT_EQ(back.sources.count(ettins), 1u);
+	EXPECT_EQ(Serialize(back), text);
+	// (no such kind, or no such slot: to be drawn)
+	ASSERT_TRUE(Deserialize("zeetures-breed-builder 1\nname=Odd\npart a from=3/a\npart b from=1/a1\n", back));
+	EXPECT_EQ(back.parts[1].from, NOT_TAKEN);
+	EXPECT_EQ(back.parts[0].from, NOT_TAKEN);
+}
+
+TEST(BreedBuilder, HandsAndPatternsAreKept) {
+	using namespace Openc2eImgui::Builder;
+	Fresh fresh;
+	s_proj.name = "Fen";
+	// (a project from before hands had colours of their own: as the arm)
+	SetPaint(10, false, Paint{{58, 90, 190}, 80});
+	ASSERT_TRUE(PaintFor(NEAR_HAND, false));
+	EXPECT_EQ(*PaintFor(NEAR_HAND, false), *PaintFor(10, false));
+	// (an arm given a colour leaves the hand as it was)
+	ClearPaint(10, false);
+	GiveColour({9, 10}, false, Paint{{1, 2, 3}, 70});
+	EXPECT_TRUE(PaintFor(10, false));
+	EXPECT_FALSE(PaintFor(NEAR_HAND, false));
+	GiveColour({FAR_HAND, NEAR_HAND}, false, Paint{{200, 150, 120}, 90, true});
+	EXPECT_TRUE(PaintFor(NEAR_HAND, true)->mouth);
+	GiveColour({FAR_HAND, NEAR_HAND}, false, Paint()); // (and none is none, not the arm's)
+	EXPECT_FALSE(PaintFor(NEAR_HAND, false));
+	GiveColour({FAR_HAND, NEAR_HAND}, false, Paint{{200, 150, 120}, 90, true});
+	Pattern spots = UsualPattern(Pattern::SPOTS);
+	spots.size = 63, spots.percent = 41;
+	SetPattern(0, false, spots);
+	SetPattern(NEAR_HAND, true, UsualPattern(Pattern::STRIPES));
+	EXPECT_EQ(*PatternFor(0, true), spots);
+	EXPECT_FALSE(PatternFor(NEAR_HAND, false)); // (the females' alone)
+	EXPECT_TRUE(Painted(10, true));
+	Project back;
+	ASSERT_TRUE(Deserialize(Serialize(s_proj), back));
+	EXPECT_EQ(back.paint, s_proj.paint);
+	EXPECT_EQ(back.pattern, s_proj.pattern);
+	Unpaint(10, false), Unpaint(10, true);
+	EXPECT_FALSE(Painted(10, false));
+	EXPECT_FALSE(Painted(10, true));
+}
+
+TEST(BreedBuilder, APatternChangesOnlyWhatItIsOn) {
+	using namespace Openc2eImgui::Builder;
+	const std::array<uint8_t, 3> teal = {64, 160, 150};
+	const Pic plain = PatternSample(teal, Pattern());
+	for (int kind = Pattern::STARS; kind <= Pattern::STRIPES; kind++) {
+		const Pic one = PatternSample(teal, UsualPattern(kind));
+		ASSERT_EQ(one.px.size(), plain.px.size());
+		int changed = 0, solid = 0, shape = 0;
+		for (size_t i = 0; i < one.px.size(); i += 4) {
+			solid += plain.px[i + 3] > 0;
+			shape += plain.px[i + 3] != one.px[i + 3];
+			changed += !std::equal(&one.px[i], &one.px[i] + 3, &plain.px[i]);
+		}
+		EXPECT_EQ(shape, 0) << PATTERNS[kind];
+		EXPECT_GT(changed, solid / 40) << PATTERNS[kind];
+		EXPECT_LT(changed, solid * 7 / 10) << PATTERNS[kind];
+		EXPECT_EQ(one.px, PatternSample(teal, UsualPattern(kind)).px); // (the same each time)
+	}
+}
+
 TEST(BreedBuilder, NamesFitForFolders) {
 	EXPECT_EQ(FolderName("  Sapphire Norns. "), "Sapphire Norns");
 	EXPECT_EQ(FolderName("../a/b:c?"), "abc");

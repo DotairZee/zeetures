@@ -203,7 +203,10 @@ std::string MixText(int slot) {
 	mix.name = "mix";
 	mix.species = s_proj.species, mix.slot = slot, mix.refSlot = s_proj.refSlot;
 	mix.sources = s_proj.sources;
-	mix.paint = s_proj.paint, mix.paintEyes = s_proj.paintEyes;
+	mix.paint = s_proj.paint, mix.pattern = s_proj.pattern, mix.paintEyes = s_proj.paintEyes;
+	for (int w = 0; w < 3; w++) // (the mouth may be one of the drawings, which this list has not got)
+		for (auto& [part, c] : mix.paint[w])
+			c.rgb = ColourOf(c, w == FEMALES);
 	if (auto size = s_proj.dials.find("size"); size != s_proj.dials.end())
 		mix.dials.insert(*size);
 	for (int i = 0; i < 14; i++) {
@@ -389,6 +392,9 @@ void ExportWindow() {
 		for (auto& w : s_proj.paint)
 			for (auto& [part, c] : w)
 				paint |= c.percent > 0;
+		for (auto& w : s_proj.pattern)
+			for (auto& [part, c] : w)
+				paint |= c.kind != Pattern::NONE;
 		int gifts = 0, recipes = 0;
 		for (auto& g : t.gifts)
 			(g.key.rfind("recipe:", 0) == 0 ? recipes : gifts)++;
@@ -537,6 +543,8 @@ std::vector<Item> MakeList() {
 		rules |= g.key.rfind("recipe:", 0) == 0;
 	add("Rules", COULD, rules, "No rules of their own", "Rules of their own", "Rules");
 	for (auto& w : s_proj.paint)
+		colours |= !w.empty();
+	for (auto& w : s_proj.pattern)
 		colours |= !w.empty();
 	for (auto& w : s_proj.tint)
 		colours |= w.on;

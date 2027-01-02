@@ -516,6 +516,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/BreedBuilderWhole.cpp
 	src/openc2e/openc2eimgui/BreedPictures.cpp
 	src/openc2e/openc2eimgui/SlotBox.cpp
+	src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWalk.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWizard.cpp
 	src/openc2e/openc2eimgui/BreedBuilderSheet.cpp

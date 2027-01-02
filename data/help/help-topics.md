@@ -2255,8 +2255,8 @@ New to it? The [[Breed Builder Tutorial]] takes you from a first breed in ten mi
 ### Step by step
 
 - **1. Start:** norn, grendel, or ettin; a name; and whether to mix breeds you have or draw your own.
-- **2. Look:** start from any breed of their kind, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. Or bring in your drawings.
-- **3. Colour:** colours for all of them, or for the females alone.
+- **2. Look:** start from any breed, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. The pieces can be norns', grendels', or ettins': yours stay the kind you chose at Start. Or bring in your drawings.
+- **3. Colour:** a colour and a pattern for each part, for all of them or for the females alone.
 - **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 - **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
 - **6. Egg and voice:** the egg they hatch from, and how they sound.
@@ -2265,6 +2265,18 @@ New to it? The [[Breed Builder Tutorial]] takes you from a first breed in ten mi
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 
 Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+
+### Colours and patterns
+
+At Colour, press a part on the creature, or choose it above the sliders: the head, body, upper arms, lower arms, hands, thighs, shins, feet, tail, or tail tip. **Every part** does all of them at once.
+
+- **As they are:** the colours they were drawn in.
+- **A colour:** set its hue, saturation, and brightness. **Strength** says how much of the old colour it covers.
+- **Same as the mouth:** the skin about their mouth, whatever head or colour you give them later. It suits hands and feet.
+- **Take from...:** the colour of another part, or one of twelve to choose from.
+- **A pattern:** stars, lightning, spots, or stripes, with a colour, opacity, and size of its own. It goes over the part's colour, and leaves the eyes alone.
+
+Hair and ears are in the head's picture, so they take the head's colour. Colours and patterns keep the light and shade of the pictures, and stay in place as the creature moves and grows.
 
 ### Males and females
 
@@ -2333,8 +2345,8 @@ Open the Breed Builder, the speckled egg and pencil on the toolbar, and choose *
 @show Start > Their name
 2. **Look.** Click a breed under Start from. Then, under Swap a piece, press the arrows beside **Head** until you like the face. You see them walk on the right.
 @show Look > Head
-3. **Colour.** Click a colour for the body, and another for the hands, feet, and tail tip. **How strong** says how much of the old colour shows through.
-@show Colour > Body, arms, legs, and tail + Hands, feet, and tail tip
+3. **Colour.** Choose **Body**, and move **Hue** until you like it. Then choose **Hands**, and press **Same as the mouth**. For spots or stripes, press one under the sliders.
+@show Colour > Body > Hue
 4. **Nature.** Choose **Explorer**. Under Their bodies, set Size to **Small**.
 @show Nature > Explorer + Small
 5. **Abilities.** Click one gift, such as **Green thumb**. Read what it costs them: most gifts have a price.
@@ -2368,8 +2380,8 @@ At first, males and females look the same.
 @show Look > Female
 2. **Give them a face.** Swap their head for another breed's. Only the females change.
 @show Look > Female > Head
-3. **Give them a colour.** Go to **Colour**, with Female still on, and give them another colour. The swatch marked **=** follows the males.
-@show Colour > Female > Body, arms, legs, and tail
+3. **Give them a colour.** Go to **Colour**, with Female still on, and give a part another colour. **As the males** takes it back.
+@show Colour > Female > Body > Hue
 4. **Compare them.** See all four together under **Side by side**.
 @show Colour > Side by side
 

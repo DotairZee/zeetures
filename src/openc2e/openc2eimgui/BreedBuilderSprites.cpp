@@ -300,15 +300,23 @@ struct Files { // the pictures' new files in the project
 void KeepPaint(int part, bool female, Files& files) {
 	auto bake = [&](bool hers, const std::vector<std::pair<int, int>>& which) {
 		const Part pt = PartOf(part, hers);
-		std::vector<Pic> pics;
-		std::vector<std::pair<int, int>> of;
+		struct Age {
+			std::vector<Pic> pics;
+			std::vector<std::vector<Pt>> joints;
+			std::vector<int> keys;
+		};
+		std::map<std::pair<int, int>, Age> ages; // (and the body's with its wings open apart)
 		for (auto [age, key] : which)
-			if (const View* v = FindView(pt, age, key); v && !ViewPic(*v).empty())
-				pics.push_back(ViewPic(*v)), of.push_back({age, key});
-		PaintPictures(part, hers, pics);
-		for (size_t i = 0; i < of.size(); i++) {
-			View& v = OwnView(part, hers, of[i].first, of[i].second);
-			v.file = files.save(pics[i], part), v.cut = false;
+			if (const View* v = FindView(pt, age, key); v && !ViewPic(*v).empty()) {
+				Age& a = ages[{age, key >= FLYING ? 1 + (key - FLYING) / 10 : 0}];
+				a.pics.push_back(ViewPic(*v)), a.joints.push_back(v->joints), a.keys.push_back(key);
+			}
+		for (auto& [at, a] : ages) {
+			PaintPictures(part, hers, a.pics, a.joints, at.first, &a.keys);
+			for (size_t i = 0; i < a.keys.size(); i++) {
+				View& v = OwnView(part, hers, at.first, a.keys[i]);
+				v.file = files.save(a.pics[i], part), v.cut = false;
+			}
 		}
 	};
 	auto all = [](const auto&... maps) {
@@ -320,16 +328,13 @@ void KeepPaint(int part, bool female, Files& files) {
 		const Part pt = PartOf(part, female);
 		// (the females' own drawings had the males' colour too, unless they have one)
 		const Hers& h = s_proj.hers[part];
-		const bool shared = !female && h.drawn() && !s_proj.paint[FEMALES].count(part);
+		const bool shared = !female && h.drawn() && !PaintedApart(part);
 		const auto own = shared ? all(h.ages, h.flight) : std::vector<std::pair<int, int>>();
-		if (shared && PaintFor(part, true))
+		if (shared && Painted(part, true))
 			bake(true, own);
 		bake(female, all(pt.ages, pt.flight));
 	}
-	if (female)
-		SetPaint(part, true, Paint()); // (none, whatever the males have)
-	else
-		ClearPaint(part, false);
+	Unpaint(part, female);
 }
 
 } // namespace
@@ -409,11 +414,11 @@ bool TakeSpriteSheetIn(const Pic& given, std::string& msg, int& found) {
 			aside += (aside.empty() ? "" : ", ") + std::string(PARTS[part].name);
 			continue;
 		}
-		if (PaintFor(part, female)) {
+		if (Painted(part, female)) {
 			if (which != 14 && drawn) // (all it shows here has its colour in it: the rest is given it)
 				KeepPaint(part, female, files);
 			else if (which != 14)
-				female ? SetPaint(part, true, Paint()) : ClearPaint(part, false);
+				Unpaint(part, female);
 			else
 				KeepPaint(part, female, files);
 			s_gen++;
@@ -651,8 +656,11 @@ void UndrawnMenu() {
 		};
 		offer("Grey shapes", NOT_TAKEN, true);
 		bool installed = false;
-		for (auto& b : StartBreeds(s_proj.species)) {
-			if (b.installed != installed)
+		int kind = s_proj.species;
+		for (auto& b : PartBreeds(s_proj.species)) {
+			if (const int k = KindOf(b.slot, s_proj.species); k != kind)
+				ImGui::SeparatorText(Plural(kind = k).c_str());
+			else if (b.installed != installed)
 				ImGui::Separator();
 			installed = b.installed;
 			offer(b.name, b.slot, b.tail);
