@@ -93,6 +93,7 @@ struct Traits {
 	std::array<Draw, NUM_MIND_GENES> mind;
 	Draw season;
 	Draw ageing, brainGrowth, brainResilience; // (Nature.h's, as these are)
+	Draw warmth; // how warm they like it (Warmth.h; Nature.h's too)
 	std::map<std::string, float> ways; // a habit's key (Nature::wayKey) -> how strong, 0-2; the rest are their kind's
 	std::map<std::string, int> quirks; // a quirk's key (Quirks.h) -> a QuirkSetting; the rest as usual
 	std::array<int, 8> patches{-1, -1, -1, -1, -1, -1, -1, -1}; // where a piebald one is white (Heredity.cpp's patches): 1, 0 not, -1 by chance

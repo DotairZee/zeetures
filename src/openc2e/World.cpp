@@ -81,6 +81,7 @@
 #include "PathResolver.h"
 #include "PointerAgent.h"
 #include "BirthPortrait.h"
+#include "Climate.h"
 #include "Room.h"
 #include "SFCFile.h"
 #include "Scriptorium.h"
@@ -93,6 +94,8 @@
 #include "common/io/FileReader.h"
 #include "common/throw_ifnot.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/Generations.h"
+#include "creatures/Warmth.h"
 #include "creatures/oldCreature.h"
 #include "creatures/oldBrain.h"
 #include "fileformats/genomeFile.h"
@@ -566,6 +569,9 @@ void World::tick() {
 		}
 		Exposure::tick();
 		CoatEffects::tick(); // (what creatures' coats do: CoatEffects.h)
+		Climate::tick(); // (Albia's warm and cold ages: Climate.h)
+		Warmth::tick(); // (the air each creature lives in: Warmth.h)
+		Generations::tick(); // (how the inherited traits change: Generations.h)
 		Medicine::tick(); // (developer aids only: Medicine.h)
 		Lightning::tick();
 		NewVerbs::tick();
@@ -2143,7 +2149,8 @@ void World::tickClimate() {
 	static unsigned int counter = 0;
 	if (++counter % 10 != 0 || !map)
 		return;
-	const float spread = 1.0f / 8.0f, sourcePull = 0.5f, ambient = 105.0f, ambientPull = 0.03f;
+	const float spread = 1.0f / 8.0f, sourcePull = 0.5f, usual = 105.0f, ambientPull = 0.03f;
+	const float ambient = usual + Climate::degrees(); // (a warm or a cold age: Climate.h)
 	const auto& rooms = map->getRooms();
 	for (auto& r : rooms)
 		if (r->tempf < 0.0f || (int)std::lround(r->tempf) != r->temp)
@@ -2169,7 +2176,7 @@ void World::tickClimate() {
 		// open sky, a heatwave heats them, rain and fog cool them a little
 		if (float target, pull; Weather::climatePull(&r, target, pull))
 			t += std::min(1.0f, pull) * (target - r.tempf);
-		next[i] = Weather::keepsItsClimate(&r) ? ambient : std::clamp(t, 0.0f, 255.0f);
+		next[i] = Weather::keepsItsClimate(&r) ? usual : std::clamp(t, 0.0f, 255.0f);
 	}
 	for (size_t i = 0; i < rooms.size(); i++) {
 		rooms[i]->tempf = next[i];

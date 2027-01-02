@@ -190,6 +190,8 @@ std::string write(const Traits& t) {
 		line("brain-growth", drawText(t.brainGrowth));
 	if (!t.brainResilience.usual())
 		line("brain-resilience", drawText(t.brainResilience));
+	if (!t.warmth.usual())
+		line("warmth", drawText(t.warmth));
 	for (auto& [k, v] : t.ways)
 		line("habit", fmt::format("{},{:.3g}", k, v));
 	for (auto& [k, v] : t.quirks)
@@ -291,6 +293,8 @@ bool readLine(const std::string& key, const std::string& value, Traits& t) {
 		readDraw(value, t.brainGrowth);
 	else if (key == "brain-resilience")
 		readDraw(value, t.brainResilience);
+	else if (key == "warmth")
+		readDraw(value, t.warmth);
 	else if (key == "habit" && both(a, b)) {
 		if (Nature::wayFromKey(a) >= 0)
 			t.ways[a] = std::clamp(number(b), 0.0f, 2.0f);

@@ -393,6 +393,9 @@ class oldCreature : public Creature {
 	// reads them again now and then: waysRead is the tick after, 0 never)
 	std::array<float, 32> ways{};
 	unsigned int waysRead = 0;
+	// how warm it likes it (Warmth.h), read again now and then as they are
+	float warmth = 0;
+	unsigned int warmthRead = 0;
 	// its quirks (Quirks.h): how strongly each shows, 0-255, and which do;
 	// read again now and then (quirksRead is the tick after, 0 never); and
 	// what it is at because of them

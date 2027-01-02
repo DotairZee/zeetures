@@ -58,6 +58,7 @@
 #include "Scriptorium.h"
 #include "TestCreatures.h"
 #include "creatures/Experiments.h"
+#include "creatures/Warmth.h"
 
 #include <algorithm>
 #include <functional>
@@ -828,7 +829,7 @@ void c2Creature::tick() {
 		if (std::shared_ptr<Room> r = world.map->roomAt(parentagent->x + parentagent->getWidth() / 2.0f, parentagent->y + parentagent->getHeight() / 2.0f)) {
 			senses[4] = (unsigned char)std::clamp(r->lite, 0, 255);
 			// Room temperature (0-255) to the genome's air coldness/hotness
-			// senses (its emitters fire above 8). Comfortable from 50 to 140,
+			// senses (its emitters fire above 8). Comfortable from about 50 to 140,
 			// three per degree beyond. The hot side agrees with real C2 (a
 			// newborn heated up in a ~170 room, not at 89-114); the cold side
 			// is our choice: real C2 creatures felt no cold even at 30.
@@ -837,11 +838,13 @@ void c2Creature::tick() {
 			// creature it is bonded to within 120 px (affinity 0.3 or more,
 			// at most three) counts as 8 degrees warmer, times its life
 			// stage's weight for bonds (babies 1.5, adults 0.8).
+			// How warm it likes it moves its comfortable range (Warmth.h).
+			const int apart = (int)std::lround(Warmth::RANGE_EACH * Warmth::scoreOf(this)), low = 50 + apart, high = 140 + apart;
 			int temp = r->temp;
-			if (temp < 50 && SeasonalRhythm::behaviorOn())
+			if (temp < low && SeasonalRhythm::behaviorOn())
 				temp += (int)std::lround(8.0f * companyNear(120.0f, 0.3f, 3) * SeasonalRhythm::stageWeight(SeasonalRhythm::SEASON_BONDS, (int)stage));
-			senses[2] = (unsigned char)std::clamp((50 - temp) * 3, 0, 255);
-			senses[3] = (unsigned char)std::clamp((r->temp - 140) * 3, 0, 255);
+			senses[2] = (unsigned char)std::clamp((low - temp) * 3, 0, 255);
+			senses[3] = (unsigned char)std::clamp((r->temp - high) * 3, 0, 255);
 		}
 	}
 	// Crowdedness, radiation and slopes (2026-11-16): every C2 genome (norn,

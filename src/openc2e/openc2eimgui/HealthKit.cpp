@@ -49,6 +49,8 @@
 #include "fileformats/ImageUtils.h"
 #include "fileformats/c2cobfile.h"
 #include "common/backend/Backend.h"
+#include "Climate.h"
+#include "creatures/Warmth.h"
 #include "UiLanguage.h"
 
 #include <algorithm>
@@ -233,11 +235,11 @@ static void FitnessPage() {
 	// that fails kills it
 	const KitHealth h = KitHealthOf(c);
 	std::string weakName = organName(c, h.weakest);
-	KitHeading("Overall health");
+	const bool why = KitSection("Overall health"); // (folded: the bar alone)
 	KitBar(h.overall, fmt::format("{:.0f}%", h.overall * 100).c_str(), W);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("The average of all %d of their organs (%d of them under 75%%), less what ails them now:\nup to 15%% for each illness, the less the more antibodies they have, and 10%% for each need at the full.\nSex drive does not count.", (int)c->getOrgans().size(), h.damaged);
-	if (c->isAlive()) {
+	if (why && c->isAlive()) {
 		std::string sum = fmt::format("Organs: {:.0f}% on average.", h.organs * 100);
 		if (h.illness >= 0.005f)
 			sum += " " + fmt::format("Illness takes off {:.0f}%.", h.illness * 100);
@@ -264,6 +266,8 @@ static void FitnessPage() {
 		aged = c->getOrgans()[h.weakest]->mainHarm() == c2Organ::HARM_AGE;
 	if (h.worst < 0.4f && h.worst < h.mends * 0.9f)
 		KitNoteColored(ImVec4(1, 0.6f, 0.5f, 1), "Their weakest organ, %s, is failing, at %.0f%%; if it gives out, they die. Keep them fed and calm so it can mend, to %.0f%% at most (Help: Illness and medicine, Organs).", weakName.c_str(), h.worst * 100, h.mends * 100);
+	else if (!why)
+		; // (a failing organ is said all the same)
 	else if (lower.find("arrow") != std::string::npos && h.worst < 0.9f)
 		KitNote("Their weakest organ, %s, is at %.0f%%: the ageing clock, which wears down with age in every creature. Nothing to treat.", weakName.c_str(), h.worst * 100);
 	else if (aged && h.worst < 0.9f && h.worst >= 0.1f)
@@ -278,8 +282,7 @@ static void FitnessPage() {
 	// issues"): nothing here for a creature they do not trouble
 	if (c->isAlive() && KitRecordsOf(a)) {
 		const std::string mon = KitRecordsOf(a)->getMonikerName();
-		if (const auto all = Inbreeding::troubles(mon); !all.empty()) {
-			KitHeading("Inherited trouble", "Breeding and eggs");
+		if (const auto all = Inbreeding::troubles(mon); !all.empty() && KitSection("Inherited trouble", "Breeding and eggs")) {
 			for (auto& i : all) {
 				std::string when;
 				if (!i.now) {
@@ -292,11 +295,15 @@ static void FitnessPage() {
 			KitNote("Passed down by their parents. The Body page lists the genes.");
 		}
 		// (CoatEffects.h; owner, 2026-12-31: only while it troubles them)
-		if (const auto all = CoatEffects::troubles(mon); !all.empty()) {
-			KitHeading("Coat trouble", "Breeding and eggs");
+		if (const auto all = CoatEffects::troubles(mon); !all.empty() && KitSection("Coat trouble", "Breeding and eggs")) {
 			for (auto& t : all)
 				KitNoteColored(ImVec4(1, 0.8f, 0.5f, 1), "%s: %s", t.coat.c_str(), t.what.c_str());
 			KitNote("Their coat does this to them. It passes, and never kills. The Body page says what each coat does.");
+		}
+		// (Warmth.h: only while it does)
+		if (const std::string say = (int)c->getStage() >= 2 && (int)c->getStage() <= 4 ? Warmth::trouble(c, mon) : std::string(); !say.empty() && KitSection("The climate and their genes", "The climate")) {
+			KitNoteColored(ImVec4(1, 0.8f, 0.5f, 1), "%s", say.c_str());
+			KitNote("How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.");
 		}
 	}
 
@@ -333,9 +340,8 @@ static void FitnessPage() {
 	// illness (Disease.h; owner, 2026-11-21): what it has, how far its
 	// antibodies have come, what it is immune to, or what a grendel carries;
 	// under each illness, its card (owner, 2026-12-02)
-	if (c->isAlive() && world.history && !Disease::strains().empty()) {
+	if (c->isAlive() && world.history && !Disease::strains().empty() && KitSection("Illness", "Illness and medicine")) {
 		std::string mon = world.history->findMoniker(c->getGenome());
-		KitHeading("Illness", "Illness and medicine");
 		auto ill = Disease::illnessesOf(mon);
 		if (a->genus == 2) {
 			if (const Disease::Strain* s = Disease::strain(Disease::carriedBy(mon)))
@@ -368,7 +374,8 @@ static void FitnessPage() {
 	}
 
 	// the weakest organs
-	KitHeading("Weakest organs");
+	if (!KitSection("Weakest organs"))
+		return;
 	auto& organs = c->getOrgans();
 	std::vector<std::pair<float, int>> order;
 	for (int i = 0; i < (int)organs.size(); i++)
@@ -475,52 +482,52 @@ static void BodyPage() {
 	// walking pace: a bar of its own (not KitBar's: pace is not a level that
 	// is good full), one colour, a mark at the usual pace, up to 300%; then
 	// only what changes it, on one line
-	KitHeading("Walking pace");
-	const SkeletalCreature::Pace pace = sk->paceNow();
-	{
-		const float width = 300, h = ImGui::GetFrameHeight(), most = 3.0f;
-		const ImVec2 p = ImGui::GetCursorScreenPos();
-		ImDrawList* dl = ImGui::GetWindowDrawList();
-		dl->AddRectFilled(p, p + ImVec2(width, h), ImGui::GetColorU32(ImGuiCol_FrameBg), 2);
-		dl->AddRectFilled(p, p + ImVec2(std::max(2.0f, width * std::clamp(pace.total() / most, 0.0f, 1.0f)), h), IM_COL32(70, 140, 220, 255), 2);
-		const float mark = p.x + width / most;
-		dl->AddLine(ImVec2(mark, p.y - 2), ImVec2(mark, p.y + h + 2), IM_COL32(255, 255, 255, 200), 2);
-		const std::string label = fmt::format("{}% of the usual pace", (int)std::lround(pace.total() * 100));
-		const ImVec2 tp = p + ImVec2(6, (h - ImGui::CalcTextSize(label.c_str()).y) / 2);
-		dl->AddText(tp + ImVec2(1, 1), IM_COL32(0, 0, 0, 170), label.c_str());
-		dl->AddText(tp, IM_COL32(255, 255, 255, 255), label.c_str());
-		ImGui::Dummy(ImVec2(width, h));
-		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("The white mark is the usual pace: a healthy adult's of average Energy, on a calm day.\nAge: babies and the old walk slower, youths briskest. Energy: inborn, and shaped while young\n(the Owner's Kit's Temperament page).");
-	}
-	{
-		std::vector<std::string> why;
-		auto add = [&](const std::string& what, float f) {
-			if (signedPc(f) != 0)
-				why.push_back(fmt::format("{} {:+d}%", what, signedPc(f)));
-		};
-		add(std::string("Age (") + stages[stage] + ")", pace.age);
-		add("Energy", pace.energy);
-		std::string traits;
-		for (auto& f : Lightning::inForce(a))
-			if (f.key == "fast" || f.key == "slow" || f.key == "giant") // (a giant: a little slower)
-				traits += (traits.empty() ? "" : ", ") + f.name;
-		add(traits.empty() ? "Traits" : traits, pace.traits);
-		add("Inherited weakness", pace.inherited); // (Inbreeding.h)
-		add("Albino, out of the daylight", pace.coat); // (CoatEffects.h)
-		add(BrainOrgan::daze(c) > 0 ? "Dazed" : "Brain's age", pace.health);
-		add(Weather::spell() == Weather::HEATWAVE ? "Heatwave" : pace.weather > 1.0f ? "Wind at their back" : "Into the wind", pace.weather);
-		std::string line;
-		for (auto& w : why)
-			line += (line.empty() ? "" : ", ") + w;
-		ImGui::TextWrapped("%s", line.empty() ? "Nothing changes it now." : line.c_str());
+	if (KitSection("Walking pace")) {
+		const SkeletalCreature::Pace pace = sk->paceNow();
+		{
+			const float width = 300, h = ImGui::GetFrameHeight(), most = 3.0f;
+			const ImVec2 p = ImGui::GetCursorScreenPos();
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			dl->AddRectFilled(p, p + ImVec2(width, h), ImGui::GetColorU32(ImGuiCol_FrameBg), 2);
+			dl->AddRectFilled(p, p + ImVec2(std::max(2.0f, width * std::clamp(pace.total() / most, 0.0f, 1.0f)), h), IM_COL32(70, 140, 220, 255), 2);
+			const float mark = p.x + width / most;
+			dl->AddLine(ImVec2(mark, p.y - 2), ImVec2(mark, p.y + h + 2), IM_COL32(255, 255, 255, 200), 2);
+			const std::string label = fmt::format("{}% of the usual pace", (int)std::lround(pace.total() * 100));
+			const ImVec2 tp = p + ImVec2(6, (h - ImGui::CalcTextSize(label.c_str()).y) / 2);
+			dl->AddText(tp + ImVec2(1, 1), IM_COL32(0, 0, 0, 170), label.c_str());
+			dl->AddText(tp, IM_COL32(255, 255, 255, 255), label.c_str());
+			ImGui::Dummy(ImVec2(width, h));
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("The white mark is the usual pace: a healthy adult's of average Energy, on a calm day.\nAge: babies and the old walk slower, youths briskest. Energy: inborn, and shaped while young\n(the Owner's Kit's Temperament page).");
+		}
+		{
+			std::vector<std::string> why;
+			auto add = [&](const std::string& what, float f) {
+				if (signedPc(f) != 0)
+					why.push_back(fmt::format("{} {:+d}%", what, signedPc(f)));
+			};
+			add(std::string("Age (") + stages[stage] + ")", pace.age);
+			add("Energy", pace.energy);
+			std::string traits;
+			for (auto& f : Lightning::inForce(a))
+				if (f.key == "fast" || f.key == "slow" || f.key == "giant") // (a giant: a little slower)
+					traits += (traits.empty() ? "" : ", ") + f.name;
+			add(traits.empty() ? "Traits" : traits, pace.traits);
+			add("Inherited weakness", pace.inherited); // (Inbreeding.h)
+			add("Albino, out of the daylight", pace.coat); // (CoatEffects.h)
+			add(BrainOrgan::daze(c) > 0 ? "Dazed" : "Brain's age", pace.health);
+			add(Weather::spell() == Weather::HEATWAVE ? "Heatwave" : pace.weather > 1.0f ? "Wind at their back" : "Into the wind", pace.weather);
+			std::string line;
+			for (auto& w : why)
+				line += (line.empty() ? "" : ", ") + w;
+			ImGui::TextWrapped("%s", line.empty() ? "Nothing changes it now." : line.c_str());
+		}
 	}
 
 	// size: against the others of its kind at its life stage in this world,
 	// by the size they are drawn (their breeds' pictures, scaled to the
 	// stage; pose apart), those grown or shrunk by a trait left out
-	KitHeading("Size");
-	{
+	if (KitSection("Size")) {
 		float sum = 0;
 		int n = 0;
 		for (auto& o : world.agents) {
@@ -547,8 +554,7 @@ static void BodyPage() {
 
 	// the breeds its parts are drawn from (by its appearance genes), each
 	// with the parts it gives, on a line
-	KitHeading("Breeds");
-	{
+	if (KitSection("Breeds")) {
 		static const char* partNames[] = {"head", "body", "legs", "arms", "tail"};
 		std::vector<std::pair<std::string, std::string>> breeds; // (breed, its parts)
 		for (int i = 0; i < 5; i++) {
@@ -572,8 +578,7 @@ static void BodyPage() {
 
 	// colour morphs (Heredity.h; owner, 2026-12-17): what shows, and what
 	// they carry unseen, on one line each; the genes' story in the tooltip
-	KitHeading("Colour");
-	{
+	if (KitSection("Colour")) {
 		const std::string mon = KitRecordsOf(a) ? KitRecordsOf(a)->getMonikerName() : std::string();
 		auto list = [](const std::vector<std::string>& v) {
 			std::string s;
@@ -684,8 +689,7 @@ static void BodyPage() {
 	}
 
 	// hidden weaknesses, and how inbred they are (Inbreeding.h; owner, 2026-12-29)
-	KitHeading("Inherited health");
-	{
+	if (KitSection("Inherited health")) {
 		const std::string mon = KitRecordsOf(a) ? KitRecordsOf(a)->getMonikerName() : std::string();
 		auto list = [](const std::vector<std::string>& v) {
 			std::string s;
@@ -720,12 +724,25 @@ static void BodyPage() {
 		}
 	}
 
+	// how warm they like it (Warmth.h)
+	if (Climate::on() && KitRecordsOf(a) && KitSection("Warmth", "The climate")) {
+		const std::string mon = KitRecordsOf(a)->getMonikerName();
+		const float z = Warmth::scoreOf(c), lived = Warmth::livedIn(mon);
+		ImGui::TextWrapped("They like %s: air at about %s suits them best.", Warmth::likes(z), RoomDegrees(Warmth::best(z)).c_str());
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("In their genes, from both parents. They are comfortable from %s to %s.\nOne who likes the heat feels the cold sooner, and the other way round.", RoomDegrees(50 + Warmth::RANGE_EACH * z).c_str(), RoomDegrees(140 + Warmth::RANGE_EACH * z).c_str());
+		if (lived >= 0) {
+			ImGui::TextWrapped("Lately they have lived in air at about %s.", RoomDegrees(lived).c_str());
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("The nearer that is to what suits them, the more of their matings give an egg: %d in 10 of what they would at best.\nTime under water does not count.", (int)std::lround(10 * Warmth::suits(z, lived)));
+		}
+	}
+
 	CreatureQuirkSection(a); // (Quirks.h; 2026-12-30)
 
 	// Rich milk (Heredity.h; Nursing.h, owner 2026-12-19): how much milk they
 	// give a baby they nurse, on one line; the gene's story in the tooltip
-	KitHeading("Nursing");
-	{
+	if (KitSection("Nursing")) {
 		const std::string mon = KitRecordsOf(a) ? KitRecordsOf(a)->getMonikerName() : std::string();
 		const int n = Heredity::copies(mon, "richmilk");
 		ImGui::TextWrapped("%s", n == 0 ? "Their genes: no Rich milk, so a modest top-up when they nurse." : n == 1 ? "Their genes: Rich milk (one copy), so more milk when they nurse." : "Their genes: Rich milk (two copies), so milk a baby can live on.");
@@ -756,7 +773,8 @@ void CreatureQuirkSection(Agent* a) {
 	if (!c || !Quirks::on() || !world.history)
 		return;
 	const std::string mon = world.history->findMoniker(c->getGenome());
-	KitHeading("Quirks", "Quirks");
+	if (!KitSection("Quirks", "Quirks"))
+		return;
 	const auto shown = Quirks::shown(mon);
 	if (shown.empty())
 		ImGui::TextWrapped("None. Not every creature has one, but life may give them one yet.");
@@ -885,21 +903,21 @@ void DrawHealthKit() {
 				ImGui::TextDisabled("%s", dance.c_str());
 	}
 	if (ImGui::BeginTabBar("pages")) {
-		if (KitTab("Fitness")) {
+		if (KitTab("Fitness", KIT_PAGE_LINES)) {
 			FitnessPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Drives")) {
 			DrivesPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
-		if (KitTab("Body")) {
+		if (KitTab("Body", KIT_PAGE_LINES)) {
 			BodyPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Doctor")) {
 			DoctorPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		ImGui::EndTabBar();
 	}

@@ -216,6 +216,7 @@ The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own 
 In the Breed Builder, Test in Game puts one of your breed in the hand to try. They leave nothing behind: no young, and they are gone when the game closes.
 Press Tutorial in the Breed Builder for short lessons as you work, one step at a time, with a gold ring round what to press.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -343,6 +344,20 @@ stimulus {1} gives {2}
 script stimulus
 {1} {2} in a pose
 {1} {2} sometimes
+
+# src/openc2e/Climate.cpp
+Mild times
+A warm age
+A cold age
+A warm age, at its height.
+The cold is easing: a warm age is on its way.
+A warm age is coming on.
+A cold age, at its height.
+The heat is easing: a cold age is on its way.
+A cold age is coming on.
+A warm age is passing.
+A cold age is passing.
+Mild times.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -975,6 +990,10 @@ What one believes, others may come to believe.
 Pigeon Logic
 A creature does something because they believe that it makes something good happen.
 It worked once. Surely it will work again.
+Fire and Ice
+The world has lived through a warm age and a cold one.
+Fit for the Times
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
 A Moment's Peace
 A creature presses the memorial stone.
 A Hundred Hatchings
@@ -1498,6 +1517,21 @@ worn out
 timid, in a storm
 no way down to the floor
 no way on
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+Seasonal rhythm
+Ageing
+Young brain
+Resilience
+likes the cold
+little changed by the seasons
+ages early
+less grown
+likes the heat
+much changed by the seasons
+ages late
+more grown
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -2397,6 +2431,17 @@ almost no seasonal rhythm: they live the same all year
 
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+it cool
+it neither hot nor cold
+it warm
+the heat
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+It is too hot for them where they live, so many of their matings come to nothing.
+It is too cold for them where they live, so many of their matings come to nothing.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -3444,12 +3489,8 @@ varying less
 Lifespan: {1#} times as long
 Size
 Seasons
-little changed by the seasons
-much changed by the seasons
-Ageing
+Warmth
 Brain at birth
-less grown
-more grown
 Brain's resilience
 {1}: never
 {1}: a little
@@ -3555,6 +3596,9 @@ Strong
 even through the year
 changed by the seasons
 How much the seasons change them: eating more before winter, sleeping more in it.
+fond of the cold
+fond of the heat
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
 Their life, in hours of play
 Changed from an ordinary one
 Changed from {1}
@@ -3655,10 +3699,8 @@ Growing up
 Early
 Late
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
-Young brain
 Grown
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
-Resilience
 How well their brain stands up to illness, injury, and old age.
 Founding stock
 Unrelated
@@ -4723,6 +4765,7 @@ Point it at {1} (slot {2})
 Install
 Skip This One
 left out: {1}
+Breeds/{1}
 {1} ({2#} breed)
 {1} ({2#} breeds)
 Pick a breed to see it.
@@ -5212,6 +5255,10 @@ Weather that changes with the seasons: clear skies, showers, thunderstorms, torr
 (with hail)
 Weather now
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
+The climate changes over the years
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+Climate now
+The age now; choose another to have it begin. It takes a year to come on in full.
 Lightning has strange effects
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
 Lights after dark
@@ -5750,8 +5797,9 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin egg t
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin egg the world made itself, {3#} empty shells.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shell.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
 To eat
+Things in the world
+Everything else in the world, by the kinds creatures know (click one to analyse it):
 Number
 Click to analyse one
 {1}: analyse which?
@@ -5759,6 +5807,7 @@ Click to analyse one
 None left
 and {1#} other thing (scenery and parts of machines)
 and {1#} other things (scenery and parts of machines)
+Where the food is
 Food to eat: {1#}. Where it is, west to east:
 {1} thing to eat here ({2})
 {1} things to eat here ({2})
@@ -5822,10 +5871,24 @@ No effect on creatures
 Its effects are in what comes from it
 Gives {1}.
 What comes from it
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+The trait shown. A star: it has gone further than chance alone would explain.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+It has gone further than that.
+It is within that.
+The climate: {1} degrees warmer.
+The climate: {1} degrees colder.
+The average among the living
+Where chance alone would keep it
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
 No world is loaded.
 Map
 Monitor
 Census
+Generations
 Analyse
 
 # src/openc2e/openc2eimgui/FilesPreferences.cpp
@@ -6066,6 +6129,9 @@ just now
 Passed down by their parents. The Body page lists the genes.
 Coat trouble
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
+The climate and their genes
+The climate
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
 Body temperature
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
 37 °C is normal. Click for Fahrenheit.\nThe line: the last two minutes with this page open.
@@ -6154,6 +6220,10 @@ Vigour genes: {1#} of {2#} have matching copies, from parents who were kin.
 {1#} genes, each with a copy from either parent. Two different copies keep a creature strong.\nKin share copies, so more of their young's match: about a quarter for a brother and sister's.\nThe more that match, the weaker they are; from {2#}, a baby is born dying.
 Carries unseen: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
+They like {1}: air at about {2} suits them best.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+Lately they have lived in air at about {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
 Nursing
 Their genes: no Rich milk, so a modest top-up when they nurse.
 Their genes: Rich milk (one copy), so more milk when they nurse.
@@ -6569,7 +6639,7 @@ How many creatures use each name, and where it is said most.
 "{1}": something
 "{1}": something (learning, {2#}%)
 "{1}": {2} (learning, {3#}%)
-Words they know ({1#})
+Words they know ({1})
 Imprinted on the hand
 As a baby they learned a word for your hand, so they heed what the hand says more than others do, all their life.
 None yet: they speak their own tongue.

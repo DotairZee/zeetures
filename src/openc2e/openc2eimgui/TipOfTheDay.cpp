@@ -24,6 +24,7 @@
 #include "Weather.h"
 #include "World.h"
 #include "common/devenv.h"
+#include "Climate.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Disease.h"
 #include "creatures/Kinds.h"
@@ -96,6 +97,7 @@ const Need kNeeds[] = {
 	{"personalities", "Grendel and ettin personalities", "World"},
 	{"object-tooltips", "Tooltips for objects", "Display"},
 	{"organ-harm", "Illness can damage organs, as in Creatures 2", "World"},
+	{"slow-climate", "The climate changes over the years", "World"},
 	{"strange-lightning", "Lightning has strange effects", "World"},
 };
 
@@ -110,6 +112,8 @@ bool needOn(const std::string& key) {
 		return readPlayerSetting("object-tooltips") == "1";
 	if (key == "organ-harm")
 		return Disease::organHarm();
+	if (key == "slow-climate")
+		return Climate::on();
 	if (key == "strange-lightning")
 		return Lightning::strange();
 	return true;

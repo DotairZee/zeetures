@@ -241,6 +241,12 @@ std::array<float, 2> founderBrain(const std::string& moniker, const BreedTraits:
 	return {clip(z[0]), clip(z[1])};
 }
 
+// how warm a founder likes it
+float founderWarmth(const std::string& moniker, const BreedTraits::Traits* breed) {
+	const float z = Chance(moniker + "/warmth").normal();
+	return clip(breed ? breed->warmth.middle + breed->warmth.spread * z : z);
+}
+
 Genes fitted(oldCreature* c, const std::string& moniker, const BreedTraits::Traits* breed = nullptr) {
 	std::array<float, TRAITS> z{};
 	std::copy(c->temperamentBorn.z.begin(), c->temperamentBorn.z.end(), z.begin());
@@ -250,6 +256,7 @@ Genes fitted(oldCreature* c, const std::string& moniker, const BreedTraits::Trai
 	// (the brain's start is not kept once it has grown: by chance)
 	const auto brain = founderBrain(moniker, breed);
 	z[BRAIN_GROWTH] = brain[0], z[BRAIN_RESILIENCE] = brain[1];
+	z[WARMTH] = founderWarmth(moniker, breed);
 	const Kind kind = kindOf(c->getGenome().get());
 	std::array<float, TRAITS> always{};
 	if (breed) {
@@ -259,6 +266,7 @@ Genes fitted(oldCreature* c, const std::string& moniker, const BreedTraits::Trai
 			always[FIRST_MIND + i] = breed->mind[i].middle;
 		always[SEASON] = breed->season.middle, always[AGEING] = breed->ageing.middle;
 		always[BRAIN_GROWTH] = breed->brainGrowth.middle, always[BRAIN_RESILIENCE] = breed->brainResilience.middle;
+		always[WARMTH] = breed->warmth.middle;
 	}
 	if (kind == GROUCHY && always[FIRST_MIND + MG_LEARNING] == 0) // (born quick learners, all of them: Creature.cpp)
 		always[FIRST_MIND + MG_LEARNING] = 1;
@@ -316,7 +324,7 @@ std::string written(const Genes& g) {
 	return s;
 }
 
-bool read(std::istringstream& l, Genes& g) {
+bool read(std::istringstream& l, Genes& g, const std::string& who) {
 	std::string traits, ways, patches;
 	if (!(l >> traits >> ways >> patches))
 		return false;
@@ -331,7 +339,15 @@ bool read(std::istringstream& l, Genes& g) {
 	for (int i = 0; i < PATCHES; i++)
 		p[i] = &g.patch[i];
 	// (fewer ways than now: an older save, the rest none)
-	return readPairs(traits, t) == TRAITS * GENES_EACH * 2 && readPairs(ways, w) > 0 && readPairs(patches, p) == PATCHES * 2;
+	// (one trait fewer: from before WARMTH, each copy by chance)
+	const int copies = readPairs(traits, t);
+	if (copies == WARMTH * GENES_EACH * 2) {
+		Chance chance(who + "/warmth-genes");
+		for (auto& p : g.trait[WARMTH])
+			p = {chance.normal(), chance.normal()};
+	} else if (copies != TRAITS * GENES_EACH * 2)
+		return false;
+	return readPairs(ways, w) > 0 && readPairs(patches, p) == PATCHES * 2;
 }
 
 } // namespace
@@ -371,11 +387,12 @@ Kind kindOf(const genomeFile* g) {
 	return NORN;
 }
 
-// (the heritability of temperament and mind is as it was: 0.4, about what
+// (the seasonal rhythm and the warmth they like are the genes' alone. The
+// heritability of temperament and mind is as it was: 0.4, about what
 // twin and animal studies find for personality; of length of life, about a
 // quarter to a third)
 float heritability(int trait) {
-	return trait == SEASON ? 1.0f : trait == AGEING ? 0.3f : trait == BRAIN_GROWTH || trait == BRAIN_RESILIENCE ? 0.5f : 0.4f;
+	return trait == SEASON || trait == WARMTH ? 1.0f : trait == AGEING ? 0.3f : trait == BRAIN_GROWTH || trait == BRAIN_RESILIENCE ? 0.5f : 0.4f;
 }
 
 float geneScore(const std::string& moniker, int trait) {
@@ -558,7 +575,7 @@ bool readLine(const std::string& key, std::istringstream& l) {
 		return false;
 	std::string who;
 	Unborn u;
-	if (!(l >> who) || !read(l, u.genes))
+	if (!(l >> who) || !read(l, u.genes, who))
 		return true; // (a broken line: left out, and fitted to the creature again)
 	if (key == "nature") {
 		s_genes[who] = u.genes;

@@ -279,6 +279,9 @@ const std::vector<Def>& table() {
 		{"weather_maker", RARE, "Weather Maker", "A creature does something because they believe that it changes the weather.", "Some creatures think the sky is listening.", true, ZW, 1, 2},
 		{"common_knowledge", RARE, "Common Knowledge", "Five creatures share the same superstition.", "What one believes, others may come to believe.", true, NO, 1, 4},
 		{"pigeon_logic", RARE, "Pigeon Logic", "A creature does something because they believe that it makes something good happen.", "It worked once. Surely it will work again.", true, NO, 1, 2},
+		// (Climate.h and Generations.h)
+		{"fire_and_ice", LONG_HAUL, "Fire and Ice", "The world has lived through a warm age and a cold one.", "", false, NO, 1, 4},
+		{"fit_for_the_times", BREEDING, "Fit for the Times", "Over the generations, a population comes to suit the climate of the day, more than chance would explain.", "", false, NO, 1, 4},
 		{"moments_peace", RARE, "A Moment's Peace", "A creature presses the memorial stone.", "", false, NO, 1, 2},
 		// long-haul and community
 		{"hundred_hatchings", LONG_HAUL, "A Hundred Hatchings", "A hundred creatures hatched in this world.", "", false, NO, 100, 3},

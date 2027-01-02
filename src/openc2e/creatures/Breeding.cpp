@@ -51,6 +51,7 @@
 #include "TestCreatures.h"
 #include "BreedSlots.h"
 #include "creatures/Experiments.h"
+#include "creatures/Warmth.h"
 #include "Flight.h"
 #include "Hopping.h"
 #include "Interbreeding.h"
@@ -1167,6 +1168,9 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 											   // the breeding season (Temperament.h, SeasonalRhythm)
 											   SeasonalRhythm::fertilityFactor((int)world.season, mum->seasonalZ, (int)mum->getStage(),
 												   dad->seasonalZ, (int)dad->getStage()) *
+											   // the air they have lived in (Warmth.h)
+											   Warmth::fertility(mum, world.history->findMoniker(mum->getGenome())) *
+											   Warmth::fertility(dad, world.history->findMoniker(dad->getGenome())) *
 											   // radiation (Exposure.h; owner, 2026-11-21)
 											   Exposure::fertilityFactor(world.history->findMoniker(mum->getGenome())) *
 											   Exposure::fertilityFactor(world.history->findMoniker(dad->getGenome()));

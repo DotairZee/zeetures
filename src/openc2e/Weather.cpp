@@ -25,6 +25,7 @@
 #include "Bubble.h"
 #include "SpritePart.h"
 #include "Camera.h"
+#include "Climate.h"
 #include "PictureEffects.h"
 #include "PointerAgent.h"
 #include "creatures/Creature.h"
@@ -113,10 +114,16 @@ const unsigned int TICKS_PER_DAY = 3600 * 5; // (the Kits' day: five parts)
 
 int pickSpell(bool& withHail) {
 	int season = std::clamp((int)world.season, 0, 3);
-	int r = (int)rand_uint32(0, 99), acc = 0;
+	// (more snow in a cold age, more heatwaves in a warm one: Climate.h)
+	static_assert(SPELL_COUNT == 9);
+	const std::array<float, 9> odds = Climate::lean(ODDS[season], season, Climate::now());
+	float all = 0, acc = 0;
+	for (float o : odds)
+		all += o;
+	const float r = rand_float(0, 1) * all;
 	int s = CLEAR;
 	for (int i = 0; i < SPELL_COUNT; i++) {
-		acc += ODDS[season][i];
+		acc += odds[i];
 		if (r < acc) {
 			s = i;
 			break;

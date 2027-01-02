@@ -9,7 +9,8 @@
  *  genome (which has one copy of each gene), by moniker.
  *
  *  Traits of many genes: temperament's seven, the mind's nine settings, the
- *  seasonal rhythm, the pace of ageing, and the brain a baby starts with.
+ *  seasonal rhythm, the pace of ageing, the brain a baby starts with, and how
+ *  warm it likes it.
  *  Each comes of three genes whose copies add up, and temperament of a
  *  shared three besides (the bold tend to be curious and active). Until now
  *  a child's was its parents' average and chance, so a line bred for a trait
@@ -67,6 +68,7 @@ enum Trait {
 	AGEING,
 	BRAIN_GROWTH,
 	BRAIN_RESILIENCE,
+	WARMTH, // (how warm it likes it: Warmth.h)
 	TRAITS
 };
 constexpr int GENES_EACH = 3; // genes to a trait

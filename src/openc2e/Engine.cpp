@@ -101,6 +101,7 @@
 #include "PointerAgent.h"
 #include "creatures/HandWave.h"
 #include "ChemicalUses.h"
+#include "Climate.h"
 #include "Room.h"
 #include "SFCFile.h"
 #include "SoundManager.h"
@@ -145,6 +146,8 @@
 #include "creatures/Kinds.h"
 #include "openc2eimgui/WorldChooser.h"
 #include "creatures/CreatureMind.h"
+#include "creatures/Generations.h"
+#include "creatures/Warmth.h"
 #include "prayManager.h"
 
 #ifdef _WIN32
@@ -5236,6 +5239,9 @@ bool Engine::initialSetup() {
 		Hive::reset();
 		Collective::reset();
 		HiveQueen::reset();
+		Climate::reset();
+		Warmth::reset();
+		Generations::reset();
 		Weather::reset();
 		BrainOrgan::reset();
 		Kinds::reset();

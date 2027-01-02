@@ -65,6 +65,7 @@
 #include "Vehicle.h"
 #include "Lift.h"
 #include "CallButton.h"
+#include "Climate.h"
 #include "Engine.h"
 #include "SpritePart.h"
 #include "Workers.h"
@@ -84,9 +85,11 @@
 #include "PointerAgent.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureMind.h"
+#include "creatures/Generations.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "creatures/TestCreatures.h"
+#include "creatures/Warmth.h"
 #include "fileformats/genomeFile.h"
 #include "historyManager.h"
 
@@ -1096,6 +1099,9 @@ static bool takeSnapshot(const fs::path& worlddir, Snapshot& snapshot, std::stri
 	Hopping::save(out); // (and who hops: Hopping.h)
 	HiveSign::save(out); // (each hive's color)
 	Achievements::save(out); // (earned in this world, and the counts toward them)
+	Climate::save(out);
+	Warmth::save(out);
+	Generations::save(out);
 	Weather::save(out); // (the weather spell now: Weather.h)
 	BrainOrgan::save(out); // (how dazed each creature is)
 	Kinds::save(out); // (wariness of grendels, ettins' hoards)
@@ -2124,6 +2130,12 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Hopping::readLine(key, l);
 		} else if (key.rfind("achievement-", 0) == 0) {
 			Achievements::readLine(key, l);
+		} else if (key == "climate-age") {
+			Climate::readLine(key, l);
+		} else if (key == "warmth-lived") {
+			Warmth::readLine(key, l);
+		} else if (key.rfind("generations-", 0) == 0) {
+			Generations::readLine(key, l);
 		} else if (key.rfind("weather-", 0) == 0) {
 			Weather::readLine(key, l);
 		} else if (key.rfind("brain-", 0) == 0) {

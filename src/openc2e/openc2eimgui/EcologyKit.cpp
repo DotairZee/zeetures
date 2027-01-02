@@ -57,6 +57,8 @@
 #include "common/Ascii.h"
 #include "common/creaturesImage.h"
 #include "creatures/oldCreature.h"
+#include "creatures/Generations.h"
+#include "Climate.h"
 #include <fmt/format.h>
 #include <imgui.h>
 #include <map>
@@ -114,10 +116,7 @@ int valueOf(const Room& r, int m) {
 
 // a room's temperature (0-255) in degrees, as the status bar shows it
 std::string degrees(float v) {
-	float c = v * 80.0f / 255.0f - 15.0f;
-	if (KitFahrenheit())
-		return fmt::format("{}°F", (int)std::lround(c * 9 / 5.0f + 32));
-	return fmt::format("{}°C", (int)std::lround(c));
+	return RoomDegrees(v);
 }
 
 const char* level(int v) {
@@ -849,83 +848,86 @@ void CensusPage() {
 	for (auto& [cat, c] : counts)
 		order.push_back({c.all, cat});
 	std::sort(order.rbegin(), order.rend());
-	ImGui::TextDisabled("Everything else in the world, by the kinds creatures know (click one to analyse it):");
-	bool openMenu = false;
 	const float eatW = UiLanguage::room(60, {"To eat "});
 	const float W = 600 + 2 * (eatW - 60);
-	if (ImGui::BeginTable("census", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingStretchProp,
-			ImVec2(W, std::min(420.0f, ((order.size() + 1) / 2 + 1) * (ImGui::GetTextLineHeight() + 4) + 6)))) {
-		ImGui::TableSetupColumn("Kind");
-		ImGui::TableSetupColumn("Number", ImGuiTableColumnFlags_WidthFixed, 60);
-		ImGui::TableSetupColumn("To eat", ImGuiTableColumnFlags_WidthFixed, eatW);
-		ImGui::TableSetupColumn("Kind ");
-		ImGui::TableSetupColumn("Number ", ImGuiTableColumnFlags_WidthFixed, 60);
-		ImGui::TableSetupColumn("To eat ", ImGuiTableColumnFlags_WidthFixed, eatW);
-		ImGui::TableSetupScrollFreeze(0, 1);
-		ImGui::TableHeadersRow();
-		size_t rows = (order.size() + 1) / 2;
-		for (size_t i = 0; i < rows; i++) {
-			ImGui::TableNextRow();
-			for (size_t half = 0; half < 2; half++) {
-				size_t k = i + half * rows;
-				if (k >= order.size()) {
+	if (KitSection("Things in the world")) {
+		ImGui::TextDisabled("Everything else in the world, by the kinds creatures know (click one to analyse it):");
+		bool openMenu = false;
+		if (ImGui::BeginTable("census", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingStretchProp,
+				ImVec2(W, std::min(420.0f, ((order.size() + 1) / 2 + 1) * (ImGui::GetTextLineHeight() + 4) + 6)))) {
+			ImGui::TableSetupColumn("Kind");
+			ImGui::TableSetupColumn("Number", ImGuiTableColumnFlags_WidthFixed, 60);
+			ImGui::TableSetupColumn("To eat", ImGuiTableColumnFlags_WidthFixed, eatW);
+			ImGui::TableSetupColumn("Kind ");
+			ImGui::TableSetupColumn("Number ", ImGuiTableColumnFlags_WidthFixed, 60);
+			ImGui::TableSetupColumn("To eat ", ImGuiTableColumnFlags_WidthFixed, eatW);
+			ImGui::TableSetupScrollFreeze(0, 1);
+			ImGui::TableHeadersRow();
+			size_t rows = (order.size() + 1) / 2;
+			for (size_t i = 0; i < rows; i++) {
+				ImGui::TableNextRow();
+				for (size_t half = 0; half < 2; half++) {
+					size_t k = i + half * rows;
+					if (k >= order.size()) {
+						ImGui::TableNextColumn();
+						ImGui::TableNextColumn();
+						ImGui::TableNextColumn();
+						continue;
+					}
+					auto& c = counts[order[k].second];
 					ImGui::TableNextColumn();
+					if (ImGui::Selectable(fmt::format("{}##kind{}", kindWord(order[k].second), order[k].second).c_str())) {
+						s_censusKind = order[k].second;
+						openMenu = true;
+					}
+					if (ImGui::IsItemHovered())
+						ImGuiUtils::SetTooltip("Click to analyse one");
 					ImGui::TableNextColumn();
+					ImGui::Text("%d", c.all);
 					ImGui::TableNextColumn();
-					continue;
+					if (c.food)
+						ImGui::TextColored(ImVec4(0.6f, 1.0f, 0.5f, 1), "%d", c.food);
 				}
-				auto& c = counts[order[k].second];
-				ImGui::TableNextColumn();
-				if (ImGui::Selectable(fmt::format("{}##kind{}", kindWord(order[k].second), order[k].second).c_str())) {
-					s_censusKind = order[k].second;
-					openMenu = true;
-				}
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Click to analyse one");
-				ImGui::TableNextColumn();
-				ImGui::Text("%d", c.all);
-				ImGui::TableNextColumn();
-				if (c.food)
-					ImGui::TextColored(ImVec4(0.6f, 1.0f, 0.5f, 1), "%d", c.food);
 			}
+			ImGui::EndTable();
 		}
-		ImGui::EndTable();
-	}
-	if (openMenu)
-		ImGui::OpenPopup("census kind");
-	if (ImGui::BeginPopup("census kind")) {
-		// the kind's objects by name, the most first; one analysed
-		std::vector<std::tuple<int, std::string, Agent*>> menu;
-		for (auto& [cls, s] : sorts[s_censusKind])
-			menu.push_back({s.n, analyseName(s.first), s.first});
-		std::sort(menu.begin(), menu.end(), [](auto& x, auto& y) { return std::get<0>(x) != std::get<0>(y) ? std::get<0>(x) > std::get<0>(y) : std::get<1>(x) < std::get<1>(y); });
-		ImGui::TextDisabled("%s: analyse which?", kindWord(s_censusKind).c_str());
-		ImGui::Separator();
-		// (each with its picture: C2's objects mostly have no names of
-		// their own, so the fruits are all "Fruit")
-		for (auto& [n, name, a] : menu) {
-			ImVec2 at = ImGui::GetCursorPos();
-			if (ImGui::Selectable(fmt::format("##{}", (void*)a).c_str(), false, 0, ImVec2(200, 32)))
-				analyseObject(a);
-			ImGui::SetCursorPos(at);
-			analysePicture(a, 32);
-			ImGui::SameLine();
-			ImGui::SetCursorPosY(at.y + (32 - ImGui::GetTextLineHeight()) / 2);
-			if (to_ascii_lowercase(name) == to_ascii_lowercase(kindWord(s_censusKind)))
-				ImGui::Text("%d in the world", n);
-			else
-				ImGui::Text("%s  (%d)", name.c_str(), n);
-			ImGui::SetCursorPos(ImVec2(at.x, at.y + 32 + ImGui::GetStyle().ItemSpacing.y));
+		if (openMenu)
+			ImGui::OpenPopup("census kind");
+		if (ImGui::BeginPopup("census kind")) {
+			// the kind's objects by name, the most first; one analysed
+			std::vector<std::tuple<int, std::string, Agent*>> menu;
+			for (auto& [cls, s] : sorts[s_censusKind])
+				menu.push_back({s.n, analyseName(s.first), s.first});
+			std::sort(menu.begin(), menu.end(), [](auto& x, auto& y) { return std::get<0>(x) != std::get<0>(y) ? std::get<0>(x) > std::get<0>(y) : std::get<1>(x) < std::get<1>(y); });
+			ImGui::TextDisabled("%s: analyse which?", kindWord(s_censusKind).c_str());
+			ImGui::Separator();
+			// (each with its picture: C2's objects mostly have no names of
+			// their own, so the fruits are all "Fruit")
+			for (auto& [n, name, a] : menu) {
+				ImVec2 at = ImGui::GetCursorPos();
+				if (ImGui::Selectable(fmt::format("##{}", (void*)a).c_str(), false, 0, ImVec2(200, 32)))
+					analyseObject(a);
+				ImGui::SetCursorPos(at);
+				analysePicture(a, 32);
+				ImGui::SameLine();
+				ImGui::SetCursorPosY(at.y + (32 - ImGui::GetTextLineHeight()) / 2);
+				if (to_ascii_lowercase(name) == to_ascii_lowercase(kindWord(s_censusKind)))
+					ImGui::Text("%d in the world", n);
+				else
+					ImGui::Text("%s  (%d)", name.c_str(), n);
+				ImGui::SetCursorPos(ImVec2(at.x, at.y + 32 + ImGui::GetStyle().ItemSpacing.y));
+			}
+			if (menu.empty())
+				ImGui::TextDisabled("None left");
+			ImGui::EndPopup();
 		}
-		if (menu.empty())
-			ImGui::TextDisabled("None left");
-		ImGui::EndPopup();
+		if (other)
+			ImGui::TextDisabled("and %d other thing%s (scenery and parts of machines)", other, other == 1 ? "" : "s");
 	}
-	if (other)
-		ImGui::TextDisabled("and %d other thing%s (scenery and parts of machines)", other, other == 1 ? "" : "s");
-	ImGui::Spacing();
 
 	// the food, west to east
+	if (!KitSection("Where the food is"))
+		return;
 	MetaRoom* m = shownMetaRoom();
 	int w = 0, h = 0;
 	Texture pic = m ? KitMapPicture(m, w, h, KitMapShowsBelow()) : Texture();
@@ -1258,11 +1260,14 @@ void KitChemicalReadings(const std::vector<std::pair<int, ScriptStimulus>>& read
 	nameW = std::max(80.0f, std::min(nameW, room - 80));
 	const float barW = std::clamp(room - nameW, 40.0f, 150.0f);
 	int shownEvent = -1;
+	bool open = true;
 	for (auto& l : lines) {
 		if (l.event != shownEvent) {
 			shownEvent = l.event;
-			KitHeading(analyseEventName(l.event));
+			open = KitSection(analyseEventName(l.event));
 		}
+		if (!open)
+			continue;
 		// (the heading says what was done; a line only when the stimulus
 		// reaches others, or is given only sometimes; owner, 2026-11-29)
 		std::string note;
@@ -1345,7 +1350,8 @@ static void analyseWhoNeedsIt(const std::array<bool, EASE_DRIVES>& eased) {
 			what.push_back(driveWord(i));
 	if (what.empty())
 		return;
-	KitHeading("Who needs this now");
+	if (!KitSection("Who needs this now"))
+		return;
 	std::vector<std::vector<std::string>> who(EASE_DRIVES);
 	int helped = 0, living = 0;
 	for (auto& ag : KitLivingCreatures()) {
@@ -1722,10 +1728,13 @@ static void AnalysePage() {
 	ease(lines, v);
 	// and what it grows, drops or becomes, each by name with its own
 	if (!products.empty()) {
-		KitHeading("What comes from it");
+		const bool open = KitSection("What comes from it");
 		for (auto& k : products) {
 			std::vector<AnalyseLine> pl = analyseLines(k.family, k.genus, k.species);
 			AnalyseVerdict pv = analyseVerdict(pl);
+			ease(pl, pv);
+			if (!open)
+				continue;
 			ImGui::Spacing();
 			ImGui::TextUnformatted(kindName(k.family, k.genus, k.species, -1).c_str());
 			ImGui::SameLine(0, 10);
@@ -1734,7 +1743,6 @@ static void AnalysePage() {
 			ImGui::Indent(12);
 			KitChemicalReadings(analyseReadings(pl));
 			ImGui::Unindent(12);
-			ease(pl, pv);
 		}
 	}
 	analyseWhoNeedsIt(eased);
@@ -1787,6 +1795,122 @@ void EcologyKitTick() {
 		}
 }
 
+// How the inherited traits have changed (Generations.h; 2027-01-02): a trait
+// by choice, its average among the living through the world's life, over the
+// band that chance alone would keep it in, and the climate under it.
+void GenerationsPage() {
+	static int s_trait = 0;
+	static bool s_asked = true;
+	if (s_asked) { // developer aid: OPENC2E_ECO_TRAIT=n
+		s_asked = false;
+		if (const char* t = devenv("OPENC2E_ECO_TRAIT"))
+			s_trait = std::clamp(atoi(t), 0, Generations::traits() - 1);
+	}
+	const ImU32 line = IM_COL32(255, 205, 90, 255), faint = IM_COL32(150, 156, 170, 255), band = IM_COL32(110, 130, 170, 70), middle = IM_COL32(130, 145, 180, 200);
+	const ImU32 warm = IM_COL32(222, 110, 70, 255), cold = IM_COL32(90, 150, 225, 255);
+	if (Climate::on()) {
+		ImGui::TextUnformatted(Climate::ageSays());
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about %.0f degrees warmer or colder. See Help > The climate.", Climate::DEGREES * 80 / 255 * (KitFahrenheit() ? 1.8f : 1.0f));
+	}
+	ImGui::SetNextItemWidth(230);
+	if (ImGui::BeginCombo("##trait", Generations::name(s_trait))) {
+		for (int i = 0; i < Generations::traits(); i++) {
+			const auto c = Generations::chart(i);
+			const int over = c.empty() ? 0 : Generations::beyond(c.back());
+			if (ImGui::Selectable(fmt::format("{}{}##t{}", Generations::name(i), over ? "  *" : "", i).c_str(), i == s_trait))
+				s_trait = i;
+		}
+		ImGui::EndCombo();
+	}
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("The trait shown. A star: it has gone further than chance alone would explain.");
+	const std::vector<Generations::Moment> c = Generations::chart(s_trait);
+	if (c.size() < 2) {
+		KitNote("The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.");
+		return;
+	}
+	const ImVec2 size(std::max(360.0f, std::min(760.0f, ImGui::GetContentRegionAvail().x)), 250);
+	const ImVec2 p = ImGui::GetCursorScreenPos();
+	ImGui::InvisibleButton("generations", size);
+	const bool hovered = ImGui::IsItemHovered();
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	dl->AddRectFilled(p, p + size, IM_COL32(24, 27, 35, 255), 4);
+	const float strip = 16, labels = ImGui::GetTextLineHeight() + 6;
+	const ImVec2 g0(p.x + 10, p.y + labels), g1(p.x + size.x - 10, p.y + size.y - strip - labels - 4);
+	float lo = -0.6f, hi = 0.6f;
+	for (auto& m : c) {
+		lo = std::min({lo, m.average, m.middle - m.chance});
+		hi = std::max({hi, m.average, m.middle + m.chance});
+	}
+	const float room = (hi - lo) * 0.06f;
+	lo -= room, hi += room;
+	const double t0 = c.front().tick, t1 = std::max<double>(t0 + 1, c.back().tick);
+	auto xOf = [&](unsigned int t) { return g0.x + (float)((t - t0) / (t1 - t0)) * (g1.x - g0.x); };
+	auto yOf = [&](float v) { return g1.y - (v - lo) / (hi - lo) * (g1.y - g0.y); };
+	// what its heights mean
+	dl->AddText(ImVec2(g0.x, p.y + 3), faint, Generations::highWord(s_trait));
+	dl->AddText(ImVec2(g0.x, g1.y + 1), faint, Generations::lowWord(s_trait));
+	const ImDrawListFlags smooth = dl->Flags;
+	dl->Flags &= ~ImDrawListFlags_AntiAliasedFill; // (no seams between its pieces)
+	for (size_t i = 0; i + 1 < c.size(); i++) {
+		const auto &a = c[i], &b = c[i + 1];
+		const float x0 = xOf(a.tick), x1 = xOf(b.tick);
+		dl->AddQuadFilled(ImVec2(x0, yOf(a.middle + a.chance)), ImVec2(x1, yOf(b.middle + b.chance)), ImVec2(x1, yOf(b.middle - b.chance)), ImVec2(x0, yOf(a.middle - a.chance)), band);
+		dl->AddLine(ImVec2(x0, yOf(a.middle)), ImVec2(x1, yOf(b.middle)), middle, 1);
+		// the climate then
+		const float k = (a.climate + b.climate) / 2, how = std::min(1.0f, std::fabs(k));
+		const ImVec4 from(0.22f, 0.24f, 0.29f, 1), to = ImGui::ColorConvertU32ToFloat4(k > 0 ? warm : cold);
+		const ImU32 tone = ImGui::GetColorU32(ImVec4(from.x + (to.x - from.x) * how, from.y + (to.y - from.y) * how, from.z + (to.z - from.z) * how, 1));
+		dl->AddRectFilled(ImVec2(x0, p.y + size.y - strip - 4), ImVec2(x1 + 1, p.y + size.y - 4), tone);
+	}
+	dl->Flags = smooth;
+	ImVector<ImVec2> pts;
+	for (auto& m : c)
+		pts.push_back(ImVec2(xOf(m.tick), yOf(m.average)));
+	dl->AddPolyline(pts.Data, pts.Size, line, 0, 2.5f);
+	if (hovered) {
+		const float mx = ImGui::GetMousePos().x;
+		size_t at = 0;
+		for (size_t i = 1; i < c.size(); i++)
+			if (std::fabs(pts[(int)i].x - mx) < std::fabs(pts[(int)at].x - mx))
+				at = i;
+		const auto& m = c[at];
+		dl->AddLine(ImVec2(pts[(int)at].x, g0.y), ImVec2(pts[(int)at].x, p.y + size.y - 4), IM_COL32(255, 255, 255, 90), 1);
+		dl->AddCircleFilled(pts[(int)at], 4, line);
+		const int over = Generations::beyond(m);
+		std::string tip = fmt::format("{}\n{} living creature{}\nAverage: {:+.2f} (the founders': {:+.2f})\nChance alone could have taken it from {:+.2f} to {:+.2f}.", KitDateText(m.tick), m.creatures, m.creatures == 1 ? "" : "s", m.average, m.middle, m.middle - m.chance, m.middle + m.chance);
+		tip += over ? "\nIt has gone further than that." : "\nIt is within that.";
+		if (std::fabs(m.climate) > 0.02f)
+			tip += fmt::format("\nThe climate: {} degrees {}.", (int)std::lround(std::fabs(m.climate) * Climate::DEGREES * 80 / 255 * (KitFahrenheit() ? 1.8f : 1.0f)), m.climate > 0 ? "warmer" : "colder");
+		ImGuiUtils::SetTooltip("%s", tip.c_str());
+	}
+	// the key
+	auto key = [&](ImU32 col, const char* words, bool box) {
+		const ImVec2 k = ImGui::GetCursorScreenPos();
+		const float h = ImGui::GetTextLineHeight();
+		if (box)
+			dl->AddRectFilled(k + ImVec2(0, 2), k + ImVec2(16, h - 2), col, 2);
+		else
+			dl->AddLine(k + ImVec2(0, h / 2), k + ImVec2(16, h / 2), col, 2.5f);
+		ImGui::Dummy(ImVec2(16, h));
+		ImGui::SameLine(0, 6);
+		ImGui::TextUnformatted(words);
+	};
+	key(line, "The average among the living", false);
+	ImGui::SameLine(0, 18);
+	key(IM_COL32(72, 84, 110, 255), "Where chance alone would keep it", true);
+	if (Climate::on()) {
+		key(warm, "A warm age", true);
+		ImGui::SameLine(0, 18);
+		key(cold, "A cold age", true);
+	}
+	const int over = Generations::beyond(c.back());
+	ImGui::Spacing();
+	KitNote("%s", over ? "It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then."
+					   : "Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.");
+}
+
 void DrawEcologyKit() {
 	// developer aid: OPENC2E_ECO_MEASURE=n (0 light ... 5 inorganic) and
 	// OPENC2E_ECO_FOOD=1 set the map's choices at the start
@@ -1812,19 +1936,23 @@ void DrawEcologyKit() {
 	if (ImGui::BeginTabBar("ecotabs")) {
 		if (KitTab("Map")) {
 			MapPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Monitor")) {
 			MonitorPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
-		if (KitTab("Census")) {
+		if (KitTab("Census", KIT_PAGE_LINES)) {
 			CensusPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
+		}
+		if (KitTab("Generations")) {
+			GenerationsPage();
+			KitTabEnd();
 		}
 		if (KitTab("Analyse")) {
 			AnalysePage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		ImGui::EndTabBar();
 	}

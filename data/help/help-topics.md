@@ -1355,12 +1355,33 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 
+## The climate
+
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+
+- **Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+- **At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+- **The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+
+### How warm creatures like it
+
+Every creature inherits, from both parents, how warm they like it.
+
+- **What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+- **How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Body page.
+
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+
 ## Light, warmth, air, and soil
 
 Albia is a map of rooms, joined by doorways, and each has its own conditions. They matter:
 
 - **Light:** the dark makes creatures sleepy, and germs live in it.
-- **Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
+- **Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
 - **Air pressure and wind:** see [[Time, seasons, and weather]].
 - **Radiation:** see [[Radiation and heavy metals]].
 - **Organic nutrients:** rotting food and the dead feed the soil. Above a room's usual level they break down, faster where it is warm, and a part of them becomes minerals. They stay where they are, except in water.
@@ -1673,6 +1694,8 @@ Open kits from the Tools menu or the Applets toolbar.
 - **Whom they show:** the kits about one creature show the selected one. Choose another from the list at the top of the kit, with the arrows beside it, or by clicking a creature in the world.
 - **Minimise** a kit with the line at the right of its title bar: it becomes a button on the status bar. The cross closes it.
 - **Where they were:** kits open next time where you left them.
+- **Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+- **Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
 - **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 - **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
 
@@ -1803,6 +1826,7 @@ How a creature's body is, and what to do about it.
 - **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
 - **The illness card,** under each illness: its symptom and the chemical the germs make that brings it on (coughing, from Histamine B), the germ's antigen and the antibody that fights it (Antigen 5, fought by Antibody 5), when it will be over, and what speeds recovery. It is read from the creature's own genes, so it is right for any breed. It does not name a cure: the Doctor page and the [[Ecology Kit]]'s Analyse page show what each thing gives, and the rest is for you to work out. Rest the pointer on the card for where the [[Science Kit]] lists each chemical.
 - **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
+- **The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
 - **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 - **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
 
@@ -1816,6 +1840,7 @@ How they are built: walking pace, size against others of their age, the breeds e
 
 - **Colour:** the colour morphs their genes give them, and any they carry unseen; then their **tint**, how their own pigment genes colour them, with the tints of their parents who are in the world. The two squares show a plain orange-brown fur without the tint and with it. Rest the pointer on the line for the genes' amounts.
 - **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
+- **Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
 - **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 - **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
 
@@ -2044,6 +2069,17 @@ The pinned rooms over the last quarter of an hour, with what each is now and how
 - Living creatures and eggs, and everything else in the world by kind, with how many can be eaten.
 - **Where the food is,** west to east. Red marks a part of the world with two or fewer things to eat.
 - **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
+
+### Generations
+
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+
+- **The bright line** is the average among the living, noted once in every part of a day.
+- **The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+- **Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+- **The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
 
 ### Analyse
 
