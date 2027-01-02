@@ -280,7 +280,8 @@ static void DnaPage() {
 		// a creature with its own mind (--mind) never reads its brain lobe
 		// genes: they are kept and passed on, but do nothing
 		bool inert = type == "Brain" && c->getMind();
-		bool open = ImGui::TreeNode(type.c_str(), "%s (%d)%s", type.c_str(), n, inert ? ": inert" : "");
+		KitFoldNext("science/genes/" + type, false);
+		bool open = KitFoldKeep("science/genes/" + type, false, ImGui::TreeNode(type.c_str(), "%s (%d)%s", type.c_str(), n, inert ? ": inert" : ""));
 		if (inert && ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Inert: this creature's mind does not use their brain genes.\nThey are still passed on to the creature's young, and would matter to a creature\nrunning the original brain.");
 		if (!open)
@@ -288,7 +289,9 @@ static void DnaPage() {
 		if (inert)
 			ImGui::TextDisabled("Inert: this creature's mind does not use these genes.");
 		for (auto& [kind, list] : kinds) {
-			if (!ImGui::TreeNode(kind.c_str(), "%s (%d)", kind.c_str(), (int)list.size()))
+			const std::string fold = "science/genes/" + type + "/" + kind;
+			KitFoldNext(fold, false);
+			if (!KitFoldKeep(fold, false, ImGui::TreeNode(kind.c_str(), "%s (%d)", kind.c_str(), (int)list.size())))
 				continue;
 			for (auto& [idx, g] : list) {
 				std::string flags;
@@ -1144,19 +1147,19 @@ void DrawScienceKit() {
 	if (ImGui::BeginTabBar("pages")) {
 		if (KitTab("Physical")) {
 			PhysicalPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("dDNA")) {
 			DnaPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Biochemistry")) {
 			BiochemistryPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Syringe")) {
 			SyringePage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		ImGui::EndTabBar();
 	}

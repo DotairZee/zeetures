@@ -340,11 +340,11 @@ void DrawChroniclesKit() {
 	if (ImGui::BeginTabBar("pages")) {
 		if (KitTab("History")) {
 			WorldHistoryPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Statistics")) {
 			StatisticsPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		ImGui::EndTabBar();
 	}

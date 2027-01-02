@@ -113,6 +113,11 @@ bool KitFahrenheit() {
 	return s_fahrenheit;
 }
 
+std::string RoomDegrees(float v) {
+	const float c = v * 80.0f / 255.0f - 15.0f;
+	return KitFahrenheit() ? fmt::format("{}°F", (int)std::lround(c * 9 / 5.0f + 32)) : fmt::format("{}°C", (int)std::lround(c));
+}
+
 void KitToggleFahrenheit() {
 	s_fahrenheit = !s_fahrenheit;
 	ImGui::MarkIniSettingsDirty();
@@ -440,7 +445,29 @@ std::string TakeKitPage(const char* id) {
 	return page;
 }
 
-bool KitTab(const char* label) {
+// where the screen the kit is on ends, and how much of it a kit may take:
+// its own, or the game window's between the toolbars and the status bar
+static std::pair<float, float> KitScreen() {
+	const ImGuiViewport* v = ImGui::GetMainViewport();
+	if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable) {
+		const ImVec2 at = ImGui::GetWindowPos() + ImVec2(20, 10);
+		for (const ImGuiPlatformMonitor& mon : ImGui::GetPlatformIO().Monitors)
+			if (at.x >= mon.WorkPos.x && at.x < mon.WorkPos.x + mon.WorkSize.x && at.y >= mon.WorkPos.y && at.y < mon.WorkPos.y + mon.WorkSize.y)
+				return {mon.WorkPos.y + mon.WorkSize.y, mon.WorkSize.y};
+	}
+	return {v->WorkPos.y + v->WorkSize.y, v->WorkSize.y};
+}
+
+struct KitPage {
+	ImVec2 at; // where what it shows begins
+	float most = 0, width = 0;
+	int over = 0; // frames it has been too tall
+	bool scrolls = false;
+};
+static std::map<ImGuiID, KitPage> s_kit_pages;
+static ImGuiID s_kit_page = 0;
+
+bool KitTab(const char* label, float lines) {
 	const char* want = devenv("OPENC2E_KIT_PAGE");
 	static int frames = 0;
 	bool force = want && std::strcmp(want, label) == 0 && frames++ < 3;
@@ -449,7 +476,36 @@ bool KitTab(const char* label) {
 		if (--s_want_frames <= 0)
 			s_want_page.clear();
 	}
-	return ImGui::BeginTabItem(label, nullptr, force ? ImGuiTabItemFlags_SetSelected : 0);
+	if (!ImGui::BeginTabItem(label, nullptr, force ? ImGuiTabItemFlags_SetSelected : 0))
+		return false;
+	KitPage& p = s_kit_pages[s_kit_page = ImGui::GetID(label)];
+	p.at = ImGui::GetCursorScreenPos();
+	const float whole = KitScreen().second - (p.at.y - ImGui::GetWindowPos().y) - ImGui::GetStyle().WindowPadding.y - 8;
+	p.most = std::max(200.0f, lines > 0 ? std::min(whole, lines * ImGui::GetTextLineHeightWithSpacing()) : whole);
+	if (p.scrolls) {
+		ImGui::BeginChild("##page", ImVec2(p.width + ImGui::GetStyle().ScrollbarSize + 4, p.most));
+		p.at = ImGui::GetCursorScreenPos();
+	}
+	return true;
+}
+
+// (A page that fits is drawn as it always was; only one that has been too tall
+// for a few frames goes in a box that scrolls, and it comes out when it fits.)
+void KitTabEnd() {
+	KitPage& p = s_kit_pages[s_kit_page];
+	const ImGuiWindow* w = ImGui::GetCurrentWindow();
+	const float tall = ImGui::GetCursorScreenPos().y - p.at.y, wide = w->DC.CursorMaxPos.x - p.at.x;
+	if (p.scrolls) {
+		p.width = std::max(p.width, wide);
+		ImGui::EndChild();
+		if (tall <= p.most)
+			p.scrolls = false, p.over = 0;
+	} else if (tall > p.most + 1) {
+		p.width = wide;
+		p.scrolls = ++p.over > 3;
+	} else
+		p.over = 0;
+	ImGui::EndTabItem();
 }
 
 static void SetUpKitSettings() {
@@ -735,6 +791,100 @@ void KitHeading(const char* text, const char* helpTopic) {
 	ImVec2 p = ImGui::GetCursorScreenPos();
 	float w = ImGui::GetContentRegionAvail().x;
 	ImGui::GetWindowDrawList()->AddLine(p + ImVec2(0, -2), p + ImVec2(w, -2), IM_COL32(255, 225, 140, 60));
+}
+
+// what the player has folded, or opened, of what is otherwise the other way
+static std::set<std::string>& folds() {
+	static std::set<std::string> all = [] {
+		std::set<std::string> v;
+		std::istringstream in(readPlayerSetting("sections-folded"));
+		for (std::string key; std::getline(in, key, '|');)
+			if (!key.empty())
+				v.insert(key);
+		return v;
+	}();
+	return all;
+}
+
+static std::string foldKey(std::string key) {
+	for (char& c : key)
+		if (c == '|' || (unsigned char)c < 32)
+			c = ' ';
+	// (not a number that changes: "Words they know (81)")
+	if (const size_t n = key.rfind(" ("); n != std::string::npos && key.back() == ')' && key.find_first_not_of("0123456789", n + 2) == key.size() - 1)
+		key.resize(n);
+	// (read back with no spaces at either end)
+	const size_t a = key.find_first_not_of(' '), b = key.find_last_not_of(' ');
+	return a == std::string::npos ? "" : key.substr(a, b - a + 1);
+}
+
+static void flipFold(const std::string& key) {
+	auto& all = folds();
+	if (key.empty())
+		return;
+	if (!all.erase(key))
+		all.insert(key);
+	std::string line;
+	for (auto& k : all)
+		line += (line.empty() ? "" : "|") + k;
+	writePlayerSetting("sections-folded", line);
+}
+
+void KitFoldNext(const std::string& key, bool open) {
+	ImGui::SetNextItemOpen(open != (folds().count(foldKey(key)) > 0), ImGuiCond_Always);
+}
+
+bool KitFoldKeep(const std::string& key, bool open, bool now) {
+	const std::string k = foldKey(key);
+	if (!ImGui::GetCurrentWindow()->SkipItems && ImGui::IsItemToggledOpen() && now == (open == (folds().count(k) > 0)))
+		flipFold(k);
+	return now;
+}
+
+// the arrow of a section, and the whole of its name to click
+static bool foldArrow(const char* text, bool all, float height) {
+	const std::string key = foldKey(fmt::format("{}/{}", [] {
+		const char* w = ImGui::GetCurrentWindow()->RootWindow->Name;
+		const char* id = std::strstr(w, "###");
+		return std::string(id ? id + 3 : w); }(),
+		text));
+	bool open = all || !folds().count(key);
+	const ImVec2 p = ImGui::GetCursorScreenPos();
+	const float fs = ImGui::GetFontSize();
+	ImGui::SetNextItemAllowOverlap();
+	if (ImGui::InvisibleButton(fmt::format("##fold{}", text).c_str(), ImVec2(fs + 2 + ImGui::CalcTextSize(text, nullptr, true).x + fs, height)) && !all) {
+		flipFold(key);
+		open = !open;
+	}
+	const bool hovered = ImGui::IsItemHovered();
+	if (hovered) {
+		ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+		ImGui::GetWindowDrawList()->AddRectFilled(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), ImGui::GetColorU32(ImGuiCol_HeaderHovered, 0.35f), 3);
+	}
+	ImGui::RenderArrow(ImGui::GetWindowDrawList(), ImVec2(p.x, p.y + (height - fs) / 2 + fs * 0.1f), IM_COL32(255, 225, 140, hovered ? 255 : 170), open ? ImGuiDir_Down : ImGuiDir_Right, 0.8f);
+	ImGui::SetCursorScreenPos(ImVec2(p.x + fs + 2, p.y));
+	return open;
+}
+
+bool KitSection(const char* text, const char* helpTopic, bool all) {
+	ImGui::Spacing();
+	const ImVec2 from = ImGui::GetCursorScreenPos();
+	const bool open = foldArrow(text, all, ImGui::GetTextLineHeight());
+	ImGui::TextColored(ImVec4(1.0f, 0.88f, 0.55f, 1), "%s", text);
+	if (helpTopic)
+		KitHelpSign(helpTopic);
+	const ImVec2 p(from.x, ImGui::GetCursorScreenPos().y);
+	ImGui::GetWindowDrawList()->AddLine(p + ImVec2(0, -2), p + ImVec2(ImGui::GetContentRegionAvail().x, -2), IM_COL32(255, 225, 140, 60));
+	return open;
+}
+
+bool FoldingSeparator(const char* text) {
+	const ImGuiStyle& st = ImGui::GetStyle();
+	const bool open = foldArrow(text, false, ImGui::GetTextLineHeight() + st.SeparatorTextPadding.y * 2);
+	ImGui::PushStyleVar(ImGuiStyleVar_SeparatorTextPadding, ImVec2(0, st.SeparatorTextPadding.y));
+	ImGui::SeparatorText(text);
+	ImGui::PopStyleVar();
+	return open;
 }
 
 void KitStatTile(const char* id, const char* head, const std::string& big, const char* unit, const char* sub, ImU32 subColor, float width, const std::vector<float>* trend) {
@@ -1565,13 +1715,7 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added, boo
 		if (!readings.empty()) {
 			// (at most what fits above the bottom of the screen the kit is
 			// on, or of the game window, leaving room for the button below)
-			float bottom = ImGui::GetMainViewport()->WorkPos.y + ImGui::GetMainViewport()->WorkSize.y;
-			if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable) {
-				const ImVec2 at = ImGui::GetWindowPos() + ImVec2(20, 10);
-				for (const ImGuiPlatformMonitor& mon : ImGui::GetPlatformIO().Monitors)
-					if (at.x >= mon.WorkPos.x && at.x < mon.WorkPos.x + mon.WorkSize.x && at.y >= mon.WorkPos.y && at.y < mon.WorkPos.y + mon.WorkSize.y)
-						bottom = mon.WorkPos.y + mon.WorkSize.y;
-			}
+			const float bottom = KitScreen().first;
 			const float below = ImGui::GetFrameHeightWithSpacing() * 2 + ImGui::GetStyle().WindowPadding.y * 2 + 16;
 			const float most = std::clamp(bottom - ImGui::GetCursorScreenPos().y - below, 90.0f, 230.0f);
 			ImGui::SetNextWindowSizeConstraints(ImVec2(0, 0), ImVec2(FLT_MAX, most));

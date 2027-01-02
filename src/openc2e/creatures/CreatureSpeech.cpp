@@ -312,7 +312,7 @@ static const char* const kKeysOwn = "keys-own";
 
 bool machineSetting(const std::string& key) {
 	return key == "language" || key == "colour-marks" || key == "default-world" || key == "default-world-opening" || key == "update-auto" || key == "update-check" || key == "words-all-worlds" || key == "tips-at-launch" ||
-		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key == "clip-keep" || key == "cryolab-earned" || key == "cryolab-everywhere" || key.rfind("effect", 0) == 0 || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
+		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key == "clip-keep" || key == "sections-folded" || key == "cryolab-earned" || key == "cryolab-everywhere" || key.rfind("effect", 0) == 0 || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
 }
 
 std::filesystem::path settingsFile() {

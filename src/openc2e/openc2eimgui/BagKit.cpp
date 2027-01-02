@@ -865,7 +865,9 @@ void thingsPage() {
 				in.insert(in.end(), g.begin(), g.end());
 			if (s_group != KIND && !s.key.empty())
 				UiLanguage::keep(s.key);
-			open = ImGui::CollapsingHeader(fmt::format("{} ({})###heading", s.title, in.size()).c_str(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_AllowOverlap);
+			const std::string fold = fmt::format("bag/{}/{}", (int)s_group, s.key.empty() ? s.title : s.key);
+			KitFoldNext(fold, true);
+			open = KitFoldKeep(fold, true, ImGui::CollapsingHeader(fmt::format("{} ({})###heading", s.title, in.size()).c_str(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_AllowOverlap));
 			if (byPocket && dropped())
 				pocketDrop = true, intoPocket = s.key;
 			if (byPocket && !s.key.empty()) {

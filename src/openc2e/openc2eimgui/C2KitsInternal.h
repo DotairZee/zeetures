@@ -94,6 +94,16 @@ ImU32 KitLevelColor(float level, bool need = false);
 // a section heading: warm text with a faint rule under it, and a "?" to a
 // help topic beside it if one is named
 void KitHeading(const char* text, const char* helpTopic = nullptr);
+// A heading that a click folds away, and opens again: what is under it is drawn
+// only if this says so. Each is kept as the player left it, in every world and
+// from one launch to the next (the owner, 2027-01-02). `all`: open now whatever
+// was left (a search, say).
+bool KitSection(const char* text, const char* helpTopic = nullptr, bool all = false);
+bool FoldingSeparator(const char* text); // the same, looking as ImGui::SeparatorText does
+// the same for a tree node or a collapsing header: KitFoldNext before it, and
+// what it says through KitFoldKeep. `open`: how it is until the player folds it.
+void KitFoldNext(const std::string& key, bool open);
+bool KitFoldKeep(const std::string& key, bool open, bool now);
 void CreatureQuirkSection(Agent* creature); // (HealthKit.cpp: the Health Kit's, and the Temperament page's)
 // a temperament trait's bar in its own color (Owner's Kit, Temperament page)
 void TraitBar(int trait, int percent, const char* label, float width);
@@ -122,6 +132,7 @@ const KitGeneNote* KitNoteFor(gene* g);
 // Temperatures: Celsius or Fahrenheit (click a temperature to switch; kept
 // in kits.ini)
 bool KitFahrenheit();
+std::string RoomDegrees(float v); // a room's temperature (0-255) in degrees, as the status bar shows it
 void KitToggleFahrenheit();
 
 // Applet Data files of one kind in a subfolder ("Medicine", ".cob")
@@ -238,7 +249,12 @@ bool KitNoticeShown(int kind);
 // a row of checkboxes at the bottom of a kit, one per kind it owns
 
 // a page tab (ImGui::BeginTabItem; the test aid can pick one)
-bool KitTab(const char* label);
+// A page of a kit that sizes itself to what it shows. One taller than the
+// screen, or than `lines` lines of text if given, gets a scroll bar (the
+// owner, 2027-01-02). Ended with KitTabEnd().
+constexpr float KIT_PAGE_LINES = 22;
+bool KitTab(const char* label, float lines = 0);
+void KitTabEnd();
 void RelationshipsPage(); // Owner's Kit (RelationshipsPage.cpp)
 void PopularityPage(); // Observation Kit (RelationshipsPage.cpp)
 void LifeStoryPage(); // Owner's Kit (ChroniclesKit.cpp)

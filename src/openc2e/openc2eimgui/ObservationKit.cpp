@@ -900,15 +900,15 @@ void DrawObservationKit() {
 	if (ImGui::BeginTabBar("pages")) {
 		if (KitTab("Details")) {
 			DetailsPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Popularity")) {
 			PopularityPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Alarms")) {
 			AlarmsPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		ImGui::EndTabBar();
 	}

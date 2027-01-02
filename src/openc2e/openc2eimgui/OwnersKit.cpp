@@ -3118,27 +3118,27 @@ void DrawOwnersKit() {
 	if (ImGui::BeginTabBar("pages")) {
 		if (KitTab("Registration")) {
 			RegistrationPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Photos")) {
 			PhotosPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Family")) {
 			FamilyPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Temperament")) {
 			TemperamentPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Relationships")) {
 			RelationshipsPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Life Story")) {
 			LifeStoryPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		ImGui::EndTabBar();
 	}

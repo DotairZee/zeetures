@@ -541,7 +541,8 @@ std::string outcomeWhen(const MindView& v, const MindView::Outcome& oc) {
 
 void OutcomesList(const MindView& v, float barX, float barW) {
 	ImGui::Spacing();
-	KitHeading("How their last choices turned out");
+	if (!KitSection("How their last choices turned out"))
+		return;
 	if (v.outcomes.empty()) {
 		KitNote("Nothing has finished yet.");
 		return;
@@ -879,7 +880,8 @@ void BeliefsPart(const MindView& v, const Agent* self) {
 			held.push_back(&b);
 	if (held.empty())
 		return;
-	KitHeading("Superstitions");
+	if (!KitSection("Superstitions"))
+		return;
 	for (auto* b : held) {
 		int others = 0;
 		for (Agent* a : world.creaturesNow()) {
@@ -1467,8 +1469,8 @@ float ForgetButtonWidth() {
 // the language system (creatures/Language.h): what it takes
 // words to mean, how settled they are, and the colony's own words
 void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word) {
-	ImGui::Spacing();
-	ImGui::SeparatorText("Learning to talk");
+	if (!KitSection("Learning to talk"))
+		return;
 	std::string mixed, unsure, settled, fading, sound;
 	// (the creature's words are its own: the same in every language)
 	auto ownWords = [](const std::string& words) {
@@ -1627,16 +1629,16 @@ void WordsPage(oldCreature* c) {
 	// 2026-12-01, then 700, then 500; owner, 2026-12-06: the words should
 	// reach the right of the page, which makes the tab shorter)
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(500.0f, ColumnListWidth(own, 3, ForgetButtonWidth()) - 8));
-	ImGui::Text("Words they know (%d)", n);
+	const bool known = KitSection(fmt::format("Words they know ({})", n).c_str());
 	if (c->imprintedOnHand) {
 		ImGui::SameLine();
 		ImGui::TextColored(ImVec4(1.0f, 0.88f, 0.55f, 1.0f), "Imprinted on the hand");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("As a baby they learned a word for your hand, so they heed what the hand says more than others do, all their life.");
 	}
-	if (n == 0)
+	if (known && n == 0)
 		ImGui::TextDisabled("None yet: they speak their own tongue.");
-	else {
+	else if (known) {
 		ImGui::Indent();
 		ImGui::Text("Nouns (%d)", nNouns);
 		if (ImGui::IsItemHovered())
@@ -1658,37 +1660,35 @@ void WordsPage(oldCreature* c) {
 		}
 		ImGui::Unindent();
 	}
-	ImGui::Spacing();
-	ImGui::TextUnformatted("Words they are learning");
-	std::sort(learning.rbegin(), learning.rend());
-	std::string some;
-	for (size_t i = 0; i < learning.size() && i < 12; i++)
-		some += fmt::format("{}{} ({:.0f}%)", i ? ", " : "", learning[i].second, 100.0f * learning[i].first / WORD_KNOWN);
-	if (some.empty())
-		ImGui::TextDisabled("None.");
-	else {
-		const ImGui::TextAsIs asIs;
-		ImGui::TextDisabled("%s", some.c_str());
+	if (KitSection("Words they are learning")) {
+		std::sort(learning.rbegin(), learning.rend());
+		std::string some;
+		for (size_t i = 0; i < learning.size() && i < 12; i++)
+			some += fmt::format("{}{} ({:.0f}%)", i ? ", " : "", learning[i].second, 100.0f * learning[i].first / WORD_KNOWN);
+		if (some.empty())
+			ImGui::TextDisabled("None.");
+		else {
+			const ImGui::TextAsIs asIs;
+			ImGui::TextDisabled("%s", some.c_str());
+		}
 	}
-	ImGui::Spacing();
-	ImGui::TextUnformatted("Names of their own for things");
-	ImGui::PushID("ownnames");
-	ColumnList("ownnames", own, 3, [&](size_t i) {
-		if (ForgetButton((int)i))
-			if (auto it = c->ownNames.find(ownKeys[i].first); it != c->ownNames.end()) {
-				it->second.erase(ownKeys[i].second);
-				if (it->second.empty())
-					c->ownNames.erase(it);
-			}
-	});
-	ImGui::PopID();
-	if (own.empty())
-		ImGui::TextDisabled("None yet. Tickle them and type a name for your hand, or point the hand at a thing (or hold it) and type a name for that.");
+	if (KitSection("Names of their own for things")) {
+		ImGui::PushID("ownnames");
+		ColumnList("ownnames", own, 3, [&](size_t i) {
+			if (ForgetButton((int)i))
+				if (auto it = c->ownNames.find(ownKeys[i].first); it != c->ownNames.end()) {
+					it->second.erase(ownKeys[i].second);
+					if (it->second.empty())
+						c->ownNames.erase(it);
+				}
+		});
+		ImGui::PopID();
+		if (own.empty())
+			ImGui::TextDisabled("None yet. Tickle them and type a name for your hand, or point the hand at a thing (or hold it) and type a name for that.");
+	}
 	// (names for particular things, as "mushroom", a kind of fruit:
 	// Language.h; owner, 2026-11-27)
-	{
-		ImGui::Spacing();
-		ImGui::TextUnformatted("Names for particular things");
+	if (KitSection("Names for particular things")) {
 		bool anyItem = false;
 		std::pair<std::string, unsigned int> forget;
 		int row = 0;
@@ -1714,8 +1714,8 @@ void WordsPage(oldCreature* c) {
 		}
 		if (!anyItem)
 			ImGui::TextDisabled("None yet. Point the hand at a thing (or hold it) while they look, and type a name for it, such as \"cheese\": they learn that name for that kind of thing, and still know what it is. The young learn these first.");
-		LanguagePart(c, word);
 	}
+	LanguagePart(c, word);
 	ImGui::PopTextWrapPos();
 }
 
@@ -1734,42 +1734,42 @@ void DrawMindKit() {
 		return;
 	}
 	if (ImGui::BeginTabBar("mindtabs")) {
-		if (KitTab("Feelings")) {
+		if (KitTab("Feelings", KIT_PAGE_LINES)) {
 			FeelingsPage(v);
 			// how content it has been, beneath how it feels now (its own Mood
 			// tab until 2026-12-01: the owner's kit audit)
-			KitHeading("Over time");
-			MoodPage(v);
-			KitHeading("Dreams");
-			DreamsPage(c);
-			ImGui::EndTabItem();
+			if (KitSection("Over time"))
+				MoodPage(v);
+			if (KitSection("Dreams"))
+				DreamsPage(c);
+			KitTabEnd();
 		}
 		if (KitTab("Choosing")) {
 			ChoosingPage(v);
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Learned")) {
 			BeliefsPart(v, a);
 			LearnedPage(v);
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Genes")) {
 			// its mind's inherited settings (on the Owner's Kit's Temperament
 			// page until 2026-12-01: the owner's kit audit)
 			MindGenesPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Places")) {
 			// the memory map and the places list in one tab (two until
 			// 2026-12-01: the owner's kit audit)
 			MapPage(v);
-			KitHeading("The places they remember");
-			PlacesPage(v);
-			ImGui::EndTabItem();
+			if (KitSection("The places they remember"))
+				PlacesPage(v);
+			KitTabEnd();
 		}
-		if (KitTab("Words")) {
+		if (KitTab("Words", KIT_PAGE_LINES)) {
 			WordsPage(c);
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		ImGui::EndTabBar();
 	}

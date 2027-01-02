@@ -313,7 +313,7 @@ void RecipePanel() {
 	ImGui::EndDisabled();
 	if (r->key == "assimilation")
 		Assimilated(chosen);
-	else if (ImGui::TreeNode("Its rules, as the game reads them")) {
+	else if (KitFoldNext("builder/rules", false), KitFoldKeep("builder/rules", false, ImGui::TreeNode("Its rules, as the game reads them"))) {
 		ImGui::PushTextWrapPos(0);
 		ImGui::TextDisabled("%s", Recipes::expand(*r, chosen).c_str());
 		ImGui::PopTextWrapPos();

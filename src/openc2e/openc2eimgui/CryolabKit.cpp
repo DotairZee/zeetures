@@ -272,6 +272,7 @@ void drawList(bool dead, int genus) {
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 			ImGuiUtils::SetTooltip("%s%s", r.summary.c_str(), r.later ? " Not ready yet." : "");
 	};
+	const bool openAll = !want.empty() || s_scrollToChosen; // (a search, or one sent for, is never folded away)
 	auto recipeGroups = [&]() {
 		std::vector<std::string> seen;
 		for (auto& r : Recipes::all())
@@ -280,7 +281,8 @@ void drawList(bool dead, int genus) {
 		for (auto& g : seen) {
 			if (std::none_of(Recipes::all().begin(), Recipes::all().end(), [&](const Recipes::Recipe& r) { return r.group == g && found(r.name, r.summary); }))
 				continue;
-			KitHeading(g.empty() ? "Recipes" : g.c_str());
+			if (!KitSection(g.empty() ? "Recipes" : g.c_str(), nullptr, openAll))
+				continue;
 			for (auto& r : Recipes::all())
 				if (r.group == g && found(r.name, r.summary))
 					recipe(r);
@@ -292,30 +294,32 @@ void drawList(bool dead, int genus) {
 			recipeGroups();
 			recipesDrawn = true;
 		}
-		bool headed = false;
+		bool headed = false, open = true;
 		for (const char* k : g.keys)
 			if (const Lightning::EffectInfo* e = Lightning::findEffect(k); e && e->kind != Lightning::Kind::RAISE) {
 				placed.insert(k);
 				if (!found(e->name, e->description))
 					continue;
 				if (!headed)
-					KitHeading(g.name);
+					open = KitSection(g.name, nullptr, openAll);
 				headed = true;
-				item(*e);
+				if (open)
+					item(*e);
 			}
 	}
 	if (!recipesDrawn)
 		recipeGroups();
-	bool more = false;
+	bool more = false, moreOpen = true;
 	for (auto& e : Lightning::catalogue())
 		if (e.kind != Lightning::Kind::RAISE && !placed.count(e.key) && found(e.name, e.description)) {
 			if (!more)
-				KitHeading("More");
+				moreOpen = KitSection("More", nullptr, openAll);
 			more = true;
-			item(e);
+			if (moreOpen)
+				item(e);
 		}
 	// the quirks (Quirks.h), folded away by how creatures otherwise come by them
-	bool headed = false;
+	bool headed = false, quirksOpen = true;
 	for (int o = 0; o < 4; o++) {
 		std::vector<int> of;
 		for (int q = 0; q < Quirks::QUIRKS; q++)
@@ -325,12 +329,17 @@ void drawList(bool dead, int genus) {
 			continue;
 		std::sort(of.begin(), of.end(), [](int a, int b) { return std::string(Quirks::name(a)) < Quirks::name(b); });
 		if (!headed)
-			KitHeading("Quirks");
+			quirksOpen = KitSection("Quirks", nullptr, openAll);
 		headed = true;
+		if (!quirksOpen)
+			break;
 		const bool here = s_scrollToChosen && s_chosen.rfind("quirk:", 0) == 0 && std::any_of(of.begin(), of.end(), [](int q) { return s_chosen.substr(6) == Quirks::key(q); });
+		const std::string fold = fmt::format("cryolab/quirks/{}", o);
 		if (!want.empty() || here)
 			ImGui::SetNextItemOpen(true);
-		if (!ImGui::TreeNode(fmt::format("{} ({})##quirks{}", Quirks::originName((Quirks::Origin)o), of.size(), o).c_str()))
+		else
+			KitFoldNext(fold, false);
+		if (!KitFoldKeep(fold, false, ImGui::TreeNode(fmt::format("{} ({})##quirks{}", Quirks::originName((Quirks::Origin)o), of.size(), o).c_str())))
 			continue;
 		for (int q : of) {
 			const std::string id = std::string("quirk:") + Quirks::key(q);
@@ -419,7 +428,8 @@ void drawRecipe(const Recipes::Recipe& r, Agent* who, bool dead, bool canChange)
 	}
 	drawHowLong();
 	// its rules as they will be written into it (read-only here)
-	if (ImGui::TreeNode("Show the rules")) {
+	KitFoldNext("cryolab/rules", false);
+	if (KitFoldKeep("cryolab/rules", false, ImGui::TreeNode("Show the rules"))) {
 		auto* ca = dynamic_cast<CreatureAgent*>(who);
 		auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
 		std::string mon = oc ? world.history->findMoniker(oc->getGenome()) : std::string("{self}");

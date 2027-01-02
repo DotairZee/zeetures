@@ -160,8 +160,7 @@ static void ReproductivePage() {
 
 
 	// pregnancy: how far along
-	if (female) {
-		KitHeading("Pregnancy");
+	if (female && KitSection("Pregnancy")) {
 		if (preg) {
 			KitBar(preg / 255.0f, fmt::format("{:.0f}% of the way to laying", preg * 100.0f / 255).c_str(), W, false);
 			KitNote("The egg grows until it is laid; the Breeder's Kit notice on the status bar follows it.");
@@ -175,7 +174,8 @@ static void ReproductivePage() {
 	for (auto& g : groups) {
 		if (g.first != want)
 			continue;
-		KitHeading(want);
+		if (!KitSection(want))
+			break;
 		const auto& names = KitChemicalNames();
 		for (int chem : g.second) {
 			// (not Sex Drive Increase and Decrease, which come and go in a
@@ -622,55 +622,57 @@ static void InseminationPage() {
 	ImGui::EndGroup();
 	ImGui::EndGroup();
 
-	KitHeading("Temperament, side by side");
-	for (int i = 0; i < NUM_TRAITS; i++) {
-		std::string trait = Temperaments::traitName(i);
-		trait[0] = (char)std::toupper((unsigned char)trait[0]);
-		int p1 = c->temperament.percent(i);
-		TraitBar(i, p1, fmt::format("{} {}%", trait, p1).c_str(), colW);
-		if (hasT) {
-			int p2 = dt.percent(i);
-			ImGui::SameLine(colW + 24);
-			TraitBar(i, p2, fmt::format("{} {}%", trait, p2).c_str(), colW);
-		} else if (i == 0) {
-			ImGui::SameLine(colW + 24);
-			ImGui::TextDisabled("No temperament on record:");
-		} else if (i == 1) {
-			ImGui::SameLine(colW + 24);
-			ImGui::TextDisabled("the donor's half is drawn at random.");
+	if (KitSection("Temperament, side by side")) {
+		for (int i = 0; i < NUM_TRAITS; i++) {
+			std::string trait = Temperaments::traitName(i);
+			trait[0] = (char)std::toupper((unsigned char)trait[0]);
+			int p1 = c->temperament.percent(i);
+			TraitBar(i, p1, fmt::format("{} {}%", trait, p1).c_str(), colW);
+			if (hasT) {
+				int p2 = dt.percent(i);
+				ImGui::SameLine(colW + 24);
+				TraitBar(i, p2, fmt::format("{} {}%", trait, p2).c_str(), colW);
+			} else if (i == 0) {
+				ImGui::SameLine(colW + 24);
+				ImGui::TextDisabled("No temperament on record:");
+			} else if (i == 1) {
+				ImGui::SameLine(colW + 24);
+				ImGui::TextDisabled("the donor's half is drawn at random.");
+			}
 		}
+		KitNote("The child gets one copy of each gene from either parent. Under half of temperament is genes; the rest is chance, and what life has taught them is not passed on.");
 	}
-	KitNote("The child gets one copy of each gene from either parent. Under half of temperament is genes; the rest is chance, and what life has taught them is not passed on.");
 
-	KitHeading("Kinship");
-	std::string kin = d.source == 2 ? std::string() : kinship(mumMon, d.moniker, d.female);
-	// how inbred their young would be, from both parents' genes
-	// (Inbreeding.h), reckoned when the pair
-	// or the family records change
-	Inbreeding::Young young;
-	if (d.source != 2 && !mumMon.empty() && !d.moniker.empty()) {
-		static std::pair<std::string, std::string> pair;
-		static unsigned int generation = ~0u;
-		static Inbreeding::Young reckoned;
-		if (pair != std::make_pair(mumMon, d.moniker) || generation != historyManager::lineageGeneration) {
-			pair = {mumMon, d.moniker};
-			generation = historyManager::lineageGeneration;
-			reckoned = Inbreeding::ofYoung(mumMon, d.moniker);
+	if (KitSection("Kinship")) {
+		std::string kin = d.source == 2 ? std::string() : kinship(mumMon, d.moniker, d.female);
+		// how inbred their young would be, from both parents' genes
+		// (Inbreeding.h), reckoned when the pair
+		// or the family records change
+		Inbreeding::Young young;
+		if (d.source != 2 && !mumMon.empty() && !d.moniker.empty()) {
+			static std::pair<std::string, std::string> pair;
+			static unsigned int generation = ~0u;
+			static Inbreeding::Young reckoned;
+			if (pair != std::make_pair(mumMon, d.moniker) || generation != historyManager::lineageGeneration) {
+				pair = {mumMon, d.moniker};
+				generation = historyManager::lineageGeneration;
+				reckoned = Inbreeding::ofYoung(mumMon, d.moniker);
+			}
+			young = reckoned;
 		}
-		young = reckoned;
-	}
-	if (d.source == 2)
-		ImGui::TextDisabled("A genome file: no family records.");
-	else if (kin.empty() && young.inbred >= 0.02f)
-		ImGui::TextColored(amber, "%s", closeKin(mumMon, d.moniker) ? "Kin: one descends from the other." : "Kin, further back in the family.");
-	else if (kin.empty())
-		ImGui::TextColored(green, "Not kin: no shared parents or grandparents on record.");
-	else
-		ImGui::TextColored(amber, "%s is %s.", d.name.c_str(), kin.c_str());
-	if (const std::string say = Inbreeding::prospects(young); !say.empty()) {
-		ImGui::PushStyleColor(ImGuiCol_Text, Inbreeding::fade(young.inbred) > 0.05f ? red : amber);
-		ImGui::TextWrapped("About %.0f of their young's %d vigour genes would have matching copies (%.0f%% inbred). %s", young.inbred * Inbreeding::VIGOUR, Inbreeding::VIGOUR, young.inbred * 100, say.c_str());
-		ImGui::PopStyleColor();
+		if (d.source == 2)
+			ImGui::TextDisabled("A genome file: no family records.");
+		else if (kin.empty() && young.inbred >= 0.02f)
+			ImGui::TextColored(amber, "%s", closeKin(mumMon, d.moniker) ? "Kin: one descends from the other." : "Kin, further back in the family.");
+		else if (kin.empty())
+			ImGui::TextColored(green, "Not kin: no shared parents or grandparents on record.");
+		else
+			ImGui::TextColored(amber, "%s is %s.", d.name.c_str(), kin.c_str());
+		if (const std::string say = Inbreeding::prospects(young); !say.empty()) {
+			ImGui::PushStyleColor(ImGuiCol_Text, Inbreeding::fade(young.inbred) > 0.05f ? red : amber);
+			ImGui::TextWrapped("About %.0f of their young's %d vigour genes would have matching copies (%.0f%% inbred). %s", young.inbred * Inbreeding::VIGOUR, Inbreeding::VIGOUR, young.inbred * 100, say.c_str());
+			ImGui::PopStyleColor();
+		}
 	}
 
 	KitHeading("Insemination");
@@ -2976,7 +2978,9 @@ void BreedsPage() {
 			n += b.group() == sp;
 		if (n == 0)
 			continue;
-		if (!ImGui::TreeNodeEx(BreedSpeciesName(sp), ImGuiTreeNodeFlags_DefaultOpen, "%s", fmt::format("{} ({} breed{})", BreedSpeciesName(sp), (int)n, n == 1 ? "" : "s").c_str()))
+		const std::string fold = fmt::format("Breeds/{}", BreedSpeciesName(sp));
+		KitFoldNext(fold, true);
+		if (!KitFoldKeep(fold, true, ImGui::TreeNodeEx(BreedSpeciesName(sp), ImGuiTreeNodeFlags_DefaultOpen, "%s", fmt::format("{} ({} breed{})", BreedSpeciesName(sp), (int)n, n == 1 ? "" : "s").c_str())))
 			continue;
 		// in order of slot letter (breeds filed in other picture sets among
 		// them; two may share a letter from different sets)
@@ -3356,15 +3360,15 @@ void DrawBreedersKit() {
 	if (ImGui::BeginTabBar("pages")) {
 		if (KitTab("Reproductive")) {
 			ReproductivePage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
-		if (KitCreature() && KitTab("Insemination")) {
+		if (KitCreature() && KitTab("Insemination", KIT_PAGE_LINES)) {
 			InseminationPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		if (KitTab("Aphrodisiacs")) {
 			AphrodisiacsPage();
-			ImGui::EndTabItem();
+			KitTabEnd();
 		}
 		ImGui::EndTabBar();
 	}
