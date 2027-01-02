@@ -23,6 +23,15 @@
  *  time with the same one lately, and not at all toward one it dislikes or
  *  fears: shut in with it, it grows more afraid and stressed instead.
  *
+ *  Childhood friends (late's idea, 2027-01-01): babies and children who have
+ *  good moments together (at the same toy, at a meal, dancing, a kindness,
+ *  or only side by side for most of a childhood) become childhood friends,
+ *  for life: they like each other more, make friends more easily, and the
+ *  liking never fades away however long they are apart. Relatives are close
+ *  by nature, less the more distantly they are related (Breeding.h,
+ *  relatedness): they come to like each other by being together, part of it
+ *  lasts when they are apart, and their childhood moments count for more.
+ *
  *  Bonds act back: a liked partner of the other sex raises sex drive and
  *  the chance of conceiving, two who dislike or fear each other do not
  *  conceive, friends nearby ease fear and stress, and a bonded mate away
@@ -64,6 +73,10 @@ struct Bond {
 	bool friend_ = false, enemy = false; // labels (with a gap, so they do not flicker)
 	bool mate = false; // they conceived together
 	bool coReared = false; // together as children
+	// good moments shared while both were babies or children (1: childhood
+	// friends); and the world tick of the last (not saved), to count each once
+	float childhood = 0;
+	unsigned int lastShared = 0;
 	// shared warmth (owner, 2026-12-08): how much warming up together with
 	// the other there has been lately (in "freezing seconds"; fades by half
 	// in about 20 minutes), which makes each new time count for less; and
@@ -111,7 +124,7 @@ void minded(oldCreature* c, const std::string& other, float harm, const std::str
 void conceived(CreatureAgent* mum, CreatureAgent* dad);
 
 // For conception: 0 if either dislikes or fears the other, else 1 and up
-// for a liked partner (lower for close family raised together).
+// for a liked partner (not for close family, and lower if raised together).
 float mateFactor(CreatureAgent* a, CreatureAgent* b);
 // one side's share of it (family: they are close kin)
 float bondFactor(const Bond& b, bool family);
@@ -123,7 +136,20 @@ bool groupsOn();
 To whatIs(float affinity, float fear);
 To whatIs(oldCreature* c, Agent* other);
 
-// "mate", "friend", "enemy", "feared", "fond", "wary", "known" or "".
+// Childhood friends, and still on good terms
+bool childhoodFriend(const Bond& b);
+// How close relatives are by nature (0-1), from how related they are
+// (Breeding.h, relatedness): 1 for parents, children, brothers, and sisters,
+// half for grandparents and half brothers, a quarter for cousins ...
+float closeness(float relatedness);
+// The liking (0-1) that time apart does not take away: of childhood friends
+// (they stay friends), and of relatives by how close they are
+float lasting(const Bond& b, float closeness);
+// A good moment two young creatures shared, to one side's bond: how much it
+// adds to its `childhood`. True when that makes them childhood friends.
+bool childhoodMoment(Bond& b, float amount, float closeness, float open = 1);
+
+// "mate", "friend", "childhood friend", "enemy", "feared", "fond", "wary", "known" or "".
 std::string label(const Bond& b);
 
 // The bond of `c` to the creature with moniker `other`, or null.

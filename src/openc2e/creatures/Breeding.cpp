@@ -589,7 +589,71 @@ bool closeKinUncached(const std::string& a, const std::string& b) {
 	return shared(da.mother, db.mother) || shared(da.father, db.father) || shared(da.mother, db.father) || shared(da.father, db.mother);
 }
 
+// how many generations of known ancestors stand behind each: an ancestor has
+// always fewer than any who descend from it
+int generationsBehind(const std::string& m, const ParentsOf& parentsOf, std::unordered_map<std::string, int>& known) {
+	if (m.empty())
+		return -1;
+	if (auto it = known.find(m); it != known.end())
+		return it->second;
+	known[m] = 0; // (a record that loops back on itself ends here)
+	const auto [mother, father] = parentsOf(m);
+	const int g = 1 + std::max(generationsBehind(mother, parentsOf, known), generationsBehind(father, parentsOf, known));
+	return known[m] = g;
+}
+
+// the chance that a gene drawn from each is the same one handed down: of the
+// two, the one with the longer line cannot be the other's ancestor, so its
+// parents answer for it. `steps`: generations still to look through
+float handedDown(const std::string& a, const std::string& b, const ParentsOf& parentsOf, std::unordered_map<std::string, int>& known, int steps) {
+	if (a.empty() || b.empty())
+		return 0;
+	if (a == b)
+		return 0.5f;
+	if (steps <= 0)
+		return 0;
+	const bool first = generationsBehind(a, parentsOf, known) >= generationsBehind(b, parentsOf, known);
+	const std::string& other = first ? b : a;
+	const auto [mother, father] = parentsOf(first ? a : b);
+	return 0.5f * (handedDown(mother, other, parentsOf, known, steps - 1) + handedDown(father, other, parentsOf, known, steps - 1));
+}
+
 } // namespace
+
+float relatedness(const std::string& a, const std::string& b, const ParentsOf& parentsOf) {
+	if (a.empty() || b.empty() || a == b)
+		return 0;
+	std::unordered_map<std::string, int> known;
+	return std::min(1.0f, 2 * handedDown(a, b, parentsOf, known, 8));
+}
+
+float relatedness(const std::string& a, const std::string& b) {
+	if (a.empty() || b.empty() || a == b)
+		return 0;
+	// (kept until the lineage changes, as closeKin's answers; the
+	// generations behind each too)
+	static std::mutex guard;
+	static std::unordered_map<std::pair<std::string, std::string>, float, KinKeyHash> answers;
+	static std::unordered_map<std::string, int> known;
+	static unsigned int generation = (unsigned int)-1;
+	std::lock_guard<std::mutex> lock(guard);
+	if (generation != historyManager::lineageGeneration) {
+		answers.clear();
+		known.clear();
+		generation = historyManager::lineageGeneration;
+	}
+	auto key = a < b ? std::make_pair(a, b) : std::make_pair(b, a);
+	if (auto it = answers.find(key); it != answers.end())
+		return it->second;
+	const float r = std::min(1.0f, 2 * handedDown(
+											a, b, [](const std::string& m) {
+												if (!world.history->hasMoniker(m))
+													return std::pair<std::string, std::string>();
+												const monikerData& d = world.history->getMoniker(m);
+												return std::pair<std::string, std::string>(d.mother, d.father); }, known, 8));
+	answers.emplace(std::move(key), r);
+	return r;
+}
 
 namespace {
 

@@ -91,6 +91,8 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 			return "Learned every word at once (the Stone of Knowledge).";
 		case storyEntry::befriended:
 			return fmt::format("Became friends with {}.", other);
+		case storyEntry::childhoodFriends:
+			return fmt::format("Became childhood friends with {}.", other);
 		case storyEntry::enemy:
 			return fmt::format("Came to dislike {}.", other);
 		case storyEntry::fears:

@@ -864,6 +864,21 @@ Each creature remembers every other they have met, and feels something about eac
 - Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 - Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
 
+### Childhood friends
+
+Babies and children who have good times together become childhood friends. It takes about ten turns at the same toy, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+
+- Childhood friends like each other more, and become friends more easily.
+- It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+- A child does not make friends this way with someone they dislike or fear.
+- Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+
+### Family
+
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+
 ### Company, good and bad
 
 - **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.

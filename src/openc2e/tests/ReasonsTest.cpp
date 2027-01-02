@@ -76,7 +76,9 @@ TEST(Relationships, ChildhoodFriendsAreNotPutOff) {
 	const float strangers = Relationships::bondFactor(friends, false);
 	friends.coReared = true;
 	EXPECT_EQ(Relationships::bondFactor(friends, false), strangers);
-	EXPECT_NEAR(Relationships::bondFactor(friends, true), strangers * 0.5f, 1e-4);
+	EXPECT_NEAR(Relationships::bondFactor(friends, true), 0.5f, 1e-4); // (nor does family's liking count)
+	friends.childhood = 1;
+	EXPECT_EQ(Relationships::bondFactor(friends, false), strangers);
 	friends.enemy = true;
 	EXPECT_EQ(Relationships::bondFactor(friends, false), 0.0f);
 }

@@ -114,10 +114,30 @@ void move(Bond& b, float x) {
 	b.affinity = std::clamp(b.affinity + x * AFFINITY_SHARE * std::max(0.1f, room), -1.0f, 1.0f);
 }
 
+// Childhood friends (Relationships.h). What each good moment shared while
+// both are babies or children adds (ten plays with the same toy make them
+// childhood friends, or about 35 minutes of nothing but each other's
+// company, or some of each); the same two count one moment in SHARED_AGAIN
+// ticks; and two who enjoyed it within SHARED_SAME ticks of each other, close
+// by, did so together.
+const int TOY = 13, FOOD = 6; // categories
+const float SAME_TOY = 0.1f, OTHER_TOY = 0.06f, MEAL = 0.05f, KINDNESS = 0.08f, DANCE = 0.1f, RITE = 0.1f;
+const float SIDE_BY_SIDE = 0.0024f; // each 5 seconds
+const float SHARED_LIKING = 0.06f; // recent feeling, each moment (the meter gets its share)
+const unsigned int SHARED_SAME = 300, SHARED_AGAIN = 200;
+const float CHILDHOOD_LASTS = 0.4f, FAMILY_LASTS = 0.35f; // of the meter, however long apart
+const float CHILDHOOD_MOST = 0.6f, FAMILY_MOST = 0.45f; // how far time together alone takes it
+
+bool childhoodsOn() {
+	static const bool off = devenv("OPENC2E_NO_CHILDHOOD_FRIENDS") != nullptr; // (to compare)
+	return !off;
+}
+
 // (harder: one slow to make friends, a Wanderer or a Food-finder, owner
 // 2026-12-13: they need to like the other more, and know them better)
 void relabel(Bond& b, bool harder = false) {
-	if (!b.friend_ && b.affinity > (harder ? 0.7f : 0.5f) && b.familiarity > (harder ? 0.5f : 0.3f))
+	const bool young = b.childhood >= 1; // (childhood friends, more readily)
+	if (!b.friend_ && b.affinity > (young ? 0.38f : harder ? 0.7f : 0.5f) && b.familiarity > (young ? 0.1f : harder ? 0.5f : 0.3f))
 		b.friend_ = true;
 	else if (b.friend_ && b.affinity < 0.35f)
 		b.friend_ = false;
@@ -169,6 +189,113 @@ std::vector<Living> living() {
 	return out;
 }
 
+} // namespace
+
+bool childhoodFriend(const Bond& b) {
+	return b.childhood >= 1 && !b.enemy && b.affinity > 0.2f && b.fear <= 0.5f;
+}
+
+float closeness(float relatedness) {
+	return std::clamp(2 * relatedness, 0.0f, 1.0f);
+}
+
+float lasting(const Bond& b, float closeness) {
+	return std::max(b.childhood >= 1 ? CHILDHOOD_LASTS : 0.0f, FAMILY_LASTS * closeness);
+}
+
+bool childhoodMoment(Bond& b, float amount, float closeness, float open) {
+	if (amount <= 0 || b.childhood >= 1 || b.enemy || b.affinity < -0.2f || b.fear > 0.3f)
+		return false;
+	b.childhood = std::min(1.0f, b.childhood + amount * open * (1 + 0.5f * closeness));
+	return b.childhood >= 1;
+}
+
+namespace {
+float closenessOf(const std::string& a, const std::string& b) {
+	return childhoodsOn() ? closeness(relatedness(a, b)) : 0.0f;
+}
+
+bool isYoung(oldCreature* c) {
+	return c && (int)c->getStage() <= 1;
+}
+
+// A good moment `me` and `them` had together, both babies or children, to
+// my side of it. `what`: what it was, null for only being together, which is
+// not counted one at a time; `tell`: it is not on the map yet ("played with
+// me"), nor liked for it.
+void sharedYoung(oldCreature* me, oldCreature* them, float amount, const char* what, bool tell = false) {
+	if (!childhoodsOn() || me == them || !isYoung(me) || !isYoung(them) || !me->isAlive() || !them->isAlive())
+		return;
+	const std::string self = monikerOf(me), other = monikerOf(them);
+	if (self.empty() || other.empty() || self == other)
+		return;
+	Bond& b = me->bonds[other];
+	const unsigned int now = world.worldtickcount;
+	if (what) {
+		if (b.lastShared && now - b.lastShared < SHARED_AGAIN)
+			return;
+		if (b.enemy || b.affinity < -0.2f || b.fear > 0.3f)
+			return;
+		b.lastShared = std::max(1u, now);
+		b.lastContact = now;
+		if (tell) {
+			b.events[what]++;
+			move(b, SHARED_LIKING * me->temperament.factor(SOCIABILITY, 0.3f));
+		}
+	}
+	// (between kinds it takes longer, as all liking does: inPeace)
+	const bool otherKind = me->getAgent() && them->getAgent() && me->getAgent()->genus != them->getAgent()->genus;
+	const bool now1 = childhoodMoment(b, amount, closenessOf(self, other), otherKind ? std::min(1.0f, 0.6f * Nature::way(me, Nature::OPEN_KINDS)) : 1.0f);
+	if (now1) {
+		b.coReared = true;
+		move(b, 0.5f);
+		world.history->tell(self, storyEntry::childhoodFriends, other);
+		Dreams::noteBond(me, other, true);
+		Dancing::goodNews(me, 0.5f, "childhood");
+		relabelAndTell(me, self, other, b, true);
+	}
+	if (watching() && (what || now1))
+		fmt::print("* YOUNG {} -> {}: {} childhood {:.2f} affinity {:+.2f}{}\n", self, other, what ? what : "side by side", b.childhood, b.affinity,
+			now1 ? " childhood friends" : "");
+}
+
+void sharedYoung(oldCreature* me, const std::string& other, float amount, const char* what) {
+	if (!isYoung(me))
+		return;
+	for (Agent* a : world.creaturesNow())
+		if (oldCreature* o = a && !a->isDying() ? creatureOf(a) : nullptr; o && o != me && isYoung(o) && monikerOf(o) == other)
+			return sharedYoung(me, o, amount, what);
+}
+
+// who lately enjoyed a toy or some food, among the young
+struct Enjoyed {
+	AgentRef body, thing;
+	int category = 0;
+	unsigned int tick = 0;
+};
+std::vector<Enjoyed> enjoyed;
+
+// A young creature enjoyed a toy or food: any other who did so close by, a
+// moment ago, did it with it.
+void enjoyedTogether(Agent* creature, oldCreature* c, Agent* thing) {
+	if (!childhoodsOn() || !isYoung(c) || c->isAsleep())
+		return;
+	const unsigned int now = world.worldtickcount;
+	enjoyed.erase(std::remove_if(enjoyed.begin(), enjoyed.end(),
+					  [&](const Enjoyed& e) { return !e.body || now - e.tick > SHARED_SAME || (e.body.get() == creature && e.category == thing->category); }),
+		enjoyed.end());
+	for (auto& e : enjoyed) {
+		Agent* body = e.body.get();
+		oldCreature* them = creatureOf(body);
+		if (body == creature || e.category != thing->category || !them || body->isDying() || !together(creature, body))
+			continue;
+		const float amount = thing->category == FOOD ? MEAL : e.thing.get() == thing ? SAME_TOY : OTHER_TOY;
+		const char* what = thing->category == FOOD ? "ate with me" : "played with me";
+		sharedYoung(c, them, amount, what, true);
+		sharedYoung(them, c, amount, what, true);
+	}
+	enjoyed.push_back({AgentRef(creature), AgentRef(thing), thing->category, now});
+}
 } // namespace
 
 // how long after a creature puts something down it is still its gift
@@ -393,6 +520,9 @@ void annoyed(oldCreature* c, Agent* who, float harm, float fear) {
 void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 4>& chems, const std::array<int, 4>& amounts) {
 	if (creature && c && source && source != creature && engine.version == 2 && !creatureOf(source))
 		warmedTogether(creature, c, source, chems, amounts);
+	if (creature && c && source && source != creature && engine.version == 2 && (source->category == TOY || source->category == FOOD))
+		if (const Felt f = feltOf(chems, amounts); f.help > 0 && f.harm <= 0)
+			enjoyedTogether(creature, c, source);
 	oldCreature* other = creatureOf(source);
 	// a gift: food (or anything) another creature carried over and put down
 	// not long ago, felt from the thing itself, counts as from that creature
@@ -453,6 +583,8 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 		b.lastHarm = now;
 	b.events[what]++;
 	relabelAndTell(c, monikerOf(c), them, b, wasFeared);
+	if (help > 0 && harm <= 0)
+		sharedYoung(c, other, KINDNESS, "kindness");
 	// witnesses: creatures near the one hurt who count it a friend may stand
 	// up for it against the one who hurt it (owner's idea, 2026-11-11: defend
 	// friends; the mind decides whether, HomeostatMind::addDefend)
@@ -521,22 +653,26 @@ To whatIs(oldCreature* c, Agent* other) {
 // Time together in peace (every 5 seconds of it): a dislike wears off, so
 // that an old quarrel is not for ever; and one of another kind, which hardly
 // ever does anything for it, is slowly liked for being there, up to a point:
-// to be friends, they have to be good to each other. (The owner, 2027-01-01:
+// to be friends, they have to be good to each other. So are relatives, up to
+// a point that is lower the more distant they are, and childhood friends. (The owner, 2027-01-01:
 // "grendels and ettins and norns should be able to develop the same bonds
 // (even if there are more hurdles to get there)".) Between kinds it takes
 // longer, by how readily it takes to other kinds (Nature.h, OPEN_KINDS).
 const unsigned int PEACE = 1200; // world ticks since it was last hurt by it (2 minutes)
 const float PEACE_MENDS = 0.004f, PEACE_LIKES = 0.003f, PEACE_MOST = 0.45f;
 const float PEACE_KNOWN = 0.15f; // met for some minutes in all (fond after an hour or so in one place)
-static void inPeace(oldCreature* c, Bond& b, bool otherKind, unsigned int now) {
+static void inPeace(oldCreature* c, Bond& b, bool otherKind, float close, unsigned int now) {
 	if (b.lastHarm && now - b.lastHarm < PEACE)
 		return;
 	const float open = otherKind ? 0.6f * Nature::way(c, Nature::OPEN_KINDS) : 1.0f;
 	if (b.affinity < 0) {
 		if (!Quirks::has(c, Quirks::GRUDGE))
 			b.affinity *= 1 - PEACE_MENDS * open * Temperaments::learningFactor(c->temperament, Temperaments::LEARN_FORGIVING);
-	} else if (otherKind && b.familiarity > PEACE_KNOWN && b.affinity < PEACE_MOST && b.fear < 0.2f)
-		b.affinity += PEACE_LIKES * open * c->temperament.factor(SOCIABILITY, 0.3f) * (1 - b.affinity / PEACE_MOST);
+	} else {
+		const float most = std::max({otherKind ? PEACE_MOST : 0.0f, FAMILY_MOST * close, b.childhood >= 1 ? CHILDHOOD_MOST : 0.0f});
+		if (b.familiarity > PEACE_KNOWN && b.affinity < most && b.fear < 0.2f)
+			b.affinity += PEACE_LIKES * open * c->temperament.factor(SOCIABILITY, 0.3f) * (1 - b.affinity / most);
+	}
 }
 
 void tick() {
@@ -564,9 +700,13 @@ void tick() {
 				if (lonely) // company eased a need
 					move(b, 0.01f * me.c->temperament.factor(SOCIABILITY, 0.3f));
 				if (groupsOn())
-					inPeace(me.c, b, me.body->genus != them.body->genus, now);
+					inPeace(me.c, b, me.body->genus != them.body->genus, closenessOf(me.moniker, them.moniker), now);
 				if ((int)me.c->getStage() <= 1 && (int)them.c->getStage() <= 1 && b.familiarity > 0.3f)
 					b.coReared = true;
+				if (!b.lastHarm || now - b.lastHarm >= PEACE)
+					sharedYoung(me.c, them.c, SIDE_BY_SIDE, nullptr);
+				if (childhoodFriend(b) && (int)me.c->getStage() >= 5 && (int)them.c->getStage() >= 5)
+					Achievements::note("old_friends", me.moniker);
 				if (b.friend_ || b.mate)
 					friendNear = true;
 				// a liked partner of the other sex, both grown, not barred kin
@@ -586,9 +726,13 @@ void tick() {
 				// (a loyal one's hardly fades, a fickle one's soon does, and
 				// a grudge is kept: Quirks.h)
 				const float apart = 1 - 0.9f * Quirks::strength(me.c, Quirks::LOYAL) + 5 * Quirks::strength(me.c, Quirks::FICKLE);
+				// (and something of it stays for childhood friends and for
+				// relatives; less for a fickle one)
+				const float stays = b.affinity > 0 ? lasting(b, closenessOf(me.moniker, them.moniker)) * (1 - 0.5f * Quirks::strength(me.c, Quirks::FICKLE)) : 0;
 				if (!(b.affinity < 0 && Quirks::has(me.c, Quirks::GRUDGE)))
-					b.affinity *= 1 - (b.mate ? 0.0001f : 0.0005f) * apart;
-				b.familiarity *= 1 - 0.0002f * apart;
+					b.affinity = std::max(b.affinity * (1 - (b.mate ? 0.0001f : 0.0005f) * apart), std::min(b.affinity, stays));
+				if (b.childhood < 1 || b.familiarity > 0.3f) // (nor does one forget a childhood friend)
+					b.familiarity *= 1 - 0.0002f * apart;
 			}
 			relabelAndTell(me.c, me.moniker, them.moniker, b, true);
 		}
@@ -639,6 +783,7 @@ void sharedRite(oldCreature* c, const std::string& other) {
 	b.familiarity = std::min(1.0f, b.familiarity + 0.02f);
 	b.lastContact = world.worldtickcount;
 	b.events["sat out a storm my way"]++;
+	sharedYoung(c, other, RITE, "storm");
 }
 
 bool dancedTogether(oldCreature* c, const std::string& other, float warmth, bool watched) {
@@ -657,6 +802,8 @@ bool dancedTogether(oldCreature* c, const std::string& other, float warmth, bool
 	if (!watched)
 		b.lastDanced = std::max(1u, world.worldtickcount);
 	b.lastContact = world.worldtickcount;
+	if (!watched)
+		sharedYoung(c, other, DANCE, "dance");
 	if (cross && b.affinity >= -0.1f) {
 		b.enemy = false;
 		return true;
@@ -685,6 +832,8 @@ void conceived(CreatureAgent* mum, CreatureAgent* dad) {
 	b.events["had a baby with me"]++;
 	move(a, 0.2f);
 	move(b, 0.2f);
+	if (childhoodFriend(a) && childhoodFriend(b) && !closeKin(monikerOf(cm), monikerOf(cd)))
+		Achievements::note("childhood_sweethearts", monikerOf(cm));
 	a.lastContact = b.lastContact = world.worldtickcount;
 }
 
@@ -693,7 +842,11 @@ float bondFactor(const Bond& b, bool family) {
 		return 0.0f;
 	// (raised together: only family are less drawn to each other for it, not
 	// friends from childhood, nor distant relations; owner, 2027-01-01)
-	return (1.0f + 0.5f * std::max(0.0f, b.affinity)) * (b.coReared && family ? 0.5f : 1.0f);
+	// Family grow fond of each other for being family, which is no reason to
+	// mate: their liking does not count for it.
+	if (family)
+		return b.coReared ? 0.5f : 1.0f;
+	return 1.0f + 0.5f * std::max(0.0f, b.affinity);
 }
 
 float mateFactor(CreatureAgent* a, CreatureAgent* b) {
@@ -723,6 +876,8 @@ std::string label(const Bond& b) {
 		return "enemy";
 	if (b.fear > 0.5f)
 		return "feared";
+	if (childhoodFriend(b))
+		return "childhood friend";
 	if (b.friend_)
 		return "friend";
 	if (b.affinity > 0.2f)
@@ -760,6 +915,8 @@ std::string toLine(const std::string& other, const Bond& b) {
 		b.lastContact, b.lastHarm, flags);
 	if (b.warmth > 0.001f)
 		line += fmt::format(" warmth:{:.3f}", b.warmth);
+	if (b.childhood > 0.0001f || b.coReared)
+		line += fmt::format(" childhood:{:.4f}", b.childhood);
 	for (auto& [what, n] : b.events) {
 		std::string w = what;
 		std::replace(w.begin(), w.end(), ' ', '_');
@@ -777,8 +934,15 @@ bool fromLine(const std::string& fields, std::string& other, Bond& b) {
 	b.enemy = flags.find('e') != std::string::npos;
 	b.mate = flags.find('m') != std::string::npos;
 	b.coReared = flags.find('c') != std::string::npos;
+	// (friends from childhood before 0.113.0, which did not count it yet)
+	if (b.coReared && b.friend_)
+		b.childhood = 1;
 	std::string ev;
 	while (l >> ev) {
+		if (ev.rfind("childhood:", 0) == 0) {
+			b.childhood = std::clamp((float)atof(ev.c_str() + 10), 0.0f, 1.0f);
+			continue;
+		}
 		// (shared warmth lately: saved from 0.69.0, skipped by earlier
 		// versions, which take only what=count)
 		if (ev.rfind("warmth:", 0) == 0) {

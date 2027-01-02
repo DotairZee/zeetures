@@ -916,6 +916,12 @@ Grumpy Old Grendel
 A Grouchy grendel goes grey.
 The Full Set
 All three kinds of grendel alive at once.
+Thick as Thieves
+Two children play, eat, or dance together so often that they become childhood friends.
+We Go Way Back
+Two childhood friends grow old, and are friends still.
+Childhood Sweethearts
+Two childhood friends have a baby together.
 Unlikely Friends
 A grendel and a norn become friends.
 Odd Couple
@@ -2268,6 +2274,8 @@ Learned from life
 
 # src/openc2e/creatures/Relationships.cpp
 a need
+ate with me
+played with me
 warmed up with me
 was shut in with me
 hurt me
@@ -2281,6 +2289,7 @@ said yes
 gave me something that eased my
 brought me something that eased my
 eased my
+childhood friend
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -5461,6 +5470,7 @@ Learned a first word: "{1}."
 Knew {1} words.
 Learned every word at once (the Stone of Knowledge).
 Became friends with {1}.
+Became childhood friends with {1}.
 Came to dislike {1}.
 Came to fear {1}.
 Was photographed.
@@ -6889,6 +6899,7 @@ Relationships
 Life Story
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
 fears us
 nothing yet
 {1} feels
@@ -6907,11 +6918,15 @@ Of {1#} creatures, {2#} like you, {3#} dislike you, and {4#} have not met you ye
 Everyone is in both lists. Click a creature to select them and go to them.
 Reset view
 {1} and the hand (close kin)
+{1} and the hand (distant kin)
 {1} and the hand
 {1} and {2} (close kin)
+{1} and {2} (distant kin)
 has not met it
 has not met them
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
+friends since childhood
+childhood friendship {1#}%
 Imprinted on it as a baby: this never fades.
 The hand is you: how you feel about {1} is up to you.
 Click to select {1}

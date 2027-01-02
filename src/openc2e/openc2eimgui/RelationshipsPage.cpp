@@ -50,13 +50,17 @@ ImU32 feelingColor(const Bond* b, float alpha = 1.0f) {
 	return ImGui::ColorConvertFloat4ToU32(c);
 }
 
-std::string tags(const Bond* mine, const Bond* theirs, bool kin) {
+std::string tags(const Bond* mine, const Bond* theirs, bool kin, bool distant) {
 	std::string t;
 	auto add = [&](const std::string& s) { t += (t.empty() ? "" : ", ") + s; };
 	if (mine && mine->mate)
 		add("mate");
+	if (mine && mine->mate && Relationships::childhoodFriend(*mine))
+		add("childhood friend");
 	if (kin)
 		add("kin");
+	else if (distant)
+		add("distant kin");
 	if (mine) {
 		std::string l = Relationships::label(*mine);
 		if (!l.empty() && l != "mate")
@@ -254,6 +258,7 @@ void RelationshipsPage() {
 		const Bond* theirs; // what they feel for it
 		bool kin;
 		bool hand = false; // the player's hand (no agent to go to)
+		bool distant = false; // related, but not close kin: an aunt, a cousin ...
 	};
 	std::vector<Row> rows;
 	for (auto& a : KitLivingCreatures()) {
@@ -263,7 +268,7 @@ void RelationshipsPage() {
 		if (!c)
 			continue;
 		std::string mon = world.history->findMoniker(c->getGenome());
-		rows.push_back({a, mon, KitCreatureName(a.get()), Relationships::bondOf(me, mon), Relationships::bondOf(c, myMon), closeKin(myMon, mon)});
+		rows.push_back({a, mon, KitCreatureName(a.get()), Relationships::bondOf(me, mon), Relationships::bondOf(c, myMon), closeKin(myMon, mon), false, relatedness(myMon, mon) > 0.03f});
 	}
 	std::sort(rows.begin(), rows.end(), [](const Row& x, const Row& y) {
 		float ax = x.mine ? x.mine->affinity : -2.0f, ay = y.mine ? y.mine->affinity : -2.0f;
@@ -454,7 +459,7 @@ void RelationshipsPage() {
 	if (hovered >= 0) {
 		const Row& r = rows[hovered];
 		ImGui::BeginTooltip();
-		ImGui::Text("%s and %s%s", myName.c_str(), r.hand ? "the hand" : r.name.c_str(), r.kin ? " (close kin)" : "");
+		ImGui::Text("%s and %s%s", myName.c_str(), r.hand ? "the hand" : r.name.c_str(), r.kin ? " (close kin)" : r.distant ? " (distant kin)" : "");
 		ImGui::Separator();
 		// how strongly each feels, side by side (owner, 2026-12-29, of three
 		// mock-ups), then the rest
@@ -465,6 +470,10 @@ void RelationshipsPage() {
 		for (auto& [who, b] : sides)
 			if (b) {
 				ImGui::Text("%s: recently %+.2f, familiar %.0f%%, fear %.0f%%", who.c_str(), b->recent, b->familiarity * 100, b->fear * 100);
+				if (b->childhood >= 1)
+					ImGui::TextUnformatted("  friends since childhood");
+				else if (b->childhood > 0.005f)
+					ImGui::Text("  childhood friendship %.0f%%", b->childhood * 100);
 				std::string events = eventsText(b);
 				if (events.ends_with('\n'))
 					events.pop_back();
@@ -513,7 +522,7 @@ void RelationshipsPage() {
 			ImGui::TableNextColumn();
 			ImGui::Text("%s", r.mine && r.mine->fear > 0.05f ? fmt::format("{:.0f}%", r.mine->fear * 100).c_str() : "");
 			ImGui::TableNextColumn();
-			std::string status = tags(r.mine, r.theirs, r.kin);
+			std::string status = tags(r.mine, r.theirs, r.kin, r.distant);
 			if (r.hand && me->imprintedOnHand)
 				status += status.empty() ? "imprinted" : ", imprinted";
 			ImGui::TextUnformatted(status.c_str());

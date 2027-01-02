@@ -19,10 +19,12 @@
 
 #pragma once
 
+#include <functional>
 #include <filesystem>
 
 #include <memory>
 #include <string>
+#include <utility>
 
 class genomeFile;
 class CreatureAgent;
@@ -150,6 +152,15 @@ std::string inseminationBlock(CreatureAgent* mum);
 // one descends from the other (parent, grandparent ...) or they share a
 // parent, by the family records (monikers' mother and father).
 bool closeKin(const std::string& monikerA, const std::string& monikerB);
+// How closely two are related, by the family records (Wright's coefficient
+// of relationship, 0-1): a half for a parent, a child, a full brother or
+// sister; a quarter for a grandparent, an aunt, a half brother; an eighth
+// for a cousin; and so on, by halves, to about the third cousin. For how
+// close relatives feel (Relationships.h, closeness). The second form reads
+// the records from `parentsOf` (mother and father, empty when not known).
+using ParentsOf = std::function<std::pair<std::string, std::string>(const std::string&)>;
+float relatedness(const std::string& monikerA, const std::string& monikerB);
+float relatedness(const std::string& monikerA, const std::string& monikerB, const ParentsOf& parentsOf);
 // Kin recognition, as many animals do it by individual scent: two creatures
 // are barred as mates when they are close kin and either of them has an
 // unrelated partner alive (its own kind, the other sex, adolescent to old).

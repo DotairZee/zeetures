@@ -93,7 +93,8 @@ struct storyEntry {
 		dehydrated, // became dehydrated (Thirst 180 or more)
 		rehydrated, // no longer dehydrated (Thirst under 110)
 		poisoned, // poisoned; detail: the poison's chemical number
-		poisonGone // the poison cleared from its blood; detail: as poisoned
+		poisonGone, // the poison cleared from its blood; detail: as poisoned
+		childhoodFriends // became childhood friends with `other` (Relationships.h)
 	};
 	unsigned int tick = 0; // world tick count
 	int kind = born;
