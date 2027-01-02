@@ -132,6 +132,17 @@ TEST(PictureEffects, OnlyLeavesTurnInAutumn) {
 	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(2300, 2000)); // a dome's garden
 	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(4070, 700)); // ivy on the arch
 	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(4662, 180)); // the bell
+	// (the clusters the owner circled, 2027-01-02)
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(3500, 1590)); // above the glass tube's end
+	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(3460, 1650)); // the tube itself
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(1790, 760)); // the fern in the ruins
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(2080, 690)); // the palm on the boulder
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(2300, 840)); // the big-leaved plant
+	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(2250, 730)); // the log over it
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(1800, 1130)); // the trees in the cave
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(1730, 100)); // the great tree's ivy
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(3850, 670)); // the palms at the bridge's east end
+	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(3762, 760)); // a post before them
 }
 
 TEST(Weather, TheBiodomesKeepTheirClimate) {

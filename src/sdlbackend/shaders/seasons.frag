@@ -9,7 +9,7 @@
 layout(set = 2, binding = 1) uniform sampler2D u_map; // (a: leaves of the painted background)
 layout(set = 2, binding = 2) uniform sampler2D u_snow; // the background's snow: r how deep it must be to lie here (1 never), g how bright it is (its upper five bits) and how far off (the lower three)
 layout(set = 3, binding = 0) uniform Params {
-	vec4 how; // how far the leaves have turned, how far they have browned (winter), 1 when the picture is the background, 1 when it has leaves, 2 when it is a plant
+	vec4 how; // how far the leaves have turned, how far they have browned (winter), 1 when the picture is the background, 1 when it has leaves, 2 when it is a plant, 3 when it is a piece of the background, with leaves where that has them
 	vec4 snow; // how deep it is here (0-1), 1 when the picture is a piece of the background (0.25: scenery before it), where in it that is
 } u;
 const vec3 LUMA = vec3(0.3, 0.59, 0.11);
@@ -130,12 +130,14 @@ void main() {
 	vec4 c = texture(u_picture, v_uv), was = c;
 	vec2 p = floor(v_uv * vec2(textureSize(u_picture, 0)));
 	bool ground = u.how.z > 0.5;
+	bool cut = u.how.w > 2.5, plant = u.how.w > 1.5 && !cut;
+	vec2 q = cut ? p + u.snow.zw : p; // (where in the background, so that both turn alike)
 	float green = greenness(c.rgb);
 	if (u.how.x > 0.0 && u.how.w > 0.5) {
-		float leaf = ground ? texture(u_map, v_uv).a : 1.0;
+		float leaf = ground ? texture(u_map, v_uv).a : cut ? texture(u_map, (q + 0.5) / (2.0 * vec2(textureSize(u_map, 0)))).a : 1.0;
 		// (whole boughs first, then the leaves between them)
-		float turned = smoothstep(0.0, 0.3, u.how.x * 1.35 - noise(p / 38.0) * 0.7 - noise(p / 7.0) * 0.3);
-		float kind = noise(p / 60.0 + 7.0) * 0.7 + noise(p / 9.0) * 0.3;
+		float turned = smoothstep(0.0, 0.3, u.how.x * 1.35 - noise(q / 38.0) * 0.7 - noise(q / 7.0) * 0.3);
+		float kind = noise(q / 60.0 + 7.0) * 0.7 + noise(q / 9.0) * 0.3;
 		vec3 dead = mix(vec3(1.02, 0.84, 0.26), vec3(0.98, 0.50, 0.20), smoothstep(0.3, 0.55, kind));
 		dead = mix(dead, vec3(0.80, 0.33, 0.20), smoothstep(0.58, 0.75, kind));
 		dead = mix(dead, vec3(0.74, 0.54, 0.36), u.how.y * 0.7);
@@ -145,11 +147,11 @@ void main() {
 	{
 		float hi = max(was.r, max(was.g, was.b)), sat = hi > 0.0 ? (hi - min(was.r, min(was.g, was.b))) / hi : 0.0;
 		// (olive and yellow leaves, too, and the brown bushes of the desert)
-		if (!(u.how.w > 1.5) && !ground && u.snow.y < 0.5) // (bronze and gray metal are a little green)
-			green *= step(0.5, u.how.w) * smoothstep(0.02, 0.06, was.g - max(was.r * 1.02, was.b)) * smoothstep(0.12, 0.3, sat);
-		if (u.how.w > 1.5)
+		if (!plant && !ground && u.snow.y < 0.5) // (bronze and gray metal are a little green)
+			green *= (cut ? 0.0 : step(0.5, u.how.w)) * smoothstep(0.02, 0.06, was.g - max(was.r * 1.02, was.b)) * smoothstep(0.12, 0.3, sat);
+		if (plant)
 			green = max(green, smoothstep(0.90, 0.97, was.g / max(was.r, 0.01)) * step(was.b * 1.1, was.g) * smoothstep(0.35, 0.55, sat));
-		if (u.how.w > 1.5)
+		if (plant)
 			green = max(green, 0.8 * smoothstep(0.15, 0.3, sat) * step(was.b * 1.1, was.r));
 		c = ground || u.snow.y > 0.5 ? painted(c, ivec2(p), ivec2(u.snow.zw)) : snowed(c, ivec2(p), green);
 	}

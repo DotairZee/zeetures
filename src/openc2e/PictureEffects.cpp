@@ -72,7 +72,8 @@ using Shape = std::vector<std::pair<int, int>>;
 Shape boxed(int x0, int y0, int x1, int y1) {
 	return {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
 }
-const Box LOOK[] = {{1190, 380, 1440, 630}, {2095, 0, 4110, 620}, {2150, 600, 4050, 2300}};
+const Box LOOK[] = {{1190, 380, 1440, 630}, {2095, 0, 4110, 620}, {2150, 600, 4050, 2300},
+	{1560, 0, 1800, 250}, {1690, 624, 1880, 802}, {1990, 622, 2180, 750}, {1594, 1050, 2150, 1262}}; // (the last four for TURN_TOO)
 const Shape TURNS[] = {
 	{{1195, 380}, {1440, 380}, {1440, 525}, {1290, 525}, {1290, 630}, {1195, 630}}, // the shrub before the great tree, above the boulder
 	boxed(2095, 0, 4110, 620), boxed(2150, 600, 4050, 2300)};
@@ -93,6 +94,26 @@ const Shape STAYS[] = {
 	{{2440, 1548}, {3350, 1606}, {3495, 1620}, {3548, 1680}, {3540, 1740}, {3480, 1754}, {3350, 1752}, {2440, 1690}}, // the glass tubes
 	{{3518, 1548}, {3530, 1475}, {3590, 1425}, {3660, 1404}, {4050, 1404}, {4050, 1548}}};
 const Box IVY[] = {{2745, 490, 2915, 715}, {3435, 455, 3680, 690}}; // on the rope bridge, before the misty trees: what is vivid here is ivy
+// and leaves that turn all the same, each cluster traced by itself (owner,
+// 2027-01-02, who circled them: "some leaf clusters that should change in
+// autumn but don't"), with how vivid the least of them are: less so is stone,
+// glass, or wood
+struct Cluster {
+	Shape shape;
+	float vivid;
+};
+const Cluster TURN_TOO[] = {
+	{{{3435, 1556}, {3552, 1556}, {3552, 1664}, {3530, 1650}, {3500, 1640}, {3470, 1628}, {3440, 1612}}, 0.55f}, // above the glass tube's open end
+	{boxed(1690, 624, 1880, 802), 0.2f}, {boxed(1990, 622, 2180, 750), 0.25f}, // the fern in the ruins, and the palm on the boulder
+	{{{2190, 795}, {2235, 763}, {2395, 763}, {2395, 862}, {2320, 908}, {2262, 922}, {2228, 905}, {2212, 880}, {2216, 855}, {2208, 840}, {2200, 815}}, 0.3f}, // the big-leaved plant
+	{{{2350, 735}, {2372, 700}, {2395, 690}, {2395, 755}, {2340, 755}}, 0.3f}, // and what is behind the log over it
+	{boxed(1594, 1050, 2150, 1262), 0.3f}, // the trees in the cave
+	{{{1560, 0}, {1800, 0}, {1790, 60}, {1785, 150}, {1778, 165}, {1782, 200}, {1765, 225}, {1735, 200}, {1725, 250}, {1705, 250}, {1700, 200}, {1660, 130}, {1560, 100}}, 0.25f}, // the great tree's ivy
+	{{{3642, 600}, {3965, 600}, {3965, 660}, {3998, 668}, {3998, 760}, {3972, 765}, {3960, 846}, {3935, 862}, {3925, 905}, {3925, 960}, {3995, 945}, {3990, 1005}, {3935, 1005}, {3880, 1045}, {3800, 1030}, {3800, 1000}, {3740, 1000}, {3700, 1070}, {3600, 1070}, {3600, 1000}, {3650, 930}, {3740, 860}, {3740, 770}, {3660, 770}, {3642, 730}}, 0.3f}, // the palms and bushes at the rope bridge's east end
+	{boxed(3970, 755, 4035, 815), 0.45f}}; // and the fern on the pillar there
+const Shape WOOD[] = { // the scaffold before those palms: its posts, its sign, and what one walks on
+	{{3726, 570}, {3743, 570}, {3701, 965}, {3686, 965}}, boxed(3754, 678, 3770, 870), {{3776, 570}, {3790, 570}, {3806, 836}, {3795, 836}, {3785, 690}},
+	boxed(3733, 645, 3794, 680), boxed(3670, 637, 3960, 651), boxed(3745, 846, 3955, 858)};
 const int NO_MIST = 740; // lower than this no leaf is pale with distance, and what is pale is stone
 
 // that shape filled in, in a picture half the background's size
@@ -118,7 +139,13 @@ void fill(std::vector<uint8_t>& in, int w, int h, const Shape& s, uint8_t with) 
 // Creatures 2's own background, where more is known of what is not one.
 std::vector<uint8_t> findLeaves(const Image& rgb, const std::vector<Box>& where, bool ours) {
 	const int W = rgb.width, H = rgb.height, w2 = W / 2, h2 = H / 2;
-	std::vector<uint8_t> out((size_t)w2 * h2, 0);
+	std::vector<uint8_t> out((size_t)w2 * h2, 0), too(ours ? out.size() : 0, 0); // (too: where TURN_TOO is, and how vivid it is there, in hundredths)
+	if (ours) {
+		for (auto& c : TURN_TOO)
+			fill(too, w2, h2, c.shape, (uint8_t)std::lround(c.vivid * 100));
+		for (auto& s : WOOD)
+			fill(too, w2, h2, s, 0);
+	}
 	// (in tiles, shared out over the processor's cores; a few at a time, as
 	// the creatures' thinking wants the same threads)
 	const int TILE = 256, EDGE = 14;
@@ -179,8 +206,11 @@ std::vector<uint8_t> findLeaves(const Image& rgb, const std::vector<Box>& where,
 					for (int x = std::max(0, left); x < std::min({b.x1, left + TILE, w2 * 2}); x++) {
 						const size_t i = (size_t)(y - y0) * w + x - x0;
 						float leaf = std::clamp((around[i] * std::min(1.0f, broken[i] * 3.5f) - 0.28f) / 0.25f, 0.0f, 1.0f) * std::min(1.0f, green[i] + close[i]);
-						if (ours && leaf > 0) {
-							const float v = vividness[i] / std::max(around[i], 0.05f);
+						const uint8_t least = ours ? too[(size_t)(y / 2) * w2 + x / 2] : 0;
+						const float v = ours ? vividness[i] / std::max(around[i], 0.05f) : 0;
+						if (least) // (big leaves are smooth, and thin ones far apart)
+							leaf = std::clamp((around[i] - 0.15f) / 0.25f, 0.0f, 1.0f) * std::min(1.0f, green[i] + close[i]) * smooth(least / 100.0f - 0.06f, least / 100.0f + 0.06f, v);
+						else if (ours && leaf > 0) {
 							if (y >= NO_MIST)
 								leaf *= smooth(0.30f, 0.42f, v);
 							for (auto& b : IVY)
@@ -470,6 +500,10 @@ void prepare(MetaRoom* m) {
 				fill(turns, w, h, s, 0);
 			for (auto& b : SHELTERED)
 				fill(turns, w, h, boxed(b.x0, b.y0, b.x1, b.y1), 0);
+			for (auto& c : TURN_TOO)
+				fill(turns, w, h, c.shape, 1);
+			for (auto& s : WOOD)
+				fill(turns, w, h, s, 0);
 		}
 		for (int y = 0; y < s_made.map.height; y++)
 			for (int x = 0; x < s_made.map.width; x++) {
@@ -498,6 +532,10 @@ bool paintedLeavesTurn(int x, int y) {
 		here(s, 0);
 	for (auto& b : SHELTERED)
 		here(boxed(b.x0, b.y0, b.x1, b.y1), 0);
+	for (auto& c : TURN_TOO)
+		here(c.shape, 1);
+	for (auto& s : WOOD)
+		here(s, 0);
 	return in[0] != 0;
 }
 
@@ -816,13 +854,27 @@ static bool grows(Agent* a) {
 	return a->category == 4 || a->category == 24;
 }
 
+// a piece of Creatures 2's background drawn again in front of creatures, in
+// the very place it was cut from: its leaves turn where the background's do
+static bool cutout(Agent* a, MetaRoom* m) {
+	if (!m || a->family != 1 || !eden(m))
+		return false;
+	auto* part = dynamic_cast<SpritePart*>(a->part(0));
+	if (!part || !part->getSprite())
+		return false;
+	const std::string& name = part->getSprite()->getName();
+	return name == "hall" || name == "fore" || name == "brig";
+}
+
 void drawing(Agent* a) {
 	g_effects.greens = a && (g_effects.leaves > 0 || g_effects.snow > 0) && leafy(a) ? (a->category == 4 ? 2 : 1) : 0;
 	g_effects.grows = g_effects.greens && grows(a);
 	g_effects.exposed = a ? snowOn(a) : 0;
 	g_effects.piece = 0;
-	if (g_effects.exposed) {
-		MetaRoom* m = world.map->metaRoomAt((unsigned int)std::max(0.0f, a->x), (unsigned int)std::max(0.0f, a->y));
+	MetaRoom* m = a && (g_effects.exposed || g_effects.leaves > 0) ? world.map->metaRoomAt((unsigned int)std::max(0.0f, a->x), (unsigned int)std::max(0.0f, a->y)) : nullptr;
+	if (!g_effects.greens && g_effects.leaves > 0 && a && cutout(a, m))
+		g_effects.greens = 3;
+	if (m && (g_effects.exposed || g_effects.greens == 3)) {
 		g_effects.piece = pieceOfBackground(a, m) ? 1 : a->family == 1 || a->category == 3 ? 2 : 0;
 		g_effects.piecex = std::floor(a->x - m->x());
 		g_effects.piecey = std::floor(a->y - m->y());
@@ -836,9 +888,9 @@ bool turns(Agent* a) {
 
 void listLeafy() {
 	for (auto& a : world.agents)
-		if (a && !a->isDying() && leafy(a.get())) {
+		if (a && !a->isDying() && (leafy(a.get()) || a->family == 1)) {
 			auto* part = dynamic_cast<SpritePart*>(a->part(0));
-			fmt::print("* LEAFY {} {} {} at {:.0f},{:.0f} {}x{} sprite {} category {}\n", a->family, a->genus, a->species, a->x, a->y, a->getWidth(), a->getHeight(),
+			fmt::print("{}LEAFY {} {} {} at {:.0f},{:.0f} {}x{} sprite {} category {}\n", leafy(a.get()) ? "* " : "* NOT ", a->family, a->genus, a->species, a->x, a->y, a->getWidth(), a->getHeight(),
 				part && part->getSprite() ? part->getSprite()->getName() : "-", a->category);
 		}
 }
@@ -856,7 +908,8 @@ static bool leafy(Agent* a) {
 		if (name == "hall" || name == "zths")
 			return false; // (the jungle's glass tubes, scenery like the foliage)
 		// pieces of the background drawn again in front of creatures: ivy,
-		// ferns, rope, and stone, and one shrub, at the bridge's west end
+		// ferns, rope, and stone (see cutout()), and one shrub, at the
+		// bridge's west end
 		if (a->family == 1 && (name == "fore" || name == "cut_" || (name == "brig" && part->getCurrentSprite() != 9)))
 			return false;
 		if (name == "spid")
