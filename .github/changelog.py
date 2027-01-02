@@ -1085,6 +1085,22 @@ VERSIONS = [
      "achievements, clips of up to two minutes, and the missing word for "
      "\"message\" in Spanish, German, and Italian. Thank you for the ideas on "
      "Discord that started much of this!"),
+    ("0.113.0", "efecc49b",
+     "There is a Bag of Holding on the toolbar now, bigger inside than out: "
+     "carry any number of objects and eggs, duplicate them, pack them as "
+     "sets, or send them to another of your worlds. Its Space view keeps "
+     "each thing where you left it, with threads between things that are "
+     "alike. Creatures dance: nine dances, to music, in the rain, for joy, "
+     "when courting, or when you ask. Babies and children who play together "
+     "become childhood friends for life. Ask a creature \"why sad?\" and they "
+     "tell you. Drums and guitars wake sleepers, who may not thank you for "
+     "it. Words creatures make up now give way to the ones you teach them, "
+     "the Mind Kit has a button to make them forget one, and Preferences can "
+     "turn made-up words off. Overall health is a true average of the whole "
+     "body, so one lost organ no longer reads as 0%. Also: domes whose walls "
+     "keep norns in, biodomes and ivy that stay green in autumn, a mended "
+     "temple bell, and a guitar held the right way. Many of these ideas and "
+     "reports came from late and Caitlin Koi on Discord: thank you both!"),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

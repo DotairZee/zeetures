@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1748 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1764 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.113.0](#version-01130): 16 commits, 1 January 2027
 - [0.112.0](#version-01120): 40 commits, 31 December 2026 to 1 January 2027
 - [0.111.0](#version-01110): 9 commits, 31 December 2026
 - [0.110.0](#version-01100): 78 commits, 30 December 2026 to 31 December 2026
@@ -243,6 +244,186 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.113.0
+
+There is a Bag of Holding on the toolbar now, bigger inside than out: carry any number of objects and eggs, duplicate them, pack them as sets, or send them to another of your worlds. Its Space view keeps each thing where you left it, with threads between things that are alike. Creatures dance: nine dances, to music, in the rain, for joy, when courting, or when you ask. Babies and children who play together become childhood friends for life. Ask a creature "why sad?" and they tell you. Drums and guitars wake sleepers, who may not thank you for it. Words creatures make up now give way to the ones you teach them, the Mind Kit has a button to make them forget one, and Preferences can turn made-up words off. Overall health is a true average of the whole body, so one lost organ no longer reads as 0%. Also: domes whose walls keep norns in, biodomes and ivy that stay green in autumn, a mended temple bell, and a guitar held the right way. Many of these ideas and reports came from late and Caitlin Koi on Discord: thank you both!
+
+### 1 January 2027
+
+#### Version 0.113.0
+
+[`efecc49b`](https://github.com/DotairZee/zeetures/commit/efecc49bbf88da08997fd18b8477723b0ca778e6)
+
+#### The new texts and Help of 0.113.0 in 24 languages
+
+[`1c0b1d3d`](https://github.com/DotairZee/zeetures/commit/1c0b1d3d07918d3ec9ccdf59bdd689d73a01039d)
+
+The Bag of Holding, dancing, childhood friends, "why sad?", loud toys,
+overall health, and made-up words: 219 window texts and 67 of the Help, each
+translated and read a second time. The bag's Space view has its own word,
+apart from the key. "warmed up with me" means warmth shared in the cold, now
+in German, Dutch, Norwegian, Finnish, and Vietnamese too.
+
+The pictures of every language now open the Bag of Holding.
+
+#### Made-up words give way to the words creatures are taught (Caitlin)
+
+[`3ee4c509`](https://github.com/DotairZee/zeetures/commit/3ee4c5098d3ca409198f01e4c53e230e7866da0d)
+
+Caitlin spent an hour trying to unteach "domah", a word a norn had made up
+for food. Teaching "food" strengthened "food" but never touched the made-up
+name, which won whenever both were known and never faded; and creatures who
+knew every word still made up names for particular kinds of a thing.
+
+Now each hearing of the game's word for a thing makes the made-up names for
+it fainter: the hand most (48 of 255), a teaching machine 32, another
+creature 24, and a third of that when heard again at once. Three spaced
+lessons from the hand stop even the most familiar one, and six wipe it out.
+A creature that knows the game's word, or 70% of it, makes up none for the
+thing and takes up none from others.
+
+Names the player taught ("cheese", "mummy") are not made up and keep their
+place. Which are which is now noted and saved; in older saves a made-up word
+is told by its two sounds of the creatures' own tongue.
+
+The Mind Kit's Words page has a Forget button beside each name, and File &gt;
+Preferences &gt; Creatures has "Creatures make up words of their own" (on):
+unticked, they make up none, and those they have go unsaid.
+
+Tried in the game: of 1,262 sayings by crowds taught every word, no word was
+made up (two in three such runs before); an ordinary crowd still made up
+seven.
+
+Three texts of the Health Kit and the Help are clearer, as the translators
+asked.
+
+#### Formatting of the dancing code
+
+[`ba46d33a`](https://github.com/DotairZee/zeetures/commit/ba46d33ae6ce0f634c0e09552aee979cbc0d9c6b)
+
+#### Childhood friends, and relatives close by how related they are (late's idea)
+
+[`c75e13de`](https://github.com/DotairZee/zeetures/commit/c75e13de1a50f2dc1ac0376ee5a62779a56bd21c)
+
+Babies and children who have good moments together (at the same toy, at a
+meal, dancing, a kindness, or most of a childhood side by side) become
+childhood friends for life: they like each other more, make friends more
+easily, and a part of the liking never fades. Relatives grow fond of each
+other by being together, less the more distantly they are related, and part
+of that stays too. Being fond of close family no longer makes mating
+likelier.
+
+Shown in the Relationships page (with distant kin), the life story, and
+Help; three achievements. The bond is saved with the world.
+
+#### Overall health is all the organs together, and what ails them (Caitlin)
+
+[`2a6d246e`](https://github.com/DotairZee/zeetures/commit/2a6d246edd158e98505b2f0c887e74be73c7b673)
+
+It was the weakest organ alone, so a norn with a lung gone for good stood at
+0% whatever else she did. Now it is the average of every organ, less up to 15
+points for each illness (the less, the more antibodies) and 10 for each need
+at the full, but not sex drive, in the Health Kit, the Observation Kit, and
+the status bar. The Health Kit shows the sum, and under it the weakest organ:
+failing, and how far it can mend; harmed for good; or only worn with age. The
+status bar no longer flashes for the rest of its life for a lasting harm.
+
+#### Rain rings stay in the sea, and growing plants keep their own colors (late)
+
+[`b6de1927`](https://github.com/DotairZee/zeetures/commit/b6de1927735b2584ef67d3c12fac97ed40cb4e24)
+
+Under the dock the sea's rooms begin in the air, and the rings of the rain
+were drawn there, over the sky: the water's map now starts at the sea's own
+level. Plants that grow, wither, or walk about (not scenery) turn brown in
+their own pictures, so autumn no longer tints them; snow still lies on them.
+
+#### Autumn leaves, biodomes, the slinky at sea, and the temple bell (late)
+
+[`92c22c78`](https://github.com/DotairZee/zeetures/commit/92c22c788c3b444b7f4d372a5ab396c863359238)
+
+- Only leaves turn in autumn: shapes traced on Creatures 2's background say
+  where, so the boulder by the great tree, ivy, ferns, palms, and stone keep
+  their colors, and the jungle tree turns from top to bottom.
+- The biodomes stay green, and their rooms keep their temperature whatever
+  the weather and the rooms next to them do.
+- A slinky that stepped off the east dock hung at the sea's surface by the
+  dock's corner, still walking, and could not be picked up. It sinks now, and
+  those saved that way come free.
+- No lines of sky across the top of the bell, at rest or swinging.
+
+#### Creatures dance: nine dances, reasons to, and what comes of it
+
+[`754d4cd6`](https://github.com/DotairZee/zeetures/commit/754d4cd65a829af5032237351815451d6ae46cf2)
+
+The bop, high kicks, twirl, jump for joy, slow dance, conga, the grendels'
+stomp, the ettins' clockwork, and the rain dance, all keeping one beat. They
+dance to music (a creature's or the hand's), because others do, at good news,
+when bored, courting, in the rain, and when told "dance". Dancing together
+builds liking and mends quarrels, lifts low spirits, and costs energy; a stomp
+wakes sleepers; a mate can be jealous. Dances are learned by watching and
+doing, and saved with the world. A "Likes to dance" gene, with its control in
+the Breed Builder; a favourite dance in the Health Kit; a Preferences box;
+eleven achievements; Help, words in 19 languages, tests, and citations.
+
+#### Merge creature-mind (0.112.0) into after-next
+
+[`eea092df`](https://github.com/DotairZee/zeetures/commit/eea092dffdb817257090cc950b0b8112ccca1f91)
+
+#### The bag as Space: things stay where they are left, with threads to like ones
+
+[`c292557a`](https://github.com/DotairZee/zeetures/commit/c292557ab5c5e02b1b54697e3dfaabdbb20c663f)
+
+A fourth view of the Bag of Holding: a black space where each thing stays
+where the player dropped it, saved with the world. Drag the space to look
+about, zoom with the wheel, Show everything. A click on a thing draws
+threads to those like it (same kind, same effect, same parents), each
+labeled with why, above or below it; Gather these brings them together and
+Put them back undoes it.
+
+Things can be dragged in from the world with the button held, and out past
+the window's edge, in every view. Names from add-ons get the bag's own
+capitals. New achievement: Common Threads.
+
+#### The Bag of Holding can be put in order, and shown in several ways
+
+[`45d1887d`](https://github.com/DotairZee/zeetures/commit/45d1887d3726779a1b059dfd438e402ad064987b)
+
+Things in the bag show as tiles, small tiles, or a list with each one's kind and what it does (an egg: its parents), each with its own picture. They sort by the player's own order, name, newest, or most of; go under headings by pocket, kind, or add-on; and can be searched. Dragging sets the order. Pockets have names of the player's own and can be poured out, sent, or packed whole; they are saved with the world, and sent things keep theirs. The way of showing is remembered for every world. One achievement: A Place for Everything. The new texts are not translated yet. (Owner, 2027-01-01.)
+
+#### The Bag of Holding: carry, copy, pack, and send objects and eggs
+
+[`b81f4975`](https://github.com/DotairZee/zeetures/commit/b81f4975f19f1caeef1a32aa392001f832db8a4b)
+
+A bag for each world, first on the Special toolbar (late's idea; the owner's decisions of 2027-01-01). It takes what the hand can carry, and time stands still inside. Things can be duplicated; eggs get a twin or a sibling of the same parents. All of it, or what is chosen, can be poured out in view or at a favourite place, packed as a named set, or sent to another world. Three achievements.
+
+Tried in the game: an egg, its twin, and its sibling, saved, sent to another world, poured out, and hatched. The new texts are not translated yet.
+
+#### Creatures say why they feel as they do, and loud toys wake them
+
+[`35568889`](https://github.com/DotairZee/zeetures/commit/3556888997f3e2774475baf1f2d6346ab8299771)
+
+Ask "why sad?", or "why" with any other feeling, and a creature tells what made them feel so: what was done to them and by whom, what they lack ("no food"), or the need behind a mood (Reasons.h; late's idea). Drums, guitars, horns, and gongs wake sleepers close by, light sleepers first, and the one who played them is liked a little less, by temperament and by how tired the sleeper was (Noise.h; late). Two achievements: Tell Me Why and Wake-Up Call.
+
+Creatures raised together who are not close family no longer lose half their chance of mating (owner, 2027-01-01).
+
+The Mind Kit's "You told them" line shows the words that were typed (it said "pull flower" for "pull norn"), and says so when a creature takes a word to mean something else.
+
+#### The dome's walls stand at the glass, and the guitar is held by its middle
+
+[`f110072f`](https://github.com/DotairZee/zeetures/commit/f110072f368dba76e307dfddd7d327b9c8bbed02)
+
+Two reports from a playtester (late, 2027-01-01). Creatures could walk halfway through the willow dome's walls on both sides: its edges are moved in to the glass, with a sealed strip beyond. A carried guitar hung from the tip of its head, as its playing pictures had no pickup point: they now have one where the neck meets the body. The Bag of Holding and the Ecology Kit call it "Guitar".
+
+#### The dDNA page names the species of each body part
+
+[`33719a23`](https://github.com/DotairZee/zeetures/commit/33719a23ce800e29973546ef01ed75124042cd86)
+
+The Science Kit's dDNA page (and the Breed Builder's gene list, where it
+uses the same words) said "species 0" or "species 2" for an appearance
+gene. It now says norn, grendel, ettin, or geat, in all 24 languages. A
+playtester, late, met an ettin with a norn's legs, which a mutation of the
+gene's species byte gives now and then.
 
 ## Version 0.112.0
 
