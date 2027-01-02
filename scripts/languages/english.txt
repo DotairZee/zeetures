@@ -3490,6 +3490,8 @@ Lifespan: {1#} times as long
 Size
 Seasons
 Warmth
+fond of the cold
+fond of the heat
 Brain at birth
 Brain's resilience
 {1}: never
@@ -3596,8 +3598,8 @@ Strong
 even through the year
 changed by the seasons
 How much the seasons change them: eating more before winter, sleeping more in it.
-fond of the cold
-fond of the heat
+The cold
+The heat
 How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
 Their life, in hours of play
 Changed from an ordinary one
@@ -4765,7 +4767,6 @@ Point it at {1} (slot {2})
 Install
 Skip This One
 left out: {1}
-Breeds/{1}
 {1} ({2#} breed)
 {1} ({2#} breeds)
 Pick a breed to see it.
@@ -5122,6 +5123,8 @@ There is already a place called "{1}": OK moves it here.
 All six places are named: type one's name to move it here, or remove one first.
 To remove a place: Camera > Remove Favourite Place.
 {1} toolbar: drag to move it
+Previous
+Previous Creature: select the previous creature in the world
 Next
 Next Creature: select the next creature in the world
 Eye View
@@ -5198,6 +5201,7 @@ Full screen
 Next favourite place
 Follow the selected creature
 Select the next creature
+Select the previous creature
 Halo over the selected creature
 Hand
 Say the last thing again
@@ -7111,7 +7115,6 @@ Turned off now: tick "{1}" in File > Preferences > {2}.
 Show me
 Opens it
 Tell me more
-Previous
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 
 # src/openc2e/openc2eimgui/Updater.cpp

@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	品種工房の「チュートリアル」を押すと、作業しながら短いレッスンを1つずつ受けられ、押す所が金色の輪で示されます。
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	何かおかしいことがありましたか？F9を押すとクリップの録画が始まり、もう一度押すと止まります。デスクトップに保存され、そのまま送れます。「ヘルプ > クリップを録画」では、いつも直前の30秒を残しておくこともできます。
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albiaには、何年も続く温暖期と寒冷期があります。生き物がどのくらいの暖かさを好むかは遺伝します。あなたの生き物が変わってきているか、生態キットの「世代」ページで見てみましょう。
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2}（ポーズ中）
 {1} {2} sometimes
 	{1} {2}（ときどき）
+
+# src/openc2e/Climate.cpp
+Mild times
+	穏やかな時期
+A warm age
+	温暖期
+A cold age
+	寒冷期
+A warm age, at its height.
+	温暖期のまっさかりです。
+The cold is easing: a warm age is on its way.
+	寒さがゆるんでいます。まもなく温暖期が来ます。
+A warm age is coming on.
+	温暖期に入りつつあります。
+A cold age, at its height.
+	寒冷期のまっさかりです。
+The heat is easing: a cold age is on its way.
+	暑さがやわらいでいます。まもなく寒冷期が来ます。
+A cold age is coming on.
+	寒冷期に入りつつあります。
+A warm age is passing.
+	温暖期が終わりつつあります。
+A cold age is passing.
+	寒冷期が終わりつつあります。
+Mild times.
+	穏やかな時期です。
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	生き物が、いいことが起きると信じて何かをする。
 It worked once. Surely it will work again.
 	一度うまくいった。きっと次もうまくいく。
+Fire and Ice
+	火と氷
+The world has lived through a warm age and a cold one.
+	ワールドが温暖期と寒冷期の両方を経験する。
+Fit for the Times
+	時代に合わせて
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	世代を重ねるうちに、生き物たちがそのときの気候に合ってくる。偶然では説明できないほどに。
 A Moment's Peace
 	ひとときの安らぎ
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	床に降りる道がない
 no way on
 	先へ行けない
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	好みの暖かさ
+Seasonal rhythm
+	季節のリズム
+Ageing
+	老化
+Young brain
+	幼い脳
+Resilience
+	回復力
+likes the cold
+	寒さを好む
+little changed by the seasons
+	季節の影響が小さい
+ages early
+	老化が早い
+less grown
+	発達少なめ
+likes the heat
+	暑さを好む
+much changed by the seasons
+	季節の影響が大きい
+ages late
+	老化が遅い
+more grown
+	発達多め
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	品種工房
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	寒い所
+it cool
+	涼しい所
+it neither hot nor cold
+	暑くも寒くもない所
+it warm
+	暖かい所
+the heat
+	暑い所
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	暮らしている場所がこの生き物には少し暖かすぎるため、交尾が実らないことがやや増えています。
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	暮らしている場所がこの生き物には少し寒すぎるため、交尾が実らないことがやや増えています。
+It is too hot for them where they live, so many of their matings come to nothing.
+	暮らしている場所がこの生き物には暑すぎるため、交尾の多くが実りません。
+It is too cold for them where they live, so many of their matings come to nothing.
+	暮らしている場所がこの生き物には寒すぎるため、交尾の多くが実りません。
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	大きさ
 Seasons
 	季節
-little changed by the seasons
-	季節の影響が小さい
-much changed by the seasons
-	季節の影響が大きい
-Ageing
-	老化
+Warmth
+	暖かさ
+fond of the cold
+	寒さが好き
+fond of the heat
+	暑さが好き
 Brain at birth
 	誕生時の脳
-less grown
-	発達少なめ
-more grown
-	発達多め
 Brain's resilience
 	脳の回復力
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	季節で変化
 How much the seasons change them: eating more before winter, sleeping more in it.
 	季節による変化：冬の前によく食べ、冬は長く眠ります。
+The cold
+	寒さ
+The heat
+	暑さ
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	どのくらいの暖かさを好むか。暑さを感じにくく寒さを感じやすいか、その逆になり、自分に合う場所で子がいちばん増えます。
 Their life, in hours of play
 	寿命（プレイ時間）
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	遅い
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	同じ寿命の相手と比べた老化の早さ：最大で12分の1早く、または遅くなります。性格ページの「寿命」のほうが大きく変わります。
-Young brain
-	幼い脳
 Grown
 	発達
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	かえるときの脳の発達度。学び遊ぶにつれて成長し続けます。
-Resilience
-	回復力
 How well their brain stands up to illness, injury, and old age.
 	脳が病気、けが、老化にどれだけ耐えるか。
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	場所を取り除くには：カメラ > お気に入りの場所を取り除く。
 {1} toolbar: drag to move it
 	{1}ツールバー：ドラッグで移動
+Previous
+	前へ
+Previous Creature: select the previous creature in the world
+	前の生き物：ワールドの前の生き物を選びます
 Next
 	次へ
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	選択中の生き物を追跡
 Select the next creature
 	次の生き物を選ぶ
+Select the previous creature
+	前の生き物を選ぶ
 Halo over the selected creature
 	選択中の生き物に光の輪
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	今の天気
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	今の天気です。別の天気を選ぶとすぐに変わります。1つの天気は約1日続き、\nそのあと季節に合わせて次が決まります。
+The climate changes over the years
+	気候が年月とともに変わる
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	オンにすると、Albiaに温暖期と寒冷期が訪れます。それぞれ何年も続き、間には穏やかな時期があります。\nどのくらいの暖かさを好むかは遺伝し、そのときの気候に合う生き物ほど多くの子を残すので、\n世代を重ねるうちに全体が変わっていくことがあります。これで死ぬ生き物はいません。\nこのワールドの設定です。「ヘルプ > 気候」と、生態キットの「世代」ページをご覧ください。
+Climate now
+	今の気候
+The age now; choose another to have it begin. It takes a year to come on in full.
+	今の時期です。別の時期を選ぶと、そこから始まります。完全に移り変わるまで1年かかります。
 Lightning has strange effects
 	落雷で不思議なことが起こる
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	生き物の卵：かえる予定{1}個（ふ化場のリスト）、ワールドが作ったグレンデルとエティンの卵{2}個、空の殻{3}個。
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	生き物の卵：かえる予定{1}個（ふ化場のリスト）、ワールドが作ったグレンデルとエティンの卵{2}個、空の殻{3}個。
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	ワールドのその他の物を、生き物が知る種類ごとに表示（クリックで分析）：
 To eat
 	食べ物
+Things in the world
+	ワールドにある物
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	ワールドのその他の物を、生き物が知る種類ごとに表示（クリックで分析）：
 Number
 	数
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	ほか{1}個（背景の飾りや機械の部品）
 and {1#} other things (scenery and parts of machines)
 	ほか{1}個（背景の飾りや機械の部品）
+Where the food is
+	食べ物のある場所
 Food to eat: {1#}. Where it is, west to east:
 	食べられる物：{1}個。場所（西から東へ）：
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	{1}を与えます。
 What comes from it
 	ここから出るもの
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albiaには温暖期と寒冷期があり、それぞれ何年も続き、間には穏やかな時期があります。\nまっさかりには、気温が約{1}度上がるか下がります。「ヘルプ > 気候」をご覧ください。
+The trait shown. A star: it has gone further than chance alone would explain.
+	表示する特徴です。星印は、偶然だけでは説明できないほど変化したことを示します。
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	記録は始まったばかりです。1日の時間帯が変わるたびに、生きている生き物の遺伝する特徴それぞれの平均が記録されます。1日か2日たったら、また見に来てください。
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n生きている生き物：{2}匹\n平均：{3}（始祖：{4}）\n偶然だけで変わりうる範囲：{5}〜{6}。
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n生きている生き物：{2}匹\n平均：{3}（始祖：{4}）\n偶然だけで変わりうる範囲：{5}〜{6}。
+It has gone further than that.
+	この範囲を超えて変化しています。
+It is within that.
+	この範囲に収まっています。
+The climate: {1} degrees warmer.
+	気候：ふだんより{1}度暖かい。
+The climate: {1} degrees colder.
+	気候：ふだんより{1}度寒い。
+The average among the living
+	生きている生き物の平均
+Where chance alone would keep it
+	偶然だけなら収まる範囲
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	偶然だけでは説明できないほど変化しています。この特徴が強い生き物、または弱い生き物のほうが、多くの子を残してきたということです。ただし、これだけ多くの特徴があると、たまたまここまで外れるものもときにはあります。
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	偶然だけで起こりうる範囲です。数の少ない集団では、特に理由がなくても、どの特徴も少しずつ揺れ動きます。
 No world is loaded.
 	ワールドが読み込まれていません。
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	モニター
 Census
 	個体調査
+Generations
+	世代
 Analyse
 	分析
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	毛並みの問題
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	毛並みのせいで起きています。一時的なもので、死ぬことはありません。毛並みごとの影響は「全身」ページにあります。
+The climate and their genes
+	気候と遺伝子
+The climate
+	気候
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	どのくらいの暖かさを好むかは、遺伝子で決まっています。ほかに害はなく、自分に合う場所へ移ればおさまります。
 Body temperature
 	体温
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	隠れて持っている：{1}。
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	弱点が1コピーなら害はありません。両親から1コピーずつ受けた赤ちゃんに現れます。\n血縁は同じものを持つことが多く、血縁でない生き物はまれです。
+They like {1}: air at about {2} suits them best.
+	{1}を好みます。約{2}の空気がいちばん合っています。
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	両親から受け継いだ遺伝子で決まっています。{1}から{2}までが快適です。\n暑さを好む生き物は寒さを早く感じ、寒さを好む生き物はその逆です。
+Lately they have lived in air at about {1}.
+	最近は約{1}の空気の中で暮らしています。
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	自分に合う温度に近いほど、交尾で卵ができやすくなります。今は、最もよいときの10回に対して{1}回の割合です。\n水の中にいた時間は数えません。
 Nursing
 	授乳
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	「{1}」：何かの物（学習中、{2}%）
 "{1}": {2} (learning, {3#}%)
 	「{1}」：{2}（学習中、{3}%）
-Words they know ({1#})
+Words they know ({1})
 	知っている言葉（{1}）
 Imprinted on the hand
 	手に刷り込まれた
@@ -13837,8 +13979,6 @@ Opens it
 	開きます
 Tell me more
 	もっと詳しく
-Previous
-	前へ
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	ファイル > 環境設定 > 画面にもあります。ヘルプ > 今日のヒントでいつでも表示できます。
 

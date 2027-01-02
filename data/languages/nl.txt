@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Druk op Tutorial in de Rassenbouwer voor korte lessen terwijl je werkt, stap voor stap, met een gouden ring om wat je moet indrukken.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Iets zien misgaan? Druk op F9 om er een clip van op te nemen, en nog eens op F9 om te stoppen: hij komt op je bureaublad, klaar om te versturen. Help > Een clip opnemen kan ook steeds de laatste 30 seconden bewaren.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albia kent warme en koude tijdperken, die jaren duren. Wezens erven hoe warm ze het graag hebben: kijk op de pagina Generaties van de Ecologiekit of die van jou aan het veranderen zijn.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} in een houding
 {1} {2} sometimes
 	{1} {2} soms
+
+# src/openc2e/Climate.cpp
+Mild times
+	Milde tijden
+A warm age
+	Een warm tijdperk
+A cold age
+	Een koud tijdperk
+A warm age, at its height.
+	Een warm tijdperk, op zijn hoogtepunt.
+The cold is easing: a warm age is on its way.
+	De kou neemt af: er is een warm tijdperk op komst.
+A warm age is coming on.
+	Er breekt een warm tijdperk aan.
+A cold age, at its height.
+	Een koud tijdperk, op zijn hoogtepunt.
+The heat is easing: a cold age is on its way.
+	De hitte neemt af: er is een koud tijdperk op komst.
+A cold age is coming on.
+	Er breekt een koud tijdperk aan.
+A warm age is passing.
+	Een warm tijdperk loopt ten einde.
+A cold age is passing.
+	Een koud tijdperk loopt ten einde.
+Mild times.
+	Milde tijden.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Een wezen doet iets omdat het gelooft dat er daardoor iets goeds gebeurt.
 It worked once. Surely it will work again.
 	Het werkte één keer. Dan werkt het vast nog eens.
+Fire and Ice
+	Vuur en ijs
+The world has lived through a warm age and a cold one.
+	De wereld heeft een warm en een koud tijdperk doorgemaakt.
+Fit for the Times
+	Met de tijd mee
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	In de loop van de generaties gaat een populatie passen bij het klimaat van dat moment, meer dan het toeval zou verklaren.
 A Moment's Peace
 	Een moment van rust
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	geen weg naar de vloer
 no way on
 	geen weg verder
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Gewenste warmte
+Seasonal rhythm
+	Seizoensritme
+Ageing
+	Veroudering
+Young brain
+	Jong brein
+Resilience
+	Veerkracht
+likes the cold
+	houdt van kou
+little changed by the seasons
+	weinig veranderd door de seizoenen
+ages early
+	veroudert vroeg
+less grown
+	minder volgroeid
+likes the heat
+	houdt van hitte
+much changed by the seasons
+	sterk veranderd door de seizoenen
+ages late
+	veroudert laat
+more grown
+	meer volgroeid
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Rassenbouwer
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	koud
+it cool
+	koel
+it neither hot nor cold
+	niet heet en niet koud
+it warm
+	warm
+the heat
+	heet
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Het is een beetje te warm voor ze op de plek waar ze leven, dus leveren wat meer van hun paringen niets op.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Het is een beetje te koud voor ze op de plek waar ze leven, dus leveren wat meer van hun paringen niets op.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Het is te heet voor ze op de plek waar ze leven, dus leveren veel van hun paringen niets op.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Het is te koud voor ze op de plek waar ze leven, dus leveren veel van hun paringen niets op.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Grootte
 Seasons
 	Seizoenen
-little changed by the seasons
-	weinig veranderd door de seizoenen
-much changed by the seasons
-	sterk veranderd door de seizoenen
-Ageing
-	Veroudering
+Warmth
+	Warmte
+fond of the cold
+	dol op kou
+fond of the heat
+	dol op hitte
 Brain at birth
 	Brein bij geboorte
-less grown
-	minder volgroeid
-more grown
-	meer volgroeid
 Brain's resilience
 	Veerkracht van het brein
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	veranderd door de seizoenen
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Hoeveel de seizoenen ze veranderen: meer eten voor de winter, dan meer slapen.
+The cold
+	Kou
+The heat
+	Hitte
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Hoe warm ze het graag hebben. Ze voelen de hitte later en de kou eerder, of andersom, en krijgen de meeste jongen waar het ze bevalt.
 Their life, in hours of play
 	Hun leven, in speeluren
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Laat
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Hoe snel ze verouderen, naast andere met dezelfde levensduur: tot een twaalfde eerder of later. Levensduur, op de pagina Aard, verandert veel meer.
-Young brain
-	Jong brein
 Grown
 	Volgroeid
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Hoe ver hun brein gegroeid is als ze uitkomen. Het groeit verder terwijl ze leren en spelen.
-Resilience
-	Veerkracht
 How well their brain stands up to illness, injury, and old age.
 	Hoe goed hun brein ziekte, verwonding en ouderdom doorstaat.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Een plek verwijderen: Camera > Favoriete plek verwijderen.
 {1} toolbar: drag to move it
 	Werkbalk {1}: sleep om te verplaatsen
+Previous
+	Vorige
+Previous Creature: select the previous creature in the world
+	Vorig wezen: het vorige wezen in de wereld selecteren
 Next
 	Volgende
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Het geselecteerde wezen volgen
 Select the next creature
 	Het volgende wezen selecteren
+Select the previous creature
+	Het vorige wezen selecteren
 Halo over the selected creature
 	Halo boven het geselecteerde wezen
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Huidig weer
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Het huidige weer; kies ander weer om het meteen te krijgen. Elk duurt ongeveer een dag,\ndaarna kiest het seizoen het volgende.
+The climate changes over the years
+	Het klimaat verandert door de jaren heen
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	Aangevinkt: Albia kent warme en koude tijdperken, die elk jaren duren, met milde tijden ertussen.\nWezens erven hoe warm ze het graag hebben, en wie goed bij de tijd past, krijgt meer jongen,\nzodat een populatie in de loop van de generaties kan veranderen. Niemand gaat eraan dood.\nVoor deze wereld. Zie Help > Het klimaat, en de pagina Generaties van de Ecologiekit.
+Climate now
+	Klimaat nu
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Het tijdperk van nu; kies een ander om dat te laten beginnen. Het duurt een jaar voor het er helemaal is.
 Lightning has strange effects
 	Bliksem heeft vreemde effecten
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Eieren van wezens: {1} om uit te broeden (lijst van de Broederij), {2} grendel- en ettin-eieren die de wereld zelf maakte, {3} lege schaal.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Eieren van wezens: {1} om uit te broeden (lijst van de Broederij), {2} grendel- en ettin-eieren die de wereld zelf maakte, {3} lege schalen.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Al het andere in de wereld, ingedeeld zoals wezens het kennen (klik op een om te analyseren):
 To eat
 	Eetbaar
+Things in the world
+	Dingen in de wereld
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Al het andere in de wereld, ingedeeld zoals wezens het kennen (klik op een om te analyseren):
 Number
 	Aantal
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	en {1} ander ding (decor en onderdelen van machines)
 and {1#} other things (scenery and parts of machines)
 	en {1} andere dingen (decor en onderdelen van machines)
+Where the food is
+	Waar het voedsel is
 Food to eat: {1#}. Where it is, west to east:
 	Eetbaar voedsel: {1}. Waar, van west naar oost:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Geeft {1}.
 What comes from it
 	Wat eruit komt
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albia kent warme en koude tijdperken, die elk jaren duren, met milde tijden ertussen.\nOp het hoogtepunt is de lucht ongeveer {1} graden warmer of kouder. Zie Help > Het klimaat.
+The trait shown. A star: it has gone further than chance alone would explain.
+	De getoonde eigenschap. Een ster: die is verder veranderd dan het toeval alleen zou verklaren.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Het overzicht is nog maar net begonnen. In elk deel van de dag wordt hier het gemiddelde van elke erfelijke eigenschap onder de levenden genoteerd. Kom over een dag of twee terug.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} levend wezen\nGemiddelde: {3} (dat van de stamouders: {4})\nHet toeval alleen had het ergens tussen {5} en {6} kunnen brengen.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} levende wezens\nGemiddelde: {3} (dat van de stamouders: {4})\nHet toeval alleen had het ergens tussen {5} en {6} kunnen brengen.
+It has gone further than that.
+	Het ligt daarbuiten.
+It is within that.
+	Het ligt daarbinnen.
+The climate: {1} degrees warmer.
+	Het klimaat: {1} graden warmer.
+The climate: {1} degrees colder.
+	Het klimaat: {1} graden kouder.
+The average among the living
+	Het gemiddelde van de levenden
+Where chance alone would keep it
+	Waar het toeval alleen het zou houden
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Deze eigenschap is verder veranderd dan het toeval alleen zou verklaren: wezens die er meer, of minder, van hebben, hebben meer jongen nagelaten. Met zoveel eigenschappen kan er af en toe toch een door puur toeval zo ver afdwalen.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	Niet meer dan het toeval alleen zou doen: in een kleine populatie schommelt elke eigenschap een beetje, zonder dat er iets achter zit.
 No world is loaded.
 	Er is geen wereld geladen.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	=
 Census
 	Telling
+Generations
+	Generaties
 Analyse
 	Analyseren
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Last van de vacht
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Dit komt door de vacht. Het gaat voorbij en is nooit dodelijk. De pagina Lichaam zegt wat elke vacht doet.
+The climate and their genes
+	Het klimaat en de genen
+The climate
+	Het klimaat
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Hoe warm een wezen het graag heeft, zit in de genen. Verder doet het geen kwaad, en het gaat over als het wezen ergens gaat leven waar het beter past.
 Body temperature
 	Lichaamstemperatuur
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Draagt ongezien: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Eén kopie van een zwakte doet geen kwaad. Een baby met een kopie van beide ouders heeft die.\nFamilieleden dragen vaak dezelfde; niet-verwante wezens zelden.
+They like {1}: air at about {2} suits them best.
+	Dit wezen heeft het graag {1}: lucht van ongeveer {2} bevalt het best.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	In de genen, van beide ouders. Dit wezen voelt zich prettig van {1} tot {2}.\nWie van hitte houdt, voelt de kou eerder, en andersom.
+Lately they have lived in air at about {1}.
+	De laatste tijd leefde het in lucht van ongeveer {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Hoe dichter dat ligt bij wat het wezen bevalt, hoe meer van de paringen een ei geven: {1} van elke 10 die het in het beste geval zouden zijn.\nTijd onder water telt niet mee.
 Nursing
 	Zogen
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	“{1}”: iets (leert, {2}%)
 "{1}": {2} (learning, {3#}%)
 	“{1}”: {2} (leert, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	Bekende woorden ({1})
 Imprinted on the hand
 	Ingeprent op de hand
@@ -13837,8 +13979,6 @@ Opens it
 	Opent het
 Tell me more
 	Meer hierover
-Previous
-	Vorige
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Ook in Bestand > Voorkeuren > Beeld. Met Help > Tip van de dag zie je er altijd een.
 

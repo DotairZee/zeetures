@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Нажмите «Урок» в Мастерской пород, и пойдут короткие уроки прямо по ходу работы, шаг за шагом, с золотым кольцом вокруг того, что нажать.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Что-то пошло не так? Нажмите F9, чтобы записать клип, и F9 ещё раз, чтобы остановить: он появится на рабочем столе, готовый к отправке. «Справка > Запись клипа» умеет и постоянно хранить последние 30 секунд.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	В мире Albia бывают тёплые и холодные эпохи, и длятся они годами. Существа наследуют любовь к теплу или холоду: меняются ли ваши, видно на странице «Поколения» в Наборе эколога.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} в позе
 {1} {2} sometimes
 	{1} {2} иногда
+
+# src/openc2e/Climate.cpp
+Mild times
+	Умеренные времена
+A warm age
+	Тёплая эпоха
+A cold age
+	Холодная эпоха
+A warm age, at its height.
+	Тёплая эпоха в разгаре.
+The cold is easing: a warm age is on its way.
+	Холод отступает: близится тёплая эпоха.
+A warm age is coming on.
+	Наступает тёплая эпоха.
+A cold age, at its height.
+	Холодная эпоха в разгаре.
+The heat is easing: a cold age is on its way.
+	Жара отступает: близится холодная эпоха.
+A cold age is coming on.
+	Наступает холодная эпоха.
+A warm age is passing.
+	Тёплая эпоха уходит.
+A cold age is passing.
+	Холодная эпоха уходит.
+Mild times.
+	Умеренные времена.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Существо делает что-то, потому что верит, что это приносит что-то хорошее.
 It worked once. Surely it will work again.
 	Один раз сработало. Наверняка сработает и снова.
+Fire and Ice
+	Пламя и лёд
+The world has lived through a warm age and a cold one.
+	Мир пережил и тёплую эпоху, и холодную.
+Fit for the Times
+	В ногу со временем
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	За несколько поколений популяция приспосабливается к нынешнему климату сильнее, чем объяснила бы случайность.
 A Moment's Peace
 	Минута покоя
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	нет спуска на пол
 no way on
 	дальше нет пути
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Любимая температура
+Seasonal rhythm
+	Сезонный ритм
+Ageing
+	Старение
+Young brain
+	Юный мозг
+Resilience
+	Стойкость
+likes the cold
+	любит холод
+little changed by the seasons
+	мало зависят от времён года
+ages early
+	рано стареет
+less grown
+	менее развит
+likes the heat
+	любит жару
+much changed by the seasons
+	сильно зависят от времён года
+ages late
+	поздно стареет
+more grown
+	более развит
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Мастерская пород
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	холод
+it cool
+	прохладу
+it neither hot nor cold
+	умеренную температуру
+it warm
+	тепло
+the heat
+	жару
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Там, где живёт существо, ему чуть жарковато, поэтому спаривания немного чаще остаются без яйца.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Там, где живёт существо, ему чуть холодновато, поэтому спаривания немного чаще остаются без яйца.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Там, где живёт существо, ему слишком жарко, поэтому многие спаривания остаются без яйца.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Там, где живёт существо, ему слишком холодно, поэтому многие спаривания остаются без яйца.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Размер
 Seasons
 	Времена года
-little changed by the seasons
-	мало зависят от времён года
-much changed by the seasons
-	сильно зависят от времён года
-Ageing
-	Старение
+Warmth
+	Тепло
+fond of the cold
+	любят холод
+fond of the heat
+	любят жару
 Brain at birth
 	Мозг при рождении
-less grown
-	менее развит
-more grown
-	более развит
 Brain's resilience
 	Стойкость мозга
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	меняются по временам года
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Насколько их меняют времена года: перед зимой едят больше, зимой больше спят.
+The cold
+	Холод
+The heat
+	Жара
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Какую температуру они любят. Они позже чувствуют жару и раньше холод или наоборот, а больше всего детёнышей у них там, где температура им подходит.
 Their life, in hours of play
 	Жизнь в часах игры
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Поздно
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Как скоро они стареют по сравнению с другими с тем же сроком жизни: раньше или позже, до двенадцатой части. Срок жизни на странице «Характер» меняет гораздо больше.
-Young brain
-	Юный мозг
 Grown
 	Развитый
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Насколько развит мозг при вылуплении. Он растёт и дальше, пока существо учится и играет.
-Resilience
-	Стойкость
 How well their brain stands up to illness, injury, and old age.
 	Насколько мозг выдерживает болезни, травмы и старость.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Убрать место: Камера > Убрать избранное место.
 {1} toolbar: drag to move it
 	Панель «{1}»: перетащите, чтобы передвинуть
+Previous
+	Предыдущий
+Previous Creature: select the previous creature in the world
+	Предыдущее существо: выбрать предыдущее существо в мире
 Next
 	Следующий
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Следить за выбранным существом
 Select the next creature
 	Выбрать следующее существо
+Select the previous creature
+	Выбрать предыдущее существо
 Halo over the selected creature
 	Нимб над выбранным существом
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Погода сейчас
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Погода сейчас; выберите другую, и она наступит сразу. Каждая держится около дня,\nпотом сезон выбирает следующую.
+The climate changes over the years
+	Климат меняется с годами
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	С флажком в мире Albia бывают тёплые и холодные эпохи, каждая длится годами, а между ними — умеренные времена.\nСущества наследуют любовь к теплу или холоду, и у тех, кому эпоха подходит, больше потомства,\nтак что с поколениями популяция может измениться. От этого никто не умирает.\nДля этого мира. См. «Справка > Климат» и страницу «Поколения» в Наборе эколога.
+Climate now
+	Климат сейчас
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Эпоха сейчас; выберите другую, и она начнётся. В полную силу она войдёт за год.
 Lightning has strange effects
 	Молнии творят странные вещи
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Яйца существ: ждут вылупления — {1} (список Питомника), яиц гренделей и эттинов от самого мира — {2}, пустых скорлупок — {3}.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Яйца существ: ждут вылупления — {1} (список Питомника), яиц гренделей и эттинов от самого мира — {2}, пустых скорлупок — {3}.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Всё остальное в мире по типам, известным существам (щёлкните, чтобы изучить):
 To eat
 	Еда
+Things in the world
+	Предметы в мире
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Всё остальное в мире по типам, известным существам (щёлкните, чтобы изучить):
 Number
 	Число
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	и ещё {1} {1?предмет|предмета|предметов} (декорации и части машин)
 and {1#} other things (scenery and parts of machines)
 	и ещё {1} {1?предмет|предмета|предметов} (декорации и части машин)
+Where the food is
+	Где еда
 Food to eat: {1#}. Where it is, west to east:
 	Съедобного: {1}. Где это, с запада на восток:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Даёт {1}.
 What comes from it
 	Что из этого появляется
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	В мире Albia бывают тёплые и холодные эпохи, каждая длится годами, а между ними — умеренные времена.\nВ их разгар воздух теплее или холоднее примерно на {1} {1?градус|градуса|градусов}. См. «Справка > Климат».
+The trait shown. A star: it has gone further than chance alone would explain.
+	Показанная черта. Звёздочка: она ушла дальше, чем объяснила бы одна случайность.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Запись только началась. В каждую часть дня сюда заносится среднее значение каждой наследственной черты у живых существ. Загляните через день-другой.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nЖивых существ: {2}\nСреднее: {3} (у основателей: {4})\nОдна лишь случайность могла бы дать от {5} до {6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nЖивых существ: {2}\nСреднее: {3} (у основателей: {4})\nОдна лишь случайность могла бы дать от {5} до {6}.
+It has gone further than that.
+	Среднее вышло за эти пределы.
+It is within that.
+	Среднее в этих пределах.
+The climate: {1} degrees warmer.
+	Климат: на {1} {1?градус|градуса|градусов} теплее.
+The climate: {1} degrees colder.
+	Климат: на {1} {1?градус|градуса|градусов} холоднее.
+The average among the living
+	Среднее у живых существ
+Where chance alone would keep it
+	Пределы чистой случайности
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Черта ушла дальше, чем объяснила бы одна случайность: существа, у которых она сильнее или слабее, оставили больше потомства. Но черт так много, что время от времени какая-нибудь может зайти так далеко и просто случайно.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	В пределах чистой случайности: в небольшой популяции каждая черта понемногу колеблется без всякой причины.
 No world is loaded.
 	Мир не загружен.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	Мониторинг
 Census
 	Перепись
+Generations
+	Поколения
 Analyse
 	Анализ
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Проблемы из-за окраса
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Всё дело в окрасе. Это проходит и никогда не убивает. На странице «Тело» сказано, что даёт каждый окрас.
+The climate and their genes
+	Климат и гены
+The climate
+	Климат
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Любовь к теплу или холоду заложена в генах. Другого вреда от этого нет, и всё пройдёт, если существо переберётся туда, где температура ему подходит.
 Body temperature
 	Температура тела
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Несёт скрыто: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Одна копия слабости не вредит. Малыш с копиями от обоих родителей получает слабость.\nРодственники часто несут одни и те же, неродные — редко.
+They like {1}: air at about {2} suits them best.
+	Любит {1}: лучше всего подходит воздух около {2}.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	Заложено в генах, от обоих родителей. Комфортно от {1} до {2}.\nКто любит жару, раньше чувствует холод, и наоборот.
+Lately they have lived in air at about {1}.
+	В последнее время воздух вокруг был около {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Чем это ближе к тому, что подходит существу, тем чаще спаривания дают яйцо: сейчас {1} там, где в лучших условиях было бы 10.\nВремя под водой не считается.
 Nursing
 	Вскармливание
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	«{1}»: что-то (учит, {2}%)
 "{1}": {2} (learning, {3#}%)
 	«{1}»: {2} (учит, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	Известные слова ({1})
 Imprinted on the hand
 	Запечатление на руку
@@ -13837,8 +13979,6 @@ Opens it
 	Открывает это
 Tell me more
 	Подробнее
-Previous
-	Предыдущий
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Есть также в «Файл > Настройки > Экран». «Справка > Совет дня» покажет совет в любое время.
 

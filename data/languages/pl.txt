@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Naciśnij „Samouczek” w Kreatorze ras, żeby w trakcie pracy dostawać krótkie lekcje, krok po kroku, ze złotą obwódką wokół tego, co nacisnąć.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Coś poszło nie tak? Naciśnij F9, żeby nagrać klip, i F9 jeszcze raz, żeby skończyć: trafi na pulpit, gotowy do wysłania. Pomoc > Nagraj klip może też stale trzymać ostatnie 30 sekund.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	W Albii bywają ciepłe i zimne epoki, które trwają latami. Stworzenia dziedziczą upodobanie do ciepła lub zimna: czy twoje się zmieniają, zobaczysz na stronie „Pokolenia” w Zestawie ekologa.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} w pozie
 {1} {2} sometimes
 	{1} {2} czasami
+
+# src/openc2e/Climate.cpp
+Mild times
+	Łagodne czasy
+A warm age
+	Ciepła epoka
+A cold age
+	Zimna epoka
+A warm age, at its height.
+	Ciepła epoka w pełni.
+The cold is easing: a warm age is on its way.
+	Zimno ustępuje: zbliża się ciepła epoka.
+A warm age is coming on.
+	Nadchodzi ciepła epoka.
+A cold age, at its height.
+	Zimna epoka w pełni.
+The heat is easing: a cold age is on its way.
+	Upał ustępuje: zbliża się zimna epoka.
+A cold age is coming on.
+	Nadchodzi zimna epoka.
+A warm age is passing.
+	Ciepła epoka mija.
+A cold age is passing.
+	Zimna epoka mija.
+Mild times.
+	Łagodne czasy.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Stworzenie robi coś, bo wierzy, że to przynosi coś dobrego.
 It worked once. Surely it will work again.
 	Raz zadziałało. Na pewno zadziała znowu.
+Fire and Ice
+	Ogień i lód
+The world has lived through a warm age and a cold one.
+	Świat przetrwał ciepłą epokę i zimną epokę.
+Fit for the Times
+	Z duchem czasu
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	Przez pokolenia populacja dostosowuje się do obecnego klimatu bardziej, niż wyjaśniałby to przypadek.
 A Moment's Peace
 	Chwila spokoju
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	nie ma drogi na dół
 no way on
 	nie ma dalszej drogi
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Ulubiona temperatura
+Seasonal rhythm
+	Rytm sezonowy
+Ageing
+	Starzenie
+Young brain
+	Młody mózg
+Resilience
+	Odporność
+likes the cold
+	lubi zimno
+little changed by the seasons
+	pory roku mało je zmieniają
+ages early
+	wcześnie się starzeje
+less grown
+	mniej rozwinięty
+likes the heat
+	lubi upał
+much changed by the seasons
+	pory roku mocno je zmieniają
+ages late
+	późno się starzeje
+more grown
+	bardziej rozwinięty
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Kreator ras
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	zimno
+it cool
+	chłód
+it neither hot nor cold
+	umiarkowaną temperaturę
+it warm
+	ciepło
+the heat
+	upał
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Tam, gdzie żyje, jest mu trochę za ciepło, więc nieco więcej parzeń kończy się bez jajka.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Tam, gdzie żyje, jest mu trochę za zimno, więc nieco więcej parzeń kończy się bez jajka.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Tam, gdzie żyje, jest mu za gorąco, więc wiele parzeń kończy się bez jajka.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Tam, gdzie żyje, jest mu za zimno, więc wiele parzeń kończy się bez jajka.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Rozmiar
 Seasons
 	Pory roku
-little changed by the seasons
-	pory roku mało je zmieniają
-much changed by the seasons
-	pory roku mocno je zmieniają
-Ageing
-	Starzenie
+Warmth
+	Ciepło
+fond of the cold
+	lubiące zimno
+fond of the heat
+	lubiące upał
 Brain at birth
 	Mózg przy wykluciu
-less grown
-	mniej rozwinięty
-more grown
-	bardziej rozwinięty
 Brain's resilience
 	Odporność mózgu
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	zmieniane przez pory roku
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Jak bardzo zmieniają je pory roku: więcej jedzą przed zimą, więcej śpią zimą.
+The cold
+	Zimno
+The heat
+	Gorąco
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Jaką temperaturę lubią. Później czują gorąco, a wcześniej zimno, albo odwrotnie, i mają najwięcej młodych tam, gdzie temperatura im odpowiada.
 Their life, in hours of play
 	Ich życie, w godzinach gry
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Późno
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Jak szybko się starzeją w porównaniu z innymi o tej samej długości życia: do jednej dwunastej wcześniej lub później. Długość życia na stronie Charakter zmienia znacznie więcej.
-Young brain
-	Młody mózg
 Grown
 	Rozwinięty
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Jak rozwinięty mają mózg po wykluciu. Rośnie dalej, gdy się uczą i bawią.
-Resilience
-	Odporność
 How well their brain stands up to illness, injury, and old age.
 	Jak dobrze ich mózg znosi choroby, urazy i starość.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Żeby usunąć miejsce: Kamera > Usuń ulubione miejsce.
 {1} toolbar: drag to move it
 	{1}: pasek narzędzi, przeciągnij, żeby go przesunąć
+Previous
+	Poprzednie
+Previous Creature: select the previous creature in the world
+	Poprzednie stworzenie: wybierz poprzednie stworzenie w świecie
 Next
 	Następne
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Podążaj za wybranym stworzeniem
 Select the next creature
 	Wybierz następne stworzenie
+Select the previous creature
+	Wybierz poprzednie stworzenie
 Halo over the selected creature
 	Aureola nad wybranym stworzeniem
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Pogoda teraz
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Obecna pogoda; wybierz inną, żeby mieć ją od razu. Każda trwa około dnia,\npotem następną wybiera pora roku.
+The climate changes over the years
+	Klimat zmienia się z latami
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	Zaznaczone: w Albii bywają ciepłe i zimne epoki, każda trwa latami, a między nimi są łagodne czasy.\nStworzenia dziedziczą upodobanie do ciepła lub zimna, a te, którym epoka odpowiada, mają więcej młodych,\nwięc z pokoleniami populacja może się zmienić. Nikt od tego nie umiera.\nDla tego świata. Zobacz Pomoc > Klimat i stronę „Pokolenia” w Zestawie ekologa.
+Climate now
+	Klimat teraz
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Obecna epoka; wybierz inną, żeby się zaczęła. Pełną siłę osiąga po roku.
 Lightning has strange effects
 	Pioruny mają dziwne skutki
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Jajka stworzeń: do wyklucia (lista Wylęgarni): {1}, jajka grendeli i ettinów od świata: {2}, puste skorupki: {3}.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Jajka stworzeń: do wyklucia (lista Wylęgarni): {1}, jajka grendeli i ettinów od świata: {2}, puste skorupki: {3}.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Wszystko inne w świecie, według rodzajów znanych stworzeniom (kliknij, żeby przeanalizować):
 To eat
 	Do jedzenia
+Things in the world
+	Rzeczy w świecie
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Wszystko inne w świecie, według rodzajów znanych stworzeniom (kliknij, żeby przeanalizować):
 Number
 	Liczba
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	i {1} inna rzecz (sceneria i części maszyn)
 and {1#} other things (scenery and parts of machines)
 	i inne rzeczy: {1} (sceneria i części maszyn)
+Where the food is
+	Gdzie jest jedzenie
 Food to eat: {1#}. Where it is, west to east:
 	Jedzenie: {1}. Gdzie jest, od zachodu na wschód:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Daje: {1}.
 What comes from it
 	Co z niego pochodzi
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	W Albii bywają ciepłe i zimne epoki, każda trwa latami, a między nimi są łagodne czasy.\nW pełni epoki powietrze jest cieplejsze lub zimniejsze o około {1} {1?stopień|stopnie|stopni}. Zobacz Pomoc > Klimat.
+The trait shown. A star: it has gone further than chance alone would explain.
+	Pokazana cecha. Gwiazdka: zaszła dalej, niż wyjaśniałby to sam przypadek.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Zapis dopiero się zaczął. W każdej części doby trafia tu średnia każdej dziedzicznej cechy wśród żyjących stworzeń. Zajrzyj za dzień lub dwa.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nŻyjące stworzenia: {2}\nŚrednia: {3} (u założycieli: {4})\nSam przypadek mógłby dać od {5} do {6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nŻyjące stworzenia: {2}\nŚrednia: {3} (u założycieli: {4})\nSam przypadek mógłby dać od {5} do {6}.
+It has gone further than that.
+	Średnia wyszła poza ten zakres.
+It is within that.
+	Średnia mieści się w tym zakresie.
+The climate: {1} degrees warmer.
+	Klimat: o {1} {1?stopień|stopnie|stopni} cieplej.
+The climate: {1} degrees colder.
+	Klimat: o {1} {1?stopień|stopnie|stopni} zimniej.
+The average among the living
+	Średnia wśród żyjących
+Where chance alone would keep it
+	Zakres czystego przypadku
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Cecha zaszła dalej, niż wyjaśniałby to sam przypadek: stworzenia, które mają jej więcej lub mniej, zostawiły więcej młodych. Przy tylu cechach któraś może jednak od czasu do czasu zajść tak daleko zwykłym trafem.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	W zakresie czystego przypadku: w małej populacji każda cecha trochę się waha i nic za tym nie stoi.
 No world is loaded.
 	Nie wczytano żadnego świata.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	=
 Census
 	Spis
+Generations
+	Pokolenia
 Analyse
 	Analiza
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Kłopoty z sierścią
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	To przez sierść. Przechodzi i nigdy nie zabija. Strona Ciało mówi, co daje każda sierść.
+The climate and their genes
+	Klimat i geny
+The climate
+	Klimat
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Upodobanie do ciepła lub zimna jest zapisane w genach. Nie szkodzi w żaden inny sposób, a kłopot mija, gdy stworzenie przeniesie się tam, gdzie temperatura mu odpowiada.
 Body temperature
 	Temperatura ciała
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Nosi w ukryciu: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Jedna kopia słabości nie szkodzi. Ma ją niemowlę z kopią od obojga rodziców.\nKrewni często noszą te same; niespokrewnieni rzadko.
+They like {1}: air at about {2} suits them best.
+	Lubi {1}: najbardziej odpowiada mu powietrze o temperaturze około {2}.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	Zapisane w genach, po obojgu rodzicach. Dobrze mu od {1} do {2}.\nKto lubi upał, wcześniej czuje zimno, i odwrotnie.
+Lately they have lived in air at about {1}.
+	Ostatnio żyje w powietrzu o temperaturze około {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Im bliżej temu do tego, co mu odpowiada, tym częściej z parzenia jest jajko: teraz {1} tam, gdzie w najlepszych warunkach byłoby 10.\nCzas pod wodą się nie liczy.
 Nursing
 	Karmienie
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	„{1}”: coś (w nauce, {2}%)
 "{1}": {2} (learning, {3#}%)
 	„{1}”: {2} (w nauce, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	Znane słowa ({1})
 Imprinted on the hand
 	Wdrukowanie: ręka
@@ -13837,8 +13979,6 @@ Opens it
 	Otwiera
 Tell me more
 	Powiedz mi więcej
-Previous
-	Poprzednie
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Także w Plik > Ustawienia > Ekran. Pomoc > Porada dnia pokazuje ją w każdej chwili.
 

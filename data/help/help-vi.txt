@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Di chuyển khung nhìn:** con lăn, các phím mũi tên, nút giữa hoặc thanh cuộn.
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**Thu phóng:** Ctrl cùng con lăn, chụm ngón tay, danh sách Thu phóng trên thanh “Yêu thích”, hoặc menu Xem; từ 25% đến 300%.
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**Tiếp:** nút Tiếp trên thanh công cụ chọn sinh vật kế tiếp và đến chỗ nó. Menu Sinh vật liệt kê mọi sinh vật đang sống theo tên.
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**Trước và Tiếp:** hai nút đầu tiên trên thanh công cụ chọn sinh vật liền trước hoặc kế tiếp và đến chỗ nó. Menu Sinh vật liệt kê mọi sinh vật đang sống theo tên.
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**Bám theo:** nút Bám theo trên thanh công cụ (Camera > Bám theo norn) giữ sinh vật đang chọn trong khung nhìn. Chọn sinh vật khác, bằng cách nào cũng được, thì khung nhìn chuyển sang theo con đó. Tự di chuyển khung nhìn sẽ dừng việc bám theo. Khung nhìn đứng yên khi sinh vật đi lại bên trong và chỉ dịch chuyển khi nó đến gần mép, nhờ vậy phần còn lại của thế giới vẫn dễ với tới; nếu muốn luôn giữ sinh vật ở giữa, hãy chọn trong Tệp > Tùy chọn > Hiển thị. Khi bạn dùng bàn tay bế sinh vật, khung nhìn chờ, rồi bám theo tiếp khi bạn đặt nó xuống.
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	Có bốn thanh công cụ, và thanh thứ năm, Đặc biệt, xuất hiện khi thế giới có thứ để đặt lên đó. Kéo phần tay nắm ở đầu trái để di chuyển một thanh; Xem > Thanh công cụ để hiện hoặc ẩn từng thanh; Tệp > Tùy chọn > Hiển thị để thêm nhãn chữ dưới hình. Một nút sáng lên khi thứ nó mở hoặc bật đang bật: kit đang mở, vầng sáng, việc bám theo, và nút Phát hoặc Tạm dừng tùy theo trạng thái của thế giới.
 Standard
 	Chuẩn
-**Next:** select the next creature.
-	**Tiếp:** chọn sinh vật kế tiếp.
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**Trước** và **Tiếp:** chọn sinh vật liền trước hoặc kế tiếp và đến chỗ nó.
 **Eye View:** the [[Creature's View]].
 	**Góc nhìn:** [[Creature's View]].
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	Em bé nở từ trứng bị sét đánh có thể khác thường, và cây bị sét đánh có thể ra quả.
 
+# The climate
+The climate
+	Khí hậu
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	Khí hậu của Albia thay đổi chậm rãi, qua nhiều năm. Thời kỳ ôn hòa nhường chỗ cho một **thời kỳ ấm** hoặc một **thời kỳ lạnh**, rồi lại trở về thời kỳ ôn hòa.
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**Thời kỳ ôn hòa** kéo dài một hai năm, còn thời kỳ ấm hoặc lạnh kéo dài ba đến năm năm. Nó đến dần trong khoảng một năm. (Một năm là tám giờ chơi ở tốc độ thường.)
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**Lúc đỉnh điểm,** các phòng có thể ấm hơn hoặc lạnh hơn thời kỳ ôn hòa tới 7 hoặc 8 độ C (13 hoặc 14 độ F). Các nhà vòm sinh quyển giữ độ ấm riêng.
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**Thời tiết cũng nghiêng theo.** Thời kỳ ấm có nhiều đợt nắng nóng hơn, cả vào mùa xuân và mùa thu, và ít tuyết hơn. Thời kỳ lạnh có nhiều tuyết hơn, không chỉ vào mùa đông, và ít đợt nắng nóng hơn.
+How warm creatures like it
+	Sinh vật ưa ấm đến mức nào
+Every creature inherits, from both parents, how warm they like it.
+	Mỗi sinh vật thừa hưởng từ cả cha lẫn mẹ mức ấm mà nó ưa.
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**Thế nào là dễ chịu:** con ưa nóng thì lâu thấy nóng hơn và mau thấy lạnh hơn. Con ưa lạnh thì ngược lại. Không con nào chịu giỏi cả hai.
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**Có bao nhiêu con:** không khí nơi nó sống gần đây càng hợp với nó thì càng nhiều lần giao phối ra trứng. Ở nơi hoàn toàn không hợp, số đó chỉ còn khoảng một nửa. Không con nào ngã bệnh hay chết vì điều này. Thời gian ở dưới nước không tính.
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	Vì vậy, trong một thời kỳ ấm dài, những con ưa nóng thường để lại nhiều con hơn, và sau vài thế hệ, số con như vậy có thể tăng lên. Mà cũng có thể không: một quần thể nhỏ còn thay đổi do ngẫu nhiên, và sinh vật có thể chuyển đến nơi hợp với mình. Không có gì được sắp đặt trước. Xem sinh vật của bạn ra sao ở trang Các thế hệ của [[Ecology Kit]].
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	Trang Cơ thể của [[Health Kit]] cho biết độ ấm nào hợp với sinh vật, và không khí nơi nó sống gần đây. Trong [[Breed Builder]], đó là mục **Độ ấm**, ở trang Bản tính.
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	Nếu không muốn có những điều này, bỏ dấu **Khí hậu đổi thay theo năm tháng** (Tệp > Tùy chọn > Thế giới, mục Thời tiết; mỗi thế giới giữ lựa chọn riêng). Muốn một thời kỳ bắt đầu ngay, chọn nó ở mục **Khí hậu hiện tại** cũng tại đó.
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	Ánh sáng, độ ấm, khí và đất
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	Albia là bản đồ gồm các phòng, nối nhau qua các lối cửa, và mỗi phòng có điều kiện riêng. Những điều kiện đó rất quan trọng:
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**Ánh sáng:** bóng tối làm sinh vật buồn ngủ, và mầm bệnh sống trong đó.
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**Nhiệt độ:** lan ra từ lửa, núi lửa và máy sưởi. Sinh vật biết lạnh và nóng, và mùa đông thì túm tụm cho ấm.
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**Nhiệt độ:** lan ra từ lửa, núi lửa và máy sưởi, và thay đổi theo [[The climate]]. Sinh vật biết lạnh và nóng, mỗi con một mức riêng, và mùa đông thì túm tụm cho ấm.
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**Áp suất không khí và gió:** xem [[Time, seasons, and weather]].
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**Thu nhỏ** kit bằng nút gạch ngang ở bên phải thanh tiêu đề: kit biến thành một nút trên thanh trạng thái. Dấu chéo thì đóng kit.
 **Where they were:** kits open next time where you left them.
 	**Vị trí cũ:** lần sau, các kit mở ra đúng chỗ bạn để chúng.
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**Gấp một mục lại:** nhấp vào tiêu đề của nó, loại có mũi tên nhỏ, và nhấp lần nữa để mở ra. Zeetures nhớ những mục nào đang gấp, ở mọi thế giới và qua các lần khởi động. Tệp > Tùy chọn cũng gấp được theo cách đó.
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**Trang dài thì cuộn được:** lăn chuột khi con trỏ ở trên trang, hoặc dùng thanh cuộn ở bên phải.
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**Rê chuột:** gần như mọi thứ trong kit đều tự giải thích khi con trỏ dừng trên đó.
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**Thẻ bệnh,** dưới mỗi bệnh: triệu chứng và chất do mầm bệnh tạo ra gây nên triệu chứng đó (ho, do Histamine B), kháng nguyên của mầm bệnh và kháng thể chống lại nó (Kháng nguyên 5, bị Kháng thể 5 chống lại), khi nào bệnh hết, và điều gì giúp mau khỏi. Thông tin được đọc từ gen của chính sinh vật, nên đúng với mọi giống. Thẻ không nêu tên cách chữa: trang Bác sĩ và trang Phân tích của [[Ecology Kit]] cho biết mỗi thứ cung cấp gì, phần còn lại bạn tự suy ra. Để con trỏ trên thẻ để biết [[Science Kit]] liệt kê từng chất ở đâu.
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**Bệnh di truyền:** chỉ hiện khi một điểm yếu di truyền đang gây hại: điểm yếu nào, nó đang làm gì, và lần gần nhất là khi nào, chẳng hạn một cú ngã làm nó đau hơn, hay một bệnh mà lẽ ra nó chống đỡ được. Xem [[Breeding and eggs]], mục Giao phối cận huyết.
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**Khí hậu và gen của nó:** chỉ hiện khi không khí nơi nó sống quá ấm hoặc quá lạnh đối với nó, khiến ít lần giao phối ra trứng hơn. Điều này không gây hại gì khác. Xem [[The climate]].
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**Loại:** với grendel hoặc ettin, nó thuộc loại nào (grendel phệ, xương xẩu, cáu kỉnh, hoặc ettin); để con trỏ trên đó để biết tính nết của nó và hiện giờ nó có sinh sản được không. Chỉ hiện khi [[Grendel and ettin personalities]] đang bật.
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**Màu sắc:** các biến thể màu do gen đem lại, và những biến thể nó mang ngầm; tiếp đến là **sắc màu**, cách gen sắc tố của chính nó nhuộm màu cho nó, kèm sắc màu của cha mẹ đang có trong thế giới. Hai ô vuông cho thấy một bộ lông nâu cam trơn khi chưa có sắc màu và khi đã có. Để con trỏ trên dòng này để xem lượng của các gen.
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**Sức khỏe di truyền:** những điểm yếu bẩm sinh, những điểm yếu nó mang ngầm, và có bao nhiêu gen sức sống có hai bản giống nhau. Xem [[Breeding and eggs]], mục Giao phối cận huyết.
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**Độ ấm:** nó ưa ấm đến mức nào, không khí hợp với nó nhất, và không khí nơi nó sống gần đây. Xem [[The climate]].
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**Nét riêng:** những nét nó đang thể hiện và mỗi nét từ đâu mà có, cùng các nét nó mang ngầm. Để con trỏ trên một nét để biết nó được truyền lại thế nào. Xem [[Quirks]].
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**Đồ ăn ở đâu,** từ tây sang đông. Màu đỏ đánh dấu khu vực của thế giới chỉ còn hai thứ ăn được hoặc ít hơn.
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**Nhấp vào một loại** (ví dụ Quả) để xem các vật thể loại đó, mỗi thứ kèm hình và số lượng, rồi nhấp vào một thứ để phân tích.
+Generations
+	Các thế hệ
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	Các đặc tính di truyền của sinh vật thay đổi ra sao qua từng thế hệ. Chọn một đặc tính, chẳng hạn độ ấm ưa thích, một đặc tính của tính khí, hoặc một gen của tâm trí.
+**The bright line** is the average among the living, noted once in every part of a day.
+	**Đường sáng** là trung bình của những con đang sống, được ghi một lần vào mỗi buổi trong ngày.
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**Dải nhạt** là khoảng mà riêng sự ngẫu nhiên giữ đặc tính lại. Ở một quần thể nhỏ, đặc tính nào cũng dao động đôi chút mà không có nguyên do gì. Để biết dao động đến đâu, những gen giả định không có tác dụng gì được truyền xuống theo chính cây gia phả của các sinh vật của bạn, và dải này rộng bằng mức các gen đó đi lệch.
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**Ngoài dải này,** có lẽ có nguyên do nào đó: những con có đặc tính này mạnh hơn, hoặc yếu hơn, đã để lại nhiều con hơn. Trong danh sách, dấu sao đánh dấu đặc tính như vậy. Riêng sự ngẫu nhiên chỉ đưa một đặc tính đi xa đến thế khoảng một trong một trăm lần, nên với nhiều đặc tính thế này, thỉnh thoảng có một cái chỉ là tình cờ.
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**Dải bên dưới** cho biết khí hậu: đỏ là thời kỳ ấm, xanh dương là thời kỳ lạnh. Xem [[The climate]].
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	Để con trỏ lên biểu đồ để xem số liệu ở bất kỳ thời điểm nào. Việc ghi chép bắt đầu khi thế giới được chơi lần đầu với phiên bản này, và được lưu cùng thế giới.
 Analyse
 	Phân tích
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

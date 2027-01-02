@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Μετακίνηση προβολής:** με τη ροδέλα, τα βελάκια, το μεσαίο κουμπί ή τις γραμμές κύλισης.
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**Ζουμ:** με Ctrl και ροδέλα, με τσίμπημα, με τη λίστα «Ζουμ» στη γραμμή εργαλείων των αγαπημένων ή με το μενού «Προβολή». Από 25% έως 300%.
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**Επόμενο:** το κουμπί «Επόμενο» στη γραμμή εργαλείων επιλέγει το επόμενο πλάσμα και σε πάει σε αυτό. Το μενού «Πλάσματα» έχει όλα τα ζωντανά πλάσματα με το όνομά τους.
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**Προηγούμενο και Επόμενο:** τα δύο πρώτα κουμπιά στη γραμμή εργαλείων επιλέγουν το προηγούμενο ή το επόμενο πλάσμα και σε πάνε σε αυτό. Το μενού «Πλάσματα» έχει όλα τα ζωντανά πλάσματα με το όνομά τους.
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**Παρακολούθηση:** το «Παρακολούθηση» στη γραμμή εργαλείων (Κάμερα > Παρακολούθηση νορν) κρατάει το επιλεγμένο πλάσμα στην προβολή. Αν διαλέξεις άλλο πλάσμα, με όποιον τρόπο κι αν το κάνεις, η προβολή ακολουθεί εκείνο. Αν μετακινήσεις την προβολή με δική σου κίνηση, η παρακολούθηση σταματάει. Η προβολή μένει ακίνητη όσο το πλάσμα κινείται μέσα της και προχωράει μόνο όταν αυτό πλησιάζει σε μια άκρη, ώστε ο υπόλοιπος κόσμος να είναι εύκολα προσβάσιμος. Αν προτιμάς να μένει το πλάσμα στο κέντρο, το διαλέγεις στο Αρχείο > Προτιμήσεις > Οθόνη. Όσο κουβαλάς το πλάσμα με το χέρι, η προβολή περιμένει, και το ακολουθεί ξανά μόλις το αφήσεις κάτω.
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	Υπάρχουν τέσσερις γραμμές εργαλείων, και μια πέμπτη, τα «Ειδικά», όταν ο κόσμος αποκτήσει κάτι να βάλει σε αυτήν. Σύρε μια γραμμή από τη λαβή στην αριστερή της άκρη για να τη μετακινήσεις. Το Προβολή > Γραμμές εργαλείων εμφανίζει ή κρύβει την καθεμία και το Αρχείο > Προτιμήσεις > Οθόνη βάζει ετικέτες κειμένου κάτω από τις εικόνες. Ένα κουμπί είναι φωτισμένο όσο αυτό που ανοίγει ή ενεργοποιεί είναι ενεργό: ένα ανοιχτό κιτ, το φωτοστέφανο, η παρακολούθηση και όποιο από τα «Έναρξη» και «Παύση» ισχύει για τον κόσμο.
 Standard
 	Βασικά
-**Next:** select the next creature.
-	**Επόμενο:** επιλέγει το επόμενο πλάσμα.
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**Προηγούμενο** και **Επόμενο:** επιλέγουν το προηγούμενο ή το επόμενο πλάσμα και σε πάνε σε αυτό.
 **Eye View:** the [[Creature's View]].
 	**Οπτική:** η [[Creature's View]].
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	Το μωρό από ένα αυγό που το χτύπησε κεραυνός μπορεί να βγει αλλαγμένο, και ένα φυτό που το χτύπησε μπορεί να καρπίσει.
 
+# The climate
+The climate
+	Το κλίμα
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	Το κλίμα της Albia αλλάζει αργά, μέσα στα χρόνια. Τα ήπια χρόνια δίνουν τη θέση τους σε μια **θερμή περίοδο** ή μια **ψυχρή περίοδο**, και αυτές πάλι σε ήπια χρόνια.
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**Τα ήπια χρόνια** κρατούν ένα ή δύο έτη, και μια θερμή ή ψυχρή περίοδος τρία ως πέντε. Χρειάζεται περίπου έναν χρόνο για να έρθει. (Ένας χρόνος είναι οκτώ ώρες παιχνιδιού σε κανονική ταχύτητα.)
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**Στο αποκορύφωμά της** οι χώροι είναι ως και 7 ή 8 βαθμούς Κελσίου (13 ή 14 Φαρενάιτ) πιο ζεστοί ή πιο κρύοι από ό,τι στα ήπια χρόνια. Οι βιοθόλοι κρατούν τη δική τους θερμοκρασία.
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**Και ο καιρός γέρνει προς τα εκεί.** Μια θερμή περίοδος έχει περισσότερους καύσωνες, και την άνοιξη και το φθινόπωρο, και λιγότερο χιόνι. Μια ψυχρή περίοδος έχει περισσότερο χιόνι, και όχι μόνο τον χειμώνα, και λιγότερους καύσωνες.
+How warm creatures like it
+	Πόση ζέστη αρέσει στα πλάσματα
+Every creature inherits, from both parents, how warm they like it.
+	Κάθε πλάσμα κληρονομεί, και από τους δύο γονείς, το πόση ζέστη του αρέσει.
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**Τι του φαίνεται άνετο:** όποιο αγαπάει τη ζέστη τη νιώθει αργότερα και νιώθει το κρύο νωρίτερα. Με όποιο αγαπάει το κρύο γίνεται το αντίστροφο. Κανένα δεν αντέχει και τα δύο.
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**Πόσα μικρά κάνουν:** όσο καλύτερα ταιριάζει σε ένα πλάσμα ο αέρας όπου ζει τελευταία, τόσο περισσότερα ζευγαρώματά του δίνουν αυγό. Εκεί που δεν του ταιριάζει καθόλου, είναι περίπου τα μισά. Κανένα δεν αρρωσταίνει ούτε πεθαίνει από αυτό. Ο χρόνος κάτω από το νερό δεν μετράει.
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	Έτσι, σε μια μακρά θερμή περίοδο, όσα αγαπούν τη ζέστη συνήθως αφήνουν περισσότερα μικρά, και ύστερα από μερικές γενιές μπορεί να έχουν γίνει περισσότερα. Μπορεί και όχι: ένας μικρός πληθυσμός αλλάζει και από τύχη, και τα πλάσματα μπορεί απλώς να πάνε εκεί που τους ταιριάζει. Τίποτα από αυτά δεν είναι στημένο. Δες πώς πάνε τα δικά σου στη σελίδα «Γενιές» στο [[Ecology Kit]].
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	Η σελίδα «Σώμα» στο [[Health Kit]] δείχνει ποια θερμοκρασία ταιριάζει σε ένα πλάσμα και σε τι αέρα ζει τελευταία. Στο [[Breed Builder]] είναι η **Ζεστασιά**, στη σελίδα «Χαρακτήρας».
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	Αν δεν θέλεις τίποτα από αυτά, αποεπίλεξε το **Το κλίμα αλλάζει με τα χρόνια** (Αρχείο > Προτιμήσεις > Κόσμος, κάτω από το «Καιρός», και κάθε κόσμος κρατάει τη δική του επιλογή). Για να αρχίσει μια περίοδος τώρα, διάλεξέ την εκεί, στο **Το κλίμα τώρα**.
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	Φως, ζέστη, αέρας και έδαφος
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	Η Albia είναι ένας χάρτης από χώρους, ενωμένους με ανοίγματα, και ο καθένας έχει τις δικές του συνθήκες. Αυτές μετράνε:
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**Φως:** το σκοτάδι φέρνει νύστα στα πλάσματα, και τα μικρόβια ζουν μέσα σε αυτό.
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**Θερμοκρασία:** απλώνεται από φωτιές, το ηφαίστειο και θερμάστρες. Τα πλάσματα νιώθουν το κρύο και τη ζέστη, και τον χειμώνα στριμώχνονται για να ζεσταθούν.
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**Θερμοκρασία:** απλώνεται από φωτιές, το ηφαίστειο και θερμάστρες, και αλλάζει μαζί με [[The climate|το κλίμα]]. Τα πλάσματα νιώθουν το κρύο και τη ζέστη, το καθένα στο δικό του μέτρο, και τον χειμώνα στριμώχνονται για να ζεσταθούν.
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**Πίεση του αέρα και άνεμος:** δες [[Time, seasons, and weather]].
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**Ελαχιστοποίηση** ενός κιτ γίνεται με τη γραμμούλα στα δεξιά της γραμμής τίτλου του: γίνεται κουμπί στη γραμμή κατάστασης. Το «X» το κλείνει.
 **Where they were:** kits open next time where you left them.
 	**Πού ήταν:** την επόμενη φορά τα κιτ ανοίγουν εκεί όπου τα άφησες.
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**Δίπλωσε μια ενότητα:** κάνε κλικ στην επικεφαλίδα της, αυτή με το μικρό βέλος, και ξανά κλικ για να ανοίξει. Το Zeetures θυμάται ποιες είναι διπλωμένες, σε κάθε κόσμο και από τη μία εκκίνηση στην άλλη. Οι ενότητες στο Αρχείο > Προτιμήσεις διπλώνουν με τον ίδιο τρόπο.
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**Οι ψηλές σελίδες έχουν κύλιση:** χρησιμοποίησε τη ροδέλα του ποντικιού πάνω τους ή την μπάρα στα δεξιά τους.
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**Πέρασμα του δείκτη:** σχεδόν τα πάντα σε ένα κιτ εξηγούνται όταν ο δείκτης σταθεί πάνω τους.
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**Η κάρτα της ασθένειας,** κάτω από κάθε ασθένεια: το σύμπτωμά της και η χημική ουσία που φτιάχνουν τα μικρόβια και το προκαλεί (βήχας, από την Ισταμίνη B), το αντιγόνο του μικροβίου και το αντίσωμα που το πολεμάει (Αντιγόνο 5, που το πολεμάει το Αντίσωμα 5), πότε θα περάσει και τι επιταχύνει την ανάρρωση. Διαβάζεται από τα γονίδια του ίδιου του πλάσματος, έτσι ισχύει για κάθε φυλή. Δεν κατονομάζει θεραπεία: η σελίδα «Γιατρός» και η σελίδα «Ανάλυση» του [[Ecology Kit|Κιτ οικολογίας]] δείχνουν τι δίνει το καθετί, και τα υπόλοιπα θα τα βρεις εσύ. Άφησε τον δείκτη πάνω στην κάρτα για να δεις πού αναφέρει το [[Science Kit|Κιτ επιστήμης]] κάθε χημική ουσία.
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**Κληρονομικά προβλήματα:** εμφανίζεται μόνο όσο μια κληρονομική αδυναμία κάνει ζημιά: ποια, τι κάνει και πότε το έκανε τελευταία φορά, όπως μια πτώση που το πόνεσε περισσότερο ή μια ασθένεια που ίσως θα είχε αποκρούσει. Δες [[Breeding and eggs]], Αιμομιξία.
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**Το κλίμα και τα γονίδιά του:** εμφανίζεται μόνο όσο ο αέρας εκεί που ζει είναι πολύ ζεστός ή πολύ κρύος γι' αυτό, και έτσι λιγότερα ζευγαρώματά του δίνουν αυγό. Δεν κάνει άλλο κακό. Δες [[The climate]].
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**Το είδος του:** για ένα γκρέντελ ή ένα έτιν, ποιο είδος είναι (στρουμπουλό, κοκαλιάρικο, κατσούφικο ή έτιν). Άφησε τον δείκτη πάνω του για τους τρόπους συμπεριφοράς του και για το αν είναι τώρα γόνιμο. Εμφανίζεται όσο οι [[Grendel and ettin personalities|Προσωπικότητες γκρέντελ και έτιν]] είναι ενεργές.
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**Χρώμα:** οι χρωματικές παραλλαγές που του δίνουν τα γονίδιά του και όσες φέρει αθέατες. Έπειτα η **απόχρωσή** του, δηλαδή πώς το χρωματίζουν τα δικά του γονίδια χρωστικής, μαζί με τις αποχρώσεις των γονέων του που βρίσκονται στον κόσμο. Τα δύο τετραγωνάκια δείχνουν ένα απλό πορτοκαλοκαφέ τρίχωμα χωρίς την απόχρωση και με αυτήν. Άφησε τον δείκτη πάνω στη γραμμή για τις ποσότητες των γονιδίων.
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**Κληρονομική υγεία:** οι αδυναμίες με τις οποίες γεννήθηκε, όσες φέρει αθέατες και πόσα από τα γονίδια σφρίγους του έχουν ίδια αντίγραφα. Δες [[Breeding and eggs]], Αιμομιξία.
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**Ζεστασιά:** πόση ζέστη του αρέσει, ο αέρας που του ταιριάζει καλύτερα και ο αέρας όπου ζει τελευταία. Δες [[The climate]].
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**Παραξενιές:** όσες δείχνει και από πού προήλθε η καθεμία, και όσες φέρει αθέατες. Άφησε τον δείκτη πάνω σε μία για να δεις πώς κληροδοτείται. Δες [[Quirks]].
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**Πού βρίσκεται το φαγητό,** από τη δύση ως την ανατολή. Το κόκκινο δείχνει ένα μέρος του κόσμου με δύο ή λιγότερα πράγματα για φαγητό.
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**Κάνε κλικ σε ένα είδος** (π.χ. τα φρούτα) για να δεις τα αντικείμενά του, το καθένα με την εικόνα του και το πόσα υπάρχουν, και κάνε κλικ σε ένα για να το αναλύσεις.
+Generations
+	Γενιές
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	Πώς αλλάζουν τα κληρονομικά γνωρίσματα των πλασμάτων όσο περνούν οι γενιές. Διάλεξε ένα γνώρισμα, όπως το πόση ζέστη τους αρέσει, ένα γνώρισμα της ιδιοσυγκρασίας ή ένα γονίδιο του νου.
+**The bright line** is the average among the living, noted once in every part of a day.
+	**Η φωτεινή γραμμή** είναι ο μέσος όρος στα ζωντανά πλάσματα, που σημειώνεται μία φορά σε κάθε μέρος της ημέρας.
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**Η αχνή ζώνη** δείχνει πού θα τον κρατούσε μόνη της η τύχη. Σε έναν μικρό πληθυσμό κάθε γνώρισμα πηγαινοέρχεται λίγο, χωρίς να κρύβεται κάτι από πίσω. Για να βρεθεί πόσο, επινοημένα γονίδια που δεν κάνουν τίποτα περνούν από γενιά σε γενιά στο οικογενειακό δέντρο των δικών σου πλασμάτων, και η ζώνη φτάνει ως εκεί που ξεφεύγουν αυτά.
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**Έξω από τη ζώνη,** μάλλον κάτι επιδρά: όσα πλάσματα έχουν το γνώρισμα περισσότερο, ή λιγότερο, άφησαν πιο πολλά μικρά. Ένα αστέρι σημειώνει αυτό το γνώρισμα στη λίστα. Η τύχη μόνη της φέρνει ένα γνώρισμα τόσο μακριά περίπου μία φορά στις εκατό, έτσι, με τόσα που έχεις να δεις, κάποιο μπορεί πότε πότε να είναι απλή τύχη.
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**Η λωρίδα από κάτω** δείχνει το κλίμα: κόκκινο για θερμή περίοδο, μπλε για ψυχρή. Δες [[The climate]].
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	Άφησε τον δείκτη πάνω στο γράφημα για να δεις τους αριθμούς κάθε στιγμής. Η καταγραφή αρχίζει όταν ο κόσμος παίζεται για πρώτη φορά με αυτή την έκδοση και αποθηκεύεται μαζί του.
 Analyse
 	Ανάλυση
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Πάτα «Οδηγός» στο Εργαστήρι φυλών για σύντομα μαθήματα καθώς δουλεύεις, ένα βήμα τη φορά, με χρυσό δαχτυλίδι γύρω από αυτό που πρέπει να πατήσεις.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Είδες κάτι να πάει στραβά; Πάτα F9 για εγγραφή κλιπ και ξανά F9 για να σταματήσει: πηγαίνει στην επιφάνεια εργασίας, έτοιμο για αποστολή. Από το Βοήθεια > Εγγραφή κλιπ μπορείς επίσης να κρατάς συνεχώς τα τελευταία 30 δευτερόλεπτα.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Η Albia έχει θερμές και ψυχρές περιόδους, που κρατούν χρόνια. Τα πλάσματα κληρονομούν το πόση ζέστη τους αρέσει: δες αν τα δικά σου αλλάζουν, στη σελίδα «Γενιές» στο Κιτ οικολογίας.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} σε μια πόζα
 {1} {2} sometimes
 	{1} {2} μερικές φορές
+
+# src/openc2e/Climate.cpp
+Mild times
+	Ήπια χρόνια
+A warm age
+	Θερμή περίοδος
+A cold age
+	Ψυχρή περίοδος
+A warm age, at its height.
+	Θερμή περίοδος, στο αποκορύφωμά της.
+The cold is easing: a warm age is on its way.
+	Το κρύο υποχωρεί: έρχεται θερμή περίοδος.
+A warm age is coming on.
+	Μια θερμή περίοδος αρχίζει σιγά σιγά.
+A cold age, at its height.
+	Ψυχρή περίοδος, στο αποκορύφωμά της.
+The heat is easing: a cold age is on its way.
+	Η ζέστη υποχωρεί: έρχεται ψυχρή περίοδος.
+A cold age is coming on.
+	Μια ψυχρή περίοδος αρχίζει σιγά σιγά.
+A warm age is passing.
+	Μια θερμή περίοδος περνάει.
+A cold age is passing.
+	Μια ψυχρή περίοδος περνάει.
+Mild times.
+	Ήπια χρόνια.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Ένα πλάσμα κάνει κάτι επειδή πιστεύει ότι φέρνει κάτι καλό.
 It worked once. Surely it will work again.
 	Έπιασε μία φορά. Σίγουρα θα ξαναπιάσει.
+Fire and Ice
+	Φωτιά και πάγος
+The world has lived through a warm age and a cold one.
+	Ο κόσμος έζησε μια θερμή και μια ψυχρή περίοδο.
+Fit for the Times
+	Όπως το θέλουν οι καιροί
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	Με τις γενιές, ένας πληθυσμός φτάνει να ταιριάζει στο κλίμα της εποχής του, περισσότερο απ' όσο θα εξηγούσε η τύχη.
 A Moment's Peace
 	Μια στιγμή γαλήνης
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	δεν υπάρχει δρόμος προς το πάτωμα
 no way on
 	δεν υπάρχει δρόμος παραπέρα
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Ζεστασιά που τους αρέσει
+Seasonal rhythm
+	Εποχικός ρυθμός
+Ageing
+	Γήρανση
+Young brain
+	Νεαρός εγκέφαλος
+Resilience
+	Αντοχή
+likes the cold
+	του αρέσει το κρύο
+little changed by the seasons
+	λίγη αλλαγή με τις εποχές
+ages early
+	γερνάει νωρίς
+less grown
+	λιγότερο ώριμος
+likes the heat
+	του αρέσει η ζέστη
+much changed by the seasons
+	μεγάλη αλλαγή με τις εποχές
+ages late
+	γερνάει αργά
+more grown
+	πιο ώριμος
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Εργαστήρι φυλών
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	το κρύο
+it cool
+	η δροσιά
+it neither hot nor cold
+	η μέση λύση, ούτε κρύο ούτε ζέστη
+it warm
+	η ζεστασιά
+the heat
+	η ζέστη
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Εκεί που ζει κάνει λίγη παραπάνω ζέστη απ' όση του ταιριάζει, γι' αυτό μερικά ζευγαρώματά του παραπάνω δεν φέρνουν τίποτα.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Εκεί που ζει κάνει λίγο παραπάνω κρύο απ' όσο του ταιριάζει, γι' αυτό μερικά ζευγαρώματά του παραπάνω δεν φέρνουν τίποτα.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Εκεί που ζει κάνει υπερβολική ζέστη γι' αυτό, και έτσι πολλά από τα ζευγαρώματά του δεν φέρνουν τίποτα.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Εκεί που ζει κάνει υπερβολικό κρύο γι' αυτό, και έτσι πολλά από τα ζευγαρώματά του δεν φέρνουν τίποτα.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Μέγεθος
 Seasons
 	Εποχές
-little changed by the seasons
-	λίγη αλλαγή με τις εποχές
-much changed by the seasons
-	μεγάλη αλλαγή με τις εποχές
-Ageing
-	Γήρανση
+Warmth
+	Ζεστασιά
+fond of the cold
+	τους αρέσει το κρύο
+fond of the heat
+	τους αρέσει η ζέστη
 Brain at birth
 	Εγκέφαλος στη γέννηση
-less grown
-	λιγότερο ώριμος
-more grown
-	πιο ώριμος
 Brain's resilience
 	Αντοχή εγκεφάλου
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	αλλάζουν με τις εποχές
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Πόσο τα αλλάζουν οι εποχές: τρώνε περισσότερο πριν τον χειμώνα, κοιμούνται περισσότερο όσο κρατάει.
+The cold
+	Κρύο
+The heat
+	Ζέστη
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Πόση ζέστη τους αρέσει. Νιώθουν τη ζέστη αργότερα και το κρύο νωρίτερα, ή το αντίστροφο, και κάνουν τα περισσότερα μικρά εκεί που τους ταιριάζει.
 Their life, in hours of play
 	Η ζωή τους, σε ώρες παιχνιδιού
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Αργά
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Πόσο σύντομα γερνούν, σε σχέση με άλλα με την ίδια διάρκεια ζωής: ως ένα δωδέκατο νωρίτερα ή αργότερα. Η διάρκεια ζωής, στη σελίδα «Χαρακτήρας», αλλάζει πολύ περισσότερο.
-Young brain
-	Νεαρός εγκέφαλος
 Grown
 	Ώριμος
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Πόσο έχει μεγαλώσει ο εγκέφαλός τους όταν βγαίνουν από το αυγό. Συνεχίζει να μεγαλώνει όσο μαθαίνουν και παίζουν.
-Resilience
-	Αντοχή
 How well their brain stands up to illness, injury, and old age.
 	Πόσο καλά αντέχει ο εγκέφαλός τους σε ασθένεια, τραυματισμό και γεράματα.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Για να αφαιρέσεις μέρος: Κάμερα > Αφαίρεση αγαπημένου μέρους.
 {1} toolbar: drag to move it
 	Γραμμή εργαλείων {1}: σύρε για μετακίνηση
+Previous
+	Προηγούμενο
+Previous Creature: select the previous creature in the world
+	Προηγούμενο πλάσμα: επιλογή του προηγούμενου πλάσματος στον κόσμο
 Next
 	Επόμενο
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Παρακολούθηση του επιλεγμένου πλάσματος
 Select the next creature
 	Επιλογή του επόμενου πλάσματος
+Select the previous creature
+	Επιλογή του προηγούμενου πλάσματος
 Halo over the selected creature
 	Φωτοστέφανο στο επιλεγμένο πλάσμα
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Ο καιρός τώρα
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Ο καιρός τώρα. Διάλεξε άλλον για να τον έχεις αμέσως. Ο καθένας κρατάει περίπου μία μέρα,\nμετά η εποχή διαλέγει τον επόμενο.
+The climate changes over the years
+	Το κλίμα αλλάζει με τα χρόνια
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	Αν είναι επιλεγμένο, η Albia έχει θερμές και ψυχρές περιόδους, που κρατούν χρόνια η καθεμία, με ήπια χρόνια ανάμεσά τους.\nΤα πλάσματα κληρονομούν το πόση ζέστη τους αρέσει, και όσα ταιριάζουν στις συνθήκες κάνουν περισσότερα μικρά,\nέτσι ένας πληθυσμός μπορεί να αλλάξει με τις γενιές. Κανένα δεν πεθαίνει από αυτό.\nΓια αυτόν τον κόσμο. Δες Βοήθεια > Το κλίμα και τη σελίδα «Γενιές» στο Κιτ οικολογίας.
+Climate now
+	Το κλίμα τώρα
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Η τωρινή περίοδος. Διάλεξε άλλη για να αρχίσει. Θέλει έναν χρόνο για να έρθει πλήρως.
 Lightning has strange effects
 	Οι κεραυνοί έχουν παράξενες συνέπειες
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Αυγά πλασμάτων: {1} προς εκκόλαψη (λίστα στο Εκκολαπτήριο), {2} αυγά γκρέντελ και έτιν από τον ίδιο τον κόσμο, {3} άδειο τσόφλι.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Αυγά πλασμάτων: {1} προς εκκόλαψη (λίστα στο Εκκολαπτήριο), {2} αυγά γκρέντελ και έτιν από τον ίδιο τον κόσμο, {3} άδεια τσόφλια.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Όλα τα άλλα στον κόσμο, με τα είδη που ξέρουν τα πλάσματα (κάνε κλικ για ανάλυση):
 To eat
 	Φαγώσιμα
+Things in the world
+	Πράγματα στον κόσμο
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Όλα τα άλλα στον κόσμο, με τα είδη που ξέρουν τα πλάσματα (κάνε κλικ για ανάλυση):
 Number
 	Πλήθος
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	και {1} άλλο πράγμα (σκηνικό και μέρη μηχανών)
 and {1#} other things (scenery and parts of machines)
 	και {1} άλλα πράγματα (σκηνικό και μέρη μηχανών)
+Where the food is
+	Πού βρίσκεται το φαγητό
 Food to eat: {1#}. Where it is, west to east:
 	Φαγητό: {1}. Πού βρίσκεται, από δύση προς ανατολή:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Δίνει: {1}.
 What comes from it
 	Τι βγαίνει από αυτό
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Η Albia έχει θερμές και ψυχρές περιόδους, που κρατούν χρόνια η καθεμία, με ήπια χρόνια ανάμεσά τους.\nΣτο αποκορύφωμά τους ο αέρας είναι περίπου {1} βαθμούς πιο ζεστός ή πιο κρύος. Δες Βοήθεια > Το κλίμα.
+The trait shown. A star: it has gone further than chance alone would explain.
+	Το γνώρισμα που φαίνεται. Αστέρι: έχει φτάσει πιο μακριά απ' όσο θα εξηγούσε μόνη της η τύχη.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Η καταγραφή μόλις άρχισε. Σε κάθε μέρος της ημέρας σημειώνεται εδώ ο μέσος όρος κάθε κληρονομικού γνωρίσματος στα ζωντανά πλάσματα. Ξαναέλα σε μια δυο μέρες.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} ζωντανό πλάσμα\nΜέσος όρος: {3} (των ιδρυτών: {4})\nΗ τύχη μόνη της θα μπορούσε να τον είχε φέρει από {5} ως {6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} ζωντανά πλάσματα\nΜέσος όρος: {3} (των ιδρυτών: {4})\nΗ τύχη μόνη της θα μπορούσε να τον είχε φέρει από {5} ως {6}.
+It has gone further than that.
+	Έχει φτάσει πιο μακριά από αυτό.
+It is within that.
+	Είναι μέσα σε αυτά τα όρια.
+The climate: {1} degrees warmer.
+	Το κλίμα: {1} βαθμούς πιο ζεστό.
+The climate: {1} degrees colder.
+	Το κλίμα: {1} βαθμούς πιο κρύο.
+The average among the living
+	Ο μέσος όρος στα ζωντανά πλάσματα
+Where chance alone would keep it
+	Πού θα τον κρατούσε μόνη της η τύχη
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Έχει φτάσει πιο μακριά απ' όσο θα εξηγούσε μόνη της η τύχη: όσα πλάσματα το έχουν περισσότερο, ή λιγότερο, άφησαν πιο πολλά μικρά. Με τόσα γνωρίσματα, κάποιο μπορεί πότε πότε να ξεφύγει τόσο και από τύχη.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	Μέσα σε όσα θα έκανε μόνη της η τύχη: σε έναν μικρό πληθυσμό κάθε γνώρισμα πηγαινοέρχεται λίγο, χωρίς να κρύβεται κάτι από πίσω.
 No world is loaded.
 	Δεν έχει φορτωθεί κόσμος.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	Επιτήρηση
 Census
 	Απογραφή
+Generations
+	Γενιές
 Analyse
 	Ανάλυση
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Προβλήματα τριχώματος
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Αυτό του το κάνει το τρίχωμά του. Περνάει, και ποτέ δεν σκοτώνει. Η σελίδα Σώμα λέει τι κάνει κάθε τρίχωμα.
+The climate and their genes
+	Το κλίμα και τα γονίδιά του
+The climate
+	Το κλίμα
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Το πόση ζέστη του αρέσει είναι στα γονίδιά του. Δεν του κάνει άλλο κακό, και περνάει αν πάει κάπου που του ταιριάζει.
 Body temperature
 	Θερμοκρασία σώματος
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Φέρει αθέατα: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Ένα αντίγραφο αδυναμίας δεν βλάπτει. Την έχει το μωρό που παίρνει αντίγραφο και από τους δύο γονείς.\nΟι συγγενείς συχνά φέρουν τις ίδιες, τα άσχετα πλάσματα σπάνια.
+They like {1}: air at about {2} suits them best.
+	Του αρέσει {1}: ο αέρας γύρω στους {2} του ταιριάζει καλύτερα.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	Είναι στα γονίδιά του, και από τους δύο γονείς. Νιώθει άνετα από {1} ως {2}.\nΌποιο αγαπάει τη ζέστη νιώθει το κρύο νωρίτερα, και το αντίστροφο.
+Lately they have lived in air at about {1}.
+	Τελευταία ζει σε αέρα γύρω στους {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Όσο πιο κοντά είναι αυτό σε ό,τι του ταιριάζει, τόσο περισσότερα ζευγαρώματά του δίνουν αυγό: {1} στα 10 από όσα θα έδιναν στην καλύτερη περίπτωση.\nΟ χρόνος κάτω από το νερό δεν μετράει.
 Nursing
 	Θηλασμός
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	«{1}»: κάτι (μαθαίνει, {2}%)
 "{1}": {2} (learning, {3#}%)
 	«{1}»: {2} (μαθαίνει, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	Λέξεις που ξέρει ({1})
 Imprinted on the hand
 	Αποτύπωση στο χέρι
@@ -13837,8 +13979,6 @@ Opens it
 	Το ανοίγει
 Tell me more
 	Πες μου κι άλλα
-Previous
-	Προηγούμενο
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Και στο Αρχείο > Προτιμήσεις > Οθόνη. Το Βοήθεια > Συμβουλή της ημέρας δείχνει μία οποτεδήποτε.
 

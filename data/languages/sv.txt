@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Tryck på Handledning i Rasbyggaren för korta lektioner medan du arbetar, ett steg i taget, med en guldring runt det du ska trycka på.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Har något gått fel? Tryck på F9 för att spela in ett klipp av det och F9 igen för att sluta: det hamnar på skrivbordet, klart att skicka. Hjälp > Spela in ett klipp kan också hela tiden spara de senaste 30 sekunderna.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albia har varma och kalla tidsåldrar som varar i flera år. Varelser ärver hur varmt de vill ha det: se på sidan Generationer i Ekologikitet om dina håller på att förändras.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} i en ställning
 {1} {2} sometimes
 	{1} {2} ibland
+
+# src/openc2e/Climate.cpp
+Mild times
+	Milda tider
+A warm age
+	En varm tidsålder
+A cold age
+	En kall tidsålder
+A warm age, at its height.
+	En varm tidsålder, på sin höjdpunkt.
+The cold is easing: a warm age is on its way.
+	Kylan släpper: en varm tidsålder är på väg.
+A warm age is coming on.
+	En varm tidsålder börjar.
+A cold age, at its height.
+	En kall tidsålder, på sin höjdpunkt.
+The heat is easing: a cold age is on its way.
+	Hettan släpper: en kall tidsålder är på väg.
+A cold age is coming on.
+	En kall tidsålder börjar.
+A warm age is passing.
+	En varm tidsålder går mot sitt slut.
+A cold age is passing.
+	En kall tidsålder går mot sitt slut.
+Mild times.
+	Milda tider.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	En varelse gör något för att den tror att det får något bra att hända.
 It worked once. Surely it will work again.
 	Det fungerade en gång. Då fungerar det säkert igen.
+Fire and Ice
+	Eld och is
+The world has lived through a warm age and a cold one.
+	Världen har gått igenom en varm tidsålder och en kall.
+Fit for the Times
+	I takt med tiden
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	Genom generationerna anpassar sig en population till det rådande klimatet, mer än slumpen skulle förklara.
 A Moment's Peace
 	En stunds frid
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	ingen väg ner till golvet
 no way on
 	ingen väg vidare
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Värme de trivs i
+Seasonal rhythm
+	Årstidsrytm
+Ageing
+	Åldrande
+Young brain
+	Ung hjärna
+Resilience
+	Motståndskraft
+likes the cold
+	gillar kyla
+little changed by the seasons
+	påverkas lite av årstiderna
+ages early
+	åldras tidigt
+less grown
+	mindre utvecklad
+likes the heat
+	gillar hetta
+much changed by the seasons
+	påverkas mycket av årstiderna
+ages late
+	åldras sent
+more grown
+	mer utvecklad
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Rasbyggare
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	kallt
+it cool
+	svalt
+it neither hot nor cold
+	varken hett eller kallt
+it warm
+	varmt
+the heat
+	hett
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Det är lite för varmt för varelsen där den lever, så några fler av dess parningar leder inte till något.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Det är lite för kallt för varelsen där den lever, så några fler av dess parningar leder inte till något.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Det är för hett för varelsen där den lever, så många av dess parningar leder inte till något.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Det är för kallt för varelsen där den lever, så många av dess parningar leder inte till något.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Storlek
 Seasons
 	Årstider
-little changed by the seasons
-	påverkas lite av årstiderna
-much changed by the seasons
-	påverkas mycket av årstiderna
-Ageing
-	Åldrande
+Warmth
+	Värme
+fond of the cold
+	förtjust i kyla
+fond of the heat
+	förtjust i hetta
 Brain at birth
 	Hjärnan vid födseln
-less grown
-	mindre utvecklad
-more grown
-	mer utvecklad
 Brain's resilience
 	Hjärnans motståndskraft
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	påverkad av årstiderna
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Hur mycket årstiderna förändrar dem: de äter mer före vintern och sover mer under den.
+The cold
+	Kyla
+The heat
+	Värme
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Hur varmt de vill ha det. De känner hettan senare och kylan tidigare, eller tvärtom, och får flest ungar där det passar dem.
 Their life, in hours of play
 	Deras liv, i speltimmar
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Sent
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Hur snart de åldras jämfört med andra med samma livslängd: upp till en tolftedel tidigare eller senare. Livslängden, på sidan Natur, ändrar mycket mer.
-Young brain
-	Ung hjärna
 Grown
 	Utvecklad
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Hur långt hjärnan har utvecklats när de kläcks. Den fortsätter att växa när de lär sig och leker.
-Resilience
-	Motståndskraft
 How well their brain stands up to illness, injury, and old age.
 	Hur väl hjärnan står emot sjukdom, skador och ålderdom.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Ta bort en plats: Kamera > Ta bort favoritplats.
 {1} toolbar: drag to move it
 	Verktygsfältet {1}: dra för att flytta det
+Previous
+	Föregående
+Previous Creature: select the previous creature in the world
+	Föregående varelse: välj föregående varelse i världen
 Next
 	Nästa
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Följ den valda varelsen
 Select the next creature
 	Välj nästa varelse
+Select the previous creature
+	Välj föregående varelse
 Halo over the selected creature
 	Gloria över den valda varelsen
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Vädret nu
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Vädret just nu. Välj ett annat för att få det direkt. Varje väder varar ungefär en dag,\nsedan väljer årstiden nästa.
+The climate changes over the years
+	Klimatet förändras med åren
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	Ikryssat: Albia har varma och kalla tidsåldrar, var och en flera år lång, med milda tider emellan.\nVarelser ärver hur varmt de vill ha det, och de som trivs i tidens klimat får fler ungar,\nså en population kan förändras genom generationerna. Ingen dör av det.\nFör den här världen. Se Hjälp > Klimatet, och sidan Generationer i Ekologikitet.
+Climate now
+	Klimatet nu
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Tidsåldern just nu. Välj en annan för att låta den börja. Det tar ett år innan den är här fullt ut.
 Lightning has strange effects
 	Blixtar har märkliga effekter
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Varelseägg: {1} att kläcka (Kläckeriets lista), {2} grendel- och ettinägg som världen själv gjort, {3} tomt skal.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Varelseägg: {1} att kläcka (Kläckeriets lista), {2} grendel- och ettinägg som världen själv gjort, {3} tomma skal.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Allt annat i världen, efter de sorter varelser känner till (klicka på en för att analysera den):
 To eat
 	Att äta
+Things in the world
+	Saker i världen
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Allt annat i världen, efter de sorter varelser känner till (klicka på en för att analysera den):
 Number
 	Antal
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	och {1} annan sak (kulisser och maskindelar)
 and {1#} other things (scenery and parts of machines)
 	och {1} andra saker (kulisser och maskindelar)
+Where the food is
+	Var maten finns
 Food to eat: {1#}. Where it is, west to east:
 	Mat att äta: {1}. Var den finns, från väst till öst:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Ger {1}.
 What comes from it
 	Vad som kommer ur den
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albia har varma och kalla tidsåldrar, var och en flera år lång, med milda tider emellan.\nPå höjdpunkten är luften ungefär {1} grader varmare eller kallare. Se Hjälp > Klimatet.
+The trait shown. A star: it has gone further than chance alone would explain.
+	Egenskapen som visas. En stjärna: den har förändrats mer än slumpen ensam skulle förklara.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Uppteckningen har precis börjat. Under varje del av dagen antecknas här genomsnittet för varje nedärvd egenskap bland de levande. Kom tillbaka om en dag eller två.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} levande varelse\nGenomsnitt: {3} (stamföräldrarnas: {4})\nSlumpen ensam kunde ha fört det till någonstans mellan {5} och {6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} levande varelser\nGenomsnitt: {3} (stamföräldrarnas: {4})\nSlumpen ensam kunde ha fört det till någonstans mellan {5} och {6}.
+It has gone further than that.
+	Det ligger utanför det spannet.
+It is within that.
+	Det ligger inom det spannet.
+The climate: {1} degrees warmer.
+	Klimatet: {1} grader varmare.
+The climate: {1} degrees colder.
+	Klimatet: {1} grader kallare.
+The average among the living
+	Genomsnittet bland de levande
+Where chance alone would keep it
+	Där slumpen ensam skulle hålla det
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Egenskapen har förändrats mer än slumpen ensam skulle förklara: varelser som har mer av den, eller mindre, har lämnat fler ungar efter sig. Med så här många egenskaper kan någon ändå då och då hamna så långt bort av en ren slump.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	Inte mer än slumpen ensam skulle göra: i en liten population svajar varje egenskap lite, utan att något ligger bakom.
 No world is loaded.
 	Ingen värld är inläst.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	Övervakning
 Census
 	Folkräkning
+Generations
+	Generationer
 Analyse
 	Analysera
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Besvär av pälsen
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Det beror på pälsen. Det går över och är aldrig dödligt. Sidan Kropp säger vad varje päls gör.
+The climate and their genes
+	Klimatet och generna
+The climate
+	Klimatet
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Hur varmt varelsen vill ha det sitter i generna. Det gör den ingen annan skada, och det går över om den flyttar någonstans där det passar den.
 Body temperature
 	Kroppstemperatur
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Bär dolt på: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	En kopia av en svaghet gör ingen skada. En bebis med en kopia från båda föräldrarna har den.\nSläktingar bär ofta på samma; obesläktade varelser sällan.
+They like {1}: air at about {2} suits them best.
+	Varelsen vill ha det {1}: luft på ungefär {2} passar den bäst.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	I generna, från båda föräldrarna. Den trivs mellan {1} och {2}.\nDen som gillar hetta känner av kylan tidigare, och tvärtom.
+Lately they have lived in air at about {1}.
+	På sistone har den levt i luft på ungefär {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Ju närmare det är vad som passar varelsen, desto fler av dess parningar ger ett ägg: {1} ägg där det i bästa fall vore 10.\nTid under vatten räknas inte.
 Nursing
 	Amning
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	”{1}”: något (lär sig, {2}%)
 "{1}": {2} (learning, {3#}%)
 	”{1}”: {2} (lär sig, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	Kända ord ({1})
 Imprinted on the hand
 	Präglad på handen
@@ -13837,8 +13979,6 @@ Opens it
 	Öppnar det
 Tell me more
 	Berätta mer
-Previous
-	Föregående
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Finns också i Arkiv > Inställningar > Skärm. Hjälp > Dagens tips visar ett när som helst.
 

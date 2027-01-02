@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Stiskni v Dílně plemen Tutoriál a při práci dostaneš krátké lekce, krok za krokem, se zlatým kroužkem kolem toho, co stisknout.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Něco se pokazilo? Stiskni F9 a nahraj klip, dalším F9 nahrávání ukončíš: uloží se na plochu, připravený k odeslání. Nápověda > Nahrát klip umí také pořád uchovávat posledních 30 sekund.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albia má teplé a chladné doby, dlouhé celé roky. Tvorové dědí, jaké teplo mají rádi: na stránce Generace v Ekologickém kitu uvidíš, jestli se ti tví mění.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} v póze
 {1} {2} sometimes
 	{1} {2} někdy
+
+# src/openc2e/Climate.cpp
+Mild times
+	Mírné časy
+A warm age
+	Teplá doba
+A cold age
+	Chladná doba
+A warm age, at its height.
+	Teplá doba je na vrcholu.
+The cold is easing: a warm age is on its way.
+	Chlad polevuje: blíží se teplá doba.
+A warm age is coming on.
+	Nastupuje teplá doba.
+A cold age, at its height.
+	Chladná doba je na vrcholu.
+The heat is easing: a cold age is on its way.
+	Horko polevuje: blíží se chladná doba.
+A cold age is coming on.
+	Nastupuje chladná doba.
+A warm age is passing.
+	Teplá doba odeznívá.
+A cold age is passing.
+	Chladná doba odeznívá.
+Mild times.
+	Mírné časy.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Tvor něco udělá, protože věří, že se díky tomu stane něco dobrého.
 It worked once. Surely it will work again.
 	Jednou to vyšlo. Určitě to vyjde znovu.
+Fire and Ice
+	Oheň a led
+The world has lived through a warm age and a cold one.
+	Svět zažil teplou i chladnou dobu.
+Fit for the Times
+	Jak si doba žádá
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	Během generací se populace přizpůsobí podnebí své doby víc, než by vysvětlila náhoda.
 A Moment's Peace
 	Chvilka klidu
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	žádná cesta dolů na zem
 no way on
 	žádná cesta dál
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Obliba tepla
+Seasonal rhythm
+	Sezónní rytmus
+Ageing
+	Stárnutí
+Young brain
+	Mladý mozek
+Resilience
+	Odolnost
+likes the cold
+	má rád chlad
+little changed by the seasons
+	roční období je mění málo
+ages early
+	stárne brzy
+less grown
+	méně vyvinutý
+likes the heat
+	má rád horko
+much changed by the seasons
+	roční období je mění hodně
+ages late
+	stárne pozdě
+more grown
+	více vyvinutý
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Dílna plemen
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	chlad
+it cool
+	spíš chladno
+it neither hot nor cold
+	mírné teploty
+it warm
+	spíš teplo
+the heat
+	horko
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Tam, kde žije, je na něj trochu moc teplo, takže z jeho páření o něco častěji žádné vejce nevzejde.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Tam, kde žije, je na něj trochu moc chladno, takže z jeho páření o něco častěji žádné vejce nevzejde.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Tam, kde žije, je na něj příliš horko, takže z jeho páření často žádné vejce nevzejde.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Tam, kde žije, je na něj příliš chladno, takže z jeho páření často žádné vejce nevzejde.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Velikost
 Seasons
 	Roční období
-little changed by the seasons
-	roční období je mění málo
-much changed by the seasons
-	roční období je mění hodně
-Ageing
-	Stárnutí
+Warmth
+	Teplo
+fond of the cold
+	chladnomilné
+fond of the heat
+	teplomilné
 Brain at birth
 	Mozek při narození
-less grown
-	méně vyvinutý
-more grown
-	více vyvinutý
 Brain's resilience
 	Odolnost mozku
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	mění se s ročním obdobím
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Jak moc je mění roční období: před zimou víc jedí a v zimě víc spí.
+The cold
+	Chlad
+The heat
+	Horko
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Jaké teplo mají rádi. Horko pocítí později a chlad dřív, nebo naopak, a nejvíc mláďat mají tam, kde jim to vyhovuje.
 Their life, in hours of play
 	Jejich život, v hodinách hraní
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Pozdě
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Jak brzy stárnou oproti ostatním se stejnou délkou života: až o dvanáctinu dřív nebo později. Délka života na stránce Povaha mění mnohem víc.
-Young brain
-	Mladý mozek
 Grown
 	Vyvinutý
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Jak vyvinutý mají mozek při vylíhnutí. Dál roste, jak se učí a hrají si.
-Resilience
-	Odolnost
 How well their brain stands up to illness, injury, and old age.
 	Jak dobře jejich mozek odolává nemoci, zranění a stáří.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Odebrání místa: Kamera > Odebrat oblíbené místo.
 {1} toolbar: drag to move it
 	Panel nástrojů {1}: přetažením ho přesuneš
+Previous
+	Předchozí
+Previous Creature: select the previous creature in the world
+	Předchozí tvor: vybere předchozího tvora ve světě
 Next
 	Další
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Sledovat vybraného tvora
 Select the next creature
 	Vybrat dalšího tvora
+Select the previous creature
+	Vybrat předchozího tvora
 Halo over the selected creature
 	Svatozář nad vybraným tvorem
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Počasí teď
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Aktuální počasí; vyber jiné a máš ho hned. Každé trvá asi den,\npak další vybere roční období.
+The climate changes over the years
+	Podnebí se během let mění
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	Zaškrtnuto: Albia má teplé a chladné doby, každá trvá několik let a mezi nimi jsou mírné časy.\nTvorové dědí, jaké teplo mají rádi, a ti, kterým doba vyhovuje, mají víc mláďat,\ntakže se populace může během generací měnit. Nikdo na to neumírá.\nPro tento svět. Viz Nápověda > Podnebí a stránku Generace v Ekologickém kitu.
+Climate now
+	Podnebí teď
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Jaká doba je teď; vyber jinou a začne. Naplno se projeví až za rok.
 Lightning has strange effects
 	Blesky mají podivné účinky
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Vejce tvorů: k vylíhnutí: {1} (seznam Líhně), grendelí a ettiní vejce od samotného světa: {2}, prázdné skořápky: {3}.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Vejce tvorů: k vylíhnutí: {1} (seznam Líhně), grendelí a ettiní vejce od samotného světa: {2}, prázdné skořápky: {3}.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Všechno ostatní ve světě podle typů, které tvorové znají (kliknutím některý analyzuješ):
 To eat
 	K jídlu
+Things in the world
+	Věci ve světě
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Všechno ostatní ve světě podle typů, které tvorové znají (kliknutím některý analyzuješ):
 Number
 	Počet
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	a ještě {1} {1?jiná věc|jiné věci|jiných věcí} (kulisy a části strojů)
 and {1#} other things (scenery and parts of machines)
 	a ještě {1} {1?jiná věc|jiné věci|jiných věcí} (kulisy a části strojů)
+Where the food is
+	Kde je jídlo
 Food to eat: {1#}. Where it is, west to east:
 	Jídlo: {1}. Kde je, od západu k východu:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Dává: {1}.
 What comes from it
 	Co z něj vychází
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albia má teplé a chladné doby, každá trvá několik let a mezi nimi jsou mírné časy.\nNa jejich vrcholu je vzduch asi o {1} {1?stupeň|stupně|stupňů} teplejší nebo chladnější. Viz Nápověda > Podnebí.
+The trait shown. A star: it has gone further than chance alone would explain.
+	Zobrazená vlastnost. Hvězdička: posunula se dál, než by vysvětlila samotná náhoda.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Záznam teprve začal. V každé části dne se sem zapíše průměr každé zděděné vlastnosti mezi žijícími tvory. Vrať se za den nebo dva.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} {2?žijící tvor|žijící tvorové|žijících tvorů}\nPrůměr: {3} (u zakladatelů: {4})\nSamotnou náhodou by mohl být od {5} do {6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} {2?žijící tvor|žijící tvorové|žijících tvorů}\nPrůměr: {3} (u zakladatelů: {4})\nSamotnou náhodou by mohl být od {5} do {6}.
+It has gone further than that.
+	Dostal se ještě dál.
+It is within that.
+	Je v tomto rozmezí.
+The climate: {1} degrees warmer.
+	Podnebí: o {1} {1?stupeň|stupně|stupňů} tepleji.
+The climate: {1} degrees colder.
+	Podnebí: o {1} {1?stupeň|stupně|stupňů} chladněji.
+The average among the living
+	Průměr mezi žijícími
+Where chance alone would keep it
+	Kde by ho držela samotná náhoda
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Posunula se dál, než by vysvětlila samotná náhoda: tvorové, kteří jí mají víc nebo míň, po sobě zanechali víc mláďat. Při tolika vlastnostech se ale některá může tu a tam takhle daleko zatoulat i čirou náhodou.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	V mezích toho, co udělá samotná náhoda: v malé populaci každá vlastnost trochu kolísá, aniž by za tím něco bylo.
 No world is loaded.
 	Není načtený žádný svět.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	Sledování
 Census
 	Sčítání
+Generations
+	Generace
 Analyse
 	Analýza
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Potíže se srstí
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Tohle mu dělá jeho srst. Přejde to a nikdy to nezabije. Stránka Tělo uvádí, co která srst dělá.
+The climate and their genes
+	Podnebí a geny tvora
+The climate
+	Podnebí
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Jaké teplo má rád, to má v genech. Nijak jinak mu to neškodí a přejde to, když se přesune někam, kde mu to vyhovuje.
 Body temperature
 	Tělesná teplota
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Nese skrytě: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Jedna kopie slabiny neškodí. Miminko s kopií od obou rodičů ji má.\nPříbuzní často nesou stejné; nepříbuzní tvorové málokdy.
+They like {1}: air at about {2} suits them best.
+	Má rád {1}: nejlíp mu vyhovuje vzduch kolem {2}.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	Má to v genech, po obou rodičích. Příjemně mu je od {1} do {2}.\nKdo má rád horko, pocítí dřív chlad, a naopak.
+Lately they have lived in air at about {1}.
+	V poslední době žije ve vzduchu kolem {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Čím blíž je to tomu, co mu vyhovuje, tím víc vajec z jeho páření vzejde: {1} z každých 10, která by vzešla v nejlepším případě.\nČas pod vodou se nepočítá.
 Nursing
 	Kojení
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	„{1}“: něco (učí se, {2} %)
 "{1}": {2} (learning, {3#}%)
 	„{1}“: {2} (učí se, {3} %)
-Words they know ({1#})
+Words they know ({1})
 	Slova, která zná ({1})
 Imprinted on the hand
 	Má vtištěnou ruku
@@ -13837,8 +13979,6 @@ Opens it
 	Otevře to
 Tell me more
 	Řekni mi víc
-Previous
-	Předchozí
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Najdeš i v Soubor > Nastavení > Obraz. Nápověda > Tip dne ukáže tip kdykoli.
 

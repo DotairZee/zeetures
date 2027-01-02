@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Flytting av visningen:** musehjulet, piltastene, midtknappen eller rullefeltene.
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**Zooming:** Ctrl og musehjulet, klyping, zoomlisten på verktøylinjen Favoritter eller menyen Visning, fra 25% til 300%.
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**Neste:** Knappen Neste på verktøylinjen velger neste vesen og går til det. Menyen Vesener viser alle levende vesener med navn.
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**Forrige og Neste:** De to første knappene på verktøylinjen velger forrige eller neste vesen og går til det. Menyen Vesener viser alle levende vesener med navn.
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**Følg:** Følg på verktøylinjen (Kamera > Følg nornen) holder det valgte vesenet i sikte. Velger du et annet vesen, uansett hvordan, følger visningen det i stedet. Flytter du visningen selv, slutter den å følge. Visningen står stille mens vesenet beveger seg i den, og flytter seg først når vesenet nærmer seg en kant, så resten av verdenen er lett å nå. Vil du heller holde vesenet midt i bildet, velger du det i Fil > Innstillinger > Skjerm. Mens du bærer vesenet med hånden, venter visningen, og den følger det igjen når du har satt det ned.
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	Det er fire verktøylinjer, og en femte, Spesial, når verdenen har noe å legge på den. Dra en linje i håndtaket i venstre ende for å flytte den. Visning > Verktøylinjer viser eller skjuler hver av dem, og Fil > Innstillinger > Skjerm setter tekst under bildene. En knapp lyser når det den åpner eller slår på, er på: et åpent kit, glorien, følging, og den av Spill av og Pause som gjelder for verdenen.
 Standard
 	Standard
-**Next:** select the next creature.
-	**Neste:** velg neste vesen.
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**Forrige** og **Neste:** velg forrige eller neste vesen, og gå til det.
 **Eye View:** the [[Creature's View]].
 	**Vesenets blikk:** se [[Creature's View]].
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	Babyen fra et egg som er truffet av lynet, kan klekkes forandret, og en plante som blir truffet, kan sette frukt.
 
+# The climate
+The climate
+	Klimaet
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	Klimaet i Albia endrer seg, langsomt, over flere år. Milde tider viker for en **varm tidsalder** eller en **kald tidsalder**, og de viker for milde tider igjen.
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**Milde tider** varer et år eller to, og en varm eller kald tidsalder tre til fem. Den setter inn i løpet av omtrent et år. (Et år er åtte timers spill i normal hastighet.)
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**På sitt høyeste** gjør den rommene opptil 7 eller 8 grader celsius (13 eller 14 fahrenheit) varmere eller kaldere enn i milde tider. Biokupler holder på sin egen varme.
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**Været trekker i samme retning.** En varm tidsalder har flere hetebølger, også om våren og høsten, og mindre snø. En kald tidsalder har mer snø, og ikke bare om vinteren, og færre hetebølger.
+How warm creatures like it
+	Hvor varmt vesener liker å ha det
+Every creature inherits, from both parents, how warm they like it.
+	Hvert vesen arver fra begge foreldrene hvor varmt det liker å ha det.
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**Hva som føles behagelig:** Et vesen som liker varme, merker varmen senere og kulden før. For et vesen som liker kulde, er det omvendt. Ingen er hardfør mot begge deler.
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**Hvor mange unger de får:** Jo bedre luften et vesen har levd i den siste tiden, passer det, desto flere av paringene gir et egg. Der den ikke passer det i det hele tatt, er det omtrent halvparten så mange. Ingen blir syk eller dør av det. Tid under vann teller ikke.
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	I en lang, varm tidsalder får altså de som liker varme, gjerne flere unger, og etter noen generasjoner er det kanskje flere av dem. Eller kanskje ikke: En liten bestand endrer seg også tilfeldig, og vesener kan i stedet flytte dit det passer dem. Ingenting av dette er arrangert. Se hvordan det går med dine egne, på siden Generasjoner i [[Ecology Kit|Økologikitet]].
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	Siden Kroppen i [[Health Kit|Helsekitet]] viser hvilken varme som passer et vesen, og hvilken luft det har levd i den siste tiden. I [[Breed Builder|Rasebyggeren]] heter det **Varme** og står på siden Lynne.
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	Vil du ikke ha noe av dette, fjerner du krysset for **Klimaet endrer seg gjennom årene** (Fil > Innstillinger > Verden, under Vær; hver verden har sitt eget valg). Vil du at en tidsalder skal begynne nå, velger du den under **Klimaet nå** samme sted.
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	Lys, varme, luft og jord
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	Albia er et kart av rom, bundet sammen av døråpninger, og hvert rom har sine egne forhold. De har betydning:
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**Lys:** Mørket gjør vesener søvnige, og bakterier lever i det.
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**Temperatur:** Varme sprer seg fra bål, vulkanen og ovner. Vesenene kjenner kulde og varme, og kryper sammen for å holde varmen om vinteren.
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**Temperatur:** Varme sprer seg fra bål, vulkanen og ovner, og temperaturen skifter med [[The climate|klimaet]]. Vesenene kjenner kulde og varme, hvert på sin måte, og kryper sammen for å holde varmen om vinteren.
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**Lufttrykk og vind:** se [[Time, seasons, and weather]].
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**Minimer** et kit med streken til høyre på tittellinjen: Det blir til en knapp på statuslinjen. Krysset lukker det.
 **Where they were:** kits open next time where you left them.
 	**Hvor de var:** Neste gang åpnes kitene der du lot dem stå.
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**Folde sammen en del:** Klikk på overskriften, den med en liten pil, og klikk på den igjen for å åpne delen. Zeetures husker hvilke som er foldet sammen, i alle verdener, også neste gang du starter spillet. Fil > Innstillinger kan foldes på samme måte.
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**Høye sider kan rulles:** Bruk musehjulet over dem, eller rullefeltet til høyre.
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**Hold pekeren over:** Nesten alt i et kit forklarer seg selv når pekeren hviler på det.
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**Sykdomskortet,** under hver sykdom: symptomet og stoffet bakteriene lager som fremkaller det (hoste, av Histamine B), antigenet til bakterien og antistoffet som bekjemper det (Antigen 5, bekjempet av Antistoff 5), når det går over, og hva som gjør at vesenet blir fortere friskt. Det leses fra vesenets egne gener, så det stemmer for alle raser. Det nevner ingen kur: Siden Lege og siden Analyse i [[Ecology Kit|Økologikitet]] viser hva hver ting gir, og resten må du finne ut selv. Hold pekeren på kortet for å se hvor i [[Science Kit|Forskerkitet]] hvert stoff står oppført.
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**Arvelige plager:** vises bare mens en arvet svakhet gjør skade: hvilken, hva den gjør, og når den sist gjorde det, for eksempel et fall som skadet vesenet mer, eller en sykdom det kunne ha kjempet av seg. Se [[Breeding and eggs]], Innavl.
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**Klimaet og genene til vesenet:** vises bare når luften der vesenet bor, er for varm eller for kald for det, så færre av paringene gir et egg. Det gjør ingen annen skade. Se [[The climate]].
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**Arten:** for en grendel eller en ettin, hvilken type det er (lubben, knoklete, gretten eller ettin); hold pekeren på den for å se væremåten og om vesenet er fruktbart nå. Vises mens [[Grendel and ettin personalities]] er slått på.
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**Farge:** fargevariantene genene gir vesenet, og dem det bærer usett; så **fargetonen**, hvordan vesenets egne pigmentgener farger det, med fargetonene til de foreldrene som er i verden. De to rutene viser en ren oransjebrun pels uten fargetonen og med den. Hold pekeren på linjen for å se mengdene i genene.
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**Arvelig helse:** svakhetene vesenet ble født med, dem det bærer usett, og hvor mange av vitalitetsgenene som har like kopier. Se [[Breeding and eggs]], Innavl.
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**Varme:** hvor varmt vesenet liker å ha det, hvilken luft som passer det best, og hvilken luft det har levd i den siste tiden. Se [[The climate]].
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**Særheter:** de vesenet viser og hvor hver av dem kom fra, og dem det bærer usett. Hold pekeren på en for å se hvordan den går i arv. Se [[Quirks]].
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**Hvor maten er,** fra vest til øst. Rødt markerer en del av verdenen med to eller færre ting å spise.
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**Klikk på en type** (frukt, for eksempel) for å se objektene, hvert med bilde og antall, og klikk på et for å analysere det.
+Generations
+	Generasjoner
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	Hvordan de arvede egenskapene til vesenene endrer seg etter hvert som generasjonene går. Velg en egenskap, for eksempel hvor varmt de liker å ha det, et temperamentstrekk eller et av hjernegenene.
+**The bright line** is the average among the living, noted once in every part of a day.
+	**Den lyse linjen** er gjennomsnittet blant de levende, notert én gang i hver del av dagen.
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**Det bleke båndet** er der tilfeldigheter alene ville holdt det. I en liten bestand svinger hver egenskap litt, uten at det ligger noe bak. For å finne ut hvor mye lar Zeetures oppdiktede gener som ikke gjør noe, gå i arv nedover stamtreet til dine egne vesener, og båndet går så langt ut som de når.
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**Utenfor båndet** er det sannsynligvis noe som virker inn: Vesener med mer av egenskapen, eller mindre, har etterlatt seg flere unger. En stjerne markerer en slik egenskap i listen. Tilfeldigheter alene fører en egenskap så langt ut omtrent én av hundre ganger, så med så mange å se på kan en av dem av og til skyldes flaks.
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**Stripen under** viser klimaet: rød for en varm tidsalder, blå for en kald. Se [[The climate]].
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	Hold pekeren på grafen for å se tallene for et tidspunkt. Opptegnelsene begynner når verdenen spilles første gang med denne versjonen, og lagres sammen med den.
 Analyse
 	Analyse
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

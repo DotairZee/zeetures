@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Przesuwanie widoku:** kółko, strzałki, środkowy przycisk albo paski przewijania.
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**Przybliżanie:** Ctrl i kółko, uszczypnięcie, lista „Zoom” na pasku „Ulubione” albo menu „Widok”; od 25% do 300%.
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**Następne:** przycisk „Następne” na pasku narzędzi wybiera kolejne stworzenie i przenosi do niego widok. Menu „Stworzenia” wymienia po imieniu wszystkie żyjące stworzenia.
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**Poprzednie i Następne:** dwa pierwsze przyciski na pasku narzędzi wybierają poprzednie lub następne stworzenie i przenoszą do niego widok. Menu „Stworzenia” wymienia po imieniu wszystkie żyjące stworzenia.
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**Podążaj:** „Podążaj” na pasku narzędzi (Kamera > Podążaj za nornem) trzyma wybrane stworzenie w polu widzenia. Gdy w jakikolwiek sposób wybierzesz inne, widok zacznie podążać za nim. Samodzielne przesunięcie widoku to przerywa. Widok stoi w miejscu, gdy stworzenie porusza się w jego obrębie, i przesuwa się dopiero, gdy stworzenie zbliży się do krawędzi, więc reszta świata jest wciąż łatwo dostępna; jeśli wolisz mieć stworzenie zawsze pośrodku, wybierz to w menu Plik > Ustawienia > Ekran. Gdy niesiesz stworzenie ręką, widok czeka i rusza za nim dopiero po odłożeniu.
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	Są cztery paski narzędzi oraz piąty, „Specjalny”, który pojawia się, gdy świat ma co na nim umieścić. Przeciągnij pasek za uchwyt na jego lewym końcu, żeby go przenieść; Widok > Paski narzędzi pokazuje lub ukrywa każdy z nich; Plik > Ustawienia > Ekran dodaje podpisy pod obrazkami. Przycisk świeci się, gdy to, co otwiera lub włącza, jest włączone: otwarty zestaw, aureola, podążanie oraz ten z przycisków „Odtwórz” i „Pauza”, który odpowiada stanowi świata.
 Standard
 	Standardowy
-**Next:** select the next creature.
-	**Następne:** wybierz następne stworzenie.
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**Poprzednie** i **Następne:** wybierz poprzednie lub następne stworzenie i przenieś do niego widok.
 **Eye View:** the [[Creature's View]].
 	**Oczami stworzenia:** zobacz: [[Creature's View]].
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	Z trafionego jajka może wykluć się odmienione niemowlę, a trafiona roślina może zaowocować.
 
+# The climate
+The climate
+	Klimat
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	Klimat Albii zmienia się powoli, latami. Po łagodnych czasach przychodzi **ciepła epoka** albo **zimna epoka**, a po niej znowu łagodne czasy.
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**Łagodne czasy** trwają rok lub dwa, a ciepła lub zimna epoka od trzech do pięciu lat. Nadchodzi przez mniej więcej rok. (Rok to osiem godzin gry przy normalnej szybkości.)
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**W pełni epoki** w pomieszczeniach jest cieplej lub zimniej niż w łagodnych czasach, nawet o 7 lub 8 stopni Celsjusza (13 lub 14 Fahrenheita). Biokopuły utrzymują własną temperaturę.
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**Pogoda idzie za klimatem.** W ciepłej epoce jest więcej fal upałów, także wiosną i jesienią, a mniej śniegu. W zimnej epoce jest więcej śniegu, i to nie tylko zimą, a mniej fal upałów.
+How warm creatures like it
+	Jaką temperaturę lubią stworzenia
+Every creature inherits, from both parents, how warm they like it.
+	Każde stworzenie dziedziczy po obojgu rodzicach upodobanie do ciepła lub zimna.
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**Co im odpowiada:** kto lubi upał, później go czuje, ale wcześniej czuje zimno. Kto lubi zimno, ma odwrotnie. Nikt nie jest odporny na jedno i drugie.
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**Ile mają młodych:** im bardziej odpowiada stworzeniu powietrze, w którym ostatnio żyje, tym częściej z jego parzeń jest jajko. Tam, gdzie nie odpowiada mu wcale, jajek jest mniej więcej o połowę mniej. Nikt od tego nie choruje ani nie umiera. Czas pod wodą się nie liczy.
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	Dlatego w długiej ciepłej epoce te, które lubią upał, zwykle zostawiają więcej młodych i po kilku pokoleniach może ich być więcej. Ale nie musi: mała populacja zmienia się też przez przypadek, a stworzenia mogą po prostu przenieść się tam, gdzie im lepiej. Nic z tego nie jest ustawione z góry. Jak radzą sobie twoje, zobaczysz na stronie „Pokolenia” w [[Ecology Kit|Zestawie ekologa]].
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	Strona „Ciało” w [[Health Kit|Zestawie zdrowia]] pokazuje, jaka temperatura odpowiada stworzeniu i w jakim powietrzu ostatnio żyje. W [[Breed Builder|Kreatorze ras]] to **Ciepło** na stronie „Charakter”.
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	Żeby niczego takiego nie było, odznacz **Klimat zmienia się z latami** (Plik > Ustawienia > Świat, w części „Pogoda”; każdy świat ma własne ustawienie). Żeby epoka zaczęła się teraz, wybierz ją tam w polu **Klimat teraz**.
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	Światło, ciepło, powietrze, gleba
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	Albia to mapa pomieszczeń połączonych przejściami, a każde ma własne warunki. Mają one znaczenie:
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**Światło:** w ciemności stworzenia robią się senne, a zarazki mają się dobrze.
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**Temperatura:** rozchodzi się od ognisk, wulkanu i grzejników. Stworzenia czują zimno i gorąco, a zimą tulą się do siebie, aby się ogrzać.
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**Temperatura:** ciepło rozchodzi się od ognisk, wulkanu i grzejników, a temperatura zmienia się też razem z [[The climate|klimatem]]. Stworzenia czują zimno i gorąco, każde na swój sposób, a zimą tulą się do siebie, aby się ogrzać.
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**Ciśnienie powietrza i wiatr:** zobacz: [[Time, seasons, and weather]].
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**Zwiń** zestaw kreską po prawej stronie paska tytułu: stanie się przyciskiem na pasku stanu. Krzyżyk go zamyka.
 **Where they were:** kits open next time where you left them.
 	**Gdzie były:** następnym razem zestawy otwierają się tam, gdzie zostały.
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**Zwijanie części strony:** kliknij nagłówek, ten z małą strzałką, a żeby ją rozwinąć, kliknij go jeszcze raz. Zeetures pamięta, które części są zwinięte, w każdym świecie i od uruchomienia do uruchomienia. W oknie Plik > Ustawienia zwija się je tak samo.
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**Wysokie strony się przewijają:** użyj nad nimi kółka myszy albo paska po prawej.
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**Najedź:** prawie wszystko w zestawie objaśnia się samo, gdy zatrzymasz na tym wskaźnik.
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**Karta choroby,** pod każdą chorobą: objaw i substancja wytwarzana przez zarazki, która go wywołuje (kaszel od Histaminy B), antygen zarazka i przeciwciało, które go zwalcza (Antygen 5, zwalczany przez Przeciwciało 5), kiedy choroba minie i co przyspiesza powrót do zdrowia. Jest odczytywana z genów samego stworzenia, więc zgadza się dla każdej rasy. Nie podaje lekarstwa: strona „Lekarz” i strona „Analiza” w [[Ecology Kit|Zestawie ekologa]] pokazują, co daje każda rzecz, a resztę musisz rozgryźć samodzielnie. Zatrzymaj wskaźnik na karcie, żeby zobaczyć, gdzie [[Science Kit|Zestaw naukowca]] ma każdą substancję.
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**Dziedziczne kłopoty:** widać je tylko wtedy, gdy dziedziczna słabość szkodzi: która to, co robi i kiedy ostatnio coś zrobiła, na przykład upadek, który zranił mocniej, albo choroba, którą może udałoby się zwalczyć. Zobacz: [[Breeding and eggs]], Chów wsobny.
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**Klimat i geny:** widoczne tylko wtedy, gdy powietrze tam, gdzie żyje stworzenie, jest dla niego za ciepłe lub za zimne, więc z parzeń jest mniej jajek. Nie szkodzi to w żaden inny sposób. Zobacz: [[The climate]].
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**Rodzaj:** u grendela lub ettina, który to rodzaj (pękaty, kościsty, zrzędliwy lub ettin); zatrzymaj wskaźnik, żeby zobaczyć jego sposób bycia i czy jest teraz płodne. Widać to, gdy włączone są [[Grendel and ettin personalities|charaktery grendeli i ettinów]].
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**Kolor:** odmiany barwne, które dają geny, i te noszone w ukryciu; potem **zabarwienie**, czyli jak barwią stworzenie jego własne geny pigmentu, razem z zabarwieniem rodziców, którzy są w świecie. Dwa kwadraty pokazują zwykłą pomarańczowobrązową sierść bez zabarwienia i z nim. Zatrzymaj wskaźnik na wierszu, żeby zobaczyć ilości genów.
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**Dziedziczne zdrowie:** słabości od urodzenia, te noszone w ukryciu i ile genów żywotności ma zgodne kopie. Zobacz: [[Breeding and eggs]], Chów wsobny.
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**Ciepło:** jaką temperaturę lubi stworzenie, jakie powietrze odpowiada mu najbardziej i w jakim ostatnio żyje. Zobacz: [[The climate]].
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**Dziwactwa:** te, które stworzenie okazuje, skąd każde się wzięło, i te noszone w ukryciu. Zatrzymaj wskaźnik na którymś, żeby zobaczyć, jak się je dziedziczy. Zobacz: [[Quirks]].
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**Gdzie jest jedzenie,** z zachodu na wschód. Czerwień oznacza część świata z dwiema lub mniej rzeczami do zjedzenia.
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**Kliknij rodzaj** (np. owoce), żeby zobaczyć jego obiekty, każdy z obrazkiem i liczbą sztuk, a potem kliknij jeden, żeby go przeanalizować.
+Generations
+	Pokolenia
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	Jak dziedziczne cechy stworzeń zmieniają się z pokolenia na pokolenie. Wybierz cechę, na przykład ulubioną temperaturę, cechę temperamentu albo gen umysłu.
+**The bright line** is the average among the living, noted once in every part of a day.
+	**Jasna linia** to średnia wśród żyjących, zapisywana raz w każdej części doby.
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**Blady pas** pokazuje, gdzie cecha trzymałaby się przez sam przypadek. W małej populacji każda cecha trochę się waha i nic za tym nie stoi. Żeby sprawdzić, jak bardzo, w drzewie genealogicznym twoich stworzeń przekazywane są zmyślone geny, które nic nie robią, a pas sięga tak daleko, jak one odchodzą.
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**Poza pasem** prawdopodobnie coś działa: stworzenia, które mają tej cechy więcej lub mniej, zostawiły więcej młodych. Taką cechę oznacza na liście gwiazdka. Sam przypadek zaprowadza cechę tak daleko mniej więcej raz na sto razy, więc przy tylu cechach czasem może to być zwykły traf.
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**Pasek poniżej** pokazuje klimat: czerwony to ciepła epoka, niebieski to zimna. Zobacz: [[The climate]].
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	Wskaż wykres, żeby zobaczyć liczby z dowolnej chwili. Zapis zaczyna się, gdy po raz pierwszy grasz w danym świecie w tej wersji, i jest zachowywany razem z nim.
 Analyse
 	Analiza
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

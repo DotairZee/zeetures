@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	在品种工坊里按“教程”，可以边做边上简短的课，一步一步来，要按的地方有金色圆圈。
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	发现哪里不对劲？按F9录一段短片，再按F9停止：它会存到桌面上，随时可以发送。帮助 > 录制短片还可以一直保留最近30秒。
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albia有温暖期和寒冷期，每个都长达数年。生物喜欢多暖和是会遗传的：到生态套件的“世代”页看看你的生物是否正在变化。
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	姿势中的{1} {2}
 {1} {2} sometimes
 	{1} {2}有时
+
+# src/openc2e/Climate.cpp
+Mild times
+	温和期
+A warm age
+	温暖期
+A cold age
+	寒冷期
+A warm age, at its height.
+	正值温暖期的鼎盛阶段。
+The cold is easing: a warm age is on its way.
+	寒意正在消退：温暖期即将到来。
+A warm age is coming on.
+	正在进入温暖期。
+A cold age, at its height.
+	正值寒冷期的鼎盛阶段。
+The heat is easing: a cold age is on its way.
+	暑气正在消退：寒冷期即将到来。
+A cold age is coming on.
+	正在进入寒冷期。
+A warm age is passing.
+	温暖期正在过去。
+A cold age is passing.
+	寒冷期正在过去。
+Mild times.
+	正值温和期。
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	一只生物做了某件事，因为它相信这能带来好事。
 It worked once. Surely it will work again.
 	灵验过一次，下次肯定也行。
+Fire and Ice
+	冰与火
+The world has lived through a warm age and a cold one.
+	世界经历过一个温暖期和一个寒冷期。
+Fit for the Times
+	与时俱进
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	一代代过去，生物群体变得适应当时的气候，程度超出偶然所能解释的范围。
 A Moment's Peace
 	片刻安宁
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	没有下到地面的路
 no way on
 	没有前进的路
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	冷暖偏好
+Seasonal rhythm
+	季节节律
+Ageing
+	衰老
+Young brain
+	幼年大脑
+Resilience
+	韧性
+likes the cold
+	喜冷
+little changed by the seasons
+	受季节影响小
+ages early
+	衰老较早
+less grown
+	发育较少
+likes the heat
+	喜热
+much changed by the seasons
+	受季节影响大
+ages late
+	衰老较晚
+more grown
+	发育较多
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	品种工坊
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	寒冷
+it cool
+	凉爽
+it neither hot nor cold
+	不冷不热
+it warm
+	温暖
+the heat
+	炎热
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	它住的地方对它来说有点太暖，因此交配落空的次数略有增加。
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	它住的地方对它来说有点太冷，因此交配落空的次数略有增加。
+It is too hot for them where they live, so many of their matings come to nothing.
+	它住的地方对它来说太热，因此许多次交配都落了空。
+It is too cold for them where they live, so many of their matings come to nothing.
+	它住的地方对它来说太冷，因此许多次交配都落了空。
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	大小
 Seasons
 	季节
-little changed by the seasons
-	受季节影响小
-much changed by the seasons
-	受季节影响大
-Ageing
-	衰老
+Warmth
+	冷暖
+fond of the cold
+	喜欢寒冷
+fond of the heat
+	喜欢炎热
 Brain at birth
 	出生时大脑
-less grown
-	发育较少
-more grown
-	发育较多
 Brain's resilience
 	大脑韧性
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	随季节变化
 How much the seasons change them: eating more before winter, sleeping more in it.
 	季节对它们的改变：冬前多吃，冬天多睡。
+The cold
+	寒冷
+The heat
+	炎热
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	它们喜欢多暖和。要么较晚觉得热、较早觉得冷，要么相反；在适合自己的地方后代最多。
 Their life, in hours of play
 	一生（按游戏小时）
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	晚
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	与同寿命者相比衰老早晚：最多提前或推后十二分之一。“性格”页的寿命影响大得多。
-Young brain
-	幼年大脑
 Grown
 	已发育
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	孵化时大脑发育程度。学习和玩耍中会继续发育。
-Resilience
-	韧性
 How well their brain stands up to illness, injury, and old age.
 	大脑抵御疾病、受伤和衰老的能力。
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	要移除地点：镜头 > 移除收藏地点。
 {1} toolbar: drag to move it
 	{1}工具栏：拖动可移动
+Previous
+	上一个
+Previous Creature: select the previous creature in the world
+	上一只生物：选中世界中的上一只生物
 Next
 	下一个
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	跟随所选生物
 Select the next creature
 	选中下一只生物
+Select the previous creature
+	选中上一只生物
 Halo over the selected creature
 	所选生物头上的光环
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	当前天气
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	当前天气；另选一种立即生效。每种约持续一天，\n之后由季节决定下一种。
+The climate changes over the years
+	气候随岁月变化
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	勾选后，Albia会有温暖期和寒冷期，每个都长达数年，其间是温和期。\n生物喜欢多暖和是会遗传的，适应当时气候的生物后代更多，\n因此一代代下来，整个群体可能会改变。没有生物会因此死亡。\n仅对本世界有效。见“帮助 > 气候”，以及生态套件的“世代”页。
+Climate now
+	当前气候
+The age now; choose another to have it begin. It takes a year to come on in full.
+	当前所处的时期；另选一种就会开始。完全转变需要一年。
 Lightning has strange effects
 	闪电有奇异效果
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	生物蛋：待孵化{1}个（孵化场列表），世界自己产生的格伦德尔和艾丁蛋{2}个，空壳{3}个。
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	生物蛋：待孵化{1}个（孵化场列表），世界自己产生的格伦德尔和艾丁蛋{2}个，空壳{3}个。
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	世界里的其他一切，按生物认识的种类列出（点击可分析）：
 To eat
 	可食用
+Things in the world
+	世界里的物品
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	世界里的其他一切，按生物认识的种类列出（点击可分析）：
 Number
 	数量
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	以及{1}个其他东西（布景和机器零件）
 and {1#} other things (scenery and parts of machines)
 	以及{1}个其他东西（布景和机器零件）
+Where the food is
+	食物在哪里
 Food to eat: {1#}. Where it is, west to east:
 	可吃的食物：{1}。分布从西到东：
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	给予{1}。
 What comes from it
 	产出的东西
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albia有温暖期和寒冷期，每个都长达数年，其间是温和期。\n鼎盛时，气温会升高或降低约{1}度。见“帮助 > 气候”。
+The trait shown. A star: it has gone further than chance alone would explain.
+	显示的特征。星号表示：它的变化超出了单凭偶然所能解释的范围。
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	记录才刚开始。一天中的每个时段，这里都会记下在世生物各项遗传特征的平均值。过一两天再来看看。
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2}只在世的生物\n平均：{3}（始祖：{4}）\n单凭偶然，它可能落在{5}到{6}之间。
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2}只在世的生物\n平均：{3}（始祖：{4}）\n单凭偶然，它可能落在{5}到{6}之间。
+It has gone further than that.
+	它的变化超出了这个范围。
+It is within that.
+	它仍在这个范围内。
+The climate: {1} degrees warmer.
+	气候：比平常暖{1}度。
+The climate: {1} degrees colder.
+	气候：比平常冷{1}度。
+The average among the living
+	在世生物的平均值
+Where chance alone would keep it
+	单凭偶然会停留的范围
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	它的变化超出了单凭偶然所能解释的范围：这项特征较强或较弱的生物留下了更多后代。不过特征这么多，偶尔也会有一项只是碰巧偏离这么远。
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	仍在单凭偶然的范围内：在小群体中，每项特征都会略有起伏，背后并没有什么原因。
 No world is loaded.
 	没有载入世界。
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	监测
 Census
 	普查
+Generations
+	世代
 Analyse
 	分析
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	皮毛问题
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	这是它的皮毛造成的。会过去的，绝不致命。“全身”页面说明每种皮毛的作用。
+The climate and their genes
+	气候与基因
+The climate
+	气候
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	它喜欢多暖和由基因决定。这对它没有其他害处，搬到适合它的地方就会好转。
 Body temperature
 	体温
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	暗中携带：{1}。
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	缺陷只有一个拷贝无害。从父母双方各得一个拷贝的宝宝才会有。\n亲属常带相同缺陷；无亲缘的生物很少如此。
+They like {1}: air at about {2} suits them best.
+	它喜欢{1}：{2}左右的空气最适合它。
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	由父母双方遗传的基因决定。从{1}到{2}它都觉得舒适。\n喜热的生物较早觉得冷，喜冷的则相反。
+Lately they have lived in air at about {1}.
+	最近它生活在{1}左右的空气中。
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	这个温度越接近适合它的温度，交配产蛋的机会就越大：最佳状态下能产蛋的10次交配，现在约有{1}次能产蛋。\n在水下的时间不算。
 Nursing
 	哺乳
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	“{1}”：某物（学习中，{2}%）
 "{1}": {2} (learning, {3#}%)
 	“{1}”：{2}（学习中，{3}%）
-Words they know ({1#})
+Words they know ({1})
 	认识的词（{1}）
 Imprinted on the hand
 	对手印随
@@ -13837,8 +13979,6 @@ Opens it
 	打开它
 Tell me more
 	了解更多
-Previous
-	上一个
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	也可在“文件 > 首选项 > 显示”中设置。“帮助 > 每日提示”可随时查看一条。
 

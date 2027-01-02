@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**تحريك العرض:** بالعجلة، أو مفاتيح الأسهم، أو الزر الأوسط، أو أشرطة التمرير.
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**التكبير والتصغير:** Ctrl مع العجلة، أو القرص بإصبعين، أو قائمة التكبير في شريط المفضلة، أو قائمة العرض؛ من 25% إلى 300%.
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**التالي:** زر التالي في شريط الأدوات يختار المخلوق التالي وينتقل إليه. وقائمة المخلوقات تسرد كل مخلوق حي بالاسم.
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**السابق والتالي:** أول زرين في شريط الأدوات يختاران المخلوق السابق أو التالي وينتقلان إليه. وقائمة المخلوقات تسرد كل مخلوق حي بالاسم.
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**متابعة:** زر متابعة في شريط الأدوات (الكاميرا > تتبع النورن) يبقي المخلوق المختار ظاهرا. وإذا اخترت مخلوقا آخر، بأي طريقة كانت، تبعه العرض بدلا من الأول. وتحريكك العرض بنفسك يوقف المتابعة. يبقى العرض ثابتا والمخلوق يتحرك فيه، ولا يتحرك إلا حين يقترب المخلوق من الحافة، ليظل باقي العالم سهل الوصول؛ ولإبقاء المخلوق في الوسط بدلا من ذلك، اختر ذلك في ملف > التفضيلات > الشاشة. وأثناء حملك المخلوق باليد ينتظر العرض، ثم يتابعه من جديد بعد أن تضعه.
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	هناك أربعة أشرطة أدوات، وخامس اسمه «خاص»، يظهر حين يكون في العالم ما يوضع عليه. اسحب أحدها من المقبض في طرفه الأيمن لتحريكه؛ وتظهر العرض > أشرطة الأدوات كلا منها أو تخفيه؛ وتضع ملف > التفضيلات > الشاشة تسميات نصية تحت الصور. يضيء الزر ما دام ما يفتحه أو يشغله قيد العمل: حقيبة مفتوحة، أو الهالة، أو المتابعة، أو أي من الزرين «تشغيل» و«إيقاف مؤقت» ينطبق على حال العالم.
 Standard
 	قياسي
-**Next:** select the next creature.
-	**التالي:** اختيار المخلوق التالي.
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**السابق** و**التالي:** اختيار المخلوق السابق أو التالي والانتقال إليه.
 **Eye View:** the [[Creature's View]].
 	**المنظور:** [[Creature's View]].
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	قد يفقس رضيع البيضة المصعوقة وقد تغير، وقد يثمر النبات المصعوق.
 
+# The climate
+The climate
+	المناخ
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	يتغير مناخ ألبيا ببطء، على مدى سنوات. تفسح الأوقات المعتدلة المجال أمام **عصر دافئ** أو **عصر بارد**، ثم تعود الأوقات المعتدلة.
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**الأوقات المعتدلة** تدوم سنة أو سنتين، والعصر الدافئ أو البارد من ثلاث سنوات إلى خمس. ويشتد تدريجيا خلال سنة تقريبا. (السنة ثماني ساعات من اللعب بالسرعة العادية.)
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**في ذروة العصر** تكون الغرف أدفأ أو أبرد مما هي في الأوقات المعتدلة بما يصل إلى 7 أو 8 درجات مئوية (13 أو 14 فهرنهايت). وتحتفظ القباب الحيوية بدفئها الخاص.
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**الطقس يميل الميل نفسه.** في العصر الدافئ موجات حر أكثر، في الربيع والخريف أيضا، وثلج أقل. وفي العصر البارد ثلج أكثر، لا في الشتاء وحده، وموجات حر أقل.
+How warm creatures like it
+	مقدار الدفء الذي تحبه المخلوقات
+Every creature inherits, from both parents, how warm they like it.
+	يرث كل مخلوق من والديه كليهما مقدار الدفء الذي يحبه.
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**ما يريحه:** من يحب الحر يشعر به متأخرا، ويشعر بالبرد أبكر. ومن يحب البرد فعلى العكس. ولا أحد يتحمل الاثنين معا.
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**كم ينجب من الصغار:** كلما ناسب المخلوق الهواء الذي عاش فيه مؤخرا، زادت مرات تزاوجه التي تعطي بيضة. وإذا لم يناسبه إطلاقا، كان البيض نحو النصف. ولا يمرض أحد ولا يموت بسبب ذلك. الوقت تحت الماء لا يحسب.
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	لذا، في عصر دافئ طويل، تميل المخلوقات التي تحب الحر إلى أن تخلف صغارا أكثر، وبعد بضعة أجيال قد يزيد عددها. وقد لا يزيد: فحين يكون السكان قلة يتغيرون بالصدفة أيضا، وقد تنتقل المخلوقات إلى حيث يناسبها الجو بدلا من ذلك. ولا شيء من هذا مرتب سلفا. انظر حال مخلوقاتك في صفحة «الأجيال» في [[Ecology Kit]].
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	تبين صفحة «الجسم» في [[Health Kit]] مقدار الدفء الذي يناسب المخلوق، والهواء الذي عاش فيه مؤخرا. وفي [[Breed Builder]] تجده باسم **الدفء**، في صفحة «الشخصية».
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	إذا لم ترد شيئا من هذا، فألغ تحديد **المناخ يتغير على مر السنين** (ملف > التفضيلات > العالم، تحت «الطقس»؛ ويحتفظ كل عالم باختياره). وليبدأ عصر ما الآن، اختره هناك تحت **المناخ الآن**.
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	الضوء والدفء والهواء والتربة
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	ألبيا خريطة من الغرف، تصل بينها المداخل، ولكل منها ظروفها. وهذه الظروف مهمة:
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**الضوء:** الظلام يجعل المخلوقات نعسانة، وفيه تعيش الجراثيم.
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**الحرارة:** تنتشر من النيران والبركان والمدافئ. تشعر المخلوقات بالبرد والحر، وتتجمع طلبا للدفء في الشتاء.
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**الحرارة:** تنتشر من النيران والبركان والمدافئ، وتتغير مع [[The climate]]. تشعر المخلوقات بالبرد والحر، كل بمقداره، وتتجمع طلبا للدفء في الشتاء.
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**ضغط الهواء والرياح:** انظر [[Time, seasons, and weather]].
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**التصغير:** صغر الحقيبة بالخط في يسار شريط عنوانها: فتصير زرا على شريط الحالة. وعلامة الإغلاق X تغلقها.
 **Where they were:** kits open next time where you left them.
 	**مكانها:** تفتح الحقائب في المرة التالية حيث تركتها.
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**طي قسم:** انقر على عنوانه، وهو الذي بجانبه سهم صغير، وانقر عليه مرة أخرى لفتحه. يتذكر Zeetures الأقسام المطوية، في كل العوالم ومن تشغيل إلى آخر. وتطوى أقسام ملف > التفضيلات بالطريقة نفسها.
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**الصفحات الطويلة تقبل التمرير:** استخدم عجلة الفأرة فوقها، أو الشريط الذي على يسارها.
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**التمرير فوقها:** يكاد كل شيء في الحقيبة يشرح نفسه حين يقف المؤشر عليه.
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**بطاقة المرض،** تحت كل مرض: العرض والمادة الكيميائية التي تنتجها الجراثيم فتسببه (السعال من الهيستامين B، Histamine B)، ومستضد الجرثومة والجسم المضاد الذي يقاومها (مستضد 5، يقاومه جسم مضاد 5)، ومتى ينتهي، وما يسرع التعافي. تقرأ البطاقة من جينات المخلوق نفسه، فهي صحيحة لأي سلالة. ولا تذكر علاجا: صفحة «الطبيب» وصفحة «التحليل» في [[Ecology Kit]] تبينان ما يعطيه كل شيء، والباقي عليك أن تستنتجه. ضع المؤشر على البطاقة لمعرفة المكان الذي تدرج فيه [[Science Kit]] كل مادة.
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**مشكلات موروثة:** تظهر فقط حين يسبب ضعف موروث ضررا: أي ضعف، وما يفعله، ومتى فعله آخر مرة، مثل سقوط آذاه أكثر، أو مرض ربما كان سيقاومه. انظر [[Breeding and eggs]]، تزاوج الأقارب.
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**المناخ وجينات المخلوق:** يظهر فقط ما دام الهواء حيث يعيش المخلوق أدفأ أو أبرد من أن يناسبه، فيقل ما يعطي بيضة من مرات تزاوجه. ولا ضرر آخر من ذلك. انظر [[The climate]].
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**نوعه:** للغريندل أو الإتن، أي صنف هو (غريندل منتفخ أو عظمي أو عابس، أو إتن)، ضع المؤشر عليه لمعرفة طباعه وهل هو خصب الآن. يظهر ما دامت [[Grendel and ettin personalities]] مفعلة.
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**اللون:** الطفرات اللونية التي تمنحها له جيناته، وما يحمله دون أن يظهر، ثم **صبغته**، أي كيف تلونه جينات الصبغة لديه، مع صبغة والديه الموجودين في العالم. يعرض المربعان فراء بنيا برتقاليا عاديا من دون الصبغة ومعها. ضع المؤشر على السطر لمعرفة مقادير الجينات.
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**الصحة الموروثة:** نقاط الضعف التي ولد بها، وما يحمله دون أن يظهر، وعدد جينات الحيوية التي لها نسختان متطابقتان. انظر [[Breeding and eggs]]، تزاوج الأقارب.
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**الدفء:** مقدار الدفء الذي يحبه المخلوق، وأنسب هواء له، والهواء الذي عاش فيه مؤخرا. انظر [[The climate]].
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**الخصال:** ما يظهره منها ومن أين جاءت كل خصلة، وما يحمله دون أن يظهر. ضع المؤشر على واحدة لمعرفة كيف تورث. انظر [[Quirks]].
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**أين الطعام،** من الغرب إلى الشرق. يدل الأحمر على جزء من العالم فيه شيئان للأكل أو أقل.
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**انقر على نوع** (الفاكهة مثلا) لرؤية أغراضه، كل منها مع صورته وعدده، وانقر على واحد منها لتحليله.
+Generations
+	الأجيال
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	كيف تتغير السمات الموروثة لدى المخلوقات مع تعاقب الأجيال. اختر سمة، مثل مقدار الدفء الذي تحبه، أو إحدى سمات الطبع، أو أحد جينات العقل.
+**The bright line** is the average among the living, noted once in every part of a day.
+	**الخط الساطع** هو متوسط المخلوقات الحية، يدون مرة في كل جزء من اليوم.
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**النطاق الباهت** هو حيث كانت الصدفة وحدها ستبقيه. فحين يكون السكان قلة تتأرجح كل سمة قليلا دون سبب وراء ذلك. ولمعرفة المدى، تورث جينات مخترعة لا تفعل شيئا عبر شجرة عائلة مخلوقاتك نفسها، ويمتد النطاق بقدر ما تبتعد تلك الجينات.
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**خارج النطاق** هناك على الأرجح ما يؤثر: فالمخلوقات التي لديها من السمة أكثر، أو أقل، خلفت صغارا أكثر. وتميز النجمة مثل هذه السمة في القائمة. والصدفة وحدها تبعد سمة إلى هذا الحد نحو مرة كل مئة مرة، فمع هذا العدد من السمات قد يكون الأمر من حين لآخر مجرد صدفة.
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**الشريط السفلي** يعرض المناخ: الأحمر لعصر دافئ، والأزرق لعصر بارد. انظر [[The climate]].
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	ضع المؤشر على الرسم البياني لمعرفة الأرقام في أي وقت. يبدأ السجل عند أول لعب للعالم بهذا الإصدار، ويحفظ معه.
 Analyse
 	التحليل
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

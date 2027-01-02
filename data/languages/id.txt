@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Tekan Tutorial di Perancang Ras untuk pelajaran singkat sambil bekerja, selangkah demi selangkah, dengan cincin emas di sekitar yang harus ditekan.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Melihat ada yang tidak beres? Tekan F9 untuk merekam klipnya, dan F9 lagi untuk berhenti: klip disimpan di Desktop, siap dikirim. Bantuan > Rekam klip juga bisa terus menyimpan 30 detik terakhir.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albia punya zaman hangat dan zaman dingin yang berlangsung bertahun-tahun. Makhluk mewarisi sehangat apa udara yang disukainya: lihat apakah makhlukmu sedang berubah di halaman Generasi di Kit Ekologi.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} dalam suatu pose
 {1} {2} sometimes
 	{1} {2} kadang-kadang
+
+# src/openc2e/Climate.cpp
+Mild times
+	Masa nyaman
+A warm age
+	Zaman hangat
+A cold age
+	Zaman dingin
+A warm age, at its height.
+	Zaman hangat, sedang di puncaknya.
+The cold is easing: a warm age is on its way.
+	Hawa dingin mulai mereda: zaman hangat akan datang.
+A warm age is coming on.
+	Zaman hangat mulai tiba.
+A cold age, at its height.
+	Zaman dingin, sedang di puncaknya.
+The heat is easing: a cold age is on its way.
+	Hawa panas mulai mereda: zaman dingin akan datang.
+A cold age is coming on.
+	Zaman dingin mulai tiba.
+A warm age is passing.
+	Zaman hangat mulai berlalu.
+A cold age is passing.
+	Zaman dingin mulai berlalu.
+Mild times.
+	Masa nyaman.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Seekor makhluk melakukan sesuatu karena percaya itu mendatangkan hal baik.
 It worked once. Surely it will work again.
 	Pernah manjur sekali. Pasti manjur lagi.
+Fire and Ice
+	Api dan es
+The world has lived through a warm age and a cold one.
+	Dunia ini sudah melewati satu zaman hangat dan satu zaman dingin.
+Fit for the Times
+	Cocok dengan zamannya
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	Dari generasi ke generasi, suatu populasi menjadi cocok dengan iklim saat itu, lebih dari yang bisa dijelaskan oleh kebetulan.
 A Moment's Peace
 	Hening sejenak
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	tak ada jalan turun ke lantai
 no way on
 	tak ada jalan terus
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Kehangatan yang disukai
+Seasonal rhythm
+	Irama musiman
+Ageing
+	Penuaan
+Young brain
+	Otak muda
+Resilience
+	Ketahanan
+likes the cold
+	suka dingin
+little changed by the seasons
+	sedikit dipengaruhi musim
+ages early
+	cepat menua
+less grown
+	kurang berkembang
+likes the heat
+	suka panas
+much changed by the seasons
+	banyak dipengaruhi musim
+ages late
+	lambat menua
+more grown
+	lebih berkembang
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Perancang Ras
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	udara dingin
+it cool
+	udara sejuk
+it neither hot nor cold
+	udara yang tidak panas dan tidak dingin
+it warm
+	udara hangat
+the heat
+	udara panas
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Tempat tinggalnya sedikit terlalu hangat baginya, jadi perkawinannya sedikit lebih sering tidak menghasilkan telur.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Tempat tinggalnya sedikit terlalu dingin baginya, jadi perkawinannya sedikit lebih sering tidak menghasilkan telur.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Tempat tinggalnya terlalu panas baginya, jadi banyak perkawinannya tidak menghasilkan telur.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Tempat tinggalnya terlalu dingin baginya, jadi banyak perkawinannya tidak menghasilkan telur.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Ukuran
 Seasons
 	Musim
-little changed by the seasons
-	sedikit dipengaruhi musim
-much changed by the seasons
-	banyak dipengaruhi musim
-Ageing
-	Penuaan
+Warmth
+	Kehangatan
+fond of the cold
+	menyukai dingin
+fond of the heat
+	menyukai panas
 Brain at birth
 	Otak saat lahir
-less grown
-	kurang berkembang
-more grown
-	lebih berkembang
 Brain's resilience
 	Ketahanan otak
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	dipengaruhi musim
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Seberapa besar musim mengubah mereka: makan lebih banyak sebelum musim dingin, tidur lebih banyak saat itu.
+The cold
+	Dingin
+The heat
+	Panas
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Sehangat apa udara yang mereka sukai. Mereka lebih lambat merasa kepanasan dan lebih cepat merasa kedinginan, atau sebaliknya, dan paling banyak punya anak di tempat yang cocok untuk mereka.
 Their life, in hours of play
 	Hidup mereka, dalam jam bermain
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Lambat
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Seberapa cepat mereka menua, dibanding yang lain dengan rentang hidup sama: hingga seperdua belas lebih cepat atau lambat. Rentang hidup, di halaman Pembawaan, mengubah jauh lebih banyak.
-Young brain
-	Otak muda
 Grown
 	Matang
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Seberapa berkembang otaknya saat menetas. Otaknya terus tumbuh saat mereka belajar dan bermain.
-Resilience
-	Ketahanan
 How well their brain stands up to illness, injury, and old age.
 	Seberapa tahan otaknya terhadap penyakit, cedera, dan usia tua.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Untuk menghapus tempat: Kamera > Hapus tempat favorit.
 {1} toolbar: drag to move it
 	Bilah alat {1}: seret untuk memindahkan
+Previous
+	Sebelumnya
+Previous Creature: select the previous creature in the world
+	Makhluk sebelumnya: pilih makhluk sebelumnya di dunia
 Next
 	Berikutnya
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Ikuti makhluk terpilih
 Select the next creature
 	Pilih makhluk berikutnya
+Select the previous creature
+	Pilih makhluk sebelumnya
 Halo over the selected creature
 	Lingkar cahaya di atas makhluk terpilih
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Cuaca saat ini
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Cuaca saat ini; pilih yang lain untuk langsung mengubahnya. Tiap cuaca bertahan sekitar sehari,\nlalu musim memilih yang berikutnya.
+The climate changes over the years
+	Iklim berubah seiring tahun berlalu
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	Jika dicentang, Albia punya zaman hangat dan zaman dingin, masing-masing bertahun-tahun lamanya, diselingi masa nyaman.\nMakhluk mewarisi sehangat apa udara yang disukainya, dan yang cocok dengan zamannya punya lebih banyak anak,\njadi suatu populasi bisa berubah dari generasi ke generasi. Tidak ada yang mati karenanya.\nUntuk dunia ini. Lihat Bantuan > Iklim, dan halaman Generasi di Kit Ekologi.
+Climate now
+	Iklim saat ini
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Zaman yang sedang berlangsung; pilih yang lain untuk memulainya. Perlu satu tahun sampai zaman itu terasa penuh.
 Lightning has strange effects
 	Petir berefek aneh
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Telur makhluk: {1} menunggu menetas (daftar Penetasan), {2} telur grendel dan ettin buatan dunia sendiri, {3} cangkang kosong.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Telur makhluk: {1} menunggu menetas (daftar Penetasan), {2} telur grendel dan ettin buatan dunia sendiri, {3} cangkang kosong.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Semua yang lain di dunia, menurut jenis yang dikenal makhluk (klik salah satu untuk menganalisisnya):
 To eat
 	Bisa dimakan
+Things in the world
+	Benda di dunia
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Semua yang lain di dunia, menurut jenis yang dikenal makhluk (klik salah satu untuk menganalisisnya):
 Number
 	Jumlah
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	dan {1} benda lain (pemandangan dan bagian mesin)
 and {1#} other things (scenery and parts of machines)
 	dan {1} benda lain (pemandangan dan bagian mesin)
+Where the food is
+	Letak makanan
 Food to eat: {1#}. Where it is, west to east:
 	Makanan yang bisa dimakan: {1}. Letaknya, barat ke timur:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Memberi {1}.
 What comes from it
 	Yang dihasilkannya
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albia punya zaman hangat dan zaman dingin, masing-masing bertahun-tahun lamanya, diselingi masa nyaman.\nDi puncaknya, udara sekitar {1} derajat lebih hangat atau lebih dingin. Lihat Bantuan > Iklim.
+The trait shown. A star: it has gone further than chance alone would explain.
+	Sifat yang ditampilkan. Bintang: sifat itu sudah bergeser lebih jauh daripada yang bisa dijelaskan oleh kebetulan saja.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Catatannya baru dimulai. Pada setiap bagian hari, rata-rata tiap sifat warisan di antara makhluk yang hidup dicatat di sini. Kembalilah satu atau dua hari lagi.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} makhluk hidup\nRata-rata: {3} (para perintis: {4})\nKebetulan saja bisa membawanya ke antara {5} dan {6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} makhluk hidup\nRata-rata: {3} (para perintis: {4})\nKebetulan saja bisa membawanya ke antara {5} dan {6}.
+It has gone further than that.
+	Sifat ini sudah bergeser lebih jauh dari itu.
+It is within that.
+	Sifat ini masih di dalam batas itu.
+The climate: {1} degrees warmer.
+	Iklim: {1} derajat lebih hangat.
+The climate: {1} degrees colder.
+	Iklim: {1} derajat lebih dingin.
+The average among the living
+	Rata-rata di antara yang hidup
+Where chance alone would keep it
+	Batas geseran karena kebetulan saja
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Sifat ini sudah bergeser lebih jauh daripada yang bisa dijelaskan oleh kebetulan saja: makhluk dengan sifat ini yang lebih kuat, atau lebih lemah, punya lebih banyak anak. Dengan sifat sebanyak ini, sesekali tetap ada yang bergeser sejauh ini karena kebetulan.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	Masih dalam batas yang bisa terjadi karena kebetulan saja: di populasi kecil, setiap sifat sedikit naik turun tanpa sebab apa pun.
 No world is loaded.
 	Tidak ada dunia yang dimuat.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	=
 Census
 	Sensus
+Generations
+	Generasi
 Analyse
 	Analisis
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Gangguan karena bulu
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Ini akibat bulunya. Gangguan ini akan berlalu, dan tidak pernah mematikan. Halaman Tubuh menjelaskan efek tiap bulu.
+The climate and their genes
+	Iklim dan gennya
+The climate
+	Iklim
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Sehangat apa udara yang disukainya ada dalam gennya. Selain itu tidak ada ruginya, dan ini berlalu jika ia pindah ke tempat yang cocok untuknya.
 Body temperature
 	Suhu tubuh
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Membawa tanpa terlihat: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Satu salinan kelemahan tidak merugikan. Bayi dengan salinan dari kedua orang tua memilikinya.\nKerabat sering membawa yang sama; makhluk yang tidak berkerabat jarang.
+They like {1}: air at about {2} suits them best.
+	Ia suka {1}: udara sekitar {2} paling cocok untuknya.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	Ada dalam gennya, dari kedua orang tuanya. Ia merasa nyaman dari {1} sampai {2}.\nYang suka panas lebih cepat merasa kedinginan, dan sebaliknya.
+Lately they have lived in air at about {1}.
+	Belakangan ini ia tinggal di udara sekitar {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Makin dekat angka itu dengan yang cocok untuknya, makin banyak perkawinannya yang menghasilkan telur: sekarang {1} dari tiap 10 telur yang bisa dihasilkan dalam keadaan terbaik.\nWaktu di dalam air tidak dihitung.
 Nursing
 	Menyusui
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	“{1}”: sesuatu (sedang dipelajari, {2}%)
 "{1}": {2} (learning, {3#}%)
 	“{1}”: {2} (sedang dipelajari, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	Kata yang diketahui ({1})
 Imprinted on the hand
 	Terikat pada tangan sejak menetas
@@ -13837,8 +13979,6 @@ Opens it
 	Membukanya
 Tell me more
 	Selengkapnya
-Previous
-	Sebelumnya
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Ada juga di File > Preferensi > Layar. Bantuan > Tips hari ini menampilkannya kapan saja.
 

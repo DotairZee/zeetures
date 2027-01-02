@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**移动画面：**滚轮、方向键、鼠标中键或滚动条。
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**缩放：**Ctrl加滚轮、两指捏合、“收藏”工具栏上的“缩放”列表，或“视图”菜单；范围是25%到300%。
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**下一个：**工具栏上的“下一个”按钮会选中下一只生物并移到它身边。“生物”菜单按名字列出所有活着的生物。
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**上一个和下一个：**工具栏上的前两个按钮会选中上一只或下一只生物并移到它身边。“生物”菜单按名字列出所有活着的生物。
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**跟随：**工具栏上的“跟随”（镜头 > 跟随诺恩）让选中的生物一直留在视野里。不论你用什么方式选了另一只生物，画面都会改为跟随它。你自己移动画面，跟随就会停止。生物在画面内活动时，画面保持不动，只有当它接近边缘时才移动，这样世界的其他地方仍然很容易够到；如果想让生物始终处于中央，可以在文件 > 首选项 > 显示中设置。你用手拿着生物时，画面会等着，放下后再继续跟随。
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	共有四个工具栏；当世界里有东西可放时，还会出现第五个“特殊”工具栏。拖动工具栏左端的把手可以移动它；视图 > 工具栏用来显示或隐藏各个工具栏；文件 > 首选项 > 显示可以在图标下方加上文字标签。按钮所打开或开启的东西生效时，按钮会亮起：打开着的套件、光环、跟随，以及“播放”和“暂停”中世界当前所处的那一个。
 Standard
 	标准
-**Next:** select the next creature.
-	**下一个：**选中下一只生物。
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**上一个**和**下一个：**选中上一只或下一只生物并移到它身边。
 **Eye View:** the [[Creature's View]].
 	**视角：**打开[[Creature's View|生物视角]]。
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	被雷击中的蛋，孵出的宝宝可能带有变化；被击中的植物可能结果。
 
+# The climate
+The climate
+	气候
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	Albia的气候会在数年间慢慢变化。温和期之后会迎来**温暖期**或**寒冷期**，然后又回到温和期。
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**温和期**持续一两年，温暖期或寒冷期持续三到五年。转变过程大约需要一年。（一年是正常速度下八小时的游戏时间。）
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**鼎盛时，**各区域的温度会比温和期高或低最多7到8摄氏度（13到14华氏度）。生态穹顶保持自己的温度。
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**天气也朝同一方向偏移。**温暖期热浪更多，春秋两季也会出现，雪则更少。寒冷期雪更多，而且不只在冬季下，热浪则更少。
+How warm creatures like it
+	生物的冷暖偏好
+Every creature inherits, from both parents, how warm they like it.
+	每只生物喜欢多暖和，都遗传自父母双方。
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**怎样才舒适：**喜热的生物较晚觉得热，较早觉得冷。喜冷的则相反。没有哪只生物既耐热又耐寒。
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**有多少后代：**最近生活环境的空气越适合它，交配产蛋的机会就越大。如果完全不适合，产蛋的次数大约减半。没有生物会因此生病或死亡。在水下的时间不算。
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	因此，在漫长的温暖期里，喜热的生物往往会留下更多后代，几代之后，这样的生物可能会变多。也可能不会：小群体也会因偶然而改变，生物还可能搬到适合自己的地方去。这一切都不是事先安排好的。想知道你的生物情况如何，请看[[Ecology Kit]]的“世代”页。
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	[[Health Kit]]的“全身”页会显示适合这只生物的温度，以及它最近生活环境的气温。在[[Breed Builder]]中，它是“性格”页上的**冷暖**。
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	如果完全不想要气候变化，请取消勾选**气候随岁月变化**（文件 > 首选项 > 世界，“天气”下；每个世界各自保存设置）。想让某个时期立刻开始，请在同一处的**当前气候**中选择。
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	光照、温度、空气和土壤
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	Albia是一张由区域组成的地图，区域之间以门口相连，每个区域有自己的环境条件。这些条件很重要：
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**光照：**黑暗让生物发困，病菌也在黑暗中生存。
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**温度：**从火堆、火山和取暖器向外扩散。生物能感觉冷热，冬季会挤在一起取暖。
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**温度：**从火堆、火山和取暖器向外扩散，并随[[The climate]]变化。生物能感觉冷热，敏感程度各不相同，冬季会挤在一起取暖。
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**气压和风：**见[[Time, seasons, and weather]]。
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**最小化**套件要点标题栏右侧的横线：它会变成状态栏上的一个按钮。叉号用来关闭。
 **Where they were:** kits open next time where you left them.
 	**窗口位置：**套件下次打开时仍在你上次放的位置。
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**折叠栏目：**点击带小箭头的标题即可折叠，再点一次又会展开。Zeetures会记住哪些栏目已折叠，在所有世界中都有效，下次启动时也不变。文件 > 首选项中的栏目也可以这样折叠。
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**较长的页面可以滚动：**把指针放在页面上转动鼠标滚轮，或使用右侧的滚动条。
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**悬停：**套件里几乎每样东西，把指针停在上面都会显示说明。
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**病情卡片，**列在每种病下面：症状和病菌产生的引发该症状的化学物质（如组胺B（Histamine B）引起咳嗽）、病菌的抗原和对抗它的抗体（抗原5由抗体5对抗）、何时结束，以及什么能加快康复。内容读自该生物自己的基因，所以对任何品种都准确。卡片不会指出用什么药：“医生”页面和[[Ecology Kit]]的“分析”页面会显示每样东西给什么，其余要靠你自己琢磨。把指针停在卡片上，可查看[[Science Kit]]在哪里列出各化学物质。
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**遗传问题：**只在遗传缺陷正在造成危害时显示：是哪一个、正在造成什么影响、上次发作是什么时候，例如一次摔得更重，或一种本可抵抗的病。见[[Breeding and eggs]]中的“近亲繁殖”。
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**气候与基因：**只有当它住的地方空气太暖或太冷、不适合它，导致交配产蛋减少时才会显示。没有其他害处。见[[The climate]]。
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**所属类型：**对格伦德尔或艾丁，显示它属于哪一类（圆胖、瘦骨、暴躁格伦德尔或艾丁）；把指针停在上面可查看它的习性和现在是否可生育。仅在[[Grendel and ettin personalities]]开启时显示。
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**颜色：**基因赋予的变色型和隐性携带的变色型；然后是**色调**，即它自身色素基因给它着的色，并附上仍在世界中的父母的色调。两个方块分别显示一块纯橙棕色皮毛着色前后的样子。把指针停在这一行上可查看基因的量。
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**遗传健康：**天生带有的缺陷、隐性携带的缺陷，以及有多少活力基因的两个拷贝相同。见[[Breeding and eggs]]中的“近亲繁殖”。
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**冷暖：**它喜欢多暖和、最适合它的气温，以及它最近生活环境的气温。见[[The climate]]。
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**怪癖：**表现出来的和各自的来源，以及隐性携带的。把指针停在某一项上可查看它如何遗传。见[[Quirks]]。
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**食物在哪里，**自西向东排列。红色标出可吃的东西只有两样或更少的地段。
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**点击某个种类**（比如水果）可查看该类物体，每个都带图片和数量；点击其中一个即可分析它。
+Generations
+	世代
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	显示一代代过去，生物的遗传特征如何变化。选择一项特征，例如冷暖偏好、某项气质特征或某个心智基因。
+**The bright line** is the average among the living, noted once in every part of a day.
+	**亮线**是在世生物的平均值，一天中的每个时段记录一次。
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**浅色带**是单凭偶然会停留的范围。在小群体中，每项特征都会略有起伏，背后并没有什么原因。为了弄清起伏有多大，游戏会让一些不起任何作用的虚拟基因沿着你的生物的真实家谱代代相传，它们偏离多远，色带就有多宽。
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**超出色带时，**很可能有某种因素在起作用：这项特征较强或较弱的生物留下了更多后代。列表中会用星号标出这样的特征。单凭偶然，一项特征大约一百次里才有一次偏离这么远；要看的特征这么多，偶尔有一项可能只是碰巧。
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**下方的细条**显示气候：红色是温暖期，蓝色是寒冷期。见[[The climate]]。
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	把指针停在图表上，即可查看任意时刻的数值。记录从首次用这个版本游玩该世界时开始，并随世界保存。
 Analyse
 	分析
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

@@ -53,6 +53,15 @@ const char* const kFile =
 
 } // namespace
 
+TEST(UiLanguage, TemperaturesAreTheSameEverywhere) {
+	Catalogue c;
+	ASSERT_TRUE(c.load("name: Test\nplurals: one-other\nIt is {1} here.\n\tHier sind es {1}.\n"));
+	const auto f = c.find("It is 25°C here.", "");
+	EXPECT_EQ(f.text, "Hier sind es 25°C.");
+	EXPECT_EQ(f.known, f.letters); // (nothing left to translate)
+	EXPECT_EQ(c.find("It is -4°F here.", "").known, c.find("It is -4°F here.", "").letters);
+}
+
 TEST(UiLanguage, FindsTexts) {
 	Catalogue c;
 	std::vector<std::string> errors;

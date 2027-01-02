@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	กด​บท​ช่วย​สอน​ใน​ห้อง​สร้าง​สาย​พันธุ์​เพื่อ​เรียน​บท​สั้นๆ ไป​พร้อม​กับ​ทำ ที​ละ​ขั้น โดย​มี​วง​สี​ทอง​รอบ​ปุ่ม​ที่​ต้อง​กด
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	เจอ​อะไร​ผิด​ปกติ กด F9 เพื่อ​อัด​คลิป และ​กด F9 อีก​ครั้ง​เพื่อ​หยุด คลิป​จะ​ไป​อยู่​บน​เดสก์ท็อป พร้อม​ส่ง​ได้​เลย วิธี​ใช้ > อัด​คลิป ยัง​เก็บ 30 วินาที​ล่า​สุด​ไว้​ตลอด​เวลา​ได้​ด้วย
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albia มี​ยุค​อบอุ่น​และ​ยุค​หนาว​เย็น​ที่​ยาว​นาน​หลาย​ปี สิ่ง​มี​ชีวิต​ได้​รับ​ถ่ายทอด​มา​ว่า​ชอบ​อากาศ​อุ่น​แค่​ไหน ดู​ว่า​สิ่ง​มี​ชีวิต​ของ​คุณ​กำลัง​เปลี่ยน​ไป​หรือ​ไม่​ได้​ที่​หน้า​รุ่น​ต่อ​รุ่น​ของ​ชุด​นิเวศวิทยา
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} ใน​ท่า​หนึ่ง
 {1} {2} sometimes
 	{1} {2} เป็น​บาง​ครั้ง
+
+# src/openc2e/Climate.cpp
+Mild times
+	ช่วง​อากาศ​สบาย
+A warm age
+	ยุค​อบอุ่น
+A cold age
+	ยุค​หนาว​เย็น
+A warm age, at its height.
+	ยุค​อบอุ่น กำลัง​ถึง​จุด​สูง​สุด
+The cold is easing: a warm age is on its way.
+	ความ​หนาว​กำลัง​คลาย​ลง: ยุค​อบอุ่น​ใกล้​จะ​มา​แล้ว
+A warm age is coming on.
+	ยุค​อบอุ่น​กำลัง​เริ่ม​เข้า​มา
+A cold age, at its height.
+	ยุค​หนาว​เย็น กำลัง​ถึง​จุด​สูง​สุด
+The heat is easing: a cold age is on its way.
+	ความ​ร้อน​กำลัง​คลาย​ลง: ยุค​หนาว​เย็น​ใกล้​จะ​มา​แล้ว
+A cold age is coming on.
+	ยุค​หนาว​เย็น​กำลัง​เริ่ม​เข้า​มา
+A warm age is passing.
+	ยุค​อบอุ่น​กำลัง​จะ​ผ่าน​ไป
+A cold age is passing.
+	ยุค​หนาว​เย็น​กำลัง​จะ​ผ่าน​ไป
+Mild times.
+	ช่วง​อากาศ​สบาย
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	สิ่ง​มี​ชีวิต​ทำ​อะไร​บาง​อย่าง​เพราะ​เชื่อ​ว่า​มัน​ทำให้​เกิด​เรื่อง​ดีๆ
 It worked once. Surely it will work again.
 	เคย​ได้​ผล​มา​แล้ว​ครั้ง​หนึ่ง คราว​นี้​ก็​ต้อง​ได้​ผล​อีก​แน่
+Fire and Ice
+	ไฟ​กับ​น้ำแข็ง
+The world has lived through a warm age and a cold one.
+	โลก​นี้​ผ่าน​ทั้ง​ยุค​อบอุ่น​และ​ยุค​หนาว​เย็น​มา​แล้ว
+Fit for the Times
+	เข้า​กับ​ยุค​สมัย
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	เมื่อ​ผ่าน​ไป​หลาย​รุ่น ประชากร​กลุ่ม​หนึ่ง​ปรับ​เข้า​กับ​ภูมิอากาศ​ของ​ยุค​นั้น มาก​เกิน​กว่า​ที่​ความ​บังเอิญ​จะ​อธิบาย​ได้
 A Moment's Peace
 	ชั่ว​ขณะ​แห่ง​ความ​สงบ
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	ไม่​มี​ทาง​ลง​ไป​ที่​พื้น
 no way on
 	ไม่​มี​ทาง​ไป​ต่อ
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	ความ​อุ่น​ที่​ชอบ
+Seasonal rhythm
+	จังหวะ​ตาม​ฤดู
+Ageing
+	การ​แก่​ตัว
+Young brain
+	สมอง​วัย​อ่อน
+Resilience
+	ความ​ทนทาน
+likes the cold
+	ชอบ​หนาว
+little changed by the seasons
+	เปลี่ยน​ตาม​ฤดู​น้อย
+ages early
+	แก่​เร็ว
+less grown
+	โต​น้อย​กว่า
+likes the heat
+	ชอบ​ร้อน
+much changed by the seasons
+	เปลี่ยน​ตาม​ฤดู​มาก
+ages late
+	แก่​ช้า
+more grown
+	โต​มาก​กว่า
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	ห้อง​สร้าง​สาย​พันธุ์
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	อากาศ​หนาว
+it cool
+	อากาศ​เย็น
+it neither hot nor cold
+	อากาศ​ที่​ไม่​ร้อน​ไม่​หนาว
+it warm
+	อากาศ​อุ่น
+the heat
+	อากาศ​ร้อน
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	ที่​ที่​มัน​อยู่​อุ่น​เกิน​ไป​สำหรับ​มัน​เล็กน้อย การ​ผสมพันธุ์​ที่​ไม่​ได้​ไข่​จึง​มี​มาก​ขึ้น​นิดหน่อย
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	ที่​ที่​มัน​อยู่​เย็น​เกิน​ไป​สำหรับ​มัน​เล็กน้อย การ​ผสมพันธุ์​ที่​ไม่​ได้​ไข่​จึง​มี​มาก​ขึ้น​นิดหน่อย
+It is too hot for them where they live, so many of their matings come to nothing.
+	ที่​ที่​มัน​อยู่​ร้อน​เกิน​ไป​สำหรับ​มัน การ​ผสมพันธุ์​หลาย​ครั้ง​จึง​ไม่​ได้​ไข่
+It is too cold for them where they live, so many of their matings come to nothing.
+	ที่​ที่​มัน​อยู่​หนาว​เกิน​ไป​สำหรับ​มัน การ​ผสมพันธุ์​หลาย​ครั้ง​จึง​ไม่​ได้​ไข่
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	ขนาด
 Seasons
 	ฤดูกาล
-little changed by the seasons
-	เปลี่ยน​ตาม​ฤดู​น้อย
-much changed by the seasons
-	เปลี่ยน​ตาม​ฤดู​มาก
-Ageing
-	การ​แก่​ตัว
+Warmth
+	ความ​อุ่น
+fond of the cold
+	ชอบ​ความ​หนาว
+fond of the heat
+	ชอบ​ความ​ร้อน
 Brain at birth
 	สมอง​ตอน​เกิด
-less grown
-	โต​น้อย​กว่า
-more grown
-	โต​มาก​กว่า
 Brain's resilience
 	ความ​ทนทาน​ของ​สมอง
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	เปลี่ยน​ตาม​ฤดู
 How much the seasons change them: eating more before winter, sleeping more in it.
 	ฤดูกาล​เปลี่ยน​มัน​แค่​ไหน: กิน​มาก​ขึ้น​ก่อน​ฤดู​หนาว นอน​มาก​ขึ้น​ใน​ฤดู​หนาว
+The cold
+	ความ​หนาว
+The heat
+	ความ​ร้อน
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	ชอบ​อากาศ​อุ่น​แค่​ไหน จะ​รู้สึก​ร้อน​ช้า​กว่า​และ​รู้สึก​หนาว​เร็ว​กว่า หรือ​กลับ​กัน และ​มี​ลูก​มาก​ที่สุด​ใน​ที่​ที่​เหมาะ​กับ​มัน
 Their life, in hours of play
 	ชีวิต​ของ​มัน เป็น​ชั่วโมง​เล่น
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	ช้า
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	แก่​เร็ว​แค่​ไหน เทียบ​กับ​ตัว​ที่​อายุขัย​เท่า​กัน: เร็ว​หรือ​ช้า​กว่า​ได้​ถึง​หนึ่ง​ใน​สิบ​สอง อายุขัย​ใน​หน้า​นิสัย​เปลี่ยน​ได้​มาก​กว่า​นี้​มาก
-Young brain
-	สมอง​วัย​อ่อน
 Grown
 	โต​แล้ว
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	สมอง​โต​แค่​ไหน​ตอน​ฟัก และ​จะ​โต​ต่อ​ไป​เมื่อ​เรียนรู้​และ​เล่น
-Resilience
-	ความ​ทนทาน
 How well their brain stands up to illness, injury, and old age.
 	สมอง​รับมือ​กับ​ความ​เจ็บ​ป่วย การ​บาดเจ็บ และ​วัย​ชรา​ได้​ดี​แค่​ไหน
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	วิธี​เอา​สถานที่​ออก: กล้อง > เอา​สถานที่​โปรด​ออก
 {1} toolbar: drag to move it
 	แถบ​เครื่องมือ{1}: ลาก​เพื่อ​ย้าย
+Previous
+	ก่อนหน้า
+Previous Creature: select the previous creature in the world
+	ตัว​ก่อนหน้า: เลือก​สิ่ง​มี​ชีวิต​ตัว​ก่อนหน้า​ใน​โลก
 Next
 	ถัด​ไป
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	ติดตาม​ตัว​ที่​เลือก
 Select the next creature
 	เลือก​สิ่ง​มี​ชีวิต​ตัว​ถัด​ไป
+Select the previous creature
+	เลือก​สิ่ง​มี​ชีวิต​ตัว​ก่อนหน้า
 Halo over the selected creature
 	วงแหวน​เหนือ​ตัว​ที่​เลือก
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	สภาพ​อากาศ​ตอน​นี้
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	สภาพ​อากาศ​ตอน​นี้ เลือก​อย่าง​อื่น​เพื่อ​เปลี่ยน​ทันที แต่ละ​แบบ​อยู่​ราว​หนึ่ง​วัน\nแล้ว​ฤดู​จะ​เลือก​แบบ​ถัด​ไป
+The climate changes over the years
+	ภูมิอากาศ​เปลี่ยน​ไป​ตาม​กาล​เวลา
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	เมื่อ​ติ๊ก​ไว้ Albia จะ​มี​ยุค​อบอุ่น​และ​ยุค​หนาว​เย็น แต่ละ​ยุค​ยาว​นาน​หลาย​ปี คั่น​ด้วย​ช่วง​อากาศ​สบาย\nสิ่ง​มี​ชีวิต​ได้​รับ​ถ่ายทอด​มา​ว่า​ชอบ​อากาศ​อุ่น​แค่​ไหน และ​ตัว​ที่​เหมาะ​กับ​ยุค​นั้น​จะ​มี​ลูก​มาก​กว่า\nประชากร​จึง​อาจ​เปลี่ยน​ไป​เมื่อ​ผ่าน​ไป​หลาย​รุ่น ไม่​มี​ตัว​ไหน​ตาย​เพราะ​เรื่อง​นี้\nเฉพาะ​โลก​นี้ ดู​ที่ วิธี​ใช้ > ภูมิอากาศ และ​หน้า​รุ่น​ต่อ​รุ่น​ของ​ชุด​นิเวศวิทยา
+Climate now
+	ภูมิอากาศ​ตอน​นี้
+The age now; choose another to have it begin. It takes a year to come on in full.
+	ยุค​ใน​ตอน​นี้ เลือก​ยุค​อื่น​เพื่อ​ให้​ยุค​นั้น​เริ่ม​ขึ้น ใช้​เวลา​หนึ่ง​ปีก​ว่า​จะ​มา​ถึง​เต็ม​ที่
 Lightning has strange effects
 	ฟ้า​ผ่า​มี​ผล​ประหลาด
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	ไข่​สิ่ง​มี​ชีวิต: รอ​ฟัก {1} ฟอง (รายการ​ของ​โรง​ฟัก​ไข่), ไข่​เกรน​เด​ลและเอ็ท​ทิน​ที่​โลก​สร้าง​เอง {2} ฟอง, เปลือก​เปล่า {3} อัน
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	ไข่​สิ่ง​มี​ชีวิต: รอ​ฟัก {1} ฟอง (รายการ​ของ​โรง​ฟัก​ไข่), ไข่​เกรน​เด​ลและเอ็ท​ทิน​ที่​โลก​สร้าง​เอง {2} ฟอง, เปลือก​เปล่า {3} อัน
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	ของ​อื่น​ทุก​อย่าง​ใน​โลก แยก​ตาม​ชนิด​ที่​สิ่ง​มี​ชีวิต​รู้จัก (คลิก​เพื่อ​วิเคราะห์):
 To eat
 	ของ​กิน
+Things in the world
+	สิ่งของ​ใน​โลก
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	ของ​อื่น​ทุก​อย่าง​ใน​โลก แยก​ตาม​ชนิด​ที่​สิ่ง​มี​ชีวิต​รู้จัก (คลิก​เพื่อ​วิเคราะห์):
 Number
 	จำนวน
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	และ​ของ​อื่น​อีก {1} อย่าง (ฉาก​และ​ชิ้น​ส่วน​เครื่องจักร)
 and {1#} other things (scenery and parts of machines)
 	และ​ของ​อื่น​อีก {1} อย่าง (ฉาก​และ​ชิ้น​ส่วน​เครื่องจักร)
+Where the food is
+	อาหาร​อยู่​ที่ไหน
 Food to eat: {1#}. Where it is, west to east:
 	อาหาร​ที่​กิน​ได้: {1} ตำแหน่ง​จาก​ตะวัน​ตก​ไป​ตะวัน​ออก:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	ให้ {1}
 What comes from it
 	สิ่ง​ที่​ออก​มา​จาก​มัน
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albia มี​ยุค​อบอุ่น​และ​ยุค​หนาว​เย็น แต่ละ​ยุค​ยาว​นาน​หลาย​ปี คั่น​ด้วย​ช่วง​อากาศ​สบาย\nเมื่อ​ถึง​จุด​สูง​สุด อากาศ​จะ​อุ่น​ขึ้น​หรือ​เย็น​ลง​ราว {1} องศา ดู​ที่ วิธี​ใช้ > ภูมิอากาศ
+The trait shown. A star: it has gone further than chance alone would explain.
+	ลักษณะ​ที่​แสดง​อยู่ เครื่องหมาย​ดาว: เปลี่ยน​ไป​ไกล​เกิน​กว่า​ที่​ความ​บังเอิญ​อย่าง​เดียว​จะ​อธิบาย​ได้
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	เพิ่ง​เริ่ม​บันทึก ค่า​เฉลี่ย​ของ​ลักษณะ​ทาง​พันธุกรรม​แต่ละ​อย่าง​ใน​หมู่​ตัว​ที่​ยัง​มี​ชีวิต​อยู่​จะ​ถูก​จด​ไว้​ที่​นี่​ทุก​ช่วง​เวลา​ของ​วัน กลับ​มา​ดู​ใหม่​ใน​อีก​วัน​สอง​วัน
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nสิ่ง​มี​ชีวิต​ที่​ยัง​มี​ชีวิต​อยู่ {2} ตัว\nค่า​เฉลี่ย: {3} (ของ​ต้น​ตระกูล: {4})\nความ​บังเอิญ​อย่าง​เดียว​อาจ​พา​ไป​ได้​ตั้งแต่ {5} ถึง {6}
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nสิ่ง​มี​ชีวิต​ที่​ยัง​มี​ชีวิต​อยู่ {2} ตัว\nค่า​เฉลี่ย: {3} (ของ​ต้น​ตระกูล: {4})\nความ​บังเอิญ​อย่าง​เดียว​อาจ​พา​ไป​ได้​ตั้งแต่ {5} ถึง {6}
+It has gone further than that.
+	ค่า​นี้​ไป​ไกล​กว่า​นั้น​แล้ว
+It is within that.
+	ค่า​นี้​ยัง​อยู่​ใน​ช่วง​นั้น
+The climate: {1} degrees warmer.
+	ภูมิอากาศ: อุ่น​ขึ้น {1} องศา
+The climate: {1} degrees colder.
+	ภูมิอากาศ: เย็น​ลง {1} องศา
+The average among the living
+	ค่า​เฉลี่ย​ใน​หมู่​ตัว​ที่​ยัง​มี​ชีวิต​อยู่
+Where chance alone would keep it
+	ช่วง​ที่​ความ​บังเอิญ​อย่าง​เดียว​พา​ไป​ได้
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	เปลี่ยน​ไป​ไกล​เกิน​กว่า​ที่​ความ​บังเอิญ​อย่าง​เดียว​จะ​อธิบาย​ได้: ตัว​ที่​มี​ลักษณะ​นี้​มาก​กว่า หรือ​น้อย​กว่า มี​ลูก​มาก​กว่า​ตัว​อื่น แต่​เมื่อ​มี​ลักษณะ​มากมาย​ขนาด​นี้ นานๆ ครั้ง​ก็​อาจ​มี​สัก​อย่าง​ที่​ไป​ไกล​เท่า​นี้​เพราะ​บังเอิญ
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	อยู่​ใน​ช่วง​ที่​ความ​บังเอิญ​อย่าง​เดียว​ทำ​ได้: ใน​ประชากร​กลุ่ม​เล็ก ลักษณะ​ทุก​อย่าง​จะ​แกว่ง​ไป​มา​เล็กน้อย​โดย​ไม่​มี​สาเหตุ​อะไร
 No world is loaded.
 	ไม่​ได้​โหลด​โลก​ไว้
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	เฝ้า​ดู
 Census
 	สำมะโน
+Generations
+	รุ่น​ต่อ​รุ่น
 Analyse
 	วิเคราะห์
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	ปัญหา​จาก​สี​ขน
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	เป็น​ผล​จาก​สี​ขน​ของ​มัน เดี๋ยว​ก็​หาย และ​ไม่​ทำให้​ตาย หน้า​ร่างกาย​บอก​ว่า​สี​ขน​แต่ละ​แบบ​มี​ผล​อย่างไร
+The climate and their genes
+	ภูมิอากาศ​กับ​ยีน
+The climate
+	ภูมิอากาศ
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	ชอบ​อากาศ​อุ่น​แค่​ไหน​นั้น​อยู่​ใน​ยีน เรื่อง​นี้​ไม่​เป็น​อันตราย​อย่าง​อื่น และ​จะ​หาย​ไป​เมื่อ​มัน​ย้าย​ไป​อยู่​ใน​ที่​ที่​เหมาะ​กับ​มัน
 Body temperature
 	อุณหภูมิ​ร่างกาย
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	มี​ซ่อน​อยู่: {1}
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	ความ​อ่อนแอ 1 สำเนา​ไม่​เป็น​อันตราย ทารก​ที่​ได้​สำเนา​จาก​ทั้ง​พ่อ​และ​แม่​จะ​มี​อาการ\nญาติ​มัก​มี​ตัว​เดียวกัน ตัว​ที่​ไม่​ใช่​ญาติ​กัน​แทบ​ไม่​มี
+They like {1}: air at about {2} suits them best.
+	มัน​ชอบ{1}: อากาศ​ราว {2} เหมาะ​กับ​มัน​ที่สุด
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	อยู่​ใน​ยีน​ที่​ได้​จาก​ทั้ง​พ่อ​และ​แม่ มัน​รู้สึก​สบาย​ตั้งแต่ {1} ถึง {2}\nตัว​ที่​ชอบ​ร้อน​จะ​รู้สึก​หนาว​เร็ว​กว่า และ​กลับ​กัน
+Lately they have lived in air at about {1}.
+	ช่วง​นี้​มัน​อยู่​ใน​อากาศ​ราว {1}
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	ยิ่ง​ค่า​นั้น​ใกล้​กับ​อากาศ​ที่​เหมาะ​กับ​มัน การ​ผสมพันธุ์​ก็​ยิ่ง​ได้​ไข่​มาก​ขึ้น: ตอน​นี้​ได้ {1} ใน 10 ส่วน​ของ​ตอน​ที่​ดี​ที่สุด\nไม่​นับ​เวลา​ที่​อยู่​ใต้​น้ำ
 Nursing
 	การ​ให้​นม
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	“{1}”: อะไร​บาง​อย่าง (กำลัง​เรียนรู้ {2}%)
 "{1}": {2} (learning, {3#}%)
 	“{1}”: {2} (กำลัง​เรียนรู้ {3}%)
-Words they know ({1#})
+Words they know ({1})
 	คำ​ที่​รู้ ({1})
 Imprinted on the hand
 	ฝังใจ​กับ​มือ
@@ -13837,8 +13979,6 @@ Opens it
 	เปิด
 Tell me more
 	อ่าน​เพิ่มเติม
-Previous
-	ก่อนหน้า
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	มี​ใน ไฟล์ > การ​ตั้ง​ค่า > การ​แสดง​ผล ด้วย เมนู วิธี​ใช้ > เคล็ด​ลับ​ประจำ​วัน เปิด​ดู​ได้​ทุกเมื่อ
 

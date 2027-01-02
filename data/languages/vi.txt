@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Nhấn Hướng dẫn trong Xưởng tạo giống để có các bài học ngắn trong lúc làm, mỗi lần một bước, với vòng vàng quanh chỗ cần nhấn.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Thấy có gì trục trặc? Nhấn F9 để quay clip, và F9 lần nữa để dừng: clip nằm trên màn hình nền, sẵn sàng để gửi. Trợ giúp > Quay clip còn có thể luôn giữ lại 30 giây gần nhất.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albia có những thời kỳ ấm và thời kỳ lạnh kéo dài nhiều năm. Sinh vật thừa hưởng từ cha mẹ mức ấm mà nó ưa: hãy xem sinh vật của bạn có đang thay đổi không ở trang Các thế hệ của Kit Sinh thái.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} khi ở một tư thế
 {1} {2} sometimes
 	{1} {2} thỉnh thoảng
+
+# src/openc2e/Climate.cpp
+Mild times
+	Thời kỳ ôn hòa
+A warm age
+	Thời kỳ ấm
+A cold age
+	Thời kỳ lạnh
+A warm age, at its height.
+	Thời kỳ ấm, đang ở đỉnh điểm.
+The cold is easing: a warm age is on its way.
+	Cái lạnh đang dịu đi: thời kỳ ấm sắp tới.
+A warm age is coming on.
+	Thời kỳ ấm đang đến dần.
+A cold age, at its height.
+	Thời kỳ lạnh, đang ở đỉnh điểm.
+The heat is easing: a cold age is on its way.
+	Cái nóng đang dịu đi: thời kỳ lạnh sắp tới.
+A cold age is coming on.
+	Thời kỳ lạnh đang đến dần.
+A warm age is passing.
+	Thời kỳ ấm đang qua đi.
+A cold age is passing.
+	Thời kỳ lạnh đang qua đi.
+Mild times.
+	Thời kỳ ôn hòa.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Một sinh vật làm một việc vì tin rằng việc đó đem lại điều tốt lành.
 It worked once. Surely it will work again.
 	Đã hiệu nghiệm một lần. Chắc chắn sẽ hiệu nghiệm lần nữa.
+Fire and Ice
+	Lửa và băng
+The world has lived through a warm age and a cold one.
+	Thế giới đã trải qua một thời kỳ ấm và một thời kỳ lạnh.
+Fit for the Times
+	Hợp thời
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	Qua nhiều thế hệ, một quần thể trở nên hợp với khí hậu đương thời, hơn mức ngẫu nhiên có thể giải thích.
 A Moment's Peace
 	Phút bình yên
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	không có đường xuống sàn
 no way on
 	không có đường đi tiếp
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Độ ấm ưa thích
+Seasonal rhythm
+	Nhịp theo mùa
+Ageing
+	Lão hóa
+Young brain
+	Não non
+Resilience
+	Độ bền
+likes the cold
+	ưa lạnh
+little changed by the seasons
+	ít đổi theo mùa
+ages early
+	già sớm
+less grown
+	kém phát triển hơn
+likes the heat
+	ưa nóng
+much changed by the seasons
+	đổi nhiều theo mùa
+ages late
+	già muộn
+more grown
+	phát triển hơn
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Xưởng tạo giống
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	trời lạnh
+it cool
+	trời mát
+it neither hot nor cold
+	trời không nóng cũng không lạnh
+it warm
+	trời ấm
+the heat
+	trời nóng
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Nơi nó sống hơi quá ấm đối với nó, nên số lần giao phối không ra trứng nhiều hơn một chút.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Nơi nó sống hơi quá lạnh đối với nó, nên số lần giao phối không ra trứng nhiều hơn một chút.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Nơi nó sống quá nóng đối với nó, nên nhiều lần giao phối không ra trứng.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Nơi nó sống quá lạnh đối với nó, nên nhiều lần giao phối không ra trứng.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Kích thước
 Seasons
 	Mùa
-little changed by the seasons
-	ít đổi theo mùa
-much changed by the seasons
-	đổi nhiều theo mùa
-Ageing
-	Lão hóa
+Warmth
+	Độ ấm
+fond of the cold
+	thích lạnh
+fond of the heat
+	thích nóng
 Brain at birth
 	Não lúc mới nở
-less grown
-	kém phát triển hơn
-more grown
-	phát triển hơn
 Brain's resilience
 	Độ bền của não
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	thay đổi theo mùa
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Mùa làm chúng thay đổi đến đâu: ăn nhiều hơn trước mùa đông, ngủ nhiều hơn khi đông đến.
+The cold
+	Lạnh
+The heat
+	Nóng
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Chúng ưa ấm đến mức nào. Chúng lâu thấy nóng hơn và mau thấy lạnh hơn, hoặc ngược lại, và có nhiều con nhất ở nơi hợp với chúng.
 Their life, in hours of play
 	Cuộc đời chúng, tính bằng giờ chơi
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Muộn
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Chúng già sớm hay muộn ra sao so với con cùng tuổi thọ: sớm hoặc muộn đến một phần mười hai. Tuổi thọ, ở trang Bản tính, đổi nhiều hơn hẳn.
-Young brain
-	Não non
 Grown
 	Đã lớn
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Não phát triển đến đâu khi nở. Nó tiếp tục lớn khi chúng học và chơi.
-Resilience
-	Độ bền
 How well their brain stands up to illness, injury, and old age.
 	Não chống chọi bệnh tật, chấn thương và tuổi già tốt đến đâu.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Để gỡ một nơi: Camera > Gỡ nơi yêu thích.
 {1} toolbar: drag to move it
 	Thanh công cụ {1}: kéo để di chuyển
+Previous
+	Trước
+Previous Creature: select the previous creature in the world
+	Sinh vật trước: chọn sinh vật liền trước trong thế giới
 Next
 	Tiếp
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Bám theo sinh vật đang chọn
 Select the next creature
 	Chọn sinh vật tiếp
+Select the previous creature
+	Chọn sinh vật trước
 Halo over the selected creature
 	Vầng sáng trên sinh vật đang chọn
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Thời tiết hiện tại
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Thời tiết hiện tại; chọn kiểu khác để có ngay. Mỗi đợt kéo dài khoảng một ngày,\nrồi mùa chọn đợt tiếp theo.
+The climate changes over the years
+	Khí hậu đổi thay theo năm tháng
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	Khi đánh dấu, Albia có những thời kỳ ấm và thời kỳ lạnh, mỗi thời kỳ dài nhiều năm, xen giữa là thời kỳ ôn hòa.\nSinh vật thừa hưởng từ cha mẹ mức ấm mà nó ưa, và những con hợp thời thì có nhiều con hơn,\nnên một quần thể có thể thay đổi qua các thế hệ. Không con nào chết vì điều này.\nCho thế giới này. Xem Trợ giúp > Khí hậu, và trang Các thế hệ của Kit Sinh thái.
+Climate now
+	Khí hậu hiện tại
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Thời kỳ hiện tại; chọn một thời kỳ khác để nó bắt đầu. Phải mất một năm nó mới đến trọn vẹn.
 Lightning has strange effects
 	Sét gây hiệu ứng lạ
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Trứng sinh vật: {1} chờ nở (danh sách ở Trại ấp), {2} trứng grendel và ettin do thế giới tự tạo, {3} vỏ rỗng.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Trứng sinh vật: {1} chờ nở (danh sách ở Trại ấp), {2} trứng grendel và ettin do thế giới tự tạo, {3} vỏ rỗng.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Mọi thứ khác trong thế giới, theo loại sinh vật biết (nhấp để phân tích):
 To eat
 	Để ăn
+Things in the world
+	Đồ vật trong thế giới
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Mọi thứ khác trong thế giới, theo loại sinh vật biết (nhấp để phân tích):
 Number
 	Số lượng
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	và {1} thứ khác (cảnh vật và bộ phận máy)
 and {1#} other things (scenery and parts of machines)
 	và {1} thứ khác (cảnh vật và bộ phận máy)
+Where the food is
+	Đồ ăn ở đâu
 Food to eat: {1#}. Where it is, west to east:
 	Đồ ăn: {1}. Vị trí, từ tây sang đông:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Cho {1}.
 What comes from it
 	Thứ sinh ra từ nó
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albia có những thời kỳ ấm và thời kỳ lạnh, mỗi thời kỳ dài nhiều năm, xen giữa là thời kỳ ôn hòa.\nLúc đỉnh điểm, không khí ấm hơn hoặc lạnh hơn khoảng {1} độ. Xem Trợ giúp > Khí hậu.
+The trait shown. A star: it has gone further than chance alone would explain.
+	Đặc tính đang hiện. Dấu sao: nó đã đi xa hơn mức mà riêng sự ngẫu nhiên có thể giải thích.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Việc ghi chép chỉ mới bắt đầu. Cứ mỗi buổi trong ngày, trung bình của từng đặc tính di truyền ở những con đang sống được ghi lại tại đây. Hãy quay lại sau một hai ngày.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} sinh vật đang sống\nTrung bình: {3} (thế hệ đầu: {4})\nRiêng sự ngẫu nhiên có thể đưa nó đến khoảng từ {5} đến {6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} sinh vật đang sống\nTrung bình: {3} (thế hệ đầu: {4})\nRiêng sự ngẫu nhiên có thể đưa nó đến khoảng từ {5} đến {6}.
+It has gone further than that.
+	Nó đã đi xa hơn thế.
+It is within that.
+	Nó vẫn nằm trong khoảng đó.
+The climate: {1} degrees warmer.
+	Khí hậu: ấm hơn {1} độ.
+The climate: {1} degrees colder.
+	Khí hậu: lạnh hơn {1} độ.
+The average among the living
+	Trung bình của những con đang sống
+Where chance alone would keep it
+	Khoảng mà riêng sự ngẫu nhiên giữ nó lại
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Nó đã đi xa hơn mức mà riêng sự ngẫu nhiên có thể giải thích: những con có đặc tính này mạnh hơn, hoặc yếu hơn, đã để lại nhiều con hơn. Với nhiều đặc tính thế này, thỉnh thoảng vẫn có một đặc tính đi xa đến vậy chỉ do tình cờ.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	Nằm trong mức mà riêng sự ngẫu nhiên có thể gây ra: ở một quần thể nhỏ, đặc tính nào cũng dao động đôi chút mà không có nguyên do gì.
 No world is loaded.
 	Chưa tải thế giới nào.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	Theo dõi
 Census
 	Kiểm đếm
+Generations
+	Các thế hệ
 Analyse
 	Phân tích
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Rắc rối do bộ lông
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Bộ lông của nó gây ra điều này. Rồi sẽ qua, và không bao giờ gây chết. Trang Cơ thể cho biết mỗi bộ lông có tác dụng gì.
+The climate and their genes
+	Khí hậu và gen của nó
+The climate
+	Khí hậu
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Nó ưa ấm đến mức nào là do gen. Điều này không gây hại gì khác, và sẽ hết nếu nó chuyển đến nơi hợp với nó.
 Body temperature
 	Thân nhiệt
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Mang gen ẩn: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Một bản sao của chỗ yếu không hại gì. Em bé nhận bản sao từ cả cha lẫn mẹ mới mắc.\nHọ hàng thường mang cùng những chỗ yếu; sinh vật không họ hàng thì hiếm.
+They like {1}: air at about {2} suits them best.
+	Nó thích {1}: không khí khoảng {2} hợp với nó nhất.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	Nằm trong gen, từ cả cha lẫn mẹ. Nó thấy dễ chịu từ {1} đến {2}.\nCon nào ưa nóng thì mau thấy lạnh hơn, và ngược lại.
+Lately they have lived in air at about {1}.
+	Gần đây nó sống trong không khí khoảng {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Mức đó càng gần với mức hợp với nó thì càng nhiều lần giao phối ra trứng: hiện bằng {1}/10 so với lúc tốt nhất.\nThời gian ở dưới nước không tính.
 Nursing
 	Cho bú
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	“{1}”: thứ gì đó (đang học, {2}%)
 "{1}": {2} (learning, {3#}%)
 	“{1}”: {2} (đang học, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	Từ nó biết ({1})
 Imprinted on the hand
 	In dấu với bàn tay
@@ -13837,8 +13979,6 @@ Opens it
 	Mở ra
 Tell me more
 	Xem thêm
-Previous
-	Trước
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Cũng có trong Tệp > Tùy chọn > Hiển thị. Trợ giúp > Mẹo trong ngày hiện một mẹo bất cứ lúc nào.
 

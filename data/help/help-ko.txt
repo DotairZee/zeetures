@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**화면 이동:** 휠, 방향키, 가운데 버튼, 스크롤 막대를 써요.
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**확대/축소:** Ctrl을 누른 채 휠, 두 손가락 벌리기, 즐겨찾기 도구 모음의 “확대/축소” 목록, 보기 메뉴에서 할 수 있어요. 25%부터 300%까지예요.
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**다음:** 도구 모음의 “다음” 버튼은 다음 생물을 선택하고 그곳으로 가요. 생물 메뉴에는 살아 있는 모든 생물이 이름으로 나와요.
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**이전과 다음:** 도구 모음의 처음 두 버튼은 이전 생물이나 다음 생물을 선택하고 그곳으로 가요. 생물 메뉴에는 살아 있는 모든 생물이 이름으로 나와요.
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**따라가기:** 도구 모음의 “따라가기”(카메라 > 노른 따라가기)를 누르면 선택한 생물이 계속 화면에 보여요. 어떤 방법으로든 다른 생물을 선택하면 화면이 그 생물을 따라가요. 직접 화면을 움직이면 따라가기가 멈춰요. 생물이 화면 안에서 돌아다니는 동안 화면은 가만히 있다가 생물이 가장자리에 가까워지면 움직여서, 월드의 나머지 부분을 쉽게 볼 수 있어요. 생물을 늘 가운데에 두려면 파일 > 환경 설정 > 화면에서 그렇게 고르세요. 손으로 생물을 들고 있는 동안에는 화면이 기다렸다가, 내려놓으면 다시 따라가요.
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	도구 모음은 네 개이고, 월드에 올릴 것이 생기면 다섯 번째인 “특별”이 나타나요. 왼쪽 끝의 손잡이를 끌어 옮기세요. 보기 > 도구 모음에서 각각 표시하거나 숨기고, 파일 > 환경 설정 > 화면에서 그림 아래에 글자를 넣을 수 있어요. 버튼이 열거나 켠 것이 켜져 있는 동안에는 버튼에 불이 들어와요: 열린 키트, 후광, 따라가기, 그리고 “재생”과 “일시 정지” 중 월드의 지금 상태.
 Standard
 	표준
-**Next:** select the next creature.
-	**다음:** 다음 생물을 선택해요.
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**이전**과 **다음:** 이전 생물이나 다음 생물을 선택하고 그곳으로 가요.
 **Eye View:** the [[Creature's View]].
 	**시점:** [[Creature's View]]이에요.
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	벼락 맞은 알에서는 달라진 아기가 부화할 수 있고, 벼락 맞은 식물은 열매를 맺을 수 있어요.
 
+# The climate
+The climate
+	기후
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	Albia의 기후는 여러 해에 걸쳐 천천히 변해요. 온화한 시기가 지나면 **온난기**나 **한랭기**가 오고, 그 뒤에는 다시 온화한 시기가 와요.
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**온화한 시기**는 1~2년, 온난기와 한랭기는 3~5년 이어져요. 바뀌는 데는 1년쯤 걸려요. (1년은 보통 속도로 플레이 시간 8시간이에요.)
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**한창일 때**는 구역의 온도가 온화한 시기보다 섭씨 7~8도(화씨 13~14도)까지 높거나 낮아요. 바이오돔은 자기 온도를 유지해요.
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**날씨도 같은 쪽으로 기울어요.** 온난기에는 폭염이 늘어 봄과 가을에도 찾아오고, 눈은 줄어요. 한랭기에는 눈이 늘어 겨울이 아닐 때도 내리고, 폭염은 줄어요.
+How warm creatures like it
+	생물이 좋아하는 온도
+Every creature inherits, from both parents, how warm they like it.
+	얼마나 따뜻한 것을 좋아하는지는 모든 생물이 부모 모두에게서 물려받아요.
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**편안하게 느끼는 온도:** 더위를 좋아하는 생물은 더위를 늦게 타고 추위를 빨리 타요. 추위를 좋아하는 생물은 그 반대예요. 둘 다에 강한 생물은 없어요.
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**자식의 수:** 최근에 지낸 곳의 공기가 자기에게 잘 맞을수록 짝짓기로 알이 더 잘 생겨요. 전혀 맞지 않는 곳에서는 절반쯤으로 줄어요. 이 때문에 병들거나 죽는 생물은 없어요. 물속에서 보낸 시간은 세지 않아요.
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	그래서 긴 온난기에는 더위를 좋아하는 생물이 자식을 더 많이 남기는 편이고, 몇 세대가 지나면 그런 생물이 늘어날 수 있어요. 늘지 않을 수도 있어요. 수가 적은 집단은 우연으로도 변하고, 생물이 자기에게 맞는 곳으로 옮겨 갈 수도 있으니까요. 어느 것도 미리 짜 놓은 것이 아니에요. 내 생물들이 어떤지는 [[Ecology Kit]]의 “세대” 페이지에서 확인하세요.
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	[[Health Kit]]의 “전신” 페이지는 그 생물에게 맞는 온도와 최근에 지낸 곳의 기온을 보여 줘요. [[Breed Builder]]에서는 “성격” 페이지의 **온도 취향**이에요.
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	기후 변화를 모두 끄려면 **기후가 세월에 따라 변함**의 선택을 해제하세요(파일 > 환경 설정 > 월드의 “날씨” 아래, 월드마다 따로 저장돼요). 어떤 시기를 지금 시작하려면 같은 곳의 **지금 기후**에서 고르세요.
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	빛, 온기, 공기, 흙
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	Albia는 출입구로 이어진 구역들의 지도이고, 구역마다 환경이 달라요. 환경은 중요해요.
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**빛:** 어두우면 생물이 졸려지고, 어둠 속에는 병균이 살아요.
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**온도:** 불, 화산, 난방기에서 퍼져요. 생물은 추위와 더위를 느끼고, 겨울에는 온기를 나누려 옹기종기 모여요.
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**온도:** 불, 화산, 난방기에서 퍼지고, [[The climate]]에 따라서도 달라져요. 생물은 저마다 다른 정도로 추위와 더위를 느끼고, 겨울에는 온기를 나누려 옹기종기 모여요.
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**기압과 바람:** [[Time, seasons, and weather]]를 참고하세요.
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**최소화**하려면 키트 제목 표시줄 오른쪽의 선을 누르세요. 상태 표시줄의 버튼이 돼요. 가위표를 누르면 키트가 닫혀요.
 **Where they were:** kits open next time where you left them.
 	**위치:** 키트는 다음에도 마지막에 둔 자리에서 열려요.
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**항목 접기:** 작은 화살표가 있는 제목을 클릭하면 접히고, 다시 클릭하면 펼쳐져요. 무엇을 접었는지는 어느 월드에서나, 다음에 실행할 때도 기억해요. 파일 > 환경 설정의 항목도 같은 방식으로 접혀요.
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**긴 페이지는 스크롤돼요:** 페이지 위에서 마우스 휠을 굴리거나 오른쪽의 막대를 쓰세요.
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**마우스 올리기:** 키트의 거의 모든 것은 포인터를 올려 두면 설명이 나와요.
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**질병 카드**는 질병마다 아래에 있어요. 증상과 그 원인이 되는, 병균이 만드는 화학 물질(기침은 히스타민 B), 병균의 항원과 맞서는 항체(항원 5는 항체 5가 맞서요), 언제 끝날지, 무엇이 회복을 앞당기는지가 나와요. 생물 자신의 유전자에서 읽으므로 어느 품종이든 정확해요. 치료법은 알려 주지 않아요. “진찰” 페이지와 [[Ecology Kit]]의 “분석” 페이지에서 각 물건이 무엇을 주는지 볼 수 있고, 나머지는 직접 알아내야 해요. 카드에 포인터를 올리면 [[Science Kit]]에서 각 화학 물질이 어디에 있는지 나와요.
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**유전된 문제:** 타고난 약점이 해를 끼치는 동안에만 보여요. 어떤 약점인지, 지금 무엇을 하는지, 마지막으로 언제 그랬는지(더 크게 다친 낙상이나 물리칠 수 있었을 질병 등)예요. [[Breeding and eggs]]의 “근친 교배”를 보세요.
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**기후와 유전자:** 사는 곳의 공기가 그 생물에게 너무 덥거나 추워서 짝짓기로 알이 덜 생길 때만 표시돼요. 그 밖의 해는 없어요. [[The climate]]를 참고하세요.
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**종류:** 그렌델이나 에틴이면 어떤 종류인지(퉁퉁한, 앙상한, 심술궂은, 에틴) 나와요. 포인터를 올리면 방식과 지금 번식 가능한지가 나와요. [[Grendel and ettin personalities]]이 켜져 있을 때만 보여요.
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**색:** 유전자가 주는 색 변이와 보이지 않게 지닌 색 변이가 먼저 나오고, 그다음 **색조**, 곧 자기 색소 유전자가 털을 물들이는 방식이 월드에 있는 부모의 색조와 함께 나와요. 두 사각형은 평범한 주황빛 갈색 털을 색조 없이, 그리고 색조를 입혀 보여 줘요. 줄에 포인터를 올리면 유전자의 양이 나와요.
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**유전 건강:** 타고난 약점, 보이지 않게 지닌 약점, 활력 유전자 중 몇 개의 사본이 서로 같은지예요. [[Breeding and eggs]]의 “근친 교배”를 보세요.
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**온도 취향:** 얼마나 따뜻한 것을 좋아하는지, 가장 잘 맞는 기온, 최근에 지낸 곳의 기온이에요. [[The climate]]를 참고하세요.
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**버릇:** 드러나는 버릇과 각각의 유래, 보이지 않게 지닌 버릇이에요. 포인터를 올리면 어떻게 물려주는지 나와요. [[Quirks]]을 참고하세요.
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**음식이 있는 곳**을 서쪽에서 동쪽 순으로 보여 줘요. 빨간색은 먹을 것이 2개 이하인 지역이에요.
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**종류를 클릭하면**(예: 열매) 그 물건들이 각각 그림, 개수와 함께 나와요. 하나를 클릭하면 분석해요.
+Generations
+	세대
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	세대가 지나면서 생물들의 유전되는 특성이 어떻게 변하는지 보여 줘요. 좋아하는 온도, 기질 특성, 마음의 유전자 같은 특성 중에서 하나를 고르세요.
+**The bright line** is the average among the living, noted once in every part of a day.
+	**밝은 선**은 살아 있는 생물의 평균이고, 하루의 시간대마다 한 번씩 기록돼요.
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**옅은 띠**는 우연만으로 머무를 범위예요. 수가 적은 집단에서는 별다른 이유가 없어도 모든 특성이 조금씩 오르내려요. 얼마나 오르내리는지 알아내려고, 아무 일도 하지 않는 가상의 유전자를 내 생물들의 실제 가계도를 따라 물려주게 해요. 그 유전자들이 벗어나는 만큼이 띠의 폭이에요.
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**띠를 벗어나면** 무언가가 작용하고 있을 가능성이 커요. 그 특성이 더 강하거나 더 약한 생물이 자식을 더 많이 남겼다는 뜻이에요. 목록에서는 그런 특성에 별표가 붙어요. 우연만으로 이만큼 변하는 일은 100번에 한 번쯤이에요. 살펴볼 특성이 많으니 가끔은 그저 운일 수도 있어요.
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**아래쪽의 가는 띠**는 기후를 보여 줘요. 빨간색은 온난기, 파란색은 한랭기예요. [[The climate]]를 참고하세요.
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	그래프에 포인터를 올리면 그 시점의 수치가 나와요. 기록은 이 버전으로 월드를 처음 플레이할 때 시작되고, 월드와 함께 저장돼요.
 Analyse
 	분석
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

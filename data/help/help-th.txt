@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**การ​เลื่อน​จอ​ภาพ:** ใช้​ลูกล้อ​เมาส์ ปุ่ม​ลูกศร ปุ่ม​เมาส์​กลาง หรือ​แถบ​เลื่อน​จอ
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**การ​ซูม:** Ctrl กับ​ลูกล้อ​เมาส์ จีบ​นิ้ว รายการ ซูม บน​แถบ​เครื่องมือ รายการ​โปรด หรือ​เมนู มุมมอง ได้​ตั้งแต่ 25% ถึง 300%
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**ถัด​ไป:** ปุ่ม ถัด​ไป บน​แถบ​เครื่องมือ​จะ​เลือก​สิ่ง​มี​ชีวิต​ตัว​ถัด​ไป​และ​พา​ไป​หา เมนู สิ่ง​มี​ชีวิต แสดง​รายชื่อ​สิ่ง​มี​ชีวิต​ที่​ยัง​อยู่​ทุก​ตัว
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**ก่อนหน้า​และ​ถัด​ไป:** สอง​ปุ่ม​แรก​บน​แถบ​เครื่องมือ​จะ​เลือก​สิ่ง​มี​ชีวิต​ตัว​ก่อนหน้า​หรือ​ตัว​ถัด​ไป​และ​พา​ไป​หา เมนู สิ่ง​มี​ชีวิต แสดง​รายชื่อ​สิ่ง​มี​ชีวิต​ที่​ยัง​อยู่​ทุก​ตัว
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**ติดตาม:** ปุ่ม ติดตาม บน​แถบ​เครื่องมือ (กล้อง > ติดตาม​นอร์น) ทำให้​สิ่ง​มี​ชีวิต​ที่​เลือก​อยู่​ใน​จอ​ภาพ​ตลอด ถ้า​เลือก​ตัว​อื่น ไม่​ว่า​จะ​เลือก​ด้วย​วิธี​ไหน จอ​ภาพ​จะ​ตาม​ตัว​นั้น​แทน ถ้า​เลื่อน​จอ​ภาพ​เอง การ​ติดตาม​จะ​หยุด จอ​ภาพ​จะ​อยู่​นิ่ง​ขณะ​ที่​สิ่ง​มี​ชีวิต​เคลื่อน​ไป​มา​ใน​จอ และ​จะ​เลื่อน​ตาม​เมื่อ​เข้า​ใกล้​ขอบ​จอ​เท่านั้น ส่วน​อื่น​ของ​โลก​จึง​ยัง​เอื้อม​ถึง​ได้​ง่าย ถ้า​อยาก​ให้​สิ่ง​มี​ชีวิต​อยู่​กลาง​จอ​ตลอด ให้​เลือก​ที่ ไฟล์ > การ​ตั้ง​ค่า > การ​แสดง​ผล ขณะ​ที่​มือ​กำลัง​อุ้ม​สิ่ง​มี​ชีวิต จอ​ภาพ​จะ​รอ แล้ว​ติดตาม​ต่อ​เมื่อ​วาง​ลง
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	มี​แถบ​เครื่องมือ 4 แถบ และ​แถบ​ที่ 5 คือ พิเศษ เมื่อ​โลก​มี​อะไร​จะ​ใส่​ลง​ไป ลาก​แถบ​ที่​ด้าม​จับ​ตรง​ปลาย​ซ้าย​เพื่อ​ย้าย มุมมอง > แถบ​เครื่องมือ ใช้​แสดง​หรือ​ซ่อน​แต่ละ​แถบ ไฟล์ > การ​ตั้ง​ค่า > การ​แสดง​ผล ใส่​ป้าย​ข้อความ​ใต้​รูป​ได้ ปุ่ม​จะ​สว่าง​ขณะ​ที่​สิ่ง​ที่​ปุ่ม​เปิด​ใช้​นั้น​เปิด​อยู่: ชุด​เครื่องมือ​ที่​เปิด วงแหวน การ​ติดตาม และ​ปุ่ม เล่น หรือ หยุด​ชั่วคราว ตาม​สถานะ​ของ​โลก
 Standard
 	มาตรฐาน
-**Next:** select the next creature.
-	**ถัด​ไป:** เลือก​สิ่ง​มี​ชีวิต​ตัว​ถัด​ไป
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**ก่อนหน้า** และ **ถัด​ไป:** เลือก​สิ่ง​มี​ชีวิต​ตัว​ก่อนหน้า​หรือ​ตัว​ถัด​ไป​และ​ไป​หา
 **Eye View:** the [[Creature's View]].
 	**มอง​ผ่าน​ตา:** [[Creature's View]]
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	ทารก​จาก​ไข่​ที่​โดน​ฟ้า​ผ่า​อาจ​ฟัก​ออก​มา​พร้อม​ความ​เปลี่ยนแปลง และ​พืช​ที่​โดน​ฟ้า​ผ่า​อาจ​ออก​ผล
 
+# The climate
+The climate
+	ภูมิอากาศ
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	ภูมิอากาศ​ของ Albia เปลี่ยน​ไป​ช้าๆ โดย​ใช้​เวลา​หลาย​ปี ช่วง​อากาศ​สบาย​จะ​เปลี่ยน​เป็น **ยุค​อบอุ่น** หรือ **ยุค​หนาว​เย็น** แล้ว​กลับ​มา​เป็น​ช่วง​อากาศ​สบาย​อีก​ครั้ง
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**ช่วง​อากาศ​สบาย** ยาว​หนึ่ง​หรือ​สอง​ปี ส่วน​ยุค​อบอุ่น​หรือ​ยุค​หนาว​เย็น​ยาว​สาม​ถึง​ห้า​ปี และ​ใช้​เวลา​ราว​หนึ่ง​ปีก​ว่า​จะ​มา​ถึง​เต็ม​ที่ (หนึ่ง​ปี​คือ​การ​เล่น 8 ชั่วโมง​ที่​ความ​เร็ว​ปกติ)
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**เมื่อ​ถึง​จุด​สูง​สุด** ห้อง​ต่างๆ จะ​อุ่น​กว่า​หรือ​เย็น​กว่า​ช่วง​อากาศ​สบาย​ได้​ถึง 7 หรือ 8 องศา​เซลเซียส (13 หรือ 14 องศา​ฟา​เร​นไฮต์) ส่วน​โดม​ชีวภาพ​รักษา​ความ​อุ่น​ของ​ตัวเอง​ไว้
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**สภาพ​อากาศ​ก็​เอน​ไป​ทาง​เดียวกัน** ยุค​อบอุ่น​มี​คลื่น​ความ​ร้อน​บ่อย​ขึ้น ทั้ง​ใน​ฤดู​ใบไม้​ผลิ​และ​ฤดู​ใบไม้​ร่วง​ด้วย และ​มี​หิมะ​น้อย​ลง ส่วน​ยุค​หนาว​เย็น​มี​หิมะ​มาก​ขึ้น ไม่​ใช่​เฉพาะ​ใน​ฤดู​หนาว และ​มี​คลื่น​ความ​ร้อน​น้อย​ลง
+How warm creatures like it
+	สิ่ง​มี​ชีวิต​ชอบ​อากาศ​อุ่น​แค่​ไหน
+Every creature inherits, from both parents, how warm they like it.
+	สิ่ง​มี​ชีวิต​ทุก​ตัว​ได้​รับ​ถ่ายทอด​จาก​ทั้ง​พ่อ​และ​แม่​ว่า​ชอบ​อากาศ​อุ่น​แค่​ไหน
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**อากาศ​แบบ​ไหน​ที่​รู้สึก​สบาย:** ตัว​ที่​ชอบ​ร้อน​จะ​รู้สึก​ร้อน​ช้า​กว่า และ​รู้สึก​หนาว​เร็ว​กว่า ตัว​ที่​ชอบ​หนาว​ก็​กลับ​กัน ไม่​มี​ตัว​ไหน​ทน​ได้​ดี​ทั้ง​สอง​อย่าง
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**มี​ลูก​มาก​แค่​ไหน:** ยิ่ง​อากาศ​ที่​มัน​อยู่​ใน​ช่วง​นี้​เหมาะ​กับ​มัน การ​ผสมพันธุ์​ก็​ยิ่ง​ได้​ไข่​มาก​ขึ้น ถ้า​ไม่​เหมาะ​เลย​จะ​ได้​ราว​ครึ่ง​เดียว ไม่​มี​ตัว​ไหน​ป่วย​หรือ​ตาย​เพราะ​เรื่อง​นี้ และ​ไม่​นับ​เวลา​ที่​อยู่​ใต้​น้ำ
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	ดังนั้น​ใน​ยุค​อบอุ่น​ที่​ยาว​นาน ตัว​ที่​ชอบ​ร้อน​มัก​มี​ลูก​มาก​กว่า และ​เมื่อ​ผ่าน​ไป​หลาย​รุ่น​ก็​อาจ​มี​ตัว​แบบ​นี้​มาก​ขึ้น หรือ​อาจ​ไม่​เป็น​อย่าง​นั้น​ก็​ได้: ประชากร​กลุ่ม​เล็ก​เปลี่ยน​ไป​เพราะ​ความ​บังเอิญ​ด้วย และ​สิ่ง​มี​ชีวิต​อาจ​ย้าย​ไป​อยู่​ใน​ที่​ที่​เหมาะ​กับ​มัน​แทน ไม่​มี​อะไร​ถูก​จัด​ฉาก​ไว้ ดู​ว่า​สิ่ง​มี​ชีวิต​ของ​คุณ​เป็น​อย่างไร​ได้​ที่​หน้า​รุ่น​ต่อ​รุ่น​ของ [[Ecology Kit]]
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	หน้า​ร่างกาย​ของ [[Health Kit]] แสดง​ว่า​ความ​อุ่น​แค่​ไหน​เหมาะ​กับ​สิ่ง​มี​ชีวิต และ​ช่วง​นี้​มัน​อยู่​ใน​อากาศ​แบบ​ไหน ใน [[Breed Builder]] เรื่อง​นี้​คือ **ความ​อุ่น** ใน​หน้า​นิสัย
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	ถ้า​ไม่​ต้องการ​สิ่ง​เหล่า​นี้​เลย ให้​เอา​ติ๊ก **ภูมิอากาศ​เปลี่ยน​ไป​ตาม​กาล​เวลา** ออก (ไฟล์ > การ​ตั้ง​ค่า > โลก ใต้​หัวข้อ สภาพ​อากาศ แต่ละ​โลก​เก็บ​ตัว​เลือก​ของ​ตัวเอง) ถ้า​อยาก​ให้​ยุค​ใด​เริ่ม​ตอน​นี้ ให้​เลือก​ที่ **ภูมิอากาศ​ตอน​นี้** ใน​ที่​เดียวกัน
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	แสง ความ​อบอุ่น อากาศ และ​ดิน
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	Albia เป็น​แผนที่​ของ​ห้อง​ต่างๆ ที่​เชื่อม​ถึง​กัน​ด้วย​ทาง​เชื่อม และ​แต่ละ​ห้อง​มี​สภาพ​ของ​ตัวเอง สภาพ​เหล่า​นี้​มี​ความ​สำคัญ:
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**แสง:** ความ​มืด​ทำให้​สิ่ง​มี​ชีวิต​ง่วง และ​เชื้อโรค​อาศัย​อยู่​ใน​ความ​มืด
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**อุณหภูมิ:** แผ่​จาก​กอง​ไฟ ภูเขาไฟ และ​เครื่อง​ทำ​ความ​ร้อน สิ่ง​มี​ชีวิต​รู้สึก​หนาว​และ​ร้อน และ​ใน​ฤดู​หนาว​จะ​เบียด​กัน​ให้​อุ่น
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**อุณหภูมิ:** แผ่​จาก​กอง​ไฟ ภูเขาไฟ และ​เครื่อง​ทำ​ความ​ร้อน และ​เปลี่ยน​ไป​ตาม [[The climate]] สิ่ง​มี​ชีวิต​รู้สึก​หนาว​และ​ร้อน​มาก​น้อย​ต่าง​กัน​ไป​ใน​แต่ละ​ตัว และ​ใน​ฤดู​หนาว​จะ​เบียด​กัน​ให้​อุ่น
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**ความ​กด​อากาศ​และ​ลม:** ดู [[Time, seasons, and weather]]
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**ย่อ** ชุด​เครื่องมือ​ด้วย​ปุ่ม​รูป​เส้นทาง​ขวา​ของ​แถบ​ชื่อ: มัน​จะ​กลาย​เป็น​ปุ่ม​บน​แถบ​สถานะ ส่วน​ปุ่ม​กากบาท​คือ​ปิด
 **Where they were:** kits open next time where you left them.
 	**ตำแหน่ง​เดิม:** ครั้ง​ต่อ​ไป​ชุด​เครื่องมือ​จะ​เปิด​ตรง​ที่​วาง​ทิ้ง​ไว้
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**พับ​หัวข้อ​เก็บ:** คลิก​ชื่อ​หัวข้อ​ที่​มี​ลูกศร​เล็กๆ และ​คลิก​อีก​ครั้ง​เพื่อ​เปิด Zeetures จำ​ได้​ว่า​ส่วน​ไหน​พับ​อยู่ ทั้ง​ใน​ทุก​โลก​และ​ทุก​ครั้ง​ที่​เปิด​เกม​ใหม่ ไฟล์ > การ​ตั้ง​ค่า ก็​พับ​ได้​แบบ​เดียวกัน
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**หน้าที่​ยาว​จะ​เลื่อน​ได้:** ใช้​ลูกล้อ​เมาส์​เหนือ​หน้า​นั้น หรือ​ใช้​แถบ​เลื่อน​ทาง​ขวา
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**ชี้​ค้าง​ไว้:** เกือบ​ทุก​อย่าง​ใน​ชุด​เครื่องมือ​มี​คำ​อธิบาย​เมื่อ​วางตัว​ชี้​ไว้
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**การ์ด​โรค** ใต้​โรค​แต่ละ​โรค: อาการ​และ​สาร​เคมี​ที่​เชื้อ​สร้าง​จน​ทำให้​เกิด​อาการ​นั้น (อาการ​ไอ​มา​จาก Histamine B) แอนติเจน​ของ​เชื้อ​และ​แอนติบอดี​ที่​สู้​กับ​มัน (แอนติเจน 5 สู้​ด้วย​แอนติบอดี 5) จะ​หาย​เมื่อไร และ​อะไร​ช่วย​ให้​ฟื้น​เร็ว​ขึ้น ข้อมูล​อ่าน​จาก​ยีน​ของ​ตัว​มัน​เอง จึง​ถูกต้อง​กับ​ทุก​สาย​พันธุ์ การ์ด​ไม่​บอก​ชื่อ​ยา​รักษา: หน้า หมอ และ​หน้า วิเคราะห์ ของ [[Ecology Kit]] แสดง​ว่า​ของ​แต่ละ​อย่าง​ให้​อะไร ที่​เหลือ​ต้อง​คิด​หา​เอง วางตัว​ชี้​ไว้​บน​การ์ด​เพื่อ​ดู​ว่า [[Science Kit]] แสดง​สาร​เคมี​แต่ละ​ตัว​ไว้​ตรง​ไหน
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**ปัญหา​ทาง​กรรมพันธุ์:** แสดง​เฉพาะ​ขณะ​ที่​จุด​อ่อน​ที่​ได้​รับ​ถ่ายทอด​มา​กำลัง​ก่อ​ผล​เสีย: จุด​อ่อน​อะไร กำลัง​ทำ​อะไร และ​ก่อ​ผล​ครั้ง​ล่า​สุด​เมื่อไร เช่น การ​ตก​ที่​ทำให้​เจ็บ​กว่า​เดิม หรือ​โรค​ที่​น่า​จะ​ต้าน​ได้ ดู [[Breeding and eggs]] หัวข้อ การ​ผสม​เลือด​ชิด
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**ภูมิอากาศ​กับ​ยีน:** แสดง​เฉพาะ​ตอน​ที่​อากาศ​ใน​ที่​ที่​มัน​อยู่​อุ่น​หรือ​เย็น​เกิน​ไป​สำหรับ​มัน จน​การ​ผสมพันธุ์​ได้​ไข่​น้อย​ลง เรื่อง​นี้​ไม่​เป็น​อันตราย​อย่าง​อื่น ดู [[The climate]]
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**ชนิด​ของ​มัน:** สำหรับ​เกรน​เด​ลหรือเอ็ททิน บอก​ว่า​เป็น​ชนิด​ไหน (ตัว​ป่อง กระดูก ขี้​หงุดหงิด หรือ​เอ็ททิน) วางตัว​ชี้​ไว้​เพื่อ​ดู​วิถี​ของ​มัน​และ​ว่า​ตอน​นี้​มี​ลูก​ได้​หรือ​ไม่ แสดง​ขณะ​ที่​เปิด [[Grendel and ettin personalities]] อยู่
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**สี:** สี​ผันแปร​ที่​ยีน​ให้​มา และ​ที่​เป็น​พาหะ​โดย​ซ่อน​อยู่ แล้ว​ตาม​ด้วย **สี​ย้อม** คือ​ยีน​เม็ด​สี​ของ​มัน​เอง​แต่ง​สี​มัน​อย่างไร พร้อม​สี​ย้อม​ของ​พ่อ​แม่​ที่​อยู่​ใน​โลก สี่เหลี่ยม​สอง​ช่อง​แสดง​ขน​สีน้ำ​ตาล​ส้ม​ธรรมดา​แบบ​ไม่​มี​สี​ย้อม​และ​แบบ​มี​สี​ย้อม วางตัว​ชี้​ไว้​บน​บรรทัด​นี้​เพื่อ​ดู​ปริมาณ​ของ​ยีน
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**สุขภาพ​ทาง​กรรมพันธุ์:** จุด​อ่อน​ที่​มี​ติด​ตัว​มา​ตั้งแต่​เกิด ที่​เป็น​พาหะ​โดย​ซ่อน​อยู่ และ​จำนวน​ยีน​ความ​แข็งแรง​ที่​มี​สำเนา​ตรง​กัน ดู [[Breeding and eggs]] หัวข้อ การ​ผสม​เลือด​ชิด
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**ความ​อุ่น:** มัน​ชอบ​อากาศ​อุ่น​แค่​ไหน อากาศ​แบบ​ไหน​เหมาะ​กับ​มัน​ที่สุด และ​ช่วง​นี้​มัน​อยู่​ใน​อากาศ​แบบ​ไหน ดู [[The climate]]
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**นิสัย​เฉพาะ​ตัว:** ที่​แสดงออก​และ​แต่ละ​อย่าง​ได้​มา​จาก​ไหน และ​ที่​เป็น​พาหะ​โดย​ซ่อน​อยู่ วางตัว​ชี้​ไว้​บน​ข้อ​ใด​เพื่อ​ดู​ว่า​ถ่ายทอด​อย่างไร ดู [[Quirks]]
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**อาหาร​อยู่​ที่ไหน** เรียง​จาก​ตะวัน​ตก​ไป​ตะวัน​ออก สี​แดง​บอก​ส่วน​ของ​โลก​ที่​มี​ของ​กิน​เหลือ​สอง​อย่าง​หรือ​น้อย​กว่า
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**คลิก​ชนิด** (เช่น ผลไม้) เพื่อ​ดู​วัตถุ​ชนิด​นั้น แต่ละ​อย่าง​มี​ภาพ​และ​จำนวน แล้ว​คลิก​อย่าง​หนึ่ง​เพื่อ​วิเคราะห์
+Generations
+	รุ่น​ต่อ​รุ่น
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	ลักษณะ​ทาง​พันธุกรรม​ของ​สิ่ง​มี​ชีวิต​เปลี่ยน​ไป​อย่างไร​เมื่อ​ผ่าน​ไป​แต่ละ​รุ่น เลือก​ลักษณะ​หนึ่ง เช่น ความ​อุ่น​ที่​ชอบ ลักษณะ​ของ​พื้น​นิสัย หรือ​ยีน​ของ​จิตใจ
+**The bright line** is the average among the living, noted once in every part of a day.
+	**เส้น​สว่าง** คือ​ค่า​เฉลี่ย​ใน​หมู่​ตัว​ที่​ยัง​มี​ชีวิต​อยู่ จด​ไว้​หนึ่ง​ครั้ง​ใน​ทุก​ช่วง​เวลา​ของ​วัน
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**แถบ​สี​จาง** คือ​ช่วง​ที่​ความ​บังเอิญ​อย่าง​เดียว​พา​ไป​ได้ ใน​ประชากร​กลุ่ม​เล็ก ลักษณะ​ทุก​อย่าง​จะ​แกว่ง​ไป​มา​เล็กน้อย​โดย​ไม่​มี​สาเหตุ​อะไร เพื่อ​หา​ว่า​แกว่ง​ไป​ได้​ไกล​แค่​ไหน เกม​จะ​ส่ง​ต่อ​ยีน​สมมติ​ที่​ไม่​มี​ผล​อะไร​ลง​ไป​ตาม​ผัง​ครอบครัว​จริง​ของ​สิ่ง​มี​ชีวิต​ของ​คุณ แถบ​นี้​กว้าง​เท่ากับ​ที่​ยีน​เหล่า​นั้น​แกว่ง​ไป​ถึง
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**นอก​แถบ** น่า​จะ​มี​สาเหตุ​บาง​อย่าง: ตัว​ที่​มี​ลักษณะ​นี้​มาก​กว่า หรือ​น้อย​กว่า มี​ลูก​มาก​กว่า​ตัว​อื่น ลักษณะ​แบบ​นี้​มี​เครื่องหมาย​ดาว​ใน​รายการ ความ​บังเอิญ​อย่าง​เดียว​พา​ลักษณะ​หนึ่ง​ไป​ไกล​ขนาด​นั้น​ได้​ราว​หนึ่ง​ใน​ร้อย​ครั้ง เมื่อ​มี​ให้​ดู​มากมาย​ขนาด​นี้ นานๆ ครั้ง​ก็​อาจ​มี​สัก​อย่าง​ที่​เป็น​แค่​ความ​บังเอิญ
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**แถบ​ด้าน​ล่าง** แสดง​ภูมิอากาศ: สี​แดง​คือ​ยุค​อบอุ่น สีน้ำ​เงิน​คือ​ยุค​หนาว​เย็น ดู [[The climate]]
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	วางตัว​ชี้​บน​กราฟ​เพื่อ​ดู​ตัวเลข ณ เวลา​ใด​ก็​ได้ การ​บันทึก​เริ่ม​เมื่อ​เล่น​โลก​นี้​ด้วย​เวอร์ชัน​นี้​เป็น​ครั้ง​แรก และ​บันทึก​ไป​กับ​โลก
 Analyse
 	วิเคราะห์
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

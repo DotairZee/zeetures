@@ -430,6 +430,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	اضغط «الشرح» في ورشة السلالات لدروس قصيرة أثناء العمل، خطوة خطوة، مع حلقة ذهبية حول ما يجب ضغطه.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	لاحظت خللا؟ اضغط F9 لتسجيل مقطع له، وF9 مرة أخرى للإيقاف: سيظهر على سطح المكتب جاهزا للإرسال. كما يمكن لـ«المساعدة > تسجيل مقطع» الاحتفاظ بآخر 30 ثانية دائما.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	تمر ألبيا بعصور دافئة وعصور باردة تدوم سنوات. ترث المخلوقات مقدار الدفء الذي تحبه: انظر هل تتغير مخلوقاتك في صفحة «الأجيال» بحقيبة البيئة.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -670,6 +672,32 @@ script stimulus
 	{1} {2} ضمن وضعية
 {1} {2} sometimes
 	{1} {2} أحيانا
+
+# src/openc2e/Climate.cpp
+Mild times
+	أوقات معتدلة
+A warm age
+	عصر دافئ
+A cold age
+	عصر بارد
+A warm age, at its height.
+	عصر دافئ في ذروته.
+The cold is easing: a warm age is on its way.
+	البرد يخف: عصر دافئ في الطريق.
+A warm age is coming on.
+	عصر دافئ يبدأ.
+A cold age, at its height.
+	عصر بارد في ذروته.
+The heat is easing: a cold age is on its way.
+	الحر يخف: عصر بارد في الطريق.
+A cold age is coming on.
+	عصر بارد يبدأ.
+A warm age is passing.
+	عصر دافئ ينقضي.
+A cold age is passing.
+	عصر بارد ينقضي.
+Mild times.
+	أوقات معتدلة.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1906,6 +1934,14 @@ A creature does something because they believe that it makes something good happ
 	مخلوق يفعل شيئا لأنه يؤمن بأنه يجلب أمرا طيبا.
 It worked once. Surely it will work again.
 	نجح الأمر مرة. لا بد أنه سينجح ثانية.
+Fire and Ice
+	نار وجليد
+The world has lived through a warm age and a cold one.
+	مر العالم بعصر دافئ وعصر بارد.
+Fit for the Times
+	أبناء عصرهم
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	عبر الأجيال، يصير السكان ملائمين لمناخ عصرهم، أكثر مما تفسره الصدفة.
 A Moment's Peace
 	لحظة سكينة
 A creature presses the memorial stone.
@@ -2914,6 +2950,34 @@ no way down to the floor
 	لا طريق للنزول إلى الأرض
 no way on
 	لا طريق للمتابعة
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	الدفء المفضل
+Seasonal rhythm
+	الإيقاع الفصلي
+Ageing
+	التقدم في العمر
+Young brain
+	دماغ صغير
+Resilience
+	المرونة
+likes the cold
+	يحب البرد
+little changed by the seasons
+	لا تغيرها الفصول كثيرا
+ages early
+	يشيخ مبكرا
+less grown
+	أقل نموا
+likes the heat
+	يحب الحر
+much changed by the seasons
+	تغيرها الفصول كثيرا
+ages late
+	يشيخ متأخرا
+more grown
+	أكثر نموا
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4654,6 +4718,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	ورشة السلالات
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	البرد
+it cool
+	الجو المائل إلى البرودة
+it neither hot nor cold
+	الجو المعتدل
+it warm
+	الجو الدافئ
+the heat
+	الحر
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	الجو حيث يعيش أدفأ قليلا مما يناسبه، فتزيد قليلا مرات تزاوجه التي لا تنتج عنها بيضة.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	الجو حيث يعيش أبرد قليلا مما يناسبه، فتزيد قليلا مرات تزاوجه التي لا تنتج عنها بيضة.
+It is too hot for them where they live, so many of their matings come to nothing.
+	الجو حيث يعيش حار عليه أكثر من اللازم، فكثيرا ما لا تنتج عن تزاوجه بيضة.
+It is too cold for them where they live, so many of their matings come to nothing.
+	الجو حيث يعيش بارد عليه أكثر من اللازم، فكثيرا ما لا تنتج عن تزاوجه بيضة.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6726,18 +6810,14 @@ Size
 	الحجم
 Seasons
 	الفصول
-little changed by the seasons
-	لا تغيرها الفصول كثيرا
-much changed by the seasons
-	تغيرها الفصول كثيرا
-Ageing
-	التقدم في العمر
+Warmth
+	الدفء
+fond of the cold
+	محبة للبرد
+fond of the heat
+	محبة للحر
 Brain at birth
 	الدماغ عند الولادة
-less grown
-	أقل نموا
-more grown
-	أكثر نموا
 Brain's resilience
 	مرونة الدماغ
 {1}: never
@@ -6948,6 +7028,12 @@ changed by the seasons
 	تغيرها الفصول
 How much the seasons change them: eating more before winter, sleeping more in it.
 	مقدار ما تغيرها الفصول: تأكل أكثر قبل الشتاء، وتنام أكثر فيه.
+The cold
+	البرد
+The heat
+	الحر
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	مقدار الدفء الذي تحبه. تشعر بالحر متأخرة وبالبرد مبكرة، أو العكس، ويكثر صغارها حيث يناسبها الجو.
 Their life, in hours of play
 	حياتها، بساعات اللعب
 Changed from an ordinary one
@@ -7148,14 +7234,10 @@ Late
 	متأخر
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	متى تشيخ مقارنة بغيرها بمدى العمر نفسه: أبكر أو أبطأ بما يصل إلى جزء من اثني عشر. «مدى العمر» في صفحة الشخصية يغير أكثر بكثير.
-Young brain
-	دماغ صغير
 Grown
 	مكتمل
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	مقدار نمو دماغها عند الفقس. ويواصل النمو مع تعلمها ولعبها.
-Resilience
-	المرونة
 How well their brain stands up to illness, injury, and old age.
 	مدى صمود دماغها أمام المرض والإصابة والشيخوخة.
 Founding stock
@@ -9962,6 +10044,10 @@ To remove a place: Camera > Remove Favourite Place.
 	لإزالة مكان: الكاميرا > إزالة مكان مفضل.
 {1} toolbar: drag to move it
 	شريط أدوات «{1}»: اسحبه لنقله
+Previous
+	السابق
+Previous Creature: select the previous creature in the world
+	المخلوق السابق: اختيار المخلوق السابق في العالم
 Next
 	التالي
 Next Creature: select the next creature in the world
@@ -10114,6 +10200,8 @@ Follow the selected creature
 	متابعة المخلوق المختار
 Select the next creature
 	اختيار المخلوق التالي
+Select the previous creature
+	اختيار المخلوق السابق
 Halo over the selected creature
 	هالة فوق المخلوق المختار
 Hand
@@ -10228,6 +10316,14 @@ Weather now
 	الطقس الآن
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	الطقس الآن، اختر غيره ليحدث فورا. يدوم كل منها نحو يوم،\nثم يختار الفصل التالي.
+The climate changes over the years
+	المناخ يتغير على مر السنين
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	عند التحديد: تمر ألبيا بعصور دافئة وعصور باردة، يدوم كل منها سنوات، وبينها أوقات معتدلة.\nترث المخلوقات مقدار الدفء الذي تحبه، ومن يناسبه العصر ينجب صغارا أكثر،\nفقد يتغير السكان عبر الأجيال. ولا يموت أحد بسبب ذلك.\nيخص هذا العالم. انظر المساعدة > المناخ، وصفحة «الأجيال» في حقيبة البيئة.
+Climate now
+	المناخ الآن
+The age now; choose another to have it begin. It takes a year to come on in full.
+	العصر الحالي، واختر غيره ليبدأ. يحتاج إلى سنة ليكتمل.
 Lightning has strange effects
 	للصواعق آثار غريبة
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11294,10 +11390,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	بيض المخلوقات: ينتظر الفقس: {1} (قائمة المفقس)، بيض غريندل وإتن صنعه العالم: {2}، قشور فارغة: {3}.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	بيض المخلوقات: ينتظر الفقس: {1} (قائمة المفقس)، بيض غريندل وإتن صنعه العالم: {2}، قشور فارغة: {3}.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	كل ما عدا ذلك في العالم، حسب الأنواع التي تعرفها المخلوقات (انقر على أحدها لتحليله):
 To eat
 	للأكل
+Things in the world
+	الأشياء في العالم
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	كل ما عدا ذلك في العالم، حسب الأنواع التي تعرفها المخلوقات (انقر على أحدها لتحليله):
 Number
 	العدد
 Click to analyse one
@@ -11312,6 +11410,8 @@ and {1#} other thing (scenery and parts of machines)
 	وأغراض أخرى: {1} (مناظر وأجزاء آلات)
 and {1#} other things (scenery and parts of machines)
 	وأغراض أخرى: {1} (مناظر وأجزاء آلات)
+Where the food is
+	أين الطعام
 Food to eat: {1#}. Where it is, west to east:
 	الطعام الصالح للأكل: {1}. مكانه، من الغرب إلى الشرق:
 {1} thing to eat here ({2})
@@ -11438,6 +11538,32 @@ Gives {1}.
 	يعطي {1}.
 What comes from it
 	ما يخرج منه
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	تمر ألبيا بعصور دافئة وعصور باردة، يدوم كل منها سنوات، وبينها أوقات معتدلة.\nفي ذروتها يكون الهواء أدفأ أو أبرد بنحو {1} {1?درجة|درجة|درجة|درجات|درجة|درجة}. انظر المساعدة > المناخ.
+The trait shown. A star: it has gone further than chance alone would explain.
+	السمة المعروضة. النجمة: ابتعدت أكثر مما تفسره الصدفة وحدها.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	بدأ السجل للتو. في كل جزء من اليوم يدون هنا متوسط كل سمة موروثة لدى المخلوقات الحية. عد بعد يوم أو يومين.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nالمخلوقات الحية: {2}\nالمتوسط: {3} (لدى المؤسسين: {4})\nكان يمكن للصدفة وحدها أن تجعله بين {5} و{6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nالمخلوقات الحية: {2}\nالمتوسط: {3} (لدى المؤسسين: {4})\nكان يمكن للصدفة وحدها أن تجعله بين {5} و{6}.
+It has gone further than that.
+	وقد ابتعد أكثر من ذلك.
+It is within that.
+	وهو ضمن ذلك المدى.
+The climate: {1} degrees warmer.
+	المناخ: أدفأ بمقدار {1} {1?درجة|درجة|درجة|درجات|درجة|درجة}.
+The climate: {1} degrees colder.
+	المناخ: أبرد بمقدار {1} {1?درجة|درجة|درجة|درجات|درجة|درجة}.
+The average among the living
+	متوسط المخلوقات الحية
+Where chance alone would keep it
+	مدى الصدفة وحدها
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	ابتعدت أكثر مما تفسره الصدفة وحدها: فالمخلوقات التي لديها منها أكثر، أو أقل، خلفت صغارا أكثر. ومع هذا العدد من السمات، قد تبتعد إحداها إلى هذا الحد بالصدفة من حين لآخر.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	ضمن ما تفعله الصدفة وحدها: فحين يكون السكان قلة تتأرجح كل سمة قليلا، دون سبب وراء ذلك.
 No world is loaded.
 	لم يحمل أي عالم.
 Map
@@ -11446,6 +11572,8 @@ Monitor
 	الرصد
 Census
 	التعداد
+Generations
+	الأجيال
 Analyse
 	التحليل
 
@@ -11916,6 +12044,12 @@ Coat trouble
 	متاعب الفراء
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	هذا ما يفعله به فراؤه. وهو يزول، ولا يقتل أبدا. تذكر صفحة الجسم ما يفعله كل فراء.
+The climate and their genes
+	المناخ وجينات المخلوق
+The climate
+	المناخ
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	مقدار الدفء الذي يحبه في جيناته. ولا يضره ذلك في شيء آخر، ويزول إذا انتقل إلى مكان يناسبه.
 Body temperature
 	حرارة الجسم
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12092,6 +12226,14 @@ Carries unseen: {1}.
 	يحمل دون أن يظهر: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	نسخة واحدة من الضعف لا تضر. يصاب به الرضيع الذي يأخذ نسخة من كلا والديه.\nكثيرا ما يحمل الأقارب النسخ نفسها؛ ونادرا ما يحملها غير الأقارب.
+They like {1}: air at about {2} suits them best.
+	يحب {1}: أنسب هواء له ما كانت حرارته نحو {2}.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	في جيناته، من الوالدين كليهما. يرتاح بين {1} و{2}.\nومن يحب الحر يشعر بالبرد أبكر، والعكس صحيح.
+Lately they have lived in air at about {1}.
+	عاش مؤخرا في هواء حرارته نحو {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	كلما اقترب ذلك مما يناسبه، زادت مرات تزاوجه التي تعطي بيضة: {1} من كل 10 كانت ستعطيها في أفضل الأحوال.\nالوقت تحت الماء لا يحسب.
 Nursing
 	الإرضاع
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12910,7 +13052,7 @@ How many creatures use each name, and where it is said most.
 	«{1}»: شيء ما (قيد التعلم، {2}%)
 "{1}": {2} (learning, {3#}%)
 	«{1}»: {2} (قيد التعلم، {3}%)
-Words they know ({1#})
+Words they know ({1})
 	كلمات يعرفها ({1})
 Imprinted on the hand
 	متطبع على اليد
@@ -13838,8 +13980,6 @@ Opens it
 	يفتحه
 Tell me more
 	المزيد
-Previous
-	السابق
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	تجده أيضا في ملف > التفضيلات > الشاشة. ومن المساعدة > نصيحة اليوم تظهر واحدة في أي وقت.
 

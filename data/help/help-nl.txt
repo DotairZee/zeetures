@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Beeld verschuiven:** met het muiswiel, de pijltjestoetsen, de middelste knop of de schuifbalken.
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**Zoomen:** met Ctrl en muiswiel, knijpen met twee vingers, de lijst Zoom op de werkbalk Favorieten of het menu Weergave; van 25% tot 300%.
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**Volgende:** de knop Volgende op de werkbalk selecteert het volgende wezen en gaat ernaartoe. Het menu Wezens noemt elk levend wezen bij naam.
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**Vorige en Volgende:** de eerste twee knoppen op de werkbalk selecteren het vorige of het volgende wezen en gaan ernaartoe. Het menu Wezens noemt elk levend wezen bij naam.
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**Volgen:** Volgen op de werkbalk (Camera > Norn volgen) houdt het geselecteerde wezen in beeld. Kies je een ander wezen, op welke manier ook, dan volgt het beeld dat wezen. Verschuif je het beeld zelf, dan stopt het volgen. Het beeld staat stil terwijl het wezen erin rondloopt en schuift pas mee als het wezen bij een rand komt, zodat de rest van de wereld goed bereikbaar blijft; wil je het wezen liever in het midden houden, kies dat dan in Bestand > Voorkeuren > Beeld. Terwijl je het wezen met de hand draagt, wacht het beeld, en het volgt het weer zodra je het neerlegt.
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	Er zijn vier werkbalken, en een vijfde, Speciaal, zodra de wereld er iets voor heeft. Sleep een werkbalk aan de greep aan de linkerkant om hem te verplaatsen; met Weergave > Werkbalken toon of verberg je ze afzonderlijk; Bestand > Voorkeuren > Beeld zet tekstlabels onder de plaatjes. Een knop licht op zolang aanstaat wat hij opent of aanzet: een open kit, de halo, het volgen, en van Afspelen en Pauze de stand waarin de wereld is.
 Standard
 	Standaard
-**Next:** select the next creature.
-	**Volgende:** het volgende wezen selecteren.
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**Vorige** en **Volgende:** het vorige of het volgende wezen selecteren en ernaartoe gaan.
 **Eye View:** the [[Creature's View]].
 	**Wezenblik:** de [[Creature's View]].
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	De baby uit een getroffen ei kan veranderd uitkomen, en een getroffen plant kan vrucht dragen.
 
+# The climate
+The climate
+	Het klimaat
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	Het klimaat van Albia verandert, langzaam, over jaren. Milde tijden maken plaats voor een **warm tijdperk** of een **koud tijdperk**, en dat weer voor milde tijden.
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**Milde tijden** duren een jaar of twee, en een warm of koud tijdperk drie tot vijf jaar. Het duurt ongeveer een jaar voor zo'n tijdperk er helemaal is. (Een jaar is acht uur speeltijd op normale snelheid.)
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**Op het hoogtepunt** zijn ruimtes tot 7 of 8 graden Celsius (13 of 14 graden Fahrenheit) warmer of kouder dan in milde tijden. Biokoepels houden hun eigen warmte.
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**Het weer beweegt mee.** Een warm tijdperk heeft meer hittegolven, ook in de lente en de herfst, en minder sneeuw. Een koud tijdperk heeft meer sneeuw, en niet alleen in de winter, en minder hittegolven.
+How warm creatures like it
+	Hoe warm wezens het graag hebben
+Every creature inherits, from both parents, how warm they like it.
+	Hoe warm een wezen het graag heeft, erft het van beide ouders.
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**Wat prettig aanvoelt:** wie van hitte houdt, voelt die later, en voelt de kou eerder. Bij wie van kou houdt, is het andersom. Niemand is tegen allebei bestand.
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**Hoeveel jongen ze krijgen:** hoe beter de lucht waarin ze de laatste tijd leefden ze bevalt, hoe meer van hun paringen een ei geven. Waar die ze helemaal niet bevalt, zijn het er ongeveer half zoveel. Niemand wordt er ziek van of gaat eraan dood. Tijd onder water telt niet mee.
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	In een lang warm tijdperk laten wezens die van hitte houden dus vaak meer jongen na, en na een paar generaties kunnen het er meer worden. Of niet: een kleine populatie verandert ook door toeval, en wezens kunnen ook verhuizen naar een plek die ze bevalt. Niets ervan is geregisseerd. Op de pagina Generaties van de [[Ecology Kit]] zie je hoe het met die van jou gaat.
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	De pagina Lichaam van de [[Health Kit]] toont welke warmte bij een wezen past, en in welke lucht het de laatste tijd heeft geleefd. In de [[Breed Builder]] heet het **Warmte**, op de pagina Aard.
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	Wil je hier niets van, vink dan **Het klimaat verandert door de jaren heen** uit (Bestand > Voorkeuren > Wereld, onder Weer; elke wereld bewaart zijn eigen keuze). Wil je nu een tijdperk laten beginnen, kies het dan daar bij **Klimaat nu**.
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	Licht, warmte, lucht en bodem
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	Albia is een kaart van ruimtes, verbonden door doorgangen, en elke ruimte heeft eigen omstandigheden. Die doen ertoe:
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**Licht:** in het donker worden wezens slaperig, en ziektekiemen leven erin.
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**Temperatuur:** verspreidt zich vanaf vuren, de vulkaan en kachels. Wezens voelen kou en hitte, en kruipen in de winter bij elkaar voor de warmte.
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**Temperatuur:** verspreidt zich vanaf vuren, de vulkaan en kachels, en schuift mee met [[The climate|het klimaat]]. Wezens voelen kou en hitte, elk op zijn eigen manier, en kruipen in de winter bij elkaar voor de warmte.
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**Luchtdruk en wind:** zie [[Time, seasons, and weather]].
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**Minimaliseer** een kit met het streepje rechts in de titelbalk: de kit wordt een knop op de statusbalk. Het kruisje sluit de kit.
 **Where they were:** kits open next time where you left them.
 	**Waar ze stonden:** kits openen de volgende keer waar je ze hebt achtergelaten.
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**Een gedeelte inklappen:** klik op de kop, die met het pijltje, en klik er nog eens op om het weer te openen. Zeetures onthoudt welke zijn ingeklapt, in elke wereld en ook na opnieuw starten. De gedeelten in Bestand > Voorkeuren klappen op dezelfde manier in.
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**Hoge pagina's scrollen:** gebruik het muiswiel erboven, of de balk rechts.
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**Aanwijzen:** bijna alles in een kit legt zichzelf uit als de aanwijzer erop rust.
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**De ziektekaart,** onder elke ziekte: het symptoom en de stof die de ziektekiemen maken en die het veroorzaakt (hoesten, door Histamine B), het antigeen van de ziektekiem en de antistof die het bestrijdt (Antigeen 5, bestreden door Antistof 5), wanneer het voorbij is en wat het herstel versnelt. De kaart wordt uit de eigen genen van het wezen gelezen, en klopt dus voor elk ras. Ze noemt geen geneesmiddel: de pagina Dokter en de pagina Analyseren van de [[Ecology Kit]] tonen wat elk ding geeft, en de rest mag je zelf uitzoeken. Laat de aanwijzer op de kaart rusten voor waar de [[Science Kit]] elke stof vermeldt.
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**Erfelijke kwalen:** alleen getoond zolang een erfelijke zwakte schade doet: welke, wat ze doet en wanneer ze dat het laatst deed, zoals een val die meer pijn deed, of een ziekte die het wezen misschien had kunnen afweren. Zie [[Breeding and eggs]], Inteelt.
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**Het klimaat en de genen:** alleen te zien zolang de lucht waar ze leven te warm of te koud voor ze is, waardoor minder van hun paringen een ei geven. Verder doet het geen kwaad. Zie [[The climate]].
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**Type:** bij een grendel of ettin welk type het is (bol, knokig, chagrijnig of ettin); laat de aanwijzer erop rusten voor de manier van doen en of het wezen nu vruchtbaar is. Getoond zolang de [[Grendel and ettin personalities]] aanstaan.
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**Kleur:** de kleurvarianten die de genen het wezen geven, en de varianten die het onzichtbaar meedraagt; dan de **tint**, hoe de eigen pigmentgenen het wezen kleuren, met de tinten van de ouders die in de wereld zijn. De twee vierkantjes tonen een gewone oranjebruine vacht zonder en met de tint. Laat de aanwijzer op de regel rusten voor de hoeveelheden van de genen.
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**Erfelijke gezondheid:** de zwaktes waarmee het wezen is geboren, de zwaktes die het onzichtbaar meedraagt, en hoeveel van zijn vitaliteitsgenen gelijke kopieën hebben. Zie [[Breeding and eggs]], Inteelt.
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**Warmte:** hoe warm ze het graag hebben, welke lucht ze het best bevalt, en in welke lucht ze de laatste tijd hebben geleefd. Zie [[The climate]].
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**Trekjes:** de trekjes die het wezen laat zien en waar elk vandaan komt, en de trekjes die het onzichtbaar meedraagt. Laat de aanwijzer op een ervan rusten om te zien hoe het wordt doorgegeven. Zie [[Quirks]].
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**Waar het voedsel is,** van west naar oost. Rood markeert een deel van de wereld met twee of minder dingen om te eten.
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**Klik op een categorie** (bijvoorbeeld Fruit) voor de objecten ervan, elk met een afbeelding en het aantal, en klik er een aan om het te analyseren.
+Generations
+	Generaties
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	Hoe de erfelijke eigenschappen van de wezens veranderen in de loop van de generaties. Kies een eigenschap, zoals hoe warm ze het graag hebben, een karaktertrek, of een gen van de geest.
+**The bright line** is the average among the living, noted once in every part of a day.
+	**De heldere lijn** is het gemiddelde van de levenden, één keer genoteerd in elk deel van de dag.
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**De lichte band** is waar het toeval alleen het zou houden. In een kleine populatie schommelt elke eigenschap een beetje zonder dat er iets achter zit. Om te weten hoe ver, worden verzonnen genen die niets doen doorgegeven langs de stamboom van je eigen wezens, en de band reikt zo ver als die afdwalen.
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**Buiten de band** is er waarschijnlijk iets aan de hand: wezens die meer, of minder, van de eigenschap hebben, hebben meer jongen nagelaten. Een ster markeert zo'n eigenschap in de lijst. Het toeval alleen brengt een eigenschap ongeveer één op de honderd keer zo ver, dus met zoveel eigenschappen kan er af en toe een gewoon toeval zijn.
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**De strook eronder** toont het klimaat: rood voor een warm tijdperk, blauw voor een koud. Zie [[The climate]].
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	Laat de aanwijzer op de grafiek rusten voor de cijfers op elk moment. Het overzicht begint als de wereld voor het eerst met deze versie wordt gespeeld, en wordt met de wereld opgeslagen.
 Analyse
 	Analyseren
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

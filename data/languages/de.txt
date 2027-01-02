@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Drücke Anleitung im Rassen-Baukasten für kurze Lektionen beim Arbeiten, Schritt für Schritt, mit einem goldenen Ring um das, was du drücken sollst.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Stimmt etwas nicht? Drücke F9, um einen Clip davon aufzunehmen, und F9 noch einmal zum Stoppen: Er landet versandfertig auf deinem Desktop. Hilfe > Clip aufnehmen kann auch dauerhaft die letzten 30 Sekunden behalten.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albia hat Warmzeiten und Kaltzeiten, die Jahre dauern. Wesen erben, wie warm sie es mögen: Sieh auf der Seite „Generationen“ des Umwelt-Kits nach, ob sich deine verändern.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} in einer Pose
 {1} {2} sometimes
 	{1} {2} manchmal
+
+# src/openc2e/Climate.cpp
+Mild times
+	Milde Zeiten
+A warm age
+	Eine Warmzeit
+A cold age
+	Eine Kaltzeit
+A warm age, at its height.
+	Eine Warmzeit auf ihrem Höhepunkt.
+The cold is easing: a warm age is on its way.
+	Die Kälte lässt nach: Eine Warmzeit kündigt sich an.
+A warm age is coming on.
+	Eine Warmzeit bricht an.
+A cold age, at its height.
+	Eine Kaltzeit auf ihrem Höhepunkt.
+The heat is easing: a cold age is on its way.
+	Die Hitze lässt nach: Eine Kaltzeit kündigt sich an.
+A cold age is coming on.
+	Eine Kaltzeit bricht an.
+A warm age is passing.
+	Eine Warmzeit klingt ab.
+A cold age is passing.
+	Eine Kaltzeit klingt ab.
+Mild times.
+	Milde Zeiten.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Ein Wesen tut etwas, weil es glaubt, dass dadurch etwas Gutes geschieht.
 It worked once. Surely it will work again.
 	Einmal hat es geklappt. Dann klappt es bestimmt wieder.
+Fire and Ice
+	Feuer und Eis
+The world has lived through a warm age and a cold one.
+	Die Welt hat eine Warmzeit und eine Kaltzeit erlebt.
+Fit for the Times
+	Auf der Höhe der Zeit
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	Über die Generationen passt sich eine Population dem herrschenden Klima an, mehr, als der Zufall erklären würde.
 A Moment's Peace
 	Ein Moment der Ruhe
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	kein Weg hinunter zum Boden
 no way on
 	kein Weg weiter
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Bevorzugte Wärme
+Seasonal rhythm
+	Jahresrhythmus
+Ageing
+	Altern
+Young brain
+	Junges Gehirn
+Resilience
+	Robustheit
+likes the cold
+	mag die Kälte
+little changed by the seasons
+	von Jahreszeiten kaum verändert
+ages early
+	altert früh
+less grown
+	weniger reif
+likes the heat
+	mag die Hitze
+much changed by the seasons
+	von Jahreszeiten stark verändert
+ages late
+	altert spät
+more grown
+	reifer
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Rassen-Baukasten
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	kalt
+it cool
+	kühl
+it neither hot nor cold
+	weder heiß noch kalt
+it warm
+	warm
+the heat
+	heiß
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Dort, wo es lebt, ist es ihm ein wenig zu warm. Deshalb bleiben etwas mehr seiner Paarungen ohne Folge.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Dort, wo es lebt, ist es ihm ein wenig zu kalt. Deshalb bleiben etwas mehr seiner Paarungen ohne Folge.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Dort, wo es lebt, ist es ihm zu heiß. Deshalb bleiben viele seiner Paarungen ohne Folge.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Dort, wo es lebt, ist es ihm zu kalt. Deshalb bleiben viele seiner Paarungen ohne Folge.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Größe
 Seasons
 	Jahreszeiten
-little changed by the seasons
-	von Jahreszeiten kaum verändert
-much changed by the seasons
-	von Jahreszeiten stark verändert
-Ageing
-	Altern
+Warmth
+	Wärme
+fond of the cold
+	liebt die Kälte
+fond of the heat
+	liebt die Hitze
 Brain at birth
 	Hirn bei Geburt
-less grown
-	weniger reif
-more grown
-	reifer
 Brain's resilience
 	Robustheit des Hirns
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	von Jahreszeiten verändert
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Wie sehr die Jahreszeiten es verändern: vor dem Winter mehr essen, im Winter mehr schlafen.
+The cold
+	Kälte
+The heat
+	Hitze
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Wie warm das Wesen es mag. Es spürt die Hitze später und die Kälte früher, oder umgekehrt, und bekommt die meisten Jungen dort, wo es ihm zusagt.
 Their life, in hours of play
 	Ihr Leben in Spielstunden
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Spät
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Wie bald es altert, verglichen mit anderen mit gleicher Lebensdauer: bis zu einem Zwölftel früher oder später. Die Lebensdauer auf der Seite „Natur“ ändert viel mehr.
-Young brain
-	Junges Gehirn
 Grown
 	Gereift
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Wie weit das Gehirn beim Schlüpfen entwickelt ist. Es wächst beim Lernen und Spielen weiter.
-Resilience
-	Robustheit
 How well their brain stands up to illness, injury, and old age.
 	Wie gut das Gehirn Krankheit, Verletzung und Alter verkraftet.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Einen Ort entfernen: Kamera > Lieblingsort entfernen.
 {1} toolbar: drag to move it
 	Symbolleiste {1}: zum Verschieben ziehen
+Previous
+	Zurück
+Previous Creature: select the previous creature in the world
+	Voriges Wesen: das vorige Wesen in der Welt wählen
 Next
 	Weiter
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Gewähltem Wesen folgen
 Select the next creature
 	Nächstes Wesen wählen
+Select the previous creature
+	Voriges Wesen wählen
 Halo over the selected creature
 	Heiligenschein über dem gewählten Wesen
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Wetter jetzt
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Das Wetter jetzt; wähle ein anderes, um es sofort zu bekommen. Jedes dauert etwa einen Tag,\ndann wählt die Jahreszeit das nächste.
+The climate changes over the years
+	Das Klima ändert sich über die Jahre
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	Mit Haken hat Albia Warmzeiten und Kaltzeiten, jede mehrere Jahre lang, mit milden Zeiten dazwischen.\nWesen erben, wie warm sie es mögen, und die, denen die Zeiten zusagen, haben mehr Junge,\nsodass sich eine Population über die Generationen verändern kann. Niemand stirbt daran.\nFür diese Welt. Siehe Hilfe > Das Klima und die Seite „Generationen“ des Umwelt-Kits.
+Climate now
+	Klima jetzt
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Die Klimazeit, die gerade herrscht; wähle eine andere, um sie beginnen zu lassen. Es dauert ein Jahr, bis sie ganz da ist.
 Lightning has strange effects
 	Blitze wirken seltsam
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Wesen-Eier: {1} zum Ausbrüten (Liste der Brutstätte), {2} Grendel- und Ettin-Eier von der Welt selbst, {3} leere Schale.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Wesen-Eier: {1} zum Ausbrüten (Liste der Brutstätte), {2} Grendel- und Ettin-Eier von der Welt selbst, {3} leere Schalen.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Alles andere in der Welt, nach den Arten, die Wesen kennen (zum Analysieren anklicken):
 To eat
 	Essbar
+Things in the world
+	Dinge in der Welt
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Alles andere in der Welt, nach den Arten, die Wesen kennen (zum Analysieren anklicken):
 Number
 	Anzahl
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	und {1} weiteres Ding (Kulisse und Maschinenteile)
 and {1#} other things (scenery and parts of machines)
 	und {1} weitere Dinge (Kulisse und Maschinenteile)
+Where the food is
+	Wo das Futter ist
 Food to eat: {1#}. Where it is, west to east:
 	Essbares: {1}. Wo es liegt, von West nach Ost:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Gibt {1}.
 What comes from it
 	Was herauskommt
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albia hat Warmzeiten und Kaltzeiten, jede mehrere Jahre lang, mit milden Zeiten dazwischen.\nAuf ihrem Höhepunkt ist die Luft etwa {1} Grad wärmer oder kälter. Siehe Hilfe > Das Klima.
+The trait shown. A star: it has gone further than chance alone would explain.
+	Die angezeigte Eigenschaft. Ein Stern heißt: Sie hat sich weiter verändert, als der Zufall allein erklären würde.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Die Aufzeichnung hat gerade erst begonnen. In jedem Tagesabschnitt wird hier der Durchschnitt jeder vererbten Eigenschaft unter den Lebenden festgehalten. Schau in ein, zwei Tagen wieder vorbei.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} lebendes Wesen\nDurchschnitt: {3} (bei den Gründern: {4})\nDer Zufall allein hätte ihn auf Werte von {5} bis {6} bringen können.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} lebende Wesen\nDurchschnitt: {3} (bei den Gründern: {4})\nDer Zufall allein hätte ihn auf Werte von {5} bis {6} bringen können.
+It has gone further than that.
+	Er liegt außerhalb dieser Spanne.
+It is within that.
+	Er liegt innerhalb dieser Spanne.
+The climate: {1} degrees warmer.
+	Das Klima: {1} Grad wärmer.
+The climate: {1} degrees colder.
+	Das Klima: {1} Grad kälter.
+The average among the living
+	Der Durchschnitt der Lebenden
+Where chance alone would keep it
+	Wo der Zufall allein ihn hielte
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Die Eigenschaft hat sich weiter verändert, als der Zufall allein erklären würde: Wesen, bei denen sie stärker oder schwächer ausgeprägt ist, haben mehr Junge hinterlassen. Bei so vielen Eigenschaften kann trotzdem ab und zu eine rein zufällig so weit abweichen.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	Nicht mehr, als der Zufall allein bewirken würde: In einer kleinen Population schwankt jede Eigenschaft ein wenig, ohne dass etwas dahintersteckt.
 No world is loaded.
 	Keine Welt geladen.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	Monitor
 Census
 	Zählung
+Generations
+	Generationen
 Analyse
 	Analyse
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Beschwerden durchs Fell
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Das liegt an seinem Fell. Es geht vorbei und ist nie tödlich. Auf der Seite Körper steht, was jedes Fell bewirkt.
+The climate and their genes
+	Das Klima und die Gene
+The climate
+	Das Klima
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Wie warm ein Wesen es mag, liegt in seinen Genen. Sonst schadet ihm das nicht, und es gibt sich, wenn es an einen Ort zieht, der ihm zusagt.
 Body temperature
 	Körpertemperatur
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Trägt verborgen: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Eine Kopie einer Schwäche schadet nicht. Ein Baby mit einer Kopie von beiden Eltern hat sie.\nVerwandte tragen oft dieselben, nicht verwandte Wesen selten.
+They like {1}: air at about {2} suits them best.
+	Dieses Wesen hat es gern {1}: Luft um {2} bekommt ihm am besten.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	In seinen Genen, von beiden Eltern. Es fühlt sich zwischen {1} und {2} wohl.\nWer die Hitze mag, spürt die Kälte früher, und umgekehrt.
+Lately they have lived in air at about {1}.
+	In letzter Zeit hat es in Luft von etwa {1} gelebt.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Je näher das an dem liegt, was ihm zusagt, desto mehr seiner Paarungen ergeben ein Ei: {1} von je 10, die es im besten Fall wären.\nZeit unter Wasser zählt nicht.
 Nursing
 	Stillen
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	„{1}“: etwas (lernt, {2}%)
 "{1}": {2} (learning, {3#}%)
 	„{1}“: {2} (lernt, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	Bekannte Wörter ({1})
 Imprinted on the hand
 	Auf die Hand geprägt
@@ -13837,8 +13979,6 @@ Opens it
 	Öffnet es
 Tell me more
 	Mehr erfahren
-Previous
-	Zurück
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Auch unter Datei > Einstellungen > Anzeige. Hilfe > Tipp des Tages zeigt jederzeit einen.
 

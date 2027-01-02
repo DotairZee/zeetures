@@ -1122,7 +1122,7 @@ std::vector<std::string> ChangesInWords() {
 		out.push_back(fmt::format("Lifespan: {} times as long", std::round(std::pow(4.0f, v) * 100) / 100));
 	dial("size", "Size"), dial("metabolism", "Metabolism"), dial("immunity", "Immunity"), dial("fertility", "Fertility");
 	draws("Seasons", s_proj.traits.season, "little changed by the seasons", "much changed by the seasons");
-	draws("Warmth", s_proj.traits.warmth, "likes the cold", "likes the heat");
+	draws("Warmth", s_proj.traits.warmth, "fond of the cold", "fond of the heat");
 	draws("Ageing", s_proj.traits.ageing, "early", "late");
 	draws("Brain at birth", s_proj.traits.brainGrowth, "less grown", "more grown");
 	draws("Brain's resilience", s_proj.traits.brainResilience, "fragile", "hardy");
@@ -1364,7 +1364,7 @@ void NaturePage() {
 	body("immunity", "Immunity", "Sickly", "Robust", by("immunity", "Slow to get well.", "Soon shakes off illness."), "How fast they make antibodies when they are ill.");
 	body("fertility", "Fertility", "Rarely", "Often", by("fertility", "Slow to have young.", "Quick to have young."), "How likely a mating is to give an egg: how fertile the females are, and how soon they are again.");
 	Row("Seasons", "Even", "Strong", t.season.middle, -2, 2, 0, &t.season.spread, HowMuch(t.season.middle, "even through the year", "changed by the seasons"), "How much the seasons change them: eating more before winter, sleeping more in it.", words);
-	Row("Warmth", "Cold", "Heat", t.warmth.middle, -2, 2, 0, &t.warmth.spread, HowMuch(t.warmth.middle, "fond of the cold", "fond of the heat"), "How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.", words);
+	Row("Warmth", "The cold", "The heat", t.warmth.middle, -2, 2, 0, &t.warmth.spread, HowMuch(t.warmth.middle, "fond of the cold", "fond of the heat"), "How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.", words);
 	ImGui::PopStyleVar();
 	ImGui::Spacing();
 	Heading("Their life, in hours of play");

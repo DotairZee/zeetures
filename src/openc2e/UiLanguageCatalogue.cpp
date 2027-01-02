@@ -57,6 +57,13 @@ bool isNumber(std::string_view s) {
 	return digit;
 }
 
+// "25°C": a temperature, the same in every language
+bool isDegrees(std::string_view s) {
+	if (s.size() > 1 && (s.back() == 'C' || s.back() == 'F'))
+		s.remove_suffix(1);
+	return s.ends_with("\xc2\xb0") && isNumber(s.substr(0, s.size() - 2));
+}
+
 // a piece of a text: letters, or a place to fill in
 struct Part {
 	std::string text;
@@ -243,7 +250,7 @@ struct Catalogue::Impl {
 			best.text = around(*e);
 			return best;
 		}
-		if (names.find(s) != names.end() || isUnnamed(s)) {
+		if (names.find(s) != names.end() || isUnnamed(s) || isDegrees(s)) {
 			best.known = best.letters;
 			return best;
 		}

@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Görünümü kaydırma:** tekerlek, ok tuşları, orta düğme veya kaydırma çubukları.
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**Yakınlaştırma:** Ctrl ile tekerlek, iki parmakla sıkıştırma, Favoriler araç çubuğundaki “Yakınlaştır” listesi ya da Görünüm menüsü; %25 ile %300 arası.
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**Sonraki:** araç çubuğundaki “Sonraki” düğmesi sonraki yaratığı seçip yanına gider. “Yaratıklar” menüsü yaşayan her yaratığı adıyla listeler.
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**Önceki ve Sonraki:** araç çubuğundaki ilk iki düğme önceki ya da sonraki yaratığı seçip yanına gider. “Yaratıklar” menüsü yaşayan her yaratığı adıyla listeler.
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**Takip:** araç çubuğundaki “Takip et” (Kamera > Nornu takip et) seçili yaratığı görünümde tutar. Hangi yolla olursa olsun başka bir yaratık seçersen görünüm onu takip etmeye başlar. Görünümü kendin kaydırırsan takip durur. Yaratık görünümün içinde dolaşırken görünüm sabit kalır ve ancak yaratık kenara yaklaşınca ilerler; böylece dünyanın geri kalanına ulaşmak kolay olur. Yaratığın hep ortada kalmasını istersen bunu Dosya > Tercihler > Görüntü sayfasından seçebilirsin. Yaratığı elle taşırken görünüm bekler, onu bırakınca yeniden takip eder.
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	Dört araç çubuğu vardır; dünyada ona koyacak bir şey olunca da beşincisi, “Özel” gelir. Birini taşımak için sol ucundaki tutamaçtan sürükle; Görünüm > Araç çubukları her birini gösterir veya gizler; Dosya > Tercihler > Görüntü resimlerin altına yazılar ekler. Bir düğme, açtığı veya etkinleştirdiği şey açıkken yanar: açık bir kit, hale, takip ve dünyanın durumuna göre “Oynat” ve “Duraklat” düğmelerinden biri.
 Standard
 	Standart
-**Next:** select the next creature.
-	**Sonraki:** sonraki yaratığı seçer.
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**Önceki** ve **Sonraki:** önceki ya da sonraki yaratığı seçip yanına gider.
 **Eye View:** the [[Creature's View]].
 	**Yaratık Görüşü:** bkz. [[Creature's View]].
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	Yıldırım çarpan yumurtanın bebeği değişmiş çıkabilir, yıldırım çarpan bitki de meyve verebilir.
 
+# The climate
+The climate
+	İklim
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	Albia'nın iklimi yıllar içinde, yavaş yavaş değişir. Ilıman dönem yerini bir **sıcak çağa** ya da **soğuk çağa** bırakır, o da yeniden ılıman döneme.
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**Ilıman dönem** bir iki yıl, sıcak ya da soğuk çağ ise üç ila beş yıl sürer. Çağın yerleşmesi yaklaşık bir yıl alır. (Bir yıl, normal hızda sekiz saatlik oyundur.)
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**En güçlü hâlinde** odalar, ılıman döneme göre 7-8 santigrat derece (13-14 Fahrenheit) kadar daha sıcak ya da daha soğuk olur. Biyokubbeler kendi sıcaklığını korur.
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**Hava durumu da aynı yöne kayar.** Sıcak çağda, ilkbahar ve sonbaharda da olmak üzere, daha çok sıcak hava dalgası, daha az kar görülür. Soğuk çağda ise yalnızca kışın değil, başka mevsimlerde de daha çok kar yağar, sıcak hava dalgaları azalır.
+How warm creatures like it
+	Yaratıklar sıcağı ne kadar sever
+Every creature inherits, from both parents, how warm they like it.
+	Her yaratık, sıcağı ne kadar sevdiğini anne babasının ikisinden de kalıtımla alır.
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**Neyin rahat geldiği:** sıcağı seven, sıcağı daha geç, soğuğu daha erken hisseder. Soğuğu sevende durum tersidir. Kimse ikisine birden dayanıklı değildir.
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**Kaç yavruları olduğu:** son zamanlarda yaşadıkları hava onlara ne kadar uygunsa çiftleşmelerinden o kadar çoğu yumurta verir. Hava onlara hiç uygun değilse bu sayı yarıya yakın düşer. Kimse bundan hastalanmaz ya da ölmez. Su altında geçen süre sayılmaz.
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	Böylece uzun bir sıcak çağda sıcağı sevenler genellikle daha çok yavru bırakır ve birkaç kuşak sonra sayıları artmış olabilir. Olmayabilir de: küçük bir popülasyon şansla da değişir, yaratıklar da kendilerine uygun yerlere gidebilir. Hiçbiri önceden ayarlanmış değildir. Seninkilerin nasıl gittiğini [[Ecology Kit|Ekoloji Kiti'nin]] Kuşaklar sayfasında gör.
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	[[Health Kit|Sağlık Kiti'nin]] Vücut sayfası, bir yaratığa hangi sıcaklığın uygun olduğunu ve son zamanlarda nasıl bir havada yaşadığını gösterir. [[Breed Builder|Irk Atölyesi'nde]] bu, Karakter sayfasındaki **Isı tercihi** ayarıdır.
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	Bunların hiçbirini istemiyorsan **İklim yıllar içinde değişir** ayarının işaretini kaldır (Dosya > Tercihler > Dünya, Hava durumu altında; her dünya kendi seçimini saklar). Bir çağı hemen başlatmak için onu aynı yerde **Şu anki iklim** altından seç.
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	Işık, sıcaklık, hava ve toprak
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	Albia, kapılarla birbirine bağlanan odalardan oluşan bir haritadır ve her odanın kendi koşulları vardır. Bunlar önemlidir:
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**Işık:** karanlık yaratıkların uykusunu getirir, mikroplar da karanlıkta yaşar.
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**Sıcaklık:** ateşlerden, yanardağdan ve ısıtıcılardan yayılır. Yaratıklar soğuğu ve sıcağı hisseder, kışın ısınmak için birbirine sokulur.
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**Sıcaklık:** ateşlerden, yanardağdan ve ısıtıcılardan yayılır, [[The climate|iklimle]] birlikte değişir. Yaratıklar soğuğu ve sıcağı, her biri kendi ölçüsünde hisseder, kışın ısınmak için birbirine sokulur.
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**Hava basıncı ve rüzgâr:** [[Time, seasons, and weather|Zaman, mevsimler ve hava durumu]] konusuna bak.
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**Simge durumuna küçültmek** için bir kitin başlık çubuğunun sağındaki çizgiyi kullan: kit, durum çubuğunda bir düğmeye dönüşür. Çarpı ise onu kapatır.
 **Where they were:** kits open next time where you left them.
 	**Nerede kalmışlardı:** kitler bir sonraki açılışta bıraktığın yerde açılır.
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**Bir bölümü katla:** küçük oklu başlığına tıkla, açmak için yeniden tıkla. Zeetures hangilerinin katlı olduğunu her dünyada ve bir açılıştan ötekine hatırlar. Dosya > Tercihler içindeki bölümler de aynı şekilde katlanır.
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**Uzun sayfalar kayar:** üzerlerindeyken fare tekerleğini ya da sağlarındaki çubuğu kullan.
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**Üzerinde bekle:** işaretçiyi üzerinde tutunca bir kitteki hemen her şey kendini açıklar.
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**Hastalık kartı,** her hastalığın altında durur: belirtisi ve mikropların bunu ortaya çıkarmak için ürettiği kimyasal (Histamine B yüzünden öksürük), mikrobun antijeni ve onunla savaşan antikor (Antijen 5, Antikor 5 onunla savaşır), ne zaman geçeceği ve iyileşmeyi neyin hızlandırdığı. Bunlar yaratığın kendi genlerinden okunur; bu yüzden her ırk için doğrudur. Kart bir ilaç adı vermez: her şeyin ne verdiğini Doktor sayfası ve [[Ecology Kit|Ekoloji Kiti'nin]] Analiz et sayfası gösterir, gerisini çözmek sana kalmış. [[Science Kit|Bilim Kiti'nin]] her kimyasalı nerede listelediğini görmek için işaretçiyi kartın üzerinde tut.
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**Kalıtsal sorunlar:** yalnızca kalıtsal bir zayıflık zarar verirken görünür: hangisi olduğu, ne yaptığı ve en son ne zaman yaptığı; örneğin onu daha çok yaralayan bir düşüş ya da savuşturabileceği bir hastalık. [[Breeding and eggs|Üreme ve yumurtalar]] konusunda Akraba çiftleşmesi bölümüne bak.
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**İklim ve genleri:** yalnızca yaşadığı yerin havası ona uygun olmayacak kadar sıcak ya da soğukken, yani çiftleşmelerinden daha azı yumurta verirken gösterilir. Başka bir zararı yoktur. Bkz. [[The climate]].
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**Türü:** grendel veya ettin için hangi çeşit olduğu (tombul, kemikli, huysuz ya da ettin); alışkanlıklarını ve şu anda doğurgan olup olmadığını görmek için işaretçiyi üzerinde tut. [[Grendel and ettin personalities|Grendel ve ettin kişilikleri]] açıkken gösterilir.
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**Renk:** genlerinin ona verdiği renk varyantları ve gizli olarak taşıdıkları; ardından **renk tonu**, yani kendi pigment genlerinin onu nasıl renklendirdiği ve dünyada bulunan anne babasının renk tonları. İki kare, düz turuncu-kahve bir kürkü renk tonu olmadan ve tonla gösterir. Genlerin miktarlarını görmek için işaretçiyi satırın üzerinde tut.
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**Kalıtsal sağlık:** doğuştan gelen zayıflıkları, gizli olarak taşıdıkları ve canlılık genlerinin kaçında kopyaların aynı olduğu. [[Breeding and eggs|Üreme ve yumurtalar]] konusunda Akraba çiftleşmesi bölümüne bak.
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**Isı tercihi:** sıcağı ne kadar sevdiği, ona en uygun hava ve son zamanlarda yaşadığı hava. Bkz. [[The climate]].
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**Huylar:** gösterdiği huylar ve her birinin nereden geldiği, gizli olarak taşıdıkları da. Nasıl aktarıldığını görmek için birinin üzerinde işaretçiyi tut. [[Quirks|Huylar]] konusuna bak.
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**Yemeğin yeri,** batıdan doğuya. Kırmızı, dünyanın yenecek iki ya da daha az şeyi olan bir kısmını gösterir.
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**Bir çeşide tıkla** (diyelim Meyve): nesneleri gelir, her biri resmi ve sayısıyla görünür. Analiz etmek için birine tıkla.
+Generations
+	Kuşaklar
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	Kuşaklar geçtikçe yaratıkların kalıtsal özelliklerinin nasıl değiştiği. Bir özellik seç: örneğin sıcağı ne kadar sevdikleri, bir mizaç özelliği ya da bir zihin geni.
+**The bright line** is the average among the living, noted once in every part of a day.
+	**Parlak çizgi,** yaşayanların ortalamasıdır; günün her bölümünde bir kez kaydedilir.
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**Soluk bant,** yalnızca şansın onu tutacağı yerdir. Küçük bir popülasyonda her özellik, ardında bir neden olmadan biraz oynar. Ne kadar oynadığını bulmak için hiçbir işe yaramayan uydurma genler kendi yaratıklarının soyağacı boyunca kuşaktan kuşağa aktarılır; bant, bu genlerin saptığı yere kadar uzanır.
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**Bandın dışında** büyük olasılıkla bir etken vardır: özelliği daha çok ya da daha az taşıyan yaratıklar daha çok yavru bırakmıştır. Listede böyle bir özelliği yıldız işaretler. Yalnızca şans, bir özelliği yaklaşık yüzde bir olasılıkla bu kadar uzağa götürür; bakılacak bu kadar çok özellik olunca, arada bir biri yalnızca şans eseri olabilir.
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**Alttaki şerit** iklimi gösterir: sıcak çağ için kırmızı, soğuk çağ için mavi. Bkz. [[The climate]].
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	Herhangi bir andaki sayıları görmek için işaretçiyi grafiğin üzerinde beklet. Kayıt, dünya bu sürümle ilk kez oynandığında başlar ve dünyayla birlikte kaydedilir.
 Analyse
 	Analiz et
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

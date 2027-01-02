@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Çalışırken kısa dersler almak için Irk Atölyesi'nde “Eğitim” düğmesine bas: adım adım ilerler, neye basacağını altın bir halkayla gösterir.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Bir şeyler ters mi gitti? Klibini çekmek için F9 tuşuna bas, durdurmak için yine F9: klip masaüstüne gelir, göndermeye hazır. Yardım > Klip çek son 30 saniyeyi sürekli saklayabilir de.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albia'da yıllarca süren sıcak ve soğuk çağlar olur. Yaratıklar sıcağı ne kadar sevdiklerini kalıtımla alır: seninkilerin değişip değişmediğine Ekoloji Kiti'nin Kuşaklar sayfasından bak.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2}, bir pozda
 {1} {2} sometimes
 	{1} {2}, bazen
+
+# src/openc2e/Climate.cpp
+Mild times
+	Ilıman dönem
+A warm age
+	Sıcak çağ
+A cold age
+	Soğuk çağ
+A warm age, at its height.
+	Sıcak çağ, en güçlü hâlinde.
+The cold is easing: a warm age is on its way.
+	Soğuk hafifliyor: bir sıcak çağ yolda.
+A warm age is coming on.
+	Bir sıcak çağ yerleşiyor.
+A cold age, at its height.
+	Soğuk çağ, en güçlü hâlinde.
+The heat is easing: a cold age is on its way.
+	Sıcak hafifliyor: bir soğuk çağ yolda.
+A cold age is coming on.
+	Bir soğuk çağ yerleşiyor.
+A warm age is passing.
+	Bir sıcak çağ geçiyor.
+A cold age is passing.
+	Bir soğuk çağ geçiyor.
+Mild times.
+	Ilıman dönem.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Bir yaratık, iyi bir şey getirdiğine inandığı bir şeyi yapar.
 It worked once. Surely it will work again.
 	Bir kez işe yaradı. Yine yarar elbet.
+Fire and Ice
+	Ateş ve buz
+The world has lived through a warm age and a cold one.
+	Dünya bir sıcak çağ, bir de soğuk çağ yaşadı.
+Fit for the Times
+	Zamana ayak uydurmak
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	Kuşaklar geçtikçe bir popülasyon, şansın açıklayabileceğinden daha fazla, günün iklimine uygun hâle gelir.
 A Moment's Peace
 	Bir anlık huzur
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	zemine inecek yol yok
 no way on
 	ilerleyecek yol yok
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Isı tercihi
+Seasonal rhythm
+	Mevsim ritmi
+Ageing
+	Yaşlanma
+Young brain
+	Genç beyin
+Resilience
+	Direnç
+likes the cold
+	soğuğu sever
+little changed by the seasons
+	mevsimlerden az etkilenir
+ages early
+	erken yaşlanır
+less grown
+	daha az gelişmiş
+likes the heat
+	sıcağı sever
+much changed by the seasons
+	mevsimlerden çok etkilenir
+ages late
+	geç yaşlanır
+more grown
+	daha çok gelişmiş
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Irk Atölyesi
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	soğuğu
+it cool
+	serin havayı
+it neither hot nor cold
+	ılıman havayı
+it warm
+	ılık havayı
+the heat
+	sıcağı
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Yaşadığı yer ona göre biraz fazla sıcak, bu yüzden çiftleşmelerinin birkaçı daha sonuçsuz kalıyor.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Yaşadığı yer ona göre biraz fazla soğuk, bu yüzden çiftleşmelerinin birkaçı daha sonuçsuz kalıyor.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Yaşadığı yer ona göre çok sıcak, bu yüzden çiftleşmelerinin birçoğu sonuçsuz kalıyor.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Yaşadığı yer ona göre çok soğuk, bu yüzden çiftleşmelerinin birçoğu sonuçsuz kalıyor.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Boyut
 Seasons
 	Mevsimler
-little changed by the seasons
-	mevsimlerden az etkilenir
-much changed by the seasons
-	mevsimlerden çok etkilenir
-Ageing
-	Yaşlanma
+Warmth
+	Isı tercihi
+fond of the cold
+	soğuğu sever
+fond of the heat
+	sıcağı sever
 Brain at birth
 	Doğuştaki beyin
-less grown
-	daha az gelişmiş
-more grown
-	daha çok gelişmiş
 Brain's resilience
 	Beyin direnci
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	mevsimlere göre değişir
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Mevsimlerin onları ne kadar değiştirdiği: kıştan önce daha çok yemek, kışın daha çok uyumak.
+The cold
+	Soğuk
+The heat
+	Sıcak
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Sıcağı ne kadar sevdikleri. Sıcağı daha geç, soğuğu daha erken hissederler ya da tam tersi; en çok yavruyu da kendilerine uygun yerde yaparlar.
 Their life, in hours of play
 	Ömrü, oyun saati olarak
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Geç
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Aynı ömürlü diğerlerine göre ne kadar erken yaşlandığı: on ikide bire kadar erken ya da geç. Karakter sayfasındaki Ömür bunu çok daha fazla değiştirir.
-Young brain
-	Genç beyin
 Grown
 	Gelişmiş
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Yumurtadan çıktığında beyninin ne kadar geliştiği. Öğrendikçe ve oynadıkça gelişmeyi sürdürür.
-Resilience
-	Direnç
 How well their brain stands up to illness, injury, and old age.
 	Beyninin hastalığa, yaralanmaya ve yaşlılığa ne kadar dayandığı.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Bir yeri kaldırmak için: Kamera > Favori yeri kaldır.
 {1} toolbar: drag to move it
 	{1} araç çubuğu: taşımak için sürükle
+Previous
+	Önceki
+Previous Creature: select the previous creature in the world
+	Önceki yaratık: dünyadaki önceki yaratığı seçer
 Next
 	Sonraki
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Seçili yaratığı takip et
 Select the next creature
 	Sonraki yaratığı seç
+Select the previous creature
+	Önceki yaratığı seç
 Halo over the selected creature
 	Seçili yaratığın üzerinde hale
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Şu anki hava
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Şu anki hava; hemen değişmesi için başkasını seç. Her biri yaklaşık bir gün sürer,\nsonra sıradakini mevsim seçer.
+The climate changes over the years
+	İklim yıllar içinde değişir
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	İşaretliyse Albia'da her biri yıllarca süren sıcak ve soğuk çağlar, aralarında da ılıman dönemler olur.\nYaratıklar sıcağı ne kadar sevdiklerini kalıtımla alır, döneme uygun olanların daha çok yavrusu olur;\nböylece bir popülasyon kuşaklar içinde değişebilir. Kimse bundan ölmez.\nBu dünya için. Bkz. Yardım > İklim ve Ekoloji Kiti'nin Kuşaklar sayfası.
+Climate now
+	Şu anki iklim
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Şu anki çağ; başlatmak için başka birini seç. Tam olarak yerleşmesi bir yıl sürer.
 Lightning has strange effects
 	Yıldırımın tuhaf etkileri olur
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Yaratık yumurtaları: çatlayacak {1} (Kuluçkahane listesi), dünyanın kendisinin yaptığı grendel ve ettin yumurtası {2}, boş kabuk {3}.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Yaratık yumurtaları: çatlayacak {1} (Kuluçkahane listesi), dünyanın kendisinin yaptığı grendel ve ettin yumurtası {2}, boş kabuk {3}.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Dünyadaki diğer her şey, yaratıkların bildiği çeşitlere göre (analiz etmek için birine tıkla):
 To eat
 	Yenecekler
+Things in the world
+	Dünyadaki şeyler
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Dünyadaki diğer her şey, yaratıkların bildiği çeşitlere göre (analiz etmek için birine tıkla):
 Number
 	Sayı
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	ve {1} şey daha (dekor ve makine parçaları)
 and {1#} other things (scenery and parts of machines)
 	ve {1} şey daha (dekor ve makine parçaları)
+Where the food is
+	Yemek nerede
 Food to eat: {1#}. Where it is, west to east:
 	Yenecek yemek: {1}. Batıdan doğuya nerede olduğu:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Verdiği: {1}.
 What comes from it
 	Ondan çıkanlar
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albia'da her biri yıllarca süren sıcak ve soğuk çağlar, aralarında da ılıman dönemler olur.\nEn güçlü hâllerinde hava yaklaşık {1} derece daha sıcak ya da daha soğuktur. Bkz. Yardım > İklim.
+The trait shown. A star: it has gone further than chance alone would explain.
+	Gösterilen özellik. Yıldız: yalnızca şansın açıklayabileceğinden daha uzağa gitmiş.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Kayıt daha yeni başladı. Günün her bölümünde, kalıtsal özelliklerin yaşayanlar arasındaki ortalaması buraya yazılır. Bir iki gün sonra yine bak.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} yaşayan yaratık\nOrtalama: {3} (kurucularınki: {4})\nYalnızca şansla {5} ile {6} arasında bir yerde olabilirdi.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} yaşayan yaratık\nOrtalama: {3} (kurucularınki: {4})\nYalnızca şansla {5} ile {6} arasında bir yerde olabilirdi.
+It has gone further than that.
+	Bundan daha uzağa gitmiş.
+It is within that.
+	Bu aralığın içinde.
+The climate: {1} degrees warmer.
+	İklim: {1} derece daha sıcak.
+The climate: {1} degrees colder.
+	İklim: {1} derece daha soğuk.
+The average among the living
+	Yaşayanların ortalaması
+Where chance alone would keep it
+	Yalnızca şansın onu tutacağı yer
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Yalnızca şansın açıklayabileceğinden daha uzağa gitmiş: bu özelliği daha çok ya da daha az taşıyan yaratıklar daha çok yavru bırakmış. Bu kadar çok özellik olunca, arada bir biri şans eseri de bu kadar sapabilir.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	Yalnızca şansın yapacağı kadar: küçük bir popülasyonda her özellik, ardında bir neden olmadan biraz oynar.
 No world is loaded.
 	Yüklü dünya yok.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	İzleme
 Census
 	Sayım
+Generations
+	Kuşaklar
 Analyse
 	Analiz et
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Kürk sorunu
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Bunu ona kürkü yapıyor. Geçicidir, asla öldürmez. Her kürkün ne yaptığı Vücut sayfasında yazar.
+The climate and their genes
+	İklim ve genleri
+The climate
+	İklim
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Sıcağı ne kadar sevdiği genlerindedir. Bunun ona başka bir zararı yoktur; kendisine uygun bir yere giderse geçer.
 Body temperature
 	Vücut sıcaklığı
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Gizlice taşıdığı: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Bir zayıflığın tek kopyası zarar vermez. Her iki ebeveynden de kopya alan bebekte ortaya çıkar.\nAkrabalar çoğu zaman aynı kopyaları taşır; akraba olmayan yaratıklar nadiren.
+They like {1}: air at about {2} suits them best.
+	Bu yaratık {1} sever: ona en uygunu {2} dolayındaki havadır.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	Genlerindedir, anne babanın ikisinden de gelir. {1} ile {2} arasında rahat eder.\nSıcağı seven soğuğu daha erken hisseder, soğuğu seven de sıcağı.
+Lately they have lived in air at about {1}.
+	Son zamanlarda {1} dolayındaki havada yaşıyor.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Bu, ona uygun olana ne kadar yakınsa çiftleşmelerinden o kadar çoğu yumurta verir: en iyi durumda vereceklerinin 10'da {1} kadarı.\nSu altında geçen süre sayılmaz.
 Nursing
 	Emzirme
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	“{1}”: bir şey (öğreniyor, %{2})
 "{1}": {2} (learning, {3#}%)
 	“{1}”: {2} (öğreniyor, %{3})
-Words they know ({1#})
+Words they know ({1})
 	Bildiği kelimeler ({1})
 Imprinted on the hand
 	Elle basımlanmış
@@ -13837,8 +13979,6 @@ Opens it
 	Açar
 Tell me more
 	Daha fazla bilgi
-Previous
-	Önceki
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Dosya > Tercihler > Görüntü sayfasında da var. Yardım > Günün ipucu istediğin zaman bir ipucu gösterir.
 

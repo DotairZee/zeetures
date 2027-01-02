@@ -41,7 +41,7 @@ KITS = {
     "chronicles": ["History", "Statistics"],
     "graveyard": [""],
     "mind": ["Feelings", "Choosing", "Learned", "Genes", "Places", "Words"],
-    "ecology": ["Map", "Monitor", "Census", "Analyse"],
+    "ecology": ["Map", "Monitor", "Census", "Generations", "Analyse"],
     "cryolab": [""],
     "achievements": ["This world", "All worlds"],
 }

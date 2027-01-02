@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Натисніть «Урок» у Майстерні порід, щоб отримувати короткі уроки під час роботи, крок за кроком, із золотим кільцем довкола того, що натискати.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Щось пішло не так? Натисніть F9, щоб записати кліп, і F9 ще раз, щоб зупинити: він з'явиться на робочому столі, готовий до надсилання. Довідка > Записати кліп також може постійно зберігати останні 30 секунд.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	У світі Albia бувають теплі й холодні епохи, і тривають вони роками. Істоти успадковують любов до тепла чи холоду: чи змінюються ваші, видно на сторінці «Покоління» в Наборі еколога.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} у позі
 {1} {2} sometimes
 	{1} {2} інколи
+
+# src/openc2e/Climate.cpp
+Mild times
+	Помірні часи
+A warm age
+	Тепла епоха
+A cold age
+	Холодна епоха
+A warm age, at its height.
+	Тепла епоха в розпалі.
+The cold is easing: a warm age is on its way.
+	Холод відступає: наближається тепла епоха.
+A warm age is coming on.
+	Настає тепла епоха.
+A cold age, at its height.
+	Холодна епоха в розпалі.
+The heat is easing: a cold age is on its way.
+	Спека відступає: наближається холодна епоха.
+A cold age is coming on.
+	Настає холодна епоха.
+A warm age is passing.
+	Тепла епоха минає.
+A cold age is passing.
+	Холодна епоха минає.
+Mild times.
+	Помірні часи.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Істота робить щось, бо вірить, що це приносить щось хороше.
 It worked once. Surely it will work again.
 	Один раз подіяло. Напевно, подіє і знову.
+Fire and Ice
+	Вогонь і лід
+The world has lived through a warm age and a cold one.
+	Світ пережив і теплу епоху, і холодну.
+Fit for the Times
+	У ногу з часом
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	За кілька поколінь популяція пристосовується до теперішнього клімату більше, ніж пояснила б випадковість.
 A Moment's Peace
 	Хвилина спокою
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	нема як спуститися на підлогу
 no way on
 	нема як летіти далі
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Улюблена температура
+Seasonal rhythm
+	Сезонний ритм
+Ageing
+	Старіння
+Young brain
+	Юний мозок
+Resilience
+	Стійкість
+likes the cold
+	любить холод
+little changed by the seasons
+	пори року майже не впливають
+ages early
+	рано старіє
+less grown
+	менш розвинений
+likes the heat
+	любить спеку
+much changed by the seasons
+	пори року сильно впливають
+ages late
+	пізно старіє
+more grown
+	більш розвинений
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Майстерня порід
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	холод
+it cool
+	прохолоду
+it neither hot nor cold
+	помірну температуру
+it warm
+	тепло
+the heat
+	спеку
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Там, де живе істота, їй трохи зажарко, тож парування трохи частіше лишаються без яйця.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Там, де живе істота, їй трохи захолодно, тож парування трохи частіше лишаються без яйця.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Там, де живе істота, їй надто жарко, тож багато парувань лишаються без яйця.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Там, де живе істота, їй надто холодно, тож багато парувань лишаються без яйця.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Розмір
 Seasons
 	Пори року
-little changed by the seasons
-	пори року майже не впливають
-much changed by the seasons
-	пори року сильно впливають
-Ageing
-	Старіння
+Warmth
+	Тепло
+fond of the cold
+	люблять холод
+fond of the heat
+	люблять спеку
 Brain at birth
 	Мозок при народженні
-less grown
-	менш розвинений
-more grown
-	більш розвинений
 Brain's resilience
 	Стійкість мозку
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	залежно від пори року
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Наскільки пори року змінюють істот: більше їдять перед зимою, більше сплять узимку.
+The cold
+	Холод
+The heat
+	Спека
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Яку температуру вони люблять. Вони пізніше відчувають спеку й раніше холод або навпаки, а найбільше потомства мають там, де температура їм підходить.
 Their life, in hours of play
 	Їхнє життя, у годинах гри
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Пізно
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Як скоро старіє порівняно з іншими з такою самою тривалістю життя: до дванадцятої частини раніше чи пізніше. Тривалість життя на сторінці «Характер» змінює набагато більше.
-Young brain
-	Юний мозок
 Grown
 	Розвинений
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Наскільки розвинений мозок під час вилуплення. Він росте далі, поки істота вчиться та грається.
-Resilience
-	Стійкість
 How well their brain stands up to illness, injury, and old age.
 	Наскільки добре мозок витримує хворобу, травму та старість.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Щоб прибрати місце: Камера > Прибрати обране місце.
 {1} toolbar: drag to move it
 	Панель «{1}»: перетягніть, щоб перемістити
+Previous
+	Попередня
+Previous Creature: select the previous creature in the world
+	Попередня істота: вибрати попередню істоту у світі
 Next
 	Наступна
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Стежити за вибраною істотою
 Select the next creature
 	Вибрати наступну істоту
+Select the previous creature
+	Вибрати попередню істоту
 Halo over the selected creature
 	Ореол над вибраною істотою
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Погода зараз
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Погода зараз; виберіть іншу, щоб мати її одразу. Кожна триває близько доби,\nпотім пора року вибирає наступну.
+The climate changes over the years
+	Клімат змінюється з роками
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	З прапорцем: у світі Albia бувають теплі й холодні епохи, кожна триває роками, а між ними — помірні часи.\nІстоти успадковують любов до тепла чи холоду, і ті, кому епоха підходить, мають більше потомства,\nтож із поколіннями популяція може змінитися. Від цього ніхто не вмирає.\nДля цього світу. Див. Довідка > Клімат і сторінку «Покоління» в Наборі еколога.
+Climate now
+	Клімат зараз
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Епоха зараз; виберіть іншу, щоб вона почалася. На повну силу вона розгорнеться за рік.
 Lightning has strange effects
 	Блискавки спричиняють дивні речі
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Яйця істот: чекають на вилуплення (список Розплідника): {1}, яйця гренделів та еттінів від самого світу: {2}, порожні шкаралупи: {3}.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Яйця істот: чекають на вилуплення (список Розплідника): {1}, яйця гренделів та еттінів від самого світу: {2}, порожні шкаралупи: {3}.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Усе інше у світі за типами, відомими істотам (клацніть, щоб проаналізувати):
 To eat
 	Їстівне
+Things in the world
+	Речі у світі
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Усе інше у світі за типами, відомими істотам (клацніть, щоб проаналізувати):
 Number
 	Кількість
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	і ще інших речей: {1} (декорації та частини машин)
 and {1#} other things (scenery and parts of machines)
 	і ще інших речей: {1} (декорації та частини машин)
+Where the food is
+	Де їжа
 Food to eat: {1#}. Where it is, west to east:
 	Їжа: {1}. Де вона, із заходу на схід:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Дає: {1}.
 What comes from it
 	Що з нього з'являється
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	У світі Albia бувають теплі й холодні епохи, кожна триває роками, а між ними — помірні часи.\nУ їхньому розпалі повітря тепліше чи холодніше приблизно на {1} {1?градус|градуси|градусів}. Див. Довідка > Клімат.
+The trait shown. A star: it has gone further than chance alone would explain.
+	Показана риса. Зірочка: вона зайшла далі, ніж пояснила б сама лише випадковість.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Запис щойно почався. Кожної частини доби тут записується середнє значення кожної спадкової риси серед живих істот. Зазирніть за день-два.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nЖивих істот: {2}\nСереднє: {3} (у засновників: {4})\nСама лише випадковість могла б дати від {5} до {6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nЖивих істот: {2}\nСереднє: {3} (у засновників: {4})\nСама лише випадковість могла б дати від {5} до {6}.
+It has gone further than that.
+	Середнє вийшло за ці межі.
+It is within that.
+	Середнє в цих межах.
+The climate: {1} degrees warmer.
+	Клімат: на {1} {1?градус|градуси|градусів} тепліше.
+The climate: {1} degrees colder.
+	Клімат: на {1} {1?градус|градуси|градусів} холодніше.
+The average among the living
+	Середнє серед живих істот
+Where chance alone would keep it
+	Межі чистої випадковості
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Риса зайшла далі, ніж пояснила б сама лише випадковість: істоти, у яких вона сильніша чи слабша, залишили більше потомства. Але рис так багато, що час від часу якась може зайти так далеко й просто випадково.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	У межах чистої випадковості: у невеликій популяції кожна риса потроху коливається без жодної причини.
 No world is loaded.
 	Жоден світ не завантажено.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	Моніторинг
 Census
 	Перепис
+Generations
+	Покоління
 Analyse
 	Аналіз
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Негаразди через забарвлення
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Причина в забарвленні. Це минає й ніколи не вбиває. На сторінці «Тіло» сказано, що дає кожне забарвлення.
+The climate and their genes
+	Клімат і гени
+The climate
+	Клімат
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Любов до тепла чи холоду закладена в генах. Іншої шкоди від цього немає, і все минеться, якщо істота перебереться туди, де температура їй підходить.
 Body temperature
 	Температура тіла
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Несе непомітно: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Одна копія вади не шкодить. Малюк із копіями від обох батьків її має.\nРодичі часто несуть однакові; чужі істоти — рідко.
+They like {1}: air at about {2} suits them best.
+	Любить {1}: найкраще підходить повітря близько {2}.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	Закладено в генах, від обох батьків. Комфортно від {1} до {2}.\nХто любить спеку, раніше відчуває холод, і навпаки.
+Lately they have lived in air at about {1}.
+	Останнім часом повітря довкола було близько {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Що ближче це до того, що підходить істоті, то частіше парування дають яйце: зараз {1} там, де за найкращих умов було б 10.\nЧас під водою не враховується.
 Nursing
 	Вигодовування
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	«{1}»: щось (вивчає, {2}%)
 "{1}": {2} (learning, {3#}%)
 	«{1}»: {2} (вивчає, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	Відомі слова ({1})
 Imprinted on the hand
 	Імпринтинг на руку
@@ -13837,8 +13979,6 @@ Opens it
 	Відкриває це
 Tell me more
 	Докладніше
-Previous
-	Попередня
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Також у Файл > Налаштування > Екран. Довідка > Порада дня покаже пораду будь-коли.
 

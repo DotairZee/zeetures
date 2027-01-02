@@ -430,6 +430,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	לחיצה על ”מדריך” בסדנת הגזעים נותנת שיעורים קצרים תוך כדי עבודה, שלב אחר שלב, עם טבעת זהב סביב מה שצריך ללחוץ עליו.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	משהו השתבש? לחיצה על F9 מקליטה סרטון של זה, ולחיצה נוספת על F9 עוצרת: הוא נשמר בשולחן העבודה, מוכן לשליחה. עזרה > ”הקלטת סרטון” יכולה גם לשמור כל הזמן את 30 השניות האחרונות.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	באלביה יש עידנים חמים ועידנים קרים, שנמשכים שנים. היצורים יורשים כמה חם נוח להם: הדף ”דורות” בערכת האקולוגיה מראה אם היצורים שלך משתנים.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -670,6 +672,32 @@ script stimulus
 	{1} {2} בתנוחה
 {1} {2} sometimes
 	{1} {2} לפעמים
+
+# src/openc2e/Climate.cpp
+Mild times
+	זמנים מתונים
+A warm age
+	עידן חם
+A cold age
+	עידן קר
+A warm age, at its height.
+	עידן חם, בשיאו.
+The cold is easing: a warm age is on its way.
+	הקור נחלש: עידן חם בדרך.
+A warm age is coming on.
+	עידן חם מתחיל.
+A cold age, at its height.
+	עידן קר, בשיאו.
+The heat is easing: a cold age is on its way.
+	החום נחלש: עידן קר בדרך.
+A cold age is coming on.
+	עידן קר מתחיל.
+A warm age is passing.
+	עידן חם חולף.
+A cold age is passing.
+	עידן קר חולף.
+Mild times.
+	זמנים מתונים.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1906,6 +1934,14 @@ A creature does something because they believe that it makes something good happ
 	יצור עושה משהו כי הוא מאמין שזה גורם למשהו טוב לקרות.
 It worked once. Surely it will work again.
 	זה עבד פעם אחת. בטוח שזה יעבוד שוב.
+Fire and Ice
+	אש וקרח
+The world has lived through a warm age and a cold one.
+	העולם עבר עידן חם ועידן קר.
+Fit for the Times
+	מותאמים לתקופה
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	לאורך הדורות אוכלוסייה נעשית מתאימה לאקלים של זמנה, יותר ממה שהמקרה היה מסביר.
 A Moment's Peace
 	רגע של שקט
 A creature presses the memorial stone.
@@ -2914,6 +2950,34 @@ no way down to the floor
 	אין דרך לרדת לרצפה
 no way on
 	אין דרך להמשיך
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	חמימות מועדפת
+Seasonal rhythm
+	קצב עונתי
+Ageing
+	הזדקנות
+Young brain
+	מוח צעיר
+Resilience
+	עמידות
+likes the cold
+	אוהב קור
+little changed by the seasons
+	כמעט לא מושפע מהעונות
+ages early
+	מזדקן מוקדם
+less grown
+	מפותח פחות
+likes the heat
+	אוהב חום
+much changed by the seasons
+	מושפע מאוד מהעונות
+ages late
+	מזדקן מאוחר
+more grown
+	מפותח יותר
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4654,6 +4718,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	סדנת הגזעים
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	קור
+it cool
+	כשקריר
+it neither hot nor cold
+	כשלא חם ולא קר
+it warm
+	כשחמים
+the heat
+	חום
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	במקום שבו הוא חי קצת חם לו מדי, ולכן קצת יותר מההזדווגויות שלו מסתיימות בלי ביצה.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	במקום שבו הוא חי קצת קר לו מדי, ולכן קצת יותר מההזדווגויות שלו מסתיימות בלי ביצה.
+It is too hot for them where they live, so many of their matings come to nothing.
+	במקום שבו הוא חי חם לו מדי, ולכן הרבה מההזדווגויות שלו מסתיימות בלי ביצה.
+It is too cold for them where they live, so many of their matings come to nothing.
+	במקום שבו הוא חי קר לו מדי, ולכן הרבה מההזדווגויות שלו מסתיימות בלי ביצה.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6726,18 +6810,14 @@ Size
 	גודל
 Seasons
 	עונות
-little changed by the seasons
-	כמעט לא מושפע מהעונות
-much changed by the seasons
-	מושפע מאוד מהעונות
-Ageing
-	הזדקנות
+Warmth
+	חמימות
+fond of the cold
+	אוהב קור
+fond of the heat
+	אוהב חום
 Brain at birth
 	מוח בלידה
-less grown
-	מפותח פחות
-more grown
-	מפותח יותר
 Brain's resilience
 	עמידות המוח
 {1}: never
@@ -6948,6 +7028,12 @@ changed by the seasons
 	משתנה עם העונות
 How much the seasons change them: eating more before winter, sleeping more in it.
 	כמה העונות משנות אותם: לאכול יותר לפני החורף, לישון יותר בזמנו.
+The cold
+	קור
+The heat
+	חום
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	כמה חם נוח להם. הם מרגישים את החום מאוחר יותר ואת הקור מוקדם יותר, או להפך, ומולידים הכי הרבה צאצאים במקום שמתאים להם.
 Their life, in hours of play
 	חייהם, בשעות משחק
 Changed from an ordinary one
@@ -7148,14 +7234,10 @@ Late
 	מאוחר
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	כמה מהר הם מזדקנים, לעומת אחרים עם אותו אורך חיים: עד חלק שנים-עשר מוקדם או מאוחר יותר. אורך החיים, בדף האופי, משנה הרבה יותר.
-Young brain
-	מוח צעיר
 Grown
 	מפותח
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	כמה המוח שלהם מפותח כשהם בוקעים. הוא ממשיך לגדול בזמן שהם לומדים ומשחקים.
-Resilience
-	עמידות
 How well their brain stands up to illness, injury, and old age.
 	כמה טוב המוח שלהם עומד במחלות, בפציעות ובזקנה.
 Founding stock
@@ -9962,6 +10044,10 @@ To remove a place: Camera > Remove Favourite Place.
 	להסרת מקום: ”מצלמה > הסרת מקום מועדף”.
 {1} toolbar: drag to move it
 	סרגל {1}: גרירה מזיזה אותו
+Previous
+	הקודם
+Previous Creature: select the previous creature in the world
+	היצור הקודם: בחירת היצור הקודם בעולם
 Next
 	הבא
 Next Creature: select the next creature in the world
@@ -10114,6 +10200,8 @@ Follow the selected creature
 	מעקב אחרי היצור הנבחר
 Select the next creature
 	בחירת היצור הבא
+Select the previous creature
+	בחירת היצור הקודם
 Halo over the selected creature
 	הילה מעל היצור הנבחר
 Hand
@@ -10228,6 +10316,14 @@ Weather now
 	מזג האוויר עכשיו
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	מזג האוויר עכשיו; בחירה באחר מחילה אותו מיד. כל אחד נמשך בערך יום,\nואז העונה בוחרת את הבא.
+The climate changes over the years
+	האקלים משתנה לאורך השנים
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	כשמסומן, יש באלביה עידנים חמים ועידנים קרים, שכל אחד מהם נמשך שנים, וביניהם זמנים מתונים.\nהיצורים יורשים כמה חם נוח להם, ולמי שהעידן מתאים לו יש יותר צאצאים,\nכך שאוכלוסייה עשויה להשתנות לאורך הדורות. אף אחד לא מת מזה.\nלעולם הזה. ראו ”עזרה > האקלים”, ואת הדף ”דורות” בערכת האקולוגיה.
+Climate now
+	האקלים עכשיו
+The age now; choose another to have it begin. It takes a year to come on in full.
+	העידן הנוכחי; בחירה באחר מתחילה אותו. לוקח לו שנה להגיע למלוא עוצמתו.
 Lightning has strange effects
 	לברקים יש השפעות מוזרות
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11294,10 +11390,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	ביצי יצורים: {1} לבקיעה (ברשימה של חדר הבקיעה), ביצי גרנדל ואטין שהעולם יצר: {2}, קליפות ריקות: {3}.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	ביצי יצורים: {1} לבקיעה (ברשימה של חדר הבקיעה), ביצי גרנדל ואטין שהעולם יצר: {2}, קליפות ריקות: {3}.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	כל שאר הדברים בעולם, לפי הסוגים שיצורים מכירים (לוחצים על אחד כדי לנתח אותו):
 To eat
 	לאכילה
+Things in the world
+	הדברים בעולם
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	כל שאר הדברים בעולם, לפי הסוגים שיצורים מכירים (לוחצים על אחד כדי לנתח אותו):
 Number
 	מספר
 Click to analyse one
@@ -11312,6 +11410,8 @@ and {1#} other thing (scenery and parts of machines)
 	ועוד דבר {1} (תפאורה וחלקי מכונות)
 and {1#} other things (scenery and parts of machines)
 	ועוד {1} דברים (תפאורה וחלקי מכונות)
+Where the food is
+	איפה האוכל
 Food to eat: {1#}. Where it is, west to east:
 	אוכל לאכילה: {1}. איפה הוא, ממערב למזרח:
 {1} thing to eat here ({2})
@@ -11438,6 +11538,32 @@ Gives {1}.
 	נותן {1}.
 What comes from it
 	מה שיוצא ממנו
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	באלביה יש עידנים חמים ועידנים קרים, שכל אחד מהם נמשך שנים, וביניהם זמנים מתונים.\nבשיאם האוויר חם או קר יותר בערך ב-{1} {1?מעלה|מעלות|מעלות}. ראו ”עזרה > האקלים”.
+The trait shown. A star: it has gone further than chance alone would explain.
+	התכונה המוצגת. כוכב: היא התרחקה יותר ממה שהמקרה לבדו היה מסביר.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	הרישום רק התחיל. בכל חלק של היום נרשם כאן הממוצע של כל תכונה תורשתית אצל היצורים החיים. כדאי לחזור בעוד יום או יומיים.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nיצורים חיים: {2}\nממוצע: {3} (אצל המייסדים: {4})\nהמקרה לבדו יכול היה להביא אותו לכל ערך בין {5} לבין {6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\nיצורים חיים: {2}\nממוצע: {3} (אצל המייסדים: {4})\nהמקרה לבדו יכול היה להביא אותו לכל ערך בין {5} לבין {6}.
+It has gone further than that.
+	הוא התרחק יותר מזה.
+It is within that.
+	הוא בתוך הטווח הזה.
+The climate: {1} degrees warmer.
+	האקלים: חם יותר ב-{1} {1?מעלה|מעלות|מעלות}.
+The climate: {1} degrees colder.
+	האקלים: קר יותר ב-{1} {1?מעלה|מעלות|מעלות}.
+The average among the living
+	הממוצע אצל החיים
+Where chance alone would keep it
+	הטווח של המקרה לבדו
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	היא התרחקה יותר ממה שהמקרה לבדו היה מסביר: יצורים שיש להם יותר ממנה, או פחות, השאירו אחריהם יותר צאצאים. כשיש כל כך הרבה תכונות, מדי פעם אחת מהן עדיין יכולה לסטות עד כדי כך במקרה.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	בגבולות של מה שהמקרה לבדו היה עושה: באוכלוסייה קטנה כל תכונה נודדת קצת, בלי ששום דבר עומד מאחורי זה.
 No world is loaded.
 	לא נטען עולם.
 Map
@@ -11446,6 +11572,8 @@ Monitor
 	ניטור
 Census
 	מפקד
+Generations
+	דורות
 Analyse
 	ניתוח
 
@@ -11916,6 +12044,12 @@ Coat trouble
 	צרות של פרווה
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	זה מה שהפרווה שלו עושה לו. זה עובר, ואף פעם לא הורג. דף הגוף מפרט מה כל פרווה עושה.
+The climate and their genes
+	האקלים והגנים של היצור
+The climate
+	האקלים
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	כמה חם נוח לו, זה בגנים שלו. חוץ מזה זה לא מזיק לו, וזה נפסק אם הוא עובר למקום שמתאים לו.
 Body temperature
 	חום הגוף
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12092,6 +12226,14 @@ Carries unseen: {1}.
 	נושא בסתר: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	עותק אחד של חולשה לא מזיק. תינוק עם עותק משני ההורים סובל ממנה.\nקרובי משפחה נושאים לעיתים קרובות את אותן חולשות; יצורים לא קרובים כמעט אף פעם לא.
+They like {1}: air at about {2} suits them best.
+	הוא אוהב {1}: אוויר של בערך {2} מתאים לו ביותר.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	בגנים שלו, משני ההורים. נוח לו בין {1} לבין {2}.\nמי שאוהב חום מרגיש את הקור מוקדם יותר, ולהפך.
+Lately they have lived in air at about {1}.
+	לאחרונה הוא חי באוויר של בערך {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	ככל שזה קרוב יותר למה שמתאים לו, יותר מההזדווגויות שלו מביאות ביצה: {1} מכל 10 שהיו מביאות ביצה במקרה הטוב ביותר.\nזמן מתחת למים לא נחשב.
 Nursing
 	הנקה
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12910,7 +13052,7 @@ How many creatures use each name, and where it is said most.
 	”{1}”: משהו (בלמידה, {2}%)
 "{1}": {2} (learning, {3#}%)
 	”{1}”: {2} (בלמידה, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	מילים שהוא יודע ({1})
 Imprinted on the hand
 	הוחתם על היד
@@ -13838,8 +13980,6 @@ Opens it
 	פותח את זה
 Tell me more
 	עוד על זה
-Previous
-	הקודם
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	גם בקובץ > העדפות > מסך. עזרה > הטיפ היומי מציג טיפ בכל עת.
 

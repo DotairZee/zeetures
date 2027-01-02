@@ -35,6 +35,7 @@ Body Data
 Body Data/{1}
 Boney Grendels.exe
 Breed pictures
+Breeds/{1}
 C1/C2: don't save the world automatically on quit or when switching worlds
 C1/C2: don't show the world chooser; load the game's Eden.sfc as before
 C1/C2: open the named world from the Worlds folder (skips the world chooser)

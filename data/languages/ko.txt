@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	품종 공방에서 “튜토리얼”을 누르면, 누를 곳에 금색 고리를 두르고 한 단계씩 짧게 알려 줘요.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	이상한 걸 봤나요? F9를 눌러 클립을 녹화하고 F9를 다시 눌러 멈추세요. 바탕 화면에 저장돼서 바로 보낼 수 있어요. 도움말 > 클립 녹화로 마지막 30초를 항상 보관할 수도 있어요.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albia에는 몇 년씩 이어지는 온난기와 한랭기가 있어요. 생물이 얼마나 따뜻한 것을 좋아하는지는 유전돼요. 내 생물들이 변하고 있는지 생태 키트의 “세대” 페이지에서 확인해 보세요.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} 포즈에서
 {1} {2} sometimes
 	{1} {2} 가끔
+
+# src/openc2e/Climate.cpp
+Mild times
+	온화한 시기
+A warm age
+	온난기
+A cold age
+	한랭기
+A warm age, at its height.
+	온난기가 한창이에요.
+The cold is easing: a warm age is on its way.
+	추위가 누그러지고 있어요. 곧 온난기가 와요.
+A warm age is coming on.
+	온난기가 다가오고 있어요.
+A cold age, at its height.
+	한랭기가 한창이에요.
+The heat is easing: a cold age is on its way.
+	더위가 누그러지고 있어요. 곧 한랭기가 와요.
+A cold age is coming on.
+	한랭기가 다가오고 있어요.
+A warm age is passing.
+	온난기가 지나가고 있어요.
+A cold age is passing.
+	한랭기가 지나가고 있어요.
+Mild times.
+	온화한 시기예요.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	생물이 좋은 일이 생긴다고 믿고 어떤 일을 해요.
 It worked once. Surely it will work again.
 	한 번 통했으니 분명 또 통할 거예요.
+Fire and Ice
+	불과 얼음
+The world has lived through a warm age and a cold one.
+	월드가 온난기와 한랭기를 모두 겪어요.
+Fit for the Times
+	시대에 맞게
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	세대를 거치며 생물들이 그 시기의 기후에 맞게 변해요. 우연으로 설명할 수 있는 것보다 더 많이요.
 A Moment's Peace
 	잠깐의 평화
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	바닥으로 내려갈 길 없음
 no way on
 	갈 길 없음
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	좋아하는 온도
+Seasonal rhythm
+	계절 리듬
+Ageing
+	노화
+Young brain
+	어린 뇌
+Resilience
+	회복력
+likes the cold
+	추위를 좋아함
+little changed by the seasons
+	계절 영향 적음
+ages early
+	노화가 빠름
+less grown
+	덜 자람
+likes the heat
+	더위를 좋아함
+much changed by the seasons
+	계절 영향 큼
+ages late
+	노화가 느림
+more grown
+	더 자람
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	품종 공방
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	추운 곳
+it cool
+	시원한 곳
+it neither hot nor cold
+	덥지도 춥지도 않은 곳
+it warm
+	따뜻한 곳
+the heat
+	더운 곳
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	사는 곳이 이 생물에게 조금 더워서, 짝짓기가 소득 없이 끝나는 일이 약간 늘었어요.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	사는 곳이 이 생물에게 조금 추워서, 짝짓기가 소득 없이 끝나는 일이 약간 늘었어요.
+It is too hot for them where they live, so many of their matings come to nothing.
+	사는 곳이 이 생물에게 너무 더워서, 짝짓기가 소득 없이 끝나는 일이 많아요.
+It is too cold for them where they live, so many of their matings come to nothing.
+	사는 곳이 이 생물에게 너무 추워서, 짝짓기가 소득 없이 끝나는 일이 많아요.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	크기
 Seasons
 	계절
-little changed by the seasons
-	계절 영향 적음
-much changed by the seasons
-	계절 영향 큼
-Ageing
-	노화
+Warmth
+	온도 취향
+fond of the cold
+	추위를 좋아함
+fond of the heat
+	더위를 좋아함
 Brain at birth
 	태어날 때 뇌
-less grown
-	덜 자람
-more grown
-	더 자람
 Brain's resilience
 	뇌 회복력
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	계절에 따라 변함
 How much the seasons change them: eating more before winter, sleeping more in it.
 	계절에 따라 얼마나 변하는지예요. 겨울 전에 더 먹고 겨울에 더 자요.
+The cold
+	추위
+The heat
+	더위
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	얼마나 따뜻한 것을 좋아하는지예요. 더위를 늦게 타고 추위를 빨리 타거나 그 반대이고, 자기에게 맞는 곳에서 자식을 가장 많이 낳아요.
 Their life, in hours of play
 	플레이 시간 기준 수명
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	늦게
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	같은 수명의 생물보다 얼마나 빨리 늙는지예요. 최대 12분의 1까지 빠르거나 늦어요. “성격” 페이지의 수명이 훨씬 크게 바꿔요.
-Young brain
-	어린 뇌
 Grown
 	자람
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	부화할 때 뇌가 얼마나 자라 있는지예요. 배우고 놀면서 계속 자라요.
-Resilience
-	회복력
 How well their brain stands up to illness, injury, and old age.
 	뇌가 질병, 부상, 노화를 얼마나 잘 견디는지예요.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	장소를 없애려면: 카메라 > 즐겨찾는 장소 제거.
 {1} toolbar: drag to move it
 	{1} 도구 모음: 끌어서 옮기세요
+Previous
+	이전
+Previous Creature: select the previous creature in the world
+	이전 생물: 월드의 이전 생물을 선택해요
 Next
 	다음
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	선택한 생물 따라가기
 Select the next creature
 	다음 생물 선택
+Select the previous creature
+	이전 생물 선택
 Halo over the selected creature
 	선택한 생물 위의 후광
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	지금 날씨
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	지금 날씨예요. 다른 것을 고르면 바로 바뀌어요. 하루쯤 이어진 뒤\n계절이 다음 날씨를 정해요.
+The climate changes over the years
+	기후가 세월에 따라 변함
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	선택하면 Albia에 온난기와 한랭기가 찾아와요. 각각 몇 년씩 이어지고, 사이에는 온화한 시기가 있어요.\n생물이 얼마나 따뜻한 것을 좋아하는지는 유전되고, 그 시기에 잘 맞는 생물이 자식을 더 많이 낳아서,\n세대를 거치며 전체가 변할 수 있어요. 이 때문에 죽는 생물은 없어요.\n이 월드에만 적용돼요. 도움말 > 기후와 생태 키트의 “세대” 페이지를 보세요.
+Climate now
+	지금 기후
+The age now; choose another to have it begin. It takes a year to come on in full.
+	지금의 시기예요. 다른 시기를 고르면 그 시기가 시작돼요. 완전히 자리 잡기까지 1년이 걸려요.
 Lightning has strange effects
 	벼락에 맞으면 신기한 일이 생김
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	생물 알: 부화 대기 {1}개(부화장 목록), 월드가 만든 그렌델, 에틴 알 {2}개, 빈 껍데기 {3}개.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	생물 알: 부화 대기 {1}개(부화장 목록), 월드가 만든 그렌델, 에틴 알 {2}개, 빈 껍데기 {3}개.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	월드의 그 밖의 모든 것, 생물이 아는 종류별(클릭하면 분석):
 To eat
 	먹을 것
+Things in the world
+	월드에 있는 것
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	월드의 그 밖의 모든 것, 생물이 아는 종류별(클릭하면 분석):
 Number
 	개수
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	그 밖의 것 {1}개(배경과 기계 부품)
 and {1#} other things (scenery and parts of machines)
 	그 밖의 것 {1}개(배경과 기계 부품)
+Where the food is
+	음식이 있는 곳
 Food to eat: {1#}. Where it is, west to east:
 	먹을 음식: {1}개. 서쪽에서 동쪽 순 위치:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	{1} 제공.
 What comes from it
 	거기서 나오는 것
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albia에는 온난기와 한랭기가 있어요. 각각 몇 년씩 이어지고, 사이에는 온화한 시기가 있어요.\n한창일 때는 기온이 약 {1}도 더 높거나 낮아요. 도움말 > 기후를 보세요.
+The trait shown. A star: it has gone further than chance alone would explain.
+	표시할 특성이에요. 별표는 우연만으로 설명할 수 있는 것보다 더 많이 변했다는 뜻이에요.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	기록이 이제 막 시작됐어요. 하루의 시간대가 바뀔 때마다 살아 있는 생물들의 유전되는 특성마다 평균이 여기에 기록돼요. 하루 이틀 뒤에 다시 보세요.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n살아 있는 생물 {2}마리\n평균: {3}(시조: {4})\n우연만으로 변할 수 있는 범위: {5}~{6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n살아 있는 생물 {2}마리\n평균: {3}(시조: {4})\n우연만으로 변할 수 있는 범위: {5}~{6}.
+It has gone further than that.
+	이 범위를 넘어서 변했어요.
+It is within that.
+	이 범위 안에 있어요.
+The climate: {1} degrees warmer.
+	기후: 평소보다 {1}도 따뜻함.
+The climate: {1} degrees colder.
+	기후: 평소보다 {1}도 추움.
+The average among the living
+	살아 있는 생물의 평균
+Where chance alone would keep it
+	우연만으로 머무를 범위
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	우연만으로 설명할 수 있는 것보다 더 많이 변했어요. 이 특성이 더 강하거나 더 약한 생물이 자식을 더 많이 남겼다는 뜻이에요. 다만 특성이 이렇게 많으면, 가끔은 운으로 이만큼 벗어나는 것도 있어요.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	우연만으로도 일어날 수 있는 정도예요. 수가 적은 집단에서는 별다른 이유가 없어도 모든 특성이 조금씩 오르내려요.
 No world is loaded.
 	불러온 월드가 없어요.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	모니터
 Census
 	개체 조사
+Generations
+	세대
 Analyse
 	분석
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	털로 인한 문제
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	털 때문에 생기는 일이에요. 곧 지나가고, 죽지는 않아요. 털마다 어떤 영향이 있는지는 전신 페이지에 나와요.
+The climate and their genes
+	기후와 유전자
+The climate
+	기후
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	얼마나 따뜻한 것을 좋아하는지는 유전자에 들어 있어요. 그 밖의 해는 없고, 자기에게 맞는 곳으로 옮기면 나아져요.
 Body temperature
 	체온
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	보이지 않게 지님: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	약점 사본 1개는 해가 없어요. 부모 양쪽에게서 받은 아기는 약점이 생겨요.\n친족은 같은 것을 지닐 때가 많고, 남남은 드물어요.
+They like {1}: air at about {2} suits them best.
+	{1}을 좋아해요. {2} 정도의 공기가 가장 잘 맞아요.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	부모 모두에게서 받은 유전자에 들어 있어요. {1}에서 {2}까지 편안해해요.\n더위를 좋아하는 생물은 추위를 더 빨리 타고, 추위를 좋아하는 생물은 그 반대예요.
+Lately they have lived in air at about {1}.
+	최근에는 {1} 정도의 공기에서 지냈어요.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	자기에게 맞는 온도에 가까울수록 짝짓기로 알이 더 잘 생겨요. 지금은 가장 좋을 때의 10번 중 {1}번꼴이에요.\n물속에서 보낸 시간은 세지 않아요.
 Nursing
 	수유
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	“{1}”: 무언가(배우는 중, {2}%)
 "{1}": {2} (learning, {3#}%)
 	“{1}”: {2}(배우는 중, {3}%)
-Words they know ({1#})
+Words they know ({1})
 	아는 단어({1})
 Imprinted on the hand
 	손에 각인됨
@@ -13837,8 +13979,6 @@ Opens it
 	열어 보기
 Tell me more
 	더 알아보기
-Previous
-	이전
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	파일 > 환경 설정 > 화면에도 있어요. 도움말 > 오늘의 팁에서 언제든 볼 수 있어요.
 

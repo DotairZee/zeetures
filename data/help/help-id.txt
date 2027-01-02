@@ -92,8 +92,8 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Menggeser tampilan:** roda, tombol panah, tombol tengah, atau bilah gulir.
 **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 	**Zoom:** Ctrl dengan roda, cubitan, daftar Zoom di bilah alat Favorit, atau menu Tampilan; dari 25% sampai 300%.
-**Next:** the toolbar's Next button selects the next creature and goes to them. The Creatures menu lists every living creature by name.
-	**Berikutnya:** tombol Berikutnya di bilah alat memilih makhluk berikutnya dan mendatanginya. Menu Makhluk memuat nama setiap makhluk yang hidup.
+**Previous and Next:** the toolbar's first two buttons select the creature before or after this one, and go to them. The Creatures menu lists every living creature by name.
+	**Sebelumnya dan Berikutnya:** dua tombol pertama di bilah alat memilih makhluk sebelumnya atau berikutnya dan mendatanginya. Menu Makhluk memuat nama setiap makhluk yang hidup.
 **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows them again once you put them down.
 	**Ikuti:** Ikuti di bilah alat (Kamera > Lacak norn) menjaga makhluk terpilih tetap terlihat. Pilih makhluk lain, dengan cara apa pun, dan tampilan akan mengikuti yang itu. Menggeser tampilan sendiri menghentikannya. Tampilan tetap diam selagi makhluk bergerak di dalamnya dan baru bergeser saat ia mendekati tepi, jadi bagian dunia lainnya tetap mudah dijangkau; untuk menjaga makhluk tetap di tengah, pilih itu di File > Preferensi > Layar. Selagi kamu membawa makhluk dengan tangan, tampilan menunggu, lalu mengikutinya lagi setelah kamu meletakkannya.
 **Halo:** shows a halo over the selected creature, so that you can find them in a crowd.
@@ -294,8 +294,8 @@ There are four toolbars, and a fifth, Special, once the world has something to p
 	Ada empat bilah alat, dan yang kelima, Khusus, muncul setelah dunia punya sesuatu untuk ditaruh di sana. Seret bilah alat lewat pegangan di ujung kirinya untuk memindahkannya; Tampilan > Bilah alat menampilkan atau menyembunyikan tiap bilah; File > Preferensi > Layar menaruh label teks di bawah gambarnya. Tombol menyala selama yang dibuka atau diaktifkannya sedang aktif: kit yang terbuka, lingkar cahaya, mengikuti, serta Mainkan atau Jeda, sesuai keadaan dunia.
 Standard
 	Standar
-**Next:** select the next creature.
-	**Berikutnya:** memilih makhluk berikutnya.
+**Previous** and **Next:** select the creature before or after this one, and go to them.
+	**Sebelumnya** dan **Berikutnya:** memilih makhluk sebelumnya atau berikutnya dan mendatanginya.
 **Eye View:** the [[Creature's View]].
 	**Pandangan:** [[Creature's View]].
 **Follow** and **Halo:** see [[Looking round the world]].
@@ -1939,6 +1939,32 @@ With **Lightning has strange effects** ticked (File > Preferences > World, under
 A struck egg's baby may hatch changed, and a struck plant may fruit.
 	Bayi dari telur yang tersambar bisa menetas dalam keadaan berubah, dan tanaman yang tersambar bisa berbuah.
 
+# The climate
+The climate
+	Iklim
+Albia's climate changes, slowly, over years. Mild times give way to a **warm age** or a **cold age**, and those to mild times again.
+	Iklim Albia berubah perlahan, selama bertahun-tahun. Masa nyaman berganti menjadi **zaman hangat** atau **zaman dingin**, lalu kembali lagi ke masa nyaman.
+**Mild times** last a year or two, and a warm or a cold age three to five. It comes on over about a year. (A year is eight hours of play at normal speed.)
+	**Masa nyaman** berlangsung satu atau dua tahun, dan zaman hangat atau zaman dingin tiga sampai lima tahun. Datangnya bertahap, selama kira-kira satu tahun. (Satu tahun adalah delapan jam waktu bermain pada kecepatan normal.)
+**At its height** rooms are up to 7 or 8 degrees Celsius (13 or 14 Fahrenheit) warmer or colder than in mild times. Biodomes keep their own warmth.
+	**Di puncaknya,** ruangan bisa sampai 7 atau 8 derajat Celsius (13 atau 14 Fahrenheit) lebih hangat atau lebih dingin daripada di masa nyaman. Kubah biosfer menjaga kehangatannya sendiri.
+**The weather leans the same way.** A warm age has more heatwaves, in spring and autumn too, and less snow. A cold age has more snow, and not only in winter, and fewer heatwaves.
+	**Cuacanya ikut condong ke arah yang sama.** Zaman hangat punya lebih banyak gelombang panas, juga di musim semi dan musim gugur, dan lebih sedikit salju. Zaman dingin punya lebih banyak salju, tidak hanya di musim dingin, dan lebih sedikit gelombang panas.
+How warm creatures like it
+	Sehangat apa yang disukai makhluk
+Every creature inherits, from both parents, how warm they like it.
+	Setiap makhluk mewarisi dari kedua orang tuanya sehangat apa udara yang disukainya.
+**What feels comfortable:** one who likes the heat feels it later, and feels the cold sooner. One who likes the cold is the other way round. Nobody is hardy to both.
+	**Apa yang terasa nyaman:** yang suka panas lebih lambat merasa kepanasan dan lebih cepat merasa kedinginan. Yang suka dingin sebaliknya. Tidak ada yang tahan terhadap keduanya.
+**How many young they have:** the better the air they have lived in lately suits them, the more of their matings give an egg. Where it does not suit them at all, it is about half as many. Nobody falls ill or dies of it. Time under water does not count.
+	**Berapa banyak anaknya:** makin cocok udara tempat ia tinggal belakangan ini, makin banyak perkawinannya yang menghasilkan telur. Di tempat yang sama sekali tidak cocok, jumlahnya kira-kira setengahnya. Tidak ada yang jatuh sakit atau mati karenanya. Waktu di dalam air tidak dihitung.
+So, in a long warm age, those who like the heat tend to leave more young, and after some generations there may be more of them. Or there may not: a small population changes by chance as well, and creatures may move to where it suits them instead. None of it is arranged. See how your own are doing on the [[Ecology Kit]]'s Generations page.
+	Jadi, dalam zaman hangat yang panjang, makhluk yang suka panas cenderung punya lebih banyak anak, dan setelah beberapa generasi jumlahnya mungkin bertambah. Mungkin juga tidak: populasi kecil juga berubah karena kebetulan, dan makhluk bisa saja pindah ke tempat yang cocok untuknya. Semua ini tidak diatur. Lihat perkembangan makhlukmu di halaman Generasi di [[Ecology Kit]].
+The [[Health Kit]]'s Body page shows what warmth suits a creature, and the air they have lived in lately. In the [[Breed Builder]] it is **Warmth**, on the Nature page.
+	Halaman Tubuh di [[Health Kit]] menampilkan kehangatan yang cocok untuk suatu makhluk, dan udara tempat ia tinggal belakangan ini. Di [[Breed Builder]] namanya **Kehangatan**, di halaman Pembawaan.
+To have none of this, untick **The climate changes over the years** (File > Preferences > World, under Weather; each world keeps its own choice). To have an age begin now, choose it under **Climate now** there.
+	Kalau tidak mau semua ini, hapus centang **Iklim berubah seiring tahun berlalu** (File > Preferensi > Dunia, di bawah Cuaca; setiap dunia menyimpan pilihannya sendiri). Agar suatu zaman dimulai sekarang, pilih di **Iklim saat ini** di tempat yang sama.
+
 # Light, warmth, air, and soil
 Light, warmth, air, and soil
 	Cahaya, panas, udara, dan tanah
@@ -1946,8 +1972,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 	Albia adalah peta berisi ruangan, yang dihubungkan oleh ambang pintu, dan tiap ruangan punya kondisinya sendiri. Kondisi itu penting:
 **Light:** the dark makes creatures sleepy, and germs live in it.
 	**Cahaya:** kegelapan membuat makhluk mengantuk, dan kuman hidup di dalamnya.
-**Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
-	**Suhu:** menyebar dari api, gunung berapi, dan pemanas. Makhluk merasakan dingin dan panas, dan berkerumun mencari kehangatan di musim dingin.
+**Temperature:** spreads from fires, the volcano, and heaters, and shifts with [[The climate]]. Creatures feel cold and heat, each in their own measure, and huddle for warmth in winter.
+	**Suhu:** menyebar dari api, gunung berapi, dan pemanas, dan bergeser mengikuti [[The climate]]. Makhluk merasakan dingin dan panas, masing-masing menurut ukurannya sendiri, dan berkerumun mencari kehangatan di musim dingin.
 **Air pressure and wind:** see [[Time, seasons, and weather]].
 	**Tekanan udara dan angin:** lihat [[Time, seasons, and weather]].
 **Radiation:** see [[Radiation and heavy metals]].
@@ -2370,6 +2396,10 @@ Open kits from the Tools menu or the Applets toolbar.
 	**Ciutkan** kit dengan tombol garis di kanan bilah judulnya: kit menjadi tombol di bilah status. Tanda silang menutupnya.
 **Where they were:** kits open next time where you left them.
 	**Posisinya:** kit terbuka lagi di tempat terakhir kamu meninggalkannya.
+**Fold a section away:** click its heading, the one with a small arrow, and click it again to open it. Zeetures remembers which are folded, in every world and from one launch to the next. File > Preferences folds in the same way.
+	**Melipat satu bagian:** klik judulnya, yang punya panah kecil, dan klik lagi untuk membukanya. Zeetures mengingat bagian mana yang terlipat, di semua dunia dan setiap kali dijalankan lagi. File > Preferensi bisa dilipat dengan cara yang sama.
+**Tall pages scroll:** use the mouse wheel over them, or the bar at their right.
+	**Halaman yang panjang bisa digulir:** pakai roda mouse di atasnya, atau bilah di sisi kanannya.
 **Hover:** nearly everything in a kit explains itself when the pointer rests on it.
 	**Arahkan penunjuk:** hampir semua isi kit menjelaskan dirinya saat penunjuk berhenti di atasnya.
 **Notices on the status bar:** chosen in File > Preferences > Status Bar. See [[The status bar and notices]].
@@ -2548,6 +2578,8 @@ Fitness
 	**Kartu penyakit,** di bawah tiap penyakit: gejalanya dan zat buatan kuman yang memunculkannya (batuk, dari Histamine B), antigen kumannya dan antibodi yang melawannya (Antigen 5, dilawan Antibodi 5), kapan akan selesai, dan apa yang mempercepat pemulihan. Semua dibaca dari gen makhluk itu sendiri, jadi tepat untuk ras apa pun. Kartu tidak menyebutkan obatnya: halaman Dokter dan halaman Analisis di [[Ecology Kit]] menunjukkan apa yang diberikan tiap benda, sisanya kamu yang cari tahu. Arahkan penunjuk ke kartu untuk melihat di mana [[Science Kit]] mencantumkan tiap zat.
 **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 	**Masalah turunan:** hanya tampil selagi kelemahan turunan sedang merugikan: kelemahan yang mana, apa akibatnya, dan kapan terakhir terjadi, misalnya jatuh yang melukainya lebih parah, atau penyakit yang seharusnya bisa ia tangkal. Lihat [[Breeding and eggs]], Perkawinan sedarah.
+**The climate and their genes:** shown only while the air where they live is too warm or too cold to suit them, so that fewer of their matings give an egg. It does no other harm. See [[The climate]].
+	**Iklim dan gennya:** hanya tampil selama udara di tempat tinggalnya terlalu hangat atau terlalu dingin untuknya, sehingga lebih sedikit perkawinannya yang menghasilkan telur. Selain itu tidak ada ruginya. Lihat [[The climate]].
 **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 	**Jenisnya:** untuk grendel atau ettin, jenisnya (buncit, ceking, penggerutu, atau ettin); arahkan penunjuk ke situ untuk melihat tingkahnya dan apakah saat ini subur. Tampil selagi [[Grendel and ettin personalities|kepribadian grendel dan ettin]] aktif.
 **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
@@ -2562,6 +2594,8 @@ How they are built: walking pace, size against others of their age, the breeds e
 	**Warna:** varian warna dari gennya, dan yang dibawanya tanpa terlihat; lalu **rona**, yaitu cara gen pigmennya sendiri mewarnainya, beserta rona orang tuanya yang ada di dunia. Dua kotak menampilkan bulu cokelat jingga polos tanpa rona dan dengan rona itu. Arahkan penunjuk ke baris itu untuk melihat takaran gennya.
 **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 	**Kesehatan turunan:** kelemahan bawaan lahirnya, yang dibawanya tanpa terlihat, dan berapa banyak gen vigornya punya salinan yang sama. Lihat [[Breeding and eggs]], Perkawinan sedarah.
+**Warmth:** how warm they like it, the air that suits them best, and the air they have lived in lately. See [[The climate]].
+	**Kehangatan:** sehangat apa udara yang disukainya, udara yang paling cocok untuknya, dan udara tempat ia tinggal belakangan ini. Lihat [[The climate]].
 **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 	**Keunikan:** yang ditunjukkannya dan asal masing-masing, serta yang dibawanya tanpa terlihat. Arahkan penunjuk ke salah satunya untuk melihat cara pewarisannya. Lihat [[Quirks]].
 **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
@@ -2852,6 +2886,20 @@ Living creatures and eggs, and everything else in the world by kind, with how ma
 	**Letak makanan,** dari barat ke timur. Warna merah menandai bagian dunia dengan dua benda atau kurang untuk dimakan.
 **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
 	**Klik suatu jenis** (misalnya Buah) untuk melihat objek-objeknya, masing-masing dengan gambar dan jumlahnya, lalu klik salah satu untuk menganalisisnya.
+Generations
+	Generasi
+How the creatures' inherited traits change as the generations pass. Choose a trait, such as how warm they like it, a temperament trait, or a gene of the mind.
+	Bagaimana sifat warisan makhluk berubah dari generasi ke generasi. Pilih satu sifat, misalnya kehangatan yang disukai, sifat temperamen, atau gen pikiran.
+**The bright line** is the average among the living, noted once in every part of a day.
+	**Garis terang** adalah rata-rata di antara makhluk yang hidup, dicatat sekali pada setiap bagian hari.
+**The pale band** is where chance alone would keep it. In a small population every trait wanders a little with nothing behind it. To find how far, made-up genes that do nothing are handed down your creatures' own family tree, and the band is as far as those stray.
+	**Pita pucat** adalah batas geseran jika hanya kebetulan yang bekerja. Di populasi kecil, setiap sifat sedikit naik turun tanpa sebab apa pun. Untuk mengetahui sejauh apa, gen rekaan yang tidak berpengaruh apa-apa diwariskan menuruni pohon keluarga makhlukmu sendiri, dan pita itu selebar geseran gen-gen tersebut.
+**Outside the band,** something is likely at work: creatures with more of the trait, or less, have left more young. A star marks such a trait in the list. Chance alone takes a trait that far about once in a hundred times, so with this many to look at, one may now and then be luck.
+	**Di luar pita,** kemungkinan ada sebabnya: makhluk dengan sifat ini yang lebih kuat, atau lebih lemah, punya lebih banyak anak. Bintang menandai sifat seperti itu di daftar. Kebetulan saja membawa suatu sifat sejauh itu kira-kira sekali dalam seratus kali, jadi dengan sifat sebanyak ini, sesekali bisa saja ada yang hanya kebetulan.
+**The strip beneath** shows the climate: red for a warm age, blue for a cold one. See [[The climate]].
+	**Jalur di bawahnya** menampilkan iklim: merah untuk zaman hangat, biru untuk zaman dingin. Lihat [[The climate]].
+Rest the pointer on the chart for the figures at any time. The record begins when the world is first played with this version, and is saved with it.
+	Arahkan penunjuk ke grafik untuk melihat angkanya pada waktu mana pun. Catatan dimulai saat dunia pertama kali dimainkan dengan versi ini, dan disimpan bersama dunia.
 Analyse
 	Analisis
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].

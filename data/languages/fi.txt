@@ -429,6 +429,8 @@ Press Tutorial in the Breed Builder for short lessons as you work, one step at a
 	Paina Rotupajan Opastus, niin saat lyhyitä oppitunteja työn lomassa, vaihe kerrallaan, ja kultainen rengas näyttää, mitä painaa.
 Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: it goes on your Desktop, ready to send. Help > Record a Clip can also keep the last 30 seconds all the time.
 	Näitkö jotain menevän vikaan? Nauhoita siitä pätkä painamalla F9 ja lopeta painamalla F9 uudelleen: se ilmestyy työpöydälle valmiina lähetettäväksi. Ohje > Nauhoita pätkä voi myös säilyttää aina viimeiset 30 sekuntia.
+Albia has warm ages and cold ages, years long. Creatures inherit how warm they like it: see whether yours are changing on the Ecology Kit's Generations page.
+	Albiassa on lämpimiä ja kylmiä aikakausia, jotka kestävät vuosia. Olennot perivät sen, kuinka lämpimästä he pitävät: katso Ekologiapakin Sukupolvet-sivulta, ovatko omasi muuttumassa.
 
 # src/openc2e/Additions.cpp
 Additions
@@ -669,6 +671,32 @@ script stimulus
 	{1} {2} asennossa
 {1} {2} sometimes
 	{1} {2} toisinaan
+
+# src/openc2e/Climate.cpp
+Mild times
+	Leudot ajat
+A warm age
+	Lämmin aikakausi
+A cold age
+	Kylmä aikakausi
+A warm age, at its height.
+	Lämmin aikakausi huipussaan.
+The cold is easing: a warm age is on its way.
+	Kylmyys hellittää: lämmin aikakausi on tulossa.
+A warm age is coming on.
+	Lämmin aikakausi on alkamassa.
+A cold age, at its height.
+	Kylmä aikakausi huipussaan.
+The heat is easing: a cold age is on its way.
+	Kuumuus hellittää: kylmä aikakausi on tulossa.
+A cold age is coming on.
+	Kylmä aikakausi on alkamassa.
+A warm age is passing.
+	Lämmin aikakausi on väistymässä.
+A cold age is passing.
+	Kylmä aikakausi on väistymässä.
+Mild times.
+	Leudot ajat.
 
 # src/openc2e/ClipRecorder.cpp
 a window
@@ -1905,6 +1933,14 @@ A creature does something because they believe that it makes something good happ
 	Olento tekee jotain, koska uskoo sen tuovan jotain hyvää.
 It worked once. Surely it will work again.
 	Se toimi kerran. Kai se toimii toistekin.
+Fire and Ice
+	Tuli ja jää
+The world has lived through a warm age and a cold one.
+	Maailma on elänyt läpi sekä lämpimän että kylmän aikakauden.
+Fit for the Times
+	Ajan hengessä
+Over the generations, a population comes to suit the climate of the day, more than chance would explain.
+	Sukupolvien mittaan populaatio alkaa sopia ajan ilmastoon paremmin kuin sattuma selittäisi.
 A Moment's Peace
 	Hetken rauha
 A creature presses the memorial stone.
@@ -2913,6 +2949,34 @@ no way down to the floor
 	ei reittiä alas lattialle
 no way on
 	ei reittiä eteenpäin
+
+# src/openc2e/creatures/Generations.cpp
+Warmth they like
+	Mieluisa lämpö
+Seasonal rhythm
+	Vuodenaikarytmi
+Ageing
+	Vanheneminen
+Young brain
+	Nuoret aivot
+Resilience
+	Sietokyky
+likes the cold
+	pitää kylmästä
+little changed by the seasons
+	vuodenajat muuttavat vain vähän
+ages early
+	vanhenee varhain
+less grown
+	vähemmän kehittyneet
+likes the heat
+	pitää kuumasta
+much changed by the seasons
+	vuodenajat muuttavat paljon
+ages late
+	vanhenee myöhään
+more grown
+	kehittyneemmät
 
 # src/openc2e/creatures/HandHolding.cpp
 to show them something it likes
@@ -4653,6 +4717,26 @@ almost no seasonal rhythm: they live the same all year
 # src/openc2e/creatures/TestCreatures.cpp
 Breed Builder
 	Rotupaja
+
+# src/openc2e/creatures/Warmth.cpp
+the cold
+	kylmässä
+it cool
+	viileässä
+it neither hot nor cold
+	leudossa
+it warm
+	lämpimässä
+the heat
+	kuumassa
+It is a little too warm for them where they live, so a few more of their matings come to nothing.
+	Hänen asuinpaikassaan on hänelle hieman liian lämmin, joten hieman useampi parittelu jää tuloksettomaksi.
+It is a little too cold for them where they live, so a few more of their matings come to nothing.
+	Hänen asuinpaikassaan on hänelle hieman liian kylmä, joten hieman useampi parittelu jää tuloksettomaksi.
+It is too hot for them where they live, so many of their matings come to nothing.
+	Hänen asuinpaikassaan on hänelle liian kuuma, joten moni parittelu jää tuloksettomaksi.
+It is too cold for them where they live, so many of their matings come to nothing.
+	Hänen asuinpaikassaan on hänelle liian kylmä, joten moni parittelu jää tuloksettomaksi.
 
 # src/openc2e/creatures/lifestage.h
 Baby
@@ -6725,18 +6809,14 @@ Size
 	Koko
 Seasons
 	Vuodenajat
-little changed by the seasons
-	vuodenajat muuttavat vain vähän
-much changed by the seasons
-	vuodenajat muuttavat paljon
-Ageing
-	Vanheneminen
+Warmth
+	Lämpö
+fond of the cold
+	mieltynyt kylmään
+fond of the heat
+	mieltynyt kuumaan
 Brain at birth
 	Aivot syntyessä
-less grown
-	vähemmän kehittyneet
-more grown
-	kehittyneemmät
 Brain's resilience
 	Aivojen sietokyky
 {1}: never
@@ -6947,6 +7027,12 @@ changed by the seasons
 	vuodenajat muuttavat
 How much the seasons change them: eating more before winter, sleeping more in it.
 	Kuinka paljon vuodenajat muuttavat heitä: enemmän syömistä ennen talvea, enemmän unta talvella.
+The cold
+	Kylmä
+The heat
+	Kuumuus
+How warm they like it. They feel the heat later and the cold sooner, or the other way round, and have most young where it suits them.
+	Kuinka lämpimästä he pitävät. He tuntevat kuumuuden myöhemmin ja kylmyyden aiemmin tai päinvastoin, ja he saavat eniten jälkeläisiä siellä, missä lämpö sopii heille.
 Their life, in hours of play
 	Heidän elämänsä, tunteina peliaikaa
 Changed from an ordinary one
@@ -7147,14 +7233,10 @@ Late
 	Myöhään
 How soon they age, beside others with the same lifespan: up to a twelfth sooner or later. Lifespan, on the Nature page, changes much more.
 	Kuinka pian he vanhenevat verrattuna muihin saman eliniän olentoihin: jopa kahdestoistaosan aiemmin tai myöhemmin. Elinikä Luonne-sivulla muuttaa paljon enemmän.
-Young brain
-	Nuoret aivot
 Grown
 	Kehittyneet
 How far their brain has grown when they hatch. It goes on growing as they learn and play.
 	Kuinka kehittyneet aivot ovat kuoriutuessa. Ne kehittyvät edelleen oppimisen ja leikin myötä.
-Resilience
-	Sietokyky
 How well their brain stands up to illness, injury, and old age.
 	Kuinka hyvin aivot kestävät sairautta, vammaa ja vanhuutta.
 Founding stock
@@ -9961,6 +10043,10 @@ To remove a place: Camera > Remove Favourite Place.
 	Paikan poistaminen: Kamera > Poista suosikkipaikka.
 {1} toolbar: drag to move it
 	Työkalurivi {1}: siirrä raahaamalla
+Previous
+	Edellinen
+Previous Creature: select the previous creature in the world
+	Edellinen olento: valitsee maailman edellisen olennon
 Next
 	Seuraava
 Next Creature: select the next creature in the world
@@ -10113,6 +10199,8 @@ Follow the selected creature
 	Seuraa valittua olentoa
 Select the next creature
 	Valitse seuraava olento
+Select the previous creature
+	Valitse edellinen olento
 Halo over the selected creature
 	Sädekehä valitun olennon päälle
 Hand
@@ -10227,6 +10315,14 @@ Weather now
 	Sää nyt
 The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.
 	Sää nyt; valitse toinen saadaksesi sen heti. Kukin kestää noin päivän,\nja sitten vuodenaika valitsee seuraavan.
+The climate changes over the years
+	Ilmasto muuttuu vuosien mittaan
+Ticked, Albia has warm ages and cold ages, each years long, with mild times between them.\nCreatures inherit how warm they like it, and those whom the times suit have more young,\nso a population may change over the generations. Nobody dies of it.\nFor this world. See Help > The climate, and the Ecology Kit's Generations page.
+	Rastitettuna: Albiassa on lämpimiä ja kylmiä aikakausia, kukin vuosien mittainen, ja niiden välissä leutoja aikoja.\nOlennot perivät sen, kuinka lämpimästä he pitävät, ja ne, joille ajat sopivat, saavat enemmän jälkeläisiä,\njoten populaatio voi muuttua sukupolvien mittaan. Kukaan ei kuole siihen.\nTälle maailmalle. Katso Ohje > Ilmasto ja Ekologiapakin Sukupolvet-sivu.
+Climate now
+	Ilmasto nyt
+The age now; choose another to have it begin. It takes a year to come on in full.
+	Nykyinen aikakausi. Valitse toinen, niin se alkaa. Kestää vuoden, ennen kuin se on täydessä voimassaan.
 Lightning has strange effects
 	Salamoilla on outoja vaikutuksia
 A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.
@@ -11293,10 +11389,12 @@ Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs 
 	Olentojen munat: kuoriutumista odottaa {1} (Hautomon lista), maailman itse tekemiä grendelin ja ettinin munia {2}, tyhjiä kuoria {3}.
 Creature eggs: {1#} to hatch (the Hatchery's list), {2#} grendel and ettin eggs the world made itself, {3#} empty shells.
 	Olentojen munat: kuoriutumista odottaa {1} (Hautomon lista), maailman itse tekemiä grendelin ja ettinin munia {2}, tyhjiä kuoria {3}.
-Everything else in the world, by the kinds creatures know (click one to analyse it):
-	Kaikki muu maailmassa olentojen tuntemien lajien mukaan (klikkaa, niin analysoit):
 To eat
 	Syötävää
+Things in the world
+	Maailman esineet
+Everything else in the world, by the kinds creatures know (click one to analyse it):
+	Kaikki muu maailmassa olentojen tuntemien lajien mukaan (klikkaa, niin analysoit):
 Number
 	Määrä
 Click to analyse one
@@ -11311,6 +11409,8 @@ and {1#} other thing (scenery and parts of machines)
 	ja {1} muu asia (maisemaa ja koneiden osia)
 and {1#} other things (scenery and parts of machines)
 	ja {1} muuta asiaa (maisemaa ja koneiden osia)
+Where the food is
+	Missä ruoka on
 Food to eat: {1#}. Where it is, west to east:
 	Syötävää ruokaa: {1}. Sijainti lännestä itään:
 {1} thing to eat here ({2})
@@ -11437,6 +11537,32 @@ Gives {1}.
 	Antaa: {1}.
 What comes from it
 	Mitä siitä tulee
+Albia has warm ages and cold ages, each years long, with mild times between them.\nAt their height the air is about {1#} degrees warmer or colder. See Help > The climate.
+	Albiassa on lämpimiä ja kylmiä aikakausia, kukin vuosien mittainen, ja niiden välissä leutoja aikoja.\nNiiden huipulla ilma on noin {1} astetta lämpimämpää tai kylmempää. Katso Ohje > Ilmasto.
+The trait shown. A star: it has gone further than chance alone would explain.
+	Näytettävä piirre. Tähti: se on muuttunut enemmän kuin pelkkä sattuma selittäisi.
+The record has only begun. Every part of a day, the average of each inherited trait among the living is noted here. Come back in a day or two.
+	Kirjanpito on vasta alkanut. Joka vuorokaudenaikana tähän merkitään kunkin perityn piirteen keskiarvo elossa olevilla. Palaa päivän tai parin päästä.
+{1}\n{2} living creature\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} elävä olento\nKeskiarvo: {3} (kantavanhemmilla: {4})\nPelkkä sattuma olisi voinut viedä sen välille {5}...{6}.
+{1}\n{2} living creatures\nAverage: {3#} (the founders': {4#})\nChance alone could have taken it from {5#} to {6#}.
+	{1}\n{2} elävää olentoa\nKeskiarvo: {3} (kantavanhemmilla: {4})\nPelkkä sattuma olisi voinut viedä sen välille {5}...{6}.
+It has gone further than that.
+	Se on ajautunut tätä kauemmas.
+It is within that.
+	Se on tällä välillä.
+The climate: {1} degrees warmer.
+	Ilmasto: {1} astetta lämpimämpi.
+The climate: {1} degrees colder.
+	Ilmasto: {1} astetta kylmempi.
+The average among the living
+	Elossa olevien keskiarvo
+Where chance alone would keep it
+	Missä pelkkä sattuma pitäisi sen
+It has gone further than chance alone would explain: creatures with more of it, or less, have left more young. With this many traits, one may still stray this far by luck now and then.
+	Piirre on muuttunut enemmän kuin pelkkä sattuma selittäisi: olennot, joilla sitä on enemmän tai vähemmän, ovat saaneet enemmän jälkeläisiä. Kun piirteitä on näin monta, jokin voi silti joskus ajautua näin kauas pelkällä tuurilla.
+Within what chance alone would do: in a small population every trait wanders a little, with nothing behind it.
+	Pelkän sattuman rajoissa: pienessä populaatiossa jokainen piirre vaihtelee hieman ilman mitään syytä.
 No world is loaded.
 	Yhtään maailmaa ei ole ladattu.
 Map
@@ -11445,6 +11571,8 @@ Monitor
 	Seuranta
 Census
 	Laskenta
+Generations
+	Sukupolvet
 Analyse
 	Analyysi
 
@@ -11915,6 +12043,12 @@ Coat trouble
 	Turkin aiheuttama vaiva
 Their coat does this to them. It passes, and never kills. The Body page says what each coat does.
 	Tämä johtuu turkista. Se menee ohi eikä koskaan tapa. Vartalo-sivu kertoo, mitä kukin turkki tekee.
+The climate and their genes
+	Ilmasto ja olennon geenit
+The climate
+	Ilmasto
+How warm they like it is in their genes. It does them no other harm, and it passes if they move somewhere that suits them.
+	Se, kuinka lämpimästä hän pitää, on hänen geeneissään. Muuta haittaa siitä ei ole, ja se menee ohi, jos hän muuttaa paikkaan, joka sopii hänelle.
 Body temperature
 	Ruumiinlämpö
 37 °C is normal. Click for Celsius.\nThe line: the last two minutes with this page open.
@@ -12091,6 +12225,14 @@ Carries unseen: {1}.
 	Kantaa piilevänä: {1}.
 One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.
 	Yksi kopio heikkoudesta ei haittaa. Vauvalla se on, jos hän saa kopion kummaltakin vanhemmalta.\nSukulaiset kantavat usein samoja; muut olennot harvoin.
+They like {1}: air at about {2} suits them best.
+	Hän viihtyy parhaiten {1}: noin {2} on hänelle sopivin ilman lämpötila.
+In their genes, from both parents. They are comfortable from {1} to {2}.\nOne who likes the heat feels the cold sooner, and the other way round.
+	Tämä on hänen geeneissään, molemmilta vanhemmilta. Hänen on hyvä olla, kun lämpötila on {1}...{2}.\nKuumasta pitävä tuntee kylmyyden aiemmin, ja päinvastoin.
+Lately they have lived in air at about {1}.
+	Viime aikoina hän on elänyt ilmassa, jonka lämpötila on noin {1}.
+The nearer that is to what suits them, the more of their matings give an egg: {1#} in 10 of what they would at best.\nTime under water does not count.
+	Mitä lähempänä se on hänelle sopivaa, sitä useampi parittelu tuottaa munan: {1} kymmenestä parhaaseen mahdolliseen verrattuna.\nVeden alla vietettyä aikaa ei lasketa.
 Nursing
 	Imetys
 Their genes: no Rich milk, so a modest top-up when they nurse.
@@ -12909,7 +13051,7 @@ How many creatures use each name, and where it is said most.
 	”{1}”: jokin (opettelee, {2} %)
 "{1}": {2} (learning, {3#}%)
 	”{1}”: {2} (opettelee, {3} %)
-Words they know ({1#})
+Words they know ({1})
 	Osatut sanat ({1})
 Imprinted on the hand
 	Leimautunut käteen
@@ -13837,8 +13979,6 @@ Opens it
 	Avaa sen
 Tell me more
 	Kerro lisää
-Previous
-	Edellinen
 Also in File > Preferences > Display. Help > Tip of the Day shows one any time.
 	Myös kohdassa Tiedosto > Asetukset > Näyttö. Ohje > Päivän vihje näyttää vihjeen milloin vain.
 
