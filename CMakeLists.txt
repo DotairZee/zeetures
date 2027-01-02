@@ -601,6 +601,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/ThenAnswersTest.cpp
 	src/openc2e/tests/ReasonsTest.cpp
 	src/openc2e/tests/DancingTest.cpp
+	src/openc2e/tests/HealthTest.cpp
 	src/openc2e/tests/BagTest.cpp
 	src/openc2e/tests/ObjectLocksTest.cpp
 	src/openc2e/tests/MedicineTest.cpp

@@ -80,7 +80,7 @@ const ColDef COLS[] = {
 	{"where", "Where", "Where", "The nearest of your places, or their part of the world", 0, true, WORDS},
 	{"doing", "Doing", "Doing", "What they are doing this moment (changes often)", 0, false, WORDS},
 	{"sleep", "Awake", "Awake or asleep", "Awake, asleep, or unconscious", 0, false},
-	{"health", "Health", "Health", "Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.", 1, true, BAR},
+	{"health", "Health", "Health", "The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.", 1, true, BAR},
 	{"ill", "Ailment", "Ailment", "What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)", 1, true},
 	{"preg", "Pregnant", "Pregnant", "Carrying an egg, and for how long", 1, true},
 	{"weakest", "Weakest organ", "Weakest organ", "The organ with the least strength left", 1, false, WORDS},
@@ -399,10 +399,9 @@ static void DetailsPage() {
 		if (c) {
 			bool unc = c->isUnconscious(), asleep = c->isAsleep();
 			set("sleep", unc ? "unconscious" : asleep ? "asleep" : "awake", unc ? 2.0f : asleep ? 1.0f : 0.0f, unc ? &ill : asleep ? &dim : nullptr);
-			int weakest = -1;
-			float h = KitOrganHealth(c, nullptr, nullptr, &weakest);
-			set("health", fmt::format("{:.0f}%", h * 100), h);
-			set("weakest", organWords(c, weakest), (float)weakest);
+			const KitHealth h = KitHealthOf(c);
+			set("health", fmt::format("{:.0f}%", h.overall * 100), h.overall);
+			set("weakest", organWords(c, h.weakest), (float)h.weakest);
 			// ailments (Caitlin, 2026-12-04: "illness" became "ailment"):
 			// starvation and dehydration with hunger or thirst at the full,
 			// and drowning from a fifth of the way, as suffocating kills and

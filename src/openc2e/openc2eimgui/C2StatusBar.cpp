@@ -289,8 +289,9 @@ void DrawC2StatusBar() {
 		ImGui::Text("Health:");
 		// The selected creature's health in C2's pictures (owner, 2026-11-11:
 		// make them real and say what they show). The bar, skull to smile,
-		// is its weakest organ's strength (what failing kills it), flashing
-		// while it is unconscious or an organ is failing; the heart beats,
+		// is its health as a whole, flashing while it is unconscious, very
+		// poorly, or an organ is failing (not for one harmed for good, which
+		// would flash for the rest of its life); the heart beats,
 		// faster with adrenaline, slow while unconscious, blue when dead.
 		const char* noone = "Health: choose a creature to see how they are";
 		CreatureAgent* ca = world.selectedcreature ? dynamic_cast<CreatureAgent*>(world.selectedcreature.get()) : nullptr;
@@ -305,17 +306,17 @@ void DrawC2StatusBar() {
 		} else {
 			std::string name = Openc2eImgui::KitCreatureName(world.selectedcreature.get());
 			if (c->isAlive()) {
-				// the same measure as the kits' (KitOrganHealth)
-				float worst = 1.0f, avg = 1.0f;
+				// the same measure as the kits' (KitHealthOf)
+				Openc2eImgui::KitHealth h;
 				if (auto* c2 = dynamic_cast<c2Creature*>(c))
-					worst = Openc2eImgui::KitOrganHealth(c2, nullptr, &avg);
-				unsigned int bars = (unsigned int)std::clamp((int)std::ceil(worst * 4) - 1, 0, 3);
-				bool alarm = c->isUnconscious() || worst < 0.25f;
+					h = Openc2eImgui::KitHealthOf(c2);
+				unsigned int bars = (unsigned int)std::clamp((int)std::ceil(h.overall * 4) - 1, 0, 3);
+				bool alarm = c->isUnconscious() || h.overall < 0.25f || h.failing();
 				bool flashOff = alarm && std::fmod(ImGui::GetTime(), 0.8) < 0.4;
 				ImGuiUtils::Image(s_healthicons_texs[flashOff ? 1 : bars + 2]);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("%s's health: their weakest organ is at %.0f%% (all organs %.0f%% on average)%s", name.c_str(), worst * 100, avg * 100,
-						c->isUnconscious() ? "\nUnconscious" : worst < 0.25f ? "\nAn organ is failing" : "");
+					ImGuiUtils::SetTooltip("%s's health: %.0f%% (their weakest organ is at %.0f%%)%s", name.c_str(), h.overall * 100, h.worst * 100,
+						c->isUnconscious() ? "\nUnconscious" : h.failing() ? "\nAn organ is failing" : "");
 				float adrenaline = c->getChemical(172) / 255.0f;
 				float perSecond = c->isUnconscious() ? 0.5f : 1.0f + 1.6f * adrenaline;
 				double phase = std::fmod(ImGui::GetTime() * perSecond, 1.0);

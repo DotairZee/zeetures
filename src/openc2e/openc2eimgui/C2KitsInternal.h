@@ -149,10 +149,26 @@ std::string KitAgeText(unsigned int ticks, bool old = false); // "40.2 days / 20
 std::string KitDayCount(unsigned int ticks); // "40.2 days"
 std::string KitPlayTime(unsigned int ticks); // "20h 6m" of play at normal speed
 std::string KitDateText(unsigned int worldtick); // "Summer, day 3, year 001"
-// a creature's health, 0-1: its weakest organ's short-term life force
-// against that organ's start (what failing kills it; the status bar shows
-// the same). Optionally: how many are under 75%, the mean of all organs,
-// and which organ is weakest (its place in getOrgans(), or -1).
+// a creature's health as a whole, 0-1, in the kits and the status bar: the
+// mean of all its organs, less up to 15 points for each illness (the less,
+// the further its antibodies have come) and 10 for each need at the full, but
+// not sex drive (Caitlin, 2027-01-02: it was the weakest organ alone, and a
+// norn with a lung gone for good stood at 0% whatever else she did)
+struct KitHealth {
+	float overall = 1, organs = 1; // with and without what is taken off
+	float illness = 0; // what illness takes off
+	std::vector<int> full; // the needs at the full (0-16, as getDrive)
+	int weakest = -1, damaged = 0; // its weakest organ (its place in getOrgans()), and how many are under 75%
+	float worst = 1, mends = 1; // that organ's strength now, and how far it can mend (lasting harm never does)
+	// it is losing strength it could still keep, and its failing would kill
+	bool failing() const { return worst < 0.25f && worst < mends * 0.9f; }
+};
+KitHealth KitHealthOf(c2Creature* c);
+// (the sum itself: each illness by how much of it is left, 0-1)
+float KitHealthSum(float organs, const std::vector<float>& illnesses, int needsAtFull);
+// its weakest organ's short-term life force against that organ's start, 0-1
+// (what failing kills it). Optionally: how many are under 75%, the mean of
+// all organs, and which is weakest (its place in getOrgans(), or -1).
 float KitOrganHealth(c2Creature* c, int* damaged = nullptr, float* average = nullptr, int* weakest = nullptr);
 // where an agent is: near a favorite place ("near The Incubator"), or
 // else its part of the metaroom ("low down in the east")

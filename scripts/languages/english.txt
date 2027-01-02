@@ -4927,9 +4927,9 @@ Day {1#}
 Year {1#}
 Health:
 Health: choose a creature to see how they are
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
 {1}'s heartbeat: faint, about {2#} a minute
 {1}'s heartbeat: racing, about {2#} a minute
 {1}'s heartbeat: quickened, about {2#} a minute
@@ -6036,12 +6036,16 @@ Germ
 In the Science Kit's Biochemistry and Syringe: {1}.\nThe Doctor page and the Ecology Kit's Analyse page show what each thing gives.
 This creature has died.
 Overall health
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+Organs: {1#}% on average.
+Illness takes off {1#}%.
+Drive {1}
+At the full, taking off {1#}%: {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-Held back by their weakest organ, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: it will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+Their weakest organ, {1}, is at {2#}%.
 Inherited trouble
 Breeding and eggs
 just now
@@ -6067,7 +6071,6 @@ Antibody {1#} against the germs' Antigen {2#}: {3#} of the {4#} the creature nee
 Immune for now to {1}.
 Weakest organs
 All {1#} organs in the Science Kit
-Drive {1}
 Dryness
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 The longer, the stronger the need. Striped: urgent.
@@ -6598,7 +6601,7 @@ What they are doing this moment (changes often)
 Awake
 Awake or asleep
 Awake, asleep, or unconscious
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
 Ailment
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
 Pregnant

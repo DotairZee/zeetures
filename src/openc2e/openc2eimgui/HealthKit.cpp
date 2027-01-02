@@ -228,16 +228,28 @@ static void FitnessPage() {
 	if (!c->isAlive())
 		KitNoteColored(ImVec4(1, 0.5f, 0.5f, 1), "This creature has died.");
 
-	// overall: its weakest organ (what failing kills it; the status bar
-	// shows the same)
-	int damaged = 0, weakest = -1;
-	float avg = 1;
-	float h = KitOrganHealth(c, &damaged, &avg, &weakest);
-	std::string weakName = organName(c, weakest);
+	// overall: all its organs together, and what ails it now (the status bar
+	// and the Observation Kit show the same), then the weakest organ, as one
+	// that fails kills it
+	const KitHealth h = KitHealthOf(c);
+	std::string weakName = organName(c, h.weakest);
 	KitHeading("Overall health");
-	KitBar(h, fmt::format("{:.0f}%", h * 100).c_str(), W);
+	KitBar(h.overall, fmt::format("{:.0f}%", h.overall * 100).c_str(), W);
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("The health of their weakest organ, the one most likely to kill them if it fails.\nAll %d organs: %.0f%% on average, %d of them under 75%%.", (int)c->getOrgans().size(), avg * 100, damaged);
+		ImGuiUtils::SetTooltip("The average of all %d of their organs (%d of them under 75%%), less what ails them now:\nup to 15%% for each illness, the less the more antibodies they have, and 10%% for each need at the full.\nSex drive does not count.", (int)c->getOrgans().size(), h.damaged);
+	if (c->isAlive()) {
+		std::string sum = fmt::format("Organs: {:.0f}% on average.", h.organs * 100);
+		if (h.illness >= 0.005f)
+			sum += " " + fmt::format("Illness takes off {:.0f}%.", h.illness * 100);
+		if (!h.full.empty()) {
+			const auto& names = KitChemicalNames();
+			std::vector<std::string> needs;
+			for (int d : h.full)
+				needs.push_back(names.size() > (size_t)(d + 1) ? names[d + 1] : fmt::format("Drive {}", d));
+			sum += " " + fmt::format("At the full, taking off {}%: {}.", (int)needs.size() * 10, listOf(needs));
+		}
+		KitNote("%s", sum.c_str());
+	}
 	std::string lower = weakName;
 	for (auto& ch : lower)
 		ch = (char)std::tolower((unsigned char)ch);
@@ -247,16 +259,19 @@ static void FitnessPage() {
 	// had called Time's arrow.
 	bool aged = (int)c->getStage() >= 5 && c->getChemical(140) <= 16 &&
 				!(world.history && Disease::isIll(world.history->findMoniker(c->getGenome())));
-	if (h >= 0.9f)
-		KitNote("Healthy. Their weakest organ, %s, is at %.0f%%.", weakName.c_str(), h * 100);
-	else if (lower.find("arrow") != std::string::npos)
-		KitNote("Held back by their weakest organ, %s: the ageing clock, which wears down with age in every creature. Nothing to treat.", weakName.c_str());
-	else if (aged)
-		KitNote("Worn with age: their weakest organ, %s, is at %.0f%%. Every organ wears with age; that is not an illness, and nothing to treat.", weakName.c_str(), h * 100);
-	else if (h < 0.4f)
-		KitNoteColored(ImVec4(1, 0.6f, 0.5f, 1), "Held back by their weakest organ, %s, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).", weakName.c_str());
+	// (or by what has worn that organ, in one not yet old)
+	if (!aged && h.weakest >= 0)
+		aged = c->getOrgans()[h.weakest]->mainHarm() == c2Organ::HARM_AGE;
+	if (h.worst < 0.4f && h.worst < h.mends * 0.9f)
+		KitNoteColored(ImVec4(1, 0.6f, 0.5f, 1), "Their weakest organ, %s, is failing, at %.0f%%; if it gives out, they die. Keep them fed and calm so it can mend, to %.0f%% at most (Help: Illness and medicine, Organs).", weakName.c_str(), h.worst * 100, h.mends * 100);
+	else if (lower.find("arrow") != std::string::npos && h.worst < 0.9f)
+		KitNote("Their weakest organ, %s, is at %.0f%%: the ageing clock, which wears down with age in every creature. Nothing to treat.", weakName.c_str(), h.worst * 100);
+	else if (aged && h.worst < 0.9f && h.worst >= 0.1f)
+		KitNote("Worn with age: their weakest organ, %s, is at %.0f%%. Every organ wears with age; that is not an illness, and nothing to treat.", weakName.c_str(), h.worst * 100);
+	else if (h.worst < 0.4f) // (what it lost for good: it mends no further)
+		KitNoteColored(ImVec4(1, 0.8f, 0.5f, 1), "Their weakest organ, %s, is at %.0f%%, and the harm is lasting: it will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.", weakName.c_str(), h.worst * 100);
 	else
-		KitNote("Held back by their weakest organ, %s.", weakName.c_str());
+		KitNote("Their weakest organ, %s, is at %.0f%%.", weakName.c_str(), h.worst * 100);
 
 	// inherited weaknesses while they do harm (Inbreeding.h; owner,
 	// 2026-12-29: "noted somewhere in the Health Kit when they are causing

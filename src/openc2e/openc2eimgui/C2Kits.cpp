@@ -932,6 +932,41 @@ float KitOrganHealth(c2Creature* c, int* damaged, float* average, int* weakest) 
 	return n ? worst : 1.0f;
 }
 
+static const float ILLNESS_TAKES = 0.15f, NEED_TAKES = 0.10f;
+
+float KitHealthSum(float organs, const std::vector<float>& illnesses, int needsAtFull) {
+	float h = organs - NEED_TAKES * needsAtFull;
+	for (float left : illnesses)
+		h -= ILLNESS_TAKES * std::clamp(left, 0.0f, 1.0f);
+	return std::clamp(h, 0.0f, 1.0f);
+}
+
+KitHealth KitHealthOf(c2Creature* c) {
+	KitHealth h;
+	h.worst = KitOrganHealth(c, &h.damaged, &h.organs, &h.weakest);
+	if (h.weakest >= 0) {
+		auto& o = c->getOrgans()[h.weakest];
+		h.mends = std::clamp(o->getLongTermLifeforce() / o->getInitialLifeforce(), 0.0f, 1.0f);
+	}
+	if (!c->isAlive()) {
+		h.overall = 0;
+		return h;
+	}
+	std::vector<float> ill;
+	if (world.history)
+		for (auto& i : Disease::illnessesOf(world.history->findMoniker(c->getGenome())))
+			if (const Disease::Strain* s = Disease::strain(i.strain)) {
+				ill.push_back(std::clamp(1 - c->getChemical((unsigned char)(240 + s->antigen)) / (float)Disease::antibodyToRecover(), 0.0f, 1.0f));
+				h.illness += ILLNESS_TAKES * ill.back();
+			}
+	const int SEX_DRIVE = 12;
+	for (int d = 0; d < 17; d++)
+		if (d != SEX_DRIVE && c->getDrive(d) >= 254) // (at the full, as the Observation Kit's ailments have it)
+			h.full.push_back(d);
+	h.overall = KitHealthSum(h.organs, ill, (int)h.full.size());
+	return h;
+}
+
 std::string KitWhere(Agent* a) {
 	if (!a)
 		return {};

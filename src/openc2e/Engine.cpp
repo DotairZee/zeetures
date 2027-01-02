@@ -3134,19 +3134,25 @@ static void runDirector() {
 				oc->getMind()->loadState(line + "\n");
 				fmt::print("* Director mind {}:{}\n", who, line);
 			}
-		} else if (cmd == "harm") { // "harm WHO": each organ's life force and what has harmed it lately (the cause a failure would be put down to)
+		} else if (cmd == "harm") { // "harm WHO": each organ's life force and what has harmed it lately (the cause a failure would be put down to); "harm WHO N S L" first sets organ N's to S% now and L% lasting (WHO: a moniker, or "selected")
 			std::string who;
+			int organ = -1;
+			float now = 0, lasting = 0;
 			l >> who;
+			if (!(l >> organ >> now >> lasting))
+				organ = -1;
 			for (auto& a : world.agents) {
 				auto* ca = a && !a->isDying() ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
 				auto* c2 = ca ? dynamic_cast<c2Creature*>(ca->getCreature()) : nullptr;
-				if (!c2 || world.history->findMoniker(c2->getGenome()) != who)
+				if (!c2 || (who == "selected" ? a.get() != world.selectedcreature.get() : world.history->findMoniker(c2->getGenome()) != who))
 					continue;
 				const auto& organs = c2->getOrgans();
 				for (size_t i = 0; i < organs.size(); i++) {
 					auto& o = organs[i];
 					if (o->getInitialLifeforce() <= 0)
 						continue;
+					if ((int)i == organ)
+						o->restoreLifeforce(o->getInitialLifeforce() * now / 100, o->getInitialLifeforce() * lasting / 100);
 					std::string chems;
 					for (auto& [ch, lost] : o->harmByChem)
 						chems += fmt::format(" {}:{:.1f}", ch, lost);
