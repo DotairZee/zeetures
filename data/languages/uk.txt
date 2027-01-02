@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Доповнення
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Не вдалося скопіювати гени.
+It needs the add-on "{1}", which isn't here any more.
+	Потрібен аддон «{1}», а його тут уже немає.
+It couldn't be taken out.
+	Не вдалося дістати.
+Give the pocket a name first.
+	Спершу дайте кишені назву.
+There is a pocket of that name already.
+	Кишеня з такою назвою вже є.
+There is nothing in the hand to put in.
+	У руці немає нічого, що можна покласти.
+Creatures can't go in the bag.
+	Істот у торбу класти не можна.
+Lifts, doors, and vehicles can't go in the bag.
+	Ліфти, двері й транспорт у торбу не покладеш.
+Scenery and fixed machines can't go in the bag.
+	Декорації та закріплені машини в торбу не покладеш.
+That can't go in the bag.
+	Це в торбу не покладеш.
+The hand is already holding something.
+	У руці вже щось є.
+Nobody knows who its parents are.
+	Невідомо, хто батьки цього яйця.
+There is nothing in the bag to pack.
+	У торбі немає чого пакувати.
+It couldn't be sent there.
+	Не вдалося туди надіслати.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	сміливість: груди вперед, хвіст догори
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Як почуваєшся?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Запитайте істоту про почуття («sleepy?» — сонно?), і вона скаже, наскільки сильно це відчуває.
+Tell Me Why
+	Скажи мені, чому
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Спитайте істоту, чому вона так почувається («why sad?», тобто «чому сумно?»), і вона назве причину.
+Shall We Dance?
+	Потанцюємо?
+A creature dances.
+	Істота танцює.
+By Request
+	На ваше прохання
+Say "dance" to a creature, and they do.
+	Скажіть істоті «dance» (танцюй), і вона затанцює.
+Strike Up the Band
+	Маестро, музику!
+A creature dances to music you play.
+	Істота танцює під вашу музику.
+May I Have This Dance?
+	Дозвольте запросити?
+Two creatures share a slow dance, hand in hand.
+	Двоє танцюють повільний танець, рука в руці.
+Form an Orderly Queue
+	Дотримуйтеся черги
+Five creatures or more in one conga.
+	П'ять істот або більше в одній конзі.
+Full Dance Floor
+	На танцмайданчику тісно
+Five creatures or more dance together.
+	П'ять істот або більше танцюють разом.
+Not Afraid of Getting Wet
+	Не цукрові, не розтанемо
+A creature does the rain dance.
+	Істота виконує танець дощу.
+Dance It Off
+	Мир, дружба, танці
+Two who had fallen out dance together until they no longer mind each other.
+	Двоє, що посварилися, танцюють разом, доки не перестануть сердитися одне на одного.
+Stomping Ground
+	Аж земля двигтить
+A norn does the grendels' stomp.
+	Норн танцює тупотню гренделів.
+Family Footwork
+	Сімейні па
+A creature picks up the favourite dance of their mother or father.
+	Істота переймає улюблений танець матері або батька.
+Fleet of Foot
+	Легкі ноги
+A creature becomes a wonderful dancer, by dancing.
+	Істота стільки танцює, що починає робити це чудово.
+Wake-Up Call
+	Підйом!
+Loud music wakes a creature who was fast asleep.
+	Гучна музика будить істоту, яка міцно спала.
 Sound Advice
 	Добра порада
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Усі набори
 Open every kit at least once.
 	Відкрийте кожен набір хоча б раз.
+Bigger on the Inside
+	Усередині більша, ніж зовні
+Have twenty things in the Bag of Holding at once.
+	Тримайте в Бездонній торбі двадцять речей одночасно.
+A Place for Everything
+	Усе на своїх місцях
+Have things in three pockets of the Bag of Holding.
+	Тримайте речі в трьох кишенях Бездонної торби.
+Common Threads
+	Спільна нитка
+In the Bag of Holding's Space view, click a thing with five others like it.
+	У режимі «Простір» Бездонної торби клацніть річ, на яку схожі ще п'ять.
+Seeing Double
+	В очах двоїться
+Copy an egg in the Bag of Holding.
+	Скопіюйте яйце в Бездонній торбі.
+Forwarding Address
+	Нова адреса
+Send something to another world from the Bag of Holding.
+	Надішліть щось із Бездонної торби в інший світ.
 The Lab Wakes
 	Лабораторія прокидається
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	Повний комплект
 All three kinds of grendel alive at once.
 	Усі три види гренделів живуть одночасно.
+Thick as Thieves
+	Нерозлийвода
+Two children play, eat, or dance together so often that they become childhood friends.
+	Двоє дітей так часто граються, їдять або танцюють разом, що стають друзями дитинства.
+We Go Way Back
+	Давня дружба не іржавіє
+Two childhood friends grow old, and are friends still.
+	Двоє друзів дитинства постаріли, а дружать і досі.
+Childhood Sweethearts
+	Кохання з дитинства
+Two childhood friends have a baby together.
+	У двох друзів дитинства з'являється спільний малюк.
 Unlikely Friends
 	Несподівана дружба
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Звуки
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Батьки в цьому світі невідомі.
+The genes of one of its parents are gone.
+	Гени когось із батьків утрачено.
 only in Creatures 2
 	лише в Creatures 2
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	=
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	немає живої істоти
+hand in hand
+	рука в руці
+danced when I was cross
+	танцювала, коли я злилася
+danced with my mate
+	танцювала з моїм партнером
+danced with somebody else
+	танцювала з кимось іншим
+a fall
+	падіння
+the rain
+	дощ
+switched off
+	вимкнено
+Favourite dance: the bop.
+	Улюблений танець: боп.
+Favourite dance: the high kicks.
+	Улюблений танець: високі махи.
+Favourite dance: the twirl.
+	Улюблений танець: кружляння.
+Favourite dance: the stomp.
+	Улюблений танець: тупотня.
+Favourite dance: the clockwork.
+	Улюблений танець: механічний танець.
+A wonderful dancer.
+	Танцює чудово.
+Dances it well.
+	Танцює його добре.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	підхоплено недугу ({1}), яку істота могла б здолати.
@@ -2495,8 +2645,6 @@ a thing
 	якась річ
 your hand
 	ваша рука
-a fall
-	падіння
 a walk
 	прогулянка
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	попереду небезпека
 hurt or afraid
 	біль або страх
-switched off
-	вимкнено
 hands joined with its mate (after the kiss), out of reach
 	за руку з партнером (після поцілунку), не дотягнутися
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	більше не має дивної крові
 happens once; nothing to undo
 	стається раз; відміняти нічого
-no living creature
-	немає живої істоти
 felt only the jolt
 	відчула лише поштовх
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Приймає інші види
 Slowly takes to creatures of other kinds that leave them in peace.
 	Потроху звикає до істот інших видів, якщо ті її не чіпають.
+Likes to dance
+	Любить танцювати
+Likes to dance.
+	Любить танцювати.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	потребу
+ate with me
+	їла зі мною
+played with me
+	гралася зі мною
 warmed up with me
 	здружилася зі мною
 was shut in with me
@@ -4283,6 +4435,8 @@ patted me
 	погладила мене
 slapped me
 	ляснула мене
+woke me with a noise
+	розбудила мене шумом
 said no
 	сказала «ні»
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	принесла мені те, що вгамувало мою потребу:
 eased my
 	вгамувала мою потребу:
+childhood friend
+	друг дитинства
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	Скасувати
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Дрібні плитки
+Space
+	Пробіл
+My own order
+	Власний порядок
+Name
+	Назва
+Most of
+	За кількістю
+Nothing
+	Немає
+Pocket
+	Кишеня
+Kind
+	Тип
+Add-on
+	Аддон
+Anything
+	Будь-яка
+What it does
+	Що робить
+Parents
+	Батьки
+Its parents aren't known here.
+	Батьки тут невідомі.
+The only parent is {1}.
+	Єдиний з батьків: {1}.
+The parents are {1} and {2}.
+	Батьки: {1} і {2}.
+Same parents
+	Ті самі батьки
+The same
+	Така сама річ
+Bug
+	Комаха
+Also a bug
+	Теж комаха
+Critter
+	Звірятко
+Also a critter
+	Теж звірятко
+Dispenser
+	Автомат
+Also a dispenser
+	Теж автомат
+Drink
+	Напій
+Also a drink
+	Теж напій
+Egg
+	Яйце
+Also an egg
+	Теж яйце
+Also food
+	Теж їжа
+Fruit
+	Плід
+Also a fruit
+	Теж плід
+Harmful bug
+	Шкідлива комаха
+Also a harmful bug
+	Теж шкідлива комаха
+Harmful critter
+	Шкідливе звірятко
+Also a harmful critter
+	Теж шкідливе звірятко
+Harmful plant
+	Шкідлива рослина
+Also a harmful plant
+	Теж шкідлива рослина
+Implement
+	Інструмент
+Also an implement
+	Теж інструмент
+Machine
+	Машина
+Also a machine
+	Теж машина
+Also medicine
+	Теж ліки
+Plant
+	Рослина
+Also a plant
+	Теж рослина
+Seed
+	Насінина
+Also a seed
+	Теж насінина
+Toy
+	Іграшка
+Also a toy
+	Теж іграшка
+The same kind
+	Той самий тип
+Also poisonous
+	Теж отруйне
+Also eases {1}
+	Теж послаблює: {1}
+Alike by:
+	Схожість:
+Group by:
+	Групи:
+Search the bag...
+	Пошук у торбі...
+One thing poured out.
+	Висипано одну річ.
+{1} things poured out.
+	Висипано {1} {1?річ|речі|речей}.
+Here, in the middle of the view
+	Тут, посередині екрана
+At a place of yours
+	В обраному місці
+Sent. It will be in the bag in {1} when you next open that world.
+	Надіслано. Усе буде в торбі, коли ви знову відкриєте світ {1}.
+You have no other world yet.
+	Іншого світу у вас поки що немає.
+Take out
+	Дістати
+Pour it out
+	Висипати
+Send it to a world
+	Надіслати у світ
+Pack it as a set
+	Запакувати в комплект
+Packed: see the Sets page. What is in the bag stays there.
+	Запаковано: дивіться сторінку «Комплекти». Усе, що в торбі, там і лишилося.
+Rename
+	Перейменувати
+Rename it
+	Перейменувати
+Move up
+	Посунути вище
+Move down
+	Посунути нижче
+Remove the pocket
+	Прибрати кишеню
+What is in it stays, loose in the bag
+	Усе з неї лишиться в торбі, поза кишенями
+Something came from another world.
+	З іншого світу прибула річ.
+{1} things came from another world.
+	З іншого світу {1?прибула|прибули|прибуло} {1} {1?річ|речі|речей}.
+Click in the bag to put in what the hand holds.
+	Клацніть усередині торби, щоб покласти в неї те, що в руці.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	У торбі порожньо. Візьміть рукою об'єкт або яйце й клацніть тут, щоб покласти. У торбі ніщо не псується й не росте.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Розкладайте речі, як вам зручно. Клацніть річ, щоб побачити схожі. Щоб дістати її, клацніть двічі або перетягніть за край вікна.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Двічі клацніть річ, щоб узяти її в руку, або перетягніть на потрібне місце в торбі. Тут ніщо не псується й не росте.
+Gather these
+	Зібрати схожі
+Put them back
+	Повернути на місця
+Bring the things like the chosen one round it
+	Зібрати навколо вибраної речі все, що на неї схоже
+Back to where they were
+	Туди, де вони були
+Show everything
+	Показати все
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Показати всю торбу цілком. Перетягуйте простір, щоб роздивитися; коліщатко миші змінює масштаб.
+Loose in the bag
+	Поза кишенями
+Creatures 2 and Zeetures
+	Creatures 2 і Zeetures
+Empty. Drag things onto its name.
+	Порожньо. Перетягніть речі на назву кишені.
+Nothing in the bag is like that.
+	Нічого схожого в торбі немає.
+{1} is in the bag.
+	Тепер у торбі: {1}.
+Twin
+	Близнюк
+Duplicate
+	Створити копію
+A twin's egg: the same genes, but a creature of their own.
+	Яйце близнюка: гени ті самі, але це окрема істота.
+Another egg with the same genes: an identical twin, with their own name and life
+	Ще одне яйце з тими самими генами: однояйцевий близнюк із власним ім'ям і власним життям
+Another just like it
+	Ще одна точнісінько така сама річ
+Sibling
+	Брат або сестра
+A brother's or sister's egg, from the same parents.
+	Яйце брата або сестри, від тих самих батьків.
+Another egg of the same parents, with their genes mixed afresh
+	Ще одне яйце тих самих батьків, із заново перемішаними генами
+Put in a pocket...
+	Покласти в кишеню...
+New pocket...
+	Нова кишеня...
+Throw away
+	Викинути
+A new pocket
+	Нова кишеня
+What is the pocket called?
+	Як назвати кишеню?
+Make it
+	Створити
+Throw one of these away for good?
+	Викинути одну з цих речей назавжди?
+Throw it away for good?
+	Викинути назавжди?
+Throw it away
+	Викинути
+Keep it
+	Залишити
+Pour out these...
+	Висипати ці...
+Pour out all...
+	Висипати все...
+Send these to a world...
+	Надіслати ці у світ...
+Send all to a world...
+	Надіслати все у світ...
+Pack these as a set...
+	Запакувати ці в комплект...
+Pack all as a set...
+	Запакувати все в комплект...
+What is the set called?
+	Як назвати комплект?
+Pack
+	Запакувати
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Комплектів поки що немає. Запакуйте щось у комплект на сторінці «Речі» (пікнік, ясла, музичний куточок) і діставайте його цілим скільки завгодно разів.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Коли ви дістаєте комплект, у торбу потрапляє копія кожної речі з нього; сам комплект лишається запакованим.
+Put a copy in the bag
+	Покласти копію в торбу
+It's in the bag.
+	Тепер у торбі.
+Forget this set
+	Забути комплект
+Forget this set for good?
+	Забути цей комплект назавжди?
+Forget it
+	Забути
+Things
+	Речі
+Sets
+	Комплекти
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Нова порода
 their name (Sapphire Norns)
 	назва (Sapphire Norns)
-Make it
-	Створити
 Open
 	Відкрити
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Правила
 Colour
 	Колір
-Egg
-	Яйце
 Voice
 	Голос
 Description
@@ -6001,8 +6399,6 @@ Close
 	Закрити
 About the breed
 	Про породу
-Name
-	Назва
 Made by
 	Автор
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Речовина 4
 Amount 4
 	Кількість 4
-Kind
-	Тип
 Part
 	Частина
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	Генів: {1}, показано: {2}
 No.
 	Ні.
-What it does
-	Що робить
 In
 	У кого
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Не вдалося створити папку для нової породи.
 Advanced
 	Для досвідчених
-Duplicate
-	Створити копію
 Delete...
 	Видалити...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Набір досягнень
 Achievements
 	Досягнення
+Bag of Holding
+	Бездонна торба
+Bag
+	Торба
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Які події показувати як сповіщення в рядку стану.\nЩоденник життя однаково записує їх усі.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Здоров'я:
 Health: choose a creature to see how they are
 	Здоров'я: виберіть істоту, щоб побачити, як вона
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Здоров'я істоти {1}: найслабший орган — {2}% (усі органи в середньому {3}%)\nНепритомна
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Здоров'я істоти {1}: найслабший орган — {2}% (усі органи в середньому {3}%)\nОдин з органів відмовляє
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Здоров'я істоти {1}: найслабший орган — {2}% (усі органи в середньому {3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Здоров'я істоти {1}: {2}% (найслабший орган — {3}%)\nНепритомна
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Здоров'я істоти {1}: {2}% (найслабший орган — {3}%)\nОдин з органів відмовляє
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Здоров'я істоти {1}: {2}% (найслабший орган — {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	Серцебиття істоти {1}: слабке, приблизно {2} за хвилину
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Набір літописця: історія та статистика світу
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Набір еколога: кімнати світу (світло, тепло, повітря, ґрунт), спостереження за ними та перепис
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Бездонна торба: носіть об'єкти та яйця куди завгодно, копіюйте їх і надсилайте в інші світи.\nКлацніть її правою кнопкою, щоб покласти те, що в руці.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Майстерня порід: створіть власну породу (малюнки, геном, яйце)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Швидкість гри: як швидко живе світ (1x — звичайна, до 10x).
 The world is busy and is running at about {1#}x.
 	Світ перевантажений і працює приблизно на {1}x.
-Space
-	Пробіл
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Істоти тримаються за руки
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	З прапорцем: істоти, які кудись ідуть, можуть узяти іншу за руку й повести з собою: батьки — малечу, а друзі й партнери — одне одного.\nДля цього світу. Див. Довідка > Стосунки.
+Creatures dance
+	Істоти танцюють
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	З прапорцем: істоти танцюють — під музику, за компанію, від добрих новин, під дощем або коли ви кажете «dance» (танцюй).\nЛише для цього світу. Див. Довідка > Танці.
 Creatures have quirks
 	Істоти мають дивацтва
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Слова можуть забуватися
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Слова, яких давно не чули, забуваються, якщо не почути їх знову після перерви чи не поспати з ними;\nзакріплене слово лишається на все життя, а забуте швидко повертається.\nЗніміть прапорець, і нічого не забуватиметься. Див. Довідка > Навчання мови.
+Creatures make up words of their own
+	Істоти вигадують власні слова
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Підліток або старша істота, яка не має слова для якоїсь речі, може вигадати власне, а інші — перейняти його.\nНавчіть їх справжнього слова, і вигадане поступово забудеться.\nБез прапорця: вони нічого не вигадують, а вже вигаданих слів не кажуть.\nНазви, яких навчили ви, лишаються завжди.
 Names for new creatures
 	Імена нових істот
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Вивчила всі слова одразу (Камінь знань).
 Became friends with {1}.
 	Подружилася з істотою {1}.
+Became childhood friends with {1}.
+	З'явився друг дитинства: {1}.
 Came to dislike {1}.
 	Незлюбила: {1}.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	потреба (слабшає або росте)
 body chemistry
 	хімія тіла
-Harmful plant
-	Шкідлива рослина
-Harmful bug
-	Шкідлива комаха
-Harmful critter
-	Шкідливе звірятко
-Dispenser
-	Автомат
 Media box
 	Медіаскринька
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Зараз допомогло б істотам: {1} з {2}.
 {1} more
 	ще {1}
+Object
+	Об'єкт
+Poisonous.
+	Отруйне.
+Very filling.
+	Дуже ситне.
+Food.
+	Їжа.
+A little food.
+	Трохи їжі.
+Medicine.
+	Ліки.
+Eases {1}.
+	Послаблює: {1}.
+Eases {1} and {2}.
+	Послаблює: {1} і {2}.
 Poisonous
 	Отруйне
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Ця істота померла.
 Overall health
 	Загальне здоров'я
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	Здоров'я найслабшого органа, який найімовірніше її вб'є, якщо відмовить.\nУсі органи ({1}): у середньому {2}%, нижче 75%: {3}.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Здорова. Найслабший орган, {1}, на {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Стримує найслабший орган, {1}: годинник старіння, який з віком зношується в кожної істоти. Лікувати нічого.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Середнє за всіма органами (усього {1}, нижче 75%: {2}) мінус те, що докучає зараз:\nдо 15% за кожну хворобу (що більше антитіл, то менше) і 10% за кожну потребу на межі.\nСтатевий потяг не враховується.
+Organs: {1#}% on average.
+	Органи: у середньому {1}%.
+Illness takes off {1#}%.
+	Хвороби забирають {1}%.
+Drive {1}
+	Потреба {1}
+Needs at the full (taking off {1#}%): {2}.
+	На межі (забирають {1}%): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Найслабший орган, {1}, відмовляє: {2}%. Якщо він відмовить зовсім, істота помре. Годуйте її й тримайте в спокої, щоб орган відновився, щонайбільше до {3}% (Довідка: Хвороби та ліки, Органи).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Найслабший орган: {1}, {2}%. Це годинник старіння, який з віком зношується в кожної істоти. Лікувати нічого.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Зношена віком: найслабший орган, {1}, на {2}%. Усі органи з віком зношуються; це не хвороба, і лікувати нічого.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Стримує найслабший орган, {1}, який відмовляє. Годуйте істоту й тримайте в спокої, щоб орган відновився (Довідка: Хвороби та ліки, Органи).
-Held back by their weakest organ, {1}.
-	Стримує найслабший орган, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Найслабший орган: {1}, {2}%. Ця шкода незворотна: втрачене не відновиться. З цим можна жити, але якщо орган відмовить, істота помре, тож годуйте її й бережіть її здоров'я.
+Their weakest organ, {1}, is at {2#}%.
+	Найслабший орган: {1}, {2}%.
 Inherited trouble
 	Спадкові негаразди
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	Найслабші органи
 All {1#} organs in the Science Kit
 	Усі органи ({1}) в Наборі науковця
-Drive {1}
-	Потреба {1}
 Dryness
 	Сухість
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Вона зробила, як ви сказали.
 You told them "{1=}" {2} ago. {3}
 	Ви сказали істоті «{1}» {2} тому. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Істота думає, що «{1}» означає «{2}». Скажіть це слово, поки вона дивиться на те, що треба, і вона запам'ятає.
 you told them to
 	ви так сказали
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1} тому: задоволена на {2}%, найсильніше — {3} ({4}%)\n(лінія: наскільки була задоволена; колір унизу: найсильніша потреба тоді)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1} тому: задоволена на {2}%\n(лінія: наскільки була задоволена; колір унизу: найсильніша потреба тоді)
+Forget
+	Хай забуде
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Істота одразу забуде цю назву, але може знову її вивчити, почувши від інших.\nВигадане слово не повернеться, якщо істота знає, як ця річ зветься в грі.
 Learning to talk
 	Навчання мови
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Не спить чи спить
 Awake, asleep, or unconscious
 	Не спить, спить чи непритомна
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Стримує найслабший орган: той, що найімовірніше її вб'є, якщо відмовить. Який саме, каже Набір медика.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Середнє за всіма органами мінус те, що докучає зараз: кожна хвороба й кожна потреба на межі (крім статевого потягу). Увесь розрахунок і найслабший орган показує Набір медика.
 Ailment
 	Недуга
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Покоління
 Generations back to the first creatures (0: no parents)
 	Поколінь від перших істот (0: без батьків)
-Parents
-	Батьки
 Their mother and father
 	Мати й батько
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Видалити це фото назавжди?
 Delete it
 	Видалити
-Keep it
-	Залишити
 Egg laid
 	Яйце відкладено
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Сестра
 Brother
 	Брат
-Sibling
-	Брат або сестра
 Half-sister
 	Напівсестра
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	Історія життя
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	далекі родичі
 fears us
 	боїться нас
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Скинути вигляд
 {1} and the hand (close kin)
 	{1} і рука (близькі родичі)
+{1} and the hand (distant kin)
+	{1} і рука (далекі родичі)
 {1} and the hand
 	{1} і рука
 {1} and {2} (close kin)
 	{1} і {2} (близькі родичі)
+{1} and {2} (distant kin)
+	{1} і {2} (далекі родичі)
 has not met it
 	знайомства ще не було
 has not met them
 	знайомства ще не було
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: нещодавно {2}, знайомство {3}%, страх {4}%
+friends since childhood
+	дружать із дитинства
+childhood friendship {1#}%
+	дружба з дитинства: {1}%
 Imprinted on it as a baby: this never fades.
 	Імпринтинг ще в малюка: це не згасає.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Слово
 What to do
 	Що робити
-Things
-	Речі
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	Стопа, ліворуч від вас
 Foot, your right
 	Стопа, праворуч від вас
+
+@ Bag of Holding
+Space
+	Простір
 
 @ Breed Builder
 None

@@ -326,8 +326,8 @@ Favourites
 	**Tốc độ:** thế giới chạy nhanh đến đâu. Các mũi tên tăng giảm 0,5 mỗi lần, hoặc gõ một số từ 0,5 đến 10. Thế giới đông đúc có thể không đạt được tốc độ bạn chọn, và chú thích cho biết tốc độ thật đạt được.
 Special
 	Đặc biệt
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	Huy chương của [[Achievements Kit]], rồi đến các nút mà thế giới mở khóa dần khi bạn chơi, mỗi nút chỉ hiện sau khi đã mở khóa.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], chiếc huy chương của [[Achievements Kit]], rồi đến những nút mà thế giới mở khóa dần trong lúc bạn chơi, nút nào mở khóa rồi thì mới hiện.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**Kit thu nhỏ,** dưới dạng các nút nhỏ để mở lại.
 **Notices,** newest on the right.
 	**Thông báo,** mới nhất ở bên phải.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Sức khỏe của sinh vật đang chọn:** một thanh kéo từ đầu lâu đến mặt cười, cho cơ quan yếu nhất; nó nhấp nháy khi sinh vật bất tỉnh hoặc có cơ quan đang suy. Bên cạnh là trái tim đang đập, nhanh hơn khi sợ hoặc gắng sức.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Sức khỏe của sinh vật đang chọn:** một thanh kéo từ đầu lâu đến mặt cười, cho sức khỏe chung của nó (xem [[Health Kit]]); nó nhấp nháy khi sinh vật bất tỉnh hoặc rất yếu, hoặc có cơ quan đang suy. Bên cạnh là trái tim đang đập, nhanh hơn khi sợ hoặc gắng sức.
 Notices
 	Thông báo
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**“Stay”** (ở yên) bảo sinh vật đứng yên tại chỗ khoảng mười lăm giây, tiếp tục nhìn thứ nó đang nhìn (nhìn bạn, nếu nó đã quay lại). Con nào chịu nghe các động từ khác cũng nghe “stay” dễ dàng như vậy, và cù hay tát cũng dạy được từ này như các từ kia. Nhu cầu mạnh (đau, sợ, đói) vẫn kéo nó đi. Máy tính động từ dạy từ này, sau các từ của game.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**“Fly”** (bay) cho sinh vật biết bay cất cánh (xem [[Flying]]): đến một chỗ đậu không xa, hoặc, nếu kèm tên đồ vật (“fly toy”), đến chỗ thứ đó nếu nó nhìn thấy hoặc nhớ vị trí. **“Swim”** (bơi) bảo sinh vật đến chỗ nước gần nhất đi bộ tới được, rồi xuống bơi một lúc; con đang ở dưới nước thì bơi tiếp. Con mới tập cũng đi, vì học là thế, nhưng con đã đâm ra sợ nước, hoặc quá mệt, thì không. Sinh vật nghe hai từ này dễ dàng như “stay”, và chỉ khi ô tương ứng được đánh dấu trong Tệp > Tùy chọn > Thế giới: nếu không, máy tính động từ bỏ từ đó ra, và không con nào dùng. Sinh vật cũng tự nói các từ này khi đang bay hoặc bơi.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**“Dance”** (nhảy múa) là lời mời sinh vật nhảy múa (xem [[Dancing]]). Không có máy nào dạy từ này. Nói từ đó với chúng khi chúng đang nhảy múa, chúng sẽ học nhanh nhất.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Động từ là lời đề nghị, không phải mệnh lệnh. Sinh vật có làm theo hay không tùy vào:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	Đáp lời chúng
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Hỏi nó cảm thấy thế nào.** Gõ một cảm giác kèm dấu hỏi (“sleepy?”, “Alice hungry?”), nó sẽ cho biết cảm thấy mạnh đến đâu: “no” (không), “yes sleepy”, hoặc, từ nhẹ đến nặng, “very”, “really”, “seriously”, “intensely” hay “extremely sleepy”. Nó chỉ dùng được những từ đã biết, nên con chưa biết từ mạnh nào sẽ thử nói “very”. Con chưa biết từ chỉ cảm giác đó thì đáp “?”.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Hỏi vì sao nó cảm thấy vậy.** Gõ “why” (vì sao) và cảm giác đó, như “why sad” (vì sao buồn) hoặc “Alice why hungry” (Alice, vì sao đói), nó sẽ cho biết điều gì làm nó cảm thấy như thế: “grendel hit me” (grendel đánh mình), “no food” (không có đồ ăn), “no norn” (không có norn nào). Một bong bóng suy nghĩ thể hiện điều đó bằng hình, nên cả con biết ít từ cũng trả lời được. Đó luôn là chuyện đã xảy ra với nó trong năm phút vừa qua, hoặc đang diễn ra lúc này: thứ đã đánh nó, làm nó sợ hay bực mình, không thấy gì để ăn, uống hay chơi, không có bạn ở gần, hoặc có quá nhiều. Con không cảm thấy như thế thì nói “no” (không), còn con không biết vì sao thì chỉ nói mình cảm thấy thế nào, với dấu hỏi trên đầu.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Khi sinh vật nói nó cần gì (“hungry”, “tired”), hoặc cho biết cảm thấy mạnh đến đâu, hoặc nói lý do khi bạn hỏi “why” (tại sao), hãy trả lời trong khoảng mười lăm giây, mở đầu bằng **then** (rồi): “then eat food”, “then rest”. Đó vẫn là lời đề nghị, nhưng là lời nó đã hỏi.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	Từ riêng của cả bầy
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Từ tự nghĩ ra.** Sinh vật từ thiếu niên trở lên mà chưa có từ cho một vật có thể tự đặt ra bằng tiếng của mình, từ các âm trong giọng nói của nó, chẳng hạn “boba” cho máy bán hàng. Con khác nghe thấy có thể học theo, như học một tên bạn dạy (xem [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Từ đúng sẽ thắng.** Dạy chúng từ của game cho vật đó thì từ tự nghĩ ra sẽ phai dần: giọng bạn có tác dụng nhất, máy dạy học cũng có tác dụng, còn lời của các sinh vật khác chỉ bằng khoảng một nửa lời bạn. Khoảng ba lần dạy, có nghỉ giữa các lần, là chúng thôi nói từ tự nghĩ ra (nói lại ngay cùng một từ chỉ tính một phần ba), và khoảng sáu lần là chúng quên hẳn từ ấy.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Sinh vật đã biết từ đúng,** hoặc gần biết, thì không nghĩ ra từ nào cho vật đó và cũng không học theo từ tự nghĩ ra của con khác.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**Rồi chúng thống nhất một từ.** Khi một sinh vật nghe đúng tên nó đang dùng, cả hai bỏ các tên khác của vật đó. Vì thế một đám hay trò chuyện với nhau sẽ sớm gọi một vật bằng một tên.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**Con non bám lấy từ phổ biến nhất.** Em bé, trẻ nhỏ và thiếu niên để các tên cạnh tranh phai nhanh gấp đôi so với con lớn.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	Trang Từ vựng của Kit Tâm trí liệt kê **tên riêng của bầy cho các thứ,** kèm số sinh vật dùng mỗi tên và nơi phần lớn chúng đang ở.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Để tắt hẳn chuyện này,** bỏ dấu **Sinh vật tự nghĩ ra từ riêng** trong Tệp > Tùy chọn > Sinh vật. Chúng không nghĩ ra từ nào nữa, và những từ tự nghĩ ra đã có thì không được nói ra cho đến khi bạn đánh dấu lại. Tên do chính bạn dạy không bị ảnh hưởng gì.
 Mistakes and growing up
 	Nói sai và khôn lớn
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Bạn bè ở gần làm vơi nỗi sợ và căng thẳng (như món đồ chơi quen khi đang chơi: xem [[What creatures need]]); bạn đời đi vắng thì được nhớ mong.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Hai con ghét hoặc sợ nhau thì không thụ thai; bạn đời được yêu mến làm khả năng đó cao hơn.
-Those raised together as children are less drawn to each other later.
-	Những con được nuôi cùng nhau từ nhỏ về sau ít bị nhau thu hút hơn.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Họ hàng gần lớn lên cùng nhau thì về sau ít bị nhau thu hút hơn. Bạn thuở nhỏ không có họ, hoặc chỉ là họ hàng xa, thì không như vậy.
+Childhood friends
+	Bạn thuở nhỏ
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Em bé và trẻ nhỏ vui vẻ bên nhau sẽ thành bạn thuở nhỏ. Chúng cần cùng nhau chơi một món đồ chơi khoảng mười lần; những bữa ăn cạnh nhau, những điệu nhảy và những việc tử tế cũng được tính. Chỉ ở bên nhau thôi cũng được tính, nhưng nếu chỉ có thế thì mất gần hết tuổi thơ.
+Childhood friends like each other more, and become friends more easily.
+	Bạn thuở nhỏ mến nhau hơn, và dễ kết bạn với nhau hơn.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Mối gắn bó này kéo dài suốt đời. Dù xa nhau bao lâu, chúng vẫn quý mến nhau, và mừng rỡ khi gặp lại.
+A child does not make friends this way with someone they dislike or fear.
+	Trẻ nhỏ không kết bạn theo cách này với con mà nó ghét hoặc sợ.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Norn, grendel và ettin có thể là bạn thuở nhỏ của nhau. Chúng cần nhiều thời gian hơn.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Để xem hai trẻ nhỏ đã thân nhau đến đâu, trỏ chuột vào một trong hai con trên bản đồ ở trang Quan hệ của [[Owner's Kit]].
+Family
+	Gia đình
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Họ hàng trở nên quý mến nhau nhờ ở bên nhau, và một phần tình cảm đó vẫn còn khi chúng xa nhau. Thời gian bên nhau khi còn nhỏ cũng có giá trị hơn với chúng. Tình cảm này mạnh nhất giữa cha mẹ với con và giữa anh chị em, khoảng một nửa mức đó đối với ông bà, cô dì chú bác và anh chị em cùng cha hoặc cùng mẹ, một phần tư đối với anh chị em họ, và ít hơn nữa với họ hàng xa hơn. Để thành bạn, chúng vẫn phải đối tốt với nhau, và việc quý mến họ hàng gần không bao giờ khiến chúng dễ giao phối với nhau hơn.
 Company, good and bad
 	Bầu bạn, tốt và xấu
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	Sinh vật cũng nhớ cả bạn. Một cái cù, một tiếng “yes” (có), hay đồ ăn bạn cho làm chúng thêm quý bàn tay; một cái tát hay tiếng “no” (không) làm mất thiện cảm và để lại nỗi sợ. Chúng làm quen với bàn tay khi nó ở gần (không tính lúc nó vô hình). Con nào in dấu với bàn tay từ khi còn là em bé sẽ không bao giờ để tình cảm ấy phai.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	Trang Quan hệ của [[Owner's Kit]] cho thấy tất cả dưới dạng bản đồ và danh sách. Trang Được yêu mến của [[Observation Kit]] xếp hạng mọi sinh vật theo tình cảm của chúng dành cho bạn.
+
+# Dancing
+Dancing
+	Nhảy múa
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Sinh vật biết nhảy múa. Mọi điệu nhảy đều cùng một nhịp, nên những con nhảy cùng nhau luôn đều bước, và con nào đang học thì nhìn là biết: con mới tập hơi chậm hơn nhịp, còn em bé chậm nửa nhịp.
+What makes them dance
+	Điều gì khiến chúng nhảy múa
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Âm nhạc.** Trống, đàn guitar hoặc kèn được chơi gần chúng, bởi một sinh vật khác hoặc bởi bạn. Chúng dễ nhảy theo nhạc của bạn hơn nếu chúng mến bạn. Với ettin, tiếng máy đang chạy cũng là âm nhạc.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Con khác đang nhảy.** Nhảy múa dễ lây, nhất là giữa bạn bè. Con non bắt chước bất cứ con nào ở gần.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Tin vui.** Một đứa con nở ra, bạn đời hoặc bạn bè trở về sau thời gian dài xa cách, hoặc cuối cùng cũng có đồ ăn sau khi đói lả.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Rảnh rỗi.** Con đang chán và tràn đầy năng lượng thỉnh thoảng có thể nhảy một mình.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Tán tỉnh.** Con đang ở cạnh một sinh vật thu hút nó, nhất là lúc chạng vạng và sau khi trời tối.
+**Rain,** if they are out in it.
+	**Mưa,** nếu chúng đang ở ngoài mưa.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Được mời.** Nói “dance” (nhảy múa) với con biết từ này. Nó có nhảy hay không tùy vào nó đang cảm thấy thế nào, và nó nghĩ gì về bạn; con không muốn thì nói “no” (không). “No dance” (không nhảy) khiến chúng dừng lại, và bảo chúng làm việc khác cũng vậy.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Đau, sợ, đói, mệt, giận và đau buồn khiến sinh vật không nhảy múa. Con nhút nhát có thể chỉ nhịp chân cho đến khi các con khác cùng nhảy.
+The dances
+	Các điệu nhảy
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Điệu bop, điệu đá cao và điệu xoay tròn** là để nhảy hằng ngày. Mỗi norn sinh ra đã thích một trong ba điệu này.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Điệu giậm chân** là của riêng grendel, còn **điệu dây cót** là của riêng ettin.
+**The jump for joy** is for good news.
+	**Điệu nhảy mừng** dành cho tin vui.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Điệu chậm** dành cho hai con bị nhau thu hút, tay trong tay.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Điệu conga** bắt đầu khi có ba con trở lên nhảy múa sát nhau. Các con khác có thể nối vào cuối hàng, và khi gặp tường thì cả hàng quay lại.
+**The rain dance** is for the rain.
+	**Điệu múa mưa** dành cho lúc trời mưa.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Con non học những điệu chúng thấy nhiều nhất, nên mỗi gia đình, hay mỗi nơi, dần dần có điệu nhảy riêng. Một norn nhỏ được nuôi lớn giữa các grendel có thể lớn lên với điệu giậm chân. Điệu mà mỗi sinh vật thích nhất được hiện trong [[Health Kit]].
+What dancing does
+	Nhảy múa có tác dụng gì
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Với con đang nhảy:** nó bớt chán, bớt căng thẳng, ấm hơn, và bớt cô đơn khi có bạn ở gần. Nó cũng mệt và đói hơn, và sau đó ngủ ngon hơn.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Với những con nhảy cùng nhau:** chúng thân nhau hơn, và chuyện cãi cọ có thể được hàn gắn.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**Với những con đứng xem:** chúng vui lên một chút, và bị con nhảy giỏi thu hút.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Không phải lúc nào cũng được hoan nghênh.** Tiếng giậm chân đánh thức những con tỉnh ngủ ở gần. Những con xấu tính thấy khó chịu khi đang mệt hoặc bực. Sinh vật thấy bạn đời nhảy điệu chậm với con khác thì ghen. Và điệu giậm chân làm những norn không lớn lên cùng nó hoảng sợ.
+How much they like to
+	Chúng thích nhảy đến đâu
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Việc thích nhảy múa nằm trong gen, và con giống cha mẹ. Trong [[Breed Builder]], bạn có thể đặt mức này cho một giống, từ “Không bao giờ” đến “Mạnh”.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Để dừng mọi điệu nhảy, bỏ dấu “Sinh vật nhảy múa” trong Tệp > Tùy chọn > Thế giới.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	Ngủ và nghỉ
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Cơn buồn ngủ tăng trong bóng tối và theo thời gian, và chỉ giấc ngủ mới chữa được. Mệt là do gắng sức, và nghỉ ngơi thì hết. Sinh vật không ngủ tiếp được khi quá đói, hoặc khi ở dưới nước, trừ khi thở được dưới nước, như frog norn và MerNorns đã lớn.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	Phần lớn ngủ vào ban đêm, khi trời tắt sáng. Con đang ngủ không nghe thấy gì, nên đợi chúng thức hãy nói.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	Phần lớn ngủ vào ban đêm, khi trời tắt sáng. Con đang ngủ không nghe thấy bạn nói, nên đợi chúng thức hãy nói.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Đồ chơi ồn ào đánh thức chúng.** Trống, đàn guitar, kèn hoặc chiêng, do bạn hay sinh vật khác chơi, đánh thức những con ngủ ngay gần đó, và càng to, càng gần thì càng nhanh. Con tỉnh ngủ chỉ một hai nốt là dậy; con kiệt sức thì ngủ qua được vài nốt. Bị đánh thức làm chúng hơi sợ, con nhút nhát sợ nhất, và làm chúng bực, bực nhất là con nóng tính và con vẫn còn thiếu ngủ. Chúng bớt mến kẻ đã gây ra chuyện đó một chút, và đó có thể là bạn.
 Dreams
 	Giấc mơ
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Ban đầu chỉ ô Thời tiết được đánh dấu, các ô khác thì không, và mỗi thế giới nhớ cách bạn để chúng. Khi bỏ dấu Vật thể, có vài chỗ sẽ hiện căn phòng đúng như tranh vẽ, ở nơi thường có một vật thể đứng chắn phía trước.
 Click a small photo to see it, and Delete to remove it.
 	Nhấp vào một ảnh nhỏ để xem, và nhấn Xóa để bỏ nó đi.
-Family
-	Gia đình
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Cây gia phả kèm ảnh, gồm cả con còn sống và đã chết: mọi tổ tiên phía trên sinh vật mà hồ sơ của thế giới còn lần được, mỗi thế hệ một hàng, và mọi hậu duệ phía dưới. Bên cạnh sinh vật là anh chị em và các bạn đời của nó. Mỗi thẻ cho biết con đó có quan hệ thế nào, và con đã chết thì ghi kèm tuổi lúc chết. Một sinh vật có quan hệ theo nhiều đường (khi anh chị em họ sinh con với nhau) chỉ có một thẻ, ghi đủ mọi quan hệ; rê chuột lên thẻ để xem tất cả.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Cơ thể của sinh vật đang ra sao, và nên làm gì.
 Fitness
 	Thể lực
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Sức khỏe chung:** sức khỏe của cơ quan yếu nhất, cơ quan dễ làm nó chết nhất nếu hỏng. Để con trỏ trên đó để xem nó có bao nhiêu cơ quan và mức trung bình của chúng; bên dưới là cơ quan đang kéo nó xuống. Cơ quan nào cũng hao mòn theo tuổi, nên ở con già tất cả đều thấp hơn, da là rõ nhất; đó không phải là bệnh. Xem [[Illness and medicine]], mục Nội tạng.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Sức khỏe chung:** trung bình của mọi cơ quan, trừ đi những gì đang làm nó khổ sở: tối đa 15% cho mỗi bệnh (càng nhiều kháng thể thì trừ càng ít) và 10% cho mỗi nhu cầu đã lên đến đỉnh, như đói hoặc đau. Không tính ham muốn giao phối. Bên dưới là phép tính và cơ quan yếu nhất: một cơ quan ngừng hẳn sẽ làm nó chết, dù các cơ quan khác tốt đến đâu. Cơ quan có thể lành lại sau tổn thương, nhưng chỉ đến mức mà tổn thương vĩnh viễn cho phép; phần đã mất hẳn không mọc lại. Cơ quan nào cũng hao mòn theo tuổi, nên ở con già tất cả đều thấp hơn, da là rõ nhất; đó không phải là bệnh. Xem [[Illness and medicine]], mục Nội tạng.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Thân nhiệt, mạch và giai đoạn đời.** Hai mục đầu vẽ thành đường hai phút gần nhất trong lúc trang đang mở. Nhấp vào nhiệt độ để đổi giữa độ C và độ F.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**Từ đang học,** kèm mức độ đã học được.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Nó đang tập nói đến đâu (xem [[Learning to talk]]): câu nói của nó dài được bao nhiêu, những từ nó từng nhầm lẫn hoặc chưa chắc, những từ nó biết âm mà chưa hiểu nghĩa, những từ nhớ suốt đời, những từ đã quên nhưng mau nhớ lại, và tên riêng của bầy cho các thứ.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Tên riêng** mà bạn hoặc con khác đã dạy nó. Xem [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Tên riêng** mà bạn hoặc con khác đã dạy nó. Xem [[Names of your own]]. Nút **Cho nó quên** bên cạnh một tên khiến sinh vật quên tên đó ngay.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	Một vật thể bất kỳ tác động gì lên sinh vật, đọc từ chính script của nó. Nhấp **Chọn vật thể**, rồi nhấp vào vật thể trong thế giới (nó được viền khi con trỏ lướt qua), hoặc dùng bàn tay nhặt một thứ lên, hoặc nhấp vào một loại ở trang Kiểm đếm. Trang hiện hình vật thể, nó là đồ ăn, có độc hay là thuốc, và với mỗi việc làm lên nó (ăn, đẩy, kéo, đánh, nhặt, thả, hoặc theo thời gian), những chất nó cho và lượng bao nhiêu. Dòng bên dưới cho biết khi nào các chất đến những con khác đang nghe, thấy hoặc chạm vào nó, hoặc chỉ xuất hiện ở một số giai đoạn (ví dụ quả chỉ khi chín). Mỗi chất có tác dụng gì: xem [[Chemicals]].
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Ai đang cần thứ này:** với bất cứ thứ gì làm dịu một nhu cầu (ví dụ đồ ăn làm dịu cơn đói), những sinh vật nào đang cần nó nhất lúc này, theo tên, và có bao nhiêu con như vậy. Nếu vật đang phân tích bị ăn mất hay bị mang đi, trang chuyển sang một vật khác cùng loại, hoặc báo là không còn cái nào.
+
+# Bag of Holding
+Bag of Holding
+	Túi không đáy
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Chiếc túi bên trong rộng hơn bên ngoài, để mang vật thể và trứng đi khắp nơi. Đây là nút đầu tiên trên thanh “Đặc biệt”. Mỗi thế giới có một túi riêng.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Cho đồ vào:** dùng bàn tay nhấc món đó lên, rồi nhấp vào trong cửa sổ của túi, hoặc nhấp chuột phải vào túi trên thanh công cụ. Hoặc nhấn nút chuột phải lên món đó, giữ, rồi kéo vào cửa sổ.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Lấy đồ ra:** nhấp đúp vào món đó, hoặc kéo nó qua mép cửa sổ, là nó nằm trong tay bạn.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Trong túi, thời gian đứng yên.** Đồ ăn không thối, và trứng không lớn lên.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Những gì cho vào được:** bất cứ thứ gì bàn tay mang được. Sinh vật, thang máy, cửa, xe cộ, cảnh vật và máy cố định thì không.
+**Duplicate** makes another just like it.
+	**Nhân bản** tạo thêm một món y hệt.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Song sinh** sao chép một quả trứng. Hai con nở ra là song sinh cùng trứng: cùng bộ gen, nhưng mỗi con có tên và cuộc đời riêng.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Anh chị em** tạo thêm một trứng của cùng cha mẹ, với gen của chúng được trộn lại từ đầu. Thế giới này phải còn giữ gen của cả cha lẫn mẹ.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Cách hiện đồ:** dạng ô, dạng ô nhỏ (chỉ có hình, để chứa được nhiều hơn), hoặc dạng danh sách kèm loại và tác dụng của từng món. Cha mẹ của trứng cũng được ghi ở đó. Sắp xếp theo thứ tự riêng của bạn, theo tên, món mới nhất trước, hoặc theo thứ bạn có nhiều nhất. Túi giữ lựa chọn của bạn ở mọi thế giới.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Không gian** là một khoảng không màu đen đủ chỗ cho mọi thứ, nơi mỗi món nằm yên chỗ bạn để. Kéo các món đi khắp nơi trong đó, kéo chính không gian để nhìn quanh, và thu phóng bằng con lăn chuột. **Hiện tất cả** đưa toàn bộ vào khung nhìn.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Những sợi chỉ:** trong Không gian, nhấp vào một món để xem những gì giống nó, và vì sao. Sợi chỉ vàng nối các món cùng loại, sợi xanh lá nối các món có cùng tác dụng với sinh vật, và sợi hồng nối các trứng cùng cha mẹ. **Giống về** chỉ giữ lại một trong các kiểu này. **Gom các món này** đưa chúng lại quanh món bạn đã nhấp, và **Trả về chỗ cũ** đưa chúng trở lại.
+**Your own order:** drag a thing onto another to put it there.
+	**Thứ tự riêng của bạn:** kéo một món lên món khác để đặt nó vào chỗ đó.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Ngăn** là những phần của túi mang tên do bạn đặt, như Phòng trẻ hay Dã ngoại. Chọn một món rồi nhấp **Cho vào ngăn...**, hoặc nhóm túi theo ngăn rồi kéo đồ vào tên ngăn. Khi túi được nhóm theo ngăn, thứ đang cầm trong tay sẽ vào ngăn mà bạn nhấp. Nút **...** cạnh tên ngăn để đổ ra, gửi, đóng gói, đổi tên, di chuyển hoặc gỡ ngăn đó. Đồ trong ngăn bị gỡ vẫn ở lại trong túi.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Nhóm theo** xếp đồ dưới các tiêu đề: theo ngăn, theo loại, hoặc theo nội dung thêm mà chúng thuộc về. Nhấp vào tiêu đề để thu gọn.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Tìm** giúp tìm đồ theo tên, loại, ngăn, nội dung thêm, tác dụng, hoặc cha mẹ của trứng. Khi không chọn món nào, Đổ ra, Gửi và Đóng gói chỉ áp dụng cho những gì tìm thấy.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Đổ ra** dốc hết túi, ở giữa khung nhìn hoặc tại một trong những nơi yêu thích của bạn. Chọn trước vài món để chỉ đổ những món đó.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Gửi sang thế giới khác** chuyển đồ sang túi của một thế giới khác của bạn. Lần tới bạn mở thế giới đó, chúng đã ở đấy, trong các ngăn cùng tên.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Các bộ:** đóng gói những gì trong túi thành một bộ có tên, như bộ dã ngoại hay phòng trẻ, rồi trang “Các bộ” sẽ đặt bản sao của tất cả vào túi bao nhiêu lần tùy thích.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Vật thể thuộc một nội dung thêm sẽ mang theo nội dung thêm đó. Nếu sau đó bạn đã gỡ nội dung thêm ấy, vật thể không lấy ra được cho đến khi bạn thêm lại.
 
 # Achievements Kit
 Achievements Kit

@@ -326,8 +326,8 @@ Favourites
 	**속도:** 월드가 흐르는 빠르기예요. 화살표로 0.5씩 바꾸거나 0.5부터 10까지 숫자를 입력하세요. 북적이는 월드는 원하는 속도에 못 미칠 수 있고, 툴팁이 실제 속도를 알려 줘요.
 Special
 	특별
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	[[Achievements Kit]]의 메달과, 플레이하면서 월드가 잠금 해제하는 버튼이 있어요. 버튼은 잠금이 풀려야 나타나요.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], [[Achievements Kit]]의 메달이 있고, 그다음에는 플레이하면서 월드가 잠금 해제하는 버튼이 있어요. 버튼은 잠금이 풀려야 나타나요.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**최소화한 키트:** 작은 버튼으로 있고, 누르면 다시 열려요.
 **Notices,** newest on the right.
 	**알림:** 가장 새것이 오른쪽에 있어요.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**선택한 생물의 건강:** 가장 약한 장기를 해골부터 웃는 얼굴까지의 막대로 보여 줘요. 생물이 기절했거나 장기가 망가지고 있으면 깜빡여요. 옆에서는 심장이 뛰는데, 놀라거나 힘을 쓰면 더 빨라져요.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**선택한 생물의 건강:** 전반적인 건강([[Health Kit]] 참고)을 해골부터 웃는 얼굴까지의 막대로 보여 줘요. 생물이 기절했거나 몹시 아프거나 장기가 망가지고 있으면 깜빡여요. 옆에서는 심장이 뛰는데, 놀라거나 힘을 쓰면 더 빨라져요.
 Notices
 	알림
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**“Stay”**(가만히 있어)는 생물에게 약 15초 동안 그 자리에 서서 보던 것을(돌아봤다면 나를) 계속 보라고 부탁해요. 다른 동사를 따르는 생물은 “stay”도 똑같이 잘 따르고, 간지럽히기와 때리기로 가르치는 방법도 같아요. 강한 욕구(통증, 두려움, 배고픔)가 생기면 그래도 자리를 떠요. 동사 컴퓨터가 게임 고유의 단어 다음에 가르쳐요.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**“Fly”**(날아)는 날 수 있는 생물([[Flying]] 참고)을 날려 보내요: 멀지 않은 횃대로, 또는 물건 이름과 함께면(“fly toy”) 생물이 그것을 볼 수 있거나 어디 있는지 기억할 때 그리로요. **“Swim”**(헤엄쳐)은 생물을 걸어갈 수 있는 가장 가까운 물로 보내서 한동안 헤엄치게 해요. 이미 물속에 있으면 계속 헤엄쳐요. 초보자도 가요. 그렇게 배우니까요. 하지만 물을 무서워하게 된 생물이나 너무 피곤한 생물은 안 가요. 둘 다 “stay”만큼 잘 따르지만, 파일 > 환경 설정 > 월드에서 해당 항목이 선택되어 있을 때만이에요. 선택되어 있지 않으면 동사 컴퓨터에서 그 단어가 빠지고 아무도 쓰지 않아요. 생물도 날거나 헤엄치는 동안 그 단어를 말해요.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**“Dance”**(춤춰)라고 말하면 생물에게 춤을 추라고 부탁해요([[Dancing]] 참고). 이 단어를 가르치는 기계는 없어요. 춤추고 있을 때 말해 주면 가장 빨리 배워요.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	동사는 명령이 아니라 제안이에요. 생물이 따를지는 다음에 달려 있어요.
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	대답해 주기
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**기분을 물어보세요.** 느낌 단어에 물음표를 붙여 입력하면(“sleepy?”, “Alice hungry?”) 얼마나 강하게 느끼는지 알려 줘요: “no”, “yes sleepy”, 또는 약한 것부터 “very”, “really”, “seriously”, “intensely”, “extremely sleepy”. 아는 단어만 쓸 수 있어서 더 강한 단어가 하나도 없는 생물은 “very”를 시도해요. 그 느낌의 단어를 모르면 “?”라고 대답해요.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**왜 그런 기분인지 물어보세요.** “why”(왜)와 감정을 입력하면(“why sad”(왜 슬퍼), “Alice why hungry”(Alice, 왜 배고파)) 그런 기분이 든 이유를 말해 줘요. “grendel hit me”(그렌델이 나를 때렸어), “no food”(음식이 없어), “no norn”(노른이 없어)처럼요. 생각 풍선에 그림으로도 나오니, 아는 말이 적은 생물도 대답할 수 있어요. 이유는 언제나 지난 5분 안에 그 생물이 겪은 일이거나 지금 그러한 일이에요. 자기를 때리거나 겁주거나 짜증 나게 한 것, 먹거나 마시거나 가지고 놀 것이 보이지 않는 것, 곁에 아무도 없는 것, 또는 너무 많은 것이에요. 그런 기분이 아닌 생물은 “no”(아니)라고 하고, 이유를 모르는 생물은 기분만 말하며 머리 위에 물음표가 떠요.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	생물이 필요한 것을 말하거나(“hungry”, “tired”), 얼마나 강하게 느끼는지 말하거나, “why”(왜)라고 물었을 때 이유를 말하면, 약 15초 안에 **then**(그러면)으로 시작해 대답하세요: “then eat food”, “then rest”. 여전히 제안이지만, 생물이 청한 제안이에요.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	무리만의 단어
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**자기들만의 단어.** 청소년 이상의 생물은 어떤 물건의 단어를 모르면 자기 목소리로 내는 소리로 자기들 말의 단어를 지어내기도 해요. 자판기를 “boba”라고 부르는 식이에요. 그 말을 들은 다른 생물은 직접 가르친 이름처럼 배울 수 있어요([[Names of your own]] 참고).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**올바른 단어가 이겨요.** 어떤 물건을 부르는 게임의 단어를 가르치면 지어낸 단어는 점점 흐려져요. 플레이어의 목소리가 가장 효과가 크고, 학습 기계도 도움이 되며, 다른 생물의 말은 플레이어 목소리의 절반쯤 효과가 있어요. 사이를 두고 세 번쯤 가르치면 지어낸 단어를 더는 말하지 않고(바로 이어서 같은 단어를 말하면 3분의 1번으로만 쳐요), 여섯 번쯤이면 완전히 잊어요.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**올바른 단어를 아는 생물**이나 거의 다 익힌 생물은 그 물건의 단어를 지어내지 않고, 다른 생물이 지어낸 단어도 배우지 않아요.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**결국 하나로 모여요.** 생물이 자기도 이미 쓰는 이름을 들으면, 둘 다 그 물건의 다른 이름을 버려요. 그래서 함께 이야기하는 무리는 곧 한 가지 이름으로 부르게 돼요.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**어린 생물은 가장 흔한 단어를 따라요.** 아기, 어린이, 청소년은 경쟁하는 다른 이름을 다 자란 생물보다 두 배 빨리 잊어요.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	마음 키트의 “단어” 페이지에는 **무리가 붙인 물건 이름**이 나오고, 이름마다 몇 마리가 쓰는지, 대부분 어디에 있는지도 보여요.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**아예 멈추려면** 파일 > 환경 설정 > 생물에서 **생물이 자기들만의 단어를 지어냄**의 선택을 해제하세요. 새 단어를 지어내지 않고, 이미 지어낸 단어도 다시 선택할 때까지 말하지 않아요. 플레이어가 직접 가르친 이름에는 아무 영향이 없어요.
 Mistakes and growing up
 	실수와 성장
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	친구가 가까이 있으면 두려움과 스트레스가 풀려요(익숙한 장난감을 가지고 놀 때처럼요. [[What creatures need]] 참고). 짝이 곁에 없으면 그리워해요.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	서로 싫어하거나 두려워하는 둘은 임신으로 이어지지 않고, 좋아하는 상대라면 더 잘 이어져요.
-Those raised together as children are less drawn to each other later.
-	어린이 때 함께 자란 생물끼리는 나중에 서로에게 덜 끌려요.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	함께 자란 가까운 가족은 나중에 서로에게 덜 끌려요. 친족이 아니거나 먼 친족일 뿐인 소꿉친구는 그렇지 않아요.
+Childhood friends
+	소꿉친구
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	아기와 어린이가 함께 즐거운 시간을 보내면 소꿉친구가 돼요. 같은 장난감으로 열 번쯤 같이 놀면 되고, 나란히 먹은 끼니, 춤, 친절한 행동도 함께 쳐요. 그냥 같이 있는 것도 도움이 되지만, 그것만으로는 어린 시절이 거의 다 걸려요.
+Childhood friends like each other more, and become friends more easily.
+	소꿉친구는 서로를 더 좋아하고, 더 쉽게 친구가 돼요.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	이 사이는 평생 가요. 아무리 오래 떨어져 있어도 서로를 계속 좋아하고, 다시 만나면 반가워해요.
+A child does not make friends this way with someone they dislike or fear.
+	어린이는 싫어하거나 무서워하는 상대와는 이렇게 친해지지 않아요.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	노른, 그렌델, 에틴은 서로 종족이 달라도 소꿉친구가 될 수 있어요. 다만 더 오래 걸려요.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	두 어린이가 얼마나 친해졌는지 보려면 [[Owner's Kit]]의 “관계” 페이지에 있는 관계도에서 둘 중 하나에 포인터를 올리세요.
+Family
+	가족
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	친족은 함께 있으면서 서로를 좋아하게 되고, 그 마음의 일부는 떨어져 있어도 남아요. 어릴 때 함께 보낸 시간은 더 크게 쳐요. 부모와 자식 사이, 형제자매 사이에서 가장 강하고, 조부모, 부모의 형제자매, 반형제자매는 그 절반쯤, 사촌은 4분의 1이며, 더 먼 친족은 그보다도 약해요. 친구가 되려면 그래도 서로에게 잘해야 하고, 가까운 가족을 좋아한다고 해서 짝짓기할 가능성이 커지는 일은 절대 없어요.
 Company, good and bad
 	좋은 상대, 싫은 상대
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	생물은 플레이어도 기억해요. 간지럼, “yes”(그래), 건네준 음식은 손에 대한 호감을 쌓고, 찰싹 때리기나 “no”(안 돼)는 호감을 깎고 두려움을 남겨요. 손이 곁에 있으면 손을 알아 가요(손이 투명할 때는 제외). 아기 때 손에 각인된 생물은 그 마음을 결코 잊지 않아요.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	[[Owner's Kit]]의 “관계” 페이지에서는 이 모든 것을 관계도와 목록으로 볼 수 있어요. [[Observation Kit]]의 “인기” 페이지는 플레이어를 어떻게 느끼는지에 따라 모두의 순위를 매겨요.
+
+# Dancing
+Dancing
+	춤
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	생물은 춤을 춰요. 모든 춤은 박자가 같아서, 함께 추는 생물은 발이 척척 맞아요. 배우는 중인 생물도 눈에 띄어요. 초보는 박자보다 조금 늦고, 아기는 반 박자 늦어요.
+What makes them dance
+	춤추는 까닭
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**음악.** 다른 생물이나 플레이어가 가까이에서 연주하는 북, 기타, 나팔이에요. 플레이어를 좋아할수록 플레이어의 연주에 더 기꺼이 춤춰요. 에틴에게는 돌아가는 기계 소리도 음악이에요.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**춤추는 다른 생물.** 춤은 번져 나가고, 친구 사이에서 가장 잘 번져요. 어린 생물은 가까이 있는 누구든 따라 해요.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**좋은 소식.** 자식이 부화하거나, 짝이나 친구가 오랫동안 떠나 있다가 돌아오거나, 몹시 굶주린 끝에 드디어 음식이 생겼을 때예요.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**남아도는 시간.** 심심하고 기운이 넘치는 생물은 가끔 혼자서도 춤을 춰요.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**구애.** 마음이 끌리는 상대가 곁에 있을 때예요. 해 질 녘과 어두워진 뒤에 가장 많이 춰요.
+**Rain,** if they are out in it.
+	**비.** 밖에서 비를 맞고 있을 때예요.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**부탁.** 이 단어를 아는 생물에게 “dance”(춤춰)라고 말하세요. 춤을 출지는 그때의 기분과 플레이어를 어떻게 느끼는지에 달려 있고, 추기 싫으면 “no”(싫어)라고 해요. “No dance”(춤추지 마)라고 하면 멈추고, 다른 일을 하라고 해도 멈춰요.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	통증, 두려움, 배고픔, 피로, 분노, 슬픔이 있으면 춤을 추지 않아요. 수줍은 생물은 다른 생물이 함께할 때까지 발만 까딱거리기도 해요.
+The dances
+	춤의 종류
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**둠칫 춤, 하이킥, 빙글 춤**은 평소에 추는 춤이에요. 노른은 저마다 이 가운데 하나를 좋아하는 성향을 타고나요.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**쿵쿵 춤**은 그렌델의 춤이고, **태엽 춤**은 에틴의 춤이에요.
+**The jump for joy** is for good news.
+	**기쁨의 점프**는 좋은 소식이 있을 때 추는 춤이에요.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**슬로 댄스**는 서로에게 끌리는 둘이 손을 잡고 추는 춤이에요.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**콩가**는 3마리 이상이 가까이 모여 춤출 때 시작돼요. 다른 생물이 맨 뒤에 붙을 수 있고, 벽에 닿으면 줄 전체가 방향을 돌려요.
+**The rain dance** is for the rain.
+	**비의 춤**은 비가 올 때 추는 춤이에요.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	어린 생물은 가장 자주 보는 춤을 배워요. 그래서 가족마다, 또는 곳마다 고유한 춤이 생겨나요. 그렌델 사이에서 자란 노른 어린이는 커서 쿵쿵 춤을 출지도 몰라요. 생물마다 가장 좋아하는 춤은 [[Health Kit]]에 나와요.
+What dancing does
+	춤의 효과
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**춤추는 생물:** 심심함과 스트레스가 줄고 몸이 따뜻해지며, 다른 생물과 함께라면 외로움도 줄어요. 피곤해지고 배도 고파지지만, 그 뒤에 잠을 더 잘 자요.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**함께 춤추는 생물:** 더 가까워지고, 다툰 사이가 풀리기도 해요.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**지켜보는 생물:** 기분이 조금 좋아지고, 춤을 잘 추는 생물에게 끌려요.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**늘 반가운 것은 아니에요.** 쿵쿵거리는 발소리는 가까이에서 얕은 잠을 자는 생물을 깨워요. 성미가 고약한 생물은 피곤하거나 짜증 났을 때 춤을 보면 성가셔해요. 자기 짝이 다른 상대와 슬로 댄스를 추는 것을 본 생물은 질투해요. 그리고 쿵쿵 춤은 그 춤을 보며 자라지 않은 노른을 겁먹게 해요.
+How much they like to
+	춤을 얼마나 좋아하는지
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	춤을 좋아하는 성향은 유전자에 들어 있고, 자식은 부모를 닮아요. [[Breed Builder]]에서 품종마다 “안 함”부터 “강하게”까지 설정할 수 있어요.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	모든 춤을 멈추려면 파일 > 환경 설정 > 월드에서 “생물이 춤을 춤”의 선택을 해제하세요.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	잠과 휴식
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	졸음은 어두울 때와 시간이 지날수록 커지고, 잠만이 해결해 줘요. 피로는 힘을 쓰면 생기고, 휴식이 해결해 줘요. 생물은 너무 배고프거나 물속에 있으면 잠든 채로 있지 않아요. Frog Norns와 다 자란 MerNorns처럼 물에서 숨 쉬는 생물은 예외예요.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	대부분은 바깥이 어두워지는 밤에 자요. 잠든 생물은 아무것도 듣지 못하니, 깨어난 뒤에 말을 거세요.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	대부분은 바깥이 어두워지는 밤에 자요. 잠든 생물은 플레이어가 하는 말을 듣지 못하니, 깨어난 뒤에 말을 거세요.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**시끄러운 장난감은 잠을 깨워요.** 플레이어나 다른 생물이 북, 기타, 나팔, 징을 연주하면 바로 가까이에서 자던 생물이 깨요. 소리가 크고 가까울수록 빨리 깨요. 잠귀가 밝은 생물은 한두 음에 깨고, 지칠 대로 지친 생물은 여러 번 울려도 계속 자요. 잠이 깬 생물은 조금 겁을 먹고(수줍은 생물이 가장 많이), 짜증을 내요(성미가 급한 생물과 아직 잠이 더 필요했던 생물이 가장 많이). 그리고 깨운 상대를 조금 덜 좋아하게 되는데, 그게 플레이어일 수도 있어요.
 Dreams
 	꿈
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	처음에는 “날씨”만 선택되어 있고, 월드마다 선택 상태를 기억해요. “오브젝트”를 끄면, 물건이 앞을 가리던 몇몇 곳은 그려진 배경 그대로 나와요.
 Click a small photo to see it, and Delete to remove it.
 	작은 사진을 클릭하면 볼 수 있고, “삭제”로 지워요.
-Family
-	가족
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	살아 있는 생물과 죽은 생물의 사진이 담긴 가계도예요. 월드의 기록이 닿는 모든 조상이 생물 위에 세대별 줄로, 모든 자손이 아래에 있어요. 생물 옆에는 형제자매와 짝이 있어요. 카드마다 관계가 적혀 있고, 죽은 생물은 죽은 나이가 나와요. 여러 관계로 이어진 생물(사촌끼리 자식을 가진 경우)은 카드 하나에 모든 관계가 적혀 있으니, 마우스를 올려 전부 확인하세요.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	생물의 몸 상태와 그에 대한 대처법이에요.
 Fitness
 	몸 상태
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**전반적인 건강:** 가장 약한 장기의 건강이에요. 그 장기가 멈추면 죽을 가능성이 가장 커요. 포인터를 올리면 장기의 수와 평균이 나오고, 아래에는 건강을 끌어내리는 장기가 나와요. 모든 장기는 나이가 들며 닳으므로 노년의 생물은 모두 낮고, 피부가 가장 낮아요. 그것은 질병이 아니에요. [[Illness and medicine]]의 “장기”를 보세요.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**전반적인 건강:** 모든 장기의 평균에서 지금 겪는 이상 증상을 뺀 값이에요. 질병마다 최대 15%(항체가 많을수록 적게), 배고픔이나 통증처럼 최대에 이른 욕구마다 10%를 빼요. 번식욕은 세지 않아요. 아래에는 계산 내역과 가장 약한 장기가 나와요. 나머지가 아무리 튼튼해도 장기 하나가 완전히 멈추면 죽어요. 장기는 손상된 뒤에도 회복될 수 있지만, 영구적인 손상이 허락하는 데까지만이에요. 영영 잃은 부분은 다시 회복되지 않아요. 모든 장기는 나이가 들며 닳으므로 노년의 생물은 모두 낮고, 피부가 가장 낮아요. 그것은 질병이 아니에요. [[Illness and medicine]]의 “장기”를 보세요.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**체온, 맥박, 성장 단계**예요. 앞의 두 가지는 페이지가 열려 있는 동안 지난 2분을 선으로 그려요. 체온을 클릭하면 섭씨와 화씨가 바뀌어요.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**배우는 중인 단어**와 얼마나 진행되었는지예요.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	말을 어떻게 배우는 중인지예요([[Learning to talk]] 참고): 말할 수 있는 구절의 길이, 헷갈리거나 자신 없는 단어, 소리는 알지만 뜻은 모르는 단어, 평생 간직한 단어, 잊었지만 금방 되찾을 단어, 무리가 붙인 물건 이름.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**자기만의 이름**은 플레이어나 다른 생물이 가르쳐 준 이름이에요. [[Names of your own]]을 참고하세요.
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**자기만의 이름**은 플레이어나 다른 생물이 가르쳐 준 이름이에요. [[Names of your own]]을 참고하세요. 이름 옆의 **잊게 하기**를 누르면 생물이 그 이름을 바로 잊어요.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	어떤 물건이 생물에게 무슨 작용을 하는지 그 물건의 스크립트를 읽어 알려 줘요. **물건 선택**을 클릭한 다음 월드에서 물건을 클릭하거나(포인터가 지나가면 테두리가 그려져요), 손으로 집어 들거나, 개체 조사 페이지에서 종류를 클릭하세요. 물건의 그림, 음식인지 독이 있는지 약인지, 그리고 그 물건에 일어나는 일(먹기, 밀기, 당기기, 때리기, 집기, 내려놓기, 시간 경과)마다 주는 화학 물질과 그 양이 나와요. 그 아래 줄에는 그 물질이 소리를 듣거나 보거나 만진 다른 생물에게 가는 때, 또는 특정 단계에서만 나오는 경우(예: 익은 열매만)가 나와요. 각 화학 물질이 하는 일은 [[Chemicals]]에 있어요.
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**지금 이것이 필요한 생물:** 욕구를 덜어 주는 것(예: 음식은 배고픔을 덜어 줘요)이면 지금 가장 필요한 생물의 이름과 그런 생물이 몇 마리인지 나와요. 분석하던 물건이 먹히거나 치워지면 같은 종류의 다른 것으로 넘어가거나, 남은 것이 없다고 알려 줘요.
+
+# Bag of Holding
+Bag of Holding
+	무한의 가방
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	겉보다 속이 넓은 가방이에요. 물건과 알을 어디로든 가지고 다닐 수 있어요. 특별 도구 모음의 첫 번째 버튼이에요. 월드마다 가방이 따로 있어요.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**넣기:** 손으로 집은 다음 가방 창 안을 클릭하거나, 도구 모음의 가방을 오른쪽 클릭하세요. 또는 물건 위에서 오른쪽 버튼을 누른 채 창 안으로 끌어 놓으세요.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**꺼내기:** 두 번 클릭하거나 창 가장자리 밖으로 끌어내면 손에 들려요.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**가방 안에서는 시간이 멈춰요.** 음식이 썩지 않고, 알이 자라지 않아요.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**넣을 수 있는 것:** 손으로 옮길 수 있는 것은 무엇이든 돼요. 생물, 엘리베이터, 문, 탈것, 배경, 고정된 기계는 안 돼요.
+**Duplicate** makes another just like it.
+	**복제**를 누르면 똑같은 것을 하나 더 만들어요.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**쌍둥이**를 누르면 알을 복제해요. 부화한 둘은 일란성 쌍둥이예요. 유전자는 같지만 이름도 삶도 따로예요.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**형제자매**를 누르면 같은 부모의 알을 하나 더 만들고, 유전자는 새로 섞여요. 이 월드에 두 부모의 유전자가 모두 남아 있어야 해요.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**보는 방식:** 타일, 작은 타일(그림만 보여서 더 많이 들어가요), 또는 물건마다 종류와 하는 일이 나오는 목록으로 볼 수 있어요. 목록에는 알의 부모 이름도 나와요. 내 순서, 이름, 최신순, 많은 순으로 정렬하세요. 가방은 모든 월드에서 고른 방식을 그대로 지켜요.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**공간**은 모든 것이 들어갈 만큼 넓은 검은 공간이고, 물건은 저마다 놓아둔 자리에 그대로 있어요. 물건을 끌어 옮기고, 공간 자체를 끌어 둘러보고, 마우스 휠로 확대하거나 축소하세요. **모두 보기**를 누르면 전부 한눈에 보여요.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**실:** “공간”에서 물건을 클릭하면 무엇이 왜 비슷한지 볼 수 있어요. 노란 실은 같은 종류의 물건을, 초록 실은 생물에게 같은 일을 하는 물건을, 분홍 실은 부모가 같은 알을 이어요. **비슷한 점**에서 이 가운데 하나만 고를 수 있어요. **비슷한 것 모으기**를 누르면 클릭한 물건 둘레로 모이고, **되돌려 놓기**를 누르면 제자리로 돌아가요.
+**Your own order:** drag a thing onto another to put it there.
+	**내 순서:** 물건을 다른 물건 위로 끌어 놓으면 그 자리에 들어가요.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**주머니**는 아기방이나 소풍처럼 직접 이름을 붙이는 가방의 칸이에요. 물건을 고르고 **주머니에 넣기...**를 클릭하거나, 가방을 주머니별로 그룹화한 뒤 주머니 이름 위로 물건을 끌어 놓으세요. 주머니별로 그룹화해 두면 손에 든 것은 클릭한 주머니로 들어가요. 주머니 이름 옆의 **...**으로는 그 주머니를 쏟아 내거나, 보내거나, 세트로 묶거나, 이름을 바꾸거나, 옮기거나, 제거할 수 있어요. 제거한 주머니에 들어 있던 것은 가방에 남아요.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**그룹 기준**을 고르면 물건이 주머니, 종류, 또는 원래 들어 있던 애드온별로 제목 아래에 모여요. 제목을 클릭하면 접혀요.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**찾기**는 이름, 종류, 주머니, 애드온, 하는 일, 알의 부모로 물건을 찾아요. 아무것도 고르지 않았다면 쏟아 내기, 보내기, 묶기는 찾은 것에만 적용돼요.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**쏟아 내기**를 쓰면 화면 가운데나 즐겨찾는 장소 중 한 곳에 가방을 비워요. 먼저 뭔가를 고르면 그것만 쏟아 내요.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**월드로 보내기**를 쓰면 물건을 내 다른 월드의 가방으로 옮겨요. 다음에 그 월드를 열면 같은 이름의 주머니에 들어 있어요.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**세트:** 가방에 든 것을 소풍이나 아기방처럼 이름을 붙여 세트로 묶으세요. 그러면 “세트” 페이지에서 그 전부의 복제본을 몇 번이든 가방에 넣을 수 있어요.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	애드온에서 온 물건은 그 애드온도 함께 가져와요. 그 뒤에 애드온을 제거했다면, 다시 추가하기 전에는 꺼낼 수 없어요.
 
 # Achievements Kit
 Achievements Kit

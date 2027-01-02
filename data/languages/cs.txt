@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Přídavky
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Geny se nepodařilo zkopírovat.
+It needs the add-on "{1}", which isn't here any more.
+	Potřebuje doplněk „{1}“, a ten už tu není.
+It couldn't be taken out.
+	Nepodařilo se to vyndat.
+Give the pocket a name first.
+	Nejdřív dej kapse název.
+There is a pocket of that name already.
+	Kapsa s tímhle názvem už existuje.
+There is nothing in the hand to put in.
+	V ruce není nic, co by se dalo vložit.
+Creatures can't go in the bag.
+	Tvorové do vaku nesmějí.
+Lifts, doors, and vehicles can't go in the bag.
+	Výtahy, dveře a vozidla do vaku nejdou.
+Scenery and fixed machines can't go in the bag.
+	Kulisy a pevně stojící stroje do vaku nejdou.
+That can't go in the bag.
+	Tohle do vaku nejde.
+The hand is already holding something.
+	Ruka už něco drží.
+Nobody knows who its parents are.
+	Nikdo neví, kdo jsou jeho rodiče.
+There is nothing in the bag to pack.
+	Ve vaku není nic ke sbalení.
+It couldn't be sent there.
+	Nepodařilo se to tam poslat.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	odvážný: hruď vypnutá, ocas nahoře
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Jak se cítíš?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Zeptej se tvora na pocit („sleepy?“, ospalý?) a řekne ti, jak silně ho cítí.
+Tell Me Why
+	Řekni mi proč
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Zeptej se tvora, proč se tak cítí („why sad?“, tedy „proč smutný?“), a on ti řekne důvod.
+Shall We Dance?
+	Zatančíme si?
+A creature dances.
+	Tvor tancuje.
+By Request
+	Na přání
+Say "dance" to a creature, and they do.
+	Řekni tvorovi „dance“ (tancuj) a on se dá do tance.
+Strike Up the Band
+	Maestro, hudbu!
+A creature dances to music you play.
+	Tvor tancuje na hudbu, kterou hraješ.
+May I Have This Dance?
+	Smím prosit?
+Two creatures share a slow dance, hand in hand.
+	Dva tvorové spolu tančí ploužák, ruku v ruce.
+Form an Orderly Queue
+	Nepředbíhat!
+Five creatures or more in one conga.
+	Pět nebo víc tvorů v jedné conze.
+Full Dance Floor
+	Plný parket
+Five creatures or more dance together.
+	Pět nebo víc tvorů tancuje spolu.
+Not Afraid of Getting Wet
+	Nejsme z cukru
+A creature does the rain dance.
+	Tvor tančí tanec deště.
+Dance It Off
+	Vytancovat si to
+Two who had fallen out dance together until they no longer mind each other.
+	Dva rozhádaní tvorové spolu tancují, dokud si nepřestanou vadit.
+Stomping Ground
+	Až se zem třese
+A norn does the grendels' stomp.
+	Norn tancuje dupák grendelů.
+Family Footwork
+	Rodinné kroky
+A creature picks up the favourite dance of their mother or father.
+	Tvor pochytí oblíbený tanec své matky nebo otce.
+Fleet of Foot
+	Lehká noha
+A creature becomes a wonderful dancer, by dancing.
+	Z tvora se samým tancováním stane skvělý tanečník.
+Wake-Up Call
+	Budíček!
+Loud music wakes a creature who was fast asleep.
+	Hlasitá hudba vzbudí tvora, který tvrdě spal.
 Sound Advice
 	Dobrá rada
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Všechny kity
 Open every kit at least once.
 	Otevři každý kit aspoň jednou.
+Bigger on the Inside
+	Uvnitř větší než zvenku
+Have twenty things in the Bag of Holding at once.
+	Měj v Bezedném vaku dvacet věcí najednou.
+A Place for Everything
+	Všechno na svém místě
+Have things in three pockets of the Bag of Holding.
+	Měj věci ve třech kapsách Bezedného vaku.
+Common Threads
+	Společná nit
+In the Bag of Holding's Space view, click a thing with five others like it.
+	V zobrazení Prostor v Bezedném vaku klikni na věc, které se podobá pět dalších.
+Seeing Double
+	Vidím dvojmo
+Copy an egg in the Bag of Holding.
+	Zkopíruj vejce v Bezedném vaku.
+Forwarding Address
+	Nová adresa
+Send something to another world from the Bag of Holding.
+	Pošli něco z Bezedného vaku do jiného světa.
 The Lab Wakes
 	Laboratoř ožívá
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	Kompletní sada
 All three kinds of grendel alive at once.
 	Naživu jsou naráz všechny tři druhy grendelů.
+Thick as Thieves
+	Jedna ruka
+Two children play, eat, or dance together so often that they become childhood friends.
+	Dvě děti si spolu tak často hrají, jedí nebo tancují, že se z nich stanou přátelé z dětství.
+We Go Way Back
+	Staré přátelství nerezaví
+Two childhood friends grow old, and are friends still.
+	Dva přátelé z dětství zestárnou a pořád jsou přáteli.
+Childhood Sweethearts
+	Láska z pískoviště
+Two childhood friends have a baby together.
+	Dva přátelé z dětství mají spolu miminko.
 Unlikely Friends
 	Nečekaní přátelé
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Zvuky
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Rodiče nejsou v tomto světě známí.
+The genes of one of its parents are gone.
+	Geny jednoho z rodičů jsou pryč.
 only in Creatures 2
 	jen v Creatures 2
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	=
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	žádný živý tvor
+hand in hand
+	ruku v ruce
+danced when I was cross
+	tancoval, když jsem měl vztek
+danced with my mate
+	tancoval s mým partnerem
+danced with somebody else
+	tancoval s někým jiným
+a fall
+	pád
+the rain
+	déšť
+switched off
+	vypnuto
+Favourite dance: the bop.
+	Oblíbený tanec: bop.
+Favourite dance: the high kicks.
+	Oblíbený tanec: vysoké kopy.
+Favourite dance: the twirl.
+	Oblíbený tanec: pirueta.
+Favourite dance: the stomp.
+	Oblíbený tanec: dupák.
+Favourite dance: the clockwork.
+	Oblíbený tanec: hodinový strojek.
+A wonderful dancer.
+	Skvělý tanečník.
+Dances it well.
+	Tancuje ho dobře.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	nakazil se (nemoc: {1}), i když se mohl ubránit.
@@ -2495,8 +2645,6 @@ a thing
 	nějaká věc
 your hand
 	tvoje ruka
-a fall
-	pád
 a walk
 	procházka
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	vpředu nebezpečí
 hurt or afraid
 	zranění nebo strach
-switched off
-	vypnuto
 hands joined with its mate (after the kiss), out of reach
 	ruku v ruce s partnerem (po polibku), mimo dosah
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	už nemá podivnou krev
 happens once; nothing to undo
 	stane se jen jednou; není co vracet
-no living creature
-	žádný živý tvor
 felt only the jolt
 	pocítil jen otřes
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Otevřený jiným druhům
 Slowly takes to creatures of other kinds that leave them in peace.
 	Pomalu si oblíbí tvory jiných druhů, kteří ho nechají na pokoji.
+Likes to dance
+	Rád tancuje
+Likes to dance.
+	Rád tancuje.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	nějaká potřeba
+ate with me
+	jedl se mnou
+played with me
+	hrál si se mnou
 warmed up with me
 	sblížil se se mnou
 was shut in with me
@@ -4283,6 +4435,8 @@ patted me
 	pohladil mě
 slapped me
 	plácl mě
+woke me with a noise
+	vzbudil mě hlukem
 said no
 	řekl ne
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	přinesl mi něco, co zmírnilo pocit:
 eased my
 	zmírnil mi pocit:
+childhood friend
+	přítel z dětství
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	Zrušit
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Malé dlaždice
+Space
+	Mezerník
+My own order
+	Vlastní pořadí
+Name
+	Název
+Most of
+	Od nejpočetnějších
+Nothing
+	Ne
+Pocket
+	Kapsa
+Kind
+	Typ
+Add-on
+	Doplněk
+Anything
+	Cokoli
+What it does
+	Co dělá
+Parents
+	Rodiče
+Its parents aren't known here.
+	Rodiče tu nejsou známí.
+The only parent is {1}.
+	Jediný rodič je {1}.
+The parents are {1} and {2}.
+	Rodiče jsou {1} a {2}.
+Same parents
+	Stejní rodiče
+The same
+	Totéž
+Bug
+	Brouk
+Also a bug
+	Také brouk
+Critter
+	Zvířátko
+Also a critter
+	Také zvířátko
+Dispenser
+	Automat
+Also a dispenser
+	Také automat
+Drink
+	Nápoj
+Also a drink
+	Také nápoj
+Egg
+	Vejce
+Also an egg
+	Také vejce
+Also food
+	Také jídlo
+Fruit
+	Plod
+Also a fruit
+	Také plod
+Harmful bug
+	Škodlivý brouk
+Also a harmful bug
+	Také škodlivý brouk
+Harmful critter
+	Škodlivé zvířátko
+Also a harmful critter
+	Také škodlivé zvířátko
+Harmful plant
+	Škodlivá rostlina
+Also a harmful plant
+	Také škodlivá rostlina
+Implement
+	Nástroj
+Also an implement
+	Také nástroj
+Machine
+	Stroj
+Also a machine
+	Také stroj
+Also medicine
+	Také lék
+Plant
+	Rostlina
+Also a plant
+	Také rostlina
+Seed
+	Semínko
+Also a seed
+	Také semínko
+Toy
+	Hračka
+Also a toy
+	Také hračka
+The same kind
+	Stejný typ
+Also poisonous
+	Také jedovaté
+Also eases {1}
+	Také mírní: {1}
+Alike by:
+	Podobnost:
+Group by:
+	Seskupit:
+Search the bag...
+	Hledat ve vaku...
+One thing poured out.
+	Vysypána jedna věc.
+{1} things poured out.
+	{1?Vysypána|Vysypány|Vysypáno} {1} {1?věc|věci|věcí}.
+Here, in the middle of the view
+	Sem, doprostřed pohledu
+At a place of yours
+	Na oblíbené místo
+Sent. It will be in the bag in {1} when you next open that world.
+	Odesláno. Až příště otevřeš svět {1}, bude to tam ve vaku.
+You have no other world yet.
+	Zatím nemáš žádný jiný svět.
+Take out
+	Vyndat
+Pour it out
+	Vysypat
+Send it to a world
+	Poslat do světa
+Pack it as a set
+	Sbalit jako sadu
+Packed: see the Sets page. What is in the bag stays there.
+	Sbaleno: podívej se na stránku Sady. Co je ve vaku, tam zůstává.
+Rename
+	Přejmenovat
+Rename it
+	Přejmenovat
+Move up
+	Posunout výš
+Move down
+	Posunout níž
+Remove the pocket
+	Odebrat kapsu
+What is in it stays, loose in the bag
+	Co v ní je, zůstane ve vaku, jen mimo kapsy
+Something came from another world.
+	Z jiného světa dorazila věc.
+{1} things came from another world.
+	Z jiného světa {1?dorazila|dorazily|dorazilo} {1} {1?věc|věci|věcí}.
+Click in the bag to put in what the hand holds.
+	Kliknutím do vaku vložíš to, co drží ruka.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	Vak je prázdný. Vezmi do ruky objekt nebo vejce a kliknutím sem je vlož. Ve vaku se nic nekazí ani neroste.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Přetáhni věci, kam chceš. Kliknutím na věc uvidíš, co se jí podobá. Vyndáš ji dvojitým kliknutím nebo přetažením ven z okna.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Dvojitým kliknutím vezmeš věc do ruky, přetažením ji dáš ve vaku, kam chceš. Nic se tu nekazí ani neroste.
+Gather these
+	Shromáždit podobné
+Put them back
+	Vrátit na místo
+Bring the things like the chosen one round it
+	Přisune k vybrané věci všechno, co se jí podobá
+Back to where they were
+	Zpátky tam, kde byly
+Show everything
+	Zobrazit vše
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Ukáže celý obsah vaku. Přetažením prostoru se v něm rozhlédneš, kolečkem myši přiblížíš a oddálíš.
+Loose in the bag
+	Mimo kapsy
+Creatures 2 and Zeetures
+	Creatures 2 a Zeetures
+Empty. Drag things onto its name.
+	Prázdná. Přetáhni věci na její název.
+Nothing in the bag is like that.
+	Nic podobného ve vaku není.
+{1} is in the bag.
+	Ve vaku je teď: {1}.
+Twin
+	Dvojče
+Duplicate
+	Duplikovat
+A twin's egg: the same genes, but a creature of their own.
+	Vejce dvojčete: stejné geny, ale samostatný tvor.
+Another egg with the same genes: an identical twin, with their own name and life
+	Další vejce se stejnými geny: jednovaječné dvojče s vlastním jménem a životem
+Another just like it
+	Další, úplně stejná věc
+Sibling
+	Sourozenec
+A brother's or sister's egg, from the same parents.
+	Vejce sourozence, od stejných rodičů.
+Another egg of the same parents, with their genes mixed afresh
+	Další vejce stejných rodičů, s nově zamíchanými geny
+Put in a pocket...
+	Dát do kapsy...
+New pocket...
+	Nová kapsa...
+Throw away
+	Vyhodit
+A new pocket
+	Nová kapsa
+What is the pocket called?
+	Jak se má kapsa jmenovat?
+Make it
+	Vytvořit
+Throw one of these away for good?
+	Vyhodit jednu z těchto věcí nadobro?
+Throw it away for good?
+	Vyhodit nadobro?
+Throw it away
+	Vyhodit
+Keep it
+	Ponechat
+Pour out these...
+	Vysypat tyto...
+Pour out all...
+	Vysypat vše...
+Send these to a world...
+	Poslat tyto do světa...
+Send all to a world...
+	Poslat vše do světa...
+Pack these as a set...
+	Sbalit tyto jako sadu...
+Pack all as a set...
+	Sbalit vše jako sadu...
+What is the set called?
+	Jak se má sada jmenovat?
+Pack
+	Sbalit
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Zatím žádné sady. Na stránce Věci sbal pár věcí jako sadu (piknik, jesličky, hudební koutek) a celou ji vyndávej, jak často chceš.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Vyndáním sady se do vaku vloží kopie každé její věci; sada sama zůstane sbalená.
+Put a copy in the bag
+	Vložit kopii do vaku
+It's in the bag.
+	Je to ve vaku.
+Forget this set
+	Zapomenout sadu
+Forget this set for good?
+	Zapomenout tuhle sadu nadobro?
+Forget it
+	Zapomenout
+Things
+	Věci
+Sets
+	Sady
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Nové plemeno
 their name (Sapphire Norns)
 	název (Safíroví nornové)
-Make it
-	Vytvořit
 Open
 	Otevřít
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Pravidla
 Colour
 	Barva
-Egg
-	Vejce
 Voice
 	Hlas
 Description
@@ -6001,8 +6399,6 @@ Close
 	Zavřít
 About the breed
 	O plemeni
-Name
-	Název
 Made by
 	Autor
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Látka 4
 Amount 4
 	Množství 4
-Kind
-	Typ
 Part
 	Část
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	Geny: {1}, zobrazeno: {2}
 No.
 	Č.
-What it does
-	Co dělá
 In
 	U koho
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Nepodařilo se vytvořit složku pro nové plemeno.
 Advanced
 	Pokročilé
-Duplicate
-	Duplikovat
 Delete...
 	Smazat...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Kit úspěchů
 Achievements
 	Úspěchy
+Bag of Holding
+	Bezedný vak
+Bag
+	Vak
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Které události se ukazují jako oznámení na stavovém řádku.\nDeník života je zapisuje všechny tak či tak.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Zdraví:
 Health: choose a creature to see how they are
 	Zdraví: vyber tvora a uvidíš, jak se má
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Zdraví tvora {1}: nejslabší orgán je na {2} % (průměr všech orgánů {3} %)\nV bezvědomí
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Zdraví tvora {1}: nejslabší orgán je na {2} % (průměr všech orgánů {3} %)\nNěkterý orgán selhává
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Zdraví tvora {1}: nejslabší orgán je na {2} % (průměr všech orgánů {3} %)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Zdraví tvora {1}: {2} % (nejslabší orgán je na {3} %)\nV bezvědomí
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Zdraví tvora {1}: {2} % (nejslabší orgán je na {3} %)\nNěkterý orgán selhává
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Zdraví tvora {1}: {2} % (nejslabší orgán je na {3} %)
 {1}'s heartbeat: faint, about {2#} a minute
 	Tep tvora {1}: slabý, asi {2} za minutu
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Kronikářský kit: historie a statistiky světa
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Ekologický kit: místnosti světa (světlo, teplo, vzduch, půda), sledování místností a sčítání
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Bezedný vak: nos objekty a vejce, kam chceš, kopíruj je a posílej do jiných světů.\nKliknutím pravým tlačítkem do něj vložíš, co drží ruka.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Dílna plemen: vytvoř si vlastní plemeno (obrázky, genom, vejce)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Rychlost hry: jak rychle svět běží (1x je normální, až 10x).
 The world is busy and is running at about {1#}x.
 	Svět má hodně práce a běží rychlostí asi {1}x.
-Space
-	Mezerník
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Tvorové se drží za ruce
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Zaškrtnuto: tvorové na cestě někam můžou vzít jiného za ruku a přivést ho s sebou: rodiče mláďata a přátelé a partneři jeden druhého.\nPro tento svět. Viz Nápověda > Vztahy.
+Creatures dance
+	Tvorové tancují
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Zaškrtnuto: tvorové tancují na hudbu, s ostatními, z dobrých zpráv, v dešti, nebo když řekneš „dance“ (tancuj).\nPlatí pro tento svět. Viz Nápověda > Tanec.
 Creatures have quirks
 	Tvorové mají zvláštnosti
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Slova se dají zapomenout
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Slova, která tvor dlouho neslyší, blednou, pokud je po pauze neuslyší znovu nebo se na ně nevyspí;\nusazené slovo si pamatuje napořád a zapomenuté se rychle vrátí.\nZrušením zaškrtnutí nic nebledne. Viz Nápověda > Jak se učí mluvit.
+Creatures make up words of their own
+	Tvorové si vymýšlejí vlastní slova
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Dospívající nebo starší tvor, který pro nějakou věc nemá slovo, si může vymyslet vlastní a ostatní ho mohou převzít.\nNauč je správné slovo a to vymyšlené vybledne.\nNezaškrtnuto: nic si nevymýšlejí a slova, která už si vymysleli, neříkají.\nJména, která je naučíš ty, zůstanou vždycky.
 Names for new creatures
 	Jména nových tvorů
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Naučil se všechna slova najednou (Kámen dávného vědění).
 Became friends with {1}.
 	Spřátelil se s tvorem {1}.
+Became childhood friends with {1}.
+	Nový přítel z dětství: {1}.
 Came to dislike {1}.
 	Přestal mít rád tvora {1}.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	potřeba (zmírněná nebo zvýšená)
 body chemistry
 	chemie těla
-Harmful plant
-	Škodlivá rostlina
-Harmful bug
-	Škodlivý brouk
-Harmful critter
-	Škodlivé zvířátko
-Dispenser
-	Automat
 Media box
 	Přehrávač
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Komu by to teď pomohlo: {1} z {2} {2?tvora|tvorů|tvorů}.
 {1} more
 	ještě {1}
+Object
+	Objekt
+Poisonous.
+	Jedovaté.
+Very filling.
+	Hodně zasytí.
+Food.
+	Jídlo.
+A little food.
+	Trocha jídla.
+Medicine.
+	Lék.
+Eases {1}.
+	Mírní: {1}.
+Eases {1} and {2}.
+	Mírní: {1} a {2}.
 Poisonous
 	Jedovaté
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Tento tvor zemřel.
 Overall health
 	Celkové zdraví
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	Zdraví nejslabšího orgánu, toho, který tvora nejspíš zabije, když selže.\nVšechny orgány ({1}): v průměru {2} %, pod 75 % jich je {3}.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Zdravý. Nejslabší orgán, {1}, je na {2} %.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Brzdí ho nejslabší orgán, {1}: hodiny stárnutí, které se s věkem opotřebují u každého tvora. Není co léčit.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Průměr všech orgánů (celkem {1}, pod 75 % jich je {2}) minus to, co tvora trápí teď:\naž 15 % za každou nemoc (čím víc protilátek, tím míň) a 10 % za každou potřebu na maximu.\nPohlavní pud se nepočítá.
+Organs: {1#}% on average.
+	Orgány: v průměru {1} %.
+Illness takes off {1#}%.
+	Nemoci ubírají {1} %.
+Drive {1}
+	Potřeba {1}
+Needs at the full (taking off {1#}%): {2}.
+	Na maximu (ubírá {1} %): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Nejslabší orgán, {1}, selhává a je na {2} %; jestli vypoví službu úplně, tvor umře. Dbej, aby měl jídlo a klid, ať se orgán zahojí, nejvýš na {3} % (Nápověda: Nemoci a léky, Orgány).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Nejslabší orgán, {1}, je na {2} %: to jsou hodiny stárnutí, které se s věkem opotřebují u každého tvora. Není co léčit.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Opotřebení věkem: nejslabší orgán, {1}, je na {2} %. Každý orgán se s věkem opotřebuje; to není nemoc a není co léčit.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Brzdí ho nejslabší orgán, {1}, který selhává. Dbej, aby měl jídlo a klid, ať se orgán zahojí (Nápověda: Nemoci a léky, Orgány).
-Held back by their weakest organ, {1}.
-	Brzdí ho nejslabší orgán, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Nejslabší orgán, {1}, je na {2} % a škoda je trvalá: co je pryč, nedoroste. Dá se s tím žít, ale když orgán vypoví službu, tvor umře, tak dbej, aby měl jídlo a byl zdravý.
+Their weakest organ, {1}, is at {2#}%.
+	Nejslabší orgán, {1}, je na {2} %.
 Inherited trouble
 	Zděděné potíže
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	Nejslabší orgány
 All {1#} organs in the Science Kit
 	Všechny orgány ({1}) ve Vědeckém kitu
-Drive {1}
-	Potřeba {1}
 Dryness
 	Vysušení
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Udělal, co mu bylo řečeno.
 You told them "{1=}" {2} ago. {3}
 	Uslyšel od tebe „{1}“ ({2} zpátky). {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Myslí si, že „{1}“ znamená „{2}“. Řekni to slovo, když se dívá na tu správnou věc, a naučí se to.
 you told them to
 	na tvůj pokyn
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1} zpátky: spokojenost {2} %, nejvíc {3} ({4} %)\n(čára: jak byl spokojený; barva pod ní: jeho tehdy nejsilnější potřeba)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1} zpátky: spokojenost {2} %\n(čára: jak byl spokojený; barva pod ní: jeho tehdy nejsilnější potřeba)
+Forget
+	Ať zapomene
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Tvor tohle jméno hned zapomene, ale může se ho znovu naučit, když ho uslyší od ostatních.\nVymyšlené slovo se nevrátí, pokud tvor zná pro tu věc slovo ze hry.
 Learning to talk
 	Jak se učí mluvit
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Bdí, nebo spí
 Awake, asleep, or unconscious
 	Bdí, spí, nebo je v bezvědomí
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Brzdí ho nejslabší orgán: ten, který ho nejspíš zabije, když selže. Který to je, říká Kit zdraví.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Průměr všech orgánů minus to, co tvora trápí teď: každá nemoc a každá potřeba na maximu (kromě pohlavního pudu). Celý výpočet a nejslabší orgán ukazuje Kit zdraví.
 Ailment
 	Neduh
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Generace
 Generations back to the first creatures (0: no parents)
 	Generace zpět k prvním tvorům (0: bez rodičů)
-Parents
-	Rodiče
 Their mother and father
 	Jeho matka a otec
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Smazat tuhle fotku nadobro?
 Delete it
 	Smazat
-Keep it
-	Ponechat
 Egg laid
 	Snesené vejce
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Sestra
 Brother
 	Bratr
-Sibling
-	Sourozenec
 Half-sister
 	Polorodá sestra
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	Životní příběh
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	vzdálený příbuzný
 fears us
 	bojí se nás
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Obnovit pohled
 {1} and the hand (close kin)
 	{1} a ruka (blízcí příbuzní)
+{1} and the hand (distant kin)
+	{1} a ruka (vzdálení příbuzní)
 {1} and the hand
 	{1} a ruka
 {1} and {2} (close kin)
 	{1} a {2} (blízcí příbuzní)
+{1} and {2} (distant kin)
+	{1} a {2} (vzdálení příbuzní)
 has not met it
 	ještě ji nepotkal
 has not met them
 	ještě ho nepotkal
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: nedávno {2}, známost {3} %, strach {4} %
+friends since childhood
+	přátelé od dětství
+childhood friendship {1#}%
+	přátelství z dětství: {1} %
 Imprinted on it as a baby: this never fades.
 	Vtištění od miminka: tohle nikdy nevybledne.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Slovo
 What to do
 	Co dělat
-Things
-	Věci
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	Chodidlo, po tvé levici
 Foot, your right
 	Chodidlo, po tvé pravici
+
+@ Bag of Holding
+Space
+	Prostor
 
 @ Breed Builder
 Company

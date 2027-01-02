@@ -435,6 +435,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	الإضافات
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	تعذر نسخ جيناته.
+It needs the add-on "{1}", which isn't here any more.
+	يحتاج إلى الملحق «{1}»، ولم يعد موجودا هنا.
+It couldn't be taken out.
+	تعذر إخراجه.
+Give the pocket a name first.
+	أعط الجيب اسما أولا.
+There is a pocket of that name already.
+	يوجد جيب بهذا الاسم.
+There is nothing in the hand to put in.
+	ليس في اليد شيء لوضعه.
+Creatures can't go in the bag.
+	لا يمكن وضع المخلوقات في الجراب.
+Lifts, doors, and vehicles can't go in the bag.
+	لا يمكن وضع المصاعد والأبواب والمركبات في الجراب.
+Scenery and fixed machines can't go in the bag.
+	لا يمكن وضع المناظر والآلات الثابتة في الجراب.
+That can't go in the bag.
+	لا يمكن وضع هذا في الجراب.
+The hand is already holding something.
+	اليد تمسك شيئا بالفعل.
+Nobody knows who its parents are.
+	لا أحد يعرف من والداه.
+There is nothing in the bag to pack.
+	ليس في الجراب شيء لحزمه.
+It couldn't be sent there.
+	تعذر إرساله إلى هناك.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	جريء: صدر بارز وذيل مرفوع
@@ -1372,6 +1402,58 @@ How Do You Feel?
 	كيف تشعر؟
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	سؤال مخلوق عن شعور («sleepy?» أي: نعسان؟) فيخبرك بمدى قوته.
+Tell Me Why
+	قل لي لماذا
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	سؤال مخلوق عن سبب شعوره («why sad?»، أي «لماذا أنت حزين؟») وهو يعرف السبب.
+Shall We Dance?
+	هل نرقص؟
+A creature dances.
+	مخلوق يرقص.
+By Request
+	بناء على الطلب
+Say "dance" to a creature, and they do.
+	قول «dance» (ارقص) لمخلوق، فيرقص.
+Strike Up the Band
+	اعزف يا مايسترو
+A creature dances to music you play.
+	مخلوق يرقص على موسيقى تعزفها أنت.
+May I Have This Dance?
+	هل تسمح لي بهذه الرقصة؟
+Two creatures share a slow dance, hand in hand.
+	مخلوقان يرقصان معا الرقصة الهادئة، يدا بيد.
+Form an Orderly Queue
+	بالدور من فضلكم
+Five creatures or more in one conga.
+	خمسة مخلوقات أو أكثر في كونغا واحدة.
+Full Dance Floor
+	لا موطئ لقدم
+Five creatures or more dance together.
+	خمسة مخلوقات أو أكثر ترقص معا.
+Not Afraid of Getting Wet
+	المبلل لا يخاف المطر
+A creature does the rain dance.
+	مخلوق يرقص رقصة المطر.
+Dance It Off
+	الصلح خير
+Two who had fallen out dance together until they no longer mind each other.
+	متخاصمان يرقصان معا حتى يزول ما بينهما من نفور.
+Stomping Ground
+	الأرض تهتز
+A norn does the grendels' stomp.
+	نورن يرقص دبدبة الغريندل.
+Family Footwork
+	ابن الوز عوام
+A creature picks up the favourite dance of their mother or father.
+	مخلوق يتعلم الرقصة المفضلة لدى أمه أو أبيه.
+Fleet of Foot
+	خفيف القدمين
+A creature becomes a wonderful dancer, by dancing.
+	مخلوق يصير راقصا رائعا من كثرة الرقص.
+Wake-Up Call
+	جرس الاستيقاظ
+Loud music wakes a creature who was fast asleep.
+	موسيقى صاخبة توقظ مخلوقا غارقا في النوم.
 Sound Advice
 	نصيحة في محلها
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1506,6 +1588,26 @@ Every Kit
 	كل الحقائب
 Open every kit at least once.
 	فتح كل حقيبة مرة على الأقل.
+Bigger on the Inside
+	أوسع من الداخل
+Have twenty things in the Bag of Holding at once.
+	جمع عشرين غرضا في الجراب العجيب في وقت واحد.
+A Place for Everything
+	كل شيء في مكانه
+Have things in three pockets of the Bag of Holding.
+	وضع أغراض في ثلاثة من جيوب الجراب العجيب.
+Common Threads
+	خيط يجمعنا
+In the Bag of Holding's Space view, click a thing with five others like it.
+	النقر في عرض «الفضاء» في الجراب العجيب على غرض له خمسة أغراض أخرى تشبهه.
+Seeing Double
+	رؤية مزدوجة
+Copy an egg in the Bag of Holding.
+	نسخ بيضة في الجراب العجيب.
+Forwarding Address
+	العنوان الجديد
+Send something to another world from the Bag of Holding.
+	إرسال شيء إلى عالم آخر من الجراب العجيب.
 The Lab Wakes
 	المختبر يصحو
 Unlock the Cryolab.
@@ -1686,6 +1788,18 @@ The Full Set
 	الطقم الكامل
 All three kinds of grendel alive at once.
 	أنواع الغريندل الثلاثة كلها حية في وقت واحد.
+Thick as Thieves
+	لا يفترقان
+Two children play, eat, or dance together so often that they become childhood friends.
+	طفلان يكثران من اللعب أو الأكل أو الرقص معا حتى يصيرا صديقي طفولة.
+We Go Way Back
+	عشرة عمر
+Two childhood friends grow old, and are friends still.
+	صديقا طفولة يبلغان الشيخوخة وما زالا صديقين.
+Childhood Sweethearts
+	حب الطفولة
+Two childhood friends have a baby together.
+	صديقا طفولة ينجبان رضيعا معا.
 Unlikely Friends
 	أصدقاء غير متوقعين
 A grendel and a norn become friends.
@@ -2258,6 +2372,10 @@ Sounds
 	الأصوات
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	والداه غير معروفين في هذا العالم.
+The genes of one of its parents are gone.
+	جينات أحد والديه لم تعد موجودة.
 only in Creatures 2
 	في Creatures 2 فقط
 they are not alive
@@ -2467,6 +2585,38 @@ nnngh!
 then hit {1}
 	ثم اضرب {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	لا مخلوق حي
+hand in hand
+	يدا بيد
+danced when I was cross
+	رقص وأنا غاضب
+danced with my mate
+	رقص مع شريكي
+danced with somebody else
+	رقص مع غيري
+a fall
+	سقطة
+the rain
+	المطر
+switched off
+	معطل
+Favourite dance: the bop.
+	الرقصة المفضلة: التمايل.
+Favourite dance: the high kicks.
+	الرقصة المفضلة: الركلات العالية.
+Favourite dance: the twirl.
+	الرقصة المفضلة: الدوران.
+Favourite dance: the stomp.
+	الرقصة المفضلة: الدبدبة.
+Favourite dance: the clockwork.
+	الرقصة المفضلة: رقصة الزنبرك.
+A wonderful dancer.
+	راقص رائع.
+Dances it well.
+	يجيد رقصها.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	أصيب بعلة ({1}) كان يمكنه مقاومتها.
@@ -2496,8 +2646,6 @@ a thing
 	شيء ما
 your hand
 	يدك
-a fall
-	سقطة
 a walk
 	نزهة
 a new place
@@ -2790,8 +2938,6 @@ danger ahead
 	خطر أمامه
 hurt or afraid
 	متألم أو خائف
-switched off
-	معطل
 hands joined with its mate (after the kiss), out of reach
 	يدا بيد مع شريكه (بعد القبلة)، بعيد عن المتناول
 hands joined with its mate (after the kiss)
@@ -3564,8 +3710,6 @@ no longer has strange blood
 	لم يعد دمه غريبا
 happens once; nothing to undo
 	يحدث مرة واحدة، ولا شيء للتراجع عنه
-no living creature
-	لا مخلوق حي
 felt only the jolt
 	لم يشعر إلا بالهزة
 is alive
@@ -3758,6 +3902,10 @@ Open to other kinds
 	منفتح على الأنواع الأخرى
 Slowly takes to creatures of other kinds that leave them in peace.
 	يألف ببطء مخلوقات الأنواع الأخرى التي تدعه وشأنه.
+Likes to dance
+	يحب الرقص
+Likes to dance.
+	يحب الرقص.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4270,6 +4418,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	حاجة
+ate with me
+	أكل معي
+played with me
+	لعب معي
 warmed up with me
 	صار ودودا معي
 was shut in with me
@@ -4284,6 +4436,8 @@ patted me
 	ربت علي
 slapped me
 	صفعني
+woke me with a noise
+	أيقظني بضجيج
 said no
 	قال لا
 said yes
@@ -4294,6 +4448,8 @@ brought me something that eased my
 	جلب لي شيئا خفف عني
 eased my
 	خفف عني
+childhood friend
+	صديق طفولة
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4839,6 +4995,252 @@ Uninstall it
 Cancel
 	إلغاء
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	مربعات صغيرة
+Space
+	المسافة
+My own order
+	ترتيبي الخاص
+Name
+	الاسم
+Most of
+	الأكثر عددا
+Nothing
+	بلا
+Pocket
+	الجيب
+Kind
+	النوع
+Add-on
+	الملحق
+Anything
+	أي شيء
+What it does
+	ما يفعله
+Parents
+	الوالدان
+Its parents aren't known here.
+	والداه غير معروفين هنا.
+The only parent is {1}.
+	الوالد الوحيد: {1}.
+The parents are {1} and {2}.
+	الوالدان: {1} و{2}.
+Same parents
+	الوالدان نفسهما
+The same
+	مثله تماما
+Bug
+	حشرة
+Also a bug
+	حشرة أيضا
+Critter
+	حيوان
+Also a critter
+	حيوان أيضا
+Dispenser
+	موزع
+Also a dispenser
+	موزع أيضا
+Drink
+	شراب
+Also a drink
+	شراب أيضا
+Egg
+	البيضة
+Also an egg
+	بيضة أيضا
+Also food
+	طعام أيضا
+Fruit
+	ثمرة
+Also a fruit
+	ثمرة أيضا
+Harmful bug
+	حشرة ضارة
+Also a harmful bug
+	حشرة ضارة أيضا
+Harmful critter
+	حيوان ضار
+Also a harmful critter
+	حيوان ضار أيضا
+Harmful plant
+	نبتة ضارة
+Also a harmful plant
+	نبتة ضارة أيضا
+Implement
+	أداة
+Also an implement
+	أداة أيضا
+Machine
+	آلة
+Also a machine
+	آلة أيضا
+Also medicine
+	دواء أيضا
+Plant
+	نبتة
+Also a plant
+	نبتة أيضا
+Seed
+	بذرة
+Also a seed
+	بذرة أيضا
+Toy
+	لعبة
+Also a toy
+	لعبة أيضا
+The same kind
+	النوع نفسه
+Also poisonous
+	سام أيضا
+Also eases {1}
+	يخفف أيضا: {1}
+Alike by:
+	التشابه:
+Group by:
+	التجميع:
+Search the bag...
+	بحث في الجراب...
+One thing poured out.
+	أفرغ غرض واحد.
+{1} things poured out.
+	عدد ما أفرغ: {1}.
+Here, in the middle of the view
+	هنا، في وسط العرض
+At a place of yours
+	في أحد أماكنك
+Sent. It will be in the bag in {1} when you next open that world.
+	تم الإرسال. سيكون في جراب العالم {1} حين تفتحه في المرة القادمة.
+You have no other world yet.
+	ليس لديك عالم آخر بعد.
+Take out
+	إخراج
+Pour it out
+	إفراغه
+Send it to a world
+	إرساله إلى عالم
+Pack it as a set
+	حزمه في طقم
+Packed: see the Sets page. What is in the bag stays there.
+	تم الحزم: انظر صفحة الأطقم. ما في الجراب يبقى فيه.
+Rename
+	إعادة تسمية
+Rename it
+	إعادة تسميته
+Move up
+	نقل إلى أعلى
+Move down
+	نقل إلى أسفل
+Remove the pocket
+	إزالة الجيب
+What is in it stays, loose in the bag
+	ما فيه يبقى في الجراب خارج الجيوب
+Something came from another world.
+	وصل شيء من عالم آخر.
+{1} things came from another world.
+	عدد ما وصل من عالم آخر: {1}.
+Click in the bag to put in what the hand holds.
+	انقر داخل الجراب لوضع ما تمسكه اليد.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	الجراب فارغ. التقط غرضا أو بيضة باليد، ثم انقر هنا لوضعها فيه. لا شيء يفسد أو ينمو في الجراب.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	اسحب الأغراض إلى حيث تريد. انقر على أحدها لترى ما يشبهه. ولإخراجه، انقر عليه نقرا مزدوجا أو اسحبه خارج النافذة.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	انقر نقرا مزدوجا على غرض لأخذه في اليد، أو اسحبه إلى حيث تريد في الجراب. لا شيء يفسد أو ينمو هنا.
+Gather these
+	جمع هذه
+Put them back
+	إعادتها
+Bring the things like the chosen one round it
+	يجمع ما يشبه الغرض المختار من حوله
+Back to where they were
+	إعادتها إلى حيث كانت
+Show everything
+	إظهار كل شيء
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	يظهر الجراب كله في العرض. اسحب الفضاء للتجول فيه، وعجلة الفأرة للتكبير والتصغير.
+Loose in the bag
+	خارج الجيوب
+Creatures 2 and Zeetures
+	Creatures 2 وZeetures
+Empty. Drag things onto its name.
+	فارغ. اسحب الأغراض إلى اسمه.
+Nothing in the bag is like that.
+	لا شيء كهذا في الجراب.
+{1} is in the bag.
+	في الجراب: {1}.
+Twin
+	توأم
+Duplicate
+	تكرار
+A twin's egg: the same genes, but a creature of their own.
+	بيضة توأم: الجينات نفسها، لكنه مخلوق مستقل.
+Another egg with the same genes: an identical twin, with their own name and life
+	بيضة أخرى بالجينات نفسها: توأم متطابق، له اسمه وحياته
+Another just like it
+	واحد آخر مثله تماما
+Sibling
+	شقيق
+A brother's or sister's egg, from the same parents.
+	بيضة شقيق، من الوالدين نفسيهما.
+Another egg of the same parents, with their genes mixed afresh
+	بيضة أخرى من الوالدين نفسيهما، بخلط جديد لجيناتهما
+Put in a pocket...
+	وضع في جيب...
+New pocket...
+	جيب جديد...
+Throw away
+	رمي
+A new pocket
+	جيب جديد
+What is the pocket called?
+	ما اسم الجيب؟
+Make it
+	إنشاء
+Throw one of these away for good?
+	رمي واحد من هذه نهائيا؟
+Throw it away for good?
+	رميه نهائيا؟
+Throw it away
+	رميه
+Keep it
+	إبقاء
+Pour out these...
+	إفراغ هذه...
+Pour out all...
+	إفراغ الكل...
+Send these to a world...
+	إرسال هذه إلى عالم...
+Send all to a world...
+	إرسال الكل إلى عالم...
+Pack these as a set...
+	حزم هذه في طقم...
+Pack all as a set...
+	حزم الكل في طقم...
+What is the set called?
+	ما اسم الطقم؟
+Pack
+	حزم
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	لا أطقم بعد. احزم بعض الأغراض في طقم من صفحة الأغراض (نزهة، أو غرفة رضع، أو ركن موسيقى)، وأخرج الطقم كله كلما شئت.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	إخراج الطقم يضع نسخة من كل غرض فيه في الجراب، ويبقى الطقم محزوما.
+Put a copy in the bag
+	وضع نسخة في الجراب
+It's in the bag.
+	صار في الجراب.
+Forget this set
+	حذف هذا الطقم
+Forget this set for good?
+	حذف هذا الطقم نهائيا؟
+Forget it
+	حذفه
+Things
+	الأغراض
+Sets
+	الأطقم
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5002,8 +5404,6 @@ New breed
 	سلالة جديدة
 their name (Sapphire Norns)
 	اسمها (نورن الياقوت)
-Make it
-	إنشاء
 Open
 	فتح
 Projects are kept in {1=}
@@ -5310,8 +5710,6 @@ Rules
 	القواعد
 Colour
 	اللون
-Egg
-	البيضة
 Voice
 	الصوت
 Description
@@ -6002,8 +6400,6 @@ Close
 	إغلاق
 About the breed
 	عن السلالة
-Name
-	الاسم
 Made by
 	الصانع
 you, as you would like to be known
@@ -6910,8 +7306,6 @@ Chemical 4
 	المادة 4
 Amount 4
 	الكمية 4
-Kind
-	النوع
 Part
 	الجزء
 Breed
@@ -6972,8 +7366,6 @@ Only those changed
 	عدد الجينات: {1}، المعروض: {2}
 No.
 	لا.
-What it does
-	ما يفعله
 In
 	في
 Changed by
@@ -7808,8 +8200,6 @@ Couldn't make a folder for the new breed.
 	تعذر إنشاء مجلد للسلالة الجديدة.
 Advanced
 	متقدم
-Duplicate
-	تكرار
 Delete...
 	حذف...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9110,6 +9500,10 @@ Achievements Kit
 	حقيبة الإنجازات
 Achievements
 	الإنجازات
+Bag of Holding
+	الجراب العجيب
+Bag
+	الجراب
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	أي الأحداث تظهر كإشعارات على شريط الحالة.\nسجل الحياة يسجلها كلها في كل حال.
 Births
@@ -9284,12 +9678,12 @@ Health:
 	الصحة:
 Health: choose a creature to see how they are
 	الصحة: اختر مخلوقا لمعرفة حاله
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	صحة {1}: أضعف عضو عند {2}% (متوسط كل الأعضاء {3}%)\nفاقد الوعي
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	صحة {1}: أضعف عضو عند {2}% (متوسط كل الأعضاء {3}%)\nأحد الأعضاء يتعطل
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	صحة {1}: أضعف عضو عند {2}% (متوسط كل الأعضاء {3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	صحة {1}: {2}% (أضعف عضو عند {3}%)\nفاقد الوعي
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	صحة {1}: {2}% (أضعف عضو عند {3}%)\nأحد الأعضاء يتعطل
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	صحة {1}: {2}% (أضعف عضو عند {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	نبض قلب {1}: ضعيف، نحو {2} في الدقيقة
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9638,6 +10032,8 @@ Chronicles Kit: the world's history and statistics
 	حقيبة الوقائع: سجل العالم وإحصاءاته
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	حقيبة البيئة: غرف العالم (الضوء والدفء والهواء والتربة)، ومراقبة الغرف، والتعداد
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	الجراب العجيب: احمل الأغراض والبيض إلى أي مكان، وانسخها، وأرسلها إلى عوالم أخرى.\nانقر عليه بالزر الأيمن لوضع ما تمسكه اليد.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	ورشة السلالات: اصنع سلالتك الخاصة (الصور والجينوم والبيضة)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9678,8 +10074,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	سرعة اللعبة: مدى سرعة سير العالم (1x عادية، وحتى 10x).
 The world is busy and is running at about {1#}x.
 	العالم مزدحم بالعمل ويسير بنحو {1}x.
-Space
-	المسافة
 Tab
 	=
 Insert
@@ -9912,6 +10306,10 @@ Creatures hold hands
 	المخلوقات تمسك الأيدي
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	عند التحديد: قد يمسك المخلوق المتجه إلى مكان ما بيد آخر ويأخذه معه: الوالدان مع صغارهما، والأصدقاء والشركاء بعضهم مع بعض.\nيخص هذا العالم. انظر المساعدة > العلاقات.
+Creatures dance
+	المخلوقات ترقص
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	عند التحديد: ترقص المخلوقات على الموسيقى، ومع غيرها، وعند الأخبار السارة، وتحت المطر، أو حين تقول «dance» (ارقص).\nيخص هذا العالم. انظر المساعدة > الرقص.
 Creatures have quirks
 	للمخلوقات خصال
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10052,6 +10450,10 @@ Words can be forgotten
 	يمكن نسيان الكلمات
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	الكلمات التي لا تسمع لفترة تبهت، ما لم تسمع مجددا بعد توقف أو ينم عليها؛\nالكلمة الراسخة تبقى مدى العمر، والمنسية تعود بسرعة.\nألغ التحديد فلا يبهت شيء. انظر المساعدة > تعلم الكلام.
+Creatures make up words of their own
+	المخلوقات تخترع كلمات من عندها
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	المخلوقات التي تجاوزت الطفولة قد تخترع كلمة لشيء لا تعرف له كلمة، فتأخذها عنها المخلوقات الأخرى.\nعلمها الكلمة الصحيحة للشيء، فتبهت الكلمة المخترعة.\nبدون تحديد: لا تخترع أي كلمة، ولا تنطق بما لديها من كلمات مخترعة.\nأما الأسماء التي علمتها لها بنفسك فتبقى دائما.
 Names for new creatures
 	أسماء المخلوقات الجديدة
 Norn 0005 (as before)
@@ -10344,6 +10746,8 @@ Learned every word at once (the Stone of Knowledge).
 	تعلم كل الكلمات دفعة واحدة (حجر المعرفة).
 Became friends with {1}.
 	صار صديقا مع {1}.
+Became childhood friends with {1}.
+	صار صديق طفولة مع {1}.
 Came to dislike {1}.
 	صار يكره {1}.
 Came to fear {1}.
@@ -10962,14 +11366,6 @@ a need (eased or raised)
 	حاجة (تخفف أو تزيد)
 body chemistry
 	كيمياء الجسم
-Harmful plant
-	نبتة ضارة
-Harmful bug
-	حشرة ضارة
-Harmful critter
-	حيوان ضار
-Dispenser
-	موزع
 Media box
 	صندوق الوسائط
 Something
@@ -11000,6 +11396,22 @@ It would help {1#} of the {2#} creatures now.
 	سيفيد الآن {1} من {2} من المخلوقات.
 {1} more
 	و{1} أيضا
+Object
+	غرض
+Poisonous.
+	سام.
+Very filling.
+	مشبع جدا.
+Food.
+	طعام.
+A little food.
+	قليل من الطعام.
+Medicine.
+	دواء.
+Eases {1}.
+	يخفف: {1}.
+Eases {1} and {2}.
+	يخفف: {1} و{2}.
 Poisonous
 	سام
 Very filling
@@ -11468,18 +11880,26 @@ This creature has died.
 	مات هذا المخلوق.
 Overall health
 	الصحة العامة
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	صحة أضعف أعضائه، وهو الأرجح أن يقتله إن تعطل.\nمتوسط كل الأعضاء ({1}): {2}%، وعدد ما دون 75%: {3}.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	سليم. أضعف أعضائه، {1}، عند {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	يعيقه أضعف أعضائه، {1}: ساعة الشيخوخة التي تبلى مع العمر عند كل مخلوق. لا شيء يعالج.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	متوسط كل أعضائه ({1}، ومنها دون 75%: {2})، مطروحا منه ما يعانيه الآن:\nحتى 15% لكل مرض، وتقل كلما زادت أجسامه المضادة، و10% لكل حاجة بلغت أقصاها.\nدافع التزاوج لا يحسب.
+Organs: {1#}% on average.
+	الأعضاء: {1}% في المتوسط.
+Illness takes off {1#}%.
+	المرض ينقصها {1}%.
+Drive {1}
+	الحاجة {1}
+Needs at the full (taking off {1#}%): {2}.
+	حاجات بلغت أقصاها: {2} (تنقصها {1}%).
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	أضعف أعضائه، {1}، يتعطل، وهو عند {2}%. وإن توقف مات المخلوق. حافظ على شبعه وهدوئه ليتعافى العضو، حتى {3}% على الأكثر (المساعدة: المرض والدواء، الأعضاء).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	أضعف أعضائه، {1}، عند {2}%: ساعة الشيخوخة التي تبلى مع العمر عند كل مخلوق. لا شيء يعالج.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	أنهكه العمر: أضعف أعضائه، {1}، عند {2}%. كل عضو يبلى مع العمر؛ ليس هذا مرضا، ولا شيء يعالج.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	يعيقه أضعف أعضائه، {1}، وهو يتعطل. حافظ على شبعه وهدوئه ليتعافى العضو (المساعدة: المرض والدواء، الأعضاء).
-Held back by their weakest organ, {1}.
-	يعيقه أضعف أعضائه، {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	أضعف أعضائه، {1}، عند {2}%، والضرر دائم: لن يعود كما كان. يمكن للمخلوق أن يعيش به، لكن إن توقف العضو مات، فحافظ على شبعه وصحته.
+Their weakest organ, {1}, is at {2#}%.
+	أضعف أعضائه، {1}، عند {2}%.
 Inherited trouble
 	مشكلات موروثة
 Breeding and eggs
@@ -11530,8 +11950,6 @@ Weakest organs
 	أضعف الأعضاء
 All {1#} organs in the Science Kit
 	كل الأعضاء ({1}) في حقيبة العلوم
-Drive {1}
-	الحاجة {1}
 Dryness
 	الجفاف
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12128,6 +12546,8 @@ They did as they were told.
 	فعل ما طلب منه.
 You told them "{1=}" {2} ago. {3}
 	قلت له «{1}» منذ {2}. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	يفهم «{1}» بمعنى «{2}». قلها وهو ينظر إلى الشيء الصحيح، فيتعلم.
 you told them to
 	طلبت منه ذلك
 following the scent of {1}
@@ -12450,6 +12870,10 @@ Not enough time has passed to show their mood.
 	منذ {1}: الرضا {2}%، وأكثر الحاجات {3} ({4}%)\n(الخط: مدى رضاه؛ واللون أسفله: أقوى حاجة وقتها)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	منذ {1}: الرضا {2}%\n(الخط: مدى رضاه؛ واللون أسفله: أقوى حاجة وقتها)
+Forget
+	جعله ينساه
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	ينسى المخلوق هذا الاسم فورا. وقد يتعلمه من جديد من مخلوقات أخرى تقوله،\nإلا إذا كان اسما مخترعا وكان المخلوق يعرف الكلمة المعتمدة في اللعبة لهذا الشيء.
 Learning to talk
 	تعلم الكلام
 "{1}" (takes it for {2})
@@ -12576,8 +13000,8 @@ Awake or asleep
 	مستيقظ أو نائم
 Awake, asleep, or unconscious
 	مستيقظ أو نائم أو فاقد الوعي
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	يعيقه أضعف أعضائه: الأرجح أن يقتله إن تعطل. حقيبة الصحة تذكر أي عضو هو.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	متوسط كل أعضائه، مطروحا منه ما يعانيه الآن: كل مرض، وكل حاجة بلغت أقصاها (ما عدا دافع التزاوج). حقيبة الصحة تعرض الحساب وأضعف أعضائه.
 Ailment
 	العلة
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12600,8 +13024,6 @@ Generation
 	الجيل
 Generations back to the first creatures (0: no parents)
 	الأجيال منذ أول المخلوقات (0: بلا والدين)
-Parents
-	الوالدان
 Their mother and father
 	الأم والأب
 Children
@@ -12772,8 +13194,6 @@ Delete this photo for good?
 	حذف هذه الصورة نهائيا؟
 Delete it
 	حذف
-Keep it
-	إبقاء
 Egg laid
 	وضع بيضة
 Unconscious
@@ -12928,8 +13348,6 @@ Sister
 	أخت
 Brother
 	أخ
-Sibling
-	شقيق
 Half-sister
 	أخت غير شقيقة
 Half-brother
@@ -13152,6 +13570,8 @@ Life Story
 	قصة الحياة
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	قرابة بعيدة
 fears us
 	يخافنا
 nothing yet
@@ -13188,16 +13608,24 @@ Reset view
 	إعادة ضبط العرض
 {1} and the hand (close kin)
 	{1} واليد (قرابة وثيقة)
+{1} and the hand (distant kin)
+	{1} واليد (قرابة بعيدة)
 {1} and the hand
 	{1} واليد
 {1} and {2} (close kin)
 	{1} و{2} (قرابة وثيقة)
+{1} and {2} (distant kin)
+	{1} و{2} (قرابة بعيدة)
 has not met it
 	لم يلتق به
 has not met them
 	لم يلتق بهم
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: مؤخرا {2}، الألفة {3}%، الخوف {4}%
+friends since childhood
+	صديقان منذ الطفولة
+childhood friendship {1#}%
+	صداقة الطفولة {1}%
 Imprinted on it as a baby: this never fades.
 	تطبع به وهو رضيع: لا يزول هذا أبدا.
 The hand is you: how you feel about {1} is up to you.
@@ -13532,8 +13960,6 @@ Word
 	الكلمة
 What to do
 	ما يفعله
-Things
-	الأغراض
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14868,6 +15294,10 @@ Foot, your left
 	القدم، يسارك
 Foot, your right
 	القدم، يمينك
+
+@ Bag of Holding
+Space
+	الفضاء
 
 @ Breed Builder
 Life

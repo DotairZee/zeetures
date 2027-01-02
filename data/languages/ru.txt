@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Дополнения
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Гены не удалось скопировать.
+It needs the add-on "{1}", which isn't here any more.
+	Нужен аддон «{1}», а его здесь больше нет.
+It couldn't be taken out.
+	Достать не удалось.
+Give the pocket a name first.
+	Сначала дайте карману название.
+There is a pocket of that name already.
+	Карман с таким названием уже есть.
+There is nothing in the hand to put in.
+	В руке нет ничего, что можно положить.
+Creatures can't go in the bag.
+	Существ в сумку класть нельзя.
+Lifts, doors, and vehicles can't go in the bag.
+	Лифты, двери и транспорт в сумку не положить.
+Scenery and fixed machines can't go in the bag.
+	Декорации и закреплённые машины в сумку не положить.
+That can't go in the bag.
+	Это в сумку не положить.
+The hand is already holding something.
+	В руке уже что-то есть.
+Nobody knows who its parents are.
+	Неизвестно, кто родители этого яйца.
+There is nothing in the bag to pack.
+	В сумке нечего упаковывать.
+It couldn't be sent there.
+	Отправить туда не удалось.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	смелость: грудь вперёд, хвост трубой
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Как самочувствие?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Спросите существо о чувстве («sleepy?», то есть «хочешь спать?»), и оно скажет, насколько сильно это чувствует.
+Tell Me Why
+	Скажи мне, почему
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Спросите существо, почему оно так себя чувствует («why sad?», то есть «почему грустно?»), и оно назовёт причину.
+Shall We Dance?
+	Потанцуем?
+A creature dances.
+	Существо танцует.
+By Request
+	По заявкам
+Say "dance" to a creature, and they do.
+	Скажите существу «dance» (танцуй), и оно станцует.
+Strike Up the Band
+	Маэстро, музыку!
+A creature dances to music you play.
+	Существо танцует под вашу музыку.
+May I Have This Dance?
+	Разрешите пригласить?
+Two creatures share a slow dance, hand in hand.
+	Двое танцуют медленный танец, рука в руке.
+Form an Orderly Queue
+	Соблюдайте очередь
+Five creatures or more in one conga.
+	Пять существ или больше в одной конге.
+Full Dance Floor
+	На танцполе тесно
+Five creatures or more dance together.
+	Пять существ или больше танцуют вместе.
+Not Afraid of Getting Wet
+	Не сахарные, не растаем
+A creature does the rain dance.
+	Существо исполняет танец дождя.
+Dance It Off
+	Мир, дружба, танцы
+Two who had fallen out dance together until they no longer mind each other.
+	Двое поссорившихся танцуют вместе, пока не перестанут злиться друг на друга.
+Stomping Ground
+	Аж земля дрожит
+A norn does the grendels' stomp.
+	Норн танцует топотуху гренделей.
+Family Footwork
+	Семейные па
+A creature picks up the favourite dance of their mother or father.
+	Существо перенимает любимый танец матери или отца.
+Fleet of Foot
+	Лёгкие ноги
+A creature becomes a wonderful dancer, by dancing.
+	Существо столько танцует, что становится прекрасным танцором.
+Wake-Up Call
+	Подъём!
+Loud music wakes a creature who was fast asleep.
+	Громкая музыка будит крепко спящее существо.
 Sound Advice
 	Дельный совет
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Все наборы
 Open every kit at least once.
 	Откройте каждый набор хотя бы раз.
+Bigger on the Inside
+	Внутри больше, чем снаружи
+Have twenty things in the Bag of Holding at once.
+	Держите в Сумке хранения двадцать предметов сразу.
+A Place for Everything
+	Всему своё место
+Have things in three pockets of the Bag of Holding.
+	Держите предметы в трёх карманах Сумки хранения.
+Common Threads
+	Связующие нити
+In the Bag of Holding's Space view, click a thing with five others like it.
+	В режиме «Простор» Сумки хранения щёлкните по предмету, на который похожи ещё пять.
+Seeing Double
+	В глазах двоится
+Copy an egg in the Bag of Holding.
+	Скопируйте яйцо в Сумке хранения.
+Forwarding Address
+	Новый адрес
+Send something to another world from the Bag of Holding.
+	Отправьте что-нибудь из Сумки хранения в другой мир.
 The Lab Wakes
 	Лаборатория просыпается
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	Полный комплект
 All three kinds of grendel alive at once.
 	Все три вида гренделей живы одновременно.
+Thick as Thieves
+	Не разлей вода
+Two children play, eat, or dance together so often that they become childhood friends.
+	Двое детей так часто играют, едят или танцуют вместе, что становятся друзьями детства.
+We Go Way Back
+	Старая дружба не ржавеет
+Two childhood friends grow old, and are friends still.
+	Двое друзей детства состарились, а дружат до сих пор.
+Childhood Sweethearts
+	Любовь со школьной скамьи
+Two childhood friends have a baby together.
+	У двух друзей детства рождается общий малыш.
 Unlikely Friends
 	Странная дружба
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Звуки
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Родители в этом мире неизвестны.
+The genes of one of its parents are gone.
+	Гены одного из родителей утрачены.
 only in Creatures 2
 	только в Creatures 2
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	потом ударить {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	нет такого живого существа
+hand in hand
+	рука в руке
+danced when I was cross
+	танцевали, когда меня брала злость
+danced with my mate
+	танцевали с моим партнёром
+danced with somebody else
+	танцевали с кем-то другим
+a fall
+	падение
+the rain
+	дождь
+switched off
+	выключено
+Favourite dance: the bop.
+	Любимый танец: боп.
+Favourite dance: the high kicks.
+	Любимый танец: высокие махи.
+Favourite dance: the twirl.
+	Любимый танец: вертушка.
+Favourite dance: the stomp.
+	Любимый танец: топотуха.
+Favourite dance: the clockwork.
+	Любимый танец: механический танец.
+A wonderful dancer.
+	Танцует прекрасно.
+Dances it well.
+	Танцует его хорошо.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	подхватило болезнь ({1}), хотя могло бы отбиться.
@@ -2495,8 +2645,6 @@ a thing
 	предмет
 your hand
 	ваша рука
-a fall
-	падение
 a walk
 	прогулка
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	впереди опасность
 hurt or afraid
 	боль или страх
-switched off
-	выключено
 hands joined with its mate (after the kiss), out of reach
 	за руку с партнёром (после поцелуя), не дотянуться
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	странной крови больше нет
 happens once; nothing to undo
 	случается один раз; отменять нечего
-no living creature
-	нет такого живого существа
 felt only the jolt
 	ощутило только встряску
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Принимает другие виды
 Slowly takes to creatures of other kinds that leave them in peace.
 	Понемногу привыкает к существам других видов, если те его не трогают.
+Likes to dance
+	Любит танцевать
+Likes to dance.
+	Любит танцевать.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	потребность
+ate with me
+	ели со мной
+played with me
+	играли со мной
 warmed up with me
 	потеплели ко мне
 was shut in with me
@@ -4283,6 +4435,8 @@ patted me
 	погладили меня
 slapped me
 	шлёпнули меня
+woke me with a noise
+	разбудили меня шумом
 said no
 	сказали «нет»
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	принесли мне то, что облегчает:
 eased my
 	мне стало легче:
+childhood friend
+	друг детства
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	Отмена
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Мелкие плитки
+Space
+	Пробел
+My own order
+	Свой
+Name
+	Название
+Most of
+	По количеству
+Nothing
+	Нет
+Pocket
+	Карман
+Kind
+	Вид
+Add-on
+	Аддон
+Anything
+	Любое
+What it does
+	Что делает
+Parents
+	Родители
+Its parents aren't known here.
+	Родители здесь неизвестны.
+The only parent is {1}.
+	Единственный родитель: {1}.
+The parents are {1} and {2}.
+	Родители: {1} и {2}.
+Same parents
+	Те же родители
+The same
+	Такой же предмет
+Bug
+	Жук
+Also a bug
+	Тоже жук
+Critter
+	Зверёк
+Also a critter
+	Тоже зверёк
+Dispenser
+	Автомат
+Also a dispenser
+	Тоже автомат
+Drink
+	Напиток
+Also a drink
+	Тоже напиток
+Egg
+	Яйцо
+Also an egg
+	Тоже яйцо
+Also food
+	Тоже еда
+Fruit
+	Плод
+Also a fruit
+	Тоже плод
+Harmful bug
+	Вредный жук
+Also a harmful bug
+	Тоже вредный жук
+Harmful critter
+	Вредный зверёк
+Also a harmful critter
+	Тоже вредный зверёк
+Harmful plant
+	Вредное растение
+Also a harmful plant
+	Тоже вредное растение
+Implement
+	Инструмент
+Also an implement
+	Тоже инструмент
+Machine
+	Машина
+Also a machine
+	Тоже машина
+Also medicine
+	Тоже лекарство
+Plant
+	Растение
+Also a plant
+	Тоже растение
+Seed
+	Семя
+Also a seed
+	Тоже семя
+Toy
+	Игрушка
+Also a toy
+	Тоже игрушка
+The same kind
+	Тот же вид
+Also poisonous
+	Тоже ядовито
+Also eases {1}
+	Тоже ослабляет: {1}
+Alike by:
+	Сходство:
+Group by:
+	Группы:
+Search the bag...
+	Поиск в сумке...
+One thing poured out.
+	Высыпан один предмет.
+{1} things poured out.
+	{1?Высыпан|Высыпано|Высыпано} {1} {1?предмет|предмета|предметов}.
+Here, in the middle of the view
+	Здесь, посередине экрана
+At a place of yours
+	В избранном месте
+Sent. It will be in the bag in {1} when you next open that world.
+	Отправлено. Всё будет в сумке, когда вы снова откроете мир {1}.
+You have no other world yet.
+	Другого мира у вас пока нет.
+Take out
+	Достать
+Pour it out
+	Высыпать
+Send it to a world
+	Отправить в мир
+Pack it as a set
+	Упаковать в комплект
+Packed: see the Sets page. What is in the bag stays there.
+	Упаковано: смотрите страницу «Комплекты». Всё, что в сумке, там и осталось.
+Rename
+	Переименовать
+Rename it
+	Переименовать
+Move up
+	Поднять выше
+Move down
+	Опустить ниже
+Remove the pocket
+	Убрать карман
+What is in it stays, loose in the bag
+	Всё из него останется в сумке, вне карманов
+Something came from another world.
+	Из другого мира прибыл предмет.
+{1} things came from another world.
+	Из другого мира {1?прибыл|прибыло|прибыло} {1} {1?предмет|предмета|предметов}.
+Click in the bag to put in what the hand holds.
+	Щёлкните внутри сумки, чтобы положить в неё то, что в руке.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	В сумке пусто. Возьмите рукой объект или яйцо и щёлкните здесь, чтобы положить. В сумке ничего не портится и не растёт.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Раскладывайте предметы, как вам удобно. Щёлкните по предмету, чтобы увидеть похожие. Чтобы достать его, щёлкните дважды или перетащите за край окна.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Дважды щёлкните по предмету, чтобы взять его в руку, или перетащите на нужное место в сумке. Здесь ничего не портится и не растёт.
+Gather these
+	Собрать похожие
+Put them back
+	Вернуть на места
+Bring the things like the chosen one round it
+	Собрать вокруг выбранного предмета всё, что на него похоже
+Back to where they were
+	Туда, где они были
+Show everything
+	Показать всё
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Показать всю сумку целиком. Перетаскивайте простор, чтобы осмотреться; колесо мыши меняет масштаб.
+Loose in the bag
+	Вне карманов
+Creatures 2 and Zeetures
+	Creatures 2 и Zeetures
+Empty. Drag things onto its name.
+	Пусто. Перетащите предметы на название кармана.
+Nothing in the bag is like that.
+	Ничего похожего в сумке нет.
+{1} is in the bag.
+	Теперь в сумке: {1}.
+Twin
+	Близнец
+Duplicate
+	Создать копию
+A twin's egg: the same genes, but a creature of their own.
+	Яйцо близнеца: гены те же, но это отдельное существо.
+Another egg with the same genes: an identical twin, with their own name and life
+	Ещё одно яйцо с теми же генами: однояйцевый близнец со своим именем и своей жизнью
+Another just like it
+	Ещё один точно такой же
+Sibling
+	Брат или сестра
+A brother's or sister's egg, from the same parents.
+	Яйцо брата или сестры, от тех же родителей.
+Another egg of the same parents, with their genes mixed afresh
+	Ещё одно яйцо тех же родителей, с заново перемешанными генами
+Put in a pocket...
+	Положить в карман...
+New pocket...
+	Новый карман...
+Throw away
+	Выбросить
+A new pocket
+	Новый карман
+What is the pocket called?
+	Как назвать карман?
+Make it
+	Создать
+Throw one of these away for good?
+	Выбросить один из этих предметов навсегда?
+Throw it away for good?
+	Выбросить навсегда?
+Throw it away
+	Выбросить
+Keep it
+	Оставить
+Pour out these...
+	Высыпать эти...
+Pour out all...
+	Высыпать всё...
+Send these to a world...
+	Отправить эти в мир...
+Send all to a world...
+	Отправить всё в мир...
+Pack these as a set...
+	Упаковать эти в комплект...
+Pack all as a set...
+	Упаковать всё в комплект...
+What is the set called?
+	Как назвать комплект?
+Pack
+	Упаковать
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Комплектов пока нет. Упакуйте что-нибудь в комплект на странице «Предметы» (пикник, ясли, музыкальный уголок) и доставайте его целиком сколько угодно раз.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Когда вы достаёте комплект, в сумку попадает копия каждого предмета из него; сам комплект остаётся упакованным.
+Put a copy in the bag
+	Положить копию в сумку
+It's in the bag.
+	Теперь в сумке.
+Forget this set
+	Забыть комплект
+Forget this set for good?
+	Забыть этот комплект навсегда?
+Forget it
+	Забыть
+Things
+	Предметы
+Sets
+	Комплекты
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Новая порода
 their name (Sapphire Norns)
 	название породы (Sapphire Norns)
-Make it
-	Создать
 Open
 	Открыть
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Правила
 Colour
 	Цвет
-Egg
-	Яйцо
 Voice
 	Голос
 Description
@@ -6001,8 +6399,6 @@ Close
 	Закрыть
 About the breed
 	О породе
-Name
-	Название
 Made by
 	Автор
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Вещество 4
 Amount 4
 	Количество 4
-Kind
-	Вид
 Part
 	Часть
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	генов: {1}, показано: {2}
 No.
 	Нет.
-What it does
-	Что делает
 In
 	В ком
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Не удалось создать папку для новой породы.
 Advanced
 	Для опытных
-Duplicate
-	Создать копию
 Delete...
 	Удалить...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Набор достижений
 Achievements
 	Достижения
+Bag of Holding
+	Сумка хранения
+Bag
+	Сумка
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Какие события показывать уведомлениями в строке состояния.\nВ дневник жизни записываются все в любом случае.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Здоровье:
 Health: choose a creature to see how they are
 	Здоровье: выберите существо, чтобы увидеть, как оно
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Здоровье существа {1}: самый слабый орган на {2}% (все органы в среднем на {3}%)\nБез сознания
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Здоровье существа {1}: самый слабый орган на {2}% (все органы в среднем на {3}%)\nОтказывает орган
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Здоровье существа {1}: самый слабый орган на {2}% (все органы в среднем на {3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Здоровье существа {1}: {2}% (самый слабый орган на {3}%)\nБез сознания
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Здоровье существа {1}: {2}% (самый слабый орган на {3}%)\nОтказывает орган
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Здоровье существа {1}: {2}% (самый слабый орган на {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	Пульс существа {1}: слабый, около {2} уд/мин
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Набор летописца: история мира и статистика
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Набор эколога: комнаты мира (свет, тепло, воздух, почва), наблюдение за комнатами и перепись
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Сумка хранения: носите объекты и яйца куда угодно, копируйте их и отправляйте в другие миры.\nЩёлкните по ней правой кнопкой, чтобы положить то, что в руке.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Мастерская пород: создать свою породу (картинки, геном, яйцо)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Скорость игры: как быстро идёт мир (1x — обычная, до 10x).
 The world is busy and is running at about {1#}x.
 	Мир занят делами и идёт примерно на {1}x.
-Space
-	Пробел
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Существа держатся за руки
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	С флажком: существа по дороге куда-нибудь могут взять другое за руку и повести с собой: родители — детёнышей, а друзья и партнёры — друг друга.\nДля этого мира. См. «Справка > Отношения».
+Creatures dance
+	Существа танцуют
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	С флажком: существа танцуют — под музыку, за компанию, от хороших новостей, под дождём или когда вы говорите «dance» (танцуй).\nТолько для этого мира. См. «Справка > Танцы».
 Creatures have quirks
 	У существ есть причуды
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Слова могут забываться
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Давно не слышанные слова забываются, если не услышать их снова после перерыва или не «переспать»;\nзакрепившееся слово остаётся на всю жизнь, а забытое быстро возвращается.\nСнимите флажок, и ничего не забудется. См. «Справка > Как учатся говорить».
+Creatures make up words of their own
+	Существа придумывают свои слова
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Подросток или существо постарше, у которого нет слова для какой-то вещи, может придумать своё, а другие — перенять его.\nНаучите их настоящему слову, и придуманное постепенно забудется.\nБез флажка они ничего не придумывают, а уже придуманных слов не произносят.\nНазвания, которым научили вы, остаются всегда.
 Names for new creatures
 	Имена для новых существ
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Все слова выучены разом (Камень знаний).
 Became friends with {1}.
 	Новая дружба: {1}.
+Became childhood friends with {1}.
+	Появился друг детства: {1}.
 Came to dislike {1}.
 	Появилась неприязнь: {1}.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	потребность (слабее или сильнее)
 body chemistry
 	химия тела
-Harmful plant
-	Вредное растение
-Harmful bug
-	Вредный жук
-Harmful critter
-	Вредный зверёк
-Dispenser
-	Автомат
 Media box
 	Проигрыватель
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Сейчас это помогло бы существам: {1} из {2}.
 {1} more
 	ещё {1}
+Object
+	Объект
+Poisonous.
+	Ядовито.
+Very filling.
+	Очень сытно.
+Food.
+	Еда.
+A little food.
+	Немного еды.
+Medicine.
+	Лекарство.
+Eases {1}.
+	Ослабляет: {1}.
+Eases {1} and {2}.
+	Ослабляет: {1} и {2}.
 Poisonous
 	Ядовито
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Это существо умерло.
 Overall health
 	Общее здоровье
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	Здоровье самого слабого органа: его отказ убьёт скорее всего.\nВсе органы ({1}): в среднем {2}%, ниже 75% — {3}.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Здоровье в порядке. Самый слабый орган — {1}: {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Мешает самый слабый орган, {1}: часы старения, которые с возрастом изнашиваются у всех. Лечить нечего.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Среднее по всем органам (всего {1}, из них ниже 75%: {2}) минус то, что беспокоит сейчас:\nдо 15% за каждую болезнь (чем больше антител, тем меньше) и 10% за каждую потребность на пределе.\nПоловое влечение не считается.
+Organs: {1#}% on average.
+	Органы: в среднем {1}%.
+Illness takes off {1#}%.
+	Болезни отнимают {1}%.
+Drive {1}
+	Потребность: {1}
+Needs at the full (taking off {1#}%): {2}.
+	На пределе (отнимают {1}%): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Самый слабый орган, {1}, отказывает: {2}%. Если он откажет совсем, существо умрёт. Кормите и успокаивайте его, чтобы орган восстановился, самое большее до {3}% (Справка: Болезни и лекарства, Органы).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Самый слабый орган: {1}, {2}%. Это часы старения, которые с возрастом изнашиваются у всех. Лечить нечего.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Износ от возраста: самый слабый орган, {1}, на {2}%. С возрастом изнашивается каждый орган; это не болезнь, и лечить нечего.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Мешает самый слабый орган, {1}: он отказывает. Кормите и успокаивайте существо, чтобы орган восстановился (Справка: Болезни и лекарства, Органы).
-Held back by their weakest organ, {1}.
-	Мешает самый слабый орган, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Самый слабый орган: {1}, {2}%. Этот вред необратим: утраченное не восстановится. Жить с этим можно, но если орган откажет, существо умрёт, так что кормите его и берегите здоровье.
+Their weakest organ, {1}, is at {2#}%.
+	Самый слабый орган: {1}, {2}%.
 Inherited trouble
 	Наследственные проблемы
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	Самые слабые органы
 All {1#} organs in the Science Kit
 	Все органы ({1}) в Наборе учёного
-Drive {1}
-	Потребность: {1}
 Dryness
 	Сухость
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Оно сделало, как вы сказали.
 You told them "{1=}" {2} ago. {3}
 	Вы сказали существу «{1}» {2} назад. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Существо думает, что «{1}» значит «{2}». Скажите это слово, пока оно смотрит на то, что нужно, и оно запомнит.
 you told them to
 	вы так сказали
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1} назад: довольно на {2}%, сильнее всего {3} ({4}%)\n(линия: насколько было довольно; цвет внизу: самая сильная потребность тогда)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1} назад: довольно на {2}%\n(линия: насколько было довольно; цвет внизу: самая сильная потребность тогда)
+Forget
+	Пусть забудет
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Существо сразу забудет это название, но может снова выучить его, услышав от других.\nПридуманное слово не вернётся, если существо знает, как эта вещь называется в игре.
 Learning to talk
 	Обучение речи
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Не спит или спит
 Awake, asleep, or unconscious
 	Не спит, спит или без сознания
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Мешает самый слабый орган: его отказ убьёт скорее всего. Какой это орган, скажет Набор медика.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Среднее по всем органам минус то, что беспокоит сейчас: каждая болезнь и каждая потребность на пределе (кроме полового влечения). Весь расчёт и самый слабый орган показывает Набор медика.
 Ailment
 	Недуг
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Поколение
 Generations back to the first creatures (0: no parents)
 	Сколько поколений от первых существ (0: без родителей)
-Parents
-	Родители
 Their mother and father
 	Мать и отец
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Удалить это фото навсегда?
 Delete it
 	Удалить
-Keep it
-	Оставить
 Egg laid
 	Яйцо отложено
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Сестра
 Brother
 	Брат
-Sibling
-	Брат или сестра
 Half-sister
 	Неполнородная сестра
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	История жизни
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	дальняя родня
 fears us
 	боится нас
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Сбросить вид
 {1} and the hand (close kin)
 	{1} и рука (близкая родня)
+{1} and the hand (distant kin)
+	{1} и рука (дальняя родня)
 {1} and the hand
 	{1} и рука
 {1} and {2} (close kin)
 	{1} и {2} (близкая родня)
+{1} and {2} (distant kin)
+	{1} и {2} (дальняя родня)
 has not met it
 	ещё не знакомо с ним
 has not met them
 	ещё не знакомо с ними
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: недавно {2}, знакомство {3}%, страх {4}%
+friends since childhood
+	дружат с детства
+childhood friendship {1#}%
+	дружба с детства: {1}%
 Imprinted on it as a baby: this never fades.
 	Запечатление на этом с младенчества: оно не стирается.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Слово
 What to do
 	Действия
-Things
-	Предметы
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	Ступня, слева от вас
 Foot, your right
 	Ступня, справа от вас
+
+@ Bag of Holding
+Space
+	Простор
 
 @ Breed Builder
 Life

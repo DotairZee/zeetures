@@ -326,8 +326,8 @@ Favourites
 	**速度：**世界运行的快慢。箭头按钮每次增减0.5，也可以直接输入0.5到10之间的数值。热闹的世界未必能达到你要求的速度，悬停说明会告诉你实际达到了多少。
 Special
 	特殊
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	[[Achievements Kit|成就套件]]的奖章，之后是随着游玩由世界解锁的按钮，每个按钮解锁后才会显示。
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]]、[[Breed Builder]]、[[Achievements Kit]]的奖章，之后是随着游玩由世界解锁的按钮，每个按钮解锁后才会显示。
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**最小化的套件，**以小按钮显示，点一下就能恢复。
 **Notices,** newest on the right.
 	**通知，**最新的在右边。
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**所选生物的健康状况：**一条从骷髅到笑脸的指示条，反映它最虚弱的器官；生物昏迷或某个器官衰竭时会闪烁。旁边是跳动的心脏，受惊或用力时跳得更快。
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**所选生物的健康状况：**一条从骷髅到笑脸的指示条，反映它的总体健康（见[[Health Kit]]）；生物昏迷、病得很重或某个器官衰竭时会闪烁。旁边是跳动的心脏，受惊或用力时跳得更快。
 Notices
 	通知
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**“stay”（停留）**让生物在原地站住约十五秒，继续看着原来在看的东西（如果它转过来看你，就是看着你）。凡是听从其他动词的生物，同样乐意听从“stay”，挠痒或拍打对它的教导作用也和其他动词一样。强烈的需求（疼痛、恐惧、饥饿）仍会把它拉走。动词电脑在教完游戏原有的词之后会教它。
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**“fly”（飞）**让会飞的生物（见[[Flying|飞行]]）起飞：飞到不远处的落脚点，或者在带上事物名称时（“fly toy”），如果它看得见那样东西或记得在哪里，就飞到那里。**“swim”（游）**让生物走到附近走得到的水边，下水游一会儿；已经在水里的会继续游。就连初学者也会去，因为它们就是这样学会的，但对水产生了恐惧的、或太累的不会去。它们听从这两个词和听从“stay”一样爽快，但仅限于文件 > 首选项 > 世界中对应项已勾选时：否则动词电脑不会教这个词，也没有生物使用它。生物在飞行或游泳时自己也会说这两个词。
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**“Dance”**（跳舞）是请生物跳舞（见[[Dancing]]）。没有机器教这个词。在它跳舞的时候对它说，它学得最快。
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	动词是建议，不是命令。生物照不照做取决于：
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	回应它们
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**问问它的感受。**输入一个表示感受的词加问号（“sleepy?”、“Alice hungry?”），它会告诉你这种感受有多强：“no”、“yes sleepy”，或由弱到强依次为“very”、“really”、“seriously”、“intensely”或“extremely sleepy”。它们只能用自己会的词，所以不会任何更强程度词的生物会尽量说“very”。不认识这个感受词的生物回答“?”。
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**问它为什么有这种感受。**输入“why”（为什么）和感受（“why sad”（为什么难过）、“Alice why hungry”（Alice为什么饿）），它就会告诉你原因：“grendel hit me”（格伦德尔打了我）、“no food”（没有食物）、“no norn”（没有诺恩）。想法气泡会用图画表示出来，所以会的词不多的生物也能回答。原因只会是最近五分钟内发生在它身上的事，或眼下的状况：什么东西打了它、吓到它或惹恼它，看不到吃的、喝的或玩的，没有同伴，或同伴太多。没有这种感受的生物会说“no”（不），不知道原因的生物只说出自己的感受，头顶出现一个问号。
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	当生物说出自己需要什么（“hungry”、“tired”），或告诉你感受有多强，或在你问“why”时告诉你原因时，在约十五秒内用**then**（那就）开头回答：“then eat food”、“then rest”。这仍然只是建议，但是它们自己想听的建议。
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	群体自己的词
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**自己造的词。**少年及更年长的生物如果没有某样东西的词，可能会用自己嗓音里的声音，以自己的语言造一个，比如用“boba”指售货机。听到的生物能学会它，就像学你教的名字一样（见[[Names of your own]]）。
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**正确的词会胜出。**教它们游戏里称呼某样东西的词，自造的词就会渐渐淡忘：你的声音作用最大，学习机也算数，其他生物说的话，效果大约只有你的一半。隔开一段时间教上三次左右，它们就不再说自造的词（马上重复同一个词只算三分之一次）；六次左右，就会彻底忘掉。
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**已经知道正确的词的生物，**或者快要学会的，都不会为那样东西造词，也不会学别的生物造的词。
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**它们会统一用一个。**当生物听到一个自己已经在用的名字时，双方都会放弃对那样东西的其他叫法。所以经常交谈的一群生物，很快就会用同一个名字称呼一样东西。
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**年幼的生物只用最常见的词。**宝宝、儿童和少年淡忘竞争叫法的速度，是成年生物的两倍。
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	心智套件的“词语”页面会列出**群体自创的事物名称，**以及有多少生物在用、它们大多在哪里。
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**要让它们完全不造词，**请在文件 > 首选项 > 生物中取消勾选**生物会自己造词**。它们不再造新词，已经造出的词也不会说出口，直到你重新勾选。你亲自教的名字完全不受影响。
 Mistakes and growing up
 	出错与成长
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	朋友在附近能缓解恐惧和压力（正在玩熟悉的玩具时也一样：见[[What creatures need]]）；伴侣不在会想念。
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	互相讨厌或害怕的两只生物不会怀孕；喜欢对方则更容易怀孕。
-Those raised together as children are less drawn to each other later.
-	儿童期一起长大的生物，日后彼此的吸引力较低。
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	一起长大的近亲，日后对彼此的吸引力会减弱。没有亲缘关系或只是远亲的童年好友则不会。
+Childhood friends
+	童年好友
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	宝宝和儿童在一起度过快乐时光，就会成为童年好友。大约要一起玩十次同一个玩具，并排吃的饭、一起跳的舞和善意的举动也都算数。单是互相作伴也算，但只靠这一点，要花去大半个童年。
+Childhood friends like each other more, and become friends more easily.
+	童年好友更喜欢彼此，也更容易成为朋友。
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	这份情谊持续一生。无论分开多久，它们都一直喜欢对方，重逢时也会很高兴。
+A child does not make friends this way with someone they dislike or fear.
+	儿童不会和自己讨厌或害怕的对象这样交上朋友。
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	诺恩、格伦德尔和艾丁之间也能成为童年好友，只是花的时间更长。
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	想知道两个儿童的交情到了哪一步，在[[Owner's Kit]]“关系”页面的关系图上把指针指向其中一个。
+Family
+	家族
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	亲属待在一起，会渐渐喜欢上彼此，分开后这份感情也会保留一部分。童年时在一起的时光作用更大。父母与子女之间、兄弟姐妹之间最强；祖父母、叔伯姑姨舅和半亲手足约为一半；堂表亲为四分之一；更远的亲属还要更弱。要成为朋友，它们仍然得善待彼此；而喜欢近亲绝不会让它们更容易交配。
 Company, good and bad
 	好相处的与合不来的
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	它们也记得你。挠痒、一声“yes”（好），或你给的食物，会增进它们对手的好感；拍打或一声“no”（不）会削减好感，并留下恐惧。手在它们附近（隐形时不算），它们就会慢慢熟悉手。宝宝期对手产生印随的生物，这份感情永远不会淡。
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	[[Owner's Kit]]的“关系”页面用关系图和列表显示这一切。[[Observation Kit]]的“受欢迎度”页面按它们对你的感受给所有生物排名。
+
+# Dancing
+Dancing
+	跳舞
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	生物会跳舞。所有舞的节拍都一样，所以一起跳的生物步调一致，谁还在学也看得出来：初学者比节拍慢一点，宝宝慢半拍。
+What makes them dance
+	什么会让它们跳舞
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**音乐。**附近有鼓、吉他或号角在演奏，无论是别的生物还是你在演奏。如果它们喜欢你，就更乐意随你的演奏起舞。对艾丁来说，运转的机器也是音乐。
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**别的生物在跳舞。**跳舞会传染，在朋友之间最明显。年幼的生物会模仿身边的任何一只。
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**好消息。**孩子孵化了，伴侣或朋友久别归来，或者饿了很久终于有了食物。
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**闲着没事。**无聊又精力充沛的生物，偶尔会独自跳舞。
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**求爱。**身边有吸引它的生物时，尤其在黄昏和天黑以后。
+**Rain,** if they are out in it.
+	**下雨，**如果它们正在外面淋雨。
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**受到邀请。**对懂得这个词的生物说“dance”（跳舞）。跳不跳取决于它当时的感受，以及它对你的感觉；不愿意的会说“no”（不）。“No dance”（别跳舞）会让它停下，叫它去做别的事也一样。
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	疼痛、恐惧、饥饿、疲劳、愤怒和悲伤都会让生物不跳舞。害羞的生物也许只用脚打打拍子，等别的生物加入才跳。
+The dances
+	各种舞蹈
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**摇摆舞、踢腿舞和转圈舞**是日常的舞。每只诺恩天生偏爱其中一种。
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**跺脚舞**是格伦德尔自己的舞，**发条舞**是艾丁的。
+**The jump for joy** is for good news.
+	**欢跃舞**用来庆祝好消息。
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**慢舞**属于互相吸引的一对，手牵着手跳。
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**康加舞**在三只或更多生物挨近跳舞时开始。别的生物可以接在队尾，遇到墙时整队掉头。
+**The rain dance** is for the rain.
+	**雨中舞**在下雨时跳。
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	年幼的生物会学会自己见得最多的舞，所以一个家族或一个地方会渐渐有自己的舞。在格伦德尔中间长大的诺恩儿童，长大后可能会跳跺脚舞。每只生物最喜欢哪种舞，显示在[[Health Kit]]里。
+What dancing does
+	跳舞有什么作用
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**对跳舞的生物：**无聊和压力减轻，身体暖和起来，有同伴时也不那么孤单。它们也会变累、变饿，之后睡得更好。
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**对一起跳舞的生物：**感情加深，争吵也可能和解。
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**对旁观的生物：**心情会好一点，并被跳得好的生物吸引。
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**跳舞并不总受欢迎。**跺脚声会吵醒附近睡得浅的生物。脾气坏的生物在疲劳或生气时，会被跳舞惹恼。生物看到自己的伴侣和别的生物跳慢舞，会嫉妒。而跺脚舞会吓到不是看着它长大的诺恩。
+How much they like to
+	有多爱跳舞
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	爱不爱跳舞由基因决定，子女会像父母。在[[Breed Builder]]里可以为品种设置，从“从不”到“强烈”。
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	要让所有生物都不再跳舞，在文件 > 首选项 > 世界中取消勾选“生物会跳舞”。
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	睡眠与休息
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	困倦在黑暗中会增加，也会随时间增加，只有睡觉能消除。疲劳来自出力，休息能消除。生物太饿时，或身在水中时，不会一直睡着，除非它能在水中呼吸，比如蛙诺恩和长大的MerNorns。
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	多数生物在夜里户外光照消失后睡觉。睡着的生物什么也听不见，等它醒了再和它说话。
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	多数生物在夜里户外光照消失后睡觉。睡着的生物听不见你说话，等它醒了再和它说。
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**响亮的玩具会吵醒它们。**你或别的生物演奏鼓、吉他、号角或锣时，会吵醒在近旁睡觉的生物，声音越响、距离越近，醒得越快。睡得浅的听到一两声就醒，累坏了的响上好几声也照睡不误。被吵醒会让它们有点害怕，害羞的尤其如此；也会让它们生气，脾气火爆的和还没睡够的最厉害。它们对吵醒自己的那一位会稍稍减少好感，而那一位可能就是你。
 Dreams
 	梦
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	默认只勾选“天气”，其他不勾选，每个世界会记住你的选择。关闭“物体”时，在少数本来有物体挡在前面的地方，会露出房间原画的样子。
 Click a small photo to see it, and Delete to remove it.
 	点击小照片即可查看，点“删除”可将其移除。
-Family
-	家族
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	一棵带照片的家谱，生者与逝者都在：上方是世界记录所能追溯到的全部祖先，每一代占一行；下方是所有后裔。生物旁边是它的兄弟姐妹和伴侣。每张卡片注明彼此的关系，逝者还标出去世时的年龄。以多种方式有亲缘关系的生物（例如表亲之间生了后代）只有一张卡片，上面列出所有关系；把指针停在上面可看全。
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	生物身体状况如何，以及该怎么办。
 Fitness
 	身体状况
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**总体健康：**最弱器官的健康度，这个器官一旦衰竭，最可能要它的命。把指针停在上面可看到器官数量和各器官的平均值；下方是拖后腿的那个器官。每个器官都随年龄磨损，所以老年生物的数值都偏低，皮肤尤甚；这不是疾病。见[[Illness and medicine]]中的“器官”。
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**总体健康：**所有器官的平均值，减去目前的不适：每种疾病最多扣15%（抗体越多扣得越少），每种已满的需求扣10%，例如饥饿或疼痛。交配欲不计算在内。下方是算式和最弱的器官：只要有一个器官彻底失效，生物就会死亡，无论其他器官多么健康。器官受损后可以恢复，但只能恢复到永久损伤所允许的程度；永远失去的部分不会再长回来。每个器官都随年龄磨损，所以老年生物的数值都偏低，皮肤尤甚；这不是疾病。见[[Illness and medicine]]中的“器官”。
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**体温、脉搏和成长阶段。**页面打开时，前两项会画出最近两分钟的曲线。点击体温可在摄氏和华氏之间切换。
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**正在学的词，**并显示学到什么程度。
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	它学说话的情况（见[[Learning to talk]]）：能说多长的短语、混淆或拿不准的词、只知道读音不懂意思的词、终生牢记的词、忘了但很快能想起的词，以及群体自己给事物起的名称。
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**自己取的名字，**由你或别的生物教给它。见[[Names of your own]]。
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**自己取的名字，**由你或别的生物教给它。见[[Names of your own]]。点击名字旁的**让它忘记**，它就会立刻忘记这个名字。
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	任何物体对生物有什么作用，直接读取自它自己的脚本。点击**选择物体**，然后点击世界中的物体（指针经过时会勾出它的轮廓），或用手拿起一个，或在“普查”页面点击某个种类。页面显示该物体的图片，它是食物、毒物还是药物，以及对它做每件事时（吃、推、拉、打、拿、放下，或随时间推移）它给出哪些化学物质、给多少。下面的一行会注明这些物质是否给到听到、看到或碰到它的其他生物，或只在某些阶段才出现（比如只有水果成熟时）。各种化学物质的作用见[[Chemicals]]。
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**谁现在需要它：**对于任何能缓解需求的东西（比如食物缓解饥饿），按名字列出此刻最需要它的生物，以及这样的生物有多少只。如果你正在分析的物体被吃掉或拿走，页面会换到同类的另一个，或说明已经没有了。
+
+# Bag of Holding
+Bag of Holding
+	次元袋
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	一个里面比外面大的袋子，可以带着物体和蛋到任何地方。它是特殊工具栏上的第一个按钮。每个世界都有自己的袋子。
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**放入东西：**用手拿起它，然后在袋子的窗口内点击，或右键点击工具栏上的袋子。也可以在东西上按住右键，把它拖进窗口。
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**取出东西：**双击它，或把它拖出窗口边缘，它就到了你手里。
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**袋子里的时间是静止的。**食物不会腐烂，蛋也不会生长。
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**能放什么：**手能拿动的任何东西。生物、电梯、门、交通工具、景物和固定的机器不行。
+**Duplicate** makes another just like it.
+	**创建副本**会再做出一个一模一样的。
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**双胞胎**会复制一个蛋。孵出的两只是同卵双胞胎：基因相同，但各有自己的名字和一生。
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**手足**会再做出一个同一对父母的蛋，基因重新混合。这个世界里必须还保留着父母双方的基因。
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**显示方式：**图块；小图块（只有图画，能放下更多）；或列表，标出每件东西的种类和作用。列表中也会写出蛋的父母。可以按自定顺序、名称、最新在前或最多在前排序。你选的方式在每个世界的袋子里都保持不变。
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**空间**是一片黑色的空间，容得下所有东西，每件东西都留在你放下它的地方。可以在里面拖动东西，拖动空间本身来四处查看，并用鼠标滚轮缩放。**显示全部**会让所有东西进入视野。
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**丝线：**在“空间”中点击一件东西，可看到哪些东西与它相似，以及为什么。黄线连接种类相同的东西，绿线连接对生物作用相同的东西，粉线连接父母相同的蛋。**相似之处**可以只保留其中一种。**聚拢同类**把它们聚到你点击的那件东西周围，**放回原处**让它们回到原位。
+**Your own order:** drag a thing onto another to put it there.
+	**自定顺序：**把一件东西拖到另一件上，它就排在那里。
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**口袋**是袋子里由你命名的分区，例如“育婴房”或“野餐”。选择一件东西并点击**放进口袋...**，或者让袋子按口袋分组，再把东西拖到口袋的名称上。按口袋分组时，手里的东西会放进你点击的那个口袋。口袋名称旁的**...**可以倒出、送走、打包、重命名、移动或移除它。口袋移除后，里面的东西仍留在袋子里。
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**分组**把东西归到各个标题下：按口袋、按种类，或按它们来自的附加组件。点击标题可将其折叠。
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**搜索**可按名称、种类、口袋、附加组件、作用或蛋的父母来查找东西。如果没有选择任何东西，倒出、送出和打包就只处理搜索到的东西。
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**倒出**会把袋子倒空，倒在画面中央或你收藏的某个地点。先选择一些东西，就只倒出它们。
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**送到某个世界**把东西移到你另一个世界的袋子里。下次打开那个世界时，它们就在那里，放在同名的口袋里。
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**套装：**把袋子里的东西打包成一个有名字的套装，例如野餐或育婴房，之后就可以在“套装”页面把整套的副本放进袋子，次数不限。
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	来自附加组件的物体会把它的附加组件一起带来。如果你后来移除了那个附加组件，就要重新添加后才能取出物体。
 
 # Achievements Kit
 Achievements Kit

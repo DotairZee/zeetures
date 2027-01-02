@@ -28,6 +28,7 @@ Action Script To Neuron Mappings
 Agent Classifiers
 Applet Data/ChemGroups
 Applet Data/ChemMixtures
+BAG THING
 Backspace to empty
 Backups
 Body Data
@@ -120,12 +121,19 @@ ZeeturesRunning
 [{1} {2} if
 [{1} {2} pose {3}
 [{1} {2} pose {3} if
+a child hatched
+a dance
+a friend is back
+a slow dance
+a stomp
 ab{1}={2} given {3#}
 age{1}
 air -100
 all of the body +100
 all of the body -100
+another dance
 another nurser now
+asked to
 asleep or carried
 asleep or out
 babies,ancients
@@ -152,12 +160,17 @@ curl -fsSL --max-filesize 1073741824 --max-time {1} -A Zeetures -o {2=} {3=}
 curl -fsSL --proto =https --max-filesize 1073741824 --max-time {1} -A Zeetures -o {2=} {3=}
 curl -fsSL --proto =https --max-filesize 209715200 --max-time 600 -A Zeetures -e {1} -o {2=} {3=}
 d,data-path
+danced enough
+dancing {1} ({2}) for {3#} s
+dancing {1} ({2}) for {3#} s, hands held
+dancing {1} ({2}) for {3#} s, hands not held
 data path {{:?}} doesn't exist
 data path {{:?}} not found
 dir {1} head pose {2} (own {3}) eyes closed approaching {4}
 dir {1} head pose {2} (own {3}) eyes open approaching {4}
 director hurt
 distance > 10
+drawn to each other
 dream last
 dream moment {1} {2#} {3} {4} {5} {6} {7} {8} {9} {10} {11}
 emit {1} {2}
@@ -179,9 +192,11 @@ females {1} from=drawn
 fertility +100
 fertility -100
 first, still
+flying, swimming, or hopping
 focus cleared
 focus taken by {1#} {2#} {3#} part {4}
 following
+food at last
 gravity for
 gyl{1}
 handmoved {1} {2} {3} {4} {5} {6} {7} hp {8} p {9}
@@ -189,6 +204,7 @@ hdiutil detach "$mnt" >/dev/null 2>&1; open
 hdiutil detach "$mnt" >/dev/null 2>&1; rmdir "$mnt"; rm -f
 held by {1#} {2#} {3}
 held in the air, unmoved by any script, for 1,500 ticks
+held still
 hive sign
 homeostat: {1} episodes, valence {2#}, {3} stimuli, {4#} expectations, instincts {5} active {6} dormant
 hopped out
@@ -202,7 +218,11 @@ in the rock
 in the {1}
 internal animation error: tried looping back to frame {1#} but that is beyond animation size {2#}
 iscr,{1}
+it has had enough
+it likes to
 its carrier {1#} {2#} {3}
+its mate is back
+joins the line
 kai-type {1}, uses oxytocin {2} (laying {3}), milk route {4}
 knob {1} spot {2} msg {3#} mask {4#}
 leave:Hunger
@@ -211,6 +231,7 @@ lifespan -100
 lift cabin {1} {2} {3} {4} align {5#} stops
 line {1}: {2}
 lock for
+made to
 made{1}
 medicine cabinet
 metabolism +100
@@ -223,6 +244,7 @@ moniker {1} stage {2#} male
 moniker {1} stage {2#} male dead
 mouse {1#},{2#} hovered {3} system pointer hidden; hand at {4#},{5#} on screen (world {6},{7}) covered by {8}; camera {9},{10} => {11}
 mouse {1#},{2#} hovered {3} system pointer shown; hand at {4#},{5#} on screen (world {6},{7}) covered by {8}; camera {9},{10} => {11}
+moved away
 mvto var0 var1\nsetv grav 1
 mvto {1} 750
 new: gene tokn {1} tokn {2} obv0
@@ -233,7 +255,10 @@ nightmare bubble
 no boat came
 no milk left
 no nurser now
+no partner
+no room
 none high
+nothing else to do
 nothing left to give
 nurser {1} (mother, comfort only)
 nurser {1} (mother, comfort only, in contact)
@@ -254,6 +279,7 @@ nurser {1} (wet nurse, feeds, nursing)
 of old age
 open {1} --args --world {2}
 option needs a key
+others are
 out of earshot of the hand
 ow!{1}
 part {1} drawEach={2#} auto={3#} percent={4#} mirror={5#}
@@ -268,6 +294,7 @@ recipe needs one key
 recipe {1} has no rules
 recipe {1} twice
 recipe {1}: option {2} has no choices
+resting {1} ticks
 rich milk {1} copies, store {2#} of {3#} sips
 rich milk {1} copy, store {2#} of {3#} sips
 room {1} line {2#} floorvalue {3#}
@@ -293,16 +320,33 @@ swimming is off
 test in game
 the agent holding it is gone
 the boat came (a boat switch)
+the bop
+the clockwork
+the conga
+the director's
 the engine
 the hand went
+the hand's music
+the high kicks
+the jump for joy
+the rain dance
 the scent of
+the slow dance
+the stomp
+the twirl
 thought symbols
 tick 2400
 time,world tick,season,year,creatures
 time,world tick,season,year,creatures,hungry,starving,adults,adults hungry,eggs,food in reach,died starving,died drowning,died old,died other
 to the steps
+told not to
+told to
+told to do something
 told to look at something else
+too shy to dance
 tract {1}->{2}, src neurons {3#}-{4#} #cons {5#}, dest neurons {6#}-{7#} #cons {8#}
+unborn metamorph-genome {1} {2}
+unborn spliced-genome {1} {2} {3}
 unknown word {1}
 var {1} near {2#} {3#} {4} {5} {6}
 vehicle cabin {1} {2} {3} {4}
@@ -348,6 +392,8 @@ zeetures-world-lock 1
 {1}(no room)
 {1}(room {2} x {3}-{4} group {5} world)
 {1}(room {2} x {3}-{4} group {5})
+{1}: love {2#} fit {3#} wish {4#} (music {5#} by the hand, others {6#}, news {7#}, rain {8}, courting {9}) favourite {10} knows
+{1}: love {2#} fit {3#} wish {4#} (music {5#}, others {6#}, news {7#}, rain {8}, courting {9}) favourite {10} knows
 {1}@{2#},{3#} fixed
 {1}@{2#},{3#} fixed inedible
 {1}@{2#},{3#} inedible
@@ -355,49 +401,3 @@ zeetures-world-lock 1
 {1}@{2#},{3#} unreachable fixed
 {1}@{2#},{3#} unreachable fixed inedible
 {1}@{2#},{3#} unreachable inedible
-unborn spliced-genome {1} {2} {3}
-unborn metamorph-genome {1} {2}
-BAG THING
-told to
-the director's
-told not to
-told to do something
-flying, swimming, or hopping
-held still
-a slow dance
-drawn to each other
-joins the line
-a stomp
-a dance
-it has had enough
-danced enough
-moved away
-no partner
-too shy to dance
-nothing else to do
-it likes to
-another dance
-made to
-asked to
-a child hatched
-food at last
-its mate is back
-a friend is back
-the hand's music
-others are
-resting {1} ticks
-no room
-dancing {1} ({2}) for {3#} s, hands held
-dancing {1} ({2}) for {3#} s, hands not held
-dancing {1} ({2}) for {3#} s
-{1}: love {2#} fit {3#} wish {4#} (music {5#} by the hand, others {6#}, news {7#}, rain {8}, courting {9}) favourite {10} knows
-{1}: love {2#} fit {3#} wish {4#} (music {5#}, others {6#}, news {7#}, rain {8}, courting {9}) favourite {10} knows
-the bop
-the high kicks
-the twirl
-the jump for joy
-the slow dance
-the conga
-the stomp
-the clockwork
-the rain dance

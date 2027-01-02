@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	ส่วน​เพิ่มเติม
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	คัด​ลอก​ยีน​ของ​มัน​ไม่​ได้
+It needs the add-on "{1}", which isn't here any more.
+	ต้อง​ใช้​ส่วน​เสริม “{1}” ซึ่ง​ไม่​มี​อยู่​ที่​นี่​แล้ว
+It couldn't be taken out.
+	เอา​ออก​มา​ไม่​ได้
+Give the pocket a name first.
+	ตั้ง​ชื่อ​ช่อง​ก่อน
+There is a pocket of that name already.
+	มี​ช่อง​ชื่อ​นี้​อยู่​แล้ว
+There is nothing in the hand to put in.
+	ใน​มือ​ไม่​มี​อะไร​ให้​ใส่
+Creatures can't go in the bag.
+	ใส่​สิ่ง​มี​ชีวิต​ลง​ใน​กระเป๋า​ไม่​ได้
+Lifts, doors, and vehicles can't go in the bag.
+	ใส่​ลิฟต์ ประตู และ​ยานพาหนะ​ลง​ใน​กระเป๋า​ไม่​ได้
+Scenery and fixed machines can't go in the bag.
+	ใส่​ฉาก​และ​เครื่องจักร​ที่​อยู่​กับ​ที่​ลง​ใน​กระเป๋า​ไม่​ได้
+That can't go in the bag.
+	ใส่​สิ่ง​นั้น​ลง​ใน​กระเป๋า​ไม่​ได้
+The hand is already holding something.
+	มือถือ​ของ​อยู่​แล้ว
+Nobody knows who its parents are.
+	ไม่​มี​ใคร​รู้​ว่า​พ่อ​แม่​ของ​มัน​เป็น​ใคร
+There is nothing in the bag to pack.
+	ใน​กระเป๋า​ไม่​มี​อะไร​ให้​จัด​ชุด
+It couldn't be sent there.
+	ส่ง​ไป​ที่​นั่น​ไม่​ได้
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	กล้า: ยืดอก หาง​ชี้​สูง
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	รู้สึก​ยังไง​บ้าง?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	ถาม​สิ่ง​มี​ชีวิต​เรื่อง​ความ​รู้สึก (“sleepy?” ง่วง​ไหม) แล้ว​มัน​บอก​ว่า​รู้สึก​แรง​แค่​ไหน
+Tell Me Why
+	บอก​หน่อย​ว่า​ทำไม
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	ถาม​สิ่ง​มี​ชีวิต​ว่า​ทำไม​จึง​รู้สึก​อย่าง​นั้น (“why sad?” (ทำไม​เศร้า)) แล้ว​มัน​บอก​เหตุผล​ได้
+Shall We Dance?
+	เต้นรำ​กัน​ไหม
+A creature dances.
+	สิ่ง​มี​ชีวิต​เต้นรำ
+By Request
+	เต้น​ตาม​คำ​ขอ
+Say "dance" to a creature, and they do.
+	พูด “dance” (เต้น) กับ​สิ่ง​มี​ชีวิต แล้ว​มัน​ก็​เต้น
+Strike Up the Band
+	ดนตรี​มา!
+A creature dances to music you play.
+	สิ่ง​มี​ชีวิต​เต้น​ตาม​เพลง​ที่​คุณ​เล่น
+May I Have This Dance?
+	ขอ​เต้นรำ​ด้วย​สัก​เพลง
+Two creatures share a slow dance, hand in hand.
+	สิ่ง​มี​ชีวิต​สอง​ตัว​จูง​มือ​กัน​เต้น​สโลว์​ด้วย​กัน
+Form an Orderly Queue
+	เข้า​แถว​ให้​เรียบร้อย
+Five creatures or more in one conga.
+	สิ่ง​มี​ชีวิต​ห้า​ตัว​ขึ้น​ไป​ต่อ​แถว​เต้น​คอ​งก้าเดียวกัน
+Full Dance Floor
+	ฟลอร์​แน่น​ขนัด
+Five creatures or more dance together.
+	สิ่ง​มี​ชีวิต​ห้า​ตัว​ขึ้น​ไป​เต้น​ด้วย​กัน
+Not Afraid of Getting Wet
+	เปียก​ก็​ไม่​กลัว
+A creature does the rain dance.
+	สิ่ง​มี​ชีวิต​เต้น​ระบำ​สาย​ฝน
+Dance It Off
+	เต้น​ให้​หาย​โกรธ
+Two who had fallen out dance together until they no longer mind each other.
+	สอง​ตัว​ที่​ผิด​ใจ​กัน​เต้น​ด้วย​กัน​จน​ไม่​ถือ​สา​กัน​อีก
+Stomping Ground
+	เข้า​เมือง​เกรน​เด​ล ต้อง​กระทืบ​ตาม
+A norn does the grendels' stomp.
+	นอร์น​เต้น​ระบำ​กระทืบ​เท้า​ของ​เกรน​เด​ล
+Family Footwork
+	ลีลา​ประจำ​ตระกูล
+A creature picks up the favourite dance of their mother or father.
+	สิ่ง​มี​ชีวิต​เต้น​ท่า​โปรด​ของ​แม่​หรือ​พ่อ​เป็น
+Fleet of Foot
+	ฝีเท้า​พลิ้ว​ไหว
+A creature becomes a wonderful dancer, by dancing.
+	สิ่ง​มี​ชีวิต​ฝึก​เต้น​จน​กลาย​เป็น​นัก​เต้น​ชั้น​ยอด
+Wake-Up Call
+	เพลง​ปลุก
+Loud music wakes a creature who was fast asleep.
+	เพลง​เสียง​ดัง​ปลุก​สิ่ง​มี​ชีวิต​ที่​กำลัง​หลับ​สนิท
 Sound Advice
 	คำ​แนะนำ​ดีๆ
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	ครบ​ทุก​ชุด
 Open every kit at least once.
 	เปิด​ชุด​เครื่องมือ​ครบ​ทุก​ชุด​อย่าง​น้อย​หนึ่ง​ครั้ง
+Bigger on the Inside
+	ข้าง​ใน​กว้าง​กว่า​ที่​เห็น
+Have twenty things in the Bag of Holding at once.
+	มี​ของ​ใน​กระเป๋า​มิติ​พร้อม​กัน​ยี่​สิบ​ชิ้น
+A Place for Everything
+	ทุก​อย่าง​มี​ที่​ของ​มัน
+Have things in three pockets of the Bag of Holding.
+	มี​ของ​อยู่​ใน​ช่อง​ของ​กระเป๋า​มิติ​สาม​ช่อง
+Common Threads
+	สายใย​ที่​เชื่อม​กัน
+In the Bag of Holding's Space view, click a thing with five others like it.
+	ใน​มุมมอง​อวกาศ​ของ​กระเป๋า​มิติ คลิก​ของ​ที่​มี​ชิ้น​อื่น​คล้าย​กัน​อีก​ห้า​ชิ้น
+Seeing Double
+	ตา​ลาย​หรือ​เปล่า
+Copy an egg in the Bag of Holding.
+	คัด​ลอก​ไข่​ใน​กระเป๋า​มิติ
+Forwarding Address
+	ส่ง​ต่อ​ตาม​ที่​อยู่​ใหม่
+Send something to another world from the Bag of Holding.
+	ส่ง​ของ​จาก​กระเป๋า​มิติ​ไป​ยัง​โลก​อื่น
 The Lab Wakes
 	แล็บ​ตื่น​ขึ้น
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	ครบ​ชุด
 All three kinds of grendel alive at once.
 	เกรน​เด​ล​ครบ​ทั้ง​สาม​แบบ​มี​ชีวิต​อยู่​พร้อม​กัน
+Thick as Thieves
+	ตัว​ติด​กัน​เป็น​ตังเม
+Two children play, eat, or dance together so often that they become childhood friends.
+	เด็ก​สอง​ตัว​เล่น กิน หรือ​เต้น​ด้วย​กัน​บ่อย​จน​กลาย​เป็น​เพื่อน​สมัย​เด็ก
+We Go Way Back
+	คบ​กัน​มา​นาน
+Two childhood friends grow old, and are friends still.
+	เพื่อน​สมัย​เด็ก​สอง​ตัว​แก่​ตัว​ลง และ​ยัง​เป็น​เพื่อน​กัน​อยู่
+Childhood Sweethearts
+	รัก​วัย​เยาว์
+Two childhood friends have a baby together.
+	เพื่อน​สมัย​เด็ก​สอง​ตัว​มี​ลูก​ด้วย​กัน
 Unlikely Friends
 	เพื่อน​ที่​ไม่​น่า​เป็น​ไป​ได้
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	เสียง
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	ไม่​รู้​ว่า​พ่อ​แม่​ของ​มัน​เป็น​ใคร​ใน​โลก​นี้
+The genes of one of its parents are gone.
+	ยีน​ของ​พ่อ​หรือ​แม่​ไม่​มี​อยู่​แล้ว
 only in Creatures 2
 	เฉพาะ​ใน Creatures 2
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	แล้ว​ตี {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	ไม่​มี​สิ่ง​มี​ชีวิต​ที่​ยัง​อยู่
+hand in hand
+	จูง​มือ​กับ​ฉัน
+danced when I was cross
+	เต้น​ตอน​ฉัน​หงุดหงิด
+danced with my mate
+	เต้น​กับ​คู่​ของ​ฉัน
+danced with somebody else
+	เต้น​กับ​ตัว​อื่น
+a fall
+	การ​ตก​จาก​ที่​สูง
+the rain
+	ฝน
+switched off
+	ปิด​ใช้​แล้ว
+Favourite dance: the bop.
+	ท่า​เต้น​โปรด: เต้น​โยก​ตัว
+Favourite dance: the high kicks.
+	ท่า​เต้น​โปรด: เต้น​เตะ​ขา​สูง
+Favourite dance: the twirl.
+	ท่า​เต้น​โปรด: เต้น​หมุน​ตัว
+Favourite dance: the stomp.
+	ท่า​เต้น​โปรด: ระบำ​กระทืบ​เท้า
+Favourite dance: the clockwork.
+	ท่า​เต้น​โปรด: ระบำ​ไข​ลาน
+A wonderful dancer.
+	นัก​เต้น​ชั้น​ยอด
+Dances it well.
+	เต้น​ท่า​นี้​ได้​ดี
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	ติด{1} ซึ่ง​อาจ​จะ​ต้าน​ไว้​ได้
@@ -2495,8 +2645,6 @@ a thing
 	ของ​บาง​อย่าง
 your hand
 	มือ​ของ​คุณ
-a fall
-	การ​ตก​จาก​ที่​สูง
 a walk
 	การ​เดิน​เล่น
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	มี​อันตราย​ข้าง​หน้า
 hurt or afraid
 	เจ็บ​หรือ​กลัว
-switched off
-	ปิด​ใช้​แล้ว
 hands joined with its mate (after the kiss), out of reach
 	จับ​มือ​กับ​คู่​อยู่ (หลัง​จูบ) เอื้อม​ไม่​ถึง
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	ไม่​มี​เลือด​ประหลาด​แล้ว
 happens once; nothing to undo
 	เกิด​ครั้ง​เดียว ไม่​มี​อะไร​ให้​เลิก​ทำ
-no living creature
-	ไม่​มี​สิ่ง​มี​ชีวิต​ที่​ยัง​อยู่
 felt only the jolt
 	แค่​สะดุ้ง
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	เปิด​ใจ​ให้​ต่าง​เผ่า
 Slowly takes to creatures of other kinds that leave them in peace.
 	ค่อยๆ ชอบ​สิ่ง​มี​ชีวิต​ต่าง​เผ่า​ที่​อยู่​ด้วย​กัน​อย่าง​สงบ
+Likes to dance
+	ชอบ​เต้น
+Likes to dance.
+	ชอบ​เต้นรำ
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	ความ​ต้องการ​อย่าง​หนึ่ง
+ate with me
+	กิน​ด้วย​กัน​กับ​ฉัน
+played with me
+	เล่น​กับ​ฉัน
 warmed up with me
 	ได้​ผิง​อุ่น​กับ​ฉัน
 was shut in with me
@@ -4283,6 +4435,8 @@ patted me
 	ลูบ​ฉัน
 slapped me
 	ตบ​ฉัน
+woke me with a noise
+	ทำ​เสียง​ดัง​ปลุก​ฉัน
 said no
 	บอก​ว่า​ไม่
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	นำ​ของ​มา​ให้​ช่วย​บรรเทา
 eased my
 	ช่วย​บรรเทา
+childhood friend
+	เพื่อน​สมัย​เด็ก
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	ยกเลิก
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	ไทล์เล็ก
+Space
+	Spacebar
+My own order
+	ลำดับ​ของ​ฉัน
+Name
+	ชื่อ
+Most of
+	มาก​สุด​ก่อน
+Nothing
+	ไม่​จัด​กลุ่ม
+Pocket
+	ช่อง
+Kind
+	ชนิด
+Add-on
+	ส่วน​เสริม
+Anything
+	ทุก​อย่าง
+What it does
+	สิ่ง​ที่​ทำ
+Parents
+	พ่อ​แม่
+Its parents aren't known here.
+	ไม่​รู้​ว่า​พ่อ​แม่​ของ​มัน​เป็น​ใคร​ที่​นี่
+The only parent is {1}.
+	มี​พ่อ​หรือ​แม่​เพียง​ตัว​เดียว​คือ {1}
+The parents are {1} and {2}.
+	พ่อ​แม่​คือ {1} และ {2}
+Same parents
+	พ่อ​แม่​เดียวกัน
+The same
+	เหมือน​กัน
+Bug
+	แมลง
+Also a bug
+	เป็น​แมลง​เหมือน​กัน
+Critter
+	สัตว์
+Also a critter
+	เป็น​สัตว์​เหมือน​กัน
+Dispenser
+	ตู้​กด
+Also a dispenser
+	เป็น​ตู้​กด​เหมือน​กัน
+Drink
+	เครื่อง​ดื่ม
+Also a drink
+	เป็น​เครื่อง​ดื่ม​เหมือน​กัน
+Egg
+	ไข่
+Also an egg
+	เป็น​ไข่​เหมือน​กัน
+Also food
+	เป็น​อาหาร​เหมือน​กัน
+Fruit
+	ผลไม้
+Also a fruit
+	เป็น​ผลไม้​เหมือน​กัน
+Harmful bug
+	แมลง​อันตราย
+Also a harmful bug
+	เป็น​แมลง​อันตราย​เหมือน​กัน
+Harmful critter
+	สัตว์​อันตราย
+Also a harmful critter
+	เป็น​สัตว์​อันตราย​เหมือน​กัน
+Harmful plant
+	พืช​อันตราย
+Also a harmful plant
+	เป็น​พืช​อันตราย​เหมือน​กัน
+Implement
+	เครื่องมือ
+Also an implement
+	เป็น​เครื่องมือ​เหมือน​กัน
+Machine
+	เครื่องจักร
+Also a machine
+	เป็น​เครื่องจักร​เหมือน​กัน
+Also medicine
+	เป็น​ยา​เหมือน​กัน
+Plant
+	พืช
+Also a plant
+	เป็น​พืช​เหมือน​กัน
+Seed
+	เมล็ด
+Also a seed
+	เป็น​เมล็ด​เหมือน​กัน
+Toy
+	ของเล่น
+Also a toy
+	เป็น​ของเล่น​เหมือน​กัน
+The same kind
+	ชนิด​เดียวกัน
+Also poisonous
+	มี​พิษ​เหมือน​กัน
+Also eases {1}
+	บรรเทา{1}เหมือน​กัน
+Alike by:
+	คล้าย​กัน​ที่:
+Group by:
+	จัด​กลุ่ม​ตาม:
+Search the bag...
+	ค้น​หา​ใน​กระเป๋า...
+One thing poured out.
+	เท​ของ​ออก​มา 1 ชิ้น
+{1} things poured out.
+	เท​ของ​ออก​มา {1} ชิ้น
+Here, in the middle of the view
+	ตรง​นี้ กลาง​จอ​ภาพ
+At a place of yours
+	ที่​โปรด​ของ​คุณ
+Sent. It will be in the bag in {1} when you next open that world.
+	ส่ง​แล้ว ของ​จะ​อยู่​ใน​กระเป๋า​ของ {1} เมื่อ​คุณ​เปิด​โลก​นั้น​ครั้ง​ต่อ​ไป
+You have no other world yet.
+	คุณ​ยัง​ไม่​มี​โลก​อื่น
+Take out
+	หยิบ​ออก
+Pour it out
+	เท​ออก
+Send it to a world
+	ส่ง​ไป​ยัง​โลก​อื่น
+Pack it as a set
+	จัด​เป็น​ชุด
+Packed: see the Sets page. What is in the bag stays there.
+	จัด​ชุด​แล้ว: ดู​ที่​หน้า ชุด ของ​ใน​กระเป๋า​ยัง​อยู่​ที่​เดิม
+Rename
+	เปลี่ยน​ชื่อ
+Rename it
+	เปลี่ยน​ชื่อ
+Move up
+	เลื่อน​ขึ้น
+Move down
+	เลื่อน​ลง
+Remove the pocket
+	เอา​ช่อง​ออก
+What is in it stays, loose in the bag
+	ของ​ข้าง​ใน​ยัง​อยู่​ใน​กระเป๋า แต่​ไม่​อยู่​ใน​ช่อง​ใด
+Something came from another world.
+	มี​ของ​มา​จาก​โลก​อื่น 1 ชิ้น
+{1} things came from another world.
+	มี​ของ​มา​จาก​โลก​อื่น {1} ชิ้น
+Click in the bag to put in what the hand holds.
+	คลิก​ใน​กระเป๋า​เพื่อ​ใส่​ของ​ที่​มือถือ​อยู่
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	กระเป๋า​ว่างเปล่า ใช้​มือ​หยิบ​วัตถุ​หรือ​ไข่​ขึ้น​มา แล้ว​คลิก​ใน​นี้​เพื่อ​ใส่​ลง​ไป ไม่​มี​อะไร​เน่า​หรือ​โต​ใน​กระเป๋า
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	ลาก​ของ​ไป​วาง​ตรง​ไหน​ก็​ได้ คลิก​ชิ้น​หนึ่ง​เพื่อ​ดู​ว่า​มี​อะไร​คล้าย​กัน ดับเบิล​คลิก​หรือ​ลาก​ออก​นอก​หน้าต่าง​เพื่อ​หยิบ​ออก
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	ดับเบิล​คลิก​ของ​เพื่อ​หยิบ​ออก​มา​ไว้​ใน​มือ หรือ​ลาก​ไป​ยัง​ที่​ที่​ต้องการ​ใน​กระเป๋า ไม่​มี​อะไร​เน่า​หรือ​โต​ใน​นี้
+Gather these
+	รวม​ของ​ที่​คล้าย​กัน
+Put them back
+	วาง​กลับ​ที่​เดิม
+Bring the things like the chosen one round it
+	นำ​ของ​ที่​คล้าย​กับ​ชิ้น​ที่​เลือก​มา​ไว้​รอบๆ ชิ้น​นั้น
+Back to where they were
+	กลับ​ไป​ยัง​ที่​เดิม
+Show everything
+	แสดง​ทั้งหมด
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	ทำให้​เห็น​ของ​ทั้ง​กระเป๋า ลาก​พื้นที่​เพื่อ​ดู​รอบๆ และ​ใช้​ลูกล้อ​เมาส์​เพื่อ​ซูม
+Loose in the bag
+	นอก​ช่อง
+Creatures 2 and Zeetures
+	Creatures 2 และ Zeetures
+Empty. Drag things onto its name.
+	ว่างเปล่า ลาก​ของ​มา​วาง​บน​ชื่อ​ของ​ช่อง
+Nothing in the bag is like that.
+	ใน​กระเป๋า​ไม่​มี​อะไร​แบบ​นั้น
+{1} is in the bag.
+	{1} อยู่​ใน​กระเป๋า​แล้ว
+Twin
+	แฝด
+Duplicate
+	ทำ​สำเนา
+A twin's egg: the same genes, but a creature of their own.
+	ไข่​ของ​แฝด: ยีน​เหมือน​กัน แต่​เป็น​สิ่ง​มี​ชีวิต​อีก​ตัว​หนึ่ง
+Another egg with the same genes: an identical twin, with their own name and life
+	ไข่​อีก​ฟอง​ที่​มี​ยีน​เหมือน​กัน: แฝด​แท้​ที่​มี​ชื่อ​และ​ชีวิต​ของ​ตัวเอง
+Another just like it
+	อีก​ชิ้น​ที่​เหมือน​กัน​ทุก​อย่าง
+Sibling
+	พี่น้อง
+A brother's or sister's egg, from the same parents.
+	ไข่​ของ​พี่น้อง​จาก​พ่อ​แม่​เดียวกัน
+Another egg of the same parents, with their genes mixed afresh
+	ไข่​อีก​ฟอง​ของ​พ่อ​แม่​เดียวกัน โดย​ผสม​ยีน​ใหม่​อีก​ครั้ง
+Put in a pocket...
+	ใส่​ใน​ช่อง...
+New pocket...
+	ช่อง​ใหม่...
+Throw away
+	ทิ้ง
+A new pocket
+	ช่อง​ใหม่
+What is the pocket called?
+	ช่อง​นี้​ชื่อ​อะไร
+Make it
+	สร้าง​เลย
+Throw one of these away for good?
+	ทิ้ง​หนึ่ง​ชิ้น​จาก​กลุ่ม​นี้​ถาวร​ไหม
+Throw it away for good?
+	ทิ้ง​ชิ้น​นี้​ถาวร​ไหม
+Throw it away
+	ทิ้ง
+Keep it
+	เก็บ​ไว้
+Pour out these...
+	เท​ของ​เหล่า​นี้​ออก...
+Pour out all...
+	เท​ออก​ทั้งหมด...
+Send these to a world...
+	ส่ง​ของ​เหล่า​นี้​ไป​ยัง​โลก​อื่น...
+Send all to a world...
+	ส่ง​ทั้งหมด​ไป​ยัง​โลก​อื่น...
+Pack these as a set...
+	จัด​ของ​เหล่า​นี้​เป็น​ชุด...
+Pack all as a set...
+	จัด​ทั้งหมด​เป็น​ชุด...
+What is the set called?
+	ชุด​นี้​ชื่อ​อะไร
+Pack
+	จัด​ชุด
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	ยัง​ไม่​มี​ชุด จัด​ของ​บาง​อย่าง​เป็น​ชุด​ใน​หน้า สิ่งของ (ปิกนิก ห้อง​เด็ก​อ่อน มุม​ดนตรี) แล้ว​หยิบ​ออก​มา​ทั้ง​ชุด​ได้​บ่อย​เท่า​ที่​ต้องการ
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	เมื่อ​หยิบ​ชุด​ออก​มา สำเนา​ของ​ทุก​ชิ้น​ใน​ชุด​จะ​เข้า​ไป​อยู่​ใน​กระเป๋า ส่วนตัว​ชุด​ยัง​อยู่​เหมือน​เดิม
+Put a copy in the bag
+	ใส่​สำเนา​ลง​ใน​กระเป๋า
+It's in the bag.
+	อยู่​ใน​กระเป๋า​แล้ว
+Forget this set
+	ลบ​ชุด​นี้
+Forget this set for good?
+	ลบ​ชุด​นี้​ถาวร​ไหม
+Forget it
+	ลบ
+Things
+	สิ่งของ
+Sets
+	ชุด
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	สาย​พันธุ์​ใหม่
 their name (Sapphire Norns)
 	ชื่อ​สาย​พันธุ์ (นอร์นไพลิน)
-Make it
-	สร้าง​เลย
 Open
 	เปิด
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	กฎ
 Colour
 	สี
-Egg
-	ไข่
 Voice
 	เสียง
 Description
@@ -6001,8 +6399,6 @@ Close
 	ปิด
 About the breed
 	เกี่ยว​กับ​สาย​พันธุ์
-Name
-	ชื่อ
 Made by
 	สร้าง​โดย
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	สาร​เคมี 4
 Amount 4
 	ปริมาณ 4
-Kind
-	ชนิด
 Part
 	ชิ้น​ส่วน
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	{1} ยีน แสดง {2}
 No.
 	ลำดับ
-What it does
-	สิ่ง​ที่​ทำ
 In
 	ใน
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	สร้าง​โฟลเดอร์​สำหรับ​สาย​พันธุ์​ใหม่​ไม่​ได้
 Advanced
 	ขั้น​สูง
-Duplicate
-	ทำ​สำเนา
 Delete...
 	ลบ...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	ชุด​ความ​สำเร็จ
 Achievements
 	ความ​สำเร็จ
+Bag of Holding
+	กระเป๋า​มิติ
+Bag
+	กระเป๋า
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	เหตุการณ์​ไหน​บ้าง​ที่​แสดง​เป็น​การ​แจ้ง​เตือน​บน​แถบ​สถานะ\nบันทึก​ชีวิต​เก็บ​ทุก​เหตุการณ์​อยู่​ดี
 Births
@@ -9283,12 +9677,12 @@ Health:
 	สุขภาพ:
 Health: choose a creature to see how they are
 	สุขภาพ: เลือก​สิ่ง​มี​ชีวิต​เพื่อ​ดู​อาการ
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	สุขภาพ​ของ {1}: อวัยวะ​ที่​อ่อนแอ​สุด​อยู่​ที่ {2}% (เฉลี่ย​ทุก​อวัยวะ {3}%)\nหมด​สติ
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	สุขภาพ​ของ {1}: อวัยวะ​ที่​อ่อนแอ​สุด​อยู่​ที่ {2}% (เฉลี่ย​ทุก​อวัยวะ {3}%)\nมี​อวัยวะ​กำลัง​ล้มเหลว
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	สุขภาพ​ของ {1}: อวัยวะ​ที่​อ่อนแอ​สุด​อยู่​ที่ {2}% (เฉลี่ย​ทุก​อวัยวะ {3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	สุขภาพ​ของ {1}: {2}% (อวัยวะ​ที่​อ่อนแอ​สุด​อยู่​ที่ {3}%)\nหมด​สติ
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	สุขภาพ​ของ {1}: {2}% (อวัยวะ​ที่​อ่อนแอ​สุด​อยู่​ที่ {3}%)\nมี​อวัยวะ​กำลัง​ล้มเหลว
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	สุขภาพ​ของ {1}: {2}% (อวัยวะ​ที่​อ่อนแอ​สุด​อยู่​ที่ {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	หัวใจ​ของ {1}: เต้น​แผ่ว ราว {2} ครั้ง/นาที
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	ชุด​พงศาวดาร: ประวัติ​และ​สถิติ​ของ​โลก
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	ชุด​นิเวศวิทยา: ห้อง​ต่างๆ ของ​โลก (แสง ความ​อุ่น อากาศ ดิน) การ​เฝ้า​ดู​ห้อง และ​สำมะโน​ประชากร
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	กระเป๋า​มิติ: พก​วัตถุ​และ​ไข่​ไป​ได้​ทุก​ที่ คัด​ลอก และ​ส่ง​ไป​ยัง​โลก​อื่น\nคลิก​ขวา​เพื่อ​ใส่​ของ​ที่​มือถือ​อยู่
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	ห้อง​สร้าง​สาย​พันธุ์: สร้าง​สาย​พันธุ์​ของ​คุณ​เอง (ภาพ จีโนม ไข่)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	ความ​เร็ว​เกม: โลก​เดิน​เร็ว​แค่​ไหน (1x คือ​ปกติ สูง​สุด 10x)
 The world is busy and is running at about {1#}x.
 	โลก​มี​งาน​เยอะ ตอน​นี้​เดิน​ที่​ราว {1}x
-Space
-	Spacebar
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	สิ่ง​มี​ชีวิต​จูง​มือ​กัน
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	เมื่อ​ติ๊ก​ไว้ สิ่ง​มี​ชีวิต​ที่​กำลัง​ไป​ที่ไหน​สัก​แห่ง​อาจ​จูง​มือ​อีก​ตัว​ไป​ด้วย พ่อ​แม่​จูง​ลูก เพื่อน​และ​คู่​จูง​กัน​และ​กัน\nเฉพาะ​โลก​นี้ ดู​ที่ วิธี​ใช้ > ความ​สัมพันธ์
+Creatures dance
+	สิ่ง​มี​ชีวิต​เต้นรำ​ได้
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	เมื่อ​ติ๊ก​ไว้ สิ่ง​มี​ชีวิต​จะ​เต้นรำ: ตาม​เพลง กับ​ตัว​อื่น เมื่อ​มี​ข่าว​ดี กลาง​สาย​ฝน หรือ​เมื่อ​คุณ​พูด “dance” (เต้น)\nเฉพาะ​โลก​นี้ ดู​ที่ วิธี​ใช้ > การ​เต้นรำ
 Creatures have quirks
 	สิ่ง​มี​ชีวิต​มี​นิสัย​เฉพาะ​ตัว
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	ลืม​คำ​ได้
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	คำ​ที่​ไม่​ได้ยิน​สัก​พัก​จะ​เลือน​ไป เว้น​แต่​จะ​ได้ยิน​อีก​หลัง​เว้น​ช่วง หรือ​ได้​นอน​หลัง​จาก​นั้น\nคำ​ที่​จำ​แม่น​แล้ว​จะ​อยู่​ตลอด​ชีวิต และ​คำ​ที่​ลืม​ไป​จะ​กลับ​มา​ได้​เร็ว\nเอา​ติ๊ก​ออก แล้ว​จะ​ไม่​มี​คำ​ไหน​เลือน ดู​ที่ วิธี​ใช้ > การ​หัด​พูด
+Creatures make up words of their own
+	สิ่ง​มี​ชีวิต​คิด​คำ​ขึ้น​เอง
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	วัยรุ่น​หรือ​ตัว​ที่​โตก​ว่า​ซึ่ง​ไม่​มี​คำ​เรียก​ของ​บาง​อย่าง อาจ​คิด​คำ​ขึ้น​เอง แล้ว​ตัว​อื่น​ก็​จำ​ไป​ใช้​ได้\nถ้า​สอน​คำ​ที่​ถูกต้อง​ของ​สิ่ง​นั้น คำ​ที่​คิด​ขึ้น​เอง​จะ​ค่อยๆ เลือน​ไป\nเมื่อ​ไม่​ได้​ติ๊ก สิ่ง​มี​ชีวิต​จะ​ไม่​คิด​คำ​ใหม่ และ​ไม่​พูด​คำ​ที่​เคย​คิด​ไว้\nชื่อ​ที่​คุณ​สอน​เอง​จะ​อยู่​ตลอด​ไป
 Names for new creatures
 	ชื่อ​สำหรับ​ตัว​ใหม่
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	เรียนรู้​ครบ​ทุก​คำ​ใน​คราว​เดียว (ศิลา​แห่ง​ความ​รู้)
 Became friends with {1}.
 	เป็น​เพื่อน​กับ {1}
+Became childhood friends with {1}.
+	เป็น​เพื่อน​สมัย​เด็ก​กับ {1}
 Came to dislike {1}.
 	เริ่ม​ไม่​ชอบ {1}
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	ความ​ต้องการ (บรรเทา​หรือ​เพิ่ม)
 body chemistry
 	เคมี​ใน​ร่างกาย
-Harmful plant
-	พืช​อันตราย
-Harmful bug
-	แมลง​อันตราย
-Harmful critter
-	สัตว์​อันตราย
-Dispenser
-	ตู้​กด
 Media box
 	กล่อง​สื่อ
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	ตอน​นี้​จะ​ช่วย​สิ่ง​มี​ชีวิต​ได้ {1} จาก {2} ตัว
 {1} more
 	อีก {1}
+Object
+	วัตถุ
+Poisonous.
+	มี​พิษ
+Very filling.
+	อิ่ม​ท้อง​มาก
+Food.
+	เป็น​อาหาร
+A little food.
+	เป็น​อาหาร​ได้​เล็กน้อย
+Medicine.
+	เป็น​ยา
+Eases {1}.
+	บรรเทา{1}
+Eases {1} and {2}.
+	บรรเทา{1}และ{2}
 Poisonous
 	มี​พิษ
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	สิ่ง​มี​ชีวิต​ตัว​นี้​ตาย​แล้ว
 Overall health
 	สุขภาพ​โดย​รวม
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	สุขภาพ​ของ​อวัยวะ​ที่​อ่อนแอ​ที่สุด ชิ้น​ที่​น่า​จะ​ทำให้​ตาย​ที่สุด​ถ้า​ล้มเหลว\nอวัยวะ​ทั้ง {1} ชิ้น: เฉลี่ย {2}%, ต่ำ​กว่า 75% มี {3} ชิ้น
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	แข็งแรง อวัยวะ​ที่​อ่อนแอ​ที่สุด​คือ {1} อยู่​ที่ {2}%
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	ถูก​ฉุด​ด้วย​อวัยวะ​ที่​อ่อนแอ​ที่สุด {1}: นาฬิกา​แห่ง​วัย ซึ่ง​สึก​ไป​ตาม​อายุ​ใน​สิ่ง​มี​ชีวิต​ทุก​ตัว ไม่​ต้อง​รักษา
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	ค่า​เฉลี่ย​ของ​อวัยวะ​ทั้ง {1} ชิ้น (ต่ำ​กว่า 75% มี {2} ชิ้น) หัก​ด้วย​อาการ​ที่​เป็นอยู่​ตอน​นี้:\nสูง​สุด 15% ต่อ​โรค​หนึ่ง​โรค ยิ่ง​มี​แอนติบอดี​มาก​ยิ่ง​หัก​น้อย และ 10% ต่อ​ความ​ต้องการ​ที่​ขึ้น​สูง​สุด​หนึ่ง​อย่าง\nไม่​นับ​ความ​ต้องการ​ทาง​เพศ
+Organs: {1#}% on average.
+	อวัยวะ: เฉลี่ย {1}%
+Illness takes off {1#}%.
+	ความ​เจ็บ​ป่วย​หัก​ไป {1}%
+Drive {1}
+	ความ​ต้องการ {1}
+Needs at the full (taking off {1#}%): {2}.
+	ความ​ต้องการ​ที่​ขึ้น​สูง​สุด หัก​ไป {1}%: {2}
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	อวัยวะ​ที่​อ่อนแอ​ที่สุด​คือ {1} กำลัง​ล้มเหลว อยู่​ที่ {2}% ถ้า​หยุด​ทำงาน​สนิท มัน​จะ​ตาย ให้​กิน​อาหาร​และ​ดูแล​ให้​สงบ อวัยวะ​จะ​ได้​ฟื้น สูง​สุด​ถึง {3}% (วิธี​ใช้: ความ​เจ็บ​ป่วย​และ​ยา, อวัยวะ)
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	อวัยวะ​ที่​อ่อนแอ​ที่สุด​คือ {1} อยู่​ที่ {2}%: นาฬิกา​แห่ง​วัย ซึ่ง​สึก​ไป​ตาม​อายุ​ใน​สิ่ง​มี​ชีวิต​ทุก​ตัว ไม่​ต้อง​รักษา
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	สึก​ตาม​วัย: อวัยวะ​ที่​อ่อนแอ​ที่สุด​คือ {1} อยู่​ที่ {2}% อวัยวะ​ทุก​ชิ้น​สึก​ตาม​อายุ ไม่​ใช่​โรค และ​ไม่​ต้อง​รักษา
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	ถูก​ฉุด​ด้วย​อวัยวะ​ที่​อ่อนแอ​ที่สุด {1} ซึ่ง​กำลัง​ล้มเหลว ให้​กิน​อาหาร​และ​ดูแล​ให้​สงบ อวัยวะ​จะ​ได้​ฟื้น (วิธี​ใช้: ความ​เจ็บ​ป่วย​และ​ยา, อวัยวะ)
-Held back by their weakest organ, {1}.
-	ถูก​ฉุด​ด้วย​อวัยวะ​ที่​อ่อนแอ​ที่สุด {1}
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	อวัยวะ​ที่​อ่อนแอ​ที่สุด​คือ {1} อยู่​ที่ {2}% และ​ความ​เสียหาย​นี้​ถาวร จะ​ไม่​งอก​กลับ​มา มัน​อยู่​กับ​สภาพ​นี้​ได้ แต่​ถ้า​อวัยวะ​หยุด​ทำงาน​สนิท มัน​จะ​ตาย จึง​ควร​ให้​กิน​อิ่ม​และ​ดูแล​ให้​แข็งแรง
+Their weakest organ, {1}, is at {2#}%.
+	อวัยวะ​ที่​อ่อนแอ​ที่สุด​คือ {1} อยู่​ที่ {2}%
 Inherited trouble
 	ปัญหา​ทาง​กรรมพันธุ์
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	อวัยวะ​ที่​อ่อนแอ​ที่สุด
 All {1#} organs in the Science Kit
 	อวัยวะ​ทั้ง {1} ชิ้น​ใน​ชุด​วิทยาศาสตร์
-Drive {1}
-	ความ​ต้องการ {1}
 Dryness
 	ความ​แห้ง
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	ทำ​ตาม​ที่​บอก​แล้ว
 You told them "{1=}" {2} ago. {3}
 	คุณ​บอก​มัน​ว่า “{1}” เมื่อ {2} ที่​แล้ว {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	มัน​เข้าใจ​ว่า “{1}” หมาย​ถึง “{2}” พูด​คำ​นี้​ขณะ​ที่​มัน​มอง​สิ่ง​ที่​ถูกต้อง แล้ว​มัน​จะ​เรียนรู้
 you told them to
 	คุณ​บอก​ให้​ทำ
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1} ที่​แล้ว: พอใจ {2}% ที่​มาก​ที่สุด​คือ {3} ({4}%)\n(เส้น: ความ​พอใจ สี​ด้าน​ล่าง: ความ​ต้องการ​ที่​แรง​ที่สุด​ตอน​นั้น)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1} ที่​แล้ว: พอใจ {2}%\n(เส้น: ความ​พอใจ สี​ด้าน​ล่าง: ความ​ต้องการ​ที่​แรง​ที่สุด​ตอน​นั้น)
+Forget
+	ให้​ลืม
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	สิ่ง​มี​ชีวิต​จะ​ลืม​ชื่อ​นี้​ทันที แต่​อาจ​เรียนรู้​ใหม่​ได้​เมื่อ​ได้ยิน​ตัว​อื่น​พูด\nถ้า​เป็น​คำ​ที่​คิด​ขึ้น​เอง และ​สิ่ง​มี​ชีวิต​รู้​คำ​ของ​เกม​สำหรับ​สิ่ง​นั้น​แล้ว ก็​จะ​ไม่​เรียนรู้​คำ​นั้น​อีก
 Learning to talk
 	การ​หัด​พูด
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	ตื่น​หรือ​หลับ
 Awake, asleep, or unconscious
 	ตื่น หลับ หรือ​หมด​สติ
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	ถูก​ฉุด​ด้วย​อวัยวะ​ที่​อ่อนแอ​ที่สุด คือ​ชิ้น​ที่​น่า​จะ​ทำให้​ตาย​ที่สุด​ถ้า​ล้มเหลว ชุด​สุขภาพ​บอก​ว่า​เป็น​อวัยวะ​ใด
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	ค่า​เฉลี่ย​ของ​อวัยวะ​ทุก​ชิ้น หัก​ด้วย​อาการ​ที่​เป็นอยู่​ตอน​นี้: โรค​แต่ละ​โรค และ​ความ​ต้องการ​แต่ละ​อย่าง​ที่​ขึ้น​สูง​สุด (ไม่​นับ​ความ​ต้องการ​ทาง​เพศ) ชุด​สุขภาพ​แสดง​วิธี​คิด​และ​อวัยวะ​ที่​อ่อนแอ​ที่สุด
 Ailment
 	อาการ​ป่วย
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	รุ่น​ที่
 Generations back to the first creatures (0: no parents)
 	จำนวน​รุ่น​นับ​จาก​สิ่ง​มี​ชีวิต​กลุ่ม​แรก (0: ไม่​มี​พ่อ​แม่)
-Parents
-	พ่อ​แม่
 Their mother and father
 	แม่​และ​พ่อ
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	ลบ​รูปถ่าย​นี้​ถาวร​ไหม?
 Delete it
 	ลบ
-Keep it
-	เก็บ​ไว้
 Egg laid
 	ออก​ไข่
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	พี่​สาว​หรือ​น้อง​สาว
 Brother
 	พี่​ชาย​หรือ​น้อง​ชาย
-Sibling
-	พี่น้อง
 Half-sister
 	พี่​สาว​หรือ​น้อง​สาว​ต่าง​พ่อ​หรือ​แม่
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	เรื่องราว​ชีวิต
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	ญาติ​ห่างๆ
 fears us
 	กลัว​เรา
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	รี​เซ็ต​มุมมอง
 {1} and the hand (close kin)
 	{1} กับ​มือ (ญาติ​สนิท)
+{1} and the hand (distant kin)
+	{1} กับ​มือ (ญาติ​ห่างๆ)
 {1} and the hand
 	{1} กับ​มือ
 {1} and {2} (close kin)
 	{1} กับ {2} (ญาติ​สนิท)
+{1} and {2} (distant kin)
+	{1} กับ {2} (ญาติ​ห่างๆ)
 has not met it
 	ยัง​ไม่​เคย​เจอ​มือ
 has not met them
 	ยัง​ไม่​เคย​เจอ
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: ช่วง​นี้ {2} คุ้น​เคย {3}% กลัว {4}%
+friends since childhood
+	เพื่อน​กัน​มา​ตั้งแต่​เด็ก
+childhood friendship {1#}%
+	มิตรภาพ​วัย​เด็ก {1}%
 Imprinted on it as a baby: this never fades.
 	ฝังใจ​กับ​มือ​ตั้งแต่​เป็น​ทารก: ไม่​มี​วัน​จาง​หาย
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	คำ
 What to do
 	สิ่ง​ที่​ทำ
-Things
-	สิ่งของ
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	เท้า ซ้าย​ของ​คุณ
 Foot, your right
 	เท้า ขวา​ของ​คุณ
+
+@ Bag of Holding
+Space
+	อวกาศ
 
 @ Breed Builder
 Life

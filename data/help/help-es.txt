@@ -326,8 +326,8 @@ Favourites
 	**Velocidad:** lo rápido que va el mundo. Las flechas la cambian de 0,5 en 0,5, o escribe un número de 0,5 a 10. Un mundo muy poblado quizá no alcance la velocidad que pides, y la descripción indica cuál alcanza.
 Special
 	Especial
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	La medalla del [[Achievements Kit]] y, después, los botones que el mundo desbloquea mientras juegas, cada uno visible una vez desbloqueado.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	La [[Bag of Holding]], el [[Breed Builder]], la medalla del [[Achievements Kit]] y, después, los botones que el mundo desbloquea mientras juegas, cada uno visible una vez desbloqueado.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**Kits minimizados,** como botoncitos que los traen de vuelta.
 **Notices,** newest on the right.
 	**Avisos,** los más nuevos a la derecha.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**La salud de la criatura seleccionada:** una barra que va de la calavera a la sonrisa, según su órgano más débil; parpadea mientras la criatura está inconsciente o le falla un órgano. Al lado late su corazón, más deprisa con el miedo o el esfuerzo.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**La salud de la criatura seleccionada:** una barra que va de la calavera a la sonrisa, según su salud general (consulta [[Health Kit]]); parpadea mientras la criatura está inconsciente o muy mal, o le falla un órgano. Al lado late su corazón, más deprisa con el miedo o el esfuerzo.
 Notices
 	Avisos
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**“Stay”** pide a una criatura que se quede quieta donde está unos quince segundos, mirando lo que miraba (a ti, si se volvió a mirar). Toda criatura que hace caso de los demás verbos hace el mismo caso de “stay”, y unas cosquillas o un manotazo se lo enseñan como con los demás. Una necesidad fuerte (dolor, miedo, hambre) la sigue apartando. Lo enseña la máquina de verbos, después de los del propio juego.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**“Fly”** hace que alce el vuelo una criatura que sepa volar (consulta [[Flying]]): hasta una percha no muy lejana o, con el nombre de una cosa (“fly toy”), hasta esa cosa si la ve o recuerda dónde está. **“Swim”** envía a una criatura al agua más cercana a la que pueda llegar andando, y se mete a nadar un rato; si ya está en el agua, sigue nadando. Hasta las principiantes van, porque así aprenden, pero no las que han llegado a temer el agua ni las que tienen demasiado cansancio. Siguen los dos con tanta facilidad como “stay”, y solo mientras la casilla correspondiente esté marcada en Archivo > Preferencias > Mundo: sin ella, la máquina de verbos omite la palabra y nadie la usa. Las criaturas también dicen estas palabras por sí mismas mientras vuelan o nadan.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**“Dance”** (baila) pide a una criatura que baile (consulta [[Dancing]]). Ninguna máquina enseña esta palabra. Dísela mientras baila: así es como antes la aprende.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Un verbo es una sugerencia, no una orden. Que la criatura lo haga depende de:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	Contestarles
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Pregúntales cómo se sienten.** Escribe una sensación con un signo de interrogación (“sleepy?”, “Alice hungry?”: ¿sueño?, ¿Alice, hambre?) y te dirán con qué fuerza la sienten: “no”, “yes sleepy” o, de menos a más, “very”, “really”, “seriously”, “intensely” o “extremely sleepy”. Solo pueden usar las palabras que saben, así que una criatura que no sepa ninguna de las más fuertes prueba con “very” (muy). La que no sabe la palabra de la sensación responde “?”.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Pregúntales por qué se sienten así.** Escribe “why” (por qué) y la sensación, como “why sad” (por qué triste) o “Alice why hungry” (Alice, por qué hambre), y te dirán qué las hizo sentirse así: “grendel hit me” (un grendel me pegó), “no food” (no hay comida), “no norn” (no hay norns). Un globo de pensamiento lo muestra con imágenes, así que hasta la que sabe pocas palabras puede responder. Siempre es algo que les pasó en los últimos cinco minutos o que ocurre ahora: lo que las golpeó, asustó o molestó; no tener a la vista nada que comer, beber o con que jugar; estar sin compañía, o con demasiada. La que no siente eso dice “no”, y la que no sabe por qué solo dice cómo se siente, con un signo de interrogación sobre la cabeza.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Cuando una criatura diga lo que necesita (“hungry”, “tired”: hambre, cansancio), o te diga con qué fuerza lo siente, o para qué cuando preguntes “why” (por qué), contesta en unos quince segundos empezando por **then** (entonces): “then eat food”, “then rest”. Sigue siendo una sugerencia, pero una que ha pedido.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	Las palabras propias de una colonia
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Palabras de su invención.** Una criatura adolescente o mayor que no tiene palabra para una cosa puede inventarse una en su propia lengua, con los sonidos de su voz, como “boba” para un dispensador. Quienes la oigan pueden aprenderla, igual que un nombre que tú enseñas (consulta [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**La palabra correcta gana.** Enséñales la palabra del juego para esa cosa y la inventada se desvanece: tu voz es lo que más cuenta, una máquina de aprender también cuenta, y lo que dicen otras criaturas cuenta más o menos la mitad que lo que dices tú. Con unas tres lecciones dejan de decirla, siempre que haya una pausa entre ellas (la misma palabra repetida enseguida cuenta un tercio), y con unas seis se borra del todo.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Una criatura que sabe la palabra correcta,** o casi, no inventa ninguna para esa cosa ni adopta las de otras.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**Acaban quedándose con uno.** Cuando una criatura oye un nombre que ya usa, ambas abandonan sus otros nombres para esa cosa. Así, un grupo que conversa pronto llama a cada cosa por un solo nombre.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**Los pequeños se quedan con la palabra más común.** Los bebés, los niños y los adolescentes dejan que los nombres rivales se borren el doble de rápido que los mayores.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	La página Palabras del Kit de la mente enumera **los nombres que la colonia da a las cosas,** con cuántas criaturas usan cada uno y dónde está la mayoría de ellas.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Para evitarlo por completo,** desmarca **Las criaturas inventan sus propias palabras** en Archivo > Preferencias > Criaturas. Así no inventan ninguna, y las que ya tienen no las dicen hasta que vuelvas a marcar la casilla. Nada de esto afecta a los nombres que les enseñaste tú.
 Mistakes and growing up
 	Errores y crecimiento
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Los amigos cercanos alivian el miedo y el estrés (igual que un juguete familiar mientras se juega con él: consulta [[What creatures need]]); a una pareja ausente se la echa de menos.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Dos que se caen mal o se temen no conciben; una pareja apreciada lo hace más probable.
-Those raised together as children are less drawn to each other later.
-	Quienes se crían juntos de niños se sienten menos atraídos entre sí más adelante.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Los parientes cercanos que se crían juntos se atraen menos más adelante. A los amigos de la infancia que no son parientes, o que solo son parientes lejanos, no les pasa.
+Childhood friends
+	Amigos de la infancia
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Los bebés y los niños que pasan buenos ratos juntos se hacen amigos de la infancia. Basta con jugar juntos unas diez veces con el mismo juguete, y también cuentan las comidas lado a lado, los bailes y los gestos amables. Cuenta incluso el simple hecho de hacerse compañía, pero solo con eso se tarda casi toda la niñez.
+Childhood friends like each other more, and become friends more easily.
+	Los amigos de la infancia se gustan más y se hacen amigos con más facilidad.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Es para toda la vida. Por mucho tiempo que pasen separados, se siguen teniendo cariño y se alegran de volver a verse.
+A child does not make friends this way with someone they dislike or fear.
+	Un niño no entabla esta amistad con quien le cae mal o le da miedo.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Los norns, grendels y ettins pueden ser amigos de la infancia entre ellos. Tardan más en llegar a serlo.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Para ver cuánto han avanzado dos niños, señala a uno de ellos en el mapa de la página Relaciones del [[Owner's Kit]].
+Family
+	Familia
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Los parientes se toman cariño al estar juntos, y parte de ese cariño queda cuando se separan. El tiempo que pasan juntos de niños también cuenta más. Es más fuerte entre padres e hijos y entre hermanos; más o menos la mitad con abuelos, tíos y medios hermanos; una cuarta parte con primos; y menos todavía con parientes más lejanos. Para hacerse amigos, igualmente tienen que tratarse bien, y el cariño por la familia cercana nunca hace más probable que se apareen.
 Company, good and bad
 	Compañía, buena y mala
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	También se acuerdan de ti. Unas cosquillas, un “yes” (sí) o comida que les diste hacen crecer el aprecio por la mano; un manotazo o un “no” lo restan y dejan miedo. Llegan a conocer la mano porque está cerca de ellas (no mientras es invisible). Una criatura que de bebé quedó con la impronta de la mano nunca deja que eso se apague.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	La página Relaciones del [[Owner's Kit]] lo muestra todo como un mapa y una lista. La página Popularidad del [[Observation Kit]] ordena a todos según lo que sienten por ti.
+
+# Dancing
+Dancing
+	El baile
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Las criaturas bailan. Todos los bailes llevan el mismo compás, así que quienes bailan juntos van a la vez, y se nota quién está aprendiendo: un principiante va un poco por detrás del ritmo, y los bebés van medio tiempo por detrás.
+What makes them dance
+	Qué las hace bailar
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**La música.** Un tambor, una guitarra o un cuerno que toque cerca otra criatura, o que toques tú. Si les caes bien, bailan con más ganas cuando tocas tú. Para los ettins, una máquina en marcha también es música.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Ver bailar a otras.** Se contagia, sobre todo entre amigos. Las crías imitan a quien tienen cerca.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Las buenas noticias.** Nace un hijo, una pareja o un amigo vuelve después de mucho tiempo, o por fin hay comida tras pasar mucha hambre.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**El tiempo libre.** Una criatura aburrida y llena de energía puede ponerse a bailar sola de vez en cuando.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**El cortejo.** Cuando está junto a alguien que la atrae, sobre todo al anochecer y de noche.
+**Rain,** if they are out in it.
+	**La lluvia,** si les cae encima.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Que se lo pidan.** Di “dance” (baila) a una que conozca la palabra. Que lo haga o no depende de cómo se sienta y de lo que sienta por ti; la que no quiere dice “no”. “No dance” (no bailes) hace que pare, igual que decirle que haga otra cosa.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	El dolor, el miedo, el hambre, el cansancio, la ira y la pena le quitan a una criatura las ganas de bailar. Las tímidas quizá solo sigan el ritmo con el pie hasta que se sumen otras.
+The dances
+	Los bailes
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**El bop, las patadas al aire y la pirueta** son para todos los días. Cada norn nace con afición a uno de ellos.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**El zapateo** es propio de los grendels, y **el autómata**, de los ettins.
+**The jump for joy** is for good news.
+	**El salto de alegría** es para las buenas noticias.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**El baile lento** es para dos que se atraen, de la mano.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**La conga** empieza cuando tres o más bailan muy juntas. Otras pueden sumarse al final de la fila y, al llegar a una pared, toda la fila da media vuelta.
+**The rain dance** is for the rain.
+	**La danza de la lluvia** es para la lluvia.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Las crías aprenden los bailes que más ven, así que una familia, o un lugar, acaba teniendo el suyo. Un niño norn criado entre grendels puede crecer bailando el zapateo. El baile que más le gusta a cada criatura se ve en el [[Health Kit]].
+What dancing does
+	Qué consigue el baile
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Para quien baila:** menos aburrimiento, menos estrés y más calor, y menos soledad si hay compañía. También cansa y da hambre, y después se duerme mejor.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Para quienes bailan juntos:** se acercan más, y una pelea puede quedar arreglada.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**Para quienes miran:** los anima un poco, y se sienten atraídos por quien baila bien.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**No siempre es bienvenido.** Los pisotones despiertan a quien duerme cerca con el sueño ligero. A los de mal genio les molesta cuando están cansados o de mal humor. Una criatura que ve a su pareja en un baile lento con otra siente celos. Y el zapateo asusta a los norns que no crecieron con él.
+How much they like to
+	Cuánto les gusta
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	El gusto por bailar está en los genes, y los hijos salen a sus padres. En el [[Breed Builder]] puedes ajustarlo para una raza, de “Nunca” a “Mucho”.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Para acabar con todos los bailes, desmarca “Las criaturas bailan” en Archivo > Preferencias > Mundo.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	Dormir y descansar
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	La somnolencia aumenta con la oscuridad y con el tiempo, y solo se cura durmiendo. El cansancio viene del esfuerzo, y se cura descansando. Una criatura no seguirá durmiendo si tiene demasiada hambre, ni en el agua, a menos que respire en ella, como los Frog Norns y los MerNorns mayores.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	La mayoría duerme de noche, cuando se va la luz exterior. Quien duerme no oye nada, así que habla con las criaturas cuando ya hayan despertado.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	La mayoría duerme de noche, cuando se va la luz exterior. Quien duerme no te oye hablar, así que habla con las criaturas cuando ya hayan despertado.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Los juguetes ruidosos las despiertan.** Un tambor, una guitarra, un cuerno o un gong, lo toques tú o lo toque otra criatura, despierta a quienes duermen cerca, y cuanto más fuerte y más cerca suene, antes. Quien tiene el sueño ligero despierta con una nota o dos; quien está agotado sigue durmiendo durante varias. Que las despierten las asusta un poco, sobre todo a las tímidas, y las pone de mal humor, más que a nadie a las de genio vivo y a las que aún necesitaban dormir. Quien lo hizo les cae un poco peor, y puede que seas tú.
 Dreams
 	Los sueños
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Clima empieza marcada y las demás desmarcadas, y cada mundo recuerda cómo las dejas. Con Objetos desactivado, algunos puntos muestran la sala tal como está pintada, donde normalmente hay un objeto delante.
 Click a small photo to see it, and Delete to remove it.
 	Haz clic en una foto pequeña para verla, y en Eliminar para quitarla.
-Family
-	Familia
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Un árbol genealógico con fotos, de vivos y muertos: todos los antepasados de la criatura hasta donde llegan los registros del mundo, una fila por cada generación, y todos los descendientes debajo. Junto a la criatura están sus hermanos y hermanas y sus parejas. Cada ficha dice qué parentesco tienen, y los muertos aparecen con la edad a la que murieron. Una criatura emparentada de más de una forma (cuando dos primos tienen crías) tiene una sola ficha, que indica todas las formas; pasa el puntero por encima para verlas todas.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Cómo está el cuerpo de una criatura y qué hacer al respecto.
 Fitness
 	Forma física
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Salud general:** la salud de su órgano más débil, el que con más probabilidad la matará si falla. Deja el puntero encima para ver cuántos órganos tiene y la media de estos; debajo está el órgano que la frena. Todos los órganos se desgastan con la edad, así que en una criatura anciana todos están más bajos, sobre todo la piel; eso no es una enfermedad. Consulta [[Illness and medicine]], Órganos.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Salud general:** la media de todos sus órganos, menos lo que la aqueja ahora: hasta un 15% por cada enfermedad (tanto menos cuantos más anticuerpos tenga) y un 10% por cada necesidad que esté al máximo, como el hambre o el dolor. El impulso sexual no cuenta. Debajo están la cuenta y su órgano más débil: si uno deja de funcionar por completo, la criatura muere, por bien que estén los demás. Un órgano puede repararse después de un daño, pero solo hasta donde lo permita el daño permanente; lo que se pierde para siempre no se recupera. Todos los órganos se desgastan con la edad, así que en una criatura anciana todos están más bajos, sobre todo la piel; eso no es una enfermedad. Consulta [[Illness and medicine]], Órganos.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Temperatura corporal, pulso y etapa vital.** Las dos primeras dibujan los últimos dos minutos en una línea mientras la página está abierta. Haz clic en la temperatura para cambiar entre Celsius y Fahrenheit.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**Palabras que está aprendiendo,** con lo avanzado que va cada una.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Cómo está aprendiendo a hablar (consulta [[Learning to talk]]): lo largas que pueden ser sus frases, las palabras que ha confundido o de las que no está segura, las palabras cuyo sonido conoce pero no su significado, las que conserva de por vida, las olvidadas que recupera enseguida y los nombres propios de la colonia para las cosas.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Nombres propios,** que le enseñaste tú u otros. Consulta [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Nombres propios,** que le enseñaste tú u otros. Consulta [[Names of your own]]. **Hacer olvidar**, junto a un nombre, hace que la criatura lo olvide al instante.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	Lo que cualquier objeto les hace a las criaturas, leído de sus propios scripts. Haz clic en **Elegir un objeto** y luego en el objeto en el mundo (se marca su contorno cuando el puntero pasa por encima), o recoge uno con la mano, o haz clic en un tipo en la página Censo. Muestra la imagen del objeto, si es comida, venenoso o medicina y, para cada cosa que se le hace (comerlo, empujarlo, tirar de él, golpearlo, recogerlo, soltarlo o dejar pasar el tiempo), las sustancias que da y en qué cantidad. Una línea debajo indica cuándo llegan a otras criaturas que lo oyen, ven o tocan, o cuándo aparecen solo en ciertas etapas (una fruta solo cuando está madura, por ejemplo). Qué hace cada sustancia está en [[Chemicals]].
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Quién lo necesita ahora:** para todo lo que alivia una necesidad (la comida alivia el hambre, por ejemplo), qué criaturas la necesitan más en este momento, con sus nombres, y cuántas son. Si el objeto que estás analizando se come o se retira, la página pasa a otro de su tipo, o dice que no queda ninguno.
+
+# Bag of Holding
+Bag of Holding
+	Bolsa de contención
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Una bolsa más grande por dentro que por fuera, para llevar objetos y huevos a cualquier parte. Es el primer botón de la barra Especial. Cada mundo tiene la suya.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Meter algo:** recógelo con la mano y haz clic dentro de la ventana de la bolsa, o haz clic derecho en la bolsa de la barra de herramientas. También puedes pulsar sobre ello el botón derecho, mantenerlo pulsado y arrastrarlo a la ventana.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Sacar algo:** haz doble clic en ello, o arrástralo más allá del borde de la ventana, y lo tendrás en la mano.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**En la bolsa el tiempo se detiene.** La comida no se pudre y los huevos no crecen.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Qué cabe:** todo lo que la mano pueda llevar. Las criaturas, los ascensores, las puertas, los vehículos, el decorado y las máquinas fijas, no.
+**Duplicate** makes another just like it.
+	**Duplicar** hace otra cosa idéntica.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Gemelo** copia un huevo. Los dos que nacen son gemelos idénticos: los mismos genes, pero cada uno con su propio nombre y su propia vida.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Hermano** hace otro huevo de los mismos padres, con una nueva mezcla de sus genes. Este mundo debe conservar los genes de ambos padres.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Cómo se muestran las cosas:** en mosaico, en mosaico pequeño (solo las imágenes, para que quepan más) o en una lista con el tipo de cada cosa y qué hace. Ahí aparecen también los padres de un huevo. Ordénalas a tu manera, por nombre, por las más recientes o por aquello de lo que más tengas. La bolsa mantiene tu elección en todos los mundos.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Espacio** es un espacio negro con sitio para todo, donde cada cosa se queda donde la dejas. Arrastra las cosas por él, arrastra el propio espacio para recorrerlo y usa la rueda del ratón para acercar y alejar. **Mostrar todo** lo enseña entero.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Hilos:** en Espacio, haz clic en una cosa para ver qué se le parece y por qué. Un hilo amarillo une las cosas del mismo tipo; uno verde, las que hacen lo mismo por las criaturas; y uno rosa, los huevos de los mismos padres. **En común** se queda con uno solo de estos. **Reunir estas** las junta alrededor de la cosa en la que hiciste clic, y **Devolver a su sitio** las pone donde estaban.
+**Your own order:** drag a thing onto another to put it there.
+	**Tu propio orden:** arrastra una cosa sobre otra para ponerla ahí.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Los bolsillos** son partes de la bolsa con los nombres que tú quieras, como Guardería o Picnic. Elige una cosa y haz clic en **Meter en un bolsillo...**, o agrupa la bolsa por bolsillo y arrastra las cosas al nombre de uno. Con la bolsa agrupada por bolsillo, lo que sostiene la mano va al bolsillo en el que hagas clic. El **...** que hay junto al nombre de un bolsillo sirve para volcarlo, enviarlo, empaquetarlo, renombrarlo, moverlo o quitarlo. Lo que había en un bolsillo que quitas se queda en la bolsa.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Agrupar por** pone las cosas bajo títulos: por bolsillo, por tipo o por el complemento del que vinieron. Haz clic en un título para plegarlo.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**La búsqueda** encuentra cosas por su nombre, tipo, bolsillo, complemento, lo que hacen o los padres de un huevo. Si no hay nada elegido, Volcar, Enviar y Empaquetar se aplican entonces solo a lo encontrado.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Volcar** vacía la bolsa, en el centro de la vista o en uno de tus lugares favoritos. Elige algo antes para volcar solo eso.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Enviar a un mundo** pasa cosas a la bolsa de otro de tus mundos. Estarán allí la próxima vez que lo abras, en bolsillos con los mismos nombres.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Conjuntos:** empaqueta lo que hay en la bolsa en un conjunto con nombre, como un picnic o una guardería, y la página Conjuntos pondrá una copia de todo ello en la bolsa cuantas veces quieras.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Un objeto de un complemento trae consigo su complemento. Si después quitaste el complemento, el objeto no podrá salir hasta que vuelvas a añadirlo.
 
 # Achievements Kit
 Achievements Kit

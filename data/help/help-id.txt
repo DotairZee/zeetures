@@ -326,8 +326,8 @@ Favourites
 	**Kecepatan:** seberapa cepat dunia berjalan. Tanda panah mengubahnya 0,5 setiap kali, atau ketik angka dari 0,5 sampai 10. Dunia yang sibuk mungkin tidak mencapai kecepatan yang kamu minta, dan keterangannya menyebut kecepatan yang benar-benar dicapai.
 Special
 	Khusus
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	Medali [[Achievements Kit]], lalu tombol-tombol yang dibuka dunia selagi kamu bermain, masing-masing muncul setelah terbuka.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], medali [[Achievements Kit]], lalu tombol-tombol yang dibuka oleh dunia selagi kamu bermain, masing-masing tampil setelah terbuka.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**Kit yang diciutkan,** sebagai tombol kecil yang memunculkannya kembali.
 **Notices,** newest on the right.
 	**Pemberitahuan,** yang terbaru di kanan.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Kesehatan makhluk terpilih:** bilah dari tengkorak sampai senyuman, menurut organnya yang paling lemah; bilah ini berkedip selagi makhluk itu pingsan atau ada organ yang mulai gagal. Di sampingnya, jantungnya berdetak, lebih cepat saat takut atau mengerahkan tenaga.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Kesehatan makhluk terpilih:** bilah dari tengkorak sampai senyuman, menurut kesehatan umumnya (lihat [[Health Kit]]); bilah ini berkedip selagi makhluk itu pingsan atau sakit parah, atau ada organ yang mulai gagal. Di sampingnya, jantungnya berdetak, lebih cepat saat takut atau mengerahkan tenaga.
 Notices
 	Pemberitahuan
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**“Stay”** meminta makhluk berdiri diam di tempatnya sekitar lima belas detik, sambil melihat apa yang tadi dilihatnya (kamu, jika ia sudah menoleh). Setiap makhluk yang menuruti kata kerja lain sama siapnya menuruti “stay”, dan gelitikan atau tamparan mengajarkannya seperti yang lain. Kebutuhan yang kuat (nyeri, takut, lapar) tetap menariknya pergi. Komputer kata kerja mengajarkannya, setelah kata-kata bawaan game.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**“Fly”** menerbangkan makhluk yang bisa terbang (lihat [[Flying]]): ke tempat bertengger yang tidak jauh, atau, dengan nama benda (“fly toy”), ke benda itu jika ia bisa melihatnya atau ingat letaknya. **“Swim”** menyuruh makhluk pergi ke air terdekat yang bisa dicapainya dengan berjalan, lalu masuk, untuk berenang-renang sebentar; yang sudah di air terus berenang. Pemula pun mau pergi, karena begitulah mereka belajar, tetapi tidak yang sudah takut pada air, atau yang terlalu lelah. Keduanya dituruti sama siapnya dengan “stay”, dan hanya selama centang yang sesuai aktif di File > Preferensi > Dunia: tanpa itu, komputer kata kerja tidak mengajarkan katanya, dan tidak ada yang memakainya. Makhluk juga mengucapkan sendiri kata-kata itu selagi terbang atau berenang.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**“Dance”** (menari) meminta makhluk menari (lihat [[Dancing]]). Tidak ada mesin yang mengajarkan kata ini. Ucapkan kepada makhluk saat ia sedang menari, dan ia paling cepat mempelajarinya.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Kata kerja adalah saran, bukan perintah. Apakah makhluk melakukannya bergantung pada:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	Menjawab mereka
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Tanyakan perasaannya.** Ketik sebuah perasaan dengan tanda tanya (“sleepy?”, “Alice hungry?”), dan ia memberi tahu seberapa kuat ia merasakannya: “no”, “yes sleepy”, atau, dari yang paling ringan sampai paling kuat, “very”, “really”, “seriously”, “intensely”, atau “extremely sleepy”. Ia hanya bisa memakai kata yang diketahuinya, jadi makhluk yang tidak tahu satu pun kata yang lebih kuat mencoba memakai “very”. Yang tidak tahu kata untuk perasaan itu menjawab “?”.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Tanyakan kenapa ia merasa begitu.** Ketik “why” (kenapa) dan perasaannya, misalnya “why sad” (kenapa sedih) atau “Alice why hungry” (Alice, kenapa lapar), dan ia memberi tahu apa yang membuatnya merasa begitu: “grendel hit me” (grendel memukulku), “no food” (tidak ada makanan), “no norn” (tidak ada norn). Balon pikiran menampilkannya dalam gambar, jadi yang hanya tahu sedikit kata pun bisa menjawab. Jawabannya selalu sesuatu yang dialaminya dalam lima menit terakhir, atau yang sedang terjadi sekarang: apa yang memukul, menakuti, atau mengganggunya, tidak ada yang bisa dimakan, diminum, atau dimainkan di dekatnya, tidak ada teman, atau terlalu banyak. Yang tidak merasa begitu menjawab “no” (tidak), dan yang tidak tahu sebabnya hanya mengatakan perasaannya, dengan tanda tanya di atas kepalanya.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Saat makhluk mengatakan apa yang dibutuhkannya (“hungry”, “tired”), atau memberi tahu seberapa kuat ia merasakannya, atau memberi tahu untuk apa saat kamu bertanya “why”, jawab dalam sekitar lima belas detik dengan mengawalinya dengan **then** (kalau begitu): “then eat food”, “then rest”. Itu tetap saran, tetapi saran yang memang dimintanya.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	Kata-kata milik koloni
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Kata buatan sendiri.** Makhluk remaja atau yang lebih tua, yang tidak punya kata untuk suatu benda, bisa mengarangnya dalam bahasanya sendiri, dari bunyi suaranya, misalnya “boba” untuk dispenser. Yang mendengarnya bisa mempelajarinya, seperti nama yang kamu ajarkan (lihat [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Kata yang benar menang.** Ajarkan kata dari game untuk benda itu, dan kata karangannya akan memudar: suaramu paling berpengaruh, mesin belajar juga berpengaruh, dan pengaruh ucapan makhluk lain kira-kira setengah dari pengaruh ucapanmu. Sekitar tiga pelajaran, dengan jeda di antaranya, membuat mereka berhenti mengucapkan kata karangan itu (kata yang sama yang langsung diulang hanya dihitung sepertiga), dan sekitar enam pelajaran membuat mereka melupakannya sama sekali.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Makhluk yang tahu kata yang benar,** atau hampir tahu, tidak mengarang kata untuk benda itu dan tidak meniru karangan makhluk lain.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**Mereka sepakat pada satu nama.** Saat makhluk mendengar nama yang sudah ia pakai, keduanya membuang nama lain mereka untuk benda itu. Jadi sekumpulan makhluk yang sering mengobrol bersama segera menyebut suatu benda dengan satu nama.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**Yang muda berpegang pada kata yang paling umum.** Bayi, anak-anak, dan remaja membiarkan nama saingan memudar dua kali lebih cepat daripada yang sudah besar.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	Halaman Kata di Kit Pikiran memuat **nama benda buatan koloni sendiri,** beserta berapa banyak makhluk yang memakai masing-masing dan di mana sebagian besar dari mereka berada.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Untuk menghentikannya sama sekali,** hapus centang **Makhluk mengarang kata sendiri** di File > Preferensi > Makhluk. Mereka tidak lagi mengarang kata, dan kata karangan yang sudah ada tidak diucapkan sampai kamu mencentangnya lagi. Nama yang kamu ajarkan sendiri tidak terpengaruh oleh semua ini.
 Mistakes and growing up
 	Kekeliruan dan tumbuh besar
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Teman di dekatnya meredakan rasa takut dan stres (seperti mainan yang akrab selagi dimainkan: lihat [[What creatures need]]); pasangan yang sedang jauh dirindukan.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Dua makhluk yang saling tidak suka atau takut tidak akan membuahkan anak; pasangan yang disukai membuatnya lebih mungkin.
-Those raised together as children are less drawn to each other later.
-	Mereka yang dibesarkan bersama sejak anak-anak kelak kurang tertarik satu sama lain.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Kerabat dekat yang dibesarkan bersama kelak kurang tertarik satu sama lain. Teman masa kecil yang bukan kerabat, atau hanya kerabat jauh, tidak begitu.
+Childhood friends
+	Teman masa kecil
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Bayi dan anak-anak yang bersenang-senang bersama menjadi teman masa kecil. Mereka perlu kira-kira sepuluh kali bermain bersama dengan mainan yang sama, dan makan berdampingan, menari, serta perbuatan baik juga dihitung. Sekadar saling menemani pun dihitung, tetapi itu saja memerlukan hampir seluruh masa kecil.
+Childhood friends like each other more, and become friends more easily.
+	Teman masa kecil lebih saling menyukai, dan lebih mudah berteman.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Ini berlaku seumur hidup. Selama apa pun berpisah, mereka tetap saling menyayangi, dan senang saat bertemu lagi.
+A child does not make friends this way with someone they dislike or fear.
+	Anak-anak tidak berteman dengan cara ini dengan yang tidak disukai atau ditakutinya.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Norn, grendel, dan ettin bisa menjadi teman masa kecil satu sama lain. Hanya saja perlu waktu lebih lama.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Untuk melihat sudah sejauh mana persahabatan dua anak, arahkan penunjuk ke salah satunya di peta pada halaman Hubungan di [[Owner's Kit]].
+Family
+	Keluarga
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Kerabat menjadi saling menyayangi karena sering bersama, dan sebagian rasa itu tetap ada saat mereka berpisah. Waktu bersama semasa kecil juga lebih berarti bagi mereka. Yang terkuat adalah antara orang tua dan anaknya serta antara saudara kandung, kira-kira setengahnya untuk kakek-nenek, paman, bibi, dan saudara seayah atau seibu, seperempatnya untuk sepupu, dan lebih kecil lagi untuk yang lebih jauh. Untuk berteman, mereka tetap harus saling berbuat baik, dan menyayangi kerabat dekat tidak pernah membuat mereka lebih mungkin kawin.
 Company, good and bad
 	Kebersamaan, baik dan buruk
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	Mereka juga mengingat kamu. Gelitikan, “yes” (ya), atau makanan darimu menumbuhkan rasa suka pada tangan; tamparan atau “no” (tidak) menghilangkannya dan meninggalkan rasa takut. Mereka mengenal tangan karena tangan berada di dekat mereka (tidak saat tangan tak terlihat). Yang terikat pada tangan sejak menetas sebagai bayi tidak pernah membiarkan rasa itu memudar.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	Halaman Hubungan di [[Owner's Kit]] menampilkan semuanya sebagai peta dan daftar. Halaman Popularitas di [[Observation Kit]] mengurutkan semua makhluk menurut perasaan mereka terhadapmu.
+
+# Dancing
+Dancing
+	Tarian
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Makhluk menari. Semua tarian punya ketukan yang sama, jadi yang menari bersama selalu seirama, dan yang sedang belajar mudah dikenali: pemula sedikit tertinggal dari ketukan, dan bayi tertinggal setengah ketukan.
+What makes them dance
+	Apa yang membuat mereka menari
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Musik.** Drum, gitar, atau terompet yang dimainkan di dekat mereka, oleh makhluk lain atau olehmu. Mereka lebih mudah menari mengikuti permainanmu jika menyukaimu. Bagi ettin, mesin yang sedang bekerja juga musik.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Yang lain menari.** Tarian itu menular, terutama di antara teman. Yang muda meniru siapa pun di dekatnya.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Kabar baik.** Ada anak yang menetas, pasangan atau teman kembali setelah lama pergi, atau akhirnya ada makanan setelah sangat kelaparan.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Waktu luang.** Yang bosan dan penuh energi mungkin menari sendirian, sesekali.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Merayu.** Yang berada di samping makhluk yang menarik hatinya, terutama saat senja dan setelah gelap.
+**Rain,** if they are out in it.
+	**Hujan,** jika mereka sedang kehujanan.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Diminta.** Ucapkan “dance” (menari) kepada makhluk yang tahu kata itu. Mau atau tidaknya bergantung pada perasaannya, dan perasaannya terhadapmu; yang tidak mau menjawab “no” (tidak). “No dance” (jangan menari) menghentikannya, begitu juga menyuruhnya melakukan hal lain.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Nyeri, takut, lapar, lelah, marah, dan duka membuat makhluk tidak menari. Yang pemalu mungkin hanya mengetuk-ngetukkan kaki sampai yang lain ikut.
+The dances
+	Macam-macam tarian
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Bop, tendangan tinggi, dan tari putar** adalah tarian sehari-hari. Tiap norn lahir dengan kesukaan pada salah satunya.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Tari hentak** milik para grendel, dan **tari mesin jam** milik para ettin.
+**The jump for joy** is for good news.
+	**Lompat girang** untuk kabar baik.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Dansa lambat** untuk dua makhluk yang saling tertarik, sambil bergandengan tangan.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Konga** dimulai saat tiga makhluk atau lebih menari berdekatan. Yang lain boleh bergabung di ujung belakang, dan di dinding seluruh barisan berbalik arah.
+**The rain dance** is for the rain.
+	**Tari hujan** untuk saat hujan.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Yang muda mempelajari tarian yang paling sering dilihatnya, jadi lama-lama sebuah keluarga, atau sebuah tempat, punya tariannya sendiri. Anak norn yang dibesarkan di antara grendel mungkin tumbuh besar dengan tari hentak. Tarian yang paling disukai tiap makhluk ditampilkan di [[Health Kit]].
+What dancing does
+	Apa pengaruh menari
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Bagi penarinya:** ia tidak begitu bosan, tidak begitu stres, lebih hangat, dan tidak begitu kesepian jika ditemani. Ia juga menjadi lelah dan lapar, dan tidur lebih nyenyak setelahnya.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Bagi yang menari bersama:** mereka menjadi lebih dekat, dan pertengkaran bisa didamaikan.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**Bagi yang menonton:** mereka sedikit terhibur, dan tertarik pada penari yang baik.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Tidak selalu disambut baik.** Entakan kaki membangunkan yang mudah terbangun di dekatnya. Yang pemarah terganggu olehnya saat lelah atau kesal. Makhluk yang melihat pasangannya berdansa lambat dengan yang lain akan cemburu. Dan tari hentak menakuti norn yang tidak tumbuh besar dengannya.
+How much they like to
+	Seberapa suka mereka menari
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Kesukaan menari ada di dalam gen, dan anak-anak mirip orang tuanya. Di [[Breed Builder]] kamu bisa mengaturnya untuk sebuah ras, dari “Tidak pernah” sampai “Sangat”.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Untuk menghentikan semua tarian, hapus centang “Makhluk menari” di File > Preferensi > Dunia.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	Tidur dan istirahat
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Rasa kantuk tumbuh dalam gelap dan seiring waktu, dan hanya tidur yang menghilangkannya. Lelah berasal dari tenaga yang dikeluarkan, dan istirahat menghilangkannya. Makhluk tidak akan tetap tidur selagi terlalu lapar, atau di dalam air, kecuali ia bisa bernapas di sana, seperti Frog Norns dan MerNorn yang sudah besar.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	Sebagian besar tidur di malam hari, saat cahaya di luar menghilang. Yang sedang tidur tidak mendengar apa pun, jadi bicaralah kepadanya setelah ia bangun.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	Sebagian besar tidur di malam hari, saat cahaya di luar menghilang. Yang sedang tidur tidak mendengarmu bicara, jadi bicaralah kepadanya setelah ia bangun.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Mainan berisik membangunkan mereka.** Drum, gitar, terompet, atau gong, dimainkan olehmu atau oleh makhluk lain, membangunkan yang tidur di dekatnya, dan makin keras dan makin dekat, makin cepat. Yang mudah terbangun sudah bangun setelah satu dua nada; yang kehabisan tenaga tetap tidur meski ada beberapa nada. Dibangunkan membuatnya sedikit takut, terutama yang pemalu, dan membuatnya kesal, paling parah yang pemarah dan yang masih butuh tidur. Ia jadi agak kurang suka pada yang melakukannya, dan itu bisa saja kamu.
 Dreams
 	Mimpi
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Cuaca awalnya tercentang dan yang lain tidak, dan tiap dunia mengingat pilihan terakhirmu. Jika Objek tidak dicentang, beberapa titik menampilkan ruangan sebagaimana dilukis, di tempat yang biasanya tertutup sebuah objek di depannya.
 Click a small photo to see it, and Delete to remove it.
 	Klik foto kecil untuk melihatnya, dan Hapus untuk membuangnya.
-Family
-	Keluarga
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Pohon keluarga dengan foto, yang hidup dan yang sudah tiada: semua leluhur di atas makhluk ini sejauh catatan dunia, satu baris per generasi, dan semua keturunan di bawahnya. Di samping makhluk ini ada saudara-saudaranya dan pasangan-pasangannya. Tiap kartu menyebutkan hubungannya, dan yang sudah mati ditampilkan dengan usia saat meninggal. Makhluk yang berkerabat lewat lebih dari satu jalur (saat sepupu punya anak bersama) punya satu kartu, yang menyebut semua jalurnya; arahkan penunjuk ke atasnya untuk melihat semuanya.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Keadaan tubuh makhluk, dan apa yang bisa dilakukan.
 Fitness
 	Kebugaran
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Kesehatan umum:** kesehatan organ terlemahnya, yang paling mungkin membunuhnya jika gagal. Arahkan penunjuk ke situ untuk melihat jumlah organnya dan rata-rata organ; di bawahnya tertera organ yang menahan angkanya. Semua organ aus seiring usia, jadi angka makhluk tua lebih rendah semua, terutama kulit; itu bukan penyakit. Lihat [[Illness and medicine]], Organ.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Kesehatan umum:** rata-rata dari semua organnya, dikurangi keluhannya saat ini: hingga 15% untuk tiap penyakit (makin sedikit jika antibodinya makin banyak) dan 10% untuk tiap kebutuhan yang memuncak, seperti lapar atau nyeri. Dorongan kawin tidak dihitung. Di bawahnya tertera hitungannya dan organ terlemahnya: organ yang berhenti bekerja sama sekali membunuhnya, sebaik apa pun yang lain. Organ bisa pulih setelah rusak, tetapi hanya sejauh yang diizinkan oleh kerusakan yang menetap; yang hilang untuk selamanya tidak tumbuh kembali. Semua organ aus seiring usia, jadi angka makhluk tua lebih rendah semua, terutama kulit; itu bukan penyakit. Lihat [[Illness and medicine]], Organ.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Suhu tubuh, denyut nadi, dan tahap hidup.** Dua yang pertama menggambar garis dua menit terakhir selama halaman terbuka. Klik suhunya untuk berganti antara Celsius dan Fahrenheit.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**Kata yang sedang dipelajari,** beserta sejauh mana kemajuannya.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Bagaimana ia belajar bicara (lihat [[Learning to talk]]): sepanjang apa frasanya bisa, kata yang tertukar atau masih ragu, kata yang dikenal bunyinya tetapi belum artinya, kata yang diingat seumur hidup, kata yang terlupa tetapi cepat diingat lagi, dan sebutan khas koloni untuk berbagai hal.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Nama buatan,** yang diajarkan olehmu atau oleh yang lain. Lihat [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Nama buatan,** yang diajarkan olehmu atau oleh yang lain. Lihat [[Names of your own]]. **Buat lupa** di samping sebuah nama membuat makhluk itu langsung melupakannya.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	Apa pengaruh suatu objek pada makhluk, dibaca dari skripnya sendiri. Klik **Pilih objek**, lalu klik objeknya di dunia (diberi garis tepi saat penunjuk melewatinya), atau ambil dengan tangan, atau klik suatu jenis di halaman Sensus. Tampil gambar objek, apakah ia makanan, beracun, atau obat, dan, untuk tiap hal yang dilakukan padanya (dimakan, didorong, ditarik, dipukul, diambil, dilepaskan, atau seiring waktu berlalu), zat kimia yang diberikannya beserta jumlahnya. Baris di bawahnya menyebutkan jika zat itu diberikan kepada makhluk lain yang mendengar, melihat, atau menyentuhnya, atau hanya muncul pada tahap tertentu (misalnya buah hanya saat matang). Kegunaan tiap zat ada di [[Chemicals]].
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Siapa yang butuh ini sekarang:** untuk apa pun yang meredakan suatu kebutuhan (misalnya makanan meredakan rasa lapar), makhluk mana yang paling membutuhkannya saat ini, disebut namanya, dan berapa jumlahnya. Jika objek yang sedang dianalisis dimakan atau diambil, halaman beralih ke objek lain yang sejenis, atau menyatakan tidak ada lagi yang tersisa.
+
+# Bag of Holding
+Bag of Holding
+	Tas Ajaib
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Tas yang lebih besar di dalam daripada di luar, untuk membawa objek dan telur ke mana saja. Ini tombol pertama di bilah alat Khusus. Tiap dunia punya tasnya sendiri.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Memasukkan sesuatu:** ambil dengan tangan, lalu klik di dalam jendela tas, atau klik kanan tas di bilah alat. Atau tekan tombol kanan mouse pada benda itu, tahan, dan seret ke dalam jendela.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Mengeluarkan sesuatu:** klik dua kali, atau seret melewati tepi jendela, dan benda itu ada di tanganmu.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Waktu berhenti di dalam tas.** Makanan tidak membusuk, dan telur tidak tumbuh.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Apa yang bisa masuk:** apa saja yang bisa dibawa tangan. Makhluk, lift, pintu, kendaraan, pemandangan, dan mesin yang terpasang tetap tidak bisa.
+**Duplicate** makes another just like it.
+	**Gandakan** membuat satu lagi yang persis sama.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Kembaran** menyalin telur. Dua makhluk yang menetas adalah kembar identik: gennya sama, tetapi masing-masing punya nama dan hidupnya sendiri.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Saudara** membuat satu telur lagi dari orang tua yang sama, dengan gen mereka yang dicampur ulang. Gen kedua orang tua harus masih ada di dunia ini.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Cara benda ditampilkan:** sebagai ubin, sebagai ubin kecil (hanya gambarnya, supaya muat lebih banyak), atau sebagai daftar dengan jenis dan fungsi tiap benda. Orang tua sebuah telur juga disebutkan di sana. Urutkan dengan urutanmu sendiri, menurut nama, dari yang terbaru, atau dari yang terbanyak kamu punya. Tas ini tetap memakai pilihanmu di semua dunia.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Angkasa** adalah ruang hitam dengan tempat untuk semuanya, dan tiap benda tetap berada di tempat kamu meninggalkannya. Seret benda ke sana kemari, seret angkasanya sendiri untuk melihat-lihat, dan zoom dengan roda mouse. **Tampilkan semua** menampilkan seluruh isinya.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Benang:** di Angkasa, klik sebuah benda untuk melihat apa yang serupa dengannya, dan kenapa. Benang kuning menghubungkan benda yang jenisnya sama, benang hijau yang fungsinya sama bagi makhluk, dan benang merah muda telur dari orang tua yang sama. **Kesamaan** membatasinya pada salah satu dari ini. **Kumpulkan ini** mengumpulkannya di sekeliling benda yang kamu klik, dan **Kembalikan** mengembalikannya.
+**Your own order:** drag a thing onto another to put it there.
+	**Urutanmu sendiri:** seret sebuah benda ke atas benda lain untuk menaruhnya di situ.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Kantong** adalah bagian tas dengan nama pilihanmu sendiri, seperti Kamar bayi atau Piknik. Pilih sebuah benda dan klik **Masukkan ke kantong...**, atau kelompokkan isi tas menurut kantong dan seret benda ke nama kantong. Jika tas dikelompokkan menurut kantong, yang dipegang tangan masuk ke kantong tempat kamu mengklik. Tombol **...** di samping nama kantong menuang keluar, mengirim, mengemas, mengganti nama, memindahkan, atau menyingkirkannya. Isi kantong yang kamu singkirkan tetap ada di tas.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Kelompokkan** menaruh benda di bawah judul: menurut kantong, jenis, atau pengaya asalnya. Klik sebuah judul untuk melipatnya.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Cari** menemukan benda menurut nama, jenis, kantong, pengaya, fungsinya, atau orang tua sebuah telur. Jika tidak ada yang dipilih, Tuang keluar, Kirim, dan Kemas hanya mengambil yang ditemukan.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Tuang keluar** mengosongkan tas, di tengah tampilan atau di salah satu tempat favoritmu. Pilih sesuatu dulu untuk menuang keluar itu saja.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Kirim ke dunia lain** memindahkan benda ke tas di duniamu yang lain. Semuanya ada di sana saat kamu membukanya lagi, di kantong dengan nama yang sama.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Set:** kemas isi tas sebagai set dengan sebuah nama, seperti piknik atau kamar bayi, dan halaman Set menaruh salinan semuanya di tas sesering yang kamu mau.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Objek dari sebuah pengaya membawa pengayanya. Jika sejak itu kamu menyingkirkan pengayanya, objek itu tidak bisa dikeluarkan sampai kamu menambahkannya lagi.
 
 # Achievements Kit
 Achievements Kit

@@ -326,8 +326,8 @@ Favourites
 	**Hastighet:** hvor fort verdenen går. Pilene endrer den med 0,5, eller du kan skrive et tall fra 0,5 til 10. En travel verden klarer kanskje ikke hastigheten du ber om, og verktøytipset sier hva den faktisk oppnår.
 Special
 	Spesial
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	Medaljen til [[Achievements Kit|Prestasjonskitet]], og deretter knapper som verdenen låser opp mens du spiller. Hver vises når den er låst opp.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	Den [[Bag of Holding|bunnløse sekken]], [[Breed Builder|Rasebyggeren]], medaljen til [[Achievements Kit|Prestasjonskitet]], og så knapper som verden låser opp mens du spiller; hver av dem vises når den er låst opp.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**Minimerte kit,** som små knapper som henter dem tilbake.
 **Notices,** newest on the right.
 	**Varsler,** de nyeste til høyre.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Helsen til det valgte vesenet:** en strek fra hodeskalle til smil, for det svakeste organet. Den blinker mens vesenet er bevisstløst eller et organ svikter. Ved siden av slår hjertet, raskere ved redsel eller anstrengelse.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Helsen til det valgte vesenet:** en strek fra hodeskalle til smil, for den samlede helsen (se [[Health Kit]]). Den blinker mens vesenet er bevisstløst eller svært dårlig, eller et organ svikter. Ved siden av slår hjertet, raskere ved redsel eller anstrengelse.
 Notices
 	Varsler
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**«Stay»** ber et vesen stå stille der det er i omtrent femten sekunder og se på det det så på (deg, hvis det snudde seg for å se). Alle vesener som følger de andre verbene, følger «stay» like villig, og kiling eller en dask lærer dem det som med resten. Et sterkt behov (smerte, frykt, sult) trekker dem likevel bort. Verbdatamaskinen lærer det bort, etter spillets egne.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**«Fly»** sender et vesen som kan fly (se [[Flying]]), opp i luften: til en sitteplass ikke langt unna, eller, med navnet på en ting («fly toy»), til den tingen hvis vesenet kan se den eller husker hvor den er. **«Swim»** sender et vesen til det nærmeste vannet det kan gå til, og uti, for å svømme rundt en stund. Et som allerede er i vannet, fortsetter å svømme. Selv en nybegynner går, for slik lærer de, men ikke et som har begynt å grue seg for vannet, eller et som er for slitent. De følger begge like villig som «stay», og bare så lenge det tilhørende krysset er satt i Fil > Innstillinger > Verden: Uten det utelater verbdatamaskinen ordet, og ingen bruker det. Vesenene sier også selv ordene mens de flyr eller svømmer.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**«Dance»** (dans) ber et vesen om å danse (se [[Dancing]]). Ingen maskin lærer bort dette ordet. Si det til vesener mens de danser, så lærer de det raskest.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Et verb er et forslag, ikke en ordre. Om et vesen gjør det, avhenger av:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	Svare dem
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Spør hvordan de har det.** Skriv en følelse med spørsmålstegn («sleepy?», «Alice hungry?»), så forteller de hvor sterkt de føler det: «no», «yes sleepy», eller, fra minst til mest, «very», «really», «seriously», «intensely» eller «extremely sleepy». De kan bare bruke ordene de kan, så et vesen uten noen av de sterkere prøver seg med «very». Et som ikke kan ordet for følelsen, svarer «?».
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Spør hvorfor de føler det slik.** Skriv «why» (hvorfor) og følelsen, for eksempel «why sad» (hvorfor trist) eller «Alice why hungry» (Alice, hvorfor sulten), så forteller de hva som fikk dem til å føle det slik: «grendel hit me» (en grendel slo meg), «no food» (ingen mat), «no norn» (ingen norn). En tankeboble viser det i bilder, så selv et vesen med få ord kan svare. Det er alltid noe som har hendt dem de siste fem minuttene, eller som er slik akkurat nå: hva som slo, skremte eller ergret dem, ingenting å spise, drikke eller leke med i sikte, ikke noe selskap, eller for mye av det. Et vesen som ikke føler det, sier «no» (nei), og et som ikke vet hvorfor, sier bare hvordan det har det, med et spørsmålstegn over hodet.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Når et vesen sier hva det trenger («hungry», «tired»), eller forteller hvor sterkt det føler det, eller forteller deg hva det skal med når du spør «why», kan du svare innen omtrent femten sekunder ved å begynne med **then**: «then eat food», «then rest». Det er fortsatt et forslag, men et vesenet har bedt om.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	Koloniens egne ord
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Egne ord.** En tenåring eller et eldre vesen uten ord for en ting kan finne på et på sitt eget språk, av lydene i stemmen sin, for eksempel «boba» om en automat. Andre som hører det, kan lære det, akkurat som et navn du lærer bort (se [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Det riktige ordet vinner.** Lær dem spillets ord for tingen, så blekner det oppdiktede: Stemmen din teller mest, en læremaskin teller også, og praten til andre vesener teller omtrent halvparten så mye som din. Etter omtrent tre leksjoner med en pause imellom slutter de å si det oppdiktede ordet (det samme ordet om igjen med en gang teller bare en tredjedel), og etter omtrent seks er det helt glemt.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Et vesen som kan det riktige ordet,** eller nesten kan det, finner ikke på noe for den tingen og tar heller ikke i bruk noe fra andre.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**De blir enige om ett.** Når et vesen hører et navn det allerede bruker, dropper begge de andre navnene sine på tingen. Derfor vil en flokk som prater sammen, snart kalle en ting det samme.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**De unge holder seg til det vanligste ordet.** Babyer, barn og tenåringer lar konkurrerende navn blekne dobbelt så fort som de voksne.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	Siden Ord i Hjernekitet viser **koloniens egne navn på ting,** med hvor mange vesener som bruker hvert av dem, og hvor de fleste av dem er.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Vil du slå det helt av,** fjerner du krysset for **Vesener finner på egne ord** i Fil > Innstillinger > Vesener. Da finner de ikke på noen, og de oppdiktede ordene de har, sier de ikke før du setter krysset igjen. Navn du selv har lært dem, blir ikke berørt av noe av dette.
 Mistakes and growing up
 	Feil og modning
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Venner i nærheten demper frykt og stress (slik en kjent leke gjør mens vesenet leker med den: se [[What creatures need]]). En make som er borte, blir savnet.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	To som misliker eller frykter hverandre, får ikke unger sammen. En partner de liker, gjør det mer sannsynlig.
-Those raised together as children are less drawn to each other later.
-	De som vokser opp sammen som barn, blir mindre tiltrukket av hverandre senere.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Nære slektninger som vokser opp sammen, blir mindre tiltrukket av hverandre senere. Det gjelder ikke barndomsvenner som ikke er i slekt, eller bare er det langt ute.
+Childhood friends
+	Barndomsvenner
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Babyer og barn som har det fint sammen, blir barndomsvenner. Det krever at de leker omtrent ti ganger sammen med den samme leken, og måltider side om side, danser og vennlige handlinger teller også. Det gjør det også bare å holde hverandre med selskap, men det alene tar det meste av barndommen.
+Childhood friends like each other more, and become friends more easily.
+	Barndomsvenner liker hverandre bedre og blir lettere venner.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Det varer livet ut. Uansett hvor lenge de er fra hverandre, er de glade i hverandre, og de blir glade for å møtes igjen.
+A child does not make friends this way with someone they dislike or fear.
+	Et barn blir ikke venn på denne måten med noen det misliker eller er redd for.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Norner, grendler og ettiner kan bli barndomsvenner med hverandre. Det tar lengre tid for dem.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Vil du se hvor langt to barn er kommet, peker du på et av dem på kartet på siden Relasjoner i [[Owner's Kit|Eierkitet]].
+Family
+	Familie
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Slektninger blir glade i hverandre av å være sammen, og noe av det blir værende når de er fra hverandre. Tiden de har sammen som barn, teller også mer. Det er sterkest mellom foreldre og barna deres og mellom brødre og søstre, omtrent halvparten så sterkt for besteforeldre, tanter, onkler og halvsøsken, en fjerdedel for søskenbarn, og enda mindre for dem som er fjernere i slekt. For å bli venner må de fortsatt være gode mot hverandre, og å være glad i nær familie gjør dem aldri mer tilbøyelige til å pare seg.
 Company, good and bad
 	Godt og dårlig selskap
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	De husker deg også. En kiling, et «yes» (ja) eller mat fra deg bygger godvilje for hånden, mens en dask eller et «no» (nei) river den ned og etterlater frykt. De blir kjent med hånden ved at den er nær dem (ikke mens den er usynlig). Et vesen som ble preget på den som baby, lar aldri det blekne.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	Siden Relasjoner i [[Owner's Kit|Eierkitet]] viser alt sammen som et kart og en liste. Siden Popularitet i [[Observation Kit|Observasjonskitet]] rangerer alle etter hva de føler for deg.
+
+# Dancing
+Dancing
+	Dans
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Vesener danser. Alle dansene går i samme takt, så de som danser sammen, er i takt med hverandre, og du kan se hvem som holder på å lære: En nybegynner ligger litt etter takten, og babyer ligger et halvt slag etter.
+What makes them dance
+	Hva som får dem til å danse
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Musikk.** En tromme, en gitar eller et horn som spilles nær dem, av et annet vesen eller av deg. De danser lettere når du spiller, hvis de liker deg. For ettiner er en maskin i arbeid også musikk.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Andre som danser.** Det smitter, mest av alt blant venner. Ungene hermer etter den som er i nærheten.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Gode nyheter.** Et barn klekkes, en make eller venn kommer tilbake etter lang tid borte, eller det er endelig mat etter stor sult.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**God tid.** Et vesen som kjeder seg og er fullt av energi, danser kanskje alene av og til.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Kurtise.** Et vesen ved siden av et annet det er tiltrukket av, mest av alt i skumringen og etter mørkets frembrudd.
+**Rain,** if they are out in it.
+	**Regn,** hvis de er ute i det.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Å bli spurt.** Si «dance» (dans) til et vesen som kan ordet. Om det gjør det, kommer an på hvordan det har det, og hva det føler for deg. Et som ikke vil, sier «no» (nei). «No dance» (ikke dans) får dem til å stanse, og det gjør det også å be dem om å gjøre noe annet.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Smerte, frykt, sult, slitenhet, sinne og sorg hindrer et vesen i å danse. De sjenerte tramper kanskje bare takten med foten til andre blir med.
+The dances
+	Dansene
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Boppen, de høye sparkene og piruetten** er til hverdags. Hver norn er født med forkjærlighet for en av dem.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Trampedansen** er grendlenes egen, og **urverksdansen** ettinenes.
+**The jump for joy** is for good news.
+	**Gledeshoppet** er for gode nyheter.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Den langsomme dansen** er for to som er tiltrukket av hverandre, hånd i hånd.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Congaen** begynner når tre eller flere danser tett sammen. Andre kan slutte seg til bakerst, og ved en vegg snur hele rekken.
+**The rain dance** is for the rain.
+	**Regndansen** er for regnet.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Ungene lærer dansene de ser mest av, så en familie eller et sted får etter hvert sine egne. Et nornbarn som vokser opp blant grendler, kan ende med å danse trampedansen. Hva hvert vesen liker best, vises i [[Health Kit|Helsekitet]].
+What dancing does
+	Hva dansen gjør
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**For den som danser:** Vesenet kjeder seg mindre, blir mindre stresset og varmere, og mindre ensomt i selskap. Det blir også slitent og sultent, og sover bedre etterpå.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**For dem som danser sammen:** De kommer nærmere hverandre, og en krangel kan bli glemt.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**For dem som ser på:** De blir litt gladere, og de tiltrekkes av en god danser.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Det er ikke alltid velkomment.** Trampende føtter vekker dem i nærheten som sover lett. De hissige blir irritert av det når de er slitne eller sure. Et vesen som ser maken sin i en langsom dans med en annen, blir sjalu. Og trampedansen skremmer norner som ikke vokste opp med den.
+How much they like to
+	Hvor godt de liker det
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Danseglede ligger i genene, og barn tar etter foreldrene sine. I [[Breed Builder|Rasebyggeren]] kan du stille den inn for en rase, fra «Aldri» til «Sterkt».
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	For å stanse all dans fjerner du krysset for «Vesener danser» i Fil > Innstillinger > Verden.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	Søvn og hvile
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Søvnigheten øker i mørket og med tiden, og bare søvn hjelper mot den. Slitenhet kommer av anstrengelse, og hvile hjelper mot den. Et vesen blir ikke liggende og sove mens det er for sultent, eller i vann med mindre det puster i det, slik Frog Norns og voksne MerNorns gjør.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	De fleste sover om natten, når lyset ute forsvinner. De som sover, hører ingenting, så snakk til dem når de har våknet.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	De fleste sover om natten, når lyset ute forsvinner. De som sover, hører ikke at du snakker, så snakk til dem når de har våknet.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Bråkete leker vekker dem.** En tromme, en gitar, et horn eller en gongong, spilt av deg eller et annet vesen, vekker dem som sover like ved, og jo høyere og nærmere, desto fortere. Et vesen som sover lett, våkner av en tone eller to; et som er utslitt, sover gjennom flere. Å bli vekket skremmer dem litt, de sjenerte mest, og gjør dem sure, aller mest de hissige og dem som fortsatt trengte søvnen. De får litt lavere tanker om den som gjorde det, og det kan være deg.
 Dreams
 	Drømmer
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Det er fra starten krysset av for Vær, men ikke for de andre, og hver verden husker hvordan du lar dem stå. Uten kryss for Objekter viser noen få steder rommet slik det er malt, der det vanligvis står et objekt foran.
 Click a small photo to see it, and Delete to remove it.
 	Klikk på et lite bilde for å se det, og på Slett for å fjerne det.
-Family
-	Familie
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Et stamtre med bilder, av levende og døde: alle aner over vesenet som verdenens opptegnelser når til, en rad for hver generasjon, og alle etterkommere under. Ved siden av vesenet står brødrene, søstrene og makene. Hvert kort sier hvordan de er i slekt, og de døde vises med alderen de døde i. Et vesen som er i slekt på mer enn én måte (når søskenbarn får unger sammen), har ett kort, som nevner alle måtene; hold pekeren over det for å se alle.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Hvordan kroppen til et vesen har det, og hva du kan gjøre med det.
 Fitness
 	Form
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Samlet helse:** helsen til det svakeste organet, det som mest sannsynlig tar livet av vesenet hvis det svikter. Hold pekeren på den for å se hvor mange organer vesenet har og gjennomsnittet for organene; under står organet som holder det tilbake. Alle organer slites med alderen, så hos et gammelt vesen er alle lavere, mest av alt huden; det er ingen sykdom. Se [[Illness and medicine]], Organer.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Samlet helse:** gjennomsnittet av alle organene, minus det som plager vesenet nå: opptil 15% for hver sykdom (mindre jo flere antistoffer det har) og 10% for hvert behov som er på maks, som sult eller smerte. Paringslyst teller ikke. Under står regnestykket og det svakeste organet: Et organ som slutter helt å virke, tar livet av vesenet, uansett hvor bra det står til med resten. Et organ kan leges etter en skade, men bare så langt den varige skaden tillater; det som er tapt for godt, vokser ikke ut igjen. Alle organer slites med alderen, så hos et gammelt vesen er alle lavere, mest av alt huden; det er ingen sykdom. Se [[Illness and medicine]], Organer.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Kroppstemperatur, puls og livsfase.** De to første tegner de siste to minuttene som en linje mens siden er åpen. Klikk på temperaturen for å bytte mellom celsius og fahrenheit.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**Ord under innlæring,** med hvor langt vesenet har kommet.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Hvordan vesenet lærer å snakke (se [[Learning to talk]]): hvor lange fraser det kan lage, ord det har blandet sammen eller er usikkert på, ord det kjenner lyden av, men ikke betydningen, ord det har for livet, ord det har glemt, men fort får tilbake, og koloniens egne navn på ting.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Egne navn,** som du eller andre har lært vesenet. Se [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Egne navn,** som du eller andre har lært vesenet. Se [[Names of your own]]. **La det glemme** ved siden av et navn får vesenet til å glemme det med en gang.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	Hva et hvilket som helst objekt gjør med vesener, lest fra objektets egne skript. Klikk på **Velg et objekt**, og klikk så på objektet i verdenen (det rammes inn når pekeren går over det), eller plukk opp et med hånden, eller klikk på en type på siden Folketelling. Den viser bildet av objektet, om det er mat, giftig eller medisin, og, for hver ting som gjøres med det (spist, dyttet, dratt, slått, plukket opp, sluppet eller etter hvert som tiden går), stoffene det gir og hvor mye. En linje under sier når de går til andre som hører, ser eller berører det, eller bare kommer i visse stadier (for eksempel en frukt bare når den er moden). Hva hvert stoff gjør, står i [[Chemicals]].
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Hvem trenger dette nå:** for alt som lindrer et behov (mat lindrer sult, for eksempel), hvilke vesener som trenger det mest akkurat nå, med navn, og hvor mange det er. Hvis det du analyserer, blir spist eller tatt bort, går siden over til et annet av samme type, eller sier at det ikke er flere igjen.
+
+# Bag of Holding
+Bag of Holding
+	Bunnløs sekk
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	En sekk som er større på innsiden enn på utsiden, til å bære objekter og egg hvor som helst. Den er den første knappen på verktøylinjen Spesial. Hver verden har sin egen.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Legge noe i:** Plukk det opp med hånden, og klikk så inne i vinduet til sekken, eller høyreklikk på sekken på verktøylinjen. Eller trykk høyre museknapp på tingen, hold den inne, og dra tingen inn i vinduet.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Ta noe ut:** Dobbeltklikk på det, eller dra det ut over kanten av vinduet, så er det i hånden din.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Tiden står stille i sekken.** Mat råtner ikke, og egg vokser ikke.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Hva som kan legges i:** alt hånden kan bære. Vesener, heiser, dører, fartøy, kulisser og faste maskiner kan ikke det.
+**Duplicate** makes another just like it.
+	**Dupliser** lager en til som er helt lik.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Tvilling** kopierer et egg. De to som klekkes, er eneggede tvillinger: de samme genene, men hver med sitt eget navn og liv.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Søsken** lager et egg til fra de samme foreldrene, med genene deres blandet på nytt. Denne verdenen må fortsatt ha genene til begge foreldrene.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Hvordan tingene vises:** som fliser, som små fliser (bare bildene, så det blir plass til flere), eller som en liste med typen til hver ting og hva den gjør. Foreldrene til et egg står der også. Sorter dem i din egen rekkefølge, etter navn, med de nyeste først eller etter hva du har flest av. Sekken holder seg til valget ditt i alle verdener.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Åpent rom** er et svart rom med plass til alt, der hver ting blir liggende der du legger den. Dra ting rundt i det, dra i selve rommet for å se deg om, og zoom med musehjulet. **Vis alt** får med alt sammen i visningen.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Tråder:** I «Åpent rom» klikker du på en ting for å se hva som ligner på den, og hvorfor. En gul tråd knytter sammen ting av samme type, en grønn dem som gjør det samme for vesener, og en rosa egg fra de samme foreldrene. **Likhet** holder seg til én av disse. **Samle disse** henter dem sammen rundt den du klikket på, og **Legg dem tilbake** sender dem tilbake igjen.
+**Your own order:** drag a thing onto another to put it there.
+	**Din egen rekkefølge:** Dra en ting over på en annen for å legge den der.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Lommer** er deler av sekken med navn du selv velger, som Barnerom eller Piknik. Velg en ting og klikk på **Legg i en lomme...**, eller grupper sekken etter lomme og dra ting til navnet på en lomme. Når sekken er gruppert etter lomme, havner det hånden holder, i lommen du klikker i. Med **...** ved siden av navnet på en lomme kan du tømme den ut, sende den, pakke den, gi den nytt navn, flytte den eller fjerne den. Det som lå i en lomme du fjerner, blir i sekken.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Grupper etter** setter tingene under overskrifter: etter lomme, etter type eller etter utvidelsen de kom fra. Klikk på en overskrift for å folde den sammen.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Søk** finner ting etter navn, type, lomme, utvidelse, hva de gjør, eller foreldrene til et egg. Når ingenting er valgt, tar Tøm ut, Send og Pakk bare med det som ble funnet.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Tøm ut** tømmer sekken, midt i visningen eller på et av favorittstedene dine. Velg noe først for å tømme ut bare det.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Send til en verden** flytter ting til sekken i en annen av verdenene dine. De er der neste gang du åpner den, i lommer med de samme navnene.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Sett:** Pakk det som er i sekken, som et sett med et navn, som en piknik eller et barnerom, så legger siden Sett en kopi av alt sammen i sekken så ofte du vil.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Et objekt fra en utvidelse har utvidelsen med seg. Hvis du har fjernet utvidelsen siden, kan objektet ikke komme ut før du legger den til igjen.
 
 # Achievements Kit
 Achievements Kit

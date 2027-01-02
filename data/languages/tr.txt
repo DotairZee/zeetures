@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Ekler
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Genleri kopyalanamadı.
+It needs the add-on "{1}", which isn't here any more.
+	“{1}” eklentisi gerekiyor, ama o artık burada yok.
+It couldn't be taken out.
+	Çıkarılamadı.
+Give the pocket a name first.
+	Önce cebe bir ad ver.
+There is a pocket of that name already.
+	Bu adda bir cep zaten var.
+There is nothing in the hand to put in.
+	Elde içine konacak bir şey yok.
+Creatures can't go in the bag.
+	Yaratıklar çantaya giremez.
+Lifts, doors, and vehicles can't go in the bag.
+	Asansörler, kapılar ve taşıtlar çantaya giremez.
+Scenery and fixed machines can't go in the bag.
+	Dekorlar ve sabit makineler çantaya giremez.
+That can't go in the bag.
+	Bu, çantaya giremez.
+The hand is already holding something.
+	El zaten bir şey tutuyor.
+Nobody knows who its parents are.
+	Anne babasının kim olduğunu kimse bilmiyor.
+There is nothing in the bag to pack.
+	Çantada paketlenecek bir şey yok.
+It couldn't be sent there.
+	Oraya gönderilemedi.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	cesur: göğsü ileride, kuyruğu dik
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Nasıl hissediyorsun?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Bir yaratığa bir duyguyu sor (“sleepy?”, yani uykulu mu); ne kadar güçlü hissettiğini söyler.
+Tell Me Why
+	Söyle nedenini
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Bir yaratığa neden öyle hissettiğini sor (“why sad?”, yani “neden üzgün?”); o da nedenini bilsin.
+Shall We Dance?
+	Dans edelim mi?
+A creature dances.
+	Bir yaratık dans eder.
+By Request
+	İstek parça
+Say "dance" to a creature, and they do.
+	Bir yaratığa “dance” (dans et) de, o da dans etsin.
+Strike Up the Band
+	Vur patlasın, çal oynasın
+A creature dances to music you play.
+	Bir yaratık senin çaldığın müzikle dans eder.
+May I Have This Dance?
+	Bu dansı bana lütfeder misin?
+Two creatures share a slow dance, hand in hand.
+	İki yaratık el ele yavaş dans eder.
+Form an Orderly Queue
+	Tek sıra olalım lütfen
+Five creatures or more in one conga.
+	Beş veya daha çok yaratık aynı kongada.
+Full Dance Floor
+	Pist doldu
+Five creatures or more dance together.
+	Beş veya daha çok yaratık birlikte dans eder.
+Not Afraid of Getting Wet
+	Islanırsak ıslanalım
+A creature does the rain dance.
+	Bir yaratık yağmur dansı yapar.
+Dance It Off
+	Dans et, geçsin
+Two who had fallen out dance together until they no longer mind each other.
+	Arası bozuk iki yaratık, aralarındaki kızgınlık geçene kadar birlikte dans eder.
+Stomping Ground
+	Yer yerinden oynasın
+A norn does the grendels' stomp.
+	Bir norn, grendellerin tepinme dansını yapar.
+Family Footwork
+	Aile boyu figürler
+A creature picks up the favourite dance of their mother or father.
+	Bir yaratık, annesinin ya da babasının en sevdiği dansı kapar.
+Fleet of Foot
+	Ayağına çabuk
+A creature becomes a wonderful dancer, by dancing.
+	Bir yaratık dans ede ede harika bir dansçı olur.
+Wake-Up Call
+	Uyandırma servisi
+Loud music wakes a creature who was fast asleep.
+	Yüksek sesli müzik, derin uykudaki bir yaratığı uyandırır.
 Sound Advice
 	Yerinde öğüt
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Bütün kitler
 Open every kit at least once.
 	Her kiti en az bir kez aç.
+Bigger on the Inside
+	İçi dışından büyük
+Have twenty things in the Bag of Holding at once.
+	Dipsiz Çanta'da aynı anda yirmi şey bulundur.
+A Place for Everything
+	Her şeyin bir yeri var
+Have things in three pockets of the Bag of Holding.
+	Dipsiz Çanta'nın üç cebinde de bir şeyler bulundur.
+Common Threads
+	Aynı ipin boncukları
+In the Bag of Holding's Space view, click a thing with five others like it.
+	Dipsiz Çanta'nın Uzay görünümünde, kendisine benzeyen beş şey daha olan bir şeye tıkla.
+Seeing Double
+	Çift görüyorum
+Copy an egg in the Bag of Holding.
+	Dipsiz Çanta'da bir yumurta kopyala.
+Forwarding Address
+	Yeni adresine
+Send something to another world from the Bag of Holding.
+	Dipsiz Çanta'dan başka bir dünyaya bir şey gönder.
 The Lab Wakes
 	Laboratuvar uyanıyor
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	Tam takım
 All three kinds of grendel alive at once.
 	Üç grendel çeşidinin hepsi aynı anda hayatta.
+Thick as Thieves
+	Yedikleri içtikleri ayrı gitmez
+Two children play, eat, or dance together so often that they become childhood friends.
+	İki çocuk o kadar sık birlikte oynar, yer ya da dans eder ki çocukluk arkadaşı olur.
+We Go Way Back
+	Eski dost düşman olmaz
+Two childhood friends grow old, and are friends still.
+	İki çocukluk arkadaşı yaşlanır ve hâlâ arkadaştır.
+Childhood Sweethearts
+	Çocukluk aşkı
+Two childhood friends have a baby together.
+	İki çocukluk arkadaşının birlikte bir bebeği olur.
 Unlikely Friends
 	Beklenmedik dostlar
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Sesler
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Anne babası bu dünyada bilinmiyor.
+The genes of one of its parents are gone.
+	Ebeveynlerinden birinin genleri artık yok.
 only in Creatures 2
 	yalnızca Creatures 2'de
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	sonra vur: {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	yaşayan yaratık yok
+hand in hand
+	el ele
+danced when I was cross
+	ben kızgınken dans etti
+danced with my mate
+	eşimle dans etti
+danced with somebody else
+	başkasıyla dans etti
+a fall
+	bir düşüş
+the rain
+	yağmur
+switched off
+	kapatıldı
+Favourite dance: the bop.
+	En sevdiği dans: bop.
+Favourite dance: the high kicks.
+	En sevdiği dans: yüksek tekme.
+Favourite dance: the twirl.
+	En sevdiği dans: fırıldak.
+Favourite dance: the stomp.
+	En sevdiği dans: tepinme.
+Favourite dance: the clockwork.
+	En sevdiği dans: kurmalı dans.
+A wonderful dancer.
+	Harika bir dansçı.
+Dances it well.
+	Bunu iyi yapar.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	belki savuşturabileceği bir hastalık kaptı: {1}.
@@ -2495,8 +2645,6 @@ a thing
 	bir şey
 your hand
 	senin elin
-a fall
-	bir düşüş
 a walk
 	bir yürüyüş
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	ileride tehlike
 hurt or afraid
 	canı yanıyor ya da korkuyor
-switched off
-	kapatıldı
 hands joined with its mate (after the kiss), out of reach
 	eşiyle el ele (öpücükten sonra), eli yetişmiyor
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	artık tuhaf kanı yok
 happens once; nothing to undo
 	bir kez olur; geri alınacak bir şey yok
-no living creature
-	yaşayan yaratık yok
 felt only the jolt
 	yalnızca sarsıntıyı hissetti
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Diğer türlere açık
 Slowly takes to creatures of other kinds that leave them in peace.
 	Onu rahat bırakan diğer türlerden yaratıklara yavaş yavaş ısınır.
+Likes to dance
+	Dans etmeyi sever
+Likes to dance.
+	Dans etmeyi sever.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	bir ihtiyaç
+ate with me
+	benimle yemek yedi
+played with me
+	benimle oynadı
 warmed up with me
 	bana ısındı
 was shut in with me
@@ -4283,6 +4435,8 @@ patted me
 	beni okşadı
 slapped me
 	bana şaplak attı
+woke me with a noise
+	gürültüyle beni uyandırdı
 said no
 	hayır dedi
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	bana bir şey getirdi ve dindi:
 eased my
 	dindirdi:
+childhood friend
+	çocukluk arkadaşı
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	İptal
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Küçük döşeme
+Space
+	Boşluk
+My own order
+	Kendi sıralamam
+Name
+	Ad
+Most of
+	En çok olan
+Nothing
+	Yok
+Pocket
+	Cep
+Kind
+	Çeşit
+Add-on
+	Eklenti
+Anything
+	Fark etmez
+What it does
+	Ne yapar
+Parents
+	Anne baba
+Its parents aren't known here.
+	Anne babası burada bilinmiyor.
+The only parent is {1}.
+	Tek ebeveyni: {1}.
+The parents are {1} and {2}.
+	Anne babası: {1} ve {2}.
+Same parents
+	Aynı anne baba
+The same
+	Aynısı
+Bug
+	Böcek
+Also a bug
+	Bu da böcek
+Critter
+	Hayvan
+Also a critter
+	Bu da hayvan
+Dispenser
+	Otomat
+Also a dispenser
+	Bu da otomat
+Drink
+	İçecek
+Also a drink
+	Bu da içecek
+Egg
+	Yumurta
+Also an egg
+	Bu da yumurta
+Also food
+	Bu da yemek
+Fruit
+	Meyve
+Also a fruit
+	Bu da meyve
+Harmful bug
+	Zararlı böcek
+Also a harmful bug
+	Bu da zararlı böcek
+Harmful critter
+	Zararlı hayvan
+Also a harmful critter
+	Bu da zararlı hayvan
+Harmful plant
+	Zararlı bitki
+Also a harmful plant
+	Bu da zararlı bitki
+Implement
+	Alet
+Also an implement
+	Bu da alet
+Machine
+	Makine
+Also a machine
+	Bu da makine
+Also medicine
+	Bu da ilaç
+Plant
+	Bitki
+Also a plant
+	Bu da bitki
+Seed
+	Tohum
+Also a seed
+	Bu da tohum
+Toy
+	Oyuncak
+Also a toy
+	Bu da oyuncak
+The same kind
+	Aynı çeşit
+Also poisonous
+	Bu da zehirli
+Also eases {1}
+	Bu da hafifletir: {1}
+Alike by:
+	Benzerlik:
+Group by:
+	Gruplama:
+Search the bag...
+	Çantada ara...
+One thing poured out.
+	Bir şey dışarı döküldü.
+{1} things poured out.
+	{1} şey dışarı döküldü.
+Here, in the middle of the view
+	Burada, görünümün ortasında
+At a place of yours
+	Kendi yerlerinden birinde
+Sent. It will be in the bag in {1} when you next open that world.
+	Gönderildi. {1} dünyasını bir daha açtığında oradaki çantada olacak.
+You have no other world yet.
+	Henüz başka bir dünyan yok.
+Take out
+	Çıkar
+Pour it out
+	Dışarı dök
+Send it to a world
+	Bir dünyaya gönder
+Pack it as a set
+	Set olarak paketle
+Packed: see the Sets page. What is in the bag stays there.
+	Paketlendi: Setler sayfasına bak. Çantadakiler yerinde kalır.
+Rename
+	Yeniden adlandır
+Rename it
+	Yeniden adlandır
+Move up
+	Yukarı taşı
+Move down
+	Aşağı taşı
+Remove the pocket
+	Cebi kaldır
+What is in it stays, loose in the bag
+	İçindekiler çantada, cep dışında kalır
+Something came from another world.
+	Başka bir dünyadan bir şey geldi.
+{1} things came from another world.
+	Başka bir dünyadan {1} şey geldi.
+Click in the bag to put in what the hand holds.
+	Elin tuttuğunu koymak için çantanın içine tıkla.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	Çantada bir şey yok. Elinle bir nesne ya da yumurta al, sonra içine koymak için buraya tıkla. Çantada hiçbir şey çürümez ve büyümez.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Şeyleri istediğin yere sürükle. Nelere benzediğini görmek için birine tıkla. Çıkarmak için çift tıkla ya da pencerenin dışına sürükle.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Bir şeyi eline almak için ona çift tıkla ya da çantada istediğin yere sürükle. Burada hiçbir şey çürümez ve büyümez.
+Gather these
+	Bunları topla
+Put them back
+	Yerlerine koy
+Bring the things like the chosen one round it
+	Seçili olana benzeyenleri onun çevresine getirir
+Back to where they were
+	Eski yerlerine döner
+Show everything
+	Hepsini göster
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Çantanın tamamını görünüme getirir. Çevreye bakmak için uzayı sürükle; fare tekerleği yakınlaştırır.
+Loose in the bag
+	Cep dışında
+Creatures 2 and Zeetures
+	Creatures 2 ve Zeetures
+Empty. Drag things onto its name.
+	Boş. Bir şeyleri adının üzerine sürükle.
+Nothing in the bag is like that.
+	Çantada böyle bir şey yok.
+{1} is in the bag.
+	{1} çantada.
+Twin
+	İkiz
+Duplicate
+	Çoğalt
+A twin's egg: the same genes, but a creature of their own.
+	Bir ikizin yumurtası: aynı genler, ama ayrı bir yaratık.
+Another egg with the same genes: an identical twin, with their own name and life
+	Aynı genleri taşıyan bir yumurta daha: kendi adı ve kendi hayatı olan tek yumurta ikizi
+Another just like it
+	Tıpkı bunun gibi bir tane daha
+Sibling
+	Kardeş
+A brother's or sister's egg, from the same parents.
+	Aynı anne babadan, bir kardeşin yumurtası.
+Another egg of the same parents, with their genes mixed afresh
+	Aynı anne babadan, genleri yeni baştan karılmış bir yumurta daha
+Put in a pocket...
+	Bir cebe koy...
+New pocket...
+	Yeni cep...
+Throw away
+	At
+A new pocket
+	Yeni cep
+What is the pocket called?
+	Cebin adı ne?
+Make it
+	Yap
+Throw one of these away for good?
+	Bunlardan biri kalıcı olarak atılsın mı?
+Throw it away for good?
+	Kalıcı olarak atılsın mı?
+Throw it away
+	At
+Keep it
+	Kalsın
+Pour out these...
+	Bunları dök...
+Pour out all...
+	Hepsini dök...
+Send these to a world...
+	Bunları bir dünyaya gönder...
+Send all to a world...
+	Hepsini bir dünyaya gönder...
+Pack these as a set...
+	Bunları set olarak paketle...
+Pack all as a set...
+	Hepsini set olarak paketle...
+What is the set called?
+	Setin adı ne?
+Pack
+	Paketle
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Henüz set yok. Şeyler sayfasında birkaç şeyi set olarak paketle (bir piknik, bir bebek odası, bir müzik köşesi) ve bütün seti istediğin kadar çıkar.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Bir seti çıkarınca içindeki her şeyin bir kopyası çantaya girer; set paketli kalır.
+Put a copy in the bag
+	Çantaya bir kopya koy
+It's in the bag.
+	Çantada.
+Forget this set
+	Bu seti sil
+Forget this set for good?
+	Bu set kalıcı olarak silinsin mi?
+Forget it
+	Sil
+Things
+	Şeyler
+Sets
+	Setler
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Yeni ırk
 their name (Sapphire Norns)
 	adları (Safir Nornlar)
-Make it
-	Yap
 Open
 	Aç
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Kurallar
 Colour
 	Renk
-Egg
-	Yumurta
 Voice
 	Ses
 Description
@@ -6001,8 +6399,6 @@ Close
 	Kapat
 About the breed
 	Irk hakkında
-Name
-	Ad
 Made by
 	Yapan
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Kimyasal 4
 Amount 4
 	Miktar 4
-Kind
-	Çeşit
 Part
 	Parça
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	{1} gen, gösterilen: {2}
 No.
 	No.
-What it does
-	Ne yapar
 In
 	Kimde
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Yeni ırk için klasör oluşturulamadı.
 Advanced
 	Gelişmiş
-Duplicate
-	Çoğalt
 Delete...
 	Sil...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Başarım Kiti
 Achievements
 	Başarımlar
+Bag of Holding
+	Dipsiz Çanta
+Bag
+	Çanta
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Durum çubuğunda hangi olayların bildirim olarak görüneceği.\nYaşam günlüğü her durumda hepsini kaydeder.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Sağlık:
 Health: choose a creature to see how they are
 	Sağlık: nasıl olduğunu görmek için bir yaratık seç
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	{1} adlı yaratığın sağlığı: en zayıf organı %{2} düzeyinde (tüm organların ortalaması %{3})\nBaygın
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	{1} adlı yaratığın sağlığı: en zayıf organı %{2} düzeyinde (tüm organların ortalaması %{3})\nBir organ iflas ediyor
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	{1} adlı yaratığın sağlığı: en zayıf organı %{2} düzeyinde (tüm organların ortalaması %{3})
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	{1} adlı yaratığın sağlığı: %{2} (en zayıf organı %{3} düzeyinde)\nBaygın
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	{1} adlı yaratığın sağlığı: %{2} (en zayıf organı %{3} düzeyinde)\nBir organ iflas ediyor
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	{1} adlı yaratığın sağlığı: %{2} (en zayıf organı %{3} düzeyinde)
 {1}'s heartbeat: faint, about {2#} a minute
 	{1} adlı yaratığın kalp atışı: zayıf, dakikada yaklaşık {2}
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Tarihçe Kiti: dünyanın tarihi ve istatistikleri
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Ekoloji Kiti: dünyanın odaları (ışık, sıcaklık, hava, toprak), odaları izleme ve sayım
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Dipsiz Çanta: nesneleri ve yumurtaları her yere taşı, kopyala ve başka dünyalara gönder.\nElin tuttuğunu içine koymak için ona sağ tıkla.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Irk Atölyesi: kendi ırkını yap (resimler, genom, yumurta)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Oyun hızı: dünyanın ne kadar hızlı aktığı (1x normal, en fazla 10x).
 The world is busy and is running at about {1#}x.
 	Dünya yoğun; yaklaşık {1}x hızında çalışıyor.
-Space
-	Boşluk
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Yaratıklar el ele tutuşur
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	İşaretliyse bir yere giden yaratıklar bir başkasını elinden tutup yanında götürebilir: anne babalar yavrularını, arkadaşlar ve eşler de birbirini.\nBu dünya için. Bkz. Yardım > İlişkiler.
+Creatures dance
+	Yaratıklar dans eder
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	İşaretliyse yaratıklar dans eder: müzikle, başkalarıyla, iyi haberlerde, yağmurda ya da sen “dance” (dans et) deyince.\nBu dünya için. Bkz. Yardım > Dans.
 Creatures have quirks
 	Yaratıkların huyları var
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Kelimeler unutulabilir
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Bir süredir duyulmayan kelimeler, ara verip yeniden duyulmaz ya da üstüne uyunmazsa silikleşir;\nyerleşen kelime ömür boyu kalır, unutulan kelime de çabucak geri gelir.\nİşareti kaldırırsan hiçbir şey silikleşmez. Bkz. Yardım > Konuşmayı öğrenmek.
+Creatures make up words of their own
+	Yaratıklar kendi kelimelerini uydurur
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Çocukluğu geride bırakan yaratıklar, kelimesini bilmedikleri bir şey için kelime uydurabilir, diğerleri de onu benimser.\nO şeyin doğru kelimesini öğretirsen uydurulan kelime silikleşir.\nİşaretli değilse kelime uydurmazlar, bildikleri uydurma kelimeleri de söylemezler.\nSenin öğrettiğin adlar her zaman kalır.
 Names for new creatures
 	Yeni yaratıkların adları
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Her kelimeyi bir anda öğrendi (Bilgi Taşı).
 Became friends with {1}.
 	{1} ile arkadaş oldu.
+Became childhood friends with {1}.
+	{1} ile çocukluk arkadaşı oldu.
 Came to dislike {1}.
 	{1} adlı yaratıktan hoşlanmamaya başladı.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	bir ihtiyaç (azalır ya da artar)
 body chemistry
 	vücut kimyası
-Harmful plant
-	Zararlı bitki
-Harmful bug
-	Zararlı böcek
-Harmful critter
-	Zararlı hayvan
-Dispenser
-	Otomat
 Media box
 	Medya kutusu
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Şu an {2} yaratık arasında {1} tanesine yarar.
 {1} more
 	{1} tane daha
+Object
+	Nesne
+Poisonous.
+	Zehirli.
+Very filling.
+	Çok doyurucu.
+Food.
+	Yemek.
+A little food.
+	Azıcık yemek.
+Medicine.
+	İlaç.
+Eases {1}.
+	Hafifletir: {1}.
+Eases {1} and {2}.
+	Hafifletir: {1} ve {2}.
 Poisonous
 	Zehirli
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Bu yaratık öldü.
 Overall health
 	Genel sağlık
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	En zayıf organının sağlığı; bozulursa onu öldürmesi en olası organ.\nToplam {1} organ: ortalama %{2}, %75'in altında olan {3}.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Sağlıklı. En zayıf organı: {1}, %{2}.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Onu geride tutan en zayıf organı {1}: her yaratıkta yaşla yıpranan yaşlanma saati. Tedavi edilecek bir şey yok.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Toplam {1} organının ortalaması (%75'in altında olan: {2}), eksi şu anki dertleri:\nher hastalık için en çok %15 (antikoru ne kadar çoksa o kadar az) ve en üst düzeydeki her ihtiyaç için %10.\nÇiftleşme isteği sayılmaz.
+Organs: {1#}% on average.
+	Organlar: ortalama %{1}.
+Illness takes off {1#}%.
+	Hastalık %{1} götürüyor.
+Drive {1}
+	İhtiyaç {1}
+Needs at the full (taking off {1#}%): {2}.
+	En üst düzeydeki ihtiyaçlar: {2} (%{1} götürüyor).
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	En zayıf organı {1}, %{2} düzeyinde ve iflas ediyor; tamamen durursa yaratık ölür. Organ onarılabilsin diye onu tok ve sakin tut; en çok %{3} düzeyine çıkabilir (Yardım: Hastalık ve ilaç, Organlar).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	En zayıf organı {1}, %{2} düzeyinde: her yaratıkta yaşla yıpranan yaşlanma saati. Tedavi edilecek bir şey yok.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Yaştan yıpranmış: en zayıf organı {1}, %{2}. Her organ yaşla yıpranır; bu bir hastalık değildir, tedavisi de gerekmez.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Onu geride tutan en zayıf organı {1} ve bu organ iflas ediyor. Organ onarılabilsin diye onu tok ve sakin tut (Yardım: Hastalık ve ilaç, Organlar).
-Held back by their weakest organ, {1}.
-	Onu geride tutan en zayıf organı: {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	En zayıf organı {1}, %{2} düzeyinde ve zarar kalıcı: geri gelmez. Yaratık bununla yaşayabilir, ama organ tamamen durursa ölür; bu yüzden onu tok ve sağlıklı tut.
+Their weakest organ, {1}, is at {2#}%.
+	En zayıf organı {1}, %{2} düzeyinde.
 Inherited trouble
 	Kalıtsal sorunlar
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	En zayıf organlar
 All {1#} organs in the Science Kit
 	Bilim Kiti'nde tüm organlar ({1})
-Drive {1}
-	İhtiyaç {1}
 Dryness
 	Kuruluk
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Söyleneni yaptı.
 You told them "{1=}" {2} ago. {3}
 	Ona {2} önce “{1}” dedin. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	“{1}” kelimesini “{2}” sanıyor. Doğru şeye bakarken söylersen öğrenir.
 you told them to
 	sen söylediğin için
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1} önce: keyif %{2}, en başta {3} (%{4})\n(çizgi: keyfinin ne kadar yerinde olduğu; alttaki renk: o andaki en güçlü ihtiyacı)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1} önce: keyif %{2}\n(çizgi: keyfinin ne kadar yerinde olduğu; alttaki renk: o andaki en güçlü ihtiyacı)
+Forget
+	Unuttur
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Yaratık bu adı hemen unutur. Bu adı söyleyen başkalarından onu yeniden öğrenebilir;\nama ad uydurmaysa ve yaratık o şeyin oyundaki kelimesini biliyorsa öğrenmez.
 Learning to talk
 	Konuşmayı öğrenme
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Uyanık ya da uyuyor
 Awake, asleep, or unconscious
 	Uyanık, uyuyor ya da baygın
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Onu geride tutan en zayıf organ: bozulursa onu öldürmesi en olası olan. Hangi organ olduğunu Sağlık Kiti söyler.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Tüm organlarının ortalaması, eksi şu anki dertleri: her hastalık ve en üst düzeydeki her ihtiyaç (çiftleşme isteği hariç). Hesabı ve en zayıf organını Sağlık Kiti gösterir.
 Ailment
 	Rahatsızlık
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Kuşak
 Generations back to the first creatures (0: no parents)
 	İlk yaratıklara kadar kaç kuşak (0: anne babası yok)
-Parents
-	Anne baba
 Their mother and father
 	Annesi ve babası
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Bu fotoğraf kalıcı olarak silinsin mi?
 Delete it
 	Sil
-Keep it
-	Kalsın
 Egg laid
 	Yumurta bırakıldı
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Kız kardeş
 Brother
 	Erkek kardeş
-Sibling
-	Kardeş
 Half-sister
 	Yarım kız kardeş
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	Yaşam öyküsü
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	uzak akraba
 fears us
 	bizden korkuyor
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Görünümü sıfırla
 {1} and the hand (close kin)
 	{1} ve el (yakın akraba)
+{1} and the hand (distant kin)
+	{1} ve el (uzak akraba)
 {1} and the hand
 	{1} ve el
 {1} and {2} (close kin)
 	{1} ve {2} (yakın akraba)
+{1} and {2} (distant kin)
+	{1} ve {2} (uzak akraba)
 has not met it
 	onunla tanışmadı
 has not met them
 	onunla tanışmadı
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: son zamanlar {2}, tanışıklık %{3}, korku %{4}
+friends since childhood
+	çocukluktan beri arkadaşlar
+childhood friendship {1#}%
+	çocukluk arkadaşlığı %{1}
 Imprinted on it as a baby: this never fades.
 	Bebekken ona basımlandı: bu hiç solmaz.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Kelime
 What to do
 	Eylemler
-Things
-	Şeyler
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	Ayak, solunda
 Foot, your right
 	Ayak, sağında
+
+@ Bag of Holding
+Space
+	Uzay
 
 @ Breed Builder
 Life

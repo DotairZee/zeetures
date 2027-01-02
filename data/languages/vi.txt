@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Phần bổ sung
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Không sao chép được gen của nó.
+It needs the add-on "{1}", which isn't here any more.
+	Cần nội dung thêm “{1}”, nhưng ở đây không còn nữa.
+It couldn't be taken out.
+	Không lấy ra được.
+Give the pocket a name first.
+	Đặt tên cho ngăn trước đã.
+There is a pocket of that name already.
+	Đã có ngăn mang tên đó rồi.
+There is nothing in the hand to put in.
+	Trong tay không có gì để cho vào.
+Creatures can't go in the bag.
+	Sinh vật không vào túi được.
+Lifts, doors, and vehicles can't go in the bag.
+	Thang máy, cửa và xe cộ không cho vào túi được.
+Scenery and fixed machines can't go in the bag.
+	Cảnh vật và máy cố định không cho vào túi được.
+That can't go in the bag.
+	Thứ đó không cho vào túi được.
+The hand is already holding something.
+	Bàn tay đang cầm thứ khác rồi.
+Nobody knows who its parents are.
+	Không ai biết cha mẹ của nó là ai.
+There is nothing in the bag to pack.
+	Trong túi không có gì để đóng gói.
+It couldn't be sent there.
+	Không gửi đến đó được.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	dạn dĩ: ưỡn ngực, đuôi vểnh
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Bạn thấy thế nào?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Hỏi sinh vật về một cảm xúc (“sleepy?”, tức buồn ngủ không) và nó cho biết cảm thấy mạnh cỡ nào.
+Tell Me Why
+	Vì đâu nên nỗi?
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Hỏi một sinh vật vì sao nó cảm thấy như vậy (“why sad?”, vì sao buồn?), và nó biết lý do.
+Shall We Dance?
+	Nhảy nào!
+A creature dances.
+	Một sinh vật nhảy múa.
+By Request
+	Theo yêu cầu
+Say "dance" to a creature, and they do.
+	Nói “dance” (nhảy múa) với một sinh vật, và nó nhảy múa.
+Strike Up the Band
+	Nổi nhạc lên!
+A creature dances to music you play.
+	Một sinh vật nhảy múa theo nhạc bạn chơi.
+May I Have This Dance?
+	Nhảy cùng tôi một điệu nhé?
+Two creatures share a slow dance, hand in hand.
+	Hai sinh vật cùng nhảy điệu chậm, tay trong tay.
+Form an Orderly Queue
+	Xếp hàng ngay ngắn
+Five creatures or more in one conga.
+	Năm sinh vật trở lên trong cùng một hàng conga.
+Full Dance Floor
+	Sàn nhảy chật kín
+Five creatures or more dance together.
+	Năm sinh vật trở lên cùng nhảy múa.
+Not Afraid of Getting Wet
+	Ướt thì đã sao
+A creature does the rain dance.
+	Một sinh vật nhảy điệu múa mưa.
+Dance It Off
+	Nhảy cho hết giận
+Two who had fallen out dance together until they no longer mind each other.
+	Hai con từng bất hòa nhảy múa cùng nhau cho đến khi không còn khó chịu với nhau nữa.
+Stomping Ground
+	Rung chuyển mặt đất
+A norn does the grendels' stomp.
+	Một norn nhảy điệu giậm chân của grendel.
+Family Footwork
+	Con nhà nòi
+A creature picks up the favourite dance of their mother or father.
+	Một sinh vật học theo điệu nhảy yêu thích của mẹ hoặc cha.
+Fleet of Foot
+	Nhẹ tựa lông hồng
+A creature becomes a wonderful dancer, by dancing.
+	Một sinh vật nhảy nhiều mà thành vũ công tuyệt vời.
+Wake-Up Call
+	Dậy đi thôi!
+Loud music wakes a creature who was fast asleep.
+	Tiếng nhạc to đánh thức một sinh vật đang ngủ say.
 Sound Advice
 	Lời khuyên hay
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Đủ mọi kit
 Open every kit at least once.
 	Mở mỗi kit ít nhất một lần.
+Bigger on the Inside
+	Bên trong rộng hơn
+Have twenty things in the Bag of Holding at once.
+	Có hai mươi món cùng lúc trong Túi không đáy.
+A Place for Everything
+	Đâu vào đấy
+Have things in three pockets of the Bag of Holding.
+	Có đồ trong ba ngăn của Túi không đáy.
+Common Threads
+	Sợi chỉ xuyên suốt
+In the Bag of Holding's Space view, click a thing with five others like it.
+	Trong chế độ Không gian của Túi không đáy, nhấp vào một món có năm món khác giống nó.
+Seeing Double
+	Nhìn một hóa hai
+Copy an egg in the Bag of Holding.
+	Sao chép một quả trứng trong Túi không đáy.
+Forwarding Address
+	Chuyển địa chỉ
+Send something to another world from the Bag of Holding.
+	Gửi một món từ Túi không đáy sang thế giới khác.
 The Lab Wakes
 	Phòng thí nghiệm thức giấc
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	Trọn bộ
 All three kinds of grendel alive at once.
 	Cả ba kiểu grendel cùng sống một lúc.
+Thick as Thieves
+	Như hình với bóng
+Two children play, eat, or dance together so often that they become childhood friends.
+	Hai trẻ nhỏ chơi, ăn hoặc nhảy múa cùng nhau nhiều đến mức thành bạn thuở nhỏ.
+We Go Way Back
+	Quen nhau từ thuở nào
+Two childhood friends grow old, and are friends still.
+	Hai bạn thuở nhỏ về già mà vẫn là bạn.
+Childhood Sweethearts
+	Thanh mai trúc mã
+Two childhood friends have a baby together.
+	Hai bạn thuở nhỏ có em bé với nhau.
 Unlikely Friends
 	Đôi bạn khó ngờ
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Âm thanh
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Thế giới này không biết cha mẹ của nó.
+The genes of one of its parents are gone.
+	Gen của cha hoặc mẹ nó không còn nữa.
 only in Creatures 2
 	chỉ có trong Creatures 2
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	rồi đánh {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	không có sinh vật nào còn sống
+hand in hand
+	tay trong tay
+danced when I was cross
+	đã nhảy múa lúc mình đang bực
+danced with my mate
+	đã nhảy múa với bạn đời của mình
+danced with somebody else
+	đã nhảy múa với con khác
+a fall
+	một cú ngã
+the rain
+	mưa
+switched off
+	đã tắt
+Favourite dance: the bop.
+	Điệu nhảy yêu thích: điệu bop.
+Favourite dance: the high kicks.
+	Điệu nhảy yêu thích: điệu đá cao.
+Favourite dance: the twirl.
+	Điệu nhảy yêu thích: điệu xoay tròn.
+Favourite dance: the stomp.
+	Điệu nhảy yêu thích: điệu giậm chân.
+Favourite dance: the clockwork.
+	Điệu nhảy yêu thích: điệu dây cót.
+A wonderful dancer.
+	Một vũ công tuyệt vời.
+Dances it well.
+	Nhảy điệu đó rất khéo.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	mắc {1}, lẽ ra đã có thể chống lại được.
@@ -2495,8 +2645,6 @@ a thing
 	một thứ gì đó
 your hand
 	bàn tay bạn
-a fall
-	một cú ngã
 a walk
 	một chuyến đi dạo
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	nguy hiểm phía trước
 hurt or afraid
 	bị đau hoặc sợ
-switched off
-	đã tắt
 hands joined with its mate (after the kiss), out of reach
 	nắm tay bạn đời (sau nụ hôn), ngoài tầm với
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	không còn dòng máu lạ
 happens once; nothing to undo
 	chỉ xảy ra một lần; không có gì để hoàn tác
-no living creature
-	không có sinh vật nào còn sống
 felt only the jolt
 	chỉ thấy bị giật
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Cởi mở với loài khác
 Slowly takes to creatures of other kinds that leave them in peace.
 	Dần quý mến những sinh vật khác loài để cho mình yên.
+Likes to dance
+	Thích nhảy múa
+Likes to dance.
+	Thích nhảy múa.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,8 +4417,12 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	nhu cầu
+ate with me
+	đã ăn cùng mình
+played with me
+	đã chơi với mình
 warmed up with me
-	đã dần thân với mình
+	đã sưởi ấm cùng mình
 was shut in with me
 	từng bị nhốt chung với mình
 hurt me
@@ -4283,6 +4435,8 @@ patted me
 	đã vỗ về mình
 slapped me
 	đã tát mình
+woke me with a noise
+	đã làm ồn đánh thức mình
 said no
 	đã nói không
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	đã mang cho mình thứ làm dịu cảm giác
 eased my
 	đã làm dịu cảm giác
+childhood friend
+	bạn thuở nhỏ
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	Hủy
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Ô nhỏ
+Space
+	Phím cách
+My own order
+	Thứ tự riêng
+Name
+	Tên
+Most of
+	Nhiều nhất
+Nothing
+	Không nhóm
+Pocket
+	Ngăn
+Kind
+	Loại
+Add-on
+	Nội dung thêm
+Anything
+	Bất kỳ
+What it does
+	Tác dụng
+Parents
+	Cha mẹ
+Its parents aren't known here.
+	Ở đây không biết cha mẹ của nó.
+The only parent is {1}.
+	Chỉ có một cha/mẹ là {1}.
+The parents are {1} and {2}.
+	Cha mẹ là {1} và {2}.
+Same parents
+	Cùng cha mẹ
+The same
+	Giống hệt
+Bug
+	Bọ
+Also a bug
+	Cũng là bọ
+Critter
+	Con vật
+Also a critter
+	Cũng là con vật
+Dispenser
+	Máy bán hàng
+Also a dispenser
+	Cũng là máy bán hàng
+Drink
+	Đồ uống
+Also a drink
+	Cũng là đồ uống
+Egg
+	Trứng
+Also an egg
+	Cũng là trứng
+Also food
+	Cũng là đồ ăn
+Fruit
+	Quả
+Also a fruit
+	Cũng là quả
+Harmful bug
+	Bọ độc
+Also a harmful bug
+	Cũng là bọ độc hại
+Harmful critter
+	Thú dữ
+Also a harmful critter
+	Cũng là thú dữ
+Harmful plant
+	Cây độc
+Also a harmful plant
+	Cũng là cây độc
+Implement
+	Dụng cụ
+Also an implement
+	Cũng là dụng cụ
+Machine
+	Máy
+Also a machine
+	Cũng là máy
+Also medicine
+	Cũng là thuốc
+Plant
+	Cây
+Also a plant
+	Cũng là cây
+Seed
+	Hạt
+Also a seed
+	Cũng là hạt
+Toy
+	Đồ chơi
+Also a toy
+	Cũng là đồ chơi
+The same kind
+	Cùng loại
+Also poisonous
+	Cũng có độc
+Also eases {1}
+	Cũng làm dịu {1}
+Alike by:
+	Giống về:
+Group by:
+	Nhóm theo:
+Search the bag...
+	Tìm trong túi...
+One thing poured out.
+	Đã đổ ra một món.
+{1} things poured out.
+	Đã đổ ra {1} món.
+Here, in the middle of the view
+	Tại đây, giữa khung nhìn
+At a place of yours
+	Tại nơi yêu thích của bạn
+Sent. It will be in the bag in {1} when you next open that world.
+	Đã gửi. Lần tới bạn mở {1}, nó sẽ ở trong túi của thế giới đó.
+You have no other world yet.
+	Bạn chưa có thế giới nào khác.
+Take out
+	Lấy ra
+Pour it out
+	Đổ ra
+Send it to a world
+	Gửi sang thế giới khác
+Pack it as a set
+	Đóng gói thành bộ
+Packed: see the Sets page. What is in the bag stays there.
+	Đã đóng gói: xem trang “Các bộ”. Đồ trong túi vẫn ở nguyên đó.
+Rename
+	Đổi tên
+Rename it
+	Đổi tên ngăn
+Move up
+	Chuyển lên
+Move down
+	Chuyển xuống
+Remove the pocket
+	Gỡ ngăn
+What is in it stays, loose in the bag
+	Đồ bên trong vẫn ở trong túi, ngoài các ngăn
+Something came from another world.
+	Có một món từ thế giới khác đến.
+{1} things came from another world.
+	Có {1} món từ thế giới khác đến.
+Click in the bag to put in what the hand holds.
+	Nhấp vào trong túi để cho thứ đang cầm trong tay vào.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	Túi đang trống. Dùng bàn tay nhấc một vật thể hoặc trứng lên, rồi nhấp vào đây để cho vào. Trong túi không có gì thối rữa hay lớn lên.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Kéo các món đến chỗ bạn muốn. Nhấp vào một món để xem những món giống nó. Nhấp đúp, hoặc kéo ra ngoài cửa sổ, để lấy nó ra.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Nhấp đúp vào một món để lấy ra tay, hoặc kéo nó đến chỗ bạn muốn trong túi. Ở đây không có gì thối rữa hay lớn lên.
+Gather these
+	Gom các món này
+Put them back
+	Trả về chỗ cũ
+Bring the things like the chosen one round it
+	Đưa những món giống món đang chọn đến quanh nó
+Back to where they were
+	Trở về chỗ trước đó
+Show everything
+	Hiện tất cả
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Đưa cả túi vào khung nhìn. Kéo không gian để nhìn quanh; lăn chuột để thu phóng.
+Loose in the bag
+	Ngoài các ngăn
+Creatures 2 and Zeetures
+	Creatures 2 và Zeetures
+Empty. Drag things onto its name.
+	Trống. Kéo đồ vào tên ngăn.
+Nothing in the bag is like that.
+	Trong túi không có gì giống vậy.
+{1} is in the bag.
+	{1} đang ở trong túi.
+Twin
+	Song sinh
+Duplicate
+	Nhân bản
+A twin's egg: the same genes, but a creature of their own.
+	Trứng song sinh: cùng bộ gen, nhưng là một sinh vật riêng.
+Another egg with the same genes: an identical twin, with their own name and life
+	Thêm một trứng có cùng bộ gen: con song sinh cùng trứng, có tên và cuộc đời riêng
+Another just like it
+	Thêm một món y hệt
+Sibling
+	Anh chị em
+A brother's or sister's egg, from the same parents.
+	Trứng của anh chị em, cùng cha mẹ.
+Another egg of the same parents, with their genes mixed afresh
+	Thêm một trứng của cùng cha mẹ, với gen của chúng được trộn lại từ đầu
+Put in a pocket...
+	Cho vào ngăn...
+New pocket...
+	Ngăn mới...
+Throw away
+	Vứt bỏ
+A new pocket
+	Ngăn mới
+What is the pocket called?
+	Ngăn này tên là gì?
+Make it
+	Tạo
+Throw one of these away for good?
+	Vứt hẳn một món trong số này?
+Throw it away for good?
+	Vứt hẳn món này?
+Throw it away
+	Vứt đi
+Keep it
+	Giữ lại
+Pour out these...
+	Đổ các món này ra...
+Pour out all...
+	Đổ tất cả ra...
+Send these to a world...
+	Gửi các món này sang thế giới khác...
+Send all to a world...
+	Gửi tất cả sang thế giới khác...
+Pack these as a set...
+	Đóng gói các món này thành bộ...
+Pack all as a set...
+	Đóng gói tất cả thành bộ...
+What is the set called?
+	Bộ này tên là gì?
+Pack
+	Đóng gói
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Chưa có bộ nào. Đóng gói vài món thành bộ ở trang “Đồ vật” (bộ dã ngoại, phòng trẻ, góc âm nhạc), rồi lấy cả bộ ra bao nhiêu lần tùy thích.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Lấy một bộ ra sẽ đặt bản sao từng món của bộ vào túi; bộ vẫn được giữ nguyên.
+Put a copy in the bag
+	Đặt bản sao vào túi
+It's in the bag.
+	Đã ở trong túi.
+Forget this set
+	Quên bộ này
+Forget this set for good?
+	Quên hẳn bộ này?
+Forget it
+	Quên đi
+Things
+	Đồ vật
+Sets
+	Các bộ
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Giống mới
 their name (Sapphire Norns)
 	tên giống (Sapphire Norns)
-Make it
-	Tạo
 Open
 	Mở
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Quy tắc
 Colour
 	Màu sắc
-Egg
-	Trứng
 Voice
 	Giọng
 Description
@@ -6001,8 +6399,6 @@ Close
 	Đóng
 About the breed
 	Về giống này
-Name
-	Tên
 Made by
 	Người làm
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Chất 4
 Amount 4
 	Lượng 4
-Kind
-	Loại
 Part
 	Bộ phận
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	{1} gen, đang hiện {2}
 No.
 	Không.
-What it does
-	Tác dụng
 In
 	Trong
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Không tạo được thư mục cho giống mới.
 Advanced
 	Nâng cao
-Duplicate
-	Nhân bản
 Delete...
 	Xóa...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Kit Thành tựu
 Achievements
 	Thành tựu
+Bag of Holding
+	Túi không đáy
+Bag
+	Túi
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Những sự kiện nào hiện thành thông báo trên thanh trạng thái.\nNhật ký đời vẫn ghi lại tất cả.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Sức khỏe:
 Health: choose a creature to see how they are
 	Sức khỏe: chọn một sinh vật để xem nó ra sao
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Sức khỏe của {1}: cơ quan yếu nhất còn {2}% (trung bình mọi cơ quan {3}%)\nBất tỉnh
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Sức khỏe của {1}: cơ quan yếu nhất còn {2}% (trung bình mọi cơ quan {3}%)\nMột cơ quan đang suy
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Sức khỏe của {1}: cơ quan yếu nhất còn {2}% (trung bình mọi cơ quan {3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Sức khỏe của {1}: {2}% (cơ quan yếu nhất còn {3}%)\nBất tỉnh
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Sức khỏe của {1}: {2}% (cơ quan yếu nhất còn {3}%)\nMột cơ quan đang suy
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Sức khỏe của {1}: {2}% (cơ quan yếu nhất còn {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	Tim của {1}: đập yếu, khoảng {2} nhịp/phút
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Kit Biên niên sử: lịch sử và thống kê của thế giới
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Kit Sinh thái: các phòng của thế giới (ánh sáng, độ ấm, không khí, đất), theo dõi phòng và kiểm đếm
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Túi không đáy: mang vật thể và trứng đi khắp nơi, sao chép chúng và gửi sang thế giới khác.\nNhấp chuột phải vào túi để cho thứ đang cầm trong tay vào.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Xưởng tạo giống: tạo giống của riêng bạn (hình, bộ gen, trứng)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Tốc độ game: thế giới chạy nhanh đến đâu (1x là bình thường, tối đa 10x).
 The world is busy and is running at about {1#}x.
 	Thế giới đang bận và chỉ chạy khoảng {1}x.
-Space
-	Phím cách
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Sinh vật nắm tay nhau
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Khi đánh dấu, sinh vật đang đi đâu đó có thể nắm tay con khác dẫn theo: cha mẹ dắt con non, bạn bè và bạn đời dắt nhau.\nÁp dụng cho thế giới này. Xem Trợ giúp > Quan hệ.
+Creatures dance
+	Sinh vật nhảy múa
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Khi đánh dấu, sinh vật nhảy múa: theo nhạc, cùng con khác, khi có tin vui, dưới mưa, hoặc khi bạn nói “dance” (nhảy múa).\nCho thế giới này. Xem Trợ giúp > Nhảy múa.
 Creatures have quirks
 	Sinh vật có nét riêng
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Từ có thể bị quên
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Từ lâu không nghe sẽ phai dần, trừ khi được nghe lại sau một lúc hoặc được ngủ cho ngấm;\ntừ đã thuộc thì nhớ suốt đời, từ đã quên thì học lại rất nhanh.\nBỏ dấu thì không từ nào phai. Xem Trợ giúp > Tập nói.
+Creatures make up words of their own
+	Sinh vật tự nghĩ ra từ riêng
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Khi chưa có từ cho một vật, sinh vật từ tuổi thiếu niên trở lên có thể tự nghĩ ra một từ, và các con khác học theo.\nDạy chúng từ đúng của vật đó thì từ tự nghĩ ra sẽ phai dần.\nKhi bỏ dấu, chúng không nghĩ ra từ nào, và những từ tự nghĩ ra đã có thì không được nói ra.\nTên do chính bạn dạy thì luôn được giữ lại.
 Names for new creatures
 	Tên cho sinh vật mới
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Học được mọi từ cùng lúc (Bia đá Tri thức).
 Became friends with {1}.
 	Kết bạn với {1}.
+Became childhood friends with {1}.
+	Đã thành bạn thuở nhỏ của {1}.
 Came to dislike {1}.
 	Đâm ra không ưa {1}.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	một nhu cầu (dịu đi hoặc tăng lên)
 body chemistry
 	hóa học cơ thể
-Harmful plant
-	Cây độc
-Harmful bug
-	Bọ độc
-Harmful critter
-	Thú dữ
-Dispenser
-	Máy bán hàng
 Media box
 	Đài
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Giúp được {1} trong {2} sinh vật lúc này.
 {1} more
 	thêm {1}
+Object
+	Vật thể
+Poisonous.
+	Có độc.
+Very filling.
+	Rất no bụng.
+Food.
+	Đồ ăn.
+A little food.
+	Một chút đồ ăn.
+Medicine.
+	Thuốc.
+Eases {1}.
+	Làm dịu {1}.
+Eases {1} and {2}.
+	Làm dịu {1} và {2}.
 Poisonous
 	Có độc
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Sinh vật này đã chết.
 Overall health
 	Sức khỏe chung
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	Sức khỏe của cơ quan yếu nhất, cơ quan dễ gây chết nhất nếu hỏng.\nTất cả {1} cơ quan: trung bình {2}%, {3} cơ quan dưới 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Khỏe mạnh. Cơ quan yếu nhất, {1}, ở mức {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Bị cơ quan yếu nhất kìm lại, {1}: đồng hồ lão hóa, sinh vật nào cũng mòn dần theo tuổi. Không có gì cần chữa.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Trung bình của tất cả {1} cơ quan ({2} cơ quan dưới 75%), trừ đi những gì đang làm nó khổ sở:\ntối đa 15% cho mỗi bệnh, càng nhiều kháng thể thì trừ càng ít, và 10% cho mỗi nhu cầu đã lên đến đỉnh.\nKhông tính ham muốn giao phối.
+Organs: {1#}% on average.
+	Nội tạng: trung bình {1}%.
+Illness takes off {1#}%.
+	Bệnh trừ đi {1}%.
+Drive {1}
+	Nhu cầu {1}
+Needs at the full (taking off {1#}%): {2}.
+	Đã lên đến đỉnh (trừ đi {1}%): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Cơ quan yếu nhất, {1}, đang suy, ở mức {2}%; nếu cơ quan này ngừng hẳn, nó sẽ chết. Cho ăn đủ và giữ bình tĩnh để cơ quan tự lành, tối đa đến {3}% (Trợ giúp: Bệnh và thuốc, Nội tạng).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Cơ quan yếu nhất, {1}, ở mức {2}%: đồng hồ lão hóa, sinh vật nào cũng mòn dần theo tuổi. Không có gì cần chữa.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Hao mòn theo tuổi: cơ quan yếu nhất, {1}, ở mức {2}%. Cơ quan nào cũng mòn theo tuổi; đó không phải bệnh, không có gì cần chữa.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Bị cơ quan yếu nhất kìm lại, {1}, đang suy. Cho ăn đủ và giữ bình tĩnh để cơ quan tự lành (Trợ giúp: Bệnh và thuốc, Nội tạng).
-Held back by their weakest organ, {1}.
-	Bị cơ quan yếu nhất kìm lại, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Cơ quan yếu nhất, {1}, ở mức {2}%, và tổn thương là vĩnh viễn: phần đã mất không mọc lại. Nó vẫn sống được như vậy, nhưng nếu cơ quan này ngừng hẳn, nó sẽ chết, nên hãy giữ cho nó no đủ và khỏe mạnh.
+Their weakest organ, {1}, is at {2#}%.
+	Cơ quan yếu nhất, {1}, ở mức {2}%.
 Inherited trouble
 	Bệnh di truyền
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	Nội tạng yếu nhất
 All {1#} organs in the Science Kit
 	Cả {1} cơ quan trong Kit Khoa học
-Drive {1}
-	Nhu cầu {1}
 Dryness
 	Độ khô
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Nó đã làm theo lời bạn.
 You told them "{1=}" {2} ago. {3}
 	Bạn đã bảo nó “{1}” cách đây {2}. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Nó tưởng “{1}” nghĩa là “{2}”. Nói từ đó khi nó đang nhìn đúng thứ cần chỉ, và nó sẽ học được.
 you told them to
 	bạn bảo nó làm
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1} trước: mãn nguyện {2}%, nổi nhất là {3} ({4}%)\n(đường vẽ: độ mãn nguyện; màu bên dưới: nhu cầu mạnh nhất lúc đó)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1} trước: mãn nguyện {2}%\n(đường vẽ: độ mãn nguyện; màu bên dưới: nhu cầu mạnh nhất lúc đó)
+Forget
+	Cho nó quên
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Sinh vật quên tên này ngay. Nó có thể học lại từ những con khác có nói tên đó,\ntrừ khi đó là tên tự nghĩ ra và nó đã biết từ của game cho vật ấy.
 Learning to talk
 	Tập nói
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Thức hay ngủ
 Awake, asleep, or unconscious
 	Thức, ngủ hoặc bất tỉnh
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Bị cơ quan yếu nhất kìm lại: cơ quan dễ gây chết nhất nếu hỏng. Kit Sức khỏe cho biết đó là cơ quan nào.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Trung bình của mọi cơ quan, trừ đi những gì đang làm nó khổ sở: mỗi bệnh, và mỗi nhu cầu đã lên đến đỉnh (không tính ham muốn giao phối). Kit Sức khỏe cho thấy phép tính và cơ quan yếu nhất.
 Ailment
 	Chứng bệnh
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Thế hệ
 Generations back to the first creatures (0: no parents)
 	Số đời tính từ thế hệ đầu (0: không có cha mẹ)
-Parents
-	Cha mẹ
 Their mother and father
 	Mẹ và cha
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Xóa hẳn ảnh này?
 Delete it
 	Xóa đi
-Keep it
-	Giữ lại
 Egg laid
 	Đẻ trứng
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Chị/em gái
 Brother
 	Anh/em trai
-Sibling
-	Anh chị em
 Half-sister
 	Chị/em gái nửa huyết thống
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	Nhật ký đời
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	họ hàng xa
 fears us
 	sợ chúng tôi
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Đặt lại khung nhìn
 {1} and the hand (close kin)
 	{1} và bàn tay (họ hàng gần)
+{1} and the hand (distant kin)
+	{1} và bàn tay (họ hàng xa)
 {1} and the hand
 	{1} và bàn tay
 {1} and {2} (close kin)
 	{1} và {2} (họ hàng gần)
+{1} and {2} (distant kin)
+	{1} và {2} (họ hàng xa)
 has not met it
 	chưa gặp nó
 has not met them
 	chưa gặp con kia
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: gần đây {2}, quen {3}%, sợ {4}%
+friends since childhood
+	bạn bè từ thuở nhỏ
+childhood friendship {1#}%
+	tình bạn thuở nhỏ {1}%
 Imprinted on it as a baby: this never fades.
 	In dấu với nó từ khi còn là em bé: không bao giờ phai.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Từ
 What to do
 	Hành động
-Things
-	Đồ vật
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	Bàn chân, bên trái bạn
 Foot, your right
 	Bàn chân, bên phải bạn
+
+@ Bag of Holding
+Space
+	Không gian
 
 @ Breed Builder
 Life

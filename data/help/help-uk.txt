@@ -326,8 +326,8 @@ Favourites
 	**Швидкість:** як швидко йде час у світі. Стрілки змінюють її на 0,5, або напишіть число від 0,5 до 10. Світ, у якому багато всього діється, може не досягти заданої швидкості; підказка показує, якої він досягає насправді.
 Special
 	Особлива
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	Медаль [[Achievements Kit|Набору досягнень]], а далі кнопки, які світ відкриває під час гри; кожна з'являється, щойно її відкрито.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], медаль [[Achievements Kit|Набору досягнень]], а далі кнопки, які світ відкриває під час гри; кожна з'являється, щойно її відкрито.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**Згорнуті набори** — маленькі кнопки, що повертають їх.
 **Notices,** newest on the right.
 	**Сповіщення,** найновіше праворуч.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Здоров'я вибраної істоти:** смуга від черепа до усмішки, що показує її найслабший орган; вона блимає, поки істота непритомна або якийсь орган відмовляє. Поруч б'ється її серце, швидше від переляку чи зусиль.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Здоров'я вибраної істоти:** смуга від черепа до усмішки, що показує її загальне здоров'я (див. [[Health Kit]]); вона блимає, поки істота непритомна чи зовсім слабка або якийсь орган відмовляє. Поруч б'ється її серце, швидше від переляку чи зусиль.
 Notices
 	Сповіщення
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**«Stay»** (стій) просить істоту постояти на місці приблизно п'ятнадцять секунд, дивлячись на те, на що вона дивилася (на вас, якщо вона обернулася). Кожна істота, яка слухається інших дієслів, так само охоче слухається й «stay», а лоскіт чи ляпас навчає цього, як і решти. Сильна потреба (біль, страх, голод) усе одно може її відволікти. Цього слова навчає комп'ютер дієслів, після власних слів гри.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**«Fly»** (лети) піднімає в повітря істоту, яка вміє літати (див. [[Flying]]): на сідало неподалік, а з назвою речі («fly toy») — до цієї речі, якщо істота бачить її або пам'ятає, де вона. **«Swim»** (пливи) відправляє істоту до найближчої води, до якої можна дійти пішки, і в неї, щоб трохи поплавати; та, що вже у воді, плаває далі. Вирушає навіть новачок, бо так вони й учаться, але не та, що стала боятися води, і не та, що надто втомлена. Обох слів істоти слухаються так само охоче, як «stay», і лише поки в меню Файл > Налаштування > Світ установлено відповідний прапорець: без нього комп'ютер дієслів пропускає це слово, і ніхто його не вживає. Істоти й самі кажуть ці слова, коли летять або пливуть.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**«Dance»** (танцюй) — прохання затанцювати (див. [[Dancing]]). Цього слова не вчить жодна машина. Кажіть його істоті, поки вона танцює: так вона запам'ятає найшвидше.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Дієслово — це пропозиція, а не наказ. Чи виконає його істота, залежить від того:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	Відповіді істотам
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Запитайте, як вони почуваються.** Напишіть відчуття зі знаком питання («sleepy?», «Alice hungry?»), і істота скаже, наскільки сильно це відчуває: «no», «yes sleepy» або, від найслабшого до найсильнішого, «very», «really», «seriously», «intensely» чи «extremely sleepy». Вони можуть уживати лише відомі їм слова, тож істота, яка не знає сильніших, скаже «very». Та, що не знає назви відчуття, відповідає «?».
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Спитайте, звідки це почуття.** Надрукуйте «why» (чому) і почуття («why sad», чому сумно; «Alice why hungry», Alice, чому хочеш їсти), і істота скаже, від чого їй так: «grendel hit me» (грендель мене вдарив), «no food» (немає їжі), «no norn» (немає норнів). Хмаринка думок показує це в картинках, тож відповісти може й той, хто знає мало слів. Ідеться завжди лише про те, що сталося з самою істотою за останні п'ять хвилин або триває зараз: хто її вдарив, налякав чи розсердив, немає чого їсти, пити чи з чим гратися, немає товариства або його забагато. Якщо істота цього не відчуває, вона каже «no» (ні), а якщо не знає чому, каже лише, що відчуває, і над головою в неї з'являється знак питання.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Коли істота каже, що їй потрібно («hungry», «tired»), розповідає, наскільки сильно це відчуває, або на ваше «why» пояснює, навіщо їй щось, відповідайте протягом приблизно п'ятнадцяти секунд, починаючи зі слова **then**: «then eat food», «then rest». Це все одно пропозиція, але та, про яку вони просили.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	Власні слова колонії
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Власні слова.** Підліток або старша істота, яка не має слова для якоїсь речі, може вигадати його своєю мовою зі звуків свого голосу, наприклад «boba» для автомата. Інші, почувши його, можуть вивчити це слово, як ім'я, якого навчаєте ви (див. [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Справжнє слово перемагає.** Навчіть істот слова, яким ця річ зветься в грі, і вигадане почне забуватися: найбільше важить ваш голос, навчальні машини теж допомагають, а розмови інших істот дають приблизно вдвічі менше, ніж ваші слова. Приблизно після трьох уроків із паузами між ними істоти перестають казати вигадане слово (те саме слово, повторене одразу, зараховується лише на третину), а приблизно після шести забувають зовсім.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Істота, яка знає справжнє слово** або майже вивчила його, не вигадує для цієї речі власного й не переймає вигаданих іншими.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**Вони сходяться на одному.** Коли істота чує назву, яку вже вживає сама, обидві відкидають інші свої назви цієї речі. Тож гурт, який багато розмовляє, скоро називає річ одним словом.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**Молодь тримається найуживанішого слова.** У малюків, дітей і підлітків суперницькі назви забуваються вдвічі швидше, ніж у дорослих.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	На сторінці «Слова» Набору психолога перелічено **власні назви речей у колонії:** скільки істот уживає кожну й де здебільшого ці істоти.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Щоб припинити це зовсім,** зніміть прапорець **Істоти вигадують власні слова** в меню Файл > Налаштування > Істоти. Нових слів не з'являтиметься, а вже вигаданих істоти не казатимуть, доки ви знову не встановите прапорець. Назв, яких навчили ви, усе це не стосується.
 Mistakes and growing up
 	Помилки та дорослішання
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Друзі поруч полегшують страх і стрес (як і знайома іграшка, поки нею граються: див. [[What creatures need]]); за відсутнім партнером сумують.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Дві істоти, які не люблять або бояться одна одну, не зачнуть малюка; приязнь до партнера робить це ймовірнішим.
-Those raised together as children are less drawn to each other later.
-	Тих, хто ріс разом у дитинстві, згодом менше вабить одне до одного.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Близьких родичів, які виросли разом, згодом менше вабить одне до одного. Друзів дитинства, які не родичі або дуже далекі родичі, це не стосується.
+Childhood friends
+	Друзі дитинства
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Малюки й діти, яким добре разом, стають друзями дитинства. Для цього треба разів десять разом погратися тією самою іграшкою; їжа пліч-о-пліч, танці й добрі вчинки теж рахуються. Як і просто час у товаристві одне одного, але на саме це піде майже все дитинство.
+Childhood friends like each other more, and become friends more easily.
+	Друзі дитинства більше подобаються одне одному й легше заводять дружбу між собою.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Це на все життя. Хоч як довго вони будуть нарізно, теплі почуття лишаються, і нова зустріч їх тішить.
+A child does not make friends this way with someone they dislike or fear.
+	З тими, кого дитина не любить або боїться, вона так не заприятелює.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Норни, гренделі та еттіни можуть бути друзями дитинства й між собою. Просто їм потрібно більше часу.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Щоб дізнатися, як далеко зайшла дружба двох дітей, наведіть вказівник на одну з них на мапі, на сторінці «Стосунки» в [[Owner's Kit|Наборі власника]].
+Family
+	Родина
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Родичі прихиляються одне до одного, поки вони разом, і частина цієї прихильності лишається в розлуці. Час, проведений разом у дитинстві, для них теж важить більше. Найсильніше це між батьками й дітьми та між братами й сестрами, приблизно вдвічі слабше з бабусями й дідусями, тітками, дядьками, напівбратами та напівсестрами, вчетверо слабше з двоюрідними, а з дальшою ріднею ще слабше. Щоб стати друзями, їм однаково треба добре ставитися одне до одного, а прихильність до близької рідні ніколи не робить парування ймовірнішим.
 Company, good and bad
 	Добре й погане товариство
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	Вас вони теж пам'ятають. Лоскіт, «yes» (так) або дана вами їжа породжують прихильність до руки; ляпас чи «no» (ні) руйнують її та лишають страх. Вони знайомляться з рукою, коли вона поруч (але не коли вона невидима). Істота, яка малюком пройшла імпринтинг на руку, ніколи не дає цьому зв'язку згаснути.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	Сторінка «Стосунки» [[Owner's Kit|Набору власника]] показує все це у вигляді мапи та списку. Сторінка «Популярність» [[Observation Kit|Набору спостерігача]] ранжує всіх за тим, як вони ставляться до вас.
+
+# Dancing
+Dancing
+	Танці
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Істоти танцюють. У всіх танців той самий ритм, тож ті, хто танцює разом, рухаються в такт, а новачка видно одразу: він трохи відстає, а малюки відстають на пів такту.
+What makes them dance
+	Чому вони танцюють
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Музика.** Барабан, гітара чи ріжок поблизу, в руках іншої істоти або у ваших. Під вашу музику танцюють охочіше, якщо ви їм подобаєтеся. Для еттінів і робота машини — музика.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Танці навколо.** Вони заразливі, найбільше серед друзів. А молоді істоти повторюють за всіма, хто поруч.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Добрі новини.** Вилупилася дитина, після довгої розлуки повернувся партнер або друг чи після сильного голоду нарешті знайшлася їжа.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Вільний час.** Якщо істоті нудно, а енергії вдосталь, вона часом танцює й сама.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Залицяння.** Танцюють поруч із тим, до кого вабить, найчастіше в сутінках і коли стемніє.
+**Rain,** if they are out in it.
+	**Дощ,** якщо він застав їх надворі.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Прохання.** Скажіть «dance» (танцюй) тому, хто знає це слово. Чи затанцює істота, залежить від того, як вона почувається і як ставиться до вас; якщо не хоче, вона скаже «no» (ні). «No dance» (не танцюй) зупиняє танець, так само як і прохання зробити щось інше.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Біль, страх, голод, утома, злість і горе не дають танцювати. Сором'язливі часом лише притупують ногою, доки не почнуть інші.
+The dances
+	Які бувають танці
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Боп, високі махи та кружляння** — танці на щодень. Кожен норн від народження найбільше любить один із них.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Тупотня** — танець гренделів, а **механічний танець** — еттінів.
+**The jump for joy** is for good news.
+	**Стрибок від радості** — для добрих новин.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Повільний танець** — для двох, яких вабить одне до одного: рука в руці.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Конга** починається, коли поруч танцюють троє чи більше. Інші можуть прилаштуватися в кінці, а біля стіни весь ряд розвертається.
+**The rain dance** is for the rain.
+	**Танець дощу** — для дощу.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Молоді істоти вчаться тих танців, які бачать найчастіше, тож у родини чи місця з часом з'являється свій танець. Дитина норнів, яка росте серед гренделів, може вирости й з тупотнею. Що найбільше любить кожна істота, показує [[Health Kit]].
+What dancing does
+	Що дають танці
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Тому, хто танцює:** менше нудьги й стресу, тепліше, а в товаристві й не так самотньо. Але танці втомлюють і пробуджують голод, а спиться після них краще.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Тим, хто танцює разом:** вони зближуються, і навіть сварка може забутися.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**Тим, хто дивиться:** їм стає трохи веселіше, і їх вабить до того, хто танцює добре.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Раді їм не завжди.** Тупіт будить тих, хто поруч чутко спить. Запальних танці дратують, коли ті втомлені або не в гуморі. Істота, яка бачить свого партнера в повільному танці з кимось іншим, ревнує. А тупотня лякає норнів, які росли без неї.
+How much they like to
+	Наскільки вони це люблять
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Любов до танців закладена в генах, і діти вдаються в батьків. У [[Breed Builder|Майстерні порід]] її можна задати для породи: від «ніколи» до «сильно».
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Щоб припинити всі танці, зніміть прапорець «Істоти танцюють» у меню Файл > Налаштування > Світ.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	Сон і відпочинок
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Сонливість росте в темряві та з часом, і вгамовує її лише сон. Втома з'являється від зусиль, і її знімає відпочинок. Істота не спатиме довго, якщо вона надто голодна або перебуває у воді, хіба що дихає нею, як норни породи Frog Norns і дорослі MerNorns.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	Більшість спить уночі, коли надворі темніє. Сплячі нічого не чують, тож говоріть до них, коли прокинуться.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	Більшість спить уночі, коли надворі темніє. Сплячі не чують ваших слів, тож говоріть до них, коли прокинуться.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Гучні іграшки їх будять.** Барабан, гітара, ріжок чи гонг, у ваших руках або в іншої істоти, будить тих, хто спить поблизу: що гучніше й ближче, то швидше. Хто спить чутко, прокинеться від однієї-двох нот; хто геть виснажений, проспить і кілька. Розбуджені трохи лякаються, найбільше сором'язливі, і сердяться, найбільше запальні й ті, хто зовсім не виспався. Про того, хто їх розбудив, вони думають трохи гірше, і це можете бути ви.
 Dreams
 	Сни
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Спочатку прапорець «Погода» встановлено, а інші зняті, і кожен світ пам'ятає, як ви їх залишили. Без прапорця «Об'єкти» в кількох місцях видно кімнату такою, як її намальовано, там, де зазвичай щось стоїть перед нею.
 Click a small photo to see it, and Delete to remove it.
 	Клацніть маленьке фото, щоб побачити його, і натисніть «Видалити», щоб прибрати.
-Family
-	Родина
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Родовід із фотографіями, живих і мертвих: над істотою всі предки, яких пам'ятають записи світу, по ряду на кожне покоління, а під нею всі нащадки. Поряд з істотою — її брати й сестри та партнери. На кожній картці написано, ким ця істота їй доводиться, а біля померлих — у якому віці вони померли. Істота, споріднена кількома способами (коли потомство мають двоюрідні), має одну картку з усіма цими способами; наведіть на неї вказівник, щоб побачити всі.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Як почувається тіло істоти і що з цим робити.
 Fitness
 	Фізична форма
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Загальне здоров'я:** здоров'я найслабшого органа, того, чия відмова найімовірніше вб'є істоту. Наведіть на нього вказівник, щоб побачити, скільки в неї органів і який їхній середній показник; під ним вказано орган, який тягне її вниз. Усі органи зношуються з віком, тож у старої істоти всі показники нижчі, а найбільше в шкіри; це не хвороба. Див. [[Illness and medicine]], «Органи».
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Загальне здоров'я:** середнє за всіма органами мінус те, що докучає зараз: до 15% за кожну хворобу (що більше антитіл, то менше) і 10% за кожну потребу на межі, як-от голод чи біль. Статевий потяг не враховується. Нижче показано весь розрахунок і найслабший орган: якщо якийсь орган відмовить зовсім, істота помре, хоч які здорові решта. Після ушкодження орган може відновитися, але лише настільки, наскільки дозволяє незворотна шкода: що втрачено назавжди, не відросте. Усі органи зношуються з віком, тож у старої істоти всі показники нижчі, а найбільше в шкіри; це не хвороба. Див. [[Illness and medicine]], «Органи».
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Температура тіла, пульс та етап життя.** Перші два малюють лінію за останні дві хвилини, поки сторінка відкрита. Клацніть температуру, щоб перемкнути між Цельсієм і Фаренгейтом.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**Слова, які вчить істота**, і наскільки вона просунулася.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Як істота вчиться говорити (див. [[Learning to talk]]): якої довжини можуть бути її фрази, які слова вона сплутала чи не певна в них, які знає на звук, але не розуміє, які запам'ятала на все життя, які забула, але швидко пригадає, і власні назви речей у колонії.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Власні назви речей**, яких навчили ви чи інші. Див. [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Власні назви речей**, яких навчили ви чи інші. Див. [[Names of your own]]. Натисніть **Хай забуде** біля назви, й істота одразу її забуде.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	Що будь-який об'єкт робить з істотами, прочитане з його власних скриптів. Натисніть **Вибрати об'єкт**, а потім клацніть об'єкт у світі (його обводить, коли вказівник проходить над ним), або візьміть його рукою, або клацніть тип на сторінці «Перепис». Тут видно малюнок об'єкта, чи це їжа, отрута або ліки, а для кожної дії з ним (з'їдають, штовхають, тягнуть, б'ють, беруть, кидають або минає час) — які речовини він дає і скільки. Рядок нижче каже, коли вони дістаються іншим, хто чує, бачить чи торкається його, або з'являються лише на певних стадіях (наприклад, фрукт діє тільки стиглим). Що робить кожна речовина, описано в темі [[Chemicals]].
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Кому це зараз потрібно:** для всього, що задовольняє якусь потребу (скажімо, їжа вгамовує голод), — яким істотам це зараз найпотрібніше, з іменами, і скільки їх. Якщо об'єкт, який ви аналізуєте, з'їдять або заберуть, сторінка перейде до іншого такого самого або скаже, що жодного не лишилося.
+
+# Bag of Holding
+Bag of Holding
+	Бездонна торба
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Торба, яка всередині більша, ніж зовні: у ній можна носити об'єкти та яйця куди завгодно. Це перша кнопка на панелі «Особлива». У кожного світу торба своя.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Покласти:** візьміть річ рукою й клацніть усередині вікна торби або клацніть правою кнопкою торбу на панелі інструментів. Або натисніть на речі праву кнопку й, утримуючи її, перетягніть річ у вікно.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Дістати:** двічі клацніть річ або перетягніть її за край вікна, і вона опиниться у вас у руці.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Час у торбі стоїть на місці.** Їжа не псується, а яйця не ростуть.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Що туди вміщається:** усе, що можна взяти рукою. Істот, ліфти, двері, транспорт, декорації та закріплені машини покласти не можна.
+**Duplicate** makes another just like it.
+	**Створити копію** — і з'явиться ще одна точнісінько така сама річ.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Близнюк** копіює яйце. З двох яєць вилупляться однояйцеві близнюки: гени ті самі, але в кожного своє ім'я та своє життя.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Брат або сестра** створює ще одне яйце тих самих батьків, із заново перемішаними генами. Для цього у світі ще мають бути гени обох батьків.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Як показано речі:** плитками, дрібними плитками (самі картинки, зате вміщається більше) або списком, де вказано тип кожної речі й що вона робить. Для яєць там названо й батьків. Порядок на вибір: власний, за назвою, спершу нові або за кількістю. Торба пам'ятає ваш вибір у всіх світах.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Простір** — чорна порожнеча, де вистачає місця всьому й кожна річ лежить там, де ви її лишили. Перетягуйте речі, перетягуйте сам простір, щоб роздивитися, і змінюйте масштаб коліщатком миші. **Показати все** — і весь вміст буде перед очима.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Нитки:** у режимі «Простір» клацніть річ, щоб побачити, що на неї схоже й чим. Жовта нитка з'єднує речі одного типу, зелена — ті, що однаково діють на істот, а рожева — яйця тих самих батьків. **Схожість** лишає щось одне з цього. **Зібрати схожі** збирає їх навколо вибраної речі, а **Повернути на місця** повертає назад.
+**Your own order:** drag a thing onto another to put it there.
+	**Власний порядок:** перетягніть одну річ на іншу, щоб поставити її на те місце.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Кишені** — це частини торби з назвами, які ви вигадуєте, наприклад «Ясла» чи «Пікнік». Виберіть річ і натисніть **Покласти в кишеню...** або згрупуйте торбу за кишенями й перетягуйте речі на назву кишені. Коли торбу згруповано за кишенями, те, що в руці, потрапляє в ту кишеню, у якій ви клацнете. Кнопка **...** поруч із назвою кишені дає змогу висипати, надіслати, запакувати, перейменувати, пересунути або прибрати її. Вміст прибраної кишені лишається в торбі.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Групи** розкладають речі під заголовками: за кишенями, за типом або за аддоном, з якого вони взялися. Клацніть заголовок, щоб згорнути групу.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Пошук** знаходить речі за назвою, типом, кишенею, аддоном, за тим, що вони роблять, або за батьками яйця. Якщо нічого не вибрано, «Висипати», «Надіслати» й «Запакувати» стосуються лише знайденого.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Висипати** — це спорожнити торбу посередині екрана або в одному з обраних місць. Щоб висипати лише частину, спершу виберіть потрібне.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Надіслати у світ** — це перемістити речі в торбу іншого вашого світу. Вони будуть там, коли ви його відкриєте, у кишенях із тими самими назвами.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Комплекти:** запакуйте вміст торби в комплект із назвою, наприклад «Пікнік» чи «Ясла», і на сторінці «Комплекти» ви зможете класти в торбу його повну копію скільки завгодно разів.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Об'єкт з аддона приносить свій аддон із собою. Якщо ви відтоді прибрали цей аддон, об'єкт не дістати, доки ви не додасте аддон знову.
 
 # Achievements Kit
 Achievements Kit

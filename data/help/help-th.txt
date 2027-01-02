@@ -326,8 +326,8 @@ Favourites
 	**ความ​เร็ว:** โลก​เดิน​เร็ว​แค่​ไหน ปุ่ม​ลูกศร​เปลี่ยน​ที​ละ 0.5 หรือ​จะ​พิมพ์​ตัวเลข​ตั้งแต่ 0.5 ถึง 10 ก็​ได้ โลก​ที่​มี​อะไร​เยอะ​อาจ​ไป​ไม่​ถึง​ความ​เร็ว​ที่​ขอ คำ​อธิบาย​เมื่อ​ชี้​จะ​บอก​ว่า​ไป​ได้​ถึง​เท่าไร
 Special
 	พิเศษ
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	เหรียญ​ของ [[Achievements Kit]] ตาม​ด้วย​ปุ่ม​ที่​โลก​ปลด​ล็อก​ให้​ขณะ​ที่​คุณ​เล่น แต่ละ​ปุ่ม​จะ​ขึ้น​เมื่อ​ปลด​ล็อก​แล้ว
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]] [[Breed Builder]] เหรียญ​ของ [[Achievements Kit]] ตาม​ด้วย​ปุ่ม​ที่​โลก​ปลด​ล็อก​ให้​ขณะ​ที่​คุณ​เล่น แต่ละ​ปุ่ม​จะ​ขึ้น​เมื่อ​ปลด​ล็อก​แล้ว
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**ชุด​เครื่องมือ​ที่​ย่อ​ไว้** เป็น​ปุ่ม​เล็กๆ ที่​กด​เพื่อ​เรียก​กลับ​มา
 **Notices,** newest on the right.
 	**การ​แจ้ง​เตือน** อัน​ใหม่​สุด​อยู่​ทาง​ขวา
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**สุขภาพ​ของ​สิ่ง​มี​ชีวิต​ที่​เลือก:** แถบ​จาก​หัว​กะโหลก​ถึง​หน้า​ยิ้ม แสดง​ตาม​อวัยวะ​ที่​อ่อนแอ​ที่สุด แถบ​จะ​กะพริบ​ขณะ​ที่​สิ่ง​มี​ชีวิต​หมด​สติ​หรือ​อวัยวะ​กำลัง​ล้มเหลว ข้างๆ คือ​หัวใจ​ที่​กำลัง​เต้น ซึ่ง​เต้น​เร็ว​ขึ้น​เมื่อ​ตกใจ​หรือ​ออก​แรง
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**สุขภาพ​ของ​สิ่ง​มี​ชีวิต​ที่​เลือก:** แถบ​จาก​หัว​กะโหลก​ถึง​หน้า​ยิ้ม แสดง​สุขภาพ​โดย​รวม (ดู [[Health Kit]]) แถบ​จะ​กะพริบ​ขณะ​ที่​สิ่ง​มี​ชีวิต​หมด​สติ​หรือ​อาการ​หนัก​มาก หรือ​อวัยวะ​กำลัง​ล้มเหลว ข้างๆ คือ​หัวใจ​ที่​กำลัง​เต้น ซึ่ง​เต้น​เร็ว​ขึ้น​เมื่อ​ตกใจ​หรือ​ออก​แรง
 Notices
 	การ​แจ้ง​เตือน
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**“Stay”** (อยู่) คือ​ขอ​ให้​สิ่ง​มี​ชีวิต​ยืน​นิ่ง​อยู่​กับ​ที่​ประมาณ 15 วินาที โดย​มอง​สิ่ง​ที่​มอง​อยู่​ต่อ​ไป (คือ​คุณ ถ้า​หัน​มา​มอง) ทุก​ตัว​ที่​ทำ​ตาม​คำ​กริยา​อื่น ก็​ทำ​ตาม “stay” ได้​ง่าย​เท่า​กัน และ​การ​จั๊กจี้​หรือ​ตบ​จะ​สอน​คำ​นี้​เหมือน​คำ​อื่น ความ​ต้องการ​ที่​แรง​กล้า (ความ​เจ็บ​ปวด ความ​กลัว ความ​หิว) ยัง​ดึง​ให้​ไป​ได้ คอมพิวเตอร์​คำ​กริยา​สอน​คำ​นี้ ต่อ​จาก​คำ​ของ​เกม​เอง
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**“Fly”** (บิน) ส่ง​ตัว​ที่​บิน​ได้​ขึ้น​บิน (ดู [[Flying]]): ไป​ยัง​ที่​เกาะ​ไม่​ไกล​นัก หรือ​ถ้า​ต่อ​ด้วย​ชื่อ​สิ่งของ (“fly toy”) ก็​บิน​ไป​หา​สิ่ง​นั้น ถ้า​มอง​เห็น​หรือ​จำ​ได้​ว่า​อยู่​ที่ไหน **“Swim”** (ว่าย​น้ำ) ส่ง​สิ่ง​มี​ชีวิต​ไป​ยัง​แหล่ง​น้ำ​ใกล้​สุด​ที่​เดิน​ไป​ได้ แล้ว​ลง​ไป​ว่าย​เล่น​สัก​พัก ตัว​ที่​อยู่​ใน​น้ำ​แล้ว​จะ​ว่าย​ต่อ แม้​แต่​มือใหม่​ก็​ยอม​ลง เพราะ​นั่น​คือ​วิธี​เรียนรู้ แต่​ตัว​ที่​เข็ด​น้ำ​แล้ว หรือ​เหนื่อย​เกิน​ไป จะ​ไม่​ลง สิ่ง​มี​ชีวิต​ทำ​ตาม​สอง​คำ​นี้​ง่าย​เท่ากับ “stay” และ​เฉพาะ​ขณะ​ที่​ติ๊ก​ช่อง​ของ​คำ​นั้น​ใน ไฟล์ > การ​ตั้ง​ค่า > โลก: ถ้า​ไม่​ติ๊ก คอมพิวเตอร์​คำ​กริยา​จะ​ไม่​มี​คำ​นั้น และ​ไม่​มี​ใคร​ใช้ สิ่ง​มี​ชีวิต​ยัง​พูด​คำ​เหล่า​นี้​เอง​ด้วย​ขณะ​กำลัง​บิน​หรือ​ว่าย​น้ำ
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**“Dance”** (เต้น) คือ​การ​ขอ​ให้​สิ่ง​มี​ชีวิต​เต้นรำ (ดู [[Dancing]]) ไม่​มี​เครื่อง​ไหน​สอน​คำ​นี้ ให้​พูด​กับ​มัน​ขณะ​ที่​กำลัง​เต้น​อยู่ มัน​จะ​เรียนรู้​ได้​เร็ว​ที่สุด
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	คำ​กริยา​เป็น​การ​เสนอ ไม่​ใช่​คำ​สั่ง สิ่ง​มี​ชีวิต​จะ​ทำ​ตาม​หรือ​ไม่​ขึ้น​อยู่​กับ:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	การ​ตอบ​กลับ
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**ถาม​ความ​รู้สึก** พิมพ์​ความ​รู้สึก​ตาม​ด้วย​เครื่องหมาย​คำ​ถาม (“sleepy?” (ง่วง​ไหม) “Alice hungry?” (Alice หิว​ไหม)) แล้ว​สิ่ง​มี​ชีวิต​จะ​บอก​ว่า​รู้สึก​แรง​แค่​ไหน: “no” (ไม่) “yes sleepy” (ใช่ ง่วง) หรือ เรียง​จาก​น้อย​ไป​มาก “very” “really” “seriously” “intensely” หรือ “extremely sleepy” (ง่วง​สุดๆ) สิ่ง​มี​ชีวิต​ใช้​ได้​เฉพาะ​คำ​ที่​รู้ ตัว​ที่​ไม่​รู้​คำ​ที่​แรง​กว่า​เลย​จะ​พยายาม​ใช้ “very” (มาก) ตัว​ที่​ไม่​รู้​คำ​ของ​ความ​รู้สึก​นั้น​จะ​ตอบ “?”
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**ถาม​ว่า​ทำไม​จึง​รู้สึก​อย่าง​นั้น** พิมพ์ “why” (ทำไม) ตาม​ด้วย​ความ​รู้สึก (“why sad” (ทำไม​เศร้า) หรือ “Alice why hungry” (Alice ทำไม​หิว)) แล้ว​มัน​จะ​บอก​ว่า​อะไร​ทำให้​รู้สึก​อย่าง​นั้น: “grendel hit me” (เกรน​เด​ลตีฉัน) “no food” (ไม่​มี​อาหาร) หรือ “no norn” (ไม่​มี​นอร์น) บอลลูน​ความคิด​จะ​แสดง​เป็น​ภาพ ดังนั้น​แม้​แต่​ตัว​ที่​รู้​คำ​น้อย​ก็​ตอบ​ได้ เหตุผล​จะ​เป็น​เรื่อง​ที่​เกิด​กับ​มัน​ใน​ห้า​นาที​ที่​ผ่าน​มา หรือ​เรื่อง​ที่​เป็นอยู่​ตอน​นี้​เท่านั้น: สิ่ง​ที่​ตี​มัน ทำให้​มัน​กลัว หรือ​ทำให้​มัน​รำคาญ การ​มอง​ไม่​เห็น​ของ​กิน ของ​ดื่ม หรือ​ของเล่น การ​ไม่​มี​เพื่อน หรือ​มี​มาก​เกิน​ไป ตัว​ที่​ไม่​ได้​รู้สึก​อย่าง​นั้น​จะ​พูด​ว่า “no” (ไม่) ส่วนตัว​ที่​ไม่​รู้​ว่า​ทำไม​จะ​บอก​แค่​ว่า​รู้สึก​อย่างไร โดย​มี​เครื่องหมาย​คำ​ถาม​อยู่​เหนือ​หัว
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	เมื่อ​สิ่ง​มี​ชีวิต​บอก​สิ่ง​ที่​ต้องการ (“hungry” (หิว), “tired” (เหนื่อย)) หรือ​บอก​ว่า​รู้สึก​แรง​แค่​ไหน หรือ​บอก​ว่า​ทำ​ไป​เพื่อ​อะไร​เมื่อ​คุณ​ถาม “why” (ทำไม) ให้​ตอบ​ภายใน​ประมาณ 15 วินาที​โดย​ขึ้น​ต้น​ด้วย **then** (งั้น): “then eat food” (งั้น​กิน​อาหาร) “then rest” (งั้น​พัก) นี่​ยัง​เป็น​เพียง​การ​เสนอ แต่​เป็น​สิ่ง​ที่​สิ่ง​มี​ชีวิต​ขอ​เอง
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	คำ​ของ​คน​ใน​กลุ่ม
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**คำ​ที่​คิด​ขึ้น​เอง** วัยรุ่น​หรือ​ตัว​ที่​โตก​ว่า​ซึ่ง​ไม่​มี​คำ​เรียก​ของ​บาง​อย่าง อาจ​แต่ง​คำ​ขึ้น​ใน​ภาษา​ของ​ตัวเอง​จาก​เสียง​ที่​ออก​ได้ เช่น “boba” สำหรับ​ตู้​กด ตัว​อื่น​ที่​ได้ยิน​เรียนรู้​คำ​นั้น​ได้ เหมือน​ชื่อ​ที่​คุณ​สอน (ดู [[Names of your own]])
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**คำ​ที่​ถูกต้อง​เป็น​ฝ่าย​ชนะ** เมื่อ​สอน​คำ​ที่​เกม​ใช้​เรียก​สิ่ง​นั้น คำ​ที่​คิด​ขึ้น​เอง​จะ​ค่อยๆ เลือน​ไป: เสียง​ของ​คุณ​มี​ผล​มาก​ที่สุด เครื่อง​สอน​คำ​ก็​มี​ผล​ด้วย ส่วน​คำ​พูด​ของ​สิ่ง​มี​ชีวิต​ตัว​อื่น​มี​ผล​ประมาณ​ครึ่ง​หนึ่ง​ของ​คุณ เมื่อ​สอน​ประมาณ 3 ครั้ง​โดย​เว้น​ช่วง​ระหว่าง​ครั้ง สิ่ง​มี​ชีวิต​จะ​เลิก​พูด​คำ​ที่​คิด​ขึ้น​เอง (พูด​คำ​เดิม​ซ้ำ​ทันที​นับ​เป็น​แค่ 1 ใน 3 ของ​ครั้ง​ปกติ) และ​เมื่อ​ครบ​ประมาณ 6 ครั้ง​ก็​จะ​ลืม​สนิท
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**ตัว​ที่​รู้​คำ​ที่​ถูกต้อง​แล้ว** หรือ​เกือบ​รู้​แล้ว จะ​ไม่​คิด​คำ​เรียก​สิ่ง​นั้น​ขึ้น​เอง และ​ไม่​รับ​คำ​ที่​ตัว​อื่น​คิด​ขึ้น
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**สุดท้าย​จะ​ใช้​คำ​เดียวกัน** เมื่อ​สิ่ง​มี​ชีวิต​ได้ยิน​ชื่อ​ที่​ตัวเอง​ใช้​อยู่​แล้ว ทั้ง​คู่​จะ​เลิก​ใช้​ชื่อ​อื่น​ของ​สิ่ง​นั้น กลุ่ม​ที่​คุย​กัน​บ่อย​จึง​เรียก​ของ​อย่าง​เดียวกัน​ด้วย​ชื่อ​เดียว​ใน​ไม่​ช้า
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**ตัว​ที่​อายุ​น้อย​ยึด​คำ​ที่​ใช้​กัน​มาก​ที่สุด** ทารก เด็ก และ​วัยรุ่น​ปล่อย​ให้​ชื่อ​คู่แข่ง​เลือน​ไป​เร็ว​เป็น 2 เท่า​ของ​ตัว​ที่​โต​แล้ว
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	หน้า คำ ใน​ชุด​จิตใจ​แสดง **ชื่อ​สิ่งของ​ที่​กลุ่ม​คิด​ขึ้น​เอง** พร้อม​จำนวน​ตัว​ที่​ใช้​แต่ละ​ชื่อ และ​ที่​ที่​ตัว​เหล่า​นั้น​อยู่​กัน​มาก​ที่สุด
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**ถ้า​จะ​ให้​เลิก​ไป​เลย** ให้​เอา​ติ๊ก​ออก​จาก **สิ่ง​มี​ชีวิต​คิด​คำ​ขึ้น​เอง** ใน ไฟล์ > การ​ตั้ง​ค่า > สิ่ง​มี​ชีวิต สิ่ง​มี​ชีวิต​จะ​ไม่​คิด​คำ​ใหม่ และ​ไม่​พูด​คำ​ที่​เคย​คิด​ไว้​จน​กว่า​คุณ​จะ​ติ๊ก​อีก​ครั้ง ส่วน​ชื่อ​ที่​คุณ​สอน​เอง​จะ​ยัง​อยู่​เหมือน​เดิม
 Mistakes and growing up
 	คำ​ที่​ใช้​ผิด​และ​การ​เติบ​โต
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	เพื่อน​ที่​อยู่​ใกล้​ช่วย​คลาย​ความ​กลัว​และ​ความ​เครียด (เหมือน​ของเล่น​ที่​คุ้น​เคย​ใน​ขณะ​ที่​เล่น​อยู่: ดู [[What creatures need]]) และ​จะ​คิด​ถึง​คู่​ที่​ไม่​อยู่
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	ตัว​ที่​ไม่​ชอบ​กัน​หรือ​กลัว​กัน​จะ​ไม่​เริ่ม​ตั้งท้อง ถ้า​ชอบ​คู่​จะ​มี​โอกาส​มาก​ขึ้น
-Those raised together as children are less drawn to each other later.
-	ตัว​ที่​โต​มา​ด้วย​กัน​ตั้งแต่​เด็ก​จะ​สนใจ​กัน​เชิง​คู่​น้อย​ลง​ใน​ภายหลัง
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	ญาติ​สนิท​ที่​โต​มา​ด้วย​กัน​จะ​ดึงดูด​กัน​น้อย​ลง​ใน​ภายหลัง ส่วน​เพื่อน​สมัย​เด็ก​ที่​ไม่​ได้​เป็น​ญาติ​กัน หรือ​เป็น​เพียง​ญาติ​ห่างๆ จะ​ไม่​เป็น​อย่าง​นั้น
+Childhood friends
+	เพื่อน​สมัย​เด็ก
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	ทารก​และ​เด็ก​ที่​มี​ช่วง​เวลา​ดีๆ ด้วย​กัน​จะ​กลาย​เป็น​เพื่อน​สมัย​เด็ก ต้อง​เล่น​ของเล่น​ชิ้น​เดียวกัน​ด้วย​กัน​ราว​สิบ​ครั้ง มื้อ​อาหาร​ที่​กิน​ข้าง​กัน การ​เต้นรำ และ​การ​ทำ​ดี​ต่อ​กัน​ก็​นับ​ด้วย แค่​อยู่​เป็น​เพื่อน​กัน​ก็​นับ​เช่น​กัน แต่​ถ้า​มี​แค่​นั้น​จะ​ต้อง​ใช้​เวลา​เกือบ​ตลอด​วัย​เด็ก
+Childhood friends like each other more, and become friends more easily.
+	เพื่อน​สมัย​เด็ก​ชอบ​กัน​มาก​กว่า และ​เป็น​เพื่อน​กัน​ได้​ง่าย​กว่า
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	ความ​ผูกพัน​นี้​อยู่​ไป​ตลอด​ชีวิต ไม่​ว่า​จะ​ห่าง​กัน​นาน​แค่​ไหน​ก็​ยัง​รัก​กัน​อยู่ และ​ดีใจ​ที่​ได้​พบ​กัน​อีก
+A child does not make friends this way with someone they dislike or fear.
+	เด็ก​จะ​ไม่​ผูก​มิตร​แบบ​นี้​กับ​ตัว​ที่​มัน​ไม่​ชอบ​หรือ​กลัว
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	นอร์น เกรน​เด​ล และ​เอ็ท​ทิน​เป็น​เพื่อน​สมัย​เด็ก​ข้าม​เผ่า​กัน​ได้ แต่​ใช้​เวลา​นาน​กว่า
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	ถ้า​อยาก​ดู​ว่า​เด็ก​สอง​ตัว​สนิท​กัน​ไป​ถึง​ไหน​แล้ว ให้​ชี้​ที่​ตัว​ใด​ตัว​หนึ่ง​บน​แผนที่​ใน​หน้า ความ​สัมพันธ์ ของ [[Owner's Kit]]
+Family
+	ครอบครัว
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	ญาติ​จะ​ผูกพัน​กัน​จาก​การ​อยู่​ด้วย​กัน และ​ความ​ผูกพัน​บาง​ส่วน​ยัง​อยู่​เมื่อ​แยก​จาก​กัน เวลา​ที่​อยู่​ด้วย​กัน​ใน​วัย​เด็ก​มี​ผล​มาก​กว่า​ด้วย ความ​ผูกพัน​นี้​แรง​ที่สุด​ระหว่าง​พ่อ​แม่​กับ​ลูก และ​ระหว่าง​พี่น้อง แรง​ราว​ครึ่ง​หนึ่ง​สำหรับ​ปู่​ย่า​ตา​ยาย ลุง​ป้า​น้า​อา และ​พี่น้อง​ต่าง​พ่อ​หรือ​แม่ หนึ่ง​ใน​สี่​สำหรับ​ลูกพี่​ลูกน้อง และ​น้อย​ลง​ไป​อีก​สำหรับ​ญาติ​ที่​ห่าง​กว่า​นั้น ถึง​อย่าง​นั้น ถ้า​จะ​เป็น​เพื่อน​กัน​ก็​ยัง​ต้อง​ทำ​ดี​ต่อ​กัน และ​การ​ผูกพัน​กับ​ญาติ​สนิท​ไม่​เคย​ทำให้​มี​โอกาส​ผสมพันธุ์​กัน​มาก​ขึ้น
 Company, good and bad
 	การ​อยู่​กับ​ตัว​อื่น ทั้ง​ดี​และ​ร้าย
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	สิ่ง​มี​ชีวิต​จำ​คุณ​ได้​ด้วย การ​จั๊กจี้ คำ​ว่า “yes” (ใช่) หรือ​อาหาร​ที่​คุณ​ให้ สร้าง​ความ​ชอบ​ต่อ​มือ การ​ตบ​หรือ​คำ​ว่า “no” (ไม่) ลด​ความ​ชอบ​และ​ทิ้ง​ความ​กลัว​ไว้ สิ่ง​มี​ชีวิต​รู้จัก​มือ​จาก​การ​ที่​มือ​อยู่​ใกล้ (ไม่​นับ​ตอน​ที่​มือ​ล่องหน) ตัว​ที่​ฝังใจ​กับ​มือ​ตั้งแต่​เป็น​ทารก​จะ​ไม่​มี​วัน​ลืม​ความ​ผูกพัน​นั้น
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	หน้า ความ​สัมพันธ์ ใน [[Owner's Kit]] แสดง​ทั้งหมด​นี้​เป็น​แผนที่​และ​รายการ หน้า ความ​นิยม ใน [[Observation Kit]] จัด​อันดับ​ทุก​ตัว​ตาม​ความ​รู้สึก​ที่​มี​ต่อ​คุณ
+
+# Dancing
+Dancing
+	การ​เต้นรำ
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	สิ่ง​มี​ชีวิต​เต้นรำ​ได้ ทุก​ท่า​เต้น​ใช้​จังหวะ​เดียวกัน ตัว​ที่​เต้น​ด้วย​กัน​จึง​ก้าว​พร้อม​กัน และ​มอง​ออก​ว่า​ตัว​ไหน​กำลัง​หัด​อยู่: มือใหม่​จะ​ช้า​กว่า​จังหวะ​เล็กน้อย ส่วน​ทารก​จะ​ช้า​ไป​ครึ่ง​จังหวะ
+What makes them dance
+	อะไร​ทำให้​เต้น
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**ดนตรี** กลอง กีตาร์ หรือ​แตร​ที่​เล่น​อยู่​ใกล้ๆ ไม่​ว่า​ตัว​อื่น​เล่น​หรือ​คุณ​เล่น ถ้า​มัน​ชอบ​คุณ มัน​จะ​เต้น​ตาม​เพลง​ของ​คุณ​ง่าย​ขึ้น สำหรับ​เอ็ททิน เครื่องจักร​ที่​กำลัง​ทำงาน​ก็​เป็น​ดนตรี​เหมือน​กัน
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**ตัว​อื่น​ที่​กำลัง​เต้น** การ​เต้น​แพร่​ต่อ​กัน​ไป โดย​เฉพาะ​ใน​หมู่​เพื่อน ตัว​ที่​ยัง​เล็ก​จะ​เลียน​แบบ​ใคร​ก็​ตาม​ที่​อยู่​ใกล้
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**ข่าว​ดี** ลูก​ฟัก​ออก​จาก​ไข่ คู่​หรือ​เพื่อน​กลับ​มา​หลัง​จาก​หาย​ไป​นาน หรือ​มี​อาหาร​เสียที​หลัง​จาก​หิว​จัด
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**เวลา​ว่าง** ตัว​ที่​เบื่อ​และ​เต็ม​ไป​ด้วย​แรง​อาจ​เต้น​อยู่​ตัว​เดียว​เป็น​ครั้ง​คราว
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**การ​เกี้ยวพาราสี** เมื่อ​อยู่​ข้าง​ตัว​ที่​มัน​ถูกใจ โดย​เฉพาะ​ยาม​โพล้เพล้​และ​หลัง​มืด
+**Rain,** if they are out in it.
+	**ฝน** ถ้า​มัน​ออก​ไป​อยู่​กลาง​สาย​ฝน
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**เมื่อ​มี​คน​ขอ** พูด “dance” (เต้น) กับ​ตัว​ที่​รู้จัก​คำ​นี้ มัน​จะ​เต้น​หรือ​ไม่​ขึ้น​อยู่​กับ​ว่า​มัน​รู้สึก​อย่างไร และ​รู้สึก​อย่างไร​กับ​คุณ ตัว​ที่​ไม่​ยอม​เต้น​จะ​พูด​ว่า “no” (ไม่) ส่วน “No dance” (อย่า​เต้น) ทำให้​มัน​หยุด และ​การ​บอก​ให้​ทำ​อย่าง​อื่น​ก็​ทำให้​หยุด​เช่น​กัน
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	ความ​เจ็บ​ปวด ความ​กลัว ความ​หิว ความ​เหนื่อย ความ​โกรธ และ​ความ​โศกเศร้า​ทำให้​สิ่ง​มี​ชีวิต​ไม่​เต้น ตัว​ที่​ขี้​อาย​อาจ​แค่​เคาะ​เท้า​จน​กว่า​ตัว​อื่น​จะ​มา​ร่วม​ด้วย
+The dances
+	ท่า​เต้น​ต่างๆ
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**เต้น​โยก​ตัว เต้น​เตะ​ขา​สูง และ​เต้น​หมุน​ตัว** เป็น​ท่า​สำหรับ​ทุก​วัน นอร์น​แต่ละ​ตัว​เกิด​มา​ชอบ​ท่า​ใด​ท่า​หนึ่ง​ใน​สาม​ท่า​นี้
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**ระบำ​กระทืบ​เท้า** เป็น​ของ​เกรน​เด​ล และ **ระบำ​ไข​ลาน** เป็น​ของ​เอ็ททิน
+**The jump for joy** is for good news.
+	**กระโดด​ดีใจ** เป็น​ท่า​สำหรับ​ข่าว​ดี
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**เต้น​สโลว์** เป็น​ของ​สอง​ตัว​ที่​ถูกใจ​กัน จูง​มือ​กัน​เต้น
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**คอ​งก้า** เริ่ม​ขึ้น​เมื่อ​มี​สาม​ตัว​ขึ้น​ไป​เต้น​อยู่​ใกล้​กัน ตัว​อื่น​มา​ต่อ​ท้าย​แถว​ได้ และ​เมื่อ​ถึง​กำแพง​ทั้ง​แถว​จะ​หัน​กลับ
+**The rain dance** is for the rain.
+	**ระบำ​สาย​ฝน** เป็น​ท่า​สำหรับ​ตอน​ฝน​ตก
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	ตัว​ที่​ยัง​เล็ก​จะ​เรียน​ท่า​ที่​เห็น​บ่อย​ที่สุด ครอบครัว​หนึ่ง​หรือ​ที่​แห่ง​หนึ่ง​จึง​ค่อยๆ มี​ท่า​เต้น​ของ​ตัวเอง เด็ก​นอร์น​ที่​โต​มาก​ลาง​หมู่​เกรน​เด​ล​อาจ​โต​ขึ้น​มา​เต้น​ระบำ​กระทืบ​เท้า ท่า​ที่​แต่ละ​ตัว​ชอบ​ที่สุด​ดู​ได้​ใน [[Health Kit]]
+What dancing does
+	การ​เต้น​มี​ผล​อย่างไร
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**ต่อ​ตัว​ที่​เต้น:** เบื่อ​น้อย​ลง เครียด​น้อย​ลง และ​ตัว​อุ่น​ขึ้น ถ้า​มี​เพื่อน​อยู่​ด้วย​ก็​เหงา​น้อย​ลง นอกจาก​นี้​ยัง​เหนื่อย​และ​หิว แล้ว​หลับ​สบาย​ขึ้น​หลัง​จาก​นั้น
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**ต่อ​ตัว​ที่​เต้น​ด้วย​กัน:** สนิท​กัน​มาก​ขึ้น และ​อาจ​คืนดี​กัน​ได้​ถ้า​ทะเลาะ​กัน​อยู่
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**ต่อ​ตัว​ที่​ดู:** อารมณ์​ดี​ขึ้น​เล็กน้อย และ​ถูกใจ​ตัว​ที่​เต้น​เก่ง
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**การ​เต้น​ไม่​ได้​เป็น​ที่​ต้อนรับ​เสมอ​ไป** เสียง​กระทืบ​เท้า​ปลุก​ตัว​ที่​หลับ​ไม่​ลึก​ซึ่ง​อยู่​ใกล้ๆ ตัว​ที่​อารมณ์​ร้าย​จะ​รำคาญ​เมื่อ​กำลัง​เหนื่อย​หรือ​หงุดหงิด สิ่ง​มี​ชีวิต​ที่​เห็น​คู่​ของ​ตน​เต้น​สโลว์​กับ​ตัว​อื่น​จะ​หึง และ​ระบำ​กระทืบ​เท้า​ทำให้​นอร์น​ที่​ไม่​ได้​โต​มา​กับ​มัน​กลัว
+How much they like to
+	ชอบ​เต้น​มาก​แค่​ไหน
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	ความ​ชอบ​เต้น​อยู่​ใน​ยีน และ​ลูก​จะ​เหมือน​พ่อ​แม่ ใน [[Breed Builder]] คุณ​ตั้ง​ค่า​นี้​ให้​สาย​พันธุ์​ได้ ตั้งแต่ “ไม่​เลย” ไป​จน​ถึง “มาก”
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	ถ้า​จะ​ให้​เลิก​เต้น​ทั้งหมด ให้​เอา​ติ๊ก​ออก​จาก “สิ่ง​มี​ชีวิต​เต้นรำ​ได้” ใน ไฟล์ > การ​ตั้ง​ค่า > โลก
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	การ​นอน​และ​การ​พัก
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	ความ​ง่วง​เพิ่ม​ขึ้น​ใน​ที่​มืด​และ​ตาม​เวลา มี​แต่​การ​นอน​เท่านั้น​ที่​แก้​ได้ ความ​เหนื่อย​มา​จาก​การ​ออก​แรง และ​การ​พัก​แก้​ได้ สิ่ง​มี​ชีวิต​จะ​หลับ​ต่อ​ไม่​ได้​ขณะ​ที่​หิว​เกิน​ไป หรือ​อยู่​ใน​น้ำ เว้น​แต่​จะ​หายใจ​ใน​น้ำ​ได้ อย่าง Frog Norns และ MerNorns ที่​โต​แล้ว
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	ส่วน​ใหญ่​นอน​ตอน​กลางคืน เมื่อ​แสง​ข้าง​นอก​หมด​ไป ตัว​ที่​หลับ​ไม่​ได้ยิน​อะไร จึง​ควร​คุย​ด้วย​เมื่อ​ตื่น​แล้ว
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	ส่วน​ใหญ่​นอน​ตอน​กลางคืน เมื่อ​แสง​ข้าง​นอก​หมด​ไป ตัว​ที่​หลับ​ไม่​ได้ยิน​ที่​คุณ​พูด จึง​ควร​คุย​ด้วย​เมื่อ​ตื่น​แล้ว
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**ของเล่น​เสียง​ดัง​ปลุก​มัน​ได้** กลอง กีตาร์ แตร หรือ​ฆ้อง ไม่​ว่า​คุณ​เล่น​หรือ​ตัว​อื่น​เล่น จะ​ปลุก​ตัว​ที่​หลับ​อยู่​ใกล้ๆ ยิ่ง​ดัง​และ​ยิ่ง​ใกล้​ก็​ยิ่ง​ตื่น​เร็ว ตัว​ที่​หลับ​ไม่​ลึก​จะ​ตื่น​เมื่อ​ได้ยิน​เพียง​หนึ่ง​หรือ​สอง​เสียง ตัว​ที่​เหนื่อย​หมด​แรง​จะ​หลับ​ต่อ​ไป​ได้​อีก​หลาย​เสียง การ​ถูก​ปลุก​ทำให้​กลัว​เล็กน้อย โดย​เฉพาะ​ตัว​ที่​ขี้​อาย และ​ทำให้​หงุดหงิด โดย​เฉพาะ​ตัว​ที่​ใจ​ร้อน​และ​ตัว​ที่​ยัง​นอน​ไม่​พอ มัน​จะ​ชอบ​ตัวการ​น้อย​ลง​เล็กน้อย และ​ตัวการ​นั้น​อาจ​เป็น​คุณ
 Dreams
 	ความ​ฝัน
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	เริ่มแรก​ติ๊ก​ไว้​เฉพาะ​สภาพ​อากาศ ช่อง​อื่น​ไม่​ได้​ติ๊ก และ​แต่ละ​โลก​จะ​จำ​ตาม​ที่​ตั้ง​ไว้ เมื่อ​ปิด​วัตถุ บาง​จุด​จะ​เห็น​ห้อง​ตาม​ที่​วาด​ไว้ ตรง​ที่​ปกติ​มี​ของ​บัง​อยู่​ข้าง​หน้า
 Click a small photo to see it, and Delete to remove it.
 	คลิก​รูป​เล็ก​เพื่อ​ดู และ​กด “ลบ” เพื่อ​เอา​ออก
-Family
-	ครอบครัว
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	ผัง​ครอบครัว​พร้อม​รูปถ่าย ทั้ง​ตัว​ที่​ยัง​อยู่​และ​ตัว​ที่​ตาย​แล้ว: บรรพบุรุษ​ทุก​ตัว​เท่า​ที่​บันทึก​ของ​โลก​ย้อน​ไป​ถึง​อยู่​เหนือ​สิ่ง​มี​ชีวิต แถว​ละ​รุ่น และ​ลูกหลาน​ทุก​ตัว​อยู่​ข้าง​ล่าง ข้างๆ คือ​พี่น้อง​และ​คู่​ของ​มัน การ์ด​แต่ละ​ใบบอก​ว่า​เกี่ยวข้อง​กัน​อย่างไร ตัว​ที่​ตาย​แล้ว​จะ​แสดง​อายุ​ตอน​ตาย ตัว​ที่​เกี่ยวข้อง​กัน​มาก​กว่า​หนึ่ง​ทาง (เมื่อ​ลูกพี่​ลูกน้อง​มี​ลูก​ด้วย​กัน) มี​การ์ด​ใบ​เดียว​ที่​บอก​ครบ​ทุก​ทาง ชี้​ค้าง​ไว้​เพื่อ​ดู​ทั้งหมด
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	ร่างกาย​ของ​สิ่ง​มี​ชีวิต​เป็น​อย่างไร และ​จะ​ทำ​อะไร​ได้​บ้าง
 Fitness
 	สภาพ​ร่างกาย
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**สุขภาพ​โดย​รวม:** คือ​สุขภาพ​ของ​อวัยวะ​ที่​อ่อนแอ​ที่สุด ซึ่ง​ถ้า​ล้มเหลว​ก็​มี​โอกาส​ทำให้​ตาย​มาก​ที่สุด วางตัว​ชี้​ไว้​เพื่อ​ดู​ว่า​มี​อวัยวะ​กี่​อย่าง​และ​ค่า​เฉลี่ย​ของ​ทั้งหมด ด้าน​ล่าง​คือ​อวัยวะ​ที่​ฉุด​ค่า​นี้​ไว้ อวัยวะ​ทุก​อย่าง​สึกหรอ​ตาม​อายุ ตัว​ชรา​จึง​มี​ค่า​ต่ำ​ลง​ทุก​อย่าง โดย​เฉพาะ​ผิวหนัง ซึ่ง​ไม่​ใช่​ความ​เจ็บ​ป่วย ดู [[Illness and medicine]] หัวข้อ อวัยวะ
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**สุขภาพ​โดย​รวม:** ค่า​เฉลี่ย​ของ​อวัยวะ​ทุก​ชิ้น หัก​ด้วย​อาการ​ที่​เป็นอยู่​ตอน​นี้: สูง​สุด 15% ต่อ​โรค​หนึ่ง​โรค (ยิ่ง​มี​แอนติบอดี​มาก​ยิ่ง​หัก​น้อย) และ 10% ต่อ​ความ​ต้องการ​ที่​ขึ้น​สูง​สุด​หนึ่ง​อย่าง เช่น ความ​หิว​หรือ​ความ​เจ็บ​ปวด ไม่​นับ​ความ​ต้องการ​ทาง​เพศ ด้าน​ล่าง​คือ​วิธี​คิด​และ​อวัยวะ​ที่​อ่อนแอ​ที่สุด: ถ้า​อวัยวะ​ชิ้น​หนึ่ง​หยุด​ทำงาน​สนิท มัน​จะ​ตาย ไม่​ว่า​ชิ้น​อื่น​จะ​แข็งแรง​แค่​ไหน อวัยวะ​ฟื้นตัว​หลัง​เสียหาย​ได้ แต่​ได้​เท่า​ที่​ความ​เสียหาย​ถาวร​ยอม​ให้​เท่านั้น ส่วน​ที่​เสีย​ไป​ถาวร​จะ​ไม่​งอก​กลับ​มา อวัยวะ​ทุก​ชิ้น​สึกหรอ​ตาม​อายุ ตัว​ชรา​จึง​มี​ค่า​ต่ำ​ลง​ทุก​อย่าง โดย​เฉพาะ​ผิวหนัง ซึ่ง​ไม่​ใช่​ความ​เจ็บ​ป่วย ดู [[Illness and medicine]] หัวข้อ อวัยวะ
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**อุณหภูมิ​ร่างกาย ชีพจร และ​ช่วง​วัย** สอง​ค่า​แรก​วาด​เป็น​เส้น​กราฟ​ของ 2 นาที​ล่า​สุด​ขณะ​ที่​เปิด​หน้า​นี้​อยู่ คลิก​ที่​อุณหภูมิ​เพื่อ​สลับ​ระหว่าง​เซลเซียส​กับ​ฟา​เร​นไฮต์
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**คำ​ที่​กำลัง​หัด** พร้อม​ความ​คืบ​หน้า
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	การ​หัด​พูด​เป็น​อย่างไร (ดู [[Learning to talk]]): พูด​วลี​ได้​ยาว​แค่​ไหน คำ​ที่​สับสน​หรือ​ยัง​ไม่​แน่ใจ คำ​ที่​รู้จัก​เสียง​แต่​ไม่​รู้ความ​หมาย คำ​ที่​จำ​ได้​ตลอด​ชีวิต คำ​ที่​ลืม​ไป​แล้ว​แต่​นึก​กลับ​มา​ได้​เร็ว และ​ชื่อ​ที่​กลุ่ม​ใช้​เรียก​สิ่ง​ต่างๆ กันเอง
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**ชื่อ​เฉพาะ** ที่​คุณ​หรือ​ตัว​อื่น​สอน​มา ดู [[Names of your own]]
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**ชื่อ​เฉพาะ** ที่​คุณ​หรือ​ตัว​อื่น​สอน​มา ดู [[Names of your own]] กด **ให้​ลืม** ข้าง​ชื่อ แล้ว​สิ่ง​มี​ชีวิต​จะ​ลืม​ชื่อ​นั้น​ทันที
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	บอก​ว่า​วัตถุ​ใดๆ ทำ​อะไร​กับ​สิ่ง​มี​ชีวิต โดย​อ่าน​จาก​สคริปต์​ของ​วัตถุ​เอง คลิก **เลือก​วัตถุ** แล้ว​คลิก​วัตถุ​ใน​โลก (จะ​มี​กรอบ​ขึ้น​เมื่อ​ตัว​ชี้​ผ่าน) หรือ​ใช้​มือ​หยิบ​ขึ้น​มา หรือ​คลิก​ชนิด​ใน​หน้า สำมะโน จะ​แสดง​ภาพ​ของ​วัตถุ บอก​ว่า​เป็น​อาหาร มี​พิษ หรือ​เป็น​ยา และ​เมื่อ​ถูก​ทำ​อะไร​แต่ละ​อย่าง (กิน ดัน ดึง ตี หยิบ วาง หรือ​เมื่อ​เวลา​ผ่าน​ไป) จะ​ให้​สาร​เคมี​อะไร​และ​เท่าไร บรรทัด​ด้าน​ล่าง​บอก​ว่า​สาร​นั้น​ไป​ถึง​ตัว​อื่น​ที่​ได้ยิน เห็น หรือ​สัมผัส​ด้วย​หรือ​ไม่ หรือ​มา​เฉพาะ​บาง​ระยะ (เช่น ผลไม้​เฉพาะ​ตอน​สุก) สาร​เคมี​แต่ละ​อย่าง​ทำ​อะไร ดู​ได้​ใน [[Chemicals]]
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**ตัว​ไหน​ต้องการ​สิ่ง​นี้​ตอน​นี้:** สำหรับ​สิ่ง​ที่​ช่วย​คลาย​ความ​ต้องการ (เช่น อาหาร​ช่วย​คลาย​ความ​หิว) จะ​บอก​ชื่อ​ตัว​ที่​ต้องการ​มาก​ที่สุด​ใน​ตอน​นี้​และ​จำนวน​ตัว ถ้า​ชิ้น​ที่​กำลัง​วิเคราะห์​ถูก​กิน​หรือ​ถูก​เอา​ไป หน้า​นี้​จะ​เปลี่ยน​ไป​ดู​ชิ้น​อื่น​ใน​ชนิด​เดียวกัน หรือ​บอก​ว่า​ไม่​เหลือ​แล้ว
+
+# Bag of Holding
+Bag of Holding
+	กระเป๋า​มิติ
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	กระเป๋า​ที่​ข้าง​ใน​กว้าง​กว่า​ข้าง​นอก สำหรับ​พก​วัตถุ​และ​ไข่​ไป​ได้​ทุก​ที่ เป็น​ปุ่ม​แรก​ของ​แถบ​เครื่องมือ พิเศษ แต่ละ​โลก​มี​กระเป๋า​ของ​ตัวเอง
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**ใส่​ของ:** ใช้​มือ​หยิบ​ขึ้น​มา แล้ว​คลิก​ใน​หน้าต่าง​ของ​กระเป๋า หรือ​คลิก​ขวา​ที่​กระเป๋า​บน​แถบ​เครื่องมือ หรือ​กด​ปุ่ม​เมาส์​ขวา​ค้าง​บน​ของ​ชิ้น​นั้น แล้ว​ลาก​เข้า​ไป​ใน​หน้าต่าง
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**หยิบ​ของ​ออก:** ดับเบิล​คลิก หรือ​ลาก​ออก​ไป​พ้น​ขอบ​หน้าต่าง แล้ว​ของ​จะ​อยู่​ใน​มือ​คุณ
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**เวลา​ใน​กระเป๋า​หยุด​นิ่ง** อาหาร​ไม่​เน่า และ​ไข่​ไม่​โต
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**ใส่​อะไร​ได้​บ้าง:** ทุก​อย่าง​ที่​มือถือ​ได้ ยกเว้น​สิ่ง​มี​ชีวิต ลิฟต์ ประตู ยานพาหนะ ฉาก และ​เครื่องจักร​ที่​อยู่​กับ​ที่
+**Duplicate** makes another just like it.
+	**ทำ​สำเนา** สร้าง​อีก​ชิ้น​ที่​เหมือน​กัน​ทุก​อย่าง
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**แฝด** คัด​ลอก​ไข่ สอง​ตัว​ที่​ฟัก​ออก​มา​เป็น​แฝด​แท้: ยีน​เหมือน​กัน แต่​ต่าง​มี​ชื่อ​และ​ชีวิต​ของ​ตัวเอง
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**พี่น้อง** สร้าง​ไข่​อีก​ฟอง​ของ​พ่อ​แม่​เดียวกัน โดย​ผสม​ยีน​ใหม่​อีก​ครั้ง โลก​นี้​ต้อง​ยัง​มี​ยีน​ของ​ทั้ง​พ่อ​และ​แม่​อยู่
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**วิธี​แสดง​ของ:** เป็น​ไทล์ เป็น​ไทล์เล็ก (มี​แค่​ภาพ จึง​แสดง​ได้​มาก​ขึ้น) หรือ​เป็น​รายการ​ที่​บอก​ชนิด​และ​สิ่ง​ที่​ทำ​ของ​แต่ละ​ชิ้น ชื่อ​พ่อ​แม่​ของ​ไข่​ก็​อยู่​ใน​นั้น​ด้วย เรียง​ตาม​ลำดับ​ของ​คุณ​เอง ตาม​ชื่อ ตาม​ใหม่​สุด หรือ​ตาม​ของ​ที่​มี​มาก​สุด​ก็​ได้ กระเป๋า​จะ​ใช้​แบบ​ที่​คุณ​เลือก​ใน​ทุก​โลก
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**อวกาศ** คือ​พื้นที่​สี​ดำ​ที่​มี​ที่​ว่าง​พอ​สำหรับ​ทุก​อย่าง ของ​แต่ละ​ชิ้น​จะ​อยู่​ตรง​ที่​คุณ​วาง​ไว้ ลาก​ของ​ไป​มา​ใน​นั้น ลาก​ตัว​พื้นที่​เอง​เพื่อ​ดู​รอบๆ และ​ซูม​ด้วย​ลูกล้อ​เมาส์ **แสดง​ทั้งหมด** ทำให้​เห็น​ของ​ทุก​ชิ้น
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**เส้น​ด้าย:** ใน​มุมมอง​อวกาศ คลิก​ของ​ชิ้น​หนึ่ง​เพื่อ​ดู​ว่า​มี​อะไร​คล้าย​กัน และ​เพราะ​อะไร ด้าย​สี​เหลือง​เชื่อม​ของ​ชนิด​เดียวกัน สี​เขียว​เชื่อม​ของ​ที่​มี​ผล​ต่อ​สิ่ง​มี​ชีวิต​เหมือน​กัน และ​สี​ชมพู​เชื่อม​ไข่​ที่​มี​พ่อ​แม่​เดียวกัน **คล้าย​กัน​ที่** ใช้​จำกัด​ให้​เหลือ​เพียง​แบบ​เดียว **รวม​ของ​ที่​คล้าย​กัน** นำ​ของ​เหล่า​นั้น​มา​ไว้​รอบๆ ชิ้น​ที่​คุณ​คลิก และ **วาง​กลับ​ที่​เดิม** ส่ง​ของ​กลับ​ที่​เดิม
+**Your own order:** drag a thing onto another to put it there.
+	**ลำดับ​ของ​คุณ​เอง:** ลาก​ของ​ชิ้น​หนึ่ง​ไป​วาง​บน​อีก​ชิ้น​เพื่อ​ให้​อยู่​ตรง​นั้น
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**ช่อง** คือ​ส่วน​ต่างๆ ของ​กระเป๋า​ที่​คุณ​ตั้ง​ชื่อ​เอง เช่น ห้อง​เด็ก​อ่อน หรือ ปิกนิก เลือก​ของ​แล้ว​คลิก **ใส่​ใน​ช่อง...** หรือ​จัด​กลุ่ม​กระเป๋า​ตาม​ช่อง​แล้ว​ลาก​ของ​ไป​วาง​บน​ชื่อ​ของ​ช่อง เมื่อ​จัด​กลุ่ม​ตาม​ช่อง​ไว้ ของ​ที่​มือถือ​อยู่​จะ​เข้า​ไป​ใน​ช่อง​ที่​คุณ​คลิก ปุ่ม **...** ข้าง​ชื่อ​ช่อง​ใช้​เท​ของ​ออก ส่ง จัด​ชุด เปลี่ยน​ชื่อ เลื่อน หรือ​เอา​ช่อง​ออก ของ​ที่​อยู่​ใน​ช่อง​ที่​คุณ​เอา​ออก​จะ​ยัง​อยู่​ใน​กระเป๋า
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**จัด​กลุ่ม​ตาม** จัด​ของ​ไว้​ใต้​หัวข้อ: ตาม​ช่อง ตาม​ชนิด หรือ​ตาม​ส่วน​เสริม​ที่​ของ​นั้น​มา​จาก คลิก​หัวข้อ​เพื่อ​พับ​เก็บ
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**ค้น​หา** หา​ของ​จาก​ชื่อ ชนิด ช่อง ส่วน​เสริม สิ่ง​ที่​ทำ หรือ​พ่อ​แม่​ของ​ไข่ ถ้า​ไม่​ได้​เลือก​อะไร​ไว้ การ​เท​ออก ส่ง และ​จัด​ชุด​จะ​ใช้​เฉพาะ​ของ​ที่​ค้น​พบ
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**เท​ออก** เท​ของ​ทั้ง​กระเป๋า​ออก​มา ตรง​กลาง​จอ​ภาพ​หรือ​ที่​โปรด​แห่ง​ใด​แห่ง​หนึ่ง​ของ​คุณ เลือก​ของ​ก่อน​ถ้า​จะ​เท​ออก​แค่​นั้น
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**ส่ง​ไป​ยัง​โลก​อื่น** ย้าย​ของ​ไป​ยัง​กระเป๋า​ของ​โลก​อื่น​ของ​คุณ ของ​จะ​อยู่​ที่​นั่น​เมื่อ​คุณ​เปิด​โลก​นั้น​ครั้ง​ต่อ​ไป ใน​ช่อง​ชื่อ​เดียวกัน
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**ชุด:** จัด​ของ​ใน​กระเป๋า​เป็น​ชุด​ที่​มี​ชื่อ เช่น ปิกนิก​หรือ​ห้อง​เด็ก​อ่อน แล้ว​หน้า ชุด จะ​ใส่​สำเนา​ของ​ทั้งหมด​นั้น​ลง​ใน​กระเป๋า​ได้​บ่อย​เท่า​ที่​คุณ​ต้องการ
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	วัตถุ​จาก​ส่วน​เสริม​จะ​นำ​ส่วน​เสริม​ของ​มัน​มา​ด้วย ถ้า​คุณ​เอา​ส่วน​เสริม​นั้น​ออก​ไป​แล้ว จะ​หยิบ​วัตถุ​ออก​มา​ไม่​ได้​จน​กว่า​จะ​เพิ่ม​ส่วน​เสริม​นั้น​อีก​ครั้ง
 
 # Achievements Kit
 Achievements Kit

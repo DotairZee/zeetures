@@ -326,8 +326,8 @@ Favourites
 	**السرعة:** سرعة سير العالم. تغيرها الأسهم بمقدار 0.5، أو اكتب رقما من 0.5 إلى 10. قد لا يبلغ العالم المزدحم السرعة التي تطلبها، ويذكر التلميح السرعة التي يبلغها فعلا.
 Special
 	خاص
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	وسام [[Achievements Kit]]، ثم أزرار يفتحها العالم أثناء لعبك، ويظهر كل منها بعد فتحه.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]]، و[[Breed Builder]]، ووسام [[Achievements Kit]]، ثم أزرار يفتحها العالم أثناء لعبك، ويظهر كل منها بعد فتحه.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**الحقائب المصغرة،** أزرارا صغيرة تعيدها.
 **Notices,** newest on the right.
 	**الإشعارات،** الأحدث على اليسار.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**صحة المخلوق المختار:** شريط من الجمجمة إلى الابتسامة، لأضعف أعضائه؛ ويومض ما دام المخلوق فاقد الوعي أو أحد أعضائه يتعطل. وبجانبه ينبض قلبه، أسرع عند الخوف أو الجهد.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**صحة المخلوق المختار:** شريط من الجمجمة إلى الابتسامة، لصحته العامة (انظر [[Health Kit]])؛ ويومض ما دام المخلوق فاقد الوعي أو شديد المرض، أو أحد أعضائه يتعطل. وبجانبه ينبض قلبه، أسرع عند الخوف أو الجهد.
 Notices
 	الإشعارات
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**«Stay»** (ابق) تطلب من المخلوق أن يقف ثابتا في مكانه نحو خمس عشرة ثانية، يراقب ما كان يراقبه (أنت، إن التفت لينظر). وكل مخلوق يتبع الأفعال الأخرى يتبع «stay» بالسهولة نفسها، والدغدغة أو الصفع يعلمانه كما مع البقية. وتظل الحاجة القوية (الألم، الخوف، الجوع) تشده بعيدا. ويعلمها كمبيوتر الأفعال بعد كلمات اللعبة نفسها.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**«Fly»** (طر) ترسل مخلوقا يستطيع الطيران (انظر [[Flying]]) إلى الأعلى: إلى مجثم غير بعيد، أو، مع اسم شيء («fly toy»)، إلى ذلك الشيء إن كان يراه أو يتذكر مكانه. و**«Swim»** (اسبح) ترسل المخلوق إلى أقرب ماء يمكنه المشي إليه، فيدخله ليسبح فترة؛ ومن كان في الماء أصلا يواصل السباحة. حتى المبتدئ يذهب، فهكذا يتعلم، لكن لا يذهب من صار يرهب الماء، ولا من هو متعب جدا. وهي تتبع الكلمتين بسهولة «stay»، وفقط ما دام الخيار المقابل محددا في ملف > التفضيلات > العالم: فبدونه لا يذكر كمبيوتر الأفعال الكلمة، ولا يستخدمها أحد. وتقول المخلوقات الكلمتين بنفسها أيضا، أثناء طيرانها أو سباحتها.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**«Dance»** (ارقص) تطلب من المخلوق أن يرقص (انظر [[Dancing]]). لا توجد آلة تعلم هذه الكلمة. قلها للمخلوقات وهي ترقص، فهكذا تتعلمها أسرع ما يكون.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	الفعل اقتراح لا أمر. وتنفيذ المخلوق له يتوقف على:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	الرد عليها
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**اسألها عن شعورها.** اكتب شعورا مع علامة استفهام («sleepy?»، «Alice hungry?») فيخبرك بمدى قوة شعوره به: «no»، أو «yes sleepy»، أو، من الأخف إلى الأشد، «very» أو «really» أو «seriously» أو «intensely» أو «extremely sleepy». ولا يستطيع إلا استخدام الكلمات التي يعرفها، فالمخلوق الذي لا يعرف أيا من الأقوى يحاول «very». ومن لا يعرف كلمة الشعور يجيب «?».
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**اسألها عن سبب شعورها.** اكتب «why» (لماذا) مع الشعور («why sad» أي لماذا أنت حزين، «Alice why hungry» أي لماذا أنت جائعة يا Alice) فيخبرك المخلوق بما جعله يشعر هكذا: «grendel hit me» (ضربني غريندل)، أو «no food» (لا طعام)، أو «no norn» (لا نورن). وتظهر ذلك فقاعة أفكار بالصور، فيمكن حتى لمن يعرف كلمات قليلة أن يجيب. والجواب دائما شيء حدث له في الدقائق الخمس الأخيرة، أو هو قائم الآن: ما ضربه أو أخافه أو أزعجه، أو أنه لا يرى ما يأكله أو يشربه أو يلعب به، أو أنه بلا صحبة، أو أن الصحبة حوله أكثر مما يحتمل. ومن لا يشعر بذلك يقول «no» (لا)، ومن لا يعرف السبب يقول شعوره فقط، وفوق رأسه علامة استفهام.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	حين يقول مخلوق ما يحتاجه («hungry»، «tired»)، أو يخبرك بمدى قوة شعوره به، أو يخبرك لأجل ماذا حين تسأل «why»، رد خلال خمس عشرة ثانية تقريبا مبتدئا بكلمة **then** (إذن): «then eat food»، «then rest». يبقى ذلك اقتراحا، لكنه اقتراح طلبه.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	كلمات خاصة بالمستعمرة
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**كلمات من عندها.** المراهق أو الأكبر منه، إذا لم تكن لديه كلمة لشيء، قد يخترع واحدة بلغته الخاصة، من الأصوات التي يصدرها، مثل «boba» للموزع. ومن يسمعها يمكنه أن يتعلمها، مثل اسم تعلمه أنت (انظر [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**الكلمة الصحيحة تغلب.** علم المخلوقات الكلمة المعتمدة في اللعبة للشيء، فتبهت الكلمة المخترعة: صوتك هو الأقوى أثرا، ولآلة التعلم أثرها أيضا، أما كلام المخلوقات الأخرى فأثره نحو نصف أثر كلامك. وبعد نحو ثلاثة دروس تكف المخلوقات عن قول الكلمة المخترعة، على أن تفصل بين الدروس وقفة (فتكرار الكلمة نفسها فورا يحسب بثلث درس)، وبعد نحو ستة دروس تمحى تماما.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**المخلوق الذي يعرف الكلمة الصحيحة،** أو يكاد، لا يخترع كلمة لذلك الشيء، ولا يأخذ عن غيره كلمة مخترعة له.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**ثم تتفق على واحدة.** حين يسمع المخلوق اسما يستعمله هو، يترك كلاهما أسماءهما الأخرى لذلك الشيء. وهكذا فإن جماعة تتحدث معا تصل سريعا إلى اسم واحد للشيء.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**الصغار يتمسكون بأشيع كلمة.** الرضع والأطفال والمراهقون يدعون الأسماء المنافسة تبهت أسرع مرتين مما يفعل الكبار.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	تعرض صفحة «الكلمات» في حقيبة العقل **أسماء المستعمرة الخاصة للأشياء،** مع عدد المخلوقات التي تستعمل كلا منها وأين يوجد أغلبها.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**لإيقاف ذلك تماما،** ألغ تحديد **المخلوقات تخترع كلمات من عندها** في ملف > التفضيلات > المخلوقات. عندئذ لا تخترع أي كلمة، ولا تنطق بما لديها من كلمات مخترعة حتى تعيد التحديد. أما الأسماء التي علمتها لها بنفسك فلا يمسها شيء من هذا.
 Mistakes and growing up
 	الأخطاء والنمو
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	وجود الأصدقاء قريبا يخفف الخوف والتوتر (كما تفعل لعبة مألوفة أثناء اللعب بها: انظر [[What creatures need]])؛ والشريك الغائب يشتاق إليه.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	من يكره أحدهما الآخر أو يخافه لا يحدث بينهما حمل؛ والشريك المحبوب يزيد احتماله.
-Those raised together as children are less drawn to each other later.
-	من تربوا معا أطفالا يقل انجذابهم بعضهم إلى بعض لاحقا.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	الأقارب المقربون الذين تربوا معا يقل انجذابهم بعضهم إلى بعض لاحقا. أما أصدقاء الطفولة الذين لا تجمعهم قرابة، أو تجمعهم قرابة بعيدة فقط، فلا ينطبق عليهم ذلك.
+Childhood friends
+	أصدقاء الطفولة
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	الرضع والأطفال الذين يقضون معا أوقاتا طيبة يصيرون أصدقاء طفولة. ويكفي لذلك أن يلعبوا معا باللعبة نفسها نحو عشر مرات، وتحسب أيضا الوجبات جنبا إلى جنب والرقصات واللفتات الطيبة. ويحسب كذلك مجرد بقائهم معا، لكن ذلك وحده يستغرق معظم الطفولة.
+Childhood friends like each other more, and become friends more easily.
+	أصدقاء الطفولة يحب بعضهم بعضا أكثر، ويصيرون أصدقاء بسهولة أكبر.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	وهذا يدوم مدى الحياة. فمهما طال الفراق تبقى المودة بينهم، ويفرحون حين يلتقون من جديد.
+A child does not make friends this way with someone they dislike or fear.
+	لا يكون الطفل صداقة كهذه مع من ينفر منه أو يخافه.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	يمكن للنورن والغريندل والإتن أن تكون بينها صداقات طفولة، لكنها تحتاج إلى وقت أطول.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	لمعرفة إلى أي حد وصل طفلان، أشر إلى أحدهما على الخريطة في صفحة العلاقات في [[Owner's Kit]].
+Family
+	العائلة
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	يزداد الأقارب مودة حين يكونون معا، ويبقى بعض ذلك حين يفترقون. والوقت الذي قضوه معا أطفالا يحسب أكثر أيضا. وأقوى ما تكون المودة بين الوالدين وأبنائهما وبين الأشقاء، وهي نحو نصف ذلك مع الأجداد والأعمام والعمات والأخوال والخالات والإخوة غير الأشقاء، وربعه مع أبناء العم والخال، وأقل من ذلك مع من هو أبعد. ولكي يصيروا أصدقاء يبقى عليهم أن يحسن بعضهم معاملة بعض، ومودة الأقارب المقربين لا تزيد أبدا من احتمال التزاوج معهم.
 Company, good and bad
 	الصحبة، طيبها وسيئها
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	وتتذكرك المخلوقات أيضا. الدغدغة أو «yes» (نعم) أو الطعام الذي قدمته تبني المودة لليد؛ والصفعة أو «no» (لا) تذهب بها وتترك الخوف. وتتعرف على اليد بوجودها قربها (لا وهي خفية). ومن تطبع بها رضيعا لا يدع ذلك يبهت أبدا.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	تعرض صفحة «العلاقات» في [[Owner's Kit]] كل ذلك في خريطة وقائمة. وترتب صفحة «الشعبية» في [[Observation Kit]] الجميع حسب شعورهم تجاهك.
+
+# Dancing
+Dancing
+	الرقص
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	المخلوقات ترقص. ولكل الرقصات الإيقاع نفسه، فمن يرقصون معا تتوافق خطواتهم، ويمكن تمييز من لا يزال يتعلم: المبتدئ يتأخر قليلا عن الإيقاع، والرضع يتأخرون نصف نبضة.
+What makes them dance
+	ما الذي يجعلها ترقص
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**الموسيقى.** طبل أو غيتار أو بوق يعزف عليه بالقرب منها مخلوق آخر أو أنت. وترقص على عزفك برغبة أكبر إن كانت تحبك. أما الإتن فالآلة التي تعمل موسيقى لها أيضا.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**رقص الآخرين.** الرقص ينتقل بالعدوى، وخصوصا بين الأصدقاء. والصغار يقلدون كل من هو قريب منهم.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**الأخبار السارة.** يفقس صغير، أو يعود شريك أو صديق بعد غياب طويل، أو يوجد الطعام أخيرا بعد جوع شديد.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**وقت الفراغ.** المخلوق الضجر المليء بالطاقة قد يرقص وحده بين حين وآخر.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**التودد.** من كان بجانب مخلوق ينجذب إليه، وخصوصا عند الغسق وبعد حلول الظلام.
+**Rain,** if they are out in it.
+	**المطر،** إن كانت في الخارج تحته.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**حين يطلب منها.** قل «dance» (ارقص) لمن يعرف الكلمة. ويتوقف رقصه على شعوره، وعلى شعوره نحوك؛ ومن لا يريد يقول «no» (لا). و«no dance» (لا ترقص) توقفه، وكذلك أن تطلب منه فعل شيء آخر.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	الألم والخوف والجوع والتعب والغضب والحزن على فقيد تمنع المخلوق من الرقص. وقد يكتفي الخجول بالنقر بقدمه حتى ينضم آخرون.
+The dances
+	الرقصات
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**التمايل والركلات العالية والدوران** لكل يوم. ويولد كل نورن بميل إلى واحدة منها.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**الدبدبة** رقصة الغريندل الخاصة، و**رقصة الزنبرك** رقصة الإتن.
+**The jump for joy** is for good news.
+	**قفزة الفرح** للأخبار السارة.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**الرقصة الهادئة** لاثنين ينجذب أحدهما إلى الآخر، يدا بيد.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**الكونغا** تبدأ حين يرقص ثلاثة أو أكثر متقاربين. ويمكن لآخرين أن ينضموا في آخرها، وعند الجدار يستدير الصف كله.
+**The rain dance** is for the rain.
+	**رقصة المطر** للمطر.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	يتعلم الصغار الرقصات التي يرونها أكثر من غيرها، فتصير للعائلة أو للمكان رقصة خاصة مع الوقت. وطفل النورن الذي تربى بين الغريندل قد يكبر وهو يرقص الدبدبة. وتظهر الرقصة التي يفضلها كل مخلوق في [[Health Kit]].
+What dancing does
+	ما يفعله الرقص
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**لمن يرقص:** يقل ضجره وتوتره، ويشعر بدفء أكبر، وتقل وحدته إن كان مع غيره. كما يتعب ويجوع، وينام بعدها نوما أفضل.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**لمن يرقصون معا:** يزدادون قربا، وقد ينصلح خصام.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**لمن يشاهد:** يبتهج قليلا، وينجذب إلى الراقص الجيد.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**لا يكون الرقص مرحبا به دائما.** الأقدام التي تضرب الأرض توقظ أصحاب النوم الخفيف بالقرب منها. وحادو الطبع ينزعجون منه حين يكونون متعبين أو غاضبين. والمخلوق الذي يرى شريكه في رقصة هادئة مع غيره يغار. والدبدبة تخيف النورن التي لم تترب عليها.
+How much they like to
+	كم تحب الرقص
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	حب الرقص في الجينات، والأبناء يشبهون والديهم. وفي [[Breed Builder]] يمكن ضبطه لسلالة ما، من «أبدا» إلى «بقوة».
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	لإيقاف كل رقص، ألغ تحديد «المخلوقات ترقص» في ملف > التفضيلات > العالم.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	النوم والراحة
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	يزداد النعاس في الظلام ومع الوقت، ولا يشفيه إلا النوم. ويأتي التعب من الجهد، وتشفيه الراحة. ولا يبقى المخلوق نائما وهو شديد الجوع، ولا في الماء، إلا إن كان يتنفسه، كما تفعل Frog Norns وMerNorns الكبيرة.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	أغلب المخلوقات تنام ليلا، حين يذهب ضوء الخارج. النائم لا يسمع شيئا، فكلمه حين يستيقظ.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	أغلب المخلوقات تنام ليلا، حين يذهب ضوء الخارج. النائم لا يسمعك حين تتكلم، فكلمه حين يستيقظ.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**الألعاب الصاخبة توقظها.** الطبل أو الغيتار أو البوق أو الصنج، سواء عزفت عليه أنت أو مخلوق آخر، يوقظ النائمين بالقرب منه، وكلما كان الصوت أعلى وأقرب كان ذلك أسرع. صاحب النوم الخفيف يستيقظ عند نغمة أو اثنتين، أما المنهك فيظل نائما رغم عدة نغمات. والإيقاظ يخيف المخلوقات قليلا، والخجول أكثرها، ويغضبها، وأكثرها غضبا حاد الطبع ومن كان لا يزال بحاجة إلى النوم. ويقل قليلا حبها لمن فعل ذلك، وقد يكون أنت.
 Dreams
 	الأحلام
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	يكون «الطقس» محددا في البداية والباقي غير محدد، ويتذكر كل عالم كيف تركتها. وبدون تحديد «الأغراض»، تظهر في بضعة مواضع الغرفة كما رسمت، حيث يقف عادة غرض أمامها.
 Click a small photo to see it, and Delete to remove it.
 	انقر على صورة صغيرة لرؤيتها، وعلى «حذف» لإزالتها.
-Family
-	العائلة
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	شجرة عائلة بالصور، للأحياء والأموات: كل سلف تصل إليه سجلات العالم فوق المخلوق، في صف لكل جيل، وكل الذرية تحته. وبجانب المخلوق إخوته وأخواته وشركاؤه. تبين كل بطاقة صلة القرابة، ويظهر الأموات بالعمر الذي ماتوا فيه. والمخلوق الذي تربطه أكثر من صلة (حين ينجب أبناء العمومة معا) له بطاقة واحدة تذكرها كلها، مرر المؤشر فوقها لرؤيتها جميعا.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	حال جسم المخلوق، وما يمكن فعله حياله.
 Fitness
 	اللياقة
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**الصحة العامة:** صحة أضعف عضو لديه، وهو الأرجح أن يقتله إن تعطل. ضع المؤشر عليها لمعرفة عدد أعضائه ومتوسط صحتها، وتحتها العضو الذي يعيقه. كل عضو يبلى مع العمر، لذا تكون أعضاء المخلوق المسن كلها أدنى، والجلد أكثرها، وليس ذلك مرضا. انظر [[Illness and medicine]]، الأعضاء.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**الصحة العامة:** متوسط كل أعضائه، مطروحا منه ما يعانيه الآن: حتى 15% لكل مرض (وتقل كلما زادت أجسامه المضادة)، و10% لكل حاجة بلغت أقصاها، كالجوع أو الألم. دافع التزاوج لا يحسب. وتحتها الحساب وأضعف أعضائه: فالعضو الذي يتوقف تماما يقتل المخلوق مهما كانت بقية الأعضاء سليمة. ويمكن للعضو أن يتعافى بعد الضرر، لكن بقدر ما يسمح به الضرر الدائم فقط؛ فما فقد نهائيا لا يعود. كل عضو يبلى مع العمر، لذا تكون أعضاء المخلوق المسن كلها أدنى، والجلد أكثرها، وليس ذلك مرضا. انظر [[Illness and medicine]]، الأعضاء.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**حرارة الجسم والنبض ومرحلة العمر.** يرسم الأولان خطا للدقيقتين الأخيرتين ما دامت الصفحة مفتوحة. انقر على الحرارة للتبديل بين المئوية والفهرنهايت.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**كلمات يتعلمها،** مع مدى تقدمه فيها.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	كيف يتعلم الكلام (انظر [[Learning to talk]]): طول العبارات التي يمكنه قولها، والكلمات التي خلط بينها أو لم يتأكد منها، والكلمات التي يعرف صوتها دون معناها، والكلمات المحفوظة مدى العمر، والكلمات المنسية التي تعود سريعا، وأسماء الأشياء الخاصة بالمستعمرة.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**أسماء خاصة به،** علمتها له أنت أو غيرك. انظر [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**أسماء خاصة به،** علمتها له أنت أو غيرك. انظر [[Names of your own]]. والزر **جعله ينساه** بجانب الاسم يجعل المخلوق ينسى ذلك الاسم فورا.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	ما يفعله أي غرض بالمخلوقات، مقروءا من نصوصه البرمجية. انقر على **اختيار غرض**، ثم انقر على الغرض في العالم (يحاط بإطار حين يمر المؤشر فوقه)، أو التقط واحدا باليد، أو انقر على نوع في صفحة التعداد. فتظهر صورة الغرض، وهل هو طعام أو سام أو دواء، ولكل ما يفعل به (أكله، أو دفعه، أو سحبه، أو ضربه، أو أخذه، أو تركه، أو مرور الوقت) المواد الكيميائية التي يعطيها ومقدارها. ويبين سطر تحتها متى تذهب إلى آخرين يسمعونه أو يرونه أو يلمسونه، أو لا تأتي إلا في بعض المراحل (الثمرة حين تنضج فقط، مثلا). وما تفعله كل مادة مذكور في [[Chemicals]].
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**من يحتاج إلى هذا الآن:** لكل ما يخفف حاجة (الطعام يخفف الجوع مثلا)، أي المخلوقات أشد حاجة إليه الآن، بالاسم، وكم عددها. وإذا أكل الغرض الذي تحلله أو أبعد، انتقلت الصفحة إلى آخر من نوعه، أو قالت إنه لم يبق منه شيء.
+
+# Bag of Holding
+Bag of Holding
+	الجراب العجيب
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	جراب داخله أوسع من خارجه، لحمل الأغراض والبيض إلى أي مكان. وهو أول زر في شريط الأدوات «خاص». ولكل عالم جرابه.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**لوضع شيء فيه:** التقطه باليد، ثم انقر داخل نافذة الجراب، أو انقر بالزر الأيمن على الجراب في شريط الأدوات. أو اضغط عليه بزر الفأرة الأيمن مطولا واسحبه إلى النافذة.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**لإخراج شيء:** انقر عليه نقرا مزدوجا، أو اسحبه إلى ما بعد حافة النافذة، فيصير في يدك.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**الزمن متوقف في الجراب.** الطعام لا يفسد، والبيض لا ينمو.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**ما يمكن وضعه فيه:** كل ما تستطيع اليد حمله. ولا يمكن وضع المخلوقات والمصاعد والأبواب والمركبات والمناظر والآلات الثابتة.
+**Duplicate** makes another just like it.
+	**تكرار** يصنع واحدا آخر مثله تماما.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**توأم** ينسخ بيضة. واللذان يفقسان توأمان متطابقان: الجينات نفسها، لكن لكل منهما اسمه وحياته.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**شقيق** يصنع بيضة أخرى من الوالدين نفسيهما، بخلط جديد لجيناتهما. ويجب أن تكون جينات كلا الوالدين ما زالت في هذا العالم.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**كيف تعرض الأغراض:** مربعات، أو مربعات صغيرة (الصور وحدها، ليتسع المكان لعدد أكبر)، أو قائمة فيها نوع كل غرض وما يفعله. ويذكر فيها والدا البيضة أيضا. رتبها ترتيبك الخاص، أو حسب الاسم، أو الأحدث، أو الأكثر عددا لديك. ويحتفظ الجراب باختيارك في كل عالم.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**الفضاء** مساحة سوداء تتسع لكل شيء، ويبقى فيها كل غرض حيث تتركه. اسحب الأغراض فيه، واسحب الفضاء نفسه للتجول، وكبر وصغر بعجلة الفأرة. **إظهار كل شيء** يأتي به كله إلى العرض.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**الخيوط:** في الفضاء، انقر على غرض لترى ما يشبهه ولماذا. الخيط الأصفر يصل بين الأغراض من النوع نفسه، والأخضر بين ما يفعل الشيء نفسه للمخلوقات، والوردي بين بيض الوالدين نفسيهما. **التشابه** يقتصر على واحد من هذه. و**جمع هذه** يجمعها حول الغرض الذي نقرت عليه، و**إعادتها** يرجعها إلى أماكنها.
+**Your own order:** drag a thing onto another to put it there.
+	**ترتيبك الخاص:** اسحب غرضا فوق آخر لوضعه هناك.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**الجيوب** أقسام من الجراب بأسماء تختارها، مثل «غرفة الرضع» أو «النزهة». اختر غرضا وانقر على **وضع في جيب...**، أو اجعل تجميع الجراب حسب الجيب واسحب الأغراض إلى اسم أحد الجيوب. وحين يكون التجميع حسب الجيب، يدخل ما تمسكه اليد في الجيب الذي تنقر فيه. وزر **...** بجانب اسم الجيب يفرغه أو يرسله أو يحزمه أو يعيد تسميته أو ينقله أو يزيله. وما كان في جيب أزلته يبقى في الجراب.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**التجميع** يضع الأغراض تحت عناوين: حسب الجيب، أو النوع، أو الملحق الذي جاءت منه. انقر على العنوان لطيه.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**البحث** يجد الأغراض حسب الاسم، أو النوع، أو الجيب، أو الملحق، أو ما تفعله، أو والدي البيضة. وإن لم تختر شيئا، فالإفراغ والإرسال والحزم تأخذ عندها ما عثر عليه فقط.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**الإفراغ** يخرج كل ما في الجراب، في وسط العرض أو في أحد أماكنك المفضلة. اختر شيئا أولا لإفراغه وحده.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**الإرسال إلى عالم** ينقل الأغراض إلى جراب عالم آخر من عوالمك. وستجدها هناك حين تفتحه في المرة القادمة، في جيوب بالأسماء نفسها.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**الأطقم:** احزم ما في الجراب في طقم له اسم، مثل نزهة أو غرفة رضع، فتضع صفحة الأطقم نسخة منه كله في الجراب كلما شئت.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	الغرض الذي جاء من ملحق يجلب ملحقه معه. وإن كنت قد أزلت الملحق بعد ذلك، فلا يمكن إخراج الغرض حتى تضيف الملحق من جديد.
 
 # Achievements Kit
 Achievements Kit

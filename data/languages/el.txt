@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Προσθήκες
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Δεν ήταν δυνατή η αντιγραφή των γονιδίων του.
+It needs the add-on "{1}", which isn't here any more.
+	Χρειάζεται το πρόσθετο «{1}», που δεν υπάρχει πια εδώ.
+It couldn't be taken out.
+	Δεν ήταν δυνατό να βγει.
+Give the pocket a name first.
+	Δώσε πρώτα ένα όνομα στην τσέπη.
+There is a pocket of that name already.
+	Υπάρχει ήδη τσέπη με αυτό το όνομα.
+There is nothing in the hand to put in.
+	Το χέρι δεν κρατάει τίποτα για να μπει μέσα.
+Creatures can't go in the bag.
+	Τα πλάσματα δεν μπαίνουν στον σάκο.
+Lifts, doors, and vehicles can't go in the bag.
+	Τα ασανσέρ, οι πόρτες και τα οχήματα δεν μπαίνουν στον σάκο.
+Scenery and fixed machines can't go in the bag.
+	Τα σκηνικά και οι σταθερές μηχανές δεν μπαίνουν στον σάκο.
+That can't go in the bag.
+	Αυτό δεν μπαίνει στον σάκο.
+The hand is already holding something.
+	Το χέρι κρατάει ήδη κάτι.
+Nobody knows who its parents are.
+	Κανείς δεν ξέρει ποιοι είναι οι γονείς του.
+There is nothing in the bag to pack.
+	Ο σάκος δεν έχει τίποτα για πακετάρισμα.
+It couldn't be sent there.
+	Δεν ήταν δυνατό να σταλεί εκεί.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	τολμηρό: στήθος έξω, ουρά ψηλά
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Πώς νιώθεις;
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Ρώτα ένα πλάσμα για ένα συναίσθημα («sleepy?», νυστάζεις;) και θα σου πει πόσο έντονα το νιώθει.
+Tell Me Why
+	Πες μου το γιατί
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Ρώτα ένα πλάσμα γιατί νιώθει όπως νιώθει («why sad?», δηλαδή «γιατί λυπημένο;»), και να ξέρει τον λόγο.
+Shall We Dance?
+	Χορεύουμε;
+A creature dances.
+	Ένα πλάσμα χορεύει.
+By Request
+	Παραγγελιά
+Say "dance" to a creature, and they do.
+	Πες «dance» (χόρεψε) σε ένα πλάσμα, και να χορέψει.
+Strike Up the Band
+	Μαέστρο, μουσική!
+A creature dances to music you play.
+	Ένα πλάσμα χορεύει με μουσική που παίζεις εσύ.
+May I Have This Dance?
+	Μου χαρίζεις αυτόν τον χορό;
+Two creatures share a slow dance, hand in hand.
+	Δύο πλάσματα χορεύουν μαζί τον αργό χορό, χέρι χέρι.
+Form an Orderly Queue
+	Όλοι στη σειρά
+Five creatures or more in one conga.
+	Πέντε πλάσματα ή περισσότερα στην ίδια κόνγκα.
+Full Dance Floor
+	Γεμάτη πίστα
+Five creatures or more dance together.
+	Πέντε πλάσματα ή περισσότερα χορεύουν μαζί.
+Not Afraid of Getting Wet
+	Ποιος φοβάται τη βροχή;
+A creature does the rain dance.
+	Ένα πλάσμα χορεύει τον χορό της βροχής.
+Dance It Off
+	Ο χορός όλα τα γιατρεύει
+Two who had fallen out dance together until they no longer mind each other.
+	Δύο πλάσματα που είχαν μαλώσει χορεύουν μαζί, ώσπου παύει να ενοχλεί το ένα το άλλο.
+Stomping Ground
+	Να τρίξει το πάτωμα
+A norn does the grendels' stomp.
+	Ένα νορν χορεύει το ποδοβολητό των γκρέντελ.
+Family Footwork
+	Οικογενειακά βήματα
+A creature picks up the favourite dance of their mother or father.
+	Ένα πλάσμα μαθαίνει τον αγαπημένο χορό της μητέρας ή του πατέρα του.
+Fleet of Foot
+	Φτερά στα πόδια
+A creature becomes a wonderful dancer, by dancing.
+	Ένα πλάσμα γίνεται υπέροχος χορευτής, χορεύοντας.
+Wake-Up Call
+	Εγερτήριο
+Loud music wakes a creature who was fast asleep.
+	Δυνατή μουσική ξυπνάει ένα πλάσμα που κοιμόταν βαθιά.
 Sound Advice
 	Σοφή συμβουλή
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Όλα τα κιτ
 Open every kit at least once.
 	Άνοιξε κάθε κιτ τουλάχιστον μία φορά.
+Bigger on the Inside
+	Μεγαλύτερος από μέσα
+Have twenty things in the Bag of Holding at once.
+	Έχε είκοσι πράγματα μαζί στον Απύθμενο σάκο.
+A Place for Everything
+	Κάθε πράγμα στη θέση του
+Have things in three pockets of the Bag of Holding.
+	Έχε πράγματα σε τρεις τσέπες του Απύθμενου σάκου.
+Common Threads
+	Κόκκινη κλωστή δεμένη
+In the Bag of Holding's Space view, click a thing with five others like it.
+	Στην προβολή «Χώρος» του Απύθμενου σάκου, κάνε κλικ σε ένα πράγμα που έχει άλλα πέντε όμοιά του.
+Seeing Double
+	Τα βλέπω διπλά
+Copy an egg in the Bag of Holding.
+	Αντίγραψε ένα αυγό στον Απύθμενο σάκο.
+Forwarding Address
+	Αλλαγή διεύθυνσης
+Send something to another world from the Bag of Holding.
+	Στείλε κάτι σε άλλον κόσμο από τον Απύθμενο σάκο.
 The Lab Wakes
 	Το εργαστήριο ξυπνάει
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	Το πλήρες σετ
 All three kinds of grendel alive at once.
 	Και τα τρία είδη γκρέντελ ζωντανά ταυτόχρονα.
+Thick as Thieves
+	Αχώριστοι
+Two children play, eat, or dance together so often that they become childhood friends.
+	Δύο παιδιά παίζουν, τρώνε ή χορεύουν μαζί τόσο συχνά, που γίνονται παιδικοί φίλοι.
+We Go Way Back
+	Γνωριζόμαστε από παλιά
+Two childhood friends grow old, and are friends still.
+	Δύο παιδικοί φίλοι γερνούν και είναι ακόμα φίλοι.
+Childhood Sweethearts
+	Παιδικός έρωτας
+Two childhood friends have a baby together.
+	Δύο παιδικοί φίλοι κάνουν μαζί ένα μωρό.
 Unlikely Friends
 	Απρόσμενοι φίλοι
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Ήχοι
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Οι γονείς του δεν είναι γνωστοί σε αυτόν τον κόσμο.
+The genes of one of its parents are gone.
+	Τα γονίδια του ενός γονέα του έχουν χαθεί.
 only in Creatures 2
 	μόνο στο Creatures 2
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	τότε χτύπα: {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	δεν υπάρχει ζωντανό πλάσμα
+hand in hand
+	χέρι χέρι
+danced when I was cross
+	χόρευε ενώ είχα νεύρα
+danced with my mate
+	χόρεψε με το ταίρι μου
+danced with somebody else
+	χόρεψε με κάποιο άλλο
+a fall
+	μια πτώση
+the rain
+	η βροχή
+switched off
+	απενεργοποιήθηκε
+Favourite dance: the bop.
+	Αγαπημένος χορός: το μποπ.
+Favourite dance: the high kicks.
+	Αγαπημένος χορός: οι ψηλές κλοτσιές.
+Favourite dance: the twirl.
+	Αγαπημένος χορός: η σβούρα.
+Favourite dance: the stomp.
+	Αγαπημένος χορός: το ποδοβολητό.
+Favourite dance: the clockwork.
+	Αγαπημένος χορός: το κουρδιστό.
+A wonderful dancer.
+	Υπέροχος χορευτής.
+Dances it well.
+	Τον χορεύει καλά.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	αρρώστησε ({1}), ενώ ίσως να το είχε αποφύγει.
@@ -2495,8 +2645,6 @@ a thing
 	κάτι
 your hand
 	το χέρι σου
-a fall
-	μια πτώση
 a walk
 	μια βόλτα
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	κίνδυνος μπροστά
 hurt or afraid
 	πονάει ή φοβάται
-switched off
-	απενεργοποιήθηκε
 hands joined with its mate (after the kiss), out of reach
 	χέρι χέρι με το ταίρι του (μετά το φιλί), δεν φτάνει
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	δεν έχει πια παράξενο αίμα
 happens once; nothing to undo
 	γίνεται μία φορά, δεν υπάρχει κάτι να αναιρεθεί
-no living creature
-	δεν υπάρχει ζωντανό πλάσμα
 felt only the jolt
 	ένιωσε μόνο το τράνταγμα
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Ανοιχτό σε άλλα είδη
 Slowly takes to creatures of other kinds that leave them in peace.
 	Σιγά σιγά συμπαθεί πλάσματα άλλων ειδών που το αφήνουν ήσυχο.
+Likes to dance
+	Του αρέσει ο χορός
+Likes to dance.
+	Του αρέσει ο χορός.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	μια ανάγκη
+ate with me
+	έφαγε μαζί μου
+played with me
+	έπαιξε μαζί μου
 warmed up with me
 	ζεστάθηκε μαζί μου
 was shut in with me
@@ -4283,6 +4435,8 @@ patted me
 	με χάιδεψε
 slapped me
 	με χαστούκισε
+woke me with a noise
+	με ξύπνησε με θόρυβο
 said no
 	είπε όχι
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	μου έφερε κάτι για ανακούφιση από:
 eased my
 	με ανακούφισε από:
+childhood friend
+	παιδικός φίλος
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	Άκυρο
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Μικρά πλακίδια
+Space
+	Διάστημα
+My own order
+	Δική μου σειρά
+Name
+	Όνομα
+Most of
+	Τα περισσότερα
+Nothing
+	Καμία
+Pocket
+	Τσέπη
+Kind
+	Είδος
+Add-on
+	Πρόσθετο
+Anything
+	Οτιδήποτε
+What it does
+	Τι κάνει
+Parents
+	Γονείς
+Its parents aren't known here.
+	Οι γονείς του δεν είναι γνωστοί εδώ.
+The only parent is {1}.
+	Μοναδικός γονέας: {1}.
+The parents are {1} and {2}.
+	Γονείς: {1} και {2}.
+Same parents
+	Ίδιοι γονείς
+The same
+	Το ίδιο
+Bug
+	Έντομο
+Also a bug
+	Επίσης έντομο
+Critter
+	Ζωάκι
+Also a critter
+	Επίσης ζωάκι
+Dispenser
+	Διανομέας
+Also a dispenser
+	Επίσης διανομέας
+Drink
+	Ποτό
+Also a drink
+	Επίσης ποτό
+Egg
+	Αυγό
+Also an egg
+	Επίσης αυγό
+Also food
+	Επίσης φαγητό
+Fruit
+	Φρούτο
+Also a fruit
+	Επίσης φρούτο
+Harmful bug
+	Βλαβερό έντομο
+Also a harmful bug
+	Επίσης βλαβερό έντομο
+Harmful critter
+	Θηρίο
+Also a harmful critter
+	Επίσης θηρίο
+Harmful plant
+	Βλαβερό φυτό
+Also a harmful plant
+	Επίσης βλαβερό φυτό
+Implement
+	Εργαλείο
+Also an implement
+	Επίσης εργαλείο
+Machine
+	Μηχανή
+Also a machine
+	Επίσης μηχανή
+Also medicine
+	Επίσης φάρμακο
+Plant
+	Φυτό
+Also a plant
+	Επίσης φυτό
+Seed
+	Σπόρος
+Also a seed
+	Επίσης σπόρος
+Toy
+	Παιχνίδι
+Also a toy
+	Επίσης παιχνίδι
+The same kind
+	Το ίδιο είδος
+Also poisonous
+	Επίσης δηλητηριώδες
+Also eases {1}
+	Επίσης ανακουφίζει: {1}
+Alike by:
+	Ομοιότητα:
+Group by:
+	Ομαδοποίηση:
+Search the bag...
+	Αναζήτηση στον σάκο...
+One thing poured out.
+	Άδειασε έξω ένα πράγμα.
+{1} things poured out.
+	Άδειασαν έξω {1} πράγματα.
+Here, in the middle of the view
+	Εδώ, στη μέση της προβολής
+At a place of yours
+	Σε ένα δικό σου μέρος
+Sent. It will be in the bag in {1} when you next open that world.
+	Στάλθηκε. Την επόμενη φορά που θα ανοίξεις τον κόσμο {1}, θα είναι στον σάκο του.
+You have no other world yet.
+	Δεν έχεις ακόμα άλλον κόσμο.
+Take out
+	Βγάλσιμο
+Pour it out
+	Άδειασμα έξω
+Send it to a world
+	Αποστολή σε κόσμο
+Pack it as a set
+	Πακετάρισμα ως σετ
+Packed: see the Sets page. What is in the bag stays there.
+	Πακεταρίστηκε: δες τη σελίδα Σετ. Ό,τι είναι στον σάκο μένει εκεί.
+Rename
+	Μετονομασία
+Rename it
+	Μετονομασία
+Move up
+	Πιο πάνω
+Move down
+	Πιο κάτω
+Remove the pocket
+	Αφαίρεση της τσέπης
+What is in it stays, loose in the bag
+	Ό,τι έχει μέσα μένει χύμα στον σάκο
+Something came from another world.
+	Ήρθε κάτι από άλλον κόσμο.
+{1} things came from another world.
+	Ήρθαν {1} πράγματα από άλλον κόσμο.
+Click in the bag to put in what the hand holds.
+	Κάνε κλικ μέσα στον σάκο για να βάλεις ό,τι κρατάει το χέρι.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	Ο σάκος είναι άδειος. Πιάσε ένα αντικείμενο ή ένα αυγό με το χέρι και κάνε κλικ εδώ μέσα για να το βάλεις. Τίποτα δεν σαπίζει και δεν μεγαλώνει στον σάκο.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Σύρε τα πράγματα όπου τα θέλεις. Κάνε κλικ σε ένα για να δεις ποια του μοιάζουν. Για να το βγάλεις, κάνε διπλό κλικ πάνω του ή σύρε το έξω από το παράθυρο.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Κάνε διπλό κλικ σε ένα πράγμα για να το πάρεις στο χέρι ή σύρε το όπου το θέλεις μέσα στον σάκο. Τίποτα δεν σαπίζει και δεν μεγαλώνει εδώ μέσα.
+Gather these
+	Μάζεμα αυτών
+Put them back
+	Πίσω στη θέση τους
+Bring the things like the chosen one round it
+	Φέρνει γύρω από το επιλεγμένο όσα του μοιάζουν
+Back to where they were
+	Πίσω εκεί που ήταν
+Show everything
+	Εμφάνιση όλων
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Φέρνει στην προβολή όλο τον σάκο. Σύρε τον χώρο για να κοιτάξεις τριγύρω. Η ροδέλα του ποντικιού κάνει ζουμ.
+Loose in the bag
+	Χύμα στον σάκο
+Creatures 2 and Zeetures
+	Creatures 2 και Zeetures
+Empty. Drag things onto its name.
+	Άδεια. Σύρε πράγματα πάνω στο όνομά της.
+Nothing in the bag is like that.
+	Τίποτα στον σάκο δεν ταιριάζει.
+{1} is in the bag.
+	Στον σάκο: {1}.
+Twin
+	Δίδυμο
+Duplicate
+	Διπλότυπο
+A twin's egg: the same genes, but a creature of their own.
+	Αυγό ενός διδύμου: ίδια γονίδια, αλλά ξεχωριστό πλάσμα.
+Another egg with the same genes: an identical twin, with their own name and life
+	Άλλο ένα αυγό με τα ίδια γονίδια: ένα μονοζυγωτικό δίδυμο, με δικό του όνομα και δική του ζωή
+Another just like it
+	Άλλο ένα ακριβώς ίδιο
+Sibling
+	Αδέλφι
+A brother's or sister's egg, from the same parents.
+	Αυγό ενός αδελφιού, από τους ίδιους γονείς.
+Another egg of the same parents, with their genes mixed afresh
+	Άλλο ένα αυγό των ίδιων γονέων, με τα γονίδιά τους ανακατεμένα από την αρχή
+Put in a pocket...
+	Σε τσέπη...
+New pocket...
+	Νέα τσέπη...
+Throw away
+	Πέταμα
+A new pocket
+	Νέα τσέπη
+What is the pocket called?
+	Πώς λέγεται η τσέπη;
+Make it
+	Δημιουργία
+Throw one of these away for good?
+	Οριστικό πέταμα ενός από αυτά;
+Throw it away for good?
+	Οριστικό πέταμα;
+Throw it away
+	Πέταμα
+Keep it
+	Διατήρηση
+Pour out these...
+	Άδειασμα αυτών...
+Pour out all...
+	Άδειασμα όλων...
+Send these to a world...
+	Αποστολή αυτών σε κόσμο...
+Send all to a world...
+	Αποστολή όλων σε κόσμο...
+Pack these as a set...
+	Πακετάρισμα αυτών ως σετ...
+Pack all as a set...
+	Πακετάρισμα όλων ως σετ...
+What is the set called?
+	Πώς λέγεται το σετ;
+Pack
+	Πακετάρισμα
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Κανένα σετ ακόμα. Πακέταρε μερικά πράγματα ως σετ στη σελίδα Πράγματα (ένα πικνίκ, ένα βρεφικό δωμάτιο, μια γωνιά μουσικής) και βγάζε ολόκληρο το σετ όσες φορές θέλεις.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Όταν βγάζεις ένα σετ, μπαίνει στον σάκο ένα αντίγραφο από κάθε πράγμα του. Το σετ μένει πακεταρισμένο.
+Put a copy in the bag
+	Αντίγραφο στον σάκο
+It's in the bag.
+	Είναι στον σάκο.
+Forget this set
+	Διαγραφή αυτού του σετ
+Forget this set for good?
+	Οριστική διαγραφή αυτού του σετ;
+Forget it
+	Διαγραφή
+Things
+	Πράγματα
+Sets
+	Σετ
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Νέα φυλή
 their name (Sapphire Norns)
 	όνομα φυλής (Ζαφειρένια νορν)
-Make it
-	Δημιουργία
 Open
 	Άνοιγμα
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Κανόνες
 Colour
 	Χρώμα
-Egg
-	Αυγό
 Voice
 	Φωνή
 Description
@@ -6001,8 +6399,6 @@ Close
 	Κλείσιμο
 About the breed
 	Για τη φυλή
-Name
-	Όνομα
 Made by
 	Δημιουργός
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Ουσία 4
 Amount 4
 	Ποσότητα 4
-Kind
-	Είδος
 Part
 	Μέρος
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	{1} γονίδια, φαίνονται {2}
 No.
 	Όχι.
-What it does
-	Τι κάνει
 In
 	Σε
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Δεν ήταν δυνατή η δημιουργία φακέλου για τη νέα φυλή.
 Advanced
 	Προχωρημένα
-Duplicate
-	Διπλότυπο
 Delete...
 	Διαγραφή...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Κιτ επιτευγμάτων
 Achievements
 	Επιτεύγματα
+Bag of Holding
+	Απύθμενος σάκος
+Bag
+	Σάκος
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Ποια γεγονότα φαίνονται ως ειδοποιήσεις στη γραμμή κατάστασης.\nΤο ημερολόγιο ζωής τα καταγράφει όλα έτσι κι αλλιώς.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Υγεία:
 Health: choose a creature to see how they are
 	Υγεία: διάλεξε ένα πλάσμα για να δεις πώς είναι
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	{1}, υγεία: το πιο αδύναμο όργανο είναι στο {2}% (όλα τα όργανα {3}% κατά μέσο όρο)\nΑναίσθητο
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	{1}, υγεία: το πιο αδύναμο όργανο είναι στο {2}% (όλα τα όργανα {3}% κατά μέσο όρο)\nΈνα όργανο καταρρέει
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	{1}, υγεία: το πιο αδύναμο όργανο είναι στο {2}% (όλα τα όργανα {3}% κατά μέσο όρο)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	{1}, υγεία: {2}% (το πιο αδύναμο όργανο είναι στο {3}%)\nΑναίσθητο
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	{1}, υγεία: {2}% (το πιο αδύναμο όργανο είναι στο {3}%)\nΈνα όργανο καταρρέει
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	{1}, υγεία: {2}% (το πιο αδύναμο όργανο είναι στο {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	{1}, σφυγμός: αδύναμος, περίπου {2} το λεπτό
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Κιτ χρονικών: η ιστορία και τα στατιστικά του κόσμου
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Κιτ οικολογίας: οι χώροι του κόσμου (φως, ζέστη, αέρας, έδαφος), παρακολούθηση χώρων και απογραφή
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Απύθμενος σάκος: πάρε αντικείμενα και αυγά παντού μαζί σου, αντίγραψέ τα και στείλε τα σε άλλους κόσμους.\nΚάνε δεξί κλικ πάνω του για να βάλεις μέσα ό,τι κρατάει το χέρι.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Εργαστήρι φυλών: φτιάξε δική σου φυλή (εικόνες, γονιδίωμα, αυγό)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Ταχύτητα παιχνιδιού: πόσο γρήγορα τρέχει ο κόσμος (1x η κανονική, ως 10x).
 The world is busy and is running at about {1#}x.
 	Ο κόσμος έχει φόρτο και τρέχει περίπου στο {1}x.
-Space
-	Διάστημα
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Τα πλάσματα πιάνονται χέρι χέρι
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Αν είναι επιλεγμένο, τα πλάσματα που πάνε κάπου μπορούν να πιάσουν άλλο από το χέρι και να το πάρουν μαζί: οι γονείς τα μικρά τους, και φίλοι και ταίρια το ένα το άλλο.\nΓια αυτόν τον κόσμο. Δες Βοήθεια > Σχέσεις.
+Creatures dance
+	Τα πλάσματα χορεύουν
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Αν είναι επιλεγμένο, τα πλάσματα χορεύουν: με μουσική, με άλλα, για καλά νέα, στη βροχή ή όταν λες «dance» (χόρεψε).\nΓια αυτόν τον κόσμο. Δες Βοήθεια > Χορός.
 Creatures have quirks
 	Τα πλάσματα έχουν παραξενιές
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Οι λέξεις μπορούν να ξεχαστούν
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Οι λέξεις που δεν ακούγονται για καιρό ξεθωριάζουν, εκτός αν ακουστούν ξανά μετά από παύση ή ύπνο.\nΜια λέξη που στέριωσε μένει για πάντα και μια ξεχασμένη ξαναγυρίζει γρήγορα.\nΑποεπίλεξέ το και τίποτα δεν ξεθωριάζει. Δες Βοήθεια > Μάθηση της ομιλίας.
+Creatures make up words of their own
+	Τα πλάσματα επινοούν δικές τους λέξεις
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Όσα πλάσματα πέρασαν την παιδική ηλικία και δεν έχουν λέξη για κάτι μπορεί να επινοήσουν μία, και τα άλλα την υιοθετούν.\nΜάθε τους τη σωστή λέξη για το πράγμα, και η επινοημένη ξεθωριάζει.\nΑν δεν είναι επιλεγμένο, δεν επινοούν καμία και δεν λένε όσες έχουν ήδη.\nΤα ονόματα που τους έμαθες εσύ μένουν πάντα.
 Names for new creatures
 	Ονόματα για νέα πλάσματα
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Έμαθε όλες τις λέξεις μεμιάς (Πέτρα της Γνώσης).
 Became friends with {1}.
 	Έπιασε φιλία με το πλάσμα {1}.
+Became childhood friends with {1}.
+	Έπιασε παιδική φιλία με το πλάσμα {1}.
 Came to dislike {1}.
 	Άρχισε να αντιπαθεί το πλάσμα {1}.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	μια ανάγκη (μειώνεται ή αυξάνεται)
 body chemistry
 	χημεία του σώματος
-Harmful plant
-	Βλαβερό φυτό
-Harmful bug
-	Βλαβερό έντομο
-Harmful critter
-	Θηρίο
-Dispenser
-	Διανομέας
 Media box
 	Κουτί πολυμέσων
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Θα βοηθούσε {1} από τα {2} πλάσματα τώρα.
 {1} more
 	{1} ακόμα
+Object
+	Αντικείμενο
+Poisonous.
+	Δηλητηριώδες.
+Very filling.
+	Πολύ χορταστικό.
+Food.
+	Φαγητό.
+A little food.
+	Λίγο φαγητό.
+Medicine.
+	Φάρμακο.
+Eases {1}.
+	Ανακουφίζει: {1}.
+Eases {1} and {2}.
+	Ανακουφίζει: {1} και {2}.
 Poisonous
 	Δηλητηριώδες
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Αυτό το πλάσμα πέθανε.
 Overall health
 	Γενική υγεία
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	Η υγεία του πιο αδύναμου οργάνου του, αυτού που πιθανότερα θα το σκοτώσει αν χαλάσει.\nΚαι τα {1} όργανα: {2}% κατά μέσο όρο, {3} κάτω από 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Υγιές. Το πιο αδύναμο όργανό του, {1}, είναι στο {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Το κρατάει πίσω το πιο αδύναμο όργανό του, {1}: το ρολόι της γήρανσης, που φθείρεται με την ηλικία σε κάθε πλάσμα. Δεν χρειάζεται θεραπεία.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Ο μέσος όρος και των {1} οργάνων του ({2} από αυτά κάτω από 75%), μείον ό,τι το ταλαιπωρεί τώρα:\nως 15% για κάθε ασθένεια, τόσο λιγότερο όσο περισσότερα αντισώματα έχει, και 10% για κάθε ανάγκη στο μέγιστο.\nΗ ερωτική ορμή δεν μετράει.
+Organs: {1#}% on average.
+	Όργανα: {1}% κατά μέσο όρο.
+Illness takes off {1#}%.
+	Οι ασθένειες αφαιρούν {1}%.
+Drive {1}
+	Ανάγκη {1}
+Needs at the full (taking off {1#}%): {2}.
+	Ανάγκες στο μέγιστο: {2} (αφαιρούν {1}%).
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Το πιο αδύναμο όργανό του, {1}, καταρρέει, στο {2}%. Αν σταματήσει, το πλάσμα πεθαίνει. Τάιζέ το και κράτα το ήρεμο για να επανέλθει το όργανο, ως {3}% το πολύ (Βοήθεια: Ασθένειες και φάρμακα, Όργανα).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Το πιο αδύναμο όργανό του, {1}, είναι στο {2}%: το ρολόι της γήρανσης, που φθείρεται με την ηλικία σε κάθε πλάσμα. Δεν χρειάζεται θεραπεία.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Φθορά της ηλικίας: το πιο αδύναμο όργανό του, {1}, είναι στο {2}%. Κάθε όργανο φθείρεται με την ηλικία. Δεν είναι ασθένεια και δεν χρειάζεται θεραπεία.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Το κρατάει πίσω το πιο αδύναμο όργανό του, {1}, που εξασθενεί. Τάιζέ το και κράτα το ήρεμο για να επανέλθει το όργανο (Βοήθεια: Ασθένειες και φάρμακα, Όργανα).
-Held back by their weakest organ, {1}.
-	Το κρατάει πίσω το πιο αδύναμο όργανό του, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Το πιο αδύναμο όργανό του, {1}, είναι στο {2}%, και η βλάβη είναι μόνιμη: δεν θα ξαναγίνει όπως πριν. Μπορεί να ζήσει με αυτήν, αλλά αν το όργανο σταματήσει, το πλάσμα πεθαίνει. Γι' αυτό φρόντιζε να είναι χορτάτο και καλά.
+Their weakest organ, {1}, is at {2#}%.
+	Το πιο αδύναμο όργανό του, {1}, είναι στο {2}%.
 Inherited trouble
 	Κληρονομικά προβλήματα
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	Πιο αδύναμα όργανα
 All {1#} organs in the Science Kit
 	Και τα {1} όργανα στο Κιτ επιστήμης
-Drive {1}
-	Ανάγκη {1}
 Dryness
 	Στέγνωμα
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Έκανε ό,τι του είπες.
 You told them "{1=}" {2} ago. {3}
 	Του είπες «{1}» πριν από {2}. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Καταλαβαίνει το «{1}» ως «{2}». Πες το όσο κοιτάζει το σωστό πράγμα, και θα μάθει.
 you told them to
 	επειδή του το είπες
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	πριν από {1}: {2}% ικανοποίηση, πιο πολύ {3} ({4}%)\n(η γραμμή: πόσο ικανοποιημένο ήταν, το χρώμα από κάτω: η πιο δυνατή ανάγκη του τότε)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	πριν από {1}: {2}% ικανοποίηση\n(η γραμμή: πόσο ικανοποιημένο ήταν, το χρώμα από κάτω: η πιο δυνατή ανάγκη του τότε)
+Forget
+	Να το ξεχάσει
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Το πλάσμα ξεχνάει αμέσως αυτό το όνομα. Μπορεί να το ξαναμάθει από άλλα που το λένε,\nεκτός αν είναι επινοημένο και το πλάσμα ξέρει την κανονική λέξη του παιχνιδιού για το πράγμα.
 Learning to talk
 	Μάθηση της ομιλίας
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Ξύπνιο ή κοιμάται
 Awake, asleep, or unconscious
 	Ξύπνιο, κοιμάται ή αναίσθητο
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Το κρατάει πίσω το πιο αδύναμο όργανό του: αυτό που πιθανότερα θα το σκοτώσει αν χαλάσει. Το Κιτ υγείας λέει ποιο είναι.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Ο μέσος όρος όλων των οργάνων του, μείον ό,τι το ταλαιπωρεί τώρα: κάθε ασθένεια και κάθε ανάγκη στο μέγιστο (όχι η ερωτική ορμή). Το Κιτ υγείας δείχνει τον λογαριασμό και το πιο αδύναμο όργανό του.
 Ailment
 	Πάθηση
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Γενιά
 Generations back to the first creatures (0: no parents)
 	Γενιές ως τα πρώτα πλάσματα (0: χωρίς γονείς)
-Parents
-	Γονείς
 Their mother and father
 	Η μητέρα και ο πατέρας του
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Οριστική διαγραφή αυτής της φωτογραφίας;
 Delete it
 	Διαγραφή
-Keep it
-	Διατήρηση
 Egg laid
 	Γέννησε αυγό
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Αδελφή
 Brother
 	Αδελφός
-Sibling
-	Αδέλφι
 Half-sister
 	Ετεροθαλής αδελφή
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	Ιστορία ζωής
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	μακρινή συγγένεια
 fears us
 	μας φοβάται
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Επαναφορά προβολής
 {1} and the hand (close kin)
 	{1} και το χέρι (στενή συγγένεια)
+{1} and the hand (distant kin)
+	{1} και το χέρι (μακρινή συγγένεια)
 {1} and the hand
 	{1} και το χέρι
 {1} and {2} (close kin)
 	{1} και {2} (στενή συγγένεια)
+{1} and {2} (distant kin)
+	{1} και {2} (μακρινή συγγένεια)
 has not met it
 	δεν το έχει γνωρίσει
 has not met them
 	δεν το έχει γνωρίσει
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: πρόσφατα {2}, οικειότητα {3}%, φόβος {4}%
+friends since childhood
+	φίλοι από παιδιά
+childhood friendship {1#}%
+	παιδική φιλία {1}%
 Imprinted on it as a baby: this never fades.
 	Αποτυπώθηκε σε αυτό όταν ήταν μωρό: αυτό δεν σβήνει ποτέ.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Λέξη
 What to do
 	Ενέργειες
-Things
-	Πράγματα
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	Πέλμα, αριστερά σου
 Foot, your right
 	Πέλμα, δεξιά σου
+
+@ Bag of Holding
+Space
+	Χώρος
 
 @ Breed Builder
 Nature

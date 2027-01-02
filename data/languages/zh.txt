@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	附加内容
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	无法复制它的基因。
+It needs the add-on "{1}", which isn't here any more.
+	它需要附加组件“{1}”，但这里已经没有了。
+It couldn't be taken out.
+	无法取出。
+Give the pocket a name first.
+	请先给口袋起个名字。
+There is a pocket of that name already.
+	已经有叫这个名字的口袋了。
+There is nothing in the hand to put in.
+	手里没有可以放进去的东西。
+Creatures can't go in the bag.
+	生物不能放进袋子。
+Lifts, doors, and vehicles can't go in the bag.
+	电梯、门和交通工具不能放进袋子。
+Scenery and fixed machines can't go in the bag.
+	景物和固定的机器不能放进袋子。
+That can't go in the bag.
+	这个不能放进袋子。
+The hand is already holding something.
+	手里已经拿着东西了。
+Nobody knows who its parents are.
+	没人知道它的父母是谁。
+There is nothing in the bag to pack.
+	袋子里没有可以打包的东西。
+It couldn't be sent there.
+	无法送到那里。
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	大胆：挺胸翘尾
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	你感觉怎么样？
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	问生物某种感受（“sleepy?”，困了吗？），它告诉你感受有多强。
+Tell Me Why
+	告诉我为什么
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	问一只生物为什么有这种感受（“why sad?”（为什么难过？）），它说得出原因。
+Shall We Dance?
+	来跳支舞吧？
+A creature dances.
+	一只生物跳起舞来。
+By Request
+	应邀起舞
+Say "dance" to a creature, and they do.
+	对一只生物说“dance”（跳舞），它就跳了起来。
+Strike Up the Band
+	奏乐！
+A creature dances to music you play.
+	一只生物随着你演奏的音乐跳舞。
+May I Have This Dance?
+	能请你跳支舞吗？
+Two creatures share a slow dance, hand in hand.
+	两只生物手牵着手，共跳一支慢舞。
+Form an Orderly Queue
+	请排好队
+Five creatures or more in one conga.
+	五只或更多生物排成一条康加舞长龙。
+Full Dance Floor
+	舞池爆满
+Five creatures or more dance together.
+	五只或更多生物一起跳舞。
+Not Afraid of Getting Wet
+	淋湿也不怕
+A creature does the rain dance.
+	一只生物跳起雨中舞。
+Dance It Off
+	一舞泯恩仇
+Two who had fallen out dance together until they no longer mind each other.
+	两只闹翻的生物一起跳舞，直到不再介意对方。
+Stomping Ground
+	入乡随俗跺一跺
+A norn does the grendels' stomp.
+	一只诺恩跳起格伦德尔的跺脚舞。
+Family Footwork
+	家传舞步
+A creature picks up the favourite dance of their mother or father.
+	一只生物学会了母亲或父亲最爱的舞。
+Fleet of Foot
+	步履轻盈
+A creature becomes a wonderful dancer, by dancing.
+	一只生物越跳越好，成了出色的舞者。
+Wake-Up Call
+	起床号
+Loud music wakes a creature who was fast asleep.
+	响亮的音乐吵醒了一只熟睡的生物。
 Sound Advice
 	金玉良言
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	套件全开
 Open every kit at least once.
 	每个套件至少打开一次。
+Bigger on the Inside
+	内有乾坤
+Have twenty things in the Bag of Holding at once.
+	让次元袋里同时装着二十件东西。
+A Place for Everything
+	各得其所
+Have things in three pockets of the Bag of Holding.
+	在次元袋的三个口袋里都放上东西。
+Common Threads
+	千丝万缕
+In the Bag of Holding's Space view, click a thing with five others like it.
+	在次元袋的“空间”视图中，点击一件东西，袋子里还有另外五件与它相似。
+Seeing Double
+	眼花了？
+Copy an egg in the Bag of Holding.
+	在次元袋里复制一个蛋。
+Forwarding Address
+	转寄地址
+Send something to another world from the Bag of Holding.
+	从次元袋把东西送到另一个世界。
 The Lab Wakes
 	实验室苏醒
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	全套齐了
 All three kinds of grendel alive at once.
 	三种格伦德尔同时活着。
+Thick as Thieves
+	形影不离
+Two children play, eat, or dance together so often that they become childhood friends.
+	两个儿童常常一起玩耍、吃东西或跳舞，成了童年好友。
+We Go Way Back
+	老交情
+Two childhood friends grow old, and are friends still.
+	两只童年好友都进入了老年，依然是朋友。
+Childhood Sweethearts
+	青梅竹马
+Two childhood friends have a baby together.
+	两只童年好友一起生了个宝宝。
 Unlikely Friends
 	意想不到的朋友
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	声音
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	在这个世界里查不到它的父母。
+The genes of one of its parents are gone.
+	它父母中有一方的基因已经不在了。
 only in Creatures 2
 	仅在Creatures 2中
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	然后打{1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	没有活着的生物
+hand in hand
+	和我手牵手
+danced when I was cross
+	在我生气时跳舞
+danced with my mate
+	和我的伴侣跳舞
+danced with somebody else
+	和别的生物跳舞
+a fall
+	摔了一跤
+the rain
+	下雨
+switched off
+	已关闭
+Favourite dance: the bop.
+	最爱的舞：摇摆舞。
+Favourite dance: the high kicks.
+	最爱的舞：踢腿舞。
+Favourite dance: the twirl.
+	最爱的舞：转圈舞。
+Favourite dance: the stomp.
+	最爱的舞：跺脚舞。
+Favourite dance: the clockwork.
+	最爱的舞：发条舞。
+A wonderful dancer.
+	出色的舞者。
+Dances it well.
+	跳得很好。
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	染上了{1}，本来是有机会抵挡住的。
@@ -2495,8 +2645,6 @@ a thing
 	一样东西
 your hand
 	你的手
-a fall
-	摔了一跤
 a walk
 	散步
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	前方有危险
 hurt or afraid
 	受伤或害怕
-switched off
-	已关闭
 hands joined with its mate (after the kiss), out of reach
 	与伴侣牵着手（亲吻后），够不着
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	不再有奇异血液
 happens once; nothing to undo
 	只发生一次；没有可撤销的
-no living creature
-	没有活着的生物
 felt only the jolt
 	只觉得被电了一下
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	接纳其他种族
 Slowly takes to creatures of other kinds that leave them in peace.
 	对不来打扰自己的其他种族生物，会慢慢产生好感。
+Likes to dance
+	爱跳舞
+Likes to dance.
+	喜欢跳舞。
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	一种需求
+ate with me
+	和我一起吃东西
+played with me
+	和我一起玩
 warmed up with me
 	和我亲近起来
 was shut in with me
@@ -4283,6 +4435,8 @@ patted me
 	轻拍了我
 slapped me
 	拍打了我
+woke me with a noise
+	把我吵醒了
 said no
 	说了不
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	给我带来东西，缓解了我的
 eased my
 	缓解了我的
+childhood friend
+	童年好友
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	取消
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	小图块
+Space
+	空格
+My own order
+	自定顺序
+Name
+	名称
+Most of
+	最多在前
+Nothing
+	无
+Pocket
+	口袋
+Kind
+	种类
+Add-on
+	附加组件
+Anything
+	不限
+What it does
+	作用
+Parents
+	父母
+Its parents aren't known here.
+	这里查不到它的父母。
+The only parent is {1}.
+	唯一的亲代是{1}。
+The parents are {1} and {2}.
+	父母是{1}和{2}。
+Same parents
+	父母相同
+The same
+	一样的东西
+Bug
+	虫子
+Also a bug
+	也是虫子
+Critter
+	小动物
+Also a critter
+	也是小动物
+Dispenser
+	售货机
+Also a dispenser
+	也是售货机
+Drink
+	饮品
+Also a drink
+	也是饮品
+Egg
+	蛋
+Also an egg
+	也是蛋
+Also food
+	也是食物
+Fruit
+	水果
+Also a fruit
+	也是水果
+Harmful bug
+	有害虫子
+Also a harmful bug
+	也是有害虫子
+Harmful critter
+	有害小动物
+Also a harmful critter
+	也是有害小动物
+Harmful plant
+	有害植物
+Also a harmful plant
+	也是有害植物
+Implement
+	工具
+Also an implement
+	也是工具
+Machine
+	机器
+Also a machine
+	也是机器
+Also medicine
+	也是药物
+Plant
+	植物
+Also a plant
+	也是植物
+Seed
+	种子
+Also a seed
+	也是种子
+Toy
+	玩具
+Also a toy
+	也是玩具
+The same kind
+	同一种类
+Also poisonous
+	也有毒
+Also eases {1}
+	也能缓解：{1}
+Alike by:
+	相似之处：
+Group by:
+	分组：
+Search the bag...
+	在袋子里搜索...
+One thing poured out.
+	倒出了1件东西。
+{1} things poured out.
+	倒出了{1}件东西。
+Here, in the middle of the view
+	这里，画面中央
+At a place of yours
+	你收藏的地点
+Sent. It will be in the bag in {1} when you next open that world.
+	已送出。下次打开{1}时，它就在那里的袋子里。
+You have no other world yet.
+	你还没有别的世界。
+Take out
+	取出
+Pour it out
+	倒出
+Send it to a world
+	送到某个世界
+Pack it as a set
+	打包成套装
+Packed: see the Sets page. What is in the bag stays there.
+	已打包：见“套装”页面。袋子里的东西仍留在原处。
+Rename
+	重命名
+Rename it
+	重命名
+Move up
+	上移
+Move down
+	下移
+Remove the pocket
+	移除口袋
+What is in it stays, loose in the bag
+	里面的东西会留在袋子里，不再属于任何口袋
+Something came from another world.
+	从另一个世界来了1件东西。
+{1} things came from another world.
+	从另一个世界来了{1}件东西。
+Click in the bag to put in what the hand holds.
+	在袋子里点击，即可把手里的东西放进去。
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	袋子是空的。用手拿起一个物体或蛋，再点击这里把它放进去。东西在袋子里不会腐烂，也不会生长。
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	把东西拖到你想放的位置。点击一件，可看到哪些东西与它相似。双击它，或把它拖出窗口，即可取出。
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	双击一件东西可把它取到手里；也可以把它拖到袋子里你想放的位置。东西在这里不会腐烂，也不会生长。
+Gather these
+	聚拢同类
+Put them back
+	放回原处
+Bring the things like the chosen one round it
+	把与所选东西相似的都聚到它周围
+Back to where they were
+	回到原来的位置
+Show everything
+	显示全部
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	让袋子里的东西全部进入视野。拖动空间可四处查看，鼠标滚轮可缩放。
+Loose in the bag
+	不在口袋里
+Creatures 2 and Zeetures
+	Creatures 2和Zeetures
+Empty. Drag things onto its name.
+	空的。把东西拖到它的名称上。
+Nothing in the bag is like that.
+	袋子里没有这样的东西。
+{1} is in the bag.
+	{1}已放进袋子。
+Twin
+	双胞胎
+Duplicate
+	创建副本
+A twin's egg: the same genes, but a creature of their own.
+	双胞胎的蛋：基因相同，却是独立的生物。
+Another egg with the same genes: an identical twin, with their own name and life
+	再来一个基因相同的蛋：同卵双胞胎，有自己的名字和一生
+Another just like it
+	再来一个一模一样的
+Sibling
+	手足
+A brother's or sister's egg, from the same parents.
+	来自同一对父母的兄弟姐妹的蛋。
+Another egg of the same parents, with their genes mixed afresh
+	再来一个同一对父母的蛋，基因重新混合
+Put in a pocket...
+	放进口袋...
+New pocket...
+	新建口袋...
+Throw away
+	扔掉
+A new pocket
+	新口袋
+What is the pocket called?
+	口袋叫什么名字？
+Make it
+	制作
+Throw one of these away for good?
+	要永久扔掉其中一件吗？
+Throw it away for good?
+	要永久扔掉它吗？
+Throw it away
+	扔掉
+Keep it
+	保留
+Pour out these...
+	倒出这些...
+Pour out all...
+	全部倒出...
+Send these to a world...
+	把这些送到某个世界...
+Send all to a world...
+	全部送到某个世界...
+Pack these as a set...
+	把这些打包成套装...
+Pack all as a set...
+	全部打包成套装...
+What is the set called?
+	套装叫什么名字？
+Pack
+	打包
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	还没有套装。在“物品”页面把一些东西打包成套装（野餐、育婴房、音乐角），就能随时取出整套，次数不限。
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	取出套装时，会把其中每件东西的副本放进袋子；套装本身仍保持打包。
+Put a copy in the bag
+	放一份副本到袋子里
+It's in the bag.
+	已放进袋子。
+Forget this set
+	删除此套装
+Forget this set for good?
+	要永久删除此套装吗？
+Forget it
+	删除
+Things
+	事物
+Sets
+	套装
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	新品种
 their name (Sapphire Norns)
 	名称（蓝宝石诺恩）
-Make it
-	制作
 Open
 	打开
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	规则
 Colour
 	颜色
-Egg
-	蛋
 Voice
 	嗓音
 Description
@@ -6001,8 +6399,6 @@ Close
 	关闭
 About the breed
 	品种信息
-Name
-	名称
 Made by
 	制作者
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	物质4
 Amount 4
 	量4
-Kind
-	种类
 Part
 	部位
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	{1}个基因，显示{2}个
 No.
 	编号
-What it does
-	作用
 In
 	性别
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	无法为新品种创建文件夹。
 Advanced
 	高级
-Duplicate
-	创建副本
 Delete...
 	删除...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	成就套件
 Achievements
 	成就
+Bag of Holding
+	次元袋
+Bag
+	次元袋
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	哪些事件会在状态栏显示通知。\n无论如何生平记录都会全部记下。
 Births
@@ -9283,12 +9677,12 @@ Health:
 	健康：
 Health: choose a creature to see how they are
 	健康：选一只生物查看状况
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	{1}的健康：最弱器官为{2}%（所有器官平均{3}%）\n昏迷
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	{1}的健康：最弱器官为{2}%（所有器官平均{3}%）\n有器官正在衰竭
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	{1}的健康：最弱器官为{2}%（所有器官平均{3}%）
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	{1}的健康：{2}%（最弱器官为{3}%）\n昏迷
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	{1}的健康：{2}%（最弱器官为{3}%）\n有器官正在衰竭
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	{1}的健康：{2}%（最弱器官为{3}%）
 {1}'s heartbeat: faint, about {2#} a minute
 	{1}的心跳：微弱，每分钟约{2}次
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	编年史套件：世界的历史和统计
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	生态套件：世界的各区域（光照、温度、空气、土壤）、观察区域和普查
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	次元袋：把物体和蛋带到任何地方，复制它们，或送到其他世界。\n右键点击可把手里的东西放进去。
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	品种工坊：制作自己的品种（图画、基因组、蛋）
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	游戏速度：世界运转的快慢（1x为正常，最高10x）。
 The world is busy and is running at about {1#}x.
 	世界太忙，实际速度约为{1}x。
-Space
-	空格
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	生物会牵手
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	勾选后，正要去某处的生物可能会牵起另一只生物的手带它同去：父母牵着幼崽，朋友和伴侣互相牵着。\n仅限本世界。见“帮助 > 关系”。
+Creatures dance
+	生物会跳舞
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	勾选后，生物会跳舞：随着音乐、和同伴一起、遇到好消息、在雨中，或在你说“dance”（跳舞）时。\n仅限本世界。见“帮助 > 跳舞”。
 Creatures have quirks
 	生物有怪癖
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	词语会被忘记
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	很久没听到的词会淡忘，除非隔一阵又听到或睡觉时温习；\n稳固的词终生不忘，忘掉的词很快就能捡回来。\n取消勾选则什么都不会淡忘。见“帮助 > 学说话”。
+Creatures make up words of their own
+	生物会自己造词
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	少年及更年长的生物如果没有某样东西的词，可能会自己造一个，别的生物也会跟着学。\n教会它们正确的词，自造的词就会渐渐淡忘。\n不勾选时，它们不再造词，已经造出的词也不会说出口。\n你亲自教的名字会一直保留。
 Names for new creatures
 	新生物的名字
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	一下子学会了所有词（知识之石）。
 Became friends with {1}.
 	与{1}成了朋友。
+Became childhood friends with {1}.
+	与{1}成了童年好友。
 Came to dislike {1}.
 	开始讨厌{1}。
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	某种需求（缓解或增加）
 body chemistry
 	身体化学
-Harmful plant
-	有害植物
-Harmful bug
-	有害虫子
-Harmful critter
-	有害小动物
-Dispenser
-	售货机
 Media box
 	媒体盒
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	现在能帮到{2}只生物中的{1}只。
 {1} more
 	还有{1}项
+Object
+	物体
+Poisonous.
+	有毒。
+Very filling.
+	非常管饱。
+Food.
+	食物。
+A little food.
+	少量食物。
+Medicine.
+	药物。
+Eases {1}.
+	缓解：{1}。
+Eases {1} and {2}.
+	缓解：{1}、{2}。
 Poisonous
 	有毒
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	这只生物已经死亡。
 Overall health
 	总体健康
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	最弱器官的健康度，该器官一旦衰竭最可能致死。\n全部{1}个器官平均{2}%，其中{3}个低于75%。
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	健康。最弱的器官{1}为{2}%。
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	受最弱器官{1}拖累：它是衰老时钟，所有生物的都随年龄磨损。无需治疗。
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	全部{1}个器官的平均值（其中{2}个低于75%），减去目前的不适：\n每种疾病最多扣15%（抗体越多扣得越少），每种已满的需求扣10%。\n交配欲不计算在内。
+Organs: {1#}% on average.
+	器官：平均{1}%。
+Illness takes off {1#}%.
+	疾病扣去{1}%。
+Drive {1}
+	需求{1}
+Needs at the full (taking off {1#}%): {2}.
+	已满的需求扣去{1}%：{2}。
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	最弱的器官{1}正在衰竭，为{2}%；一旦彻底失效，它就会死亡。让它吃饱、保持平静，器官才能恢复，最多到{3}%（帮助：疾病与药物，器官）。
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	最弱的器官{1}为{2}%：它是衰老时钟，所有生物的都随年龄磨损。无需治疗。
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	年老磨损：最弱的器官{1}为{2}%。所有器官都随年龄磨损；这不是病，无需治疗。
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	受最弱器官{1}拖累，该器官正在衰竭。让它吃饱、保持平静，器官才能恢复（帮助：疾病与药物，器官）。
-Held back by their weakest organ, {1}.
-	受最弱器官{1}拖累。
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	最弱的器官{1}为{2}%，而且损伤是永久的，不会再长回来。它可以带着这种损伤生活，但器官一旦彻底失效，它就会死亡，所以要让它吃饱、保持健康。
+Their weakest organ, {1}, is at {2#}%.
+	最弱的器官{1}为{2}%。
 Inherited trouble
 	遗传问题
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	最弱的器官
 All {1#} organs in the Science Kit
 	科学套件中的全部{1}个器官
-Drive {1}
-	需求{1}
 Dryness
 	干燥度
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	它照你说的做了。
 You told them "{1=}" {2} ago. {3}
 	{2}前你对它说了“{1}”。{3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	它以为“{1}”的意思是“{2}”。在它看着正确的东西时说这个词，它就会学会。
 you told them to
 	你让它这么做的
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1}前：满足度{2}%，最主要的是{3}（{4}%）\n（曲线：满足程度；下方颜色：当时最强的需求）
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1}前：满足度{2}%\n（曲线：满足程度；下方颜色：当时最强的需求）
+Forget
+	让它忘记
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	这只生物会立刻忘记这个名字，但听到别的生物说起时，可能会重新学会。\n如果是自造的词，而它已经知道游戏里称呼那样东西的词，就不会再学了。
 Learning to talk
 	学说话
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	清醒或睡着
 Awake, asleep, or unconscious
 	清醒、睡着或昏迷
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	受最弱器官拖累：该器官衰竭最可能致死。健康套件会说明是哪个器官。
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	所有器官的平均值，减去目前的不适：每种疾病，以及每种已满的需求（交配欲除外）。健康套件会列出算式和最弱的器官。
 Ailment
 	病症
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	代数
 Generations back to the first creatures (0: no parents)
 	距始祖的代数（0：无父母）
-Parents
-	父母
 Their mother and father
 	它的母亲和父亲
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	永久删除这张照片？
 Delete it
 	删除
-Keep it
-	保留
 Egg laid
 	产蛋
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	姐妹
 Brother
 	兄弟
-Sibling
-	手足
 Half-sister
 	半亲姐妹
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	生平
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	远亲
 fears us
 	怕我们
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	重置视图
 {1} and the hand (close kin)
 	{1}与手（近亲）
+{1} and the hand (distant kin)
+	{1}与手（远亲）
 {1} and the hand
 	{1}与手
 {1} and {2} (close kin)
 	{1}与{2}（近亲）
+{1} and {2} (distant kin)
+	{1}与{2}（远亲）
 has not met it
 	还没见过它
 has not met them
 	还没见过它们
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}：近期{2}，熟悉{3}%，恐惧{4}%
+friends since childhood
+	自幼就是朋友
+childhood friendship {1#}%
+	童年友谊{1}%
 Imprinted on it as a baby: this never fades.
 	宝宝时对它产生了印随：永不消退。
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	词语
 What to do
 	动作
-Things
-	事物
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,12 @@ Foot, your left
 	脚，你的左侧
 Foot, your right
 	脚，你的右侧
+
+@ Bag of Holding
+Space
+	空间
+Things
+	物品
 
 @ Breed Builder
 Step by Step

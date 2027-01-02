@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	追加要素
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	遺伝子をコピーできませんでした。
+It needs the add-on "{1}", which isn't here any more.
+	アドオン「{1}」が必要ですが、もうここにはありません。
+It couldn't be taken out.
+	取り出せませんでした。
+Give the pocket a name first.
+	先にポケットに名前を付けてください。
+There is a pocket of that name already.
+	その名前のポケットはもうあります。
+There is nothing in the hand to put in.
+	手には、入れる物がありません。
+Creatures can't go in the bag.
+	生き物はバッグに入れられません。
+Lifts, doors, and vehicles can't go in the bag.
+	エレベーター、扉、乗り物はバッグに入れられません。
+Scenery and fixed machines can't go in the bag.
+	景色や固定された機械はバッグに入れられません。
+That can't go in the bag.
+	それはバッグに入れられません。
+The hand is already holding something.
+	手はもう何かを持っています。
+Nobody knows who its parents are.
+	親が誰なのか、誰も知りません。
+There is nothing in the bag to pack.
+	バッグには、まとめる物がありません。
+It couldn't be sent there.
+	そこへは送れませんでした。
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	大胆：胸を張り、しっぽを上げる
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	気分はいかが？
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	生き物に気持ちを尋ねると（「sleepy?」（眠い？））、どれくらい強く感じているか答える。
+Tell Me Why
+	ねえ、どうして？
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	なぜそう感じるのかを生き物に尋ねると（「why sad?」（どうして悲しいの？））、ちゃんと理由を知っている。
+Shall We Dance?
+	踊りませんか？
+A creature dances.
+	生き物が踊る。
+By Request
+	リクエストにお応えして
+Say "dance" to a creature, and they do.
+	生き物に「dance」（踊る）と言うと、踊ってくれる。
+Strike Up the Band
+	ミュージック、スタート！
+A creature dances to music you play.
+	あなたが演奏する音楽に合わせて、生き物が踊る。
+May I Have This Dance?
+	一曲お相手願えますか？
+Two creatures share a slow dance, hand in hand.
+	2匹の生き物が手をつなぎ、一緒にスローダンスを踊る。
+Form an Orderly Queue
+	一列に並んでください
+Five creatures or more in one conga.
+	1つのコンガに5匹以上の生き物が並ぶ。
+Full Dance Floor
+	ダンスフロアは満員
+Five creatures or more dance together.
+	5匹以上の生き物が一緒に踊る。
+Not Afraid of Getting Wet
+	ぬれたって平気
+A creature does the rain dance.
+	生き物が雨のダンスを踊る。
+Dance It Off
+	踊って水に流そう
+Two who had fallen out dance together until they no longer mind each other.
+	仲たがいしていた2匹が一緒に踊り、やがてお互いが気にならなくなる。
+Stomping Ground
+	どすどす仕込み
+A norn does the grendels' stomp.
+	ノルンがグレンデルのどすどすダンスを踊る。
+Family Footwork
+	親ゆずりのステップ
+A creature picks up the favourite dance of their mother or father.
+	生き物が、母親か父親の好きなダンスを覚える。
+Fleet of Foot
+	軽やかな足取り
+A creature becomes a wonderful dancer, by dancing.
+	生き物が、踊りを重ねてダンスの名手になる。
+Wake-Up Call
+	目覚ましコール
+Loud music wakes a creature who was fast asleep.
+	ぐっすり眠っていた生き物が、大きな音楽で目を覚ます。
 Sound Advice
 	ためになる助言
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	全キット制覇
 Open every kit at least once.
 	すべてのキットを1回以上開く。
+Bigger on the Inside
+	見た目より広いんです
+Have twenty things in the Bag of Holding at once.
+	バッグ・オブ・ホールディングに同時に20個の物を入れる。
+A Place for Everything
+	あるべき物をあるべき場所に
+Have things in three pockets of the Bag of Holding.
+	バッグ・オブ・ホールディングの3つのポケットに物を入れる。
+Common Threads
+	つながる糸
+In the Bag of Holding's Space view, click a thing with five others like it.
+	バッグ・オブ・ホールディングの「空間」表示で、似た物がほかに5個ある物をクリックする。
+Seeing Double
+	二つに見える？
+Copy an egg in the Bag of Holding.
+	バッグ・オブ・ホールディングで卵をコピーする。
+Forwarding Address
+	転送先はこちら
+Send something to another world from the Bag of Holding.
+	バッグ・オブ・ホールディングから別のワールドへ何かを送る。
 The Lab Wakes
 	研究室の目覚め
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	勢ぞろい
 All three kinds of grendel alive at once.
 	3種類のグレンデルが同時に生きている。
+Thick as Thieves
+	いつも一緒
+Two children play, eat, or dance together so often that they become childhood friends.
+	2匹の子どもが、何度も一緒に遊んだり食べたり踊ったりして、幼なじみになる。
+We Go Way Back
+	長いつきあい
+Two childhood friends grow old, and are friends still.
+	幼なじみの2匹が年をとっても、まだ友だちでいる。
+Childhood Sweethearts
+	幼なじみの恋
+Two childhood friends have a baby together.
+	幼なじみの2匹の間に赤ちゃんができる。
 Unlikely Friends
 	意外な友情
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	音
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	このワールドでは、親がわかりません。
+The genes of one of its parents are gone.
+	片方の親の遺伝子が残っていません。
 only in Creatures 2
 	Creatures 2のみ
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	=
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	生きた生き物がいない
+hand in hand
+	手をつないだ
+danced when I was cross
+	不機嫌なときに踊られた
+danced with my mate
+	私のパートナーと踊った
+danced with somebody else
+	ほかの相手と踊った
+a fall
+	落下
+the rain
+	雨
+switched off
+	オフになった
+Favourite dance: the bop.
+	好きなダンス：バップ。
+Favourite dance: the high kicks.
+	好きなダンス：ハイキック。
+Favourite dance: the twirl.
+	好きなダンス：くるくるダンス。
+Favourite dance: the stomp.
+	好きなダンス：どすどすダンス。
+Favourite dance: the clockwork.
+	好きなダンス：からくりダンス。
+A wonderful dancer.
+	ダンスの名手です。
+Dances it well.
+	上手に踊ります。
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	防げたかもしれない{1}にかかった。
@@ -2495,8 +2645,6 @@ a thing
 	何か
 your hand
 	あなたの手
-a fall
-	落下
 a walk
 	散歩
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	この先は危険
 hurt or afraid
 	痛いか、こわがっている
-switched off
-	オフになった
 hands joined with its mate (after the kiss), out of reach
 	パートナーと手をつないでいる（キスのあと）、届かない
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	もう不思議な血は流れていない
 happens once; nothing to undo
 	一度きりの出来事で、元に戻すものはない
-no living creature
-	生きた生き物がいない
 felt only the jolt
 	衝撃を感じただけ
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	ほかの種族にも打ち解ける
 Slowly takes to creatures of other kinds that leave them in peace.
 	そっとしておいてくれるほかの種族の生き物を、少しずつ好きになります。
+Likes to dance
+	ダンス好き
+Likes to dance.
+	踊るのが好きです。
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	欲求
+ate with me
+	一緒に食べた
+played with me
+	一緒に遊んだ
 warmed up with me
 	寄り添ってくれた
 was shut in with me
@@ -4283,6 +4435,8 @@ patted me
 	なでてくれた
 slapped me
 	たたかれた
+woke me with a noise
+	音で起こされた
 said no
 	だめと言われた
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	次の欲求を和らげる物を持ってきてくれた：
 eased my
 	次の欲求を和らげてくれた：
+childhood friend
+	幼なじみ
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	キャンセル
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	小さいタイル
+Space
+	スペース
+My own order
+	自分の順番
+Name
+	名前
+Most of
+	多い順
+Nothing
+	なし
+Pocket
+	ポケット
+Kind
+	種類
+Add-on
+	アドオン
+Anything
+	すべて
+What it does
+	働き
+Parents
+	親
+Its parents aren't known here.
+	ここでは親がわかりません。
+The only parent is {1}.
+	親は{1}だけです。
+The parents are {1} and {2}.
+	親は{1}と{2}です。
+Same parents
+	同じ親
+The same
+	同じ物
+Bug
+	虫
+Also a bug
+	これも虫
+Critter
+	動物
+Also a critter
+	これも動物
+Dispenser
+	自販機
+Also a dispenser
+	これも自販機
+Drink
+	飲み物
+Also a drink
+	これも飲み物
+Egg
+	卵
+Also an egg
+	これも卵
+Also food
+	これも食べ物
+Fruit
+	果物
+Also a fruit
+	これも果物
+Harmful bug
+	有害な虫
+Also a harmful bug
+	これも有害な虫
+Harmful critter
+	有害な動物
+Also a harmful critter
+	これも有害な動物
+Harmful plant
+	有害な植物
+Also a harmful plant
+	これも有害な植物
+Implement
+	道具
+Also an implement
+	これも道具
+Machine
+	機械
+Also a machine
+	これも機械
+Also medicine
+	これも薬
+Plant
+	植物
+Also a plant
+	これも植物
+Seed
+	種
+Also a seed
+	これも種
+Toy
+	おもちゃ
+Also a toy
+	これもおもちゃ
+The same kind
+	同じ種類
+Also poisonous
+	これも有毒
+Also eases {1}
+	これも和らげる：{1}
+Alike by:
+	似ている点：
+Group by:
+	グループ分け：
+Search the bag...
+	バッグの中を検索...
+One thing poured out.
+	1個ばらまきました。
+{1} things poured out.
+	{1}個ばらまきました。
+Here, in the middle of the view
+	ここ（画面の中央）
+At a place of yours
+	お気に入りの場所
+Sent. It will be in the bag in {1} when you next open that world.
+	送りました。次に{1}を開くと、そのワールドのバッグに入っています。
+You have no other world yet.
+	ほかのワールドはまだありません。
+Take out
+	取り出す
+Pour it out
+	ばらまく
+Send it to a world
+	ワールドへ送る
+Pack it as a set
+	セットにまとめる
+Packed: see the Sets page. What is in the bag stays there.
+	まとめました。「セット」ページにあります。バッグの中の物はそのまま残ります。
+Rename
+	名前を変更
+Rename it
+	変更
+Move up
+	上へ
+Move down
+	下へ
+Remove the pocket
+	ポケットを取り除く
+What is in it stays, loose in the bag
+	中の物は、ポケットの外に出てバッグに残ります
+Something came from another world.
+	別のワールドから1個届きました。
+{1} things came from another world.
+	別のワールドから{1}個届きました。
+Click in the bag to put in what the hand holds.
+	バッグの中をクリックすると、手に持っている物を入れます。
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	バッグは空です。オブジェクトか卵を手で拾い、ここをクリックすると入れられます。バッグの中では、何も腐ったり育ったりしません。
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	物は好きな位置へドラッグできます。クリックすると、似ている物がわかります。ダブルクリックするか、ウィンドウの外へドラッグすると取り出します。
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	物をダブルクリックすると手に取り出し、ドラッグするとバッグの中の好きな位置へ動かせます。この中では、何も腐ったり育ったりしません。
+Gather these
+	似た物を集める
+Put them back
+	元に戻す
+Bring the things like the chosen one round it
+	選んだ物に似た物を、そのまわりに集めます
+Back to where they were
+	元の位置に戻します
+Show everything
+	すべて表示
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	バッグの中身がすべて見えるようにします。空間をドラッグすると見回せます。マウスホイールでズームします。
+Loose in the bag
+	ポケットの外
+Creatures 2 and Zeetures
+	Creatures 2とZeetures
+Empty. Drag things onto its name.
+	空です。このポケットの名前の上へ物をドラッグしてください。
+Nothing in the bag is like that.
+	バッグに、そのような物はありません。
+{1} is in the bag.
+	{1}をバッグに入れました。
+Twin
+	双子
+Duplicate
+	複製
+A twin's egg: the same genes, but a creature of their own.
+	双子の卵です。遺伝子は同じでも、別の生き物になります。
+Another egg with the same genes: an identical twin, with their own name and life
+	同じ遺伝子を持つ卵をもう1個作ります。一卵性の双子ですが、名前も一生もそれぞれのものです
+Another just like it
+	まったく同じ物をもう1個作ります
+Sibling
+	きょうだい
+A brother's or sister's egg, from the same parents.
+	同じ親から生まれた、きょうだいの卵です。
+Another egg of the same parents, with their genes mixed afresh
+	同じ親の卵をもう1個作ります。遺伝子は新しく混ぜ合わせます
+Put in a pocket...
+	ポケットに入れる...
+New pocket...
+	新しいポケット...
+Throw away
+	捨てる
+A new pocket
+	新しいポケット
+What is the pocket called?
+	ポケットの名前は？
+Make it
+	作る
+Throw one of these away for good?
+	このうち1個を捨てますか？元には戻せません。
+Throw it away for good?
+	これを捨てますか？元には戻せません。
+Throw it away
+	捨てる
+Keep it
+	残す
+Pour out these...
+	これらをばらまく...
+Pour out all...
+	すべてばらまく...
+Send these to a world...
+	これらをワールドへ送る...
+Send all to a world...
+	すべてワールドへ送る...
+Pack these as a set...
+	これらをセットにまとめる...
+Pack all as a set...
+	すべてセットにまとめる...
+What is the set called?
+	セットの名前は？
+Pack
+	まとめる
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	セットはまだありません。「もの」ページで、ピクニック、保育室、音楽コーナーなどの物をセットにまとめましょう。セットは何度でも丸ごと取り出せます。
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	セットを取り出すと、中の物のコピーが1個ずつバッグに入ります。セットはそのまま残ります。
+Put a copy in the bag
+	コピーをバッグに入れる
+It's in the bag.
+	バッグに入れました。
+Forget this set
+	このセットを削除
+Forget this set for good?
+	このセットを削除しますか？元には戻せません。
+Forget it
+	削除
+Things
+	もの
+Sets
+	セット
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	新しい品種
 their name (Sapphire Norns)
 	品種の名前（サファイアノルン）
-Make it
-	作る
 Open
 	開く
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	ルール
 Colour
 	色
-Egg
-	卵
 Voice
 	声
 Description
@@ -6001,8 +6399,6 @@ Close
 	閉じる
 About the breed
 	品種について
-Name
-	名前
 Made by
 	作者
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	化学物質4
 Amount 4
 	量4
-Kind
-	種類
 Part
 	部位
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	遺伝子{1}個、{2}個表示
 No.
 	なし。
-What it does
-	働き
 In
 	中
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	新しい品種のフォルダーを作れませんでした。
 Advanced
 	上級
-Duplicate
-	複製
 Delete...
 	削除...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	実績キット
 Achievements
 	実績
+Bag of Holding
+	バッグ・オブ・ホールディング
+Bag
+	バッグ
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	ステータスバーに通知する出来事を選びます。\nどちらにしても、生涯の記録にはすべて残ります。
 Births
@@ -9283,12 +9677,12 @@ Health:
 	健康：
 Health: choose a creature to see how they are
 	健康：生き物を選ぶと状態が分かります
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	{1}の健康：いちばん弱い臓器は{2}%（全臓器の平均{3}%）\n気絶中
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	{1}の健康：いちばん弱い臓器は{2}%（全臓器の平均{3}%）\n臓器の働きが弱っています
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	{1}の健康：いちばん弱い臓器は{2}%（全臓器の平均{3}%）
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	{1}の健康：{2}%（いちばん弱い臓器は{3}%）\n気絶中
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	{1}の健康：{2}%（いちばん弱い臓器は{3}%）\n臓器の働きが弱っています
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	{1}の健康：{2}%（いちばん弱い臓器は{3}%）
 {1}'s heartbeat: faint, about {2#} a minute
 	{1}の心拍：弱い、毎分約{2}回
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	年代記キット：ワールドの歴史と統計
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	生態キット：ワールドの区画（光、暖かさ、空気、土）、区画の観察、個体調査
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	バッグ・オブ・ホールディング：オブジェクトや卵をどこへでも持ち運び、コピーし、ほかのワールドへ送れます。\n右クリックすると、手に持っている物を入れます。
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	品種工房：自分の品種（絵、ゲノム、卵）を作ります
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	ゲームの速さ：ワールドが進む速さです（1xがふつう、最大10x）。
 The world is busy and is running at about {1#}x.
 	ワールドの処理が多く、約{1}xで動いています。
-Space
-	スペース
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	生き物が手をつなぐ
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	オンにすると、どこかへ向かう生き物が、ほかの生き物の手を引いて一緒に連れていくことがあります。親は子を、友だちやパートナーは互いを。\nこのワールドの設定です。「ヘルプ > 関係」をご覧ください。
+Creatures dance
+	生き物が踊る
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	オンにすると、生き物が踊ります。音楽に合わせて、ほかの生き物と一緒に、いい知らせに、雨の中で、または「dance」（踊る）と言われたときに。\nこのワールドの設定です。「ヘルプ > ダンス」をご覧ください。
 Creatures have quirks
 	生き物にくせがある
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	言葉を忘れることがある
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	しばらく聞かない言葉は、間をあけてもう一度聞くか、眠って定着しないかぎり薄れます。\n定着した言葉は一生忘れず、忘れた言葉もすぐに思い出します。\nオフにすると何も薄れません。「ヘルプ > 言葉を覚える」をご覧ください。
+Creatures make up words of their own
+	生き物が独自の言葉を作る
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	思春期以上の生き物は、呼び名を知らない物に独自の言葉を作ることがあり、ほかの生き物もそれを覚えます。\n正しい言葉を教えると、作られた言葉は薄れていきます。\nオフにすると新しい言葉は作らず、すでに作った言葉も口にしません。\nあなたが教えた名前は、いつまでも残ります。
 Names for new creatures
 	新しい生き物の名前
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	すべての言葉を一度に覚えた（知識の石）。
 Became friends with {1}.
 	{1}と友だちになった。
+Became childhood friends with {1}.
+	{1}と幼なじみになった。
 Came to dislike {1}.
 	{1}を嫌いになった。
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	欲求（軽減または増加）
 body chemistry
 	体の化学反応
-Harmful plant
-	有害な植物
-Harmful bug
-	有害な虫
-Harmful critter
-	有害な動物
-Dispenser
-	自販機
 Media box
 	メディアボックス
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	今、生き物{2}匹中{1}匹の助けになります。
 {1} more
 	ほか{1}
+Object
+	オブジェクト
+Poisonous.
+	有毒です。
+Very filling.
+	とてもおなかにたまります。
+Food.
+	食べ物です。
+A little food.
+	少しだけおなかの足しになります。
+Medicine.
+	薬です。
+Eases {1}.
+	和らげるもの：{1}。
+Eases {1} and {2}.
+	和らげるもの：{1}、{2}。
 Poisonous
 	有毒
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	この生き物は死にました。
 Overall health
 	総合的な健康
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	いちばん弱い臓器の健康状態です。故障すると命を奪う可能性が最も高い臓器です。\n全{1}臓器：平均{2}%、75%未満が{3}個。
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	健康です。いちばん弱い臓器の{1}は{2}%です。
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	いちばん弱い臓器の{1}が足を引っ張っています。これは年齢とともに衰える老化時計で、治療の必要はありません。
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	{1}個の臓器すべての平均（うち75%未満は{2}個）から、今の不調を引いた値です：\n病気1つにつき最大15%（抗体が多いほど少ない）、最大になった欲求1つにつき10%。\n繁殖欲は数えません。
+Organs: {1#}% on average.
+	臓器：平均{1}%。
+Illness takes off {1#}%.
+	病気で-{1}%。
+Drive {1}
+	欲求{1}
+Needs at the full (taking off {1#}%): {2}.
+	最大になった欲求で-{1}%：{2}。
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	いちばん弱い臓器の{1}が弱っていて、{2}%です。働かなくなると死んでしまいます。食べさせて落ち着かせると、最大{3}%まで回復できます（ヘルプ：病気と薬、臓器）。
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	いちばん弱い臓器の{1}は{2}%です。これは、どの生き物でも年齢とともに衰える老化時計です。治療の必要はありません。
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	年齢による衰え：いちばん弱い臓器の{1}は{2}%です。どの臓器も年で衰えます。病気ではないので治療は不要です。
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	いちばん弱い臓器の{1}が弱っています。食べさせて落ち着かせると、臓器が回復できます（ヘルプ：病気と薬、臓器）。
-Held back by their weakest organ, {1}.
-	いちばん弱い臓器の{1}が足を引っ張っています。
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	いちばん弱い臓器の{1}は{2}%で、この傷は一生残り、元には戻りません。このままでも生きられますが、働かなくなると死んでしまうので、よく食べさせ、健康に過ごさせましょう。
+Their weakest organ, {1}, is at {2#}%.
+	いちばん弱い臓器の{1}は{2}%です。
 Inherited trouble
 	遺伝の問題
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	弱い臓器
 All {1#} organs in the Science Kit
 	科学キットの全{1}臓器
-Drive {1}
-	欲求{1}
 Dryness
 	乾き
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	言われたとおりにしました。
 You told them "{1=}" {2} ago. {3}
 	{2}前に「{1}」と言いました。{3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	「{1}」を「{2}」という意味だと思っています。正しいものを見ているときに言えば、覚えます。
 you told them to
 	あなたにそう言われたから
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1}前：満足度{2}%、特に{3}（{4}%）\n（線：満足度の推移、下の色：そのときの一番強い欲求）
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1}前：満足度{2}%\n（線：満足度の推移、下の色：そのときの一番強い欲求）
+Forget
+	忘れさせる
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	生き物はこの名前をすぐに忘れます。ほかの生き物が言うのを聞いて、また覚えることもあります。\nただし、作られた言葉の場合、その物を指すゲームの言葉を知っていれば、もう覚えません。
 Learning to talk
 	言葉を覚える
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	起きているか眠っている
 Awake, asleep, or unconscious
 	起きている、眠っている、気絶
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	いちばん弱い臓器（故障すると命を奪う可能性が最も高い）。どの臓器かは健康キットでわかります。
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	すべての臓器の平均から、今の不調（それぞれの病気と、最大になったそれぞれの欲求。繁殖欲は除く）を引いた値です。計算の内訳といちばん弱い臓器は、健康キットでわかります。
 Ailment
 	不調
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	世代
 Generations back to the first creatures (0: no parents)
 	最初の生き物からの世代数（0：親なし）
-Parents
-	親
 Their mother and father
 	母親と父親
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	この写真を完全に削除しますか？
 Delete it
 	削除する
-Keep it
-	残す
 Egg laid
 	産卵
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	姉妹
 Brother
 	兄弟
-Sibling
-	きょうだい
 Half-sister
 	片親違いの姉妹
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	生涯の歩み
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	遠い親族
 fears us
 	こわがられている
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	表示をリセット
 {1} and the hand (close kin)
 	{1}と手（近親）
+{1} and the hand (distant kin)
+	{1}と手（遠い親族）
 {1} and the hand
 	{1}と手
 {1} and {2} (close kin)
 	{1}と{2}（近親）
+{1} and {2} (distant kin)
+	{1}と{2}（遠い親族）
 has not met it
 	まだ会っていない
 has not met them
 	まだ会っていない
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}：最近{2}、親しさ{3}%、恐怖{4}%
+friends since childhood
+	子どものころからの友だち
+childhood friendship {1#}%
+	幼なじみ度{1}%
 Imprinted on it as a baby: this never fades.
 	赤ちゃんのときに刷り込まれました。これは消えません。
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	言葉
 What to do
 	行動
-Things
-	もの
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	足、向かって左
 Foot, your right
 	足、向かって右
+
+@ Bag of Holding
+Space
+	空間
 
 @ Breed Builder
 Step by Step

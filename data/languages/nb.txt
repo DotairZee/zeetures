@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Tillegg
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Genene kunne ikke kopieres.
+It needs the add-on "{1}", which isn't here any more.
+	Det trenger utvidelsen «{1}», som ikke finnes her lenger.
+It couldn't be taken out.
+	Det kunne ikke tas ut.
+Give the pocket a name first.
+	Gi lommen et navn først.
+There is a pocket of that name already.
+	Det finnes allerede en lomme med det navnet.
+There is nothing in the hand to put in.
+	Hånden har ingenting å legge i.
+Creatures can't go in the bag.
+	Vesener kan ikke legges i sekken.
+Lifts, doors, and vehicles can't go in the bag.
+	Heiser, dører og fartøy kan ikke legges i sekken.
+Scenery and fixed machines can't go in the bag.
+	Kulisser og faste maskiner kan ikke legges i sekken.
+That can't go in the bag.
+	Det kan ikke legges i sekken.
+The hand is already holding something.
+	Hånden holder allerede noe.
+Nobody knows who its parents are.
+	Ingen vet hvem foreldrene er.
+There is nothing in the bag to pack.
+	Det er ingenting i sekken å pakke.
+It couldn't be sent there.
+	Det kunne ikke sendes dit.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	dristig: brystet frem, halen høyt
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Hvordan har du det?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Spør et vesen om en følelse («sleepy?», søvnig?), så forteller det hvor sterkt det føler den.
+Tell Me Why
+	Si meg hvorfor
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Spør et vesen hvorfor det føler som det gjør («why sad?», hvorfor trist?), og det vet grunnen.
+Shall We Dance?
+	Skal vi danse?
+A creature dances.
+	Et vesen danser.
+By Request
+	På oppfordring
+Say "dance" to a creature, and they do.
+	Si «dance» (dans) til et vesen, og det gjør det.
+Strike Up the Band
+	Spill opp til dans
+A creature dances to music you play.
+	Et vesen danser til musikk du spiller.
+May I Have This Dance?
+	Kan jeg få denne dansen?
+Two creatures share a slow dance, hand in hand.
+	To vesener danser en langsom dans sammen, hånd i hånd.
+Form an Orderly Queue
+	Still dere pent i kø
+Five creatures or more in one conga.
+	Fem eller flere vesener i samme conga.
+Full Dance Floor
+	Fullt dansegulv
+Five creatures or more dance together.
+	Fem eller flere vesener danser sammen.
+Not Afraid of Getting Wet
+	Ikke laget av sukker
+A creature does the rain dance.
+	Et vesen danser regndansen.
+Dance It Off
+	Glemt og tilgitt
+Two who had fallen out dance together until they no longer mind each other.
+	To som var blitt uvenner, danser sammen til de ikke lenger har noe imot hverandre.
+Stomping Ground
+	Trampeklapp
+A norn does the grendels' stomp.
+	En norn danser trampedansen til grendlene.
+Family Footwork
+	Det ligger til familien
+A creature picks up the favourite dance of their mother or father.
+	Et vesen tar etter favorittdansen til moren eller faren sin.
+Fleet of Foot
+	Lett på foten
+A creature becomes a wonderful dancer, by dancing.
+	Et vesen danser seg til å bli en fantastisk danser.
+Wake-Up Call
+	Opp og hopp
+Loud music wakes a creature who was fast asleep.
+	Høy musikk vekker et vesen som sov tungt.
 Sound Advice
 	Gode råd
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Alle kitene
 Open every kit at least once.
 	Åpne hvert kit minst én gang.
+Bigger on the Inside
+	Større på innsiden
+Have twenty things in the Bag of Holding at once.
+	Ha tjue ting i den bunnløse sekken på én gang.
+A Place for Everything
+	Orden i sakene
+Have things in three pockets of the Bag of Holding.
+	Ha ting i tre av lommene i den bunnløse sekken.
+Common Threads
+	En rød tråd
+In the Bag of Holding's Space view, click a thing with five others like it.
+	Klikk på en ting som fem andre ligner på, i visningen «Åpent rom» i den bunnløse sekken.
+Seeing Double
+	Ser dobbelt
+Copy an egg in the Bag of Holding.
+	Kopier et egg i den bunnløse sekken.
+Forwarding Address
+	Ny adresse
+Send something to another world from the Bag of Holding.
+	Send noe til en annen verden fra den bunnløse sekken.
 The Lab Wakes
 	Laben våkner
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	Hele settet
 All three kinds of grendel alive at once.
 	Alle tre slags grendler i live samtidig.
+Thick as Thieves
+	Som erteris
+Two children play, eat, or dance together so often that they become childhood friends.
+	To barn leker, spiser eller danser sammen så ofte at de blir barndomsvenner.
+We Go Way Back
+	Gamle kjenninger
+Two childhood friends grow old, and are friends still.
+	To barndomsvenner blir gamle og er venner fortsatt.
+Childhood Sweethearts
+	Barndomskjærester
+Two childhood friends have a baby together.
+	To barndomsvenner får en baby sammen.
 Unlikely Friends
 	Umake venner
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Lyder
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Foreldrene er ikke kjent i denne verdenen.
+The genes of one of its parents are gone.
+	Genene til en av foreldrene er borte.
 only in Creatures 2
 	bare i Creatures 2
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	så slå {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	ikke noe levende vesen
+hand in hand
+	hånd i hånd
+danced when I was cross
+	danset da jeg var sur
+danced with my mate
+	danset med maken min
+danced with somebody else
+	danset med en annen
+a fall
+	et fall
+the rain
+	regnet
+switched off
+	slått av
+Favourite dance: the bop.
+	Favorittdans: boppen.
+Favourite dance: the high kicks.
+	Favorittdans: de høye sparkene.
+Favourite dance: the twirl.
+	Favorittdans: piruetten.
+Favourite dance: the stomp.
+	Favorittdans: trampedansen.
+Favourite dance: the clockwork.
+	Favorittdans: urverksdansen.
+A wonderful dancer.
+	En fantastisk danser.
+Dances it well.
+	Danser den godt.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	vesenet fikk {1}, som det kanskje kunne ha motstått.
@@ -2495,8 +2645,6 @@ a thing
 	en ting
 your hand
 	hånden din
-a fall
-	et fall
 a walk
 	en tur
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	fare forut
 hurt or afraid
 	skadet eller redd
-switched off
-	slått av
 hands joined with its mate (after the kiss), out of reach
 	hånd i hånd med maken (etter kysset), utenfor rekkevidde
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	har ikke lenger merkelig blod
 happens once; nothing to undo
 	skjer en gang; ingenting å angre
-no living creature
-	ikke noe levende vesen
 felt only the jolt
 	kjente bare rykket
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Åpen for andre arter
 Slowly takes to creatures of other kinds that leave them in peace.
 	Får langsomt sansen for vesener av andre arter som lar den være i fred.
+Likes to dance
+	Liker å danse
+Likes to dance.
+	Liker å danse.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,8 +4417,12 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	et behov
+ate with me
+	spiste sammen med meg
+played with me
+	lekte med meg
 warmed up with me
-	ble varmere mot meg
+	varmet seg sammen med meg
 was shut in with me
 	var innestengt med meg
 hurt me
@@ -4283,6 +4435,8 @@ patted me
 	klappet meg
 slapped me
 	dasket til meg
+woke me with a noise
+	vekket meg med bråk
 said no
 	sa nei
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	kom med noe til meg mot
 eased my
 	hjalp meg mot
+childhood friend
+	barndomsvenn
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	Avbryt
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Små fliser
+Space
+	Mellomrom
+My own order
+	Min egen rekkefølge
+Name
+	Navn
+Most of
+	Flest først
+Nothing
+	Ingenting
+Pocket
+	Lomme
+Kind
+	Type
+Add-on
+	Utvidelse
+Anything
+	Alt
+What it does
+	Hva det gjør
+Parents
+	Foreldre
+Its parents aren't known here.
+	Foreldrene er ikke kjent her.
+The only parent is {1}.
+	Den eneste forelderen er {1}.
+The parents are {1} and {2}.
+	Foreldrene er {1} og {2}.
+Same parents
+	Samme foreldre
+The same
+	Det samme
+Bug
+	Insekt
+Also a bug
+	Også et insekt
+Critter
+	Smådyr
+Also a critter
+	Også et smådyr
+Dispenser
+	Automat
+Also a dispenser
+	Også en automat
+Drink
+	Drikke
+Also a drink
+	Også drikke
+Egg
+	Egg
+Also an egg
+	Også et egg
+Also food
+	Også mat
+Fruit
+	Frukt
+Also a fruit
+	Også en frukt
+Harmful bug
+	Skadelig insekt
+Also a harmful bug
+	Også et skadelig insekt
+Harmful critter
+	Skadelig smådyr
+Also a harmful critter
+	Også et skadelig smådyr
+Harmful plant
+	Skadelig plante
+Also a harmful plant
+	Også en skadelig plante
+Implement
+	Redskap
+Also an implement
+	Også et redskap
+Machine
+	Maskin
+Also a machine
+	Også en maskin
+Also medicine
+	Også medisin
+Plant
+	Plante
+Also a plant
+	Også en plante
+Seed
+	Frø
+Also a seed
+	Også et frø
+Toy
+	Leke
+Also a toy
+	Også en leke
+The same kind
+	Samme type
+Also poisonous
+	Også giftig
+Also eases {1}
+	Demper også {1}
+Alike by:
+	Likhet:
+Group by:
+	Grupper etter:
+Search the bag...
+	Søk i sekken...
+One thing poured out.
+	Én ting tømt ut.
+{1} things poured out.
+	{1} ting tømt ut.
+Here, in the middle of the view
+	Her, midt i visningen
+At a place of yours
+	På et av favorittstedene dine
+Sent. It will be in the bag in {1} when you next open that world.
+	Sendt. Det ligger i sekken i {1} neste gang du åpner den verdenen.
+You have no other world yet.
+	Du har ingen annen verden ennå.
+Take out
+	Ta ut
+Pour it out
+	Tøm det ut
+Send it to a world
+	Send det til en verden
+Pack it as a set
+	Pakk det som et sett
+Packed: see the Sets page. What is in the bag stays there.
+	Pakket: se siden Sett. Det som er i sekken, blir der.
+Rename
+	Gi nytt navn
+Rename it
+	Gi den nytt navn
+Move up
+	Flytt opp
+Move down
+	Flytt ned
+Remove the pocket
+	Fjern lommen
+What is in it stays, loose in the bag
+	Innholdet blir værende, løst i sekken
+Something came from another world.
+	Det kom noe fra en annen verden.
+{1} things came from another world.
+	Det kom {1} ting fra en annen verden.
+Click in the bag to put in what the hand holds.
+	Klikk i sekken for å legge i det hånden holder.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	Ingenting i sekken. Plukk opp et objekt eller et egg med hånden, og klikk her inne for å legge det i. Ingenting råtner eller vokser i sekken.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Dra tingene dit du vil ha dem. Klikk på en for å se hva som ligner på den. Dobbeltklikk på den, eller dra den ut av vinduet, for å ta den ut.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Dobbeltklikk på en ting for å ta den ut i hånden, eller dra den dit du vil ha den i sekken. Ingenting råtner eller vokser her inne.
+Gather these
+	Samle disse
+Put them back
+	Legg dem tilbake
+Bring the things like the chosen one round it
+	Samle tingene som ligner på den valgte, rundt den
+Back to where they were
+	Tilbake dit de lå
+Show everything
+	Vis alt
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Få hele sekken med i visningen. Dra i rommet for å se deg om i det; musehjulet zoomer.
+Loose in the bag
+	Løst i sekken
+Creatures 2 and Zeetures
+	Creatures 2 og Zeetures
+Empty. Drag things onto its name.
+	Tom. Dra ting til navnet på lommen.
+Nothing in the bag is like that.
+	Noe slikt finnes ikke i sekken.
+{1} is in the bag.
+	{1} er i sekken.
+Twin
+	Tvilling
+Duplicate
+	Dupliser
+A twin's egg: the same genes, but a creature of their own.
+	Et tvillingegg: de samme genene, men et eget vesen.
+Another egg with the same genes: an identical twin, with their own name and life
+	Et egg til med de samme genene: en enegget tvilling med eget navn og eget liv
+Another just like it
+	En til som er helt lik
+Sibling
+	Søsken
+A brother's or sister's egg, from the same parents.
+	Et søskenegg, fra de samme foreldrene.
+Another egg of the same parents, with their genes mixed afresh
+	Et egg til fra de samme foreldrene, med genene deres blandet på nytt
+Put in a pocket...
+	Legg i en lomme...
+New pocket...
+	Ny lomme...
+Throw away
+	Kast
+A new pocket
+	En ny lomme
+What is the pocket called?
+	Hva skal lommen hete?
+Make it
+	Lag den
+Throw one of these away for good?
+	Vil du kaste én av disse for godt?
+Throw it away for good?
+	Vil du kaste det for godt?
+Throw it away
+	Kast det
+Keep it
+	Behold det
+Pour out these...
+	Tøm ut disse...
+Pour out all...
+	Tøm ut alt...
+Send these to a world...
+	Send disse til en verden...
+Send all to a world...
+	Send alt til en verden...
+Pack these as a set...
+	Pakk disse som et sett...
+Pack all as a set...
+	Pakk alt som et sett...
+What is the set called?
+	Hva skal settet hete?
+Pack
+	Pakk
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Ingen sett ennå. Pakk noen ting som et sett på siden Ting (en piknik, et barnerom, en musikkrok), og ta ut hele settet så ofte du vil.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Når du tar ut et sett, havner en kopi av hver av tingene i sekken; settet forblir pakket.
+Put a copy in the bag
+	Legg en kopi i sekken
+It's in the bag.
+	Det ligger i sekken.
+Forget this set
+	Glem dette settet
+Forget this set for good?
+	Vil du glemme dette settet for godt?
+Forget it
+	Glem det
+Things
+	Ting
+Sets
+	Sett
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Ny rase
 their name (Sapphire Norns)
 	navnet (Safirnorner)
-Make it
-	Lag den
 Open
 	Åpne
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Regler
 Colour
 	Farge
-Egg
-	Egg
 Voice
 	Stemme
 Description
@@ -6001,8 +6399,6 @@ Close
 	Lukk
 About the breed
 	Om rasen
-Name
-	Navn
 Made by
 	Laget av
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Stoff 4
 Amount 4
 	Mengde 4
-Kind
-	Type
 Part
 	Del
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	{1} gener, {2} vist
 No.
 	Nei.
-What it does
-	Hva det gjør
 In
 	I
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Kunne ikke lage en mappe til den nye rasen.
 Advanced
 	Avansert
-Duplicate
-	Dupliser
 Delete...
 	Slett...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Prestasjonskit
 Achievements
 	Prestasjoner
+Bag of Holding
+	Bunnløs sekk
+Bag
+	Sekk
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Hvilke hendelser som vises som varsler på statuslinjen.\nLivsloggen registrerer alle uansett.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Helse:
 Health: choose a creature to see how they are
 	Helse: velg et vesen for å se hvordan det står til
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Helsen til {1}: det svakeste organet er på {2}% (alle organer {3}% i snitt)\nBevisstløs
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Helsen til {1}: det svakeste organet er på {2}% (alle organer {3}% i snitt)\nEt organ svikter
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Helsen til {1}: det svakeste organet er på {2}% (alle organer {3}% i snitt)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Helsen til {1}: {2}% (det svakeste organet er på {3}%)\nBevisstløs
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Helsen til {1}: {2}% (det svakeste organet er på {3}%)\nEt organ svikter
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Helsen til {1}: {2}% (det svakeste organet er på {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	Hjertet til {1}: slår svakt, rundt {2} i minuttet
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Krønikekit: historien og statistikken til verdenen
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Økologikit: rommene i verden (lys, varme, luft, jord), overvåking av rom og folketelling
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Bunnløs sekk: bær objekter og egg hvor som helst, kopier dem og send dem til andre verdener.\nHøyreklikk på den for å legge i det hånden holder.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Rasebygger: lag din egen rase (bilder, genom, egg)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Spillhastighet: hvor fort verden går (1x er normalt, opptil 10x).
 The world is busy and is running at about {1#}x.
 	Det skjer mye i verden, og den går med omtrent {1}x.
-Space
-	Mellomrom
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Vesener holder hender
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Med kryss: vesener på vei et sted kan ta et annet i hånden og ha det med seg: foreldre ungene sine, og venner og maker hverandre.\nGjelder denne verdenen. Se Hjelp > Relasjoner.
+Creatures dance
+	Vesener danser
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Med kryss: vesener danser til musikk, med andre, ved gode nyheter, i regnet, eller når du sier «dance» (dans).\nGjelder denne verdenen. Se Hjelp > Dans.
 Creatures have quirks
 	Vesener har særheter
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Ord kan glemmes
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Ord som ikke høres på en stund, blekner, med mindre de høres igjen etter en pause eller vesenet får sove på dem;\net innarbeidet ord sitter for livet, og et glemt ord kommer raskt tilbake.\nFjern krysset, så blekner ingenting. Se Hjelp > Lære å snakke.
+Creatures make up words of their own
+	Vesener finner på egne ord
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Vesener som ikke lenger er barn og mangler et ord for en ting, kan finne på et, og andre tar det i bruk.\nLær dem det riktige ordet for tingen, så blekner det oppdiktede.\nUten kryss finner de ikke på noen, og de oppdiktede ordene de har, sier de ikke.\nNavn du selv har lært dem, beholder de alltid.
 Names for new creatures
 	Navn på nye vesener
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Lærte alle ord på en gang (Kunnskapssteinen).
 Became friends with {1}.
 	Ble venn med {1}.
+Became childhood friends with {1}.
+	Ble barndomsvenn med {1}.
 Came to dislike {1}.
 	Begynte å mislike {1}.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	et behov (lindret eller økt)
 body chemistry
 	kroppens kjemi
-Harmful plant
-	Skadelig plante
-Harmful bug
-	Skadelig insekt
-Harmful critter
-	Skadelig smådyr
-Dispenser
-	Automat
 Media box
 	Medieboks
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Det ville hjulpet {1} av {2} vesener nå.
 {1} more
 	{1} til
+Object
+	Objekt
+Poisonous.
+	Giftig.
+Very filling.
+	Veldig mettende.
+Food.
+	Mat.
+A little food.
+	Litt mat.
+Medicine.
+	Medisin.
+Eases {1}.
+	Demper {1}.
+Eases {1} and {2}.
+	Demper {1} og {2}.
 Poisonous
 	Giftig
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Dette vesenet er dødt.
 Overall health
 	Samlet helse
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	Helsen til det svakeste organet, det som mest sannsynlig tar livet av vesenet hvis det svikter.\nAlle {1} organer: {2}% i snitt, {3} av dem under 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Frisk. Det svakeste organet, {1}, er på {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Holdt tilbake av det svakeste organet, {1}: aldringsklokken, som slites med alderen i alle vesener. Ingenting å behandle.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Gjennomsnittet av alle organene, {1} i alt ({2} av dem under 75%), minus det som plager vesenet nå:\nopptil 15% for hver sykdom, mindre jo flere antistoffer det har, og 10% for hvert behov som er på maks.\nParingslyst teller ikke.
+Organs: {1#}% on average.
+	Organer: {1}% i snitt.
+Illness takes off {1#}%.
+	Sykdom trekker fra {1}%.
+Drive {1}
+	Behov {1}
+Needs at the full (taking off {1#}%): {2}.
+	På maks (trekker fra {1}%): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Det svakeste organet, {1}, svikter og er på {2}%; hvis det slutter å virke, dør vesenet. Sørg for mat og ro, så organet kan leges, til høyst {3}% (Hjelp: Sykdom og medisin, Organer).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Det svakeste organet, {1}, er på {2}%: aldringsklokken, som slites med alderen i alle vesener. Ingenting å behandle.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Slitt av alder: det svakeste organet, {1}, er på {2}%. Alle organer slites med alderen; det er ingen sykdom og ingenting å behandle.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Holdt tilbake av det svakeste organet, {1}, som svikter. Sørg for mat og ro, så organet kan leges (Hjelp: Sykdom og medisin, Organer).
-Held back by their weakest organ, {1}.
-	Holdt tilbake av det svakeste organet, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Det svakeste organet, {1}, er på {2}%, og skaden er varig: det tapte vokser ikke ut igjen. Vesenet kan leve med det, men hvis organet slutter å virke, dør det, så sørg for at det er mett og friskt.
+Their weakest organ, {1}, is at {2#}%.
+	Det svakeste organet, {1}, er på {2}%.
 Inherited trouble
 	Arvelige plager
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	Svakeste organer
 All {1#} organs in the Science Kit
 	Alle {1} organer i Forskerkitet
-Drive {1}
-	Behov {1}
 Dryness
 	Uttørking
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Vesenet gjorde som det fikk beskjed om.
 You told them "{1=}" {2} ago. {3}
 	Du sa «{1}» til vesenet for {2} siden. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Vesenet tror at «{1}» betyr «{2}». Si ordet mens det ser på den rette tingen, så lærer det.
 you told them to
 	du ba vesenet om det
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	for {1} siden: {2}% fornøyd, mest av alt {3} ({4}%)\n(linjen: hvor fornøyd vesenet har vært; fargen under: sterkeste behov da)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	for {1} siden: {2}% fornøyd\n(linjen: hvor fornøyd vesenet har vært; fargen under: sterkeste behov da)
+Forget
+	La det glemme
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Vesenet glemmer navnet med en gang. Det kan lære navnet igjen av andre som sier det,\nmed mindre det er oppdiktet og vesenet kan spillets ord for tingen.
 Learning to talk
 	Lære å snakke
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Våken eller sover
 Awake, asleep, or unconscious
 	Våken, sover eller bevisstløs
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Holdt tilbake av det svakeste organet: det som mest sannsynlig tar livet av vesenet hvis det svikter. Helsekitet sier hvilket organ det er.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Gjennomsnittet av alle organene, minus det som plager vesenet nå: hver sykdom og hvert behov som er på maks (ikke paringslyst). Helsekitet viser regnestykket og det svakeste organet.
 Ailment
 	Plage
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Generasjon
 Generations back to the first creatures (0: no parents)
 	Generasjoner tilbake til de første vesenene (0: ingen foreldre)
-Parents
-	Foreldre
 Their mother and father
 	Mor og far
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Slette dette fotoet for godt?
 Delete it
 	Slett det
-Keep it
-	Behold det
 Egg laid
 	Egg lagt
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Søster
 Brother
 	Bror
-Sibling
-	Søsken
 Half-sister
 	Halvsøster
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	Livshistorie
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	fjern slekt
 fears us
 	frykter oss
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Nullstill visning
 {1} and the hand (close kin)
 	{1} og hånden (nær slekt)
+{1} and the hand (distant kin)
+	{1} og hånden (fjern slekt)
 {1} and the hand
 	{1} og hånden
 {1} and {2} (close kin)
 	{1} og {2} (nær slekt)
+{1} and {2} (distant kin)
+	{1} og {2} (fjern slekt)
 has not met it
 	har ikke møtt det
 has not met them
 	har ikke møtt dem
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: nylig {2}, kjent {3}%, frykt {4}%
+friends since childhood
+	venner siden barndommen
+childhood friendship {1#}%
+	barndomsvennskap {1}%
 Imprinted on it as a baby: this never fades.
 	Preget på det som baby: dette falmer aldri.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Ord
 What to do
 	Handlinger
-Things
-	Ting
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	Fot, din venstre
 Foot, your right
 	Fot, din høyre
+
+@ Bag of Holding
+Space
+	Åpent rom
 
 @ Breed Builder
 Company

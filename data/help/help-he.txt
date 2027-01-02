@@ -326,8 +326,8 @@ Favourites
 	**מהירות:** כמה מהר העולם רץ. החיצים משנים אותה ב-0.5, או שמקלידים מספר מ-0.5 עד 10. ייתכן שעולם עמוס לא יגיע למהירות שמבקשים, וחלונית ההסבר אומרת לאיזו מהירות הוא כן מגיע.
 Special
 	מיוחד
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	המדליה של [[Achievements Kit]], ואחריה לחצנים שהעולם פותח תוך כדי משחק, וכל אחד מוצג אחרי שנפתח.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], המדליה של [[Achievements Kit]], ואחריהם לחצנים שהעולם פותח תוך כדי משחק, וכל אחד מוצג אחרי שנפתח.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**ערכות ממוזערות,** כלחצנים קטנים שמחזירים אותן.
 **Notices,** newest on the right.
 	**הודעות,** החדשות ביותר משמאל.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**הבריאות של היצור הנבחר:** פס מגולגולת ועד חיוך, לפי האיבר החלש ביותר שלו; הוא מהבהב כשהיצור מחוסר הכרה או כשאיבר קורס. לידו פועם הלב שלו, מהר יותר מפחד או מאמץ.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**הבריאות של היצור הנבחר:** פס מגולגולת ועד חיוך, לפי הבריאות הכללית שלו (ראו [[Health Kit]]); הוא מהבהב כשהיצור מחוסר הכרה או חולה מאוד, או כשאיבר קורס. לידו פועם הלב שלו, מהר יותר מפחד או מאמץ.
 Notices
 	הודעות
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**”stay”** מבקש מיצור לעמוד במקומו בלי לזוז כחמש עשרה שניות, ולהסתכל על מה שהסתכל עליו (עליך, אם הסתובב להסתכל). כל יצור שנשמע לשאר הפעלים נשמע ל-”stay” באותה נכונות, ודגדוג או סטירה מלמדים אותו כמו עם השאר. צורך חזק (כאב, פחד, רעב) עדיין ימשוך אותו משם. מחשב הפעלים מלמד אותו, אחרי הפעלים של המשחק עצמו.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**”fly”** מעיף יצור שיכול לעוף (ראו [[Flying]]): אל מקום מנוחה לא רחוק, או, עם שם של דבר (”fly toy”), אל הדבר הזה אם הוא רואה אותו או זוכר איפה הוא. **”swim”** שולח יצור אל המים הקרובים ביותר שהוא יכול ללכת אליהם, ואל תוכם, לשחות קצת; יצור שכבר במים ממשיך לשחות. אפילו מתחיל הולך, כי כך הוא לומד, אבל לא יצור שפיתח פחד מהמים, ולא יצור עייף מדי. הם נשמעים לשניהם באותה נכונות כמו ל-”stay”, ורק כל עוד התיבה המתאימה מסומנת בקובץ > העדפות > עולם: בלעדיה מחשב הפעלים משמיט את המילה, ואף אחד לא משתמש בה. היצורים גם אומרים את המילים בעצמם, בזמן שהם עפים או שוחים.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**”Dance”** (לרקוד) מבקש מיצור לרקוד (ראו [[Dancing]]). אין מכונה שמלמדת את המילה הזו. כדאי לומר אותה ליצורים בזמן שהם רוקדים, וכך הם לומדים אותה הכי מהר.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	פועל הוא הצעה, לא פקודה. האם יצור יעשה זאת תלוי בכמה דברים:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	עונים להם
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**שואלים איך הם מרגישים.** מקלידים רגש עם סימן שאלה (”sleepy?”, ”Alice hungry?”), והם אומרים כמה חזק הם מרגישים אותו: ”no”, ”yes sleepy”, או, מהחלש לחזק, ”very”, ”really”, ”seriously”, ”intensely” או ”extremely sleepy”. הם יכולים להשתמש רק במילים שהם יודעים, ולכן יצור שלא מכיר אף אחת מהחזקות יותר מנסה לומר ”very”. מי שלא מכיר את המילה לרגש עונה ”?”.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**שואלים למה הם מרגישים כך.** מקלידים ”why” (למה) ואת הרגש, כמו ”why sad” (למה עצוב) או ”Alice why hungry” (Alice, למה רעב), והם מספרים מה גרם להם להרגיש כך: ”grendel hit me” (גרנדל הכה אותי), ”no food” (אין אוכל), ”no norn” (אין נורן). בועת מחשבה מראה את זה בתמונות, וכך גם מי שיודע מעט מילים יכול לענות. זה תמיד משהו שקרה להם בחמש הדקות האחרונות, או שנכון לעכשיו: מה הכה, הפחיד או הרגיז אותם, שאין באופק מה לאכול, לשתות או לשחק בו, שאין להם חברה, או שיש יותר מדי ממנה. מי שלא מרגיש את זה אומר ”no” (לא), ומי שלא יודע למה אומר רק איך הוא מרגיש, עם סימן שאלה מעל הראש.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	כשיצור אומר מה הוא צריך (”hungry”, ”tired”), או אומר כמה חזק הוא מרגיש את זה, או אומר בשביל מה כששואלים ”why”, עונים תוך כחמש עשרה שניות במשפט שמתחיל ב-**then**: ”then eat food”, ”then rest”. זו עדיין הצעה, אבל כזו שהוא ביקש.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	המילים של המושבה עצמה
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**מילים משלו.** מתבגר או יצור מבוגר יותר שאין לו מילה לדבר מסוים עשוי להמציא אחת בשפה שלו, מצלילי הקול שלו, למשל ”boba” בשביל מתקן חלוקה. אחרים ששומעים אותה יכולים ללמוד אותה, כמו שם שמלמדים (ראו [[Names of your own|שמות משלך]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**המילה הנכונה מנצחת.** כשמלמדים אותם את המילה של המשחק לדבר מסוים, המילה המומצאת דוהה: הקול שלך משפיע יותר מכול, גם מכונת לימוד משפיעה, ולדיבור של יצורים אחרים יש בערך חצי מההשפעה של הדיבור שלך. אחרי בערך שלושה שיעורים הם מפסיקים לומר את המילה המומצאת, אם עושים הפסקה בין שיעור לשיעור (חזרה מיידית על אותה מילה נחשבת לשליש שיעור), ואחרי בערך שישה היא נמחקת לגמרי.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**יצור שמכיר את המילה הנכונה,** או כמעט מכיר אותה, לא ממציא מילה לאותו דבר ולא מאמץ מילה מומצאת מאחרים.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**בסוף נשארים עם מילה אחת.** כשיצור שומע שם שהוא כבר משתמש בו, שני הצדדים מוותרים על השמות האחרים שלהם לאותו דבר. כך קבוצה שמדברת יחד מגיעה מהר לשם אחד לכל דבר.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**הצעירים נצמדים למילה הנפוצה.** אצל תינוקות, ילדים ומתבגרים שמות מתחרים דוהים מהר פי שניים מאשר אצל הגדולים.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	הדף ”מילים” בערכת הנפש מציג את **השמות שהמושבה עצמה נתנה לדברים,** עם מספר היצורים שמשתמשים בכל אחד והמקום שבו נמצאים רובם.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**כדי להפסיק את זה לגמרי,** מבטלים את הסימון **יצורים ממציאים מילים משלהם** בקובץ > העדפות > יצורים. אז הם לא ממציאים מילים, ואת המומצאות שכבר יש להם הם לא אומרים עד שמסמנים שוב. כל זה לא נוגע לשמות שלימדת אותם בעצמך.
 Mistakes and growing up
 	טעויות והתבגרות
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	חברים בקרבת מקום מקלים על פחד ולחץ (כמו צעצוע מוכר בזמן שמשחקים בו: ראו [[What creatures need|מה יצורים צריכים]]); ולבן זוג שנמצא רחוק מתגעגעים.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	אצל שניים שלא מחבבים זה את זה או פוחדים זה מזה לא נוצר היריון; בן זוג אהוב מגדיל את הסיכוי.
-Those raised together as children are less drawn to each other later.
-	מי שגדלו יחד כילדים נמשכים פחות זה לזה בהמשך.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	בני משפחה קרובה שגדלו יחד נמשכים פחות זה לזה בהמשך. זה לא חל על חברי ילדות שאינם קרובי משפחה, או שהם רק קרובים רחוקים.
+Childhood friends
+	חברי ילדות
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	תינוקות וילדים שטוב להם יחד נעשים חברי ילדות. מספיק שישחקו יחד בערך עשר פעמים באותו צעצוע, וגם ארוחות זה לצד זה, ריקודים ומעשים טובים נחשבים. גם סתם להיות יחד נחשב, אבל בדרך הזו לבדה זה לוקח את רוב הילדות.
+Childhood friends like each other more, and become friends more easily.
+	חברי ילדות מחבבים זה את זה יותר, ונעשים חברים ביתר קלות.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	זה לכל החיים. לא משנה כמה זמן הם רחוקים זה מזה, החיבה נשארת, והם שמחים להיפגש שוב.
+A child does not make friends this way with someone they dislike or fear.
+	ילד לא מתחבר כך עם מי שהוא לא אוהב או מפחד ממנו.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	נורנים, גרנדלים ואטינים יכולים להיות חברי ילדות אלה של אלה. זה פשוט לוקח להם יותר זמן.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	כדי לראות עד כמה התקדמו שני ילדים, מצביעים על אחד מהם במפה, בדף ”יחסים” של [[Owner's Kit]].
+Family
+	משפחה
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	קרובי משפחה מתחבבים זה על זה כשהם יחד, וחלק מזה נשאר גם כשהם נפרדים. גם הזמן שלהם יחד כילדים נחשב יותר. החיבה חזקה ביותר בין הורים לילדיהם ובין אחים ואחיות, בערך חצי מזה עם סבים וסבתות, דודים ודודות ואחים למחצה, רבע מזה עם בני דודים, ועוד פחות עם קרובים רחוקים יותר. כדי להיות חברים הם עדיין צריכים לנהוג יפה זה בזה, וחיבה לבני המשפחה הקרובה אף פעם לא מגדילה את הסיכוי להזדווגות איתם.
 Company, good and bad
 	חברה, טובה ורעה
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	הם זוכרים גם אותך. דגדוג, ”yes” (כן) או אוכל שנתת בונים חיבה אל היד; סטירה או ”no” (לא) לוקחים אותה ומשאירים פחד. הם מכירים את היד מתוך הקרבה שלה אליהם (לא כשהיא בלתי נראית). מי שעבר החתמה עליה כתינוק לעולם לא נותן לזה לדהות.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	הדף ”יחסים” [[Owner's Kit|בערכת הבעלים]] מציג את הכול כמפה וכרשימה. הדף ”פופולריות” [[Observation Kit|בערכת התצפית]] מדרג את כולם לפי מה שהם מרגישים כלפיך.
+
+# Dancing
+Dancing
+	ריקודים
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	יצורים רוקדים. לכל הריקודים אותו קצב, ולכן מי שרוקדים יחד רוקדים בתיאום, וקל לראות מי עדיין לומד: מתחיל מפגר קצת אחרי הקצב, ותינוקות מפגרים בחצי פעימה.
+What makes them dance
+	מה גורם להם לרקוד
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**מוזיקה.** תוף, גיטרה או קרן שמנגנים לידם, בין שזה יצור אחר ובין שזו היד שלך. אם הם מחבבים אותך, הם רוקדים לנגינה שלך ביתר רצון. בשביל אטינים גם מכונה שעובדת היא מוזיקה.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**אחרים שרוקדים.** זה מידבק, ובעיקר בין חברים. הצעירים מחקים את מי שקרוב.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**חדשות טובות.** ילד בוקע, בן זוג או חבר חוזר אחרי זמן רב, או שסוף סוף יש אוכל אחרי רעב גדול.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**זמן פנוי.** יצור משועמם ומלא אנרגיה עשוי לרקוד לבד מדי פעם.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**חיזור.** יצור שנמצא ליד מי שהוא נמשך אליו, ובעיקר בין הערביים ואחרי רדת החשכה.
+**Rain,** if they are out in it.
+	**גשם,** אם הם בחוץ כשהוא יורד.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**בקשה.** אומרים ”dance” (לרקוד) ליצור שיודע את המילה. אם ירקוד או לא תלוי באיך שהוא מרגיש, ובמה שהוא מרגיש כלפיך; מי שלא רוצה אומר ”no” (לא). ”No dance” (לא לרקוד) עוצר אותו, וכך גם בקשה לעשות משהו אחר.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	כאב, פחד, רעב, עייפות, כעס ואבל מונעים מיצור לרקוד. הביישנים אולי רק יתופפו בכף הרגל עד שאחרים יצטרפו.
+The dances
+	הריקודים
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**הבופ, הבעיטות הגבוהות והסחרור** הם לכל יום. כל נורן נולד עם חיבה לאחד מהם.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**ריקוד הרקיעות** הוא של הגרנדלים, ו**ריקוד השעון** של האטינים.
+**The jump for joy** is for good news.
+	**קפיצת השמחה** היא לחדשות טובות.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**הסלואו** הוא לשניים שנמשכים זה לזה, יד ביד.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**הקונגה** מתחילה כששלושה או יותר רוקדים קרוב זה לזה. אחרים יכולים להצטרף בסוף, וליד קיר כל השורה מסתובבת לאחור.
+**The rain dance** is for the rain.
+	**ריקוד הגשם** הוא לגשם.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	הצעירים לומדים את הריקודים שהם רואים הכי הרבה, וכך למשפחה, או למקום, נוצר עם הזמן ריקוד משלהם. ילד נורן שגדל בין גרנדלים עשוי לרקוד בבגרותו את ריקוד הרקיעות. מה שכל יצור הכי אוהב מוצג ב-[[Health Kit]].
+What dancing does
+	מה הריקוד עושה
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**למי שרוקד:** הוא פחות משועמם, פחות לחוץ וחם לו יותר, ובחברה הוא גם פחות בודד. הוא גם מתעייף ונעשה רעב, וישן טוב יותר אחר כך.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**למי שרוקדים יחד:** הם מתקרבים זה לזה, וריב עשוי להתיישב.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**למי שמסתכל:** מצב הרוח שלו משתפר קצת, והוא נמשך לרקדן טוב.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**ריקוד לא תמיד רצוי.** רגליים רוקעות מעירות את מי ששנתו קלה בקרבת מקום. חמי המזג מתרגזים מזה כשהם עייפים או כועסים. יצור שרואה את בן הזוג שלו רוקד סלואו עם מישהו אחר מקנא. וריקוד הרקיעות מפחיד נורנים שלא גדלו איתו.
+How much they like to
+	עד כמה הם אוהבים לרקוד
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	האהבה לריקוד נמצאת בגנים, והילדים דומים להורים שלהם. ב-[[Breed Builder]] אפשר לקבוע אותה לגזע, מ”אף פעם” ועד ”חזק”.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	כדי להפסיק את כל הריקודים, מבטלים את הסימון של ”יצורים רוקדים” ב”קובץ > העדפות > עולם”.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	שינה ומנוחה
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	הישנוניות גדלה בחושך ועם הזמן, ורק שינה מרפאה אותה. העייפות באה ממאמץ, ומנוחה מרפאה אותה. יצור לא יישאר ישן כשהוא רעב מדי, או במים, אלא אם הוא נושם בהם, כמו Frog Norns ו-MerNorns גדולים.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	רוב היצורים ישנים בלילה, כשהאור בחוץ נעלם. מי שישן לא שומע כלום, לכן כדאי לדבר איתו אחרי שהוא מתעורר.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	רוב היצורים ישנים בלילה, כשהאור בחוץ נעלם. מי שישן לא שומע אותך מדבר, לכן כדאי לדבר איתו אחרי שהוא מתעורר.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**צעצועים רועשים מעירים אותם.** תוף, גיטרה, קרן או גונג, שלך או של יצור אחר, מעירים את מי שישן קרוב, וככל שהצליל חזק וקרוב יותר, כך מהר יותר. מי ששנתו קלה מתעורר אחרי צליל או שניים; מי שמותש ממשיך לישון גם אחרי כמה צלילים. ההשכמה מפחידה אותם קצת, בעיקר את הביישנים, ומכעיסה אותם, ויותר מכול את חמי המזג ואת מי שעוד היה זקוק לשינה. הם מחבבים קצת פחות את מי שעשה את זה, וייתכן שזו היד שלך.
 Dreams
 	חלומות
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	”מזג אוויר” מסומן מראש והאחרים לא, וכל עולם זוכר איך השארת אותם. כש”חפצים” כבוי, בכמה מקומות החדר נראה כפי שהוא מצויר, היכן שבדרך כלל עומד משהו לפניו.
 Click a small photo to see it, and Delete to remove it.
 	לוחצים על תמונה קטנה כדי לראות אותה, ועל ”מחיקה” כדי להסיר אותה.
-Family
-	משפחה
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	עץ משפחה עם תמונות, של חיים ומתים: כל אב קדמון שרשומות העולם מגיעות אליו מעל היצור, שורה לכל דור, וכל הצאצאים למטה. לצד היצור נמצאים האחים והאחיות שלו ובני הזוג שלו. כל כרטיס אומר מה הקרבה, ולמתים מצוין הגיל שבו מתו. לקרוב שקשור ביותר מדרך אחת (כשלבני דודים יש צאצאים משותפים) יש כרטיס אחד, שמציין את כל הדרכים; ריחוף מעליו מציג את כולן.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	מה מצב הגוף של יצור, ומה עושים בקשר לזה.
 Fitness
 	מצב גופני
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**בריאות כללית:** הבריאות של האיבר החלש ביותר, זה שהכי סביר שיגרום למוות אם יקרוס. כשהמצביע נח עליה, רואים כמה איברים יש ומה הממוצע שלהם; מתחתיה מופיע האיבר שמעכב את היצור. כל איבר נשחק עם הגיל, ולכן אצל יצור זקן כולם נמוכים יותר, והעור יותר מכולם; זו לא מחלה. ראו [[Illness and medicine|מחלות ותרופות]], תחת ”איברים”.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**בריאות כללית:** הממוצע של כל האיברים, פחות מה שמציק ליצור עכשיו: עד 15% על כל מחלה (ופחות ככל שיש לו יותר נוגדנים) ו-10% על כל צורך שהגיע לשיא, כמו רעב או כאב. דחף מיני לא נחשב. מתחתיה מופיעים החשבון והאיבר החלש ביותר: איבר שמפסיק לפעול לגמרי גורם למוות, גם אם כל השאר במצב מצוין. איבר יכול להתאושש אחרי פגיעה, אבל רק עד הגבול שהנזק המתמשך מאפשר; מה שאבד לתמיד לא חוזר. כל איבר נשחק עם הגיל, ולכן אצל יצור זקן כולם נמוכים יותר, והעור יותר מכולם; זו לא מחלה. ראו [[Illness and medicine|מחלות ותרופות]], תחת ”איברים”.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**חום הגוף, דופק ושלב בחיים.** שני הראשונים מציירים את שתי הדקות האחרונות כקו כל עוד הדף פתוח. לחיצה על החום מחליפה בין צלזיוס לפרנהייט.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**מילים בתהליך למידה,** עם מידת ההתקדמות.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	איך היצור לומד לדבר (ראו [[Learning to talk|לומדים לדבר]]): כמה ארוכים יכולים להיות הצירופים שלו, מילים שהתבלבל ביניהן או שהוא לא בטוח בהן, מילים שהוא מכיר את הצליל שלהן אבל לא את המשמעות, מילים ששמורות לכל החיים, מילים שנשכחו אבל חוזרות מהר, והשמות של המושבה עצמה לדברים.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**שמות משלו,** שלימדת אותו או שאחרים לימדו אותו. ראו [[Names of your own|שמות משלך]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**שמות משלו,** שלימדת אותו או שאחרים לימדו אותו. ראו [[Names of your own|שמות משלך]]. הלחצן **שישכח** ליד שם גורם ליצור לשכוח את השם הזה מיד.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	מה חפץ כלשהו עושה ליצורים, לפי הסקריפטים שלו עצמו. לוחצים על **בחירת חפץ**, ואז על החפץ בעולם (הוא מוקף בקו כשהמצביע עובר מעליו), או מרימים אחד ביד, או לוחצים על סוג בדף המפקד. מוצגים תמונת החפץ, אם הוא אוכל, רעיל או תרופה, ולכל דבר שעושים לו (אוכלים, דוחפים, מושכים, מכים, מרימים, מניחים, או עם הזמן), החומרים שהוא נותן וכמה. שורה מתחת אומרת מתי הם מגיעים לאחרים ששומעים, רואים או נוגעים בו, או מגיעים רק בשלבים מסוימים (פרי, למשל, רק כשהוא בשל). מה כל חומר עושה כתוב בנושא [[Chemicals]].
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**מי צריך את זה עכשיו:** לכל דבר שמקל על צורך (אוכל מקל על רעב, למשל), אילו יצורים זקוקים לו ביותר כרגע, בשמם, וכמה הם. אם החפץ שמנתחים נאכל או נלקח, הדף עובר לאחר מאותו סוג, או אומר שלא נשארו כאלה.
+
+# Bag of Holding
+Bag of Holding
+	התיק האינסופי
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	תיק שגדול מבפנים יותר מאשר מבחוץ, לנשיאת חפצים וביצים לכל מקום. הוא הלחצן הראשון בסרגל הכלים ”מיוחד”. לכל עולם יש תיק משלו.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**להכניס משהו:** מרימים אותו עם היד, ואז לוחצים בתוך חלון התיק, או לוחצים לחיצה ימנית על התיק בסרגל הכלים. אפשר גם ללחוץ עליו עם הלחצן הימני, להחזיק ולגרור אותו אל החלון.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**להוציא משהו:** לוחצים עליו לחיצה כפולה, או גוררים אותו אל מעבר לקצה החלון, והוא ביד שלך.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**הזמן עומד מלכת בתיק.** אוכל לא נרקב, וביצים לא גדלות.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**מה נכנס:** כל דבר שהיד יכולה לשאת. יצורים, מעליות, דלתות, כלי תחבורה, תפאורה ומכונות קבועות לא נכנסים.
+**Duplicate** makes another just like it.
+	**שכפול** יוצר עוד אחד בדיוק כזה.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**תאום** מעתיק ביצה. השניים שיבקעו הם תאומים זהים: אותם גנים, אבל לכל אחד שם משלו וחיים משלו.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**אח או אחות** יוצר עוד ביצה של אותם הורים, עם ערבוב חדש של הגנים שלהם. הגנים של שני ההורים צריכים עדיין להימצא בעולם הזה.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**איך הדברים מוצגים:** כאריחים, כאריחים קטנים (רק התמונות, כדי שייכנסו יותר), או כרשימה עם הסוג של כל דבר ומה הוא עושה. גם ההורים של ביצה רשומים שם. אפשר למיין בסדר אישי, לפי שם, מהחדשים לישנים, או לפי מה שיש לך הכי הרבה ממנו. התיק שומר על הבחירה שלך בכל עולם.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**חלל** הוא מרחב שחור שיש בו מקום לכול, וכל דבר נשאר בו במקום שבו שמים אותו. גוררים דברים בתוכו, גוררים את החלל עצמו כדי להסתכל מסביב, ומשנים את הגודל עם גלגל העכבר. **הצגת הכול** מביאה את כולו לתצוגה.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**חוטים:** ב”חלל”, לחיצה על דבר מראה מה דומה לו, ולמה. חוט צהוב מחבר דברים מאותו סוג, חוט ירוק את אלה שעושים אותו דבר ליצורים, וחוט ורוד ביצים של אותם הורים. **דמיון לפי** מצמצם לאחד מאלה. **איסוף אלה** אוסף אותם מסביב לדבר שלחצו עליו, ו**החזרה למקום** מחזירה אותם.
+**Your own order:** drag a thing onto another to put it there.
+	**סדר אישי:** גוררים דבר אל דבר אחר כדי לשים אותו שם.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**כיסים** הם חלקים של התיק עם שמות שלך, כמו ”חדר תינוקות” או ”פיקניק”. בוחרים דבר ולוחצים על **הכנסה לכיס...**, או מקבצים את התיק לפי כיס וגוררים דברים אל השם של כיס. כשהתיק מקובץ לפי כיס, מה שהיד מחזיקה נכנס לכיס שלוחצים בו. הלחצן **...** ליד השם של כיס שופך אותו החוצה, שולח, אורז, משנה את שמו, מזיז או מסיר אותו. מה שהיה בכיס שהוסר נשאר בתיק.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**קיבוץ לפי** מסדר דברים תחת כותרות: לפי כיס, לפי סוג או לפי ההרחבה שממנה הגיעו. לחיצה על כותרת מקפלת אותה.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**חיפוש** מוצא דברים לפי שם, סוג, כיס, הרחבה, מה שהם עושים או ההורים של ביצה. כשלא נבחר שום דבר, השפיכה, השליחה והאריזה לוקחות רק את מה שנמצא.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**שפיכה החוצה** מרוקנת את התיק, באמצע התצוגה או באחד המקומות המועדפים שלך. כדי לשפוך רק משהו מסוים, בוחרים אותו קודם.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**שליחה לעולם אחר** מעבירה דברים לתיק של עולם אחר שלך. הם יחכו שם כשהעולם ההוא ייפתח בפעם הבאה, בכיסים באותם שמות.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**סטים:** אורזים את מה שבתיק כסט עם שם, כמו פיקניק או חדר תינוקות, והדף ”סטים” מכניס עותק של הכול לתיק כמה פעמים שרוצים.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	חפץ מהרחבה מביא איתו את ההרחבה שלו. אם ההרחבה הוסרה מאז, אי אפשר להוציא אותו עד שמוסיפים אותה שוב.
 
 # Achievements Kit
 Achievements Kit

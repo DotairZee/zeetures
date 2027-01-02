@@ -326,8 +326,8 @@ Favourites
 	**Nopeus:** kuinka nopeasti maailma käy. Nuolet muuttavat sitä 0,5:llä, tai voit kirjoittaa luvun väliltä 0,5-10. Vilkas maailma ei ehkä yllä pyytämääsi nopeuteen, ja vihjeteksti kertoo, mihin se yltää.
 Special
 	Erikoiset
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	[[Achievements Kit|Saavutuspakin]] mitali ja sen jälkeen painikkeet, jotka maailma avaa pelatessasi; kukin näkyy, kun se on avattu.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], [[Achievements Kit|Saavutuspakin]] mitali ja sitten painikkeet, jotka maailma avaa pelin edetessä; kukin näkyy, kun se on avattu.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**Pienennetyt pakit,** pieninä painikkeina, jotka tuovat ne takaisin.
 **Notices,** newest on the right.
 	**Ilmoitukset,** uusin oikealla.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Valitun olennon terveys:** palkki pääkallosta hymyyn, hänen heikoimman elimensä mukaan; se vilkkuu, kun olento on tajuton tai jokin elin pettää. Sen vieressä lyö hänen sydämensä, nopeammin säikähtäessä tai ponnistellessa.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Valitun olennon terveys:** palkki pääkallosta hymyyn, hänen yleisen terveytensä mukaan (katso [[Health Kit]]); se vilkkuu, kun olento on tajuton tai hyvin huonossa kunnossa tai jokin elin pettää. Sen vieressä lyö hänen sydämensä, nopeammin säikähtäessä tai ponnistellessa.
 Notices
 	Ilmoitukset
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**”Stay”** pyytää olentoa seisomaan paikallaan noin viisitoista sekuntia ja katselemaan sitä, mitä hän katseli (sinua, jos hän kääntyi katsomaan). Jokainen olento, joka noudattaa muita verbejä, noudattaa sanaa ”stay” yhtä auliisti, ja kutitus tai läpsäytys opettaa sitä kuten muitakin. Voimakas tarve (kipu, pelko, nälkä) vetää hänet silti pois. Verbitietokone opettaa sen pelin omien sanojen jälkeen.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**”Fly”** lähettää lentotaitoisen olennon (katso [[Flying]]) ilmaan: orrelle lähistölle tai, esineen nimen kanssa (”fly toy”), kyseisen esineen luo, jos hän näkee sen tai muistaa, missä se on. **”Swim”** lähettää olennon lähimpään veteen, jonne hän voi kävellä, ja veteen uiskentelemaan hetkeksi; jo vedessä oleva jatkaa uimista. Aloittelijakin lähtee, sillä niin he oppivat, mutta ei se, joka on alkanut pelätä vettä, eikä liian väsynyt. He noudattavat kumpaakin yhtä auliisti kuin sanaa ”stay”, mutta vain, kun vastaava rasti on päällä kohdassa Tiedosto > Asetukset > Maailma: ilman sitä verbitietokone jättää sanan pois, eikä kukaan käytä sitä. Olennot sanovat sanoja myös itse lentäessään tai uidessaan.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**”Dance”** (tanssi) pyytää olentoa tanssimaan (katso [[Dancing]]). Mikään kone ei opeta tätä sanaa. Sano se olennoille, kun he tanssivat, niin he oppivat sen nopeimmin.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Verbi on ehdotus, ei käsky. Se, tekeekö olento sen, riippuu seuraavista:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	Heille vastaaminen
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Kysy, miltä heistä tuntuu.** Kirjoita tunne ja kysymysmerkki (”sleepy?” (uninen), ”Alice hungry?” (onko Alice nälkäinen)), niin he kertovat, kuinka voimakkaasti tuntevat sen: ”no” (ei), ”yes sleepy” (kyllä, uninen) tai, vähäisimmästä voimakkaimpaan, ”very”, ”really”, ”seriously”, ”intensely” tai ”extremely sleepy”. He voivat käyttää vain sanoja, jotka osaavat, joten olento, joka ei osaa yhtään voimakkaammista, yrittää sanaa ”very” (hyvin). Se, joka ei osaa tunteen sanaa, vastaa ”?”.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Kysy, miksi heistä tuntuu siltä.** Kirjoita ”why” (miksi) ja tunne, esimerkiksi ”why sad” (miksi surullinen) tai ”Alice why hungry” (Alice, miksi nälkäinen), niin he kertovat, mistä tunne johtuu: ”grendel hit me” (grendel löi minua), ”no food” (ei ruokaa), ”no norn” (ei norneja). Ajatuskupla näyttää sen kuvina, joten vähäsanainenkin voi vastata. Syy on aina jotain, mitä hänelle on tapahtunut viimeisten viiden minuutin aikana tai mikä on niin juuri nyt: mikä löi, pelotti tai ärsytti häntä, ei mitään syötävää, juotavaa tai leikittävää näkyvissä, ei seuraa tai sitä on liikaa. Se, joka ei tunne niin, sanoo ”no” (ei), ja se, joka ei tiedä syytä, kertoo vain, miltä hänestä tuntuu, kysymysmerkki päänsä päällä.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Kun olento sanoo, mitä tarvitsee (”hungry” (nälkäinen), ”tired” (väsynyt)), tai kertoo, kuinka voimakkaasti tuntee sen, tai kertoo syyn, kun kysyt ”why” (miksi), vastaa noin viidentoista sekunnin sisällä aloittaen sanalla **then** (sitten): ”then eat food” (syö sitten ruokaa), ”then rest” (lepää sitten). Se on yhä ehdotus, mutta sellainen, jota hän pyysi.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	Yhdyskunnan omat sanat
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Omia sanoja.** Teini-ikäinen tai sitä vanhempi olento, jolla ei ole asialle sanaa, voi keksiä sellaisen omalla kielellään, oman äänensä äänteistä, vaikkapa ”boba” automaatille. Muut sen kuulevat voivat oppia sen, kuten opettamasi nimen (katso [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Oikea sana voittaa.** Opeta olennoille pelin sana asialle, niin keksitty haalistuu: sinun äänesi painaa eniten, opetuskonekin vaikuttaa, ja muiden olentojen puhe painaa noin puolet siitä, mitä sinun. Noin kolmen opetuskerran jälkeen, kun niiden välillä on tauko, he lakkaavat sanomasta keksittyä sanaa (sama sana heti uudelleen painaa vain kolmasosan), ja noin kuuden jälkeen se on kokonaan unohtunut.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Olento, joka osaa oikean sanan** tai melkein osaa sen, ei keksi sille asialle omaa eikä omaksu sellaista muilta.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**He päätyvät yhteen.** Kun olento kuulee nimen, jota hän itsekin käyttää, molemmat hylkäävät muut nimensä sille asialle. Siksi keskenään juttelevalla joukolla on pian yksi nimi kullekin asialle.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**Pienokaiset pitäytyvät yleisimmässä sanassa.** Vauvoilla, lapsilla ja teineillä kilpailevat nimet haalistuvat kaksi kertaa niin nopeasti kuin isommilla.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	Mielipakin Sanat-sivulla on lueteltu **yhdyskunnan omat nimet asioille,** kuinka moni olento käyttää kutakin ja missä useimmat heistä ovat.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Jos haluat estää tämän kokonaan,** poista rasti kohdasta **Olennot keksivät omia sanoja** valikossa Tiedosto > Asetukset > Olennot. Silloin he eivät keksi sanoja eivätkä sano keksittyjä, joita he jo osaavat, ennen kuin rastitat kohdan uudelleen. Mikään tästä ei koske nimiä, jotka olet itse opettanut heille.
 Mistakes and growing up
 	Virheet ja varttuminen
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Lähellä olevat ystävät lievittävät pelkoa ja stressiä (kuten tuttu lelu silloin, kun sillä leikitään: katso [[What creatures need]]). Poissa olevaa kumppania kaivataan.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Kaksi olentoa, jotka eivät pidä toisistaan tai pelkäävät toisiaan, eivät saa jälkeläisiä. Mieluisa kumppani tekee hedelmöittymisen todennäköisemmäksi.
-Those raised together as children are less drawn to each other later.
-	Lapsina yhdessä kasvaneet viehättyvät myöhemmin toisistaan vähemmän.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Yhdessä kasvaneet lähisukulaiset vetävät toisiaan myöhemmin vähemmän puoleensa. Lapsuudenystäviä, jotka eivät ole sukua tai ovat vain kaukaista sukua, tämä ei koske.
+Childhood friends
+	Lapsuudenystävät
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Vauvoista ja lapsista, joilla on hauskaa yhdessä, tulee lapsuudenystäviä. Siihen tarvitaan noin kymmenen yhteistä leikkiä samalla lelulla, ja myös vierekkäin syödyt ateriat, tanssit ja ystävälliset teot lasketaan. Pelkkä toisen seurassa olokin lasketaan, mutta yksinään se vie suurimman osan lapsuudesta.
+Childhood friends like each other more, and become friends more easily.
+	Lapsuudenystävät pitävät toisistaan enemmän ja ystävystyvät helpommin.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Se kestää koko elämän. Olivatpa he erossa kuinka kauan tahansa, he pysyvät toisilleen rakkaina ja ilahtuvat, kun tapaavat taas.
+A child does not make friends this way with someone they dislike or fear.
+	Lapsi ei ystävysty tällä tavalla sellaisen kanssa, josta hän ei pidä tai jota hän pelkää.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Nornit, grendelit ja ettinit voivat olla keskenään lapsuudenystäviä. Heiltä se vie kauemmin.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Jos haluat nähdä, kuinka pitkällä kaksi lasta on, osoita toista heistä kartalla [[Owner's Kit|Omistajan pakin]] Suhteet-sivulla.
+Family
+	Perhe
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Sukulaiset kiintyvät toisiinsa olemalla yhdessä, ja osa kiintymyksestä säilyy, kun he ovat erossa. Myös lapsena yhdessä vietetty aika merkitsee heille enemmän. Vahvinta se on vanhempien ja lasten sekä sisarusten välillä, noin puolet siitä isovanhemmilla, tädeillä, sedillä, enoilla ja sisaruspuolilla, neljännes serkuksilla ja vielä vähemmän kaukaisemmilla sukulaisilla. Ystävystyäkseen heidän on silti oltava hyviä toisilleen, eikä kiintymys lähisukulaiseen koskaan lisää parittelun todennäköisyyttä.
 Company, good and bad
 	Hyvä ja huono seura
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	He muistavat myös sinut. Kutitus, ”yes” (kyllä) tai antamasi ruoka kasvattaa mieltymystä käteen. Läpsäytys tai ”no” (ei) vie sitä pois ja jättää pelkoa. He oppivat tuntemaan käden sen ollessa lähellä (ei silloin, kun se on näkymätön). Vauvana käteen leimautuneella tämä ei koskaan haalistu.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	[[Owner's Kit|Omistajan pakin]] Suhteet-sivu näyttää kaiken tämän karttana ja luettelona. [[Observation Kit|Tarkkailupakin]] Suosio-sivu panee kaikki järjestykseen sen mukaan, mitä he ajattelevat sinusta.
+
+# Dancing
+Dancing
+	Tanssi
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Olennot tanssivat. Kaikissa tansseissa on sama tahti, joten yhdessä tanssivat pysyvät samassa tahdissa, ja oppijan huomaa: aloittelija on hieman tahdista jäljessä ja vauvat puoli iskua jäljessä.
+What makes them dance
+	Mikä saa heidät tanssimaan
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Musiikki.** Rumpu, kitara tai torvi, jota soittaa lähellä toinen olento tai sinä. Sinun soittosi tahtiin he tanssivat herkemmin, jos he pitävät sinusta. Ettineille myös käyvä kone on musiikkia.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Toiset tanssijat.** Tanssi tarttuu, eniten ystävien kesken. Pienokaiset matkivat ketä tahansa lähellä olevaa.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Hyvät uutiset.** Lapsi kuoriutuu, kumppani tai ystävä palaa oltuaan kauan poissa tai kovan nälän jälkeen on viimein ruokaa.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Joutilaisuus.** Tylsistynyt ja energiaa täynnä oleva olento voi silloin tällöin tanssia yksin.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Kosiskelu.** Olento tanssii sellaisen vierellä, joka vetää häntä puoleensa, eniten hämärässä ja pimeän tultua.
+**Rain,** if they are out in it.
+	**Sade,** jos he ovat ulkona sateessa.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Pyyntö.** Sano ”dance” (tanssi) olennolle, joka osaa sanan. Se, tanssiiko hän, riippuu siitä, miltä hänestä tuntuu ja mitä hän ajattelee sinusta; haluton sanoo ”no” (ei). ”No dance” (ei tanssia) lopettaa tanssin, ja samoin käy, jos käsket hänen tehdä jotain muuta.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Kipu, pelko, nälkä, väsymys, viha ja suru estävät olentoa tanssimasta. Ujot saattavat vain naputtaa jalallaan tahtia, kunnes muut liittyvät mukaan.
+The dances
+	Tanssit
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Boppi, korkeat potkut ja piruetti** ovat arkisia tansseja. Jokainen norn on syntyjään mieltynyt yhteen niistä.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Tömistystanssi** on grendelien oma ja **kellopelitanssi** ettinien.
+**The jump for joy** is for good news.
+	**Riemuhyppy** on hyviä uutisia varten.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Hidas tanssi** on kahdelle, jotka vetävät toisiaan puoleensa, käsi kädessä.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Conga** alkaa, kun kolme tai useampi tanssii lähekkäin. Muut voivat liittyä jonon päähän, ja seinän kohdalla koko jono kääntyy ympäri.
+**The rain dance** is for the rain.
+	**Sadetanssi** on sadetta varten.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Pienokaiset oppivat ne tanssit, joita näkevät eniten, joten perheelle tai paikalle muodostuu ajan mittaan omansa. Grendelien parissa kasvanut nornlapsi saattaa aikuisena tanssia tömistystanssia. Kunkin olennon lempitanssi näkyy [[Health Kit|Terveyspakissa]].
+What dancing does
+	Mitä tanssiminen tekee
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Tanssijalle:** tylsyys ja stressi vähenevät, hänelle tulee lämpimämpi, ja seurassa myös yksinäisyys hellittää. Hän myös väsyy, tulee nälkäiseksi ja nukkuu jälkeenpäin paremmin.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Yhdessä tanssiville:** he lähentyvät, ja riita voi tulla sovituksi.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**Katsojille:** he piristyvät hieman, ja hyvä tanssija vetää heitä puoleensa.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Aina se ei ole tervetullutta.** Tömisevät jalat herättävät lähellä nukkuvat herkkäuniset. Pahantuulisia se ärsyttää, kun he ovat väsyneitä tai kiukkuisia. Olento, joka näkee kumppaninsa tanssivan hidasta jonkun toisen kanssa, on mustasukkainen. Ja tömistystanssi pelottaa nornia, joka ei ole kasvanut sen parissa.
+How much they like to
+	Kuinka paljon he pitävät siitä
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Tanssin ilo on geeneissä, ja lapset tulevat vanhempiinsa. [[Breed Builder|Rotupajassa]] voit säätää sen rodulle, vaihtoehdosta ”Ei koskaan” vaihtoehtoon ”Voimakkaasti”.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Jos haluat lopettaa kaiken tanssin, poista rasti kohdasta ”Olennot tanssivat” valikossa Tiedosto > Asetukset > Maailma.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	Uni ja lepo
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Uneliaisuus kasvaa pimeässä ja ajan myötä, ja vain uni auttaa siihen. Väsymys tulee ponnistelusta, ja lepo auttaa siihen. Olento ei pysy unessa, jos hänellä on liian kova nälkä tai jos hän on vedessä, ellei hän hengitä sitä, kuten Frog Norns -nornit ja isommat MerNornit.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	Useimmat nukkuvat öisin, kun ulkona pimenee. Nukkuvat eivät kuule mitään, joten puhu heille, kun he ovat hereillä.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	Useimmat nukkuvat öisin, kun ulkona pimenee. Nukkuvat eivät kuule puhettasi, joten puhu heille, kun he ovat hereillä.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Äänekkäät lelut herättävät heidät.** Rumpu, kitara, torvi tai gongi, jota soitat sinä tai toinen olento, herättää lähellä nukkuvat, ja sitä pikemmin, mitä kovempaa ja lähempää ääni kuuluu. Herkkäuninen herää yhteen tai kahteen ääneen; lopen uupunut nukkuu useammankin läpi. Herätetyksi tuleminen pelottaa heitä hieman, ujoja eniten, ja tekee heistä kiukkuisia, kaikkein eniten kiivaista ja niistä, jotka olisivat vielä tarvinneet unta. He pitävät herättäjästä hieman vähemmän, ja se voit olla sinä.
 Dreams
 	Unet
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Sää on aluksi rastitettuna ja muut rastittamatta, ja jokainen maailma muistaa, miten jätät ne. Kun Objektit ei ole rastitettuna, muutamassa kohdassa huone näkyy maalatussa muodossaan, vaikka edessä on yleensä esine.
 Click a small photo to see it, and Delete to remove it.
 	Klikkaa pientä valokuvaa nähdäksesi sen, ja poista se valitsemalla Poista.
-Family
-	Perhe
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Sukupuu valokuvineen, elävät ja kuolleet: jokainen olennon yläpuolinen esivanhempi, johon maailman tiedot yltävät, rivi kutakin sukupolvea kohti, ja alapuolella kaikki jälkeläiset. Olennon vierellä ovat hänen sisaruksensa ja kumppaninsa. Jokainen kortti kertoo, miten he ovat sukua, ja kuolleista näkyy kuolinikä. Useammalla kuin yhdellä tavalla sukua olevalla olennolla (kun serkukset saavat lapsia keskenään) on yksi kortti, jossa mainitaan kaikki tavat; pidä osoitinta sen päällä nähdäksesi ne kaikki.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Millaisessa kunnossa olennon keho on ja mitä asialle voi tehdä.
 Fitness
 	Kunto
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Yleinen terveys:** heikoimman elimen terveys, siis sen, joka pettäessään todennäköisimmin tappaa hänet. Pidä osoitinta sen päällä, niin näet, montako elintä hänellä on ja niiden keskiarvon; sen alla on elin, joka häntä jarruttaa. Jokainen elin kuluu iän myötä, joten vanhalla olennolla ne kaikki ovat heikompia, iho eniten; se ei ole sairaus. Katso [[Illness and medicine]], Elimet.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Yleinen terveys:** kaikkien elinten keskiarvo, josta vähennetään se, mikä olentoa nyt vaivaa: enintään 15 % sairautta kohti (sitä vähemmän, mitä enemmän vasta-aineita hänellä on) ja 10 % jokaisesta huipussaan olevasta tarpeesta, kuten nälästä tai kivusta. Paritteluviettiä ei lasketa. Sen alla ovat laskelma ja heikoin elin: kokonaan toimintansa lopettava elin tappaa hänet, olivatpa muut kuinka hyvässä kunnossa tahansa. Elin voi toipua vauriosta, mutta vain niin pitkälle kuin pysyvä vaurio sallii; lopullisesti menetetty ei kasva takaisin. Jokainen elin kuluu iän myötä, joten vanhalla olennolla ne kaikki ovat heikompia, iho eniten; se ei ole sairaus. Katso [[Illness and medicine]], Elimet.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Ruumiinlämpö, syke ja elämänvaihe.** Kaksi ensimmäistä piirtävät viimeiset kaksi minuuttia viivana, kun sivu on auki. Klikkaa lämpötilaa vaihtaaksesi Celsius- ja Fahrenheit-asteiden välillä.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**Opeteltavat sanat** ja kuinka pitkällä hän on niiden kanssa.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Miten hän opettelee puhumaan (katso [[Learning to talk]]): kuinka pitkiä hänen lauseensa voivat olla, sanat, jotka hän on sekoittanut keskenään tai joista hän on epävarma, sanat, joiden äänteen hän tuntee mutta ei merkitystä, loppuiäksi muistiin jääneet sanat, unohtuneet mutta nopeasti palaavat sanat sekä yhdyskunnan omat nimet asioille.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Omat nimet,** jotka sinä tai muut olette opettaneet hänelle. Katso [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Omat nimet,** jotka sinä tai muut olette opettaneet hänelle. Katso [[Names of your own]]. Nimen vieressä oleva **Unohduta** saa olennon unohtamaan sen heti.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	Mitä mikä tahansa objekti tekee olennoille, luettuna sen omista skripteistä. Klikkaa **Valitse objekti** ja klikkaa sitten objektia maailmassa (sen ääriviivat korostuvat, kun osoitin kulkee sen yli), tai poimi se kädellä, tai klikkaa lajia Laskenta-sivulla. Näet objektin kuvan, sen, onko se ruokaa, myrkyllistä vai lääkettä, ja jokaisen siihen kohdistuvan teon (syödään, työnnetään, vedetään, lyödään, poimitaan, lasketaan tai ajan kuluessa) kohdalla, mitä kemikaaleja se antaa ja kuinka paljon. Alapuolella oleva rivi kertoo, milloin kemikaalit menevät muille, jotka kuulevat, näkevät tai koskettavat sitä, tai milloin niitä saa vain tietyissä vaiheissa (vaikkapa hedelmä vain kypsänä). Kunkin kemikaalin vaikutus on kerrottu aiheessa [[Chemicals]].
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Kuka tarvitsee tätä nyt:** kaikesta, mikä helpottaa jotakin tarvetta (vaikkapa ruoka nälkää), näet, mitkä olennot tarvitsevat sitä juuri nyt eniten, nimeltä, ja montako heitä on. Jos analysoimasi objekti syödään tai viedään pois, sivu siirtyy toiseen samanlajiseen tai kertoo, ettei niitä ole enää jäljellä.
+
+# Bag of Holding
+Bag of Holding
+	Pohjaton laukku
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Laukku, joka on sisältä suurempi kuin ulkoa ja jossa kuljetat objekteja ja munia minne vain. Se on Erikoiset-työkalurivin ensimmäinen painike. Jokaisella maailmalla on omansa.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Pane jotain laukkuun:** poimi se kädellä ja klikkaa sitten laukun ikkunan sisällä tai klikkaa työkalurivin laukkua hiiren oikealla painikkeella. Tai paina esineen päällä hiiren oikeaa painiketta, pidä se painettuna ja raahaa esine ikkunaan.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Ota jotain ulos:** kaksoisklikkaa sitä tai raahaa se ikkunan reunan yli, niin se on kädessäsi.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Laukussa aika seisoo.** Ruoka ei mätäne eivätkä munat kasva.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Mitä laukkuun voi panna:** mitä tahansa, mitä käsi pystyy kantamaan. Olentoja, hissejä, ovia, kulkuneuvoja, maisemaa ja kiinteitä koneita ei voi.
+**Duplicate** makes another just like it.
+	**Monista** tekee toisen aivan samanlaisen.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Kaksonen** kopioi munan. Munista kuoriutuu identtiset kaksoset: samat geenit, mutta kummallakin oma nimi ja oma elämä.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Sisarus** tekee samoilta vanhemmilta toisen munan, jossa heidän geeninsä on sekoitettu uudelleen. Molempien vanhempien geenien on oltava yhä tässä maailmassa.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Miten esineet näytetään:** ruutuina, pieninä ruutuina (pelkät kuvat, jotta useampi mahtuu) tai luettelona, jossa näkyvät kunkin esineen tyyppi ja mitä se tekee. Siinä mainitaan myös munan vanhemmat. Järjestä ne omaan järjestykseesi, nimen mukaan, uusimmat ensin tai sen mukaan, mitä sinulla on eniten. Laukku pitää valintasi jokaisessa maailmassa.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Avaruus** on musta avaruus, jossa on tilaa kaikelle ja jossa jokainen esine pysyy siinä, mihin sen jätät. Raahaa siellä esineitä, katsele ympärillesi raahaamalla itse avaruutta ja zoomaa hiiren rullalla. **Näytä kaikki** tuo kaiken näkyviin.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Langat:** klikkaa Avaruudessa esinettä, niin näet, mitkä ovat sen kaltaisia ja miksi. Keltainen lanka yhdistää samantyyppiset esineet, vihreä ne, jotka tekevät olennoille samaa, ja vaaleanpunainen samojen vanhempien munat. **Yhteistä** rajaa langat yhteen näistä. **Kokoa nämä** tuo ne yhteen klikkaamasi ympärille, ja **Pane takaisin** palauttaa ne.
+**Your own order:** drag a thing onto another to put it there.
+	**Oma järjestys:** raahaa esine toisen päälle, niin se siirtyy siihen.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Taskut** ovat laukun osia, joille annat itse nimet, kuten Lastenhuone tai Piknik. Valitse esine ja klikkaa **Pane taskuun...**, tai ryhmittele laukku taskujen mukaan ja raahaa esineitä taskun nimen päälle. Kun laukku on ryhmitelty taskujen mukaan, käden sisältö menee siihen taskuun, jota klikkaat. Taskun nimen vieressä oleva **...** kaataa taskun ulos, lähettää, pakkaa, nimeää uudelleen, siirtää tai poistaa sen. Poistamasi taskun sisältö jää laukkuun.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Ryhmittely** järjestää esineet otsikoiden alle: taskun, tyypin tai sen lisäosan mukaan, josta ne tulivat. Klikkaa otsikkoa, niin se taittuu kokoon.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Haku** löytää esineitä nimen, tyypin, taskun, lisäosan, vaikutuksen tai munan vanhempien perusteella. Jos mitään ei ole valittu, Kaada ulos, Lähetä ja Pakkaa koskevat silloin vain löydettyjä.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Kaada ulos** tyhjentää laukun näkymän keskelle tai johonkin suosikkipaikoistasi. Valitse ensin jotain, niin vain se kaadetaan ulos.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Lähetä maailmaan** siirtää esineet toisen maailmasi laukkuun. Ne ovat siellä, kun seuraavan kerran avaat sen, samannimisissä taskuissa.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Setit:** pakkaa laukun sisältö setiksi, jolla on nimi, kuten piknik tai lastenhuone, niin Setit-sivulta saat kopion siitä kaikesta laukkuun niin usein kuin haluat.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Lisäosasta peräisin oleva objekti tuo lisäosansa mukanaan. Jos olet sittemmin poistanut lisäosan, objektia ei saa ulos, ennen kuin lisäät sen uudelleen.
 
 # Achievements Kit
 Achievements Kit

@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Lisäykset
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Sen geenejä ei voitu kopioida.
+It needs the add-on "{1}", which isn't here any more.
+	Se tarvitsee lisäosan ”{1}”, jota ei enää ole täällä.
+It couldn't be taken out.
+	Sitä ei voitu ottaa ulos.
+Give the pocket a name first.
+	Anna taskulle ensin nimi.
+There is a pocket of that name already.
+	Samanniminen tasku on jo olemassa.
+There is nothing in the hand to put in.
+	Kädessä ei ole mitään laukkuun pantavaa.
+Creatures can't go in the bag.
+	Olentoja ei voi panna laukkuun.
+Lifts, doors, and vehicles can't go in the bag.
+	Hissejä, ovia ja kulkuneuvoja ei voi panna laukkuun.
+Scenery and fixed machines can't go in the bag.
+	Maisemaa ja kiinteitä koneita ei voi panna laukkuun.
+That can't go in the bag.
+	Sitä ei voi panna laukkuun.
+The hand is already holding something.
+	Kädessä on jo jotain.
+Nobody knows who its parents are.
+	Kukaan ei tiedä, ketkä sen vanhemmat ovat.
+There is nothing in the bag to pack.
+	Laukussa ei ole mitään pakattavaa.
+It couldn't be sent there.
+	Sitä ei voitu lähettää sinne.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	rohkea: rinta ulkona, häntä pystyssä
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Miltä sinusta tuntuu?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Kysy olennolta jostain tunteesta (”sleepy?”, uninen), niin hän kertoo, kuinka voimakkaasti tuntee sen.
+Tell Me Why
+	Kerro miksi
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Kysy olennolta, miksi hänestä tuntuu siltä (”why sad?”), ja hän tietää syyn.
+Shall We Dance?
+	Tanssitaanko?
+A creature dances.
+	Olento tanssii.
+By Request
+	Toiveesta
+Say "dance" to a creature, and they do.
+	Sano olennolle ”dance” (tanssi), ja hän tanssii.
+Strike Up the Band
+	Soitto soimaan
+A creature dances to music you play.
+	Olento tanssii soittamasi musiikin tahtiin.
+May I Have This Dance?
+	Saanko luvan?
+Two creatures share a slow dance, hand in hand.
+	Kaksi olentoa tanssii hitaan tanssin käsi kädessä.
+Form an Orderly Queue
+	Siistiin jonoon
+Five creatures or more in one conga.
+	Vähintään viisi olentoa samassa congassa.
+Full Dance Floor
+	Tanssilattia täynnä
+Five creatures or more dance together.
+	Vähintään viisi olentoa tanssii yhdessä.
+Not Afraid of Getting Wet
+	Ei ole sokerista
+A creature does the rain dance.
+	Olento tanssii sadetanssin.
+Dance It Off
+	Tanssien sopuun
+Two who had fallen out dance together until they no longer mind each other.
+	Kaksi riitaantunutta tanssii yhdessä, kunnes kumpikaan ei enää kanna kaunaa.
+Stomping Ground
+	Tanner tömisee
+A norn does the grendels' stomp.
+	Norn tanssii grendelien tömistystanssin.
+Family Footwork
+	Verenperintöä
+A creature picks up the favourite dance of their mother or father.
+	Olento omaksuu äitinsä tai isänsä lempitanssin.
+Fleet of Foot
+	Keveät askeleet
+A creature becomes a wonderful dancer, by dancing.
+	Olennosta tulee tanssimalla loistava tanssija.
+Wake-Up Call
+	Herätyssoitto
+Loud music wakes a creature who was fast asleep.
+	Kova musiikki herättää sikeässä unessa olleen olennon.
 Sound Advice
 	Hyvä neuvo
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Joka pakki
 Open every kit at least once.
 	Avaa jokainen pakki ainakin kerran.
+Bigger on the Inside
+	Sisältä suurempi
+Have twenty things in the Bag of Holding at once.
+	Pidä pohjattomassa laukussa kahtakymmentä esinettä yhtä aikaa.
+A Place for Everything
+	Kaikelle paikkansa
+Have things in three pockets of the Bag of Holding.
+	Pidä esineitä pohjattoman laukun kolmessa taskussa.
+Common Threads
+	Punainen lanka
+In the Bag of Holding's Space view, click a thing with five others like it.
+	Klikkaa pohjattoman laukun Avaruus-näkymässä esinettä, jolla on viisi kaltaistaan.
+Seeing Double
+	Näkee kahtena
+Copy an egg in the Bag of Holding.
+	Kopioi muna pohjattomassa laukussa.
+Forwarding Address
+	Uusi osoite
+Send something to another world from the Bag of Holding.
+	Lähetä jotain toiseen maailmaan pohjattomasta laukusta.
 The Lab Wakes
 	Laboratorio herää
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	Koko sarja
 All three kinds of grendel alive at once.
 	Kaikki kolme grendelien lajia elossa yhtä aikaa.
+Thick as Thieves
+	Kuin paita ja peppu
+Two children play, eat, or dance together so often that they become childhood friends.
+	Kaksi lasta leikkii, syö tai tanssii yhdessä niin usein, että heistä tulee lapsuudenystäviä.
+We Go Way Back
+	Vanhoja tuttuja
+Two childhood friends grow old, and are friends still.
+	Kaksi lapsuudenystävää vanhenee, ja he ovat yhä ystäviä.
+Childhood Sweethearts
+	Lapsuudenrakkaus
+Two childhood friends have a baby together.
+	Kaksi lapsuudenystävää saa yhteisen vauvan.
 Unlikely Friends
 	Yllättävä ystävyys
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Äänet
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Sen vanhempia ei tunneta tässä maailmassa.
+The genes of one of its parents are gone.
+	Sen toisen vanhemman geenit ovat kadonneet.
 only in Creatures 2
 	vain Creatures 2:ssa
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	sitten lyö: {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	ei elävää olentoa
+hand in hand
+	käsi kädessä
+danced when I was cross
+	tanssi, kun olin kiukkuinen
+danced with my mate
+	tanssi kumppanini kanssa
+danced with somebody else
+	tanssi jonkun toisen kanssa
+a fall
+	putoaminen
+the rain
+	sade
+switched off
+	pois käytöstä
+Favourite dance: the bop.
+	Lempitanssi: boppi.
+Favourite dance: the high kicks.
+	Lempitanssi: korkeat potkut.
+Favourite dance: the twirl.
+	Lempitanssi: piruetti.
+Favourite dance: the stomp.
+	Lempitanssi: tömistystanssi.
+Favourite dance: the clockwork.
+	Lempitanssi: kellopelitanssi.
+A wonderful dancer.
+	Loistava tanssija.
+Dances it well.
+	Tanssii sen hyvin.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	sai tartunnan ({1}), jonka olisi ehkä voinut torjua.
@@ -2495,8 +2645,6 @@ a thing
 	jokin esine
 your hand
 	kätesi
-a fall
-	putoaminen
 a walk
 	kävely
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	vaara edessä
 hurt or afraid
 	loukkaantunut tai peloissaan
-switched off
-	pois käytöstä
 hands joined with its mate (after the kiss), out of reach
 	käsi kädessä kumppanin kanssa (suukon jälkeen), ulottumattomissa
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	veri ei ole enää outoa
 happens once; nothing to undo
 	tapahtuu vain kerran; ei mitään kumottavaa
-no living creature
-	ei elävää olentoa
 felt only the jolt
 	tunsi vain sysäyksen
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Avoin muille lajeille
 Slowly takes to creatures of other kinds that leave them in peace.
 	Mieltyy vähitellen muunlajisiin olentoihin, jotka jättävät hänet rauhaan.
+Likes to dance
+	Tanssii mielellään
+Likes to dance.
+	Tanssii mielellään.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,8 +4417,12 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	tarve
+ate with me
+	söi kanssani
+played with me
+	leikki kanssani
 warmed up with me
-	lämpeni minulle
+	lämmitteli kanssani
 was shut in with me
 	oli suljettuna kanssani
 hurt me
@@ -4283,6 +4435,8 @@ patted me
 	taputti minua
 slapped me
 	läpsäytti minua
+woke me with a noise
+	herätti minut metelillä
 said no
 	sanoi ei
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	toi minulle jotain, mikä helpotti; tarve:
 eased my
 	helpotti; tarve:
+childhood friend
+	lapsuudenystävä
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	Peruuta
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Pienet ruudut
+Space
+	Välilyönti
+My own order
+	Oma järjestys
+Name
+	Nimi
+Most of
+	Eniten
+Nothing
+	Ei mitään
+Pocket
+	Tasku
+Kind
+	Tyyppi
+Add-on
+	Lisäosa
+Anything
+	Mikä tahansa
+What it does
+	Mitä se tekee
+Parents
+	Vanhemmat
+Its parents aren't known here.
+	Sen vanhempia ei tunneta täällä.
+The only parent is {1}.
+	Ainoa vanhempi on {1}.
+The parents are {1} and {2}.
+	Vanhemmat ovat {1} ja {2}.
+Same parents
+	Samat vanhemmat
+The same
+	Sama
+Bug
+	Ötökkä
+Also a bug
+	Myös ötökkä
+Critter
+	Otus
+Also a critter
+	Myös otus
+Dispenser
+	Automaatti
+Also a dispenser
+	Myös automaatti
+Drink
+	Juoma
+Also a drink
+	Myös juoma
+Egg
+	Muna
+Also an egg
+	Myös muna
+Also food
+	Myös ruokaa
+Fruit
+	Hedelmä
+Also a fruit
+	Myös hedelmä
+Harmful bug
+	Haitallinen ötökkä
+Also a harmful bug
+	Myös haitallinen ötökkä
+Harmful critter
+	Haitallinen otus
+Also a harmful critter
+	Myös haitallinen otus
+Harmful plant
+	Haitallinen kasvi
+Also a harmful plant
+	Myös haitallinen kasvi
+Implement
+	Väline
+Also an implement
+	Myös väline
+Machine
+	Kone
+Also a machine
+	Myös kone
+Also medicine
+	Myös lääke
+Plant
+	Kasvi
+Also a plant
+	Myös kasvi
+Seed
+	Siemen
+Also a seed
+	Myös siemen
+Toy
+	Lelu
+Also a toy
+	Myös lelu
+The same kind
+	Sama tyyppi
+Also poisonous
+	Myös myrkyllinen
+Also eases {1}
+	Helpottaa myös: {1}
+Alike by:
+	Yhteistä:
+Group by:
+	Ryhmittely:
+Search the bag...
+	Etsi laukusta...
+One thing poured out.
+	Yksi esine kaadettiin ulos.
+{1} things poured out.
+	{1} esinettä kaadettiin ulos.
+Here, in the middle of the view
+	Tähän, näkymän keskelle
+At a place of yours
+	Suosikkipaikkaasi
+Sent. It will be in the bag in {1} when you next open that world.
+	Lähetetty. Se on maailman {1} laukussa, kun seuraavan kerran avaat sen maailman.
+You have no other world yet.
+	Sinulla ei ole vielä toista maailmaa.
+Take out
+	Ota ulos
+Pour it out
+	Kaada se ulos
+Send it to a world
+	Lähetä se maailmaan
+Pack it as a set
+	Pakkaa se setiksi
+Packed: see the Sets page. What is in the bag stays there.
+	Pakattu: katso Setit-sivu. Laukun sisältö jää laukkuun.
+Rename
+	Nimeä uudelleen
+Rename it
+	Nimeä se uudelleen
+Move up
+	Siirrä ylös
+Move down
+	Siirrä alas
+Remove the pocket
+	Poista tasku
+What is in it stays, loose in the bag
+	Sisältö jää laukkuun irralleen
+Something came from another world.
+	Toisesta maailmasta tuli jotain.
+{1} things came from another world.
+	Toisesta maailmasta tuli {1} esinettä.
+Click in the bag to put in what the hand holds.
+	Klikkaa laukkua, niin panet siihen sen, mitä kädessä on.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	Laukku on tyhjä. Poimi objekti tai muna kädellä ja pane se laukkuun klikkaamalla tätä. Laukussa mikään ei mätäne eikä kasva.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Raahaa esineet minne haluat. Klikkaa esinettä, niin näet sen kaltaiset. Ota se ulos kaksoisklikkaamalla tai raahaamalla se ikkunasta.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Ota esine käteen kaksoisklikkaamalla sitä tai raahaa se haluamaasi kohtaan laukussa. Täällä mikään ei mätäne eikä kasva.
+Gather these
+	Kokoa nämä
+Put them back
+	Pane takaisin
+Bring the things like the chosen one round it
+	Tuo valitun kaltaiset esineet sen ympärille
+Back to where they were
+	Takaisin sinne, missä ne olivat
+Show everything
+	Näytä kaikki
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Tuo koko laukun sisältö näkyviin. Katsele ympärillesi raahaamalla avaruutta; hiiren rulla zoomaa.
+Loose in the bag
+	Irrallaan laukussa
+Creatures 2 and Zeetures
+	Creatures 2 ja Zeetures
+Empty. Drag things onto its name.
+	Tyhjä. Raahaa esineitä taskun nimen päälle.
+Nothing in the bag is like that.
+	Laukussa ei ole mitään sen kaltaista.
+{1} is in the bag.
+	{1} on laukussa.
+Twin
+	Kaksonen
+Duplicate
+	Monista
+A twin's egg: the same genes, but a creature of their own.
+	Kaksosen muna: samat geenit, mutta oma olentonsa.
+Another egg with the same genes: an identical twin, with their own name and life
+	Toinen muna samoilla geeneillä: identtinen kaksonen, jolla on oma nimi ja oma elämä
+Another just like it
+	Toinen aivan samanlainen
+Sibling
+	Sisarus
+A brother's or sister's egg, from the same parents.
+	Veljen tai siskon muna, samoilta vanhemmilta.
+Another egg of the same parents, with their genes mixed afresh
+	Toinen muna samoilta vanhemmilta, geenit uudelleen sekoitettuina
+Put in a pocket...
+	Pane taskuun...
+New pocket...
+	Uusi tasku...
+Throw away
+	Heitä pois
+A new pocket
+	Uusi tasku
+What is the pocket called?
+	Mikä taskun nimeksi tulee?
+Make it
+	Luo se
+Throw one of these away for good?
+	Heitetäänkö yksi näistä pois lopullisesti?
+Throw it away for good?
+	Heitetäänkö se pois lopullisesti?
+Throw it away
+	Heitä se pois
+Keep it
+	Säilytä
+Pour out these...
+	Kaada nämä ulos...
+Pour out all...
+	Kaada kaikki ulos...
+Send these to a world...
+	Lähetä nämä maailmaan...
+Send all to a world...
+	Lähetä kaikki maailmaan...
+Pack these as a set...
+	Pakkaa nämä setiksi...
+Pack all as a set...
+	Pakkaa kaikki setiksi...
+What is the set called?
+	Mikä setin nimeksi tulee?
+Pack
+	Pakkaa
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Ei vielä settejä. Pakkaa esineitä setiksi Esineet-sivulla (piknik, lastenhuone, musiikkinurkka) ja ota koko setti ulos niin usein kuin haluat.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Setin ottaminen ulos tuo laukkuun kopion jokaisesta sen esineestä; setti pysyy pakattuna.
+Put a copy in the bag
+	Pane kopio laukkuun
+It's in the bag.
+	Se on laukussa.
+Forget this set
+	Unohda tämä setti
+Forget this set for good?
+	Unohdetaanko tämä setti lopullisesti?
+Forget it
+	Unohda se
+Things
+	Asiat
+Sets
+	Setit
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Uusi rotu
 their name (Sapphire Norns)
 	nimi (Sapphire Norns)
-Make it
-	Luo se
 Open
 	Avaa
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Säännöt
 Colour
 	Väri
-Egg
-	Muna
 Voice
 	Ääni
 Description
@@ -6001,8 +6399,6 @@ Close
 	Sulje
 About the breed
 	Tietoa rodusta
-Name
-	Nimi
 Made by
 	Tekijä
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Kemikaali 4
 Amount 4
 	Määrä 4
-Kind
-	Tyyppi
 Part
 	Osa
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	{1} geeniä, näkyvissä {2}
 No.
 	Ei.
-What it does
-	Mitä se tekee
 In
 	Keillä
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Uudelle rodulle ei voitu luoda kansiota.
 Advanced
 	Edistynyt
-Duplicate
-	Monista
 Delete...
 	Poista...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Saavutuspakki
 Achievements
 	Saavutukset
+Bag of Holding
+	Pohjaton laukku
+Bag
+	Laukku
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Mitkä tapahtumat näkyvät ilmoituksina tilarivillä.\nElämänloki tallentaa ne kaikki joka tapauksessa.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Terveys:
 Health: choose a creature to see how they are
 	Terveys: valitse olento nähdäksesi hänen vointinsa
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	{1}: terveys. Heikoin elin on tasolla {2} % (kaikki elimet keskimäärin {3} %)\nTajuton
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	{1}: terveys. Heikoin elin on tasolla {2} % (kaikki elimet keskimäärin {3} %)\nElin on pettämässä
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	{1}: terveys. Heikoin elin on tasolla {2} % (kaikki elimet keskimäärin {3} %)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	{1}: terveys {2} % (heikoin elin on tasolla {3} %)\nTajuton
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	{1}: terveys {2} % (heikoin elin on tasolla {3} %)\nElin on pettämässä
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	{1}: terveys {2} % (heikoin elin on tasolla {3} %)
 {1}'s heartbeat: faint, about {2#} a minute
 	{1}: sydämen syke heikko, noin {2} minuutissa
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Kronikkapakki: maailman historia ja tilastot
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Ekologiapakki: maailman huoneet (valo, lämpö, ilma, maaperä), huoneiden seuranta ja laskenta
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Pohjaton laukku: kuljeta objekteja ja munia minne vain, kopioi niitä ja lähetä niitä muihin maailmoihin.\nPane käden sisältö siihen klikkaamalla laukkua hiiren oikealla painikkeella.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Rotupaja: tee oma rotu (kuvat, genomi, muna)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Pelin nopeus: kuinka nopeasti maailma pyörii (1x on tavallinen, enintään 10x).
 The world is busy and is running at about {1#}x.
 	Maailmalla on kiire, ja se pyörii nopeudella noin {1}x.
-Space
-	Välilyönti
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Olennot kulkevat käsi kädessä
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Rastitettuna: jonnekin matkalla oleva olento voi ottaa toisen kädestä ja viedä mukanaan: vanhemmat pienokaisensa, ja ystävät ja kumppanit toisensa.\nTälle maailmalle. Katso Ohje > Suhteet.
+Creatures dance
+	Olennot tanssivat
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Rastitettuna: olennot tanssivat musiikin tahtiin, toisten kanssa, hyvistä uutisista, sateessa tai kun sanot ”dance” (tanssi).\nTälle maailmalle. Katso Ohje > Tanssi.
 Creatures have quirks
 	Olennoilla on oikkuja
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Sanat voivat unohtua
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Sanat, joita ei ole hetkeen kuultu, haalistuvat, elleivät ne toistu tauon jälkeen tai vahvistu unessa.\nVakiintunut sana säilyy koko elämän, ja unohtunut palaa nopeasti.\nPoista rasti, niin mikään ei haalistu. Katso Ohje > Puhumaan oppiminen.
+Creatures make up words of their own
+	Olennot keksivät omia sanoja
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Jos olennolla ei ole asialle sanaa, hän voi lapsuuden jälkeen keksiä sellaisen, ja muut omaksuvat sen.\nOpeta olennoille asian oikea sana, niin keksitty haalistuu.\nRastittamatta: he eivät keksi sanoja eivätkä sano keksittyjä, joita he jo osaavat.\nItse opettamasi nimet säilyvät aina.
 Names for new creatures
 	Uusien olentojen nimet
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Oppi kaikki sanat kerralla (Tiedon kivi).
 Became friends with {1}.
 	Sai ystävän: {1}.
+Became childhood friends with {1}.
+	Uusi lapsuudenystävä: {1}.
 Came to dislike {1}.
 	Alkoi vieroksua: {1}.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	tarve (helpottaa tai kasvaa)
 body chemistry
 	kehon kemia
-Harmful plant
-	Haitallinen kasvi
-Harmful bug
-	Haitallinen ötökkä
-Harmful critter
-	Haitallinen otus
-Dispenser
-	Automaatti
 Media box
 	Medialaatikko
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Siitä olisi nyt apua: {1}/{2} olennolle.
 {1} more
 	vielä {1}
+Object
+	Objekti
+Poisonous.
+	Myrkyllinen.
+Very filling.
+	Hyvin täyttävä.
+Food.
+	Ruokaa.
+A little food.
+	Vähän ruokaa.
+Medicine.
+	Lääke.
+Eases {1}.
+	Helpottaa: {1}.
+Eases {1} and {2}.
+	Helpottaa: {1} ja {2}.
 Poisonous
 	Myrkyllinen
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Tämä olento on kuollut.
 Overall health
 	Yleinen terveys
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	Heikoimman elimen kunto, sen, joka todennäköisimmin tappaa, jos se pettää.\nKaikki {1} elintä: keskimäärin {2} %, alle 75 % niistä on {3}.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Terve. Heikoin elin ({1}) on {2} %.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Rajoittavana on heikoin elin, {1}: vanhenemiskello, joka kuluu iän myötä jokaisella olennolla. Ei hoidettavaa.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Kaikkien elinten keskiarvo (elimiä {1}, joista alle 75 % on {2}), josta vähennetään se, mikä olentoa nyt vaivaa:\nenintään 15 % sairautta kohti, sitä vähemmän mitä enemmän vasta-aineita hänellä on, ja 10 % jokaisesta huipussaan olevasta tarpeesta.\nParitteluviettiä ei lasketa.
+Organs: {1#}% on average.
+	Elimet: keskimäärin {1} %.
+Illness takes off {1#}%.
+	Sairaus vähentää {1} %.
+Drive {1}
+	Tarve {1}
+Needs at the full (taking off {1#}%): {2}.
+	Huipussaan (vähentää {1} %): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Heikoin elin ({1}) on pettämässä, tasolla {2} %; jos se lakkaa toimimasta, olento kuolee. Pidä hänet ravittuna ja rauhallisena, niin elin voi toipua, enintään tasolle {3} % (Ohje: Sairaudet ja lääkkeet, Elimet).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Heikoin elin ({1}) on tasolla {2} %: vanhenemiskello, joka kuluu iän myötä jokaisella olennolla. Ei hoidettavaa.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Iän kuluttama: heikoin elin ({1}) on {2} %. Jokainen elin kuluu iän myötä; se ei ole sairaus, eikä hoidettavaa ole.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Rajoittavana on heikoin elin, {1}, joka on pettämässä. Pidä olento ravittuna ja rauhallisena, niin elin voi toipua (Ohje: Sairaudet ja lääkkeet, Elimet).
-Held back by their weakest organ, {1}.
-	Rajoittavana on heikoin elin, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Heikoin elin ({1}) on tasolla {2} %, ja vaurio on pysyvä: menetetty ei kasva takaisin. Olento voi elää sen kanssa, mutta jos elin lakkaa toimimasta, hän kuolee, joten pidä hänet ravittuna ja terveenä.
+Their weakest organ, {1}, is at {2#}%.
+	Heikoin elin ({1}) on tasolla {2} %.
 Inherited trouble
 	Perinnölliset vaivat
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	Heikoimmat elimet
 All {1#} organs in the Science Kit
 	Kaikki {1} elintä Tiedepakissa
-Drive {1}
-	Tarve {1}
 Dryness
 	Kuivuus
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Hän teki niin kuin käskettiin.
 You told them "{1=}" {2} ago. {3}
 	Sanoit hänelle ”{1}” {2} sitten. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Hän luulee, että ”{1}” tarkoittaa: ”{2}”. Sano se, kun hän katsoo oikeaa asiaa, niin hän oppii.
 you told them to
 	käskit tekemään niin
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1} sitten: tyytyväisyys {2} %, päällimmäisenä {3} ({4} %)\n(viiva: kuinka tyytyväinen hän on ollut; väri alla: silloinen voimakkain tarve)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1} sitten: tyytyväisyys {2} %\n(viiva: kuinka tyytyväinen hän on ollut; väri alla: silloinen voimakkain tarve)
+Forget
+	Unohduta
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Olento unohtaa tämän nimen heti. Hän voi oppia sen uudelleen muilta, jotka sanovat sitä,\npaitsi jos nimi on keksitty ja hän osaa pelin sanan samalle asialle.
 Learning to talk
 	Puhumaan oppiminen
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Hereillä tai unessa
 Awake, asleep, or unconscious
 	Hereillä, unessa tai tajuton
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Rajoittavana on heikoin elin: se, joka todennäköisimmin tappaa, jos se pettää. Terveyspakki kertoo, mikä elin se on.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Kaikkien elinten keskiarvo, josta vähennetään se, mikä olentoa nyt vaivaa: jokainen sairaus ja jokainen huipussaan oleva tarve (ei paritteluvietti). Terveyspakki näyttää laskelman ja heikoimman elimen.
 Ailment
 	Vaiva
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Sukupolvi
 Generations back to the first creatures (0: no parents)
 	Sukupolvia ensimmäisiin olentoihin (0: ei vanhempia)
-Parents
-	Vanhemmat
 Their mother and father
 	Äiti ja isä
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Poistetaanko tämä valokuva lopullisesti?
 Delete it
 	Poista
-Keep it
-	Säilytä
 Egg laid
 	Muna munittiin
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Sisko
 Brother
 	Veli
-Sibling
-	Sisarus
 Half-sister
 	Sisarpuoli
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	Elämäntarina
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	kaukainen sukulainen
 fears us
 	pelkää meitä
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Palauta näkymä
 {1} and the hand (close kin)
 	{1} ja käsi (lähisukua)
+{1} and the hand (distant kin)
+	{1} ja käsi (kaukaista sukua)
 {1} and the hand
 	{1} ja käsi
 {1} and {2} (close kin)
 	{1} ja {2} (lähisukua)
+{1} and {2} (distant kin)
+	{1} ja {2} (kaukaista sukua)
 has not met it
 	ei ole tavannut sitä
 has not met them
 	ei ole tavannut häntä
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: viime aikoina {2}, tuttuus {3} %, pelko {4} %
+friends since childhood
+	ystäviä lapsuudesta asti
+childhood friendship {1#}%
+	lapsuudenystävyys {1} %
 Imprinted on it as a baby: this never fades.
 	Leimautunut siihen vauvana: tämä ei haalistu koskaan.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Sana
 What to do
 	Tekemiset
-Things
-	Asiat
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,12 @@ Foot, your left
 	Jalkaterä, sinusta vasemmalla
 Foot, your right
 	Jalkaterä, sinusta oikealla
+
+@ Bag of Holding
+Things
+	Esineet
+Space
+	Avaruus
 
 @ Breed Builder
 Nature

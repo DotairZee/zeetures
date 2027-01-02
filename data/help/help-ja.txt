@@ -326,8 +326,8 @@ Favourites
 	**速さ：**ワールドが進む速さです。矢印で0.5ずつ変えるか、0.5から10までの数を入力します。混み合ったワールドは指定した速さに届かないことがあり、実際の速さは説明に表示されます。
 Special
 	特殊
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	[[Achievements Kit]]のメダルと、遊ぶうちにワールドで解放されるボタンです。解放されたものから表示されます。
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]]、[[Breed Builder]]、[[Achievements Kit]]のメダルと、遊ぶうちにワールドがロックを解除するボタンです。ボタンは、それぞれロックが解除されると表示されます。
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**最小化したキット。**小さなボタンになっていて、押すと元に戻ります。
 **Notices,** newest on the right.
 	**通知。**右がいちばん新しいものです。
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**選んでいる生き物の健康：**いちばん弱い臓器の状態を、どくろから笑顔までの棒で示します。気絶している間や、臓器が働かなくなりかけている間は点滅します。横にはその生き物の心臓が打っていて、こわがったり力を使ったりすると速くなります。
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**選んでいる生き物の健康：**総合的な健康（[[Health Kit]]を参照）を、どくろから笑顔までの棒で示します。気絶している間、具合がとても悪い間、臓器が働かなくなりかけている間は点滅します。横にはその生き物の心臓が打っていて、こわがったり力を使ったりすると速くなります。
 Notices
 	通知
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**「stay」**（待て）は、その場で約15秒間じっと立って、見ていたもの（こちらを向いたなら、あなた）を見続けるように頼みます。ほかの動詞に従う生き物は「stay」にも同じように従い、くすぐりとたたきで教えられるのもほかと同じです。強い欲求（痛み、恐怖、空腹）があると、そちらに引っぱられます。動詞コンピューターは、ゲーム本来の言葉のあとにこれを教えます。
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**「fly」**（飛ぶ）は、飛べる生き物（[[Flying]]を参照）を飛び立たせます。あまり遠くない止まり場へ、または物の名前を付ければ（「fly toy」）、見えているか場所を覚えていれば、その物の所へ行きます。**「swim」**（泳ぐ）は、生き物を歩いて行けるいちばん近い水辺へ向かわせ、中でしばらく泳がせます。すでに水中にいる生き物は泳ぎ続けます。初心者でも行きます。そうやって覚えるからです。ただし、水をこわがるようになった生き物や、疲れすぎている生き物は行きません。どちらも「stay」と同じようによく従いますが、ファイル > 環境設定 > ワールドの対応するチェックがオンの間だけです。オフなら、動詞コンピューターはその言葉を省き、誰も使いません。生き物は、飛んだり泳いだりしている間、自分でもその言葉を言います。
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**「Dance」**（踊る）と言うと、生き物に踊るよう頼めます（[[Dancing]]を参照）。この言葉を教える機械はありません。踊っている最中に言うと、いちばん早く覚えます。
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	動詞は提案で、命令ではありません。従うかどうかは、次のことで決まります。
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	返事をする
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**気持ちを聞く。**気持ちの言葉に疑問符を付けて入力すると（「sleepy?」、「Alice hungry?」）、どのくらい強くそう感じているかを教えてくれます。「no」、「yes sleepy」、または弱い方から順に「very」、「really」、「seriously」、「intensely」、「extremely sleepy」です。知っている言葉しか使えないので、強い言葉を知らない生き物は「very」を言おうとします。気持ちの言葉を知らない生き物は「?」と答えます。
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**なぜそう感じるのかを尋ねる。**「why」（どうして）と気持ちの言葉を入力すると（「why sad」（どうして悲しいの）、「Alice why hungry」（Alice、どうしておなかがすいているの））、そう感じるようになった理由を教えてくれます。「grendel hit me」（グレンデルにたたかれた）、「no food」（食べ物がない）、「no norn」（ノルンがいない）という具合です。考えのふきだしには絵でも表示されるので、言葉をあまり知らない生き物も答えられます。理由になるのは、この5分間に自分の身に起きたことか、今そうなっていることだけです。自分をたたいたもの、こわがらせたもの、いらいらさせたもの、食べ物や飲み物や遊ぶ物が見当たらないこと、仲間がいないこと、または多すぎることです。そう感じていない生き物は「no」（いいえ）と言い、理由がわからない生き物は気持ちだけを言って、頭の上に「？」が出ます。
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	生き物が必要なもの（「hungry」、「tired」）を言ったり、どのくらい強く感じているかを教えたり、「why」（なぜ）と聞いて何のためかを答えたりしたときは、約15秒以内に、**then**で始まる返事をしてください。「then eat food」、「then rest」のようにです。それでも提案ですが、生き物の方から求めた提案です。
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	群れ独自の言葉
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**自分たちの言葉。**思春期以上の生き物は、呼び名を知らない物に、自分の声の音を使って独自の言葉を作ることがあります。たとえば自販機を「boba」と呼んだりします。それを聞いたほかの生き物は、教えた名前と同じように覚えられます（[[Names of your own]]を参照）。
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**正しい言葉が勝ちます。**ある物を指すゲームの言葉を教えると、作られた言葉は薄れていきます。いちばん効果があるのはあなたの声で、学習マシンにも効果があり、ほかの生き物の話の効果はあなたの声の約半分です。間をあけて3回ほど教えると、作られた言葉を口にしなくなり（すぐに同じ言葉を繰り返しても、3分の1回分にしかなりません）、6回ほどで完全に忘れます。
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**正しい言葉を知っている生き物**や、ほぼ覚えた生き物は、その物に独自の言葉を作らず、ほかの生き物が作った言葉も覚えません。
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**やがて1つにまとまります。**生き物は自分がすでに使っている名前を聞くと、お互いにその物のほかの名前をやめます。そのため、よく話し合う集団は、まもなく物を同じ名前で呼ぶようになります。
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**幼い生き物はいちばんよく使われる言葉に従います。**赤ちゃん、子ども、思春期の生き物は、対立する名前を大人の2倍の速さで忘れます。
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	心のキットの「言葉」ページには、**群れ独自の物の呼び名**が一覧になり、それぞれを何匹が使っているか、その多くがどこにいるかもわかります。
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**完全にやめさせるには、**ファイル > 環境設定 > 生き物で、**生き物が独自の言葉を作る**をオフにします。新しい言葉は作らなくなり、すでに作った言葉も、もう一度オンにするまで口にしません。あなたが教えた名前には、まったく影響しません。
 Mistakes and growing up
 	言いまちがいと成長
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	そばに友だちがいると恐怖とストレスが和らぎます（なじみのおもちゃで遊んでいるときと同じです。[[What creatures need]]を参照）。離れているパートナーは恋しく思われます。
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	嫌い合ったりこわがり合ったりしている2匹は妊娠に至りません。好きなパートナーなら、妊娠しやすくなります。
-Those raised together as children are less drawn to each other later.
-	子どものころ一緒に育った相手には、のちにあまり引かれなくなります。
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	一緒に育った近い家族は、大きくなってから互いに引かれにくくなります。血縁のない幼なじみや、遠い血縁しかない幼なじみは、そうなりません。
+Childhood friends
+	幼なじみ
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	赤ちゃんや子どもが一緒に楽しい時間を過ごすと、幼なじみになります。同じおもちゃで10回ほど一緒に遊ぶのが目安で、並んで食べる食事、ダンス、親切も数に入ります。ただ一緒にいるだけでもかまいませんが、それだけでは子ども時代のほとんどがかかります。
+Childhood friends like each other more, and become friends more easily.
+	幼なじみは互いをより好きになり、友だちにもなりやすくなります。
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	これは一生続きます。どれだけ長く離れていても互いを好きなままで、また会えると喜びます。
+A child does not make friends this way with someone they dislike or fear.
+	嫌いな相手やこわい相手とは、子どもがこうして仲よくなることはありません。
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	ノルン、グレンデル、エティンは、種族が違っても幼なじみになれます。ただし、時間は長くかかります。
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	2匹の子どもがどこまで仲よくなったかを見るには、[[Owner's Kit]]の「関係」ページの図で、どちらかにポインターを合わせます。
+Family
+	家族
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	親族は一緒にいることで互いを好きになっていき、その気持ちの一部は離れても残ります。子どものころに一緒に過ごした時間は、さらに大きく影響します。いちばん強いのは親子ときょうだいの間で、祖父母、おじ、おば、片親違いのきょうだいではその約半分、いとこでは4分の1、もっと遠い親族ではさらに弱くなります。友だちになるには、やはり互いに親切にしなければなりません。また、近い家族を好きになっても、交尾しやすくなることは決してありません。
 Company, good and bad
 	良い相手、いやな相手
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	生き物はあなたのことも覚えています。くすぐる、「yes」と言う、食べ物を与えると、手への好意が育ちます。たたく、「no」と言うと好意が減り、恐怖が残ります。生き物は手がそばにあることで手を知ります（手が見えない間は別です）。赤ちゃんのときに手に刷り込まれた子は、それをずっと忘れません。
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	[[Owner's Kit]]の「関係」ページには、これがすべて図と一覧で表示されます。[[Observation Kit]]の「人気」ページは、あなたへの気持ちで全員を順位づけします。
+
+# Dancing
+Dancing
+	ダンス
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	生き物は踊ります。どのダンスも同じ拍子なので、一緒に踊る生き物は足並みがそろいます。練習中の生き物も見ればわかります。初心者は拍子から少し遅れ、赤ちゃんは半拍遅れます。
+What makes them dance
+	踊るきっかけ
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**音楽。**ほかの生き物やあなたが近くで鳴らす太鼓、ギター、ホルンです。あなたを好きな生き物ほど、あなたの演奏で踊りやすくなります。エティンにとっては、動いている機械の音も音楽です。
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**ほかの生き物のダンス。**踊りは広がります。とくに友だちの間でよく広がり、幼い生き物は近くにいる相手なら誰でもまねします。
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**いい知らせ。**子がかえったとき、パートナーや友だちが長く離れたあとに戻ってきたとき、ひどい空腹のあとでやっと食べ物が見つかったときです。
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**ひまなとき。**退屈していて元気いっぱいの生き物は、ときどき1匹で踊ることがあります。
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**求愛。**引かれている相手のそばにいるときで、とくに夕暮れと暗くなってからよく踊ります。
+**Rain,** if they are out in it.
+	**雨。**雨の中に出ているときです。
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**頼まれたとき。**言葉を知っている生き物に「dance」（踊る）と言います。踊るかどうかは、そのときの気分と、あなたをどう思っているかで決まります。踊りたくなければ「no」（いいえ）と言います。「No dance」（踊らないで）と言うとやめます。ほかのことをするように言ってもやめます。
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	痛み、恐怖、空腹、疲れ、怒り、深い悲しみがあると、生き物は踊りません。内気な生き物は、ほかの生き物が加わるまで、足で拍子をとるだけのこともあります。
+The dances
+	ダンスの種類
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**バップ、ハイキック、くるくるダンス**は、ふだんのダンスです。ノルンは、このうちのどれか1つを好む性質を持って生まれます。
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**どすどすダンス**はグレンデルの、**からくりダンス**はエティンのダンスです。
+**The jump for joy** is for good news.
+	**喜びのジャンプ**は、いい知らせがあったときのダンスです。
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**スローダンス**は、互いに引かれ合う2匹が手をつないで踊ります。
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**コンガ**は、3匹以上が近くで踊っていると始まります。ほかの生き物が最後尾に加わることもあり、壁に着くと列全体が向きを変えます。
+**The rain dance** is for the rain.
+	**雨のダンス**は、雨のときのダンスです。
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	幼い生き物はいちばんよく見るダンスを覚えるので、家族や場所ごとに独自のダンスができていきます。グレンデルの中で育ったノルンの子は、どすどすダンスを踊るようになるかもしれません。それぞれの生き物がいちばん好きなダンスは、[[Health Kit]]に表示されます。
+What dancing does
+	ダンスの効果
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**踊る生き物：**退屈とストレスが減り、体が温まり、仲間と一緒なら寂しさも減ります。疲れておなかもすきますが、そのあとはよく眠れます。
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**一緒に踊る生き物：**仲が深まり、けんかの仲直りができることもあります。
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**見ている生き物：**少し元気になり、踊りの上手な生き物に引かれます。
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**いつも歓迎されるわけではありません。**足を踏み鳴らす音は、近くで眠っている、眠りの浅い生き物を起こします。気性の荒い生き物は、疲れているときや不機嫌なときにダンスを見るといらいらします。自分のパートナーがほかの相手とスローダンスを踊っているのを見た生き物は、やきもちを焼きます。そして、どすどすダンスは、それを見て育たなかったノルンをこわがらせます。
+How much they like to
+	どのくらい踊るのが好きか
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	踊るのが好きかどうかは遺伝子で決まり、子は親に似ます。[[Breed Builder]]では、品種ごとに「しない」から「強く」までの間で設定できます。
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	踊りをすべてやめさせるには、ファイル > 環境設定 > ワールドで「生き物が踊る」をオフにします。
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	眠りと休息
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	眠気は暗い所や時間の経過で増し、眠ることでしか解消しません。疲れは体を動かすことで生まれ、休むことで解消します。おなかがすきすぎているときや水の中では、生き物は眠り続けません。Frog Nornsや成長したMerNornsのように水中で呼吸できる生き物は別です。
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	ほとんどの生き物は、外が暗くなる夜に眠ります。眠っていると何も聞こえないので、目を覚ましてから話しかけてください。
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	ほとんどの生き物は、外が暗くなる夜に眠ります。眠っている生き物にはあなたの言葉が聞こえないので、目を覚ましてから話しかけてください。
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**音の大きいおもちゃは、眠っている生き物を起こします。**あなたやほかの生き物が太鼓、ギター、ホルン、どらを鳴らすと、すぐ近くで眠っている生き物が目を覚まします。音が大きいほど、近いほど、早く起きます。眠りの浅い生き物は1、2音で起き、疲れきった生き物は何度か鳴っても眠り続けます。起こされた生き物は少しこわがり（内気な生き物ほど強く）、不機嫌になります（怒りっぽい生き物と、まだ眠り足りなかった生き物がいちばん強く）。そして、起こした相手を少し嫌いになります。それはあなたかもしれません。
 Dreams
 	夢
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	最初は「天気」がオンで、ほかはオフです。どう設定したかはワールドごとに記憶されます。「オブジェクト」がオフのとき、ふだん物が手前にある数か所では、背景の絵がそのまま写ります。
 Click a small photo to see it, and Delete to remove it.
 	小さな写真をクリックすると表示され、「削除」で消せます。
-Family
-	家族
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	生きている生き物も死んだ生き物も含む、写真つきの家系図です。上にはワールドの記録でたどれるすべての先祖が世代ごとに1段ずつ、下にはすべての子孫が並びます。生き物の横には、きょうだいとパートナーがいます。各カードには関係が書かれ、死んだ生き物には死んだときの年齢が表示されます。複数の関係がある生き物（いとこ同士の間に子ができた場合など）のカードは1枚で、すべての関係が書かれます。ポインターを合わせると全部が表示されます。
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	生き物の体の状態と、その手当て。
 Fitness
 	体調
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**総合的な健康：**いちばん弱い臓器の健康です。働かなくなって命を奪うとすれば、この臓器がいちばん可能性の高いものです。ポインターを置くと、臓器の数と平均が表示されます。下には、足を引っ張っている臓器が表示されます。臓器はすべて年とともにすり減るので、老年の生き物はどれも低く、とくに皮膚が低くなります。これは病気ではありません。[[Illness and medicine]]の「臓器」をご覧ください。
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**総合的な健康：**すべての臓器の平均から、今の不調を引いた値です。病気1つにつき最大15%（抗体が多いほど少なくなります）、空腹や痛みなど、最大になった欲求1つにつき10%を引きます。繁殖欲は数えません。下には、計算の内訳といちばん弱い臓器が表示されます。ほかの臓器がどれだけ元気でも、1つが完全に働かなくなると死んでしまいます。臓器は傷ついても回復できますが、一生残る傷の分までは戻りません。永久に失われた分は元に戻らないのです。臓器はすべて年とともにすり減るので、老年の生き物はどれも低く、とくに皮膚が低くなります。これは病気ではありません。[[Illness and medicine]]の「臓器」をご覧ください。
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**体温、脈拍、成長段階。**ページを開いている間、体温と脈拍は直近2分間の変化をグラフで表示します。体温をクリックすると、摂氏と華氏が切り替わります。
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**覚えかけの言葉**と、どこまで覚えたか。
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	どのように言葉を覚えているか（[[Learning to talk]]を参照）：話せる文の長さ、混同したり自信がなかったりする言葉、音は知っていても意味を知らない言葉、一生忘れない言葉、忘れたけれどすぐに思い出せる言葉、そして群れ独自の物の呼び名。
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**独自の名前：**あなたやほかの生き物が教えたものです。[[Names of your own]]をご覧ください。
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**独自の名前：**あなたやほかの生き物が教えたものです。[[Names of your own]]をご覧ください。名前の横の**忘れさせる**を押すと、生き物はその名前をすぐに忘れます。
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	オブジェクトが生き物に与える影響を、そのオブジェクト自身のスクリプトから読み取ります。**オブジェクトを選ぶ**をクリックしてから、ワールドのオブジェクトをクリックする（ポインターが重なると輪郭が表示されます）か、手で拾い上げるか、個体調査のページで種類をクリックします。オブジェクトの絵、食べ物、毒、薬のどれに当たるかが表示され、何かをされたとき（食べる、押す、引く、たたく、拾う、置く、または時間の経過）ごとに、与える化学物質とその量がわかります。下の行には、聞いた、見た、触れた生き物にも化学物質が届く場合や、特定の段階でだけ出る場合（熟した果物だけ、など）が書かれます。各化学物質の働きは[[Chemicals]]をご覧ください。
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**今これが必要な生き物：**欲求を和らげる物（食べ物は空腹を和らげるなど）の場合、今いちばんそれを必要としている生き物の名前と、何匹いるかが表示されます。分析中の物が食べられたり持ち去られたりすると、同じ種類の別の物に切り替わるか、もう残っていないと表示されます。
+
+# Bag of Holding
+Bag of Holding
+	バッグ・オブ・ホールディング
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	オブジェクトや卵をどこへでも持ち運べる、見た目より中が広いバッグです。特殊ツールバーの最初のボタンです。ワールドごとに1つずつあります。
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**物を入れる：**手で拾ってから、バッグのウィンドウの中をクリックするか、ツールバーのバッグを右クリックします。物の上で右ボタンを押したまま、ウィンドウの中へドラッグすることもできます。
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**物を取り出す：**ダブルクリックするか、ウィンドウの端を越えて外へドラッグすると、手に移ります。
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**バッグの中では時間が止まります。**食べ物は腐らず、卵は育ちません。
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**入れられる物：**手で運べる物なら何でも入ります。生き物、エレベーター、扉、乗り物、景色、固定された機械は入りません。
+**Duplicate** makes another just like it.
+	**複製**を押すと、まったく同じ物をもう1個作ります。
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**双子**を押すと、卵をコピーします。かえった2匹は一卵性の双子です。遺伝子は同じですが、名前も一生もそれぞれのものです。
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**きょうだい**を押すと、同じ親の卵をもう1個、遺伝子を新しく混ぜ合わせて作ります。このワールドに、両親の遺伝子が残っている必要があります。
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**物の表示方法：**タイル、小さいタイル（絵だけなので多く並びます）、または種類と働きがわかる一覧で表示します。卵の親の名前もそこに出ます。自分の順番、名前、新しい順、多い順で並べ替えられます。選んだ表示方法は、どのワールドのバッグでも保たれます。
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**空間**は、すべての物が収まる黒い空間で、どの物も置いた場所に残ります。物をドラッグして動かし、空間そのものをドラッグして見回し、マウスホイールでズームします。**すべて表示**を押すと、全体が見えるようになります。
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**糸：**「空間」で物をクリックすると、何が似ているのか、なぜ似ているのかがわかります。黄色の糸は同じ種類の物、緑の糸は生き物への働きが同じ物、ピンクの糸は同じ親の卵をつなぎます。**似ている点**を使うと、このうちの1つだけに絞れます。**似た物を集める**を押すと、クリックした物のまわりに集まり、**元に戻す**を押すと元の位置に戻ります。
+**Your own order:** drag a thing onto another to put it there.
+	**自分の順番：**物を別の物の上へドラッグすると、その位置に入ります。
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**ポケット**は、保育室やピクニックなど、自分で名前を付けるバッグの区分けです。物を選んで**ポケットに入れる...**をクリックするか、バッグをポケットごとにグループ分けして、ポケットの名前の上へ物をドラッグします。ポケットごとにグループ分けしているときは、手に持っている物は、クリックしたポケットに入ります。ポケットの名前の横にある**...**では、中身をばらまく、送る、まとめる、ポケットの名前を変える、動かす、取り除くことができます。取り除いたポケットの中身は、バッグに残ります。
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**グループ分け**を使うと、ポケット、種類、または元のアドオンごとに、物が見出しの下にまとまります。見出しをクリックすると、折りたたみます。
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**検索**では、名前、種類、ポケット、アドオン、働き、卵の親から物を見つけます。検索中に何も選んでいなければ、「ばらまく」、「送る」、「まとめる」の対象は、見つかった物だけになります。
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**ばらまく**を使うと、画面の中央か、お気に入りの場所のどれかに、バッグの中身をすべて出します。先に物を選んでおくと、それだけをばらまきます。
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**ワールドへ送る**を使うと、自分の別のワールドのバッグに物を移します。次にそのワールドを開くと、同じ名前のポケットに入っています。
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**セット：**バッグの中身を、ピクニックや保育室などの名前を付けてセットにまとめます。すると「セット」ページで、その全部のコピーを何度でもバッグに入れられます。
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	アドオンのオブジェクトは、アドオンも一緒に連れてきます。あとでそのアドオンを取り除いた場合は、もう一度追加するまで取り出せません。
 
 # Achievements Kit
 Achievements Kit

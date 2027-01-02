@@ -78,6 +78,9 @@ def tours():
         if "observation" in some:
             s += ["press Add an alarm", "wait 60", "away", "shot observation-alarm-row", "sweep", "away"]
         add("kit-" + "-".join(some), s)
+    # (the bag: with things in it, if the world has them)
+    add("kit-bag", [x for v in ("Tiles", "Small tiles", "List", "Space") for x in (["kit bag Things", "wait 20", f"press {v}", "wait 10", "away", f"shot bag-{slug(v)}", "sweep", "away"])]
+        + ["kit bag Sets", "wait 20", "away", "shot bag-sets", "sweep", "away"])
     # (an order, and what the creature makes of it; the page says so for two minutes)
     add("mind-told", ["wait 20", "say push", "wait 90", "kit mind Choosing", "wait 20", "away", "shot mind-told", "sweep", "away"])
     # (a tickle and a slap, what each is taken to be for, and the marks in the lists)

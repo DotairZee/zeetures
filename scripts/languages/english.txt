@@ -5323,6 +5323,8 @@ A word heard a few times comes out as its start run into the creature's own soun
 Language
 Words can be forgotten
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
+Creatures make up words of their own
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
 Names for new creatures
 Norn 0005 (as before)
 {{breed}} {{number}}
@@ -6050,11 +6052,11 @@ The average of all {1#} of their organs ({2#} of them under 75%), less what ails
 Organs: {1#}% on average.
 Illness takes off {1#}%.
 Drive {1}
-At the full, taking off {1#}%: {2}.
+Needs at the full (taking off {1#}%): {2}.
 Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
 Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
-Their weakest organ, {1}, is at {2#}%, and the harm is lasting: it will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
 Their weakest organ, {1}, is at {2#}%.
 Inherited trouble
 Breeding and eggs
@@ -6547,6 +6549,8 @@ Waiting for their next sleep, strongest first:
 Not enough time has passed to show their mood.
 {1} ago: {2#}% content, most of all {3} ({4#}%)\n(the line: how content they have been; the colour below: their strongest need at the time)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
+Forget
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
 Learning to talk
 "{1}" (takes it for {2})
 Phrases of up to {1#} word

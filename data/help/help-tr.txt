@@ -326,8 +326,8 @@ Favourites
 	**Hız:** dünyanın ne kadar hızlı işlediği. Oklar hızı 0,5 değiştirir ya da 0,5 ile 10 arasında bir sayı yazabilirsin. Kalabalık bir dünya istediğin hıza ulaşamayabilir; ulaştığı hızı bilgi kutusu söyler.
 Special
 	Özel
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	[[Achievements Kit|Başarım Kiti'nin]] madalyası ve ardından oynadıkça dünyanın açtığı düğmeler; her biri kilidi açılınca görünür.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], [[Achievements Kit|Başarım Kiti'nin]] madalyası ve ardından oynadıkça dünyanın açtığı düğmeler; her biri kilidi açılınca görünür.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**Küçültülmüş kitler**, onları geri getiren küçük düğmeler olarak.
 **Notices,** newest on the right.
 	**Bildirimler**, en yenisi sağda.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Seçili yaratığın sağlığı:** en zayıf organını gösteren, kurukafadan gülen yüze uzanan bir çubuk; yaratık baygınken veya bir organ iflas ederken yanıp söner. Yanında kalbi atar; korku veya çaba ile hızlanır.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Seçili yaratığın sağlığı:** genel sağlığını gösteren, kurukafadan gülen yüze uzanan bir çubuk (bkz. [[Health Kit]]); yaratık baygınken, çok hastayken ya da bir organı iflas ederken yanıp söner. Yanında kalbi atar; korku veya çaba ile hızlanır.
 Notices
 	Bildirimler
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**“Stay”**, bir yaratıktan yaklaşık on beş saniye olduğu yerde durmasını ve izlediği şeyi (bakmak için döndüyse seni) izlemeyi sürdürmesini ister. Diğer fiillere uyan her yaratık “stay” kelimesine de aynı kolaylıkla uyar; gıdıklamak veya şaplak atmak diğerlerinde olduğu gibi bunu da öğretir. Güçlü bir ihtiyaç (acı, korku, açlık) yine onu çeker götürür. Fiil bilgisayarı bunu oyunun kendi kelimelerinden sonra öğretir.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**“Fly”**, uçabilen bir yaratığı havalandırır (bkz. [[Flying]]): çok uzakta olmayan bir tüneğe ya da bir şeyin adıyla (“fly toy”) o şeyi görebiliyorsa veya yerini hatırlıyorsa ona doğru. **“Swim”**, yaratığı yürüyerek ulaşabileceği en yakın suya, suyun içine de gönderir ki bir süre yüzsün; zaten suda olan yüzmeyi sürdürür. Acemi bile gider, çünkü böyle öğrenir; ama sudan korkar olmuş veya çok yorgun olan gitmez. İkisine de “stay” kadar kolay uyarlar, ama yalnızca Dosya > Tercihler > Dünya sayfasında ilgili onay kutusu işaretliyken: işaretli değilse fiil bilgisayarı kelimeyi atlar ve kimse kullanmaz. Yaratıklar uçarken veya yüzerken bu kelimeleri kendileri de söyler.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**“Dance”** (dans et) bir yaratıktan dans etmesini ister (bkz. [[Dancing]]). Bu kelimeyi hiçbir makine öğretmez. En çabuk, dans ederlerken söylersen öğrenirler.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Fiil bir öneridir, emir değil. Yaratığın onu yapıp yapmaması şunlara bağlıdır:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	Onlara karşılık vermek
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Nasıl hissettiğini sor.** Soru işaretiyle bir duygu yaz (“sleepy?”, “Alice hungry?”); ne kadar güçlü hissettiğini söyler: “no”, “yes sleepy” ya da azdan çoğa “very”, “really”, “seriously”, “intensely” veya “extremely sleepy”. Yalnızca bildikleri kelimeleri kullanabilirler, bu yüzden güçlü kelimelerin hiçbirini bilmeyen yaratık “very” demeye çalışır. Duygunun kelimesini bilmeyen “?” yanıtını verir.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Neden öyle hissettiklerini sor.** “why” (neden) ile duyguyu yaz, örneğin “why sad” (neden üzgün) ya da “Alice why hungry” (Alice neden aç); sana neyin öyle hissettirdiğini söylerler: “grendel hit me” (grendel bana vurdu), “no food” (yemek yok), “no norn” (norn yok). Bir düşünce balonu bunu resimlerle gösterir, böylece az kelime bilen biri bile yanıt verebilir. Yanıt her zaman son beş dakikada başlarına gelen ya da şu anda süren bir şeydir: onlara ne vurdu, onları ne korkuttu ya da kızdırdı, görünürde yiyecek, içecek ya da oynayacak bir şey olmaması, yalnız kalmaları ya da çevrelerinin fazla kalabalık olması. O duyguyu hissetmeyen “no” (hayır) der; nedenini bilmeyen ise başının üzerinde bir soru işaretiyle yalnızca nasıl hissettiğini söyler.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Bir yaratık neye ihtiyacı olduğunu söylediğinde (“hungry”, “tired”), ne kadar güçlü hissettiğini anlattığında veya “why” diye sorunca nedenini söylediğinde, yaklaşık on beş saniye içinde **then** ile başlayan bir yanıt ver: “then eat food”, “then rest”. Bu yine bir öneridir, ama onun istediği bir öneri.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	Koloninin kendi kelimeleri
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Kendi uydurdukları kelimeler.** Ergen ya da daha büyük bir yaratık, kelimesini bilmediği bir şey için kendi çıkardığı seslerden, kendi dilinde bir kelime uydurabilir, örneğin bir otomat için “boba”. Bunu duyanlar, senin öğrettiğin bir ad gibi öğrenebilir (bkz. [[Names of your own|Kendi verdiğin adlar]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Doğru kelime kazanır.** Onlara o şeyin oyundaki kelimesini öğretirsen uydurulan kelime silikleşir: en etkilisi senin sesindir, öğretme makinesi de işe yarar, diğer yaratıkların konuşması ise seninkinin yaklaşık yarısı kadar etkilidir. Dersler arasında biraz beklersen (aynı kelimeyi hemen tekrarlamak üçte bir ders sayılır), yaklaşık üç dersten sonra uydurulan kelimeyi söylemeyi bırakırlar; yaklaşık altı ders onu tamamen siler.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Doğru kelimeyi bilen** ya da öğrenmesine az kalan bir yaratık, o şey için kelime uydurmaz, başkalarının uydurduğunu da benimsemez.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**Birinde karar kılarlar.** Bir yaratık zaten kullandığı bir adı duyunca, ikisi de o şey için kullandıkları diğer adları bırakır. Böylece birlikte konuşan bir kalabalık çok geçmeden bir şeye tek bir ad verir.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**Küçükler en yaygın kelimeye bağlı kalır.** Rakip adlar bebeklerde, çocuklarda ve ergenlerde büyüklerdekinden iki kat hızlı silikleşir.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	Zihin Kiti'nin Kelimeler sayfası **koloninin şeylere kendi verdiği adları**, her birini kaç yaratığın kullandığını ve çoğunun nerede olduğunu listeler.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Bunu tamamen durdurmak için** Dosya > Tercihler > Yaratıklar sayfasında **Yaratıklar kendi kelimelerini uydurur** işaretini kaldır. Artık kelime uydurmazlar, bildikleri uydurma kelimeleri de sen kutuyu yeniden işaretleyene kadar söylemezler. Senin öğrettiğin adlar bunların hiçbirinden etkilenmez.
 Mistakes and growing up
 	Hatalar ve büyümek
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Yakındaki arkadaşlar korkuyu ve stresi azaltır (tanıdık bir oyuncağın oynanırken yaptığı gibi: bkz. [[What creatures need|Yaratıkların ihtiyaçları]]); uzakta olan eş özlenir.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Birbirini sevmeyen ya da birbirinden korkan iki yaratık arasında hamilelik olmaz; sevilen bir eş bu olasılığı artırır.
-Those raised together as children are less drawn to each other later.
-	Çocukken birlikte büyüyenler ileride birbirine daha az ilgi duyar.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Birlikte büyüyen yakın akrabalar ileride birbirine daha az ilgi duyar. Akraba olmayan ya da yalnızca uzaktan akraba olan çocukluk arkadaşları için bu geçerli değildir.
+Childhood friends
+	Çocukluk arkadaşları
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Birlikte güzel vakit geçiren bebekler ve çocuklar çocukluk arkadaşı olur. Bunun için aynı oyuncakla yaklaşık on kez birlikte oynamaları yeter; yan yana yenen yemekler, danslar ve iyilikler de sayılır. Yalnızca birbirinin yanında durmak da sayılır, ama tek başına bu, çocukluğun büyük bölümünü alır.
+Childhood friends like each other more, and become friends more easily.
+	Çocukluk arkadaşları birbirini daha çok sever ve daha kolay arkadaş olur.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Bu bağ ömür boyu sürer. Ne kadar ayrı kalırlarsa kalsınlar birbirlerini sevmeye devam eder ve yeniden karşılaşınca sevinirler.
+A child does not make friends this way with someone they dislike or fear.
+	Bir çocuk, sevmediği ya da korktuğu biriyle böyle arkadaş olmaz.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Nornlar, grendeller ve ettinler birbirleriyle çocukluk arkadaşı olabilir. Yalnızca bu onlar için daha uzun sürer.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	İki çocuğun ne kadar yol aldığını görmek için [[Owner's Kit|Sahip Kiti'nin]] İlişkiler sayfasındaki haritada birinin üzerine gel.
+Family
+	Aile
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Akrabalar birlikte oldukça birbirine ısınır ve bu sevginin bir kısmı ayrıyken de kalır. Çocukken birlikte geçirdikleri zaman da daha çok sayılır. Bu sevgi en çok anne babalarla yavruları ve kardeşler arasında güçlüdür; büyük ebeveynler, teyzeler, halalar, amcalar, dayılar ve yarım kardeşler için yaklaşık yarısı, kuzenler için dörtte biri kadardır, daha uzak akrabalar için ise daha da azdır. Arkadaş olmaları için yine de birbirlerine iyi davranmaları gerekir ve yakın akrabalarını sevmeleri, onlarla çiftleşme olasılığını hiçbir zaman artırmaz.
 Company, good and bad
 	İyi ve kötü arkadaşlık
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	Seni de hatırlarlar. Gıdıklama, bir “yes” (evet) ya da verdiğin yemek ele karşı sevgi biriktirir; bir şaplak ya da “no” (hayır) sevgiyi azaltır ve korku bırakır. Eli, yakınlarında oldukça tanırlar (görünmezken değil). Bebekken ele basımlanan bunu hiç unutmaz.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	[[Owner's Kit|Sahip Kiti'nin]] İlişkiler sayfası hepsini bir harita ve liste olarak gösterir. [[Observation Kit|Gözlem Kiti'nin]] Popülerlik sayfası herkesi sana karşı duygularına göre sıralar.
+
+# Dancing
+Dancing
+	Dans
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Yaratıklar dans eder. Bütün danslar aynı tempodadır; bu yüzden birlikte dans edenler uyum içindedir ve kimin henüz öğrendiği hemen görülür: acemi olan ritmin biraz, bebekler ise yarım vuruş gerisinde kalır.
+What makes them dance
+	Onları ne dans ettirir
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Müzik.** Yakınlarında başka bir yaratığın ya da senin çaldığın bir davul, gitar veya borazan. Seni seviyorlarsa senin çaldığınla daha istekli dans ederler. Ettinler için çalışan bir makine de müziktir.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Dans eden başkaları.** Dans bulaşıcıdır, en çok da arkadaşlar arasında. Küçükler yakındaki kim varsa onu taklit eder.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**İyi haber.** Bir yavru yumurtadan çıkar, bir eş ya da arkadaş uzun bir ayrılıktan sonra döner ya da büyük bir açlığın ardından sonunda yemek bulunur.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Boş vakit.** Canı sıkılan ve enerji dolu biri ara sıra tek başına dans edebilir.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Kur yapmak.** İlgi duyduğu bir yaratığın yanındaki biri, en çok da alacakaranlıkta ve hava karardıktan sonra.
+**Rain,** if they are out in it.
+	**Yağmur,** açıkta ona yakalanmışlarsa.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**İstek.** Bu kelimeyi bilen birine “dance” (dans et) de. Dans edip etmemesi nasıl hissettiğine ve senin için ne hissettiğine bağlıdır; istemeyen “no” (hayır) der. “No dance” (dans etme) onları durdurur, başka bir şey yapmalarını söylemek de öyle.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Acı, korku, açlık, yorgunluk, öfke ve yas bir yaratığı danstan alıkoyar. Utangaç olanlar başkaları katılana kadar yalnızca ayaklarıyla tempo tutabilir.
+The dances
+	Danslar
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Bop, yüksek tekme ve fırıldak** her gün içindir. Her norn bunlardan birine yatkın doğar.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Tepinme** grendellerin, **kurmalı dans** ise ettinlerin kendi dansıdır.
+**The jump for joy** is for good news.
+	**Sevinç sıçrayışı** iyi haberler içindir.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Yavaş dans** birbirine ilgi duyan iki yaratık içindir, el ele yapılır.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Konga,** üç ya da daha çok yaratık birbirine yakın dans ederken başlar. Başkaları sona eklenebilir; bir duvara gelince bütün sıra geri döner.
+**The rain dance** is for the rain.
+	**Yağmur dansı** yağmur içindir.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Küçükler en çok gördükleri dansları öğrenir; böylece bir ailenin ya da bir yerin zamanla kendi dansı olur. Grendeller arasında büyüyen bir norn çocuğu, büyüyünce tepinme dansı yapabilir. Her yaratığın en çok hangisini sevdiği [[Health Kit|Sağlık Kiti'nde]] görünür.
+What dancing does
+	Dans ne işe yarar
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Dans edene:** canı daha az sıkılır, stresi azalır ve ısınır; yanında başkaları varsa yalnızlığı da azalır. Ayrıca yorulur ve acıkır, sonrasında da daha iyi uyur.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Birlikte dans edenlere:** birbirlerine yakınlaşırlar ve bir kavga tatlıya bağlanabilir.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**İzleyenlere:** biraz neşelenirler ve iyi bir dansçıya ilgi duyarlar.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Dans her zaman hoş karşılanmaz.** Yere vuran ayaklar yakındaki uykusu hafif olanları uyandırır. Asabi olanlar yorgun ya da kızgınken bundan rahatsız olur. Eşini başkasıyla yavaş dans ederken gören bir yaratık kıskanır. Tepinme ise onunla büyümemiş nornları korkutur.
+How much they like to
+	Dansı ne kadar severler
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Dans sevgisi genlerdedir ve yavrular anne babalarına çeker. Bunu [[Breed Builder|Irk Atölyesi'nde]] bir ırk için “Asla” ile “Güçlü” arasında ayarlayabilirsin.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Bütün dansları durdurmak için Dosya > Tercihler > Dünya sayfasında “Yaratıklar dans eder” kutusunun işaretini kaldır.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	Uyku ve dinlenme
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Uyku hâli karanlıkta ve zamanla artar, çaresi yalnızca uykudur. Yorgunluk çabadan gelir, çaresi dinlenmektir. Yaratık çok açken ya da suda uykuda kalmaz; Kurbağa Nornlar ve büyümüş MerNornlar gibi suda nefes alanlar hariç.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	Çoğu geceleri, dışarıdaki ışık gidince uyur. Uyuyanlar hiçbir şey duymaz, o yüzden onlarla uyandıktan sonra konuş.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	Çoğu geceleri, dışarıdaki ışık gidince uyur. Uyuyanlar konuştuğunu duymaz, o yüzden onlarla uyandıktan sonra konuş.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Gürültülü oyuncaklar onları uyandırır.** Senin ya da başka bir yaratığın çaldığı davul, gitar, borazan veya gong, yakında uyuyanları uyandırır; ses ne kadar yüksek ve yakınsa o kadar çabuk. Uykusu hafif olan bir iki notada uyanır, bitkin düşmüş olan ise birkaçına rağmen uyumaya devam eder. Uyandırılmak onları biraz korkutur, en çok da utangaçları; ayrıca kızdırır, en çok da asabi olanları ve hâlâ uykuya ihtiyacı olanları. Bunu yapanı biraz daha az severler ve bu sen de olabilirsin.
 Dreams
 	Rüyalar
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Hava durumu başta işaretlidir, diğerleri işaretli değildir; her dünya bunları nasıl bıraktığını hatırlar. Nesneler kapalıyken, normalde önünde bir nesnenin durduğu birkaç yer, odanın boyandığı hâliyle görünür.
 Click a small photo to see it, and Delete to remove it.
 	Küçük bir fotoğrafı görmek için ona tıkla, kaldırmak için de Sil düğmesine tıkla.
-Family
-	Aile
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Yaşayanları ve ölmüşleriyle fotoğraflı bir soyağacı: dünyanın kayıtlarının yaratığın yukarısında ulaşabildiği her ata, her kuşağa bir satır; altında da soyundan gelen herkes. Yaratığın yanında kardeşleri ve eşleri durur. Her kartta akrabalık bağı yazar; ölmüş olanlar öldükleri yaşla gösterilir. Birden fazla yoldan akraba olan bir yaratığın (kuzenlerin yavruları olduğunda) tek bir kartı vardır ve bu kart her yolu belirtir; hepsini görmek için üzerinde bekle.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Bir yaratığın vücudunun durumu ve bunun için ne yapılacağı.
 Fitness
 	Kondisyon
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Genel sağlık:** en zayıf organının sağlığı, yani iflas ederse onu öldürmesi en olası olan organ. Kaç organı olduğunu ve organların ortalamasını görmek için işaretçiyi üzerinde tut; altında onu geride tutan organ yazar. Her organ yaşla yıpranır; bu yüzden yaşlı bir yaratıkta hepsi daha düşüktür, en çok da deri. Bu bir hastalık değildir. [[Illness and medicine|Hastalık ve ilaç]] konusunda Organlar bölümüne bak.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Genel sağlık:** tüm organlarının ortalaması, eksi şu anki dertleri: her hastalık için en çok %15 (antikoru ne kadar çoksa o kadar az) ve açlık ya da acı gibi en üst düzeydeki her ihtiyaç için %10. Çiftleşme isteği sayılmaz. Altında hesap ve en zayıf organı yazar: tamamen iflas eden bir organ, gerisi ne kadar iyi olursa olsun yaratığı öldürür. Bir organ zarar gördükten sonra onarılabilir, ama ancak kalıcı zararın izin verdiği kadar; tümüyle kaybedilen geri gelmez. Her organ yaşla yıpranır; bu yüzden yaşlı bir yaratıkta hepsi daha düşüktür, en çok da deri. Bu bir hastalık değildir. [[Illness and medicine|Hastalık ve ilaç]] konusunda Organlar bölümüne bak.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Vücut sıcaklığı, nabız ve yaşam evresi.** İlk ikisi, sayfa açıkken son iki dakikayı çizgi grafik olarak gösterir. Celsius ile Fahrenheit arasında geçiş yapmak için sıcaklığa tıkla.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**Öğrendiği kelimeler** ve ne kadar yol aldıkları.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Konuşmayı nasıl öğrendiği ([[Learning to talk|Konuşmayı öğrenmek]] konusuna bak): cümlelerinin ne kadar uzun olabildiği, karıştırdığı ya da emin olmadığı kelimeler, sesini bilip anlamını bilmediği kelimeler, ömür boyu aklında kalacak kelimeler, unutulmuş ama çabucak geri gelecek kelimeler ve koloninin şeylere kendi verdiği adlar.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Kendi adları,** senin ya da başkalarının ona öğrettiği adlardır. [[Names of your own|Kendi verdiğin adlar]] konusuna bak.
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Kendi adları,** senin ya da başkalarının ona öğrettiği adlardır. [[Names of your own|Kendi verdiğin adlar]] konusuna bak. Bir adın yanındaki **Unuttur** düğmesi, o adı yaratığa hemen unutturur.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	Herhangi bir nesnenin yaratıklara ne yaptığı, kendi betiklerinden okunur. **Nesne seç** düğmesine, sonra dünyadaki nesneye tıkla (işaretçi üzerinden geçerken çevresi çizilir), ya da elinle birini al, ya da “Sayım” sayfasında bir çeşide tıkla. Nesnenin resmini, yemek, zehirli ya da ilaç olup olmadığını ve ona yapılan her şey için (yenme, itilme, çekilme, vurulma, alınma, bırakılma ya da zaman geçmesi) hangi kimyasalları ne kadar verdiğini gösterir. Altındaki satır, bunlar işiten, gören ya da ona dokunan başkalarına da gidiyorsa veya yalnızca bazı aşamalarda geliyorsa (diyelim meyve yalnızca olgunken) bunu söyler. Her kimyasalın ne yaptığı [[Chemicals]] konusunda.
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Buna şimdi kimin ihtiyacı var:** bir ihtiyacı hafifleten her şey için (diyelim yemek açlığı hafifletir), ona şu anda en çok hangi yaratıkların ihtiyaç duyduğu, adlarıyla, ve kaç tane oldukları. Analiz ettiğin nesne yenirse ya da götürülürse sayfa aynı çeşitten bir başkasına geçer ya da hiç kalmadığını söyler.
+
+# Bag of Holding
+Bag of Holding
+	Dipsiz Çanta
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Nesneleri ve yumurtaları her yere taşımak için, içi dışından büyük bir çanta. “Özel” araç çubuğunun ilk düğmesidir. Her dünyanın kendi çantası vardır.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**İçine bir şey koymak için:** onu elinle al, sonra çantanın penceresinin içine tıkla ya da araç çubuğundaki çantaya sağ tıkla. Ya da üzerinde sağ düğmeye bas, basılı tut ve onu pencereye sürükle.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Bir şeyi çıkarmak için:** ona çift tıkla ya da onu pencerenin kenarından dışarı sürükle; artık elindedir.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Çantada zaman durur.** Yemekler çürümez, yumurtalar büyümez.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**İçine neler girer:** elin taşıyabildiği her şey. Yaratıklar, asansörler, kapılar, taşıtlar, dekorlar ve sabit makineler girmez.
+**Duplicate** makes another just like it.
+	**Çoğalt** tıpkı onun gibi bir tane daha yapar.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**İkiz** bir yumurtayı kopyalar. Çıkan iki yaratık tek yumurta ikizidir: genleri aynıdır, ama her birinin kendi adı ve kendi hayatı vardır.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Kardeş** aynı anne babadan, genleri yeni baştan karılmış bir yumurta daha yapar. Bunun için bu dünyada hem annenin hem babanın genleri hâlâ bulunmalıdır.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Şeyler nasıl gösterilir:** döşeme olarak, küçük döşeme olarak (daha çoğu sığsın diye yalnızca resimler) ya da her şeyin çeşidini ve ne yaptığını gösteren bir liste olarak. Bir yumurtanın anne babası da orada yazar. Onları kendi sıralamana, ada, en yeniye ya da en çok neyin olduğuna göre sırala. Çanta seçimini her dünyada korur.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Uzay,** her şeye yer olan kapkara bir boşluktur; her şey bıraktığın yerde kalır. İçinde şeyleri sürükle, çevreye bakmak için uzayın kendisini sürükle ve fare tekerleğiyle yakınlaştır. **Hepsini göster** her şeyi görünüme getirir.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**İpler:** Uzay'da bir şeye tıklayınca ona nelerin benzediğini ve nedenini görürsün. Sarı ip aynı çeşitten şeyleri, yeşil ip yaratıklar için aynı şeyi yapanları, pembe ip ise aynı anne babanın yumurtalarını birleştirir. **Benzerlik** bunlardan yalnızca birini gösterir. **Bunları topla** onları tıkladığın şeyin çevresinde bir araya getirir, **Yerlerine koy** ise geri gönderir.
+**Your own order:** drag a thing onto another to put it there.
+	**Kendi sıralaman:** bir şeyi oraya koymak için başka bir şeyin üzerine sürükle.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Cepler,** çantanın Bebek odası ya da Piknik gibi adlarını senin koyduğun bölümleridir. Bir şey seç ve **Bir cebe koy...** düğmesine tıkla ya da çantayı cebe göre grupla ve şeyleri bir cebin adının üzerine sürükle. Çanta cebe göre gruplanmışken elin tuttuğu şey tıkladığın cebe girer. Bir cebin adının yanındaki **...** onu döker, gönderir, paketler, yeniden adlandırır, taşır ya da kaldırır. Kaldırdığın bir cebin içindekiler çantada kalır.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Gruplama** şeyleri başlıklar altına koyar: cebe, çeşide ya da geldikleri eklentiye göre. Bir başlığı katlamak için ona tıkla.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Arama** şeyleri ada, çeşide, cebe, eklentiye, ne yaptıklarına ya da bir yumurtanın anne babasına göre bulur. Hiçbir şey seçili değilken Dök, Gönder ve Paketle yalnızca bulunanları kapsar.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Dök** çantayı görünümün ortasına ya da favori yerlerinden birine boşaltır. Yalnızca belli bir şeyi dökmek için önce onu seç.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Bir dünyaya gönder** şeyleri başka bir dünyanın çantasına taşır. O dünyayı bir daha açtığında aynı adlı ceplerde seni beklerler.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Setler:** çantadakileri piknik ya da bebek odası gibi bir adla set olarak paketle; Setler sayfası hepsinin bir kopyasını istediğin kadar çantaya koyar.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Bir eklentiden gelen nesne, eklentisini de yanında getirir. Bu arada eklentiyi kaldırdıysan, onu yeniden ekleyene kadar nesne çantadan çıkamaz.
 
 # Achievements Kit
 Achievements Kit

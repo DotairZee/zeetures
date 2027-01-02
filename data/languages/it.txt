@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Aggiunte
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Non è stato possibile copiare i suoi geni.
+It needs the add-on "{1}", which isn't here any more.
+	Richiede il componente aggiuntivo “{1}”, che non c'è più.
+It couldn't be taken out.
+	Non è stato possibile tirarlo fuori.
+Give the pocket a name first.
+	Prima dai un nome alla tasca.
+There is a pocket of that name already.
+	C'è già una tasca con quel nome.
+There is nothing in the hand to put in.
+	Nella mano non c'è niente da mettere dentro.
+Creatures can't go in the bag.
+	Le creature non possono stare nella borsa.
+Lifts, doors, and vehicles can't go in the bag.
+	Ascensori, porte e veicoli non possono stare nella borsa.
+Scenery and fixed machines can't go in the bag.
+	Il paesaggio e le macchine fisse non possono stare nella borsa.
+That can't go in the bag.
+	Questo non può stare nella borsa.
+The hand is already holding something.
+	La mano tiene già qualcosa.
+Nobody knows who its parents are.
+	Nessuno sa chi siano i suoi genitori.
+There is nothing in the bag to pack.
+	Nella borsa non c'è niente da impacchettare.
+It couldn't be sent there.
+	Non è stato possibile mandarlo lì.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	audace: petto in fuori, coda alta
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Come ti senti?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Chiedi a una creatura di una sensazione (“sleepy?”, cioè hai sonno?) e ti dirà quanto la sente.
+Tell Me Why
+	Dimmi perché
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Chiedi a una creatura perché si sente così (“why sad?”, cioè perché triste?) e scopri che lo sa.
+Shall We Dance?
+	Balliamo?
+A creature dances.
+	Una creatura balla.
+By Request
+	A grande richiesta
+Say "dance" to a creature, and they do.
+	Di' “dance” (balla) a una creatura, e lei lo fa.
+Strike Up the Band
+	Musica, maestro!
+A creature dances to music you play.
+	Una creatura balla al suono della musica che suoni tu.
+May I Have This Dance?
+	Mi concedi questo ballo?
+Two creatures share a slow dance, hand in hand.
+	Due creature ballano un lento, mano nella mano.
+Form an Orderly Queue
+	Tutti in fila
+Five creatures or more in one conga.
+	Cinque creature o più in un'unica conga.
+Full Dance Floor
+	Pista piena
+Five creatures or more dance together.
+	Cinque creature o più ballano insieme.
+Not Afraid of Getting Wet
+	Ballando sotto la pioggia
+A creature does the rain dance.
+	Una creatura fa la danza della pioggia.
+Dance It Off
+	Balliamoci su
+Two who had fallen out dance together until they no longer mind each other.
+	Due creature che avevano litigato ballano insieme finché non tornano a sopportarsi.
+Stomping Ground
+	Passo pesante
+A norn does the grendels' stomp.
+	Un norn balla il pestapiedi dei grendel.
+Family Footwork
+	Tale padre, tale passo
+A creature picks up the favourite dance of their mother or father.
+	Una creatura impara il ballo preferito della madre o del padre.
+Fleet of Foot
+	Piè veloce
+A creature becomes a wonderful dancer, by dancing.
+	A forza di ballare, una creatura arriva a ballare a meraviglia.
+Wake-Up Call
+	Suona la sveglia
+Loud music wakes a creature who was fast asleep.
+	Una musica forte sveglia una creatura che dormiva profondamente.
 Sound Advice
 	Buon consiglio
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Tutti i kit
 Open every kit at least once.
 	Apri ogni kit almeno una volta.
+Bigger on the Inside
+	Più grande all'interno
+Have twenty things in the Bag of Holding at once.
+	Tieni venti cose insieme nella Borsa conservante.
+A Place for Everything
+	Ogni cosa al suo posto
+Have things in three pockets of the Bag of Holding.
+	Tieni delle cose in tre tasche della Borsa conservante.
+Common Threads
+	Il filo conduttore
+In the Bag of Holding's Space view, click a thing with five others like it.
+	Nella vista Spazio della Borsa conservante, fai clic su una cosa che ne ha altre cinque simili.
+Seeing Double
+	Vederci doppio
+Copy an egg in the Bag of Holding.
+	Copia un uovo nella Borsa conservante.
+Forwarding Address
+	Nuovo recapito
+Send something to another world from the Bag of Holding.
+	Manda qualcosa in un altro mondo dalla Borsa conservante.
 The Lab Wakes
 	Il laboratorio si sveglia
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	La serie completa
 All three kinds of grendel alive at once.
 	Tutti e tre i tipi di grendel vivi insieme.
+Thick as Thieves
+	Amici per la pelle
+Two children play, eat, or dance together so often that they become childhood friends.
+	Due bambini giocano, mangiano o ballano insieme così spesso da diventare amici d'infanzia.
+We Go Way Back
+	Amici di vecchia data
+Two childhood friends grow old, and are friends still.
+	Due amici d'infanzia arrivano alla vecchiaia, e sono ancora amici.
+Childhood Sweethearts
+	Amore d'infanzia
+Two childhood friends have a baby together.
+	Due amici d'infanzia hanno un cucciolo insieme.
 Unlikely Friends
 	Amicizie improbabili
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Suoni
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	In questo mondo i suoi genitori non sono noti.
+The genes of one of its parents are gone.
+	I geni di uno dei suoi genitori non ci sono più.
 only in Creatures 2
 	solo in Creatures 2
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	allora colpisci {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	nessuna creatura viva
+hand in hand
+	mano nella mano
+danced when I was cross
+	ha ballato mentre ero di cattivo umore
+danced with my mate
+	ha ballato con il mio partner
+danced with somebody else
+	ha ballato con qualcun altro
+a fall
+	una caduta
+the rain
+	la pioggia
+switched off
+	funzione disattivata
+Favourite dance: the bop.
+	Ballo preferito: il bop.
+Favourite dance: the high kicks.
+	Ballo preferito: i calci in aria.
+Favourite dance: the twirl.
+	Ballo preferito: la piroetta.
+Favourite dance: the stomp.
+	Ballo preferito: il pestapiedi.
+Favourite dance: the clockwork.
+	Ballo preferito: l'automa.
+A wonderful dancer.
+	Balla a meraviglia.
+Dances it well.
+	Lo balla bene.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	ha preso {1}, che forse avrebbe potuto respingere.
@@ -2495,8 +2645,6 @@ a thing
 	una cosa
 your hand
 	la tua mano
-a fall
-	una caduta
 a walk
 	una passeggiata
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	pericolo in vista
 hurt or afraid
 	ferita o spaventata
-switched off
-	funzione disattivata
 hands joined with its mate (after the kiss), out of reach
 	mano nella mano con il partner (dopo il bacio), fuori portata
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	non ha più il sangue strano
 happens once; nothing to undo
 	succede una volta sola; niente da annullare
-no living creature
-	nessuna creatura viva
 felt only the jolt
 	ha sentito solo la scossa
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Aperta alle altre specie
 Slowly takes to creatures of other kinds that leave them in peace.
 	Si affeziona pian piano alle creature di altre specie che la lasciano in pace.
+Likes to dance
+	Ama ballare
+Likes to dance.
+	Ama ballare.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	un bisogno
+ate with me
+	ha mangiato con me
+played with me
+	ha giocato con me
 warmed up with me
 	ha preso confidenza con me
 was shut in with me
@@ -4283,6 +4435,8 @@ patted me
 	mi ha fatto una carezza
 slapped me
 	mi ha dato uno schiaffo
+woke me with a noise
+	mi ha svegliato facendo rumore
 said no
 	ha detto no
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	mi ha portato qualcosa che ha placato questo:
 eased my
 	ha placato questo:
+childhood friend
+	amico d'infanzia
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	Annulla
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Riquadri piccoli
+Space
+	Spazio
+My own order
+	Il mio ordine
+Name
+	Nome
+Most of
+	Quantità
+Nothing
+	Niente
+Pocket
+	Tasca
+Kind
+	Tipo
+Add-on
+	Componente aggiuntivo
+Anything
+	Qualsiasi cosa
+What it does
+	Cosa fa
+Parents
+	Genitori
+Its parents aren't known here.
+	Qui i suoi genitori non sono noti.
+The only parent is {1}.
+	L'unico genitore è {1}.
+The parents are {1} and {2}.
+	I genitori sono {1} e {2}.
+Same parents
+	Stessi genitori
+The same
+	La stessa cosa
+Bug
+	Insetto
+Also a bug
+	Altro insetto
+Critter
+	Animaletto
+Also a critter
+	Altro animaletto
+Dispenser
+	Distributore
+Also a dispenser
+	Altro distributore
+Drink
+	Bevanda
+Also a drink
+	Altra bevanda
+Egg
+	Uovo
+Also an egg
+	Altro uovo
+Also food
+	Altro cibo
+Fruit
+	Frutto
+Also a fruit
+	Altro frutto
+Harmful bug
+	Insetto nocivo
+Also a harmful bug
+	Altro insetto nocivo
+Harmful critter
+	Animaletto nocivo
+Also a harmful critter
+	Altro animaletto nocivo
+Harmful plant
+	Pianta nociva
+Also a harmful plant
+	Altra pianta nociva
+Implement
+	Attrezzo
+Also an implement
+	Altro attrezzo
+Machine
+	Macchina
+Also a machine
+	Altra macchina
+Also medicine
+	Altra medicina
+Plant
+	Pianta
+Also a plant
+	Altra pianta
+Seed
+	Seme
+Also a seed
+	Altro seme
+Toy
+	Giocattolo
+Also a toy
+	Altro giocattolo
+The same kind
+	Lo stesso tipo
+Also poisonous
+	Anch'esso velenoso
+Also eases {1}
+	Allevia anche: {1}
+Alike by:
+	In comune:
+Group by:
+	Raggruppa per:
+Search the bag...
+	Cerca nella borsa...
+One thing poured out.
+	Una cosa riversata fuori.
+{1} things poured out.
+	{1} cose riversate fuori.
+Here, in the middle of the view
+	Qui, al centro della vista
+At a place of yours
+	In un tuo luogo
+Sent. It will be in the bag in {1} when you next open that world.
+	Inviato. Lo troverai nella borsa di {1} quando riaprirai quel mondo.
+You have no other world yet.
+	Non hai ancora un altro mondo.
+Take out
+	Tira fuori
+Pour it out
+	Riversa fuori
+Send it to a world
+	Manda in un mondo
+Pack it as a set
+	Impacchetta come set
+Packed: see the Sets page. What is in the bag stays there.
+	Impacchettato: vedi la pagina Set. Ciò che è nella borsa resta lì.
+Rename
+	Rinomina
+Rename it
+	Rinomina
+Move up
+	Sposta su
+Move down
+	Sposta giù
+Remove the pocket
+	Rimuovi la tasca
+What is in it stays, loose in the bag
+	Ciò che contiene resta, sfuso nella borsa
+Something came from another world.
+	È arrivata una cosa da un altro mondo.
+{1} things came from another world.
+	Sono arrivate {1} cose da un altro mondo.
+Click in the bag to put in what the hand holds.
+	Fai clic nella borsa per metterci ciò che tiene la mano.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	Nella borsa non c'è niente. Raccogli un oggetto o un uovo con la mano, poi fai clic qui dentro per metterlo via. Nella borsa niente marcisce e niente cresce.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Trascina le cose dove vuoi. Fai clic su una per vedere cosa le somiglia. Fai doppio clic, o trascinala fuori dalla finestra, per tirarla fuori.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Fai doppio clic su una cosa per prenderla in mano, o trascinala dove vuoi nella borsa. Qui dentro niente marcisce e niente cresce.
+Gather these
+	Raduna queste
+Put them back
+	Rimettile a posto
+Bring the things like the chosen one round it
+	Porta intorno alla cosa scelta quelle che le somigliano
+Back to where they were
+	Tornano dov'erano
+Show everything
+	Mostra tutto
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Mostra tutta la borsa. Trascina lo spazio per guardarti intorno; la rotellina fa lo zoom.
+Loose in the bag
+	Sfuso nella borsa
+Creatures 2 and Zeetures
+	Creatures 2 e Zeetures
+Empty. Drag things onto its name.
+	Vuota. Trascina delle cose sul suo nome.
+Nothing in the bag is like that.
+	Nella borsa non c'è niente di simile.
+{1} is in the bag.
+	{1} è nella borsa.
+Twin
+	Gemello
+Duplicate
+	Duplica
+A twin's egg: the same genes, but a creature of their own.
+	L'uovo di un gemello: gli stessi geni, ma una creatura a sé.
+Another egg with the same genes: an identical twin, with their own name and life
+	Un altro uovo con gli stessi geni: un gemello identico, con un nome e una vita propri
+Another just like it
+	Un'altra cosa identica
+Sibling
+	Fratello o sorella
+A brother's or sister's egg, from the same parents.
+	L'uovo di un fratello o di una sorella, dagli stessi genitori.
+Another egg of the same parents, with their genes mixed afresh
+	Un altro uovo degli stessi genitori, con i loro geni rimescolati
+Put in a pocket...
+	Metti in una tasca...
+New pocket...
+	Nuova tasca...
+Throw away
+	Butta via
+A new pocket
+	Una nuova tasca
+What is the pocket called?
+	Come si chiama la tasca?
+Make it
+	Crea
+Throw one of these away for good?
+	Buttare via una di queste cose per sempre?
+Throw it away for good?
+	Buttare via questa cosa per sempre?
+Throw it away
+	Butta via
+Keep it
+	Tienila
+Pour out these...
+	Riversa fuori queste...
+Pour out all...
+	Riversa fuori tutto...
+Send these to a world...
+	Manda queste in un mondo...
+Send all to a world...
+	Manda tutto in un mondo...
+Pack these as a set...
+	Impacchetta queste come set...
+Pack all as a set...
+	Impacchetta tutto come set...
+What is the set called?
+	Come si chiama il set?
+Pack
+	Impacchetta
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Ancora nessun set. Impacchetta alcune cose come set nella pagina Cose (un picnic, un nido, un angolo della musica) e tira fuori il set intero tutte le volte che vuoi.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Tirare fuori un set mette nella borsa una copia di ogni sua cosa; il set resta impacchettato.
+Put a copy in the bag
+	Metti una copia nella borsa
+It's in the bag.
+	È nella borsa.
+Forget this set
+	Dimentica questo set
+Forget this set for good?
+	Dimenticare questo set per sempre?
+Forget it
+	Dimentica
+Things
+	Cose
+Sets
+	Set
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Nuova razza
 their name (Sapphire Norns)
 	il suo nome (Norn Zaffiro)
-Make it
-	Crea
 Open
 	Apri
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Regole
 Colour
 	Colore
-Egg
-	Uovo
 Voice
 	Voce
 Description
@@ -6001,8 +6399,6 @@ Close
 	Chiudi
 About the breed
 	La razza
-Name
-	Nome
 Made by
 	Autore
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Sostanza 4
 Amount 4
 	Quantità 4
-Kind
-	Tipo
 Part
 	Parte
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	{1} geni, {2} mostrati
 No.
 	N.
-What it does
-	Cosa fa
 In
 	In
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Impossibile creare una cartella per la nuova razza.
 Advanced
 	Avanzate
-Duplicate
-	Duplica
 Delete...
 	Elimina...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Kit Obiettivi
 Achievements
 	Obiettivi
+Bag of Holding
+	Borsa conservante
+Bag
+	Borsa
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Quali eventi compaiono come avvisi sulla barra di stato.\nIl diario di vita li registra comunque tutti.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Salute:
 Health: choose a creature to see how they are
 	Salute: scegli una creatura per vedere come sta
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Salute di {1}: organo più debole al {2}% (media di tutti gli organi {3}%)\nSenza sensi
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Salute di {1}: organo più debole al {2}% (media di tutti gli organi {3}%)\nUn organo sta cedendo
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Salute di {1}: organo più debole al {2}% (media di tutti gli organi {3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Salute di {1}: {2}% (il suo organo più debole è al {3}%)\nSenza sensi
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Salute di {1}: {2}% (il suo organo più debole è al {3}%)\nUn organo sta cedendo
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Salute di {1}: {2}% (il suo organo più debole è al {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	Battito di {1}: debole, circa {2} al minuto
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Kit Cronache: storia e statistiche del mondo
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Kit Ecologia: le stanze del mondo (luce, calore, aria, suolo), stanze da osservare e un censimento
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Borsa conservante: porta ovunque oggetti e uova, copiali e mandali in altri mondi.\nFai clic destro sulla borsa per metterci ciò che tiene la mano.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Creatore di razze: crea una razza tutta tua (immagini, genoma, uovo)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Velocità di gioco: quanto va veloce il mondo (1x è normale, fino a 10x).
 The world is busy and is running at about {1#}x.
 	C'è molto movimento nel mondo, che ora va a circa {1}x.
-Space
-	Spazio
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Le creature si tengono per mano
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Con la spunta, una creatura diretta da qualche parte può prenderne per mano un'altra e portarla con sé: i genitori i piccoli, e amici e partner tra loro.\nPer questo mondo. Vedi Aiuto > Relazioni.
+Creatures dance
+	Le creature ballano
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Con la spunta, le creature ballano: al suono della musica, con altre, per una buona notizia, sotto la pioggia o quando dici “dance” (balla).\nPer questo mondo. Vedi Aiuto > Il ballo.
 Creatures have quirks
 	Le creature hanno dei vezzi
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Le parole si possono dimenticare
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Le parole non sentite da un po' sbiadiscono, a meno di risentirle dopo una pausa o dormirci su;\nuna parola assestata resta per tutta la vita, e una dimenticata torna in fretta.\nTogli la spunta e niente sbiadisce. Vedi Aiuto > Imparare a parlare.
+Creatures make up words of their own
+	Le creature inventano parole tutte loro
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Senza una parola per una cosa, le creature uscite dall'infanzia possono inventarne una, e le altre la adottano.\nInsegna loro la parola giusta per quella cosa, e quella inventata sbiadisce.\nSenza la spunta, non ne inventano e non dicono quelle che hanno già.\nI nomi insegnati da te restano sempre.
 Names for new creatures
 	Nomi per le nuove creature
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Ha imparato tutte le parole in un colpo (la Pietra della Conoscenza).
 Became friends with {1}.
 	Ha fatto amicizia con {1}.
+Became childhood friends with {1}.
+	Ha stretto un'amicizia d'infanzia con {1}.
 Came to dislike {1}.
 	Ha preso in antipatia {1}.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	un bisogno (calmato o aumentato)
 body chemistry
 	chimica del corpo
-Harmful plant
-	Pianta nociva
-Harmful bug
-	Insetto nocivo
-Harmful critter
-	Animaletto nocivo
-Dispenser
-	Distributore
 Media box
 	Lettore multimediale
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Aiuterebbe {1} creature su {2} adesso.
 {1} more
 	altre {1}
+Object
+	Oggetto
+Poisonous.
+	Velenoso.
+Very filling.
+	Sazia molto.
+Food.
+	Cibo.
+A little food.
+	Un po' di cibo.
+Medicine.
+	Medicina.
+Eases {1}.
+	Allevia: {1}.
+Eases {1} and {2}.
+	Allevia: {1} e {2}.
 Poisonous
 	Velenoso
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Questa creatura è morta.
 Overall health
 	Salute generale
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	La salute del suo organo più debole, quello che più probabilmente la ucciderà se cede.\nTutti i {1} organi: {2}% in media, {3} sotto il 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Sana. Il suo organo più debole, {1}, è al {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	La frena l'organo più debole, {1}: l'orologio dell'invecchiamento, che si logora con l'età in ogni creatura. Niente da curare.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	La media di tutti i suoi organi ({1}, di cui {2} sotto il 75%), meno ciò che la affligge ora:\nfino al 15% per ogni malattia, tanto meno quanti più anticorpi ha, e il 10% per ogni bisogno arrivato al massimo.\nL'istinto sessuale non conta.
+Organs: {1#}% on average.
+	Organi: {1}% in media.
+Illness takes off {1#}%.
+	La malattia toglie il {1}%.
+Drive {1}
+	Bisogno {1}
+Needs at the full (taking off {1#}%): {2}.
+	Bisogni al massimo: {2} (tolgono il {1}%).
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Il suo organo più debole, {1}, sta cedendo: è al {2}%. Se smette di funzionare, la creatura muore. Tienila sazia e calma perché possa guarire, fino al {3}% al massimo (Aiuto: Malattie e medicine, Organi).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Il suo organo più debole, {1}, è al {2}%: è l'orologio dell'invecchiamento, che si logora con l'età in ogni creatura. Non c'è niente da curare.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Usura dell'età: il suo organo più debole, {1}, è al {2}%. Ogni organo si logora con l'età; non è una malattia, e non c'è niente da curare.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	La frena l'organo più debole, {1}, che sta cedendo. Tienila sazia e calma perché l'organo guarisca (Aiuto: Malattie e medicine, Organi).
-Held back by their weakest organ, {1}.
-	La frena l'organo più debole, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Il suo organo più debole, {1}, è al {2}%, e il danno è permanente: non si riformerà. La creatura può conviverci, ma se l'organo cede muore, quindi tienila sazia e in salute.
+Their weakest organ, {1}, is at {2#}%.
+	Il suo organo più debole, {1}, è al {2}%.
 Inherited trouble
 	Mali ereditari
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	Organi più deboli
 All {1#} organs in the Science Kit
 	Tutti i {1} organi nel Kit Scienza
-Drive {1}
-	Bisogno {1}
 Dryness
 	Secchezza
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Ha fatto ciò che le hai chiesto.
 You told them "{1=}" {2} ago. {3}
 	Le hai detto “{1}” {2} fa. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Per questa creatura “{1}” vuol dire “{2}”. Dillo mentre guarda la cosa giusta, e imparerà.
 you told them to
 	gliel'hai chiesto tu
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1} fa: {2}% contenta, soprattutto {3} ({4}%)\n(la linea: quanto è stata contenta; il colore sotto: il bisogno più forte in quel momento)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1} fa: {2}% contenta\n(la linea: quanto è stata contenta; il colore sotto: il bisogno più forte in quel momento)
+Forget
+	Fai dimenticare
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	La creatura dimentica subito questo nome. Può impararlo di nuovo da altre che lo dicono,\na meno che non sia inventato e lei conosca la parola del gioco per quella cosa.
 Learning to talk
 	Imparare a parlare
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Sveglia o addormentata
 Awake, asleep, or unconscious
 	Sveglia, addormentata o priva di sensi
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	La frena l'organo più debole: quello che più probabilmente la ucciderà se cede. Il Kit Salute dice quale è.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	La media di tutti i suoi organi, meno ciò che la affligge ora: ogni malattia e ogni bisogno al massimo (non l'istinto sessuale). Il Kit Salute mostra il calcolo e il suo organo più debole.
 Ailment
 	Disturbo
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Generazione
 Generations back to the first creatures (0: no parents)
 	Generazioni dalle prime creature (0: senza genitori)
-Parents
-	Genitori
 Their mother and father
 	Madre e padre
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Eliminare la foto per sempre?
 Delete it
 	Eliminala
-Keep it
-	Tienila
 Egg laid
 	Uovo deposto
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Sorella
 Brother
 	Fratello
-Sibling
-	Fratello o sorella
 Half-sister
 	Sorellastra
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	Storia di vita
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	parente lontano
 fears us
 	ha paura di noi
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Ripristina vista
 {1} and the hand (close kin)
 	{1} e la mano (parenti stretti)
+{1} and the hand (distant kin)
+	{1} e la mano (parenti lontani)
 {1} and the hand
 	{1} e la mano
 {1} and {2} (close kin)
 	{1} e {2} (parenti stretti)
+{1} and {2} (distant kin)
+	{1} e {2} (parenti lontani)
 has not met it
 	non l'ha ancora incontrata
 has not met them
 	non l'ha ancora incontrata
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: di recente {2}, familiarità {3}%, paura {4}%
+friends since childhood
+	amici fin dall'infanzia
+childhood friendship {1#}%
+	amicizia d'infanzia: {1}%
 Imprinted on it as a baby: this never fades.
 	Imprinting ricevuto da cucciolo: non svanisce mai.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Parola
 What to do
 	Cosa fare
-Things
-	Cose
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	Piede, alla tua sinistra
 Foot, your right
 	Piede, alla tua destra
+
+@ Bag of Holding
+Space
+	Spazio
 
 @ Breed Builder
 Company

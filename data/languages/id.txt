@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Tambahan
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Gennya tidak bisa disalin.
+It needs the add-on "{1}", which isn't here any more.
+	Ini memerlukan pengaya “{1}”, yang sudah tidak ada di sini.
+It couldn't be taken out.
+	Tidak bisa dikeluarkan.
+Give the pocket a name first.
+	Beri nama kantongnya dulu.
+There is a pocket of that name already.
+	Sudah ada kantong dengan nama itu.
+There is nothing in the hand to put in.
+	Tidak ada apa-apa di tangan untuk dimasukkan.
+Creatures can't go in the bag.
+	Makhluk tidak bisa masuk ke tas.
+Lifts, doors, and vehicles can't go in the bag.
+	Lift, pintu, dan kendaraan tidak bisa masuk ke tas.
+Scenery and fixed machines can't go in the bag.
+	Pemandangan dan mesin yang terpasang tetap tidak bisa masuk ke tas.
+That can't go in the bag.
+	Itu tidak bisa masuk ke tas.
+The hand is already holding something.
+	Tangan sudah memegang sesuatu.
+Nobody knows who its parents are.
+	Tidak ada yang tahu siapa orang tuanya.
+There is nothing in the bag to pack.
+	Tidak ada apa-apa di tas untuk dikemas.
+It couldn't be sent there.
+	Tidak bisa dikirim ke sana.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	pemberani: dada dibusungkan, ekor tegak
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Apa yang kamu rasakan?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Tanyai makhluk tentang suatu perasaan (“sleepy?”, mengantuk?) dan ia memberi tahu seberapa kuat rasanya.
+Tell Me Why
+	Katakan sebabnya
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Tanyakan kepada makhluk kenapa ia merasa begitu (“why sad?”, kenapa sedih?), dan ia tahu alasannya.
+Shall We Dance?
+	Menari, yuk!
+A creature dances.
+	Seekor makhluk menari.
+By Request
+	Sesuai permintaan
+Say "dance" to a creature, and they do.
+	Ucapkan “dance” (menari) kepada makhluk, dan ia menari.
+Strike Up the Band
+	Musik, mainkan!
+A creature dances to music you play.
+	Seekor makhluk menari mengikuti musik yang kamu mainkan.
+May I Have This Dance?
+	Maukah berdansa denganku?
+Two creatures share a slow dance, hand in hand.
+	Dua makhluk berdansa lambat bersama, bergandengan tangan.
+Form an Orderly Queue
+	Antre yang rapi
+Five creatures or more in one conga.
+	Lima makhluk atau lebih dalam satu barisan konga.
+Full Dance Floor
+	Lantai dansa penuh
+Five creatures or more dance together.
+	Lima makhluk atau lebih menari bersama.
+Not Afraid of Getting Wet
+	Siapa takut basah?
+A creature does the rain dance.
+	Seekor makhluk menarikan tari hujan.
+Dance It Off
+	Damai di lantai dansa
+Two who had fallen out dance together until they no longer mind each other.
+	Dua makhluk yang berselisih menari bersama sampai mereka berbaikan.
+Stomping Ground
+	Bumi bergetar
+A norn does the grendels' stomp.
+	Seekor norn menarikan tari hentak milik grendel.
+Family Footwork
+	Buah jatuh tak jauh dari pohonnya
+A creature picks up the favourite dance of their mother or father.
+	Seekor makhluk meniru tarian favorit ibu atau ayahnya.
+Fleet of Foot
+	Langkah seringan bulu
+A creature becomes a wonderful dancer, by dancing.
+	Seekor makhluk menjadi penari hebat karena sering menari.
+Wake-Up Call
+	Bangun, bangun!
+Loud music wakes a creature who was fast asleep.
+	Musik keras membangunkan makhluk yang sedang tidur lelap.
 Sound Advice
 	Saran jitu
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Semua kit
 Open every kit at least once.
 	Buka setiap kit setidaknya sekali.
+Bigger on the Inside
+	Lebih besar di dalam
+Have twenty things in the Bag of Holding at once.
+	Simpan dua puluh benda sekaligus di Tas Ajaib.
+A Place for Everything
+	Semua ada tempatnya
+Have things in three pockets of the Bag of Holding.
+	Simpan benda di tiga kantong Tas Ajaib.
+Common Threads
+	Benang merah
+In the Bag of Holding's Space view, click a thing with five others like it.
+	Di tampilan Angkasa pada Tas Ajaib, klik benda yang punya lima benda lain yang serupa.
+Seeing Double
+	Bagai pinang dibelah dua
+Copy an egg in the Bag of Holding.
+	Salin telur di Tas Ajaib.
+Forwarding Address
+	Pindah alamat
+Send something to another world from the Bag of Holding.
+	Kirim sesuatu ke dunia lain dari Tas Ajaib.
 The Lab Wakes
 	Lab terbangun
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	Set lengkap
 All three kinds of grendel alive at once.
 	Ketiga jenis grendel hidup sekaligus.
+Thick as Thieves
+	Lengket seperti perangko
+Two children play, eat, or dance together so often that they become childhood friends.
+	Dua anak begitu sering bermain, makan, atau menari bersama sampai menjadi teman masa kecil.
+We Go Way Back
+	Teman lama
+Two childhood friends grow old, and are friends still.
+	Dua teman masa kecil menjadi tua, dan masih berteman.
+Childhood Sweethearts
+	Cinta masa kecil
+Two childhood friends have a baby together.
+	Dua teman masa kecil punya bayi bersama.
 Unlikely Friends
 	Teman tak terduga
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Suara
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Orang tuanya tidak dikenal di dunia ini.
+The genes of one of its parents are gone.
+	Gen salah satu orang tuanya sudah tidak ada.
 only in Creatures 2
 	hanya di Creatures 2
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	lalu pukul {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	tidak ada makhluk hidup
+hand in hand
+	bergandengan tangan
+danced when I was cross
+	menari saat aku kesal
+danced with my mate
+	menari dengan pasanganku
+danced with somebody else
+	menari dengan yang lain
+a fall
+	jatuh
+the rain
+	hujan
+switched off
+	dinonaktifkan
+Favourite dance: the bop.
+	Tarian favorit: bop.
+Favourite dance: the high kicks.
+	Tarian favorit: tendangan tinggi.
+Favourite dance: the twirl.
+	Tarian favorit: tari putar.
+Favourite dance: the stomp.
+	Tarian favorit: tari hentak.
+Favourite dance: the clockwork.
+	Tarian favorit: tari mesin jam.
+A wonderful dancer.
+	Penari hebat.
+Dances it well.
+	Mahir menarikannya.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	ia tertular {1}, yang mungkin sebenarnya bisa dilawan.
@@ -2495,8 +2645,6 @@ a thing
 	sebuah benda
 your hand
 	tanganmu
-a fall
-	jatuh
 a walk
 	jalan-jalan
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	ada bahaya di depan
 hurt or afraid
 	terluka atau takut
-switched off
-	dinonaktifkan
 hands joined with its mate (after the kiss), out of reach
 	bergandengan dengan pasangannya (setelah berciuman), di luar jangkauan
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	tidak lagi berdarah aneh
 happens once; nothing to undo
 	terjadi sekali; tidak ada yang bisa diurungkan
-no living creature
-	tidak ada makhluk hidup
 felt only the jolt
 	hanya merasakan sentakannya
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Terbuka pada jenis lain
 Slowly takes to creatures of other kinds that leave them in peace.
 	Perlahan menyukai makhluk jenis lain yang tidak mengusiknya.
+Likes to dance
+	Suka menari
+Likes to dance.
+	Suka menari.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	sebuah kebutuhan
+ate with me
+	makan bersamaku
+played with me
+	bermain denganku
 warmed up with me
 	menghangatkan diri bersamaku
 was shut in with me
@@ -4283,6 +4435,8 @@ patted me
 	menepukku
 slapped me
 	menamparku
+woke me with a noise
+	membangunkanku dengan suara berisik
 said no
 	bilang tidak
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	membawakanku sesuatu yang meredakan
 eased my
 	meredakan
+childhood friend
+	teman masa kecil
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	Batal
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Ubin kecil
+Space
+	Spasi
+My own order
+	Urutanku sendiri
+Name
+	Nama
+Most of
+	Terbanyak
+Nothing
+	Tidak ada
+Pocket
+	Kantong
+Kind
+	Jenis
+Add-on
+	Pengaya
+Anything
+	Apa saja
+What it does
+	Fungsinya
+Parents
+	Orang tua
+Its parents aren't known here.
+	Orang tuanya tidak dikenal di sini.
+The only parent is {1}.
+	Satu-satunya orang tuanya adalah {1}.
+The parents are {1} and {2}.
+	Orang tuanya {1} dan {2}.
+Same parents
+	Orang tua yang sama
+The same
+	Sama
+Bug
+	Serangga
+Also a bug
+	Juga serangga
+Critter
+	Hewan
+Also a critter
+	Juga hewan
+Dispenser
+	=
+Also a dispenser
+	Juga dispenser
+Drink
+	Minuman
+Also a drink
+	Juga minuman
+Egg
+	Telur
+Also an egg
+	Juga telur
+Also food
+	Juga makanan
+Fruit
+	Buah
+Also a fruit
+	Juga buah
+Harmful bug
+	Serangga berbahaya
+Also a harmful bug
+	Juga serangga berbahaya
+Harmful critter
+	Hewan berbahaya
+Also a harmful critter
+	Juga hewan berbahaya
+Harmful plant
+	Tanaman berbahaya
+Also a harmful plant
+	Juga tanaman berbahaya
+Implement
+	Perkakas
+Also an implement
+	Juga perkakas
+Machine
+	Mesin
+Also a machine
+	Juga mesin
+Also medicine
+	Juga obat
+Plant
+	Tanaman
+Also a plant
+	Juga tanaman
+Seed
+	Biji
+Also a seed
+	Juga biji
+Toy
+	Mainan
+Also a toy
+	Juga mainan
+The same kind
+	Jenis yang sama
+Also poisonous
+	Juga beracun
+Also eases {1}
+	Juga meredakan {1}
+Alike by:
+	Kesamaan:
+Group by:
+	Kelompokkan:
+Search the bag...
+	Cari di tas...
+One thing poured out.
+	Satu benda dituang keluar.
+{1} things poured out.
+	{1} benda dituang keluar.
+Here, in the middle of the view
+	Di sini, di tengah tampilan
+At a place of yours
+	Di tempat favoritmu
+Sent. It will be in the bag in {1} when you next open that world.
+	Terkirim. Benda ini akan ada di tas di {1} saat kamu membuka dunia itu lagi.
+You have no other world yet.
+	Kamu belum punya dunia lain.
+Take out
+	Keluarkan
+Pour it out
+	Tuang keluar
+Send it to a world
+	Kirim ke dunia lain
+Pack it as a set
+	Kemas sebagai set
+Packed: see the Sets page. What is in the bag stays there.
+	Sudah dikemas: lihat halaman Set. Isi tas tetap di tempatnya.
+Rename
+	Ganti nama
+Rename it
+	Ganti namanya
+Move up
+	Naikkan
+Move down
+	Turunkan
+Remove the pocket
+	Singkirkan kantong
+What is in it stays, loose in the bag
+	Isinya tetap di tas, di luar kantong
+Something came from another world.
+	Ada sesuatu yang datang dari dunia lain.
+{1} things came from another world.
+	{1} benda datang dari dunia lain.
+Click in the bag to put in what the hand holds.
+	Klik di dalam tas untuk memasukkan yang dipegang tangan.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	Tas ini kosong. Ambil objek atau telur dengan tangan, lalu klik di sini untuk memasukkannya. Tidak ada yang membusuk atau tumbuh di dalam tas.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Seret benda ke tempat yang kamu mau. Klik satu benda untuk melihat yang serupa. Klik dua kali, atau seret ke luar jendela, untuk mengeluarkannya.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Klik dua kali sebuah benda untuk mengambilnya ke tangan, atau seret ke tempat yang kamu mau di dalam tas. Tidak ada yang membusuk atau tumbuh di sini.
+Gather these
+	Kumpulkan ini
+Put them back
+	Kembalikan
+Bring the things like the chosen one round it
+	Bawa benda yang serupa dengan yang dipilih ke sekelilingnya
+Back to where they were
+	Kembali ke tempat semula
+Show everything
+	Tampilkan semua
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Tampilkan seluruh isi tas. Seret angkasanya untuk melihat-lihat; roda mouse untuk zoom.
+Loose in the bag
+	Di luar kantong
+Creatures 2 and Zeetures
+	Creatures 2 dan Zeetures
+Empty. Drag things onto its name.
+	Kosong. Seret benda ke namanya.
+Nothing in the bag is like that.
+	Tidak ada yang serupa di tas.
+{1} is in the bag.
+	{1} ada di tas.
+Twin
+	Kembaran
+Duplicate
+	Gandakan
+A twin's egg: the same genes, but a creature of their own.
+	Telur kembaran: gennya sama, tetapi makhluknya tersendiri.
+Another egg with the same genes: an identical twin, with their own name and life
+	Satu telur lagi dengan gen yang sama: kembar identik, dengan nama dan hidupnya sendiri
+Another just like it
+	Satu lagi yang persis sama
+Sibling
+	Saudara
+A brother's or sister's egg, from the same parents.
+	Telur saudaranya, dari orang tua yang sama.
+Another egg of the same parents, with their genes mixed afresh
+	Satu telur lagi dari orang tua yang sama, dengan gen mereka yang dicampur ulang
+Put in a pocket...
+	Masukkan ke kantong...
+New pocket...
+	Kantong baru...
+Throw away
+	Buang
+A new pocket
+	Kantong baru
+What is the pocket called?
+	Apa nama kantongnya?
+Make it
+	Buat
+Throw one of these away for good?
+	Buang salah satunya untuk selamanya?
+Throw it away for good?
+	Buang ini untuk selamanya?
+Throw it away
+	Buang
+Keep it
+	Simpan saja
+Pour out these...
+	Tuang keluar ini...
+Pour out all...
+	Tuang keluar semua...
+Send these to a world...
+	Kirim ini ke dunia lain...
+Send all to a world...
+	Kirim semua ke dunia lain...
+Pack these as a set...
+	Kemas ini sebagai set...
+Pack all as a set...
+	Kemas semua sebagai set...
+What is the set called?
+	Apa nama setnya?
+Pack
+	Kemas
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Belum ada set. Kemas beberapa benda sebagai set di halaman Benda (piknik, kamar bayi, pojok musik), lalu keluarkan seluruh setnya sesering yang kamu mau.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Saat set dikeluarkan, salinan tiap bendanya ditaruh di tas; setnya tetap terkemas.
+Put a copy in the bag
+	Taruh salinannya di tas
+It's in the bag.
+	Sudah ada di tas.
+Forget this set
+	Lupakan set ini
+Forget this set for good?
+	Lupakan set ini untuk selamanya?
+Forget it
+	Lupakan
+Things
+	Benda
+Sets
+	Set
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Ras baru
 their name (Sapphire Norns)
 	namanya (Sapphire Norns)
-Make it
-	Buat
 Open
 	Buka
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Aturan
 Colour
 	Warna
-Egg
-	Telur
 Voice
 	Suara
 Description
@@ -6001,8 +6399,6 @@ Close
 	Tutup
 About the breed
 	Tentang ras
-Name
-	Nama
 Made by
 	Dibuat oleh
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Zat 4
 Amount 4
 	Jumlah 4
-Kind
-	Jenis
 Part
 	Bagian
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	{1} gen, {2} ditampilkan
 No.
 	Tidak.
-What it does
-	Fungsinya
 In
 	Di
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Tidak bisa membuat folder untuk ras baru.
 Advanced
 	Lanjutan
-Duplicate
-	Gandakan
 Delete...
 	Hapus...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Kit Pencapaian
 Achievements
 	Pencapaian
+Bag of Holding
+	Tas Ajaib
+Bag
+	Tas
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Kejadian mana yang muncul sebagai pemberitahuan di bilah status.\nCatatan hidup tetap merekam semuanya.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Kesehatan:
 Health: choose a creature to see how they are
 	Kesehatan: pilih makhluk untuk melihat keadaannya
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Kesehatan {1}: organ terlemahnya {2}% (rata-rata semua organ {3}%)\nPingsan
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Kesehatan {1}: organ terlemahnya {2}% (rata-rata semua organ {3}%)\nAda organ yang mulai gagal
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Kesehatan {1}: organ terlemahnya {2}% (rata-rata semua organ {3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Kesehatan {1}: {2}% (organ terlemahnya {3}%)\nPingsan
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Kesehatan {1}: {2}% (organ terlemahnya {3}%)\nAda organ yang mulai gagal
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Kesehatan {1}: {2}% (organ terlemahnya {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	Detak jantung {1}: lemah, sekitar {2} per menit
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Kit Kronik: sejarah dan statistik dunia
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Kit Ekologi: ruangan dunia (cahaya, suhu, udara, tanah), memantau ruangan, dan sensus
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Tas Ajaib: bawa objek dan telur ke mana saja, salin, dan kirim ke dunia lain.\nKlik kanan untuk memasukkan yang dipegang tangan.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Perancang Ras: buat rasmu sendiri (gambar, genom, telur)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Kecepatan game: seberapa cepat dunia berjalan (1x normal, sampai 10x).
 The world is busy and is running at about {1#}x.
 	Dunia sedang sibuk dan berjalan sekitar {1}x.
-Space
-	Spasi
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Makhluk bergandengan tangan
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Jika dicentang, makhluk yang sedang menuju suatu tempat bisa menggandeng tangan makhluk lain dan mengajaknya: orang tua mengajak anaknya, serta teman dan pasangan saling mengajak.\nUntuk dunia ini. Lihat Bantuan > Hubungan.
+Creatures dance
+	Makhluk menari
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Jika dicentang, makhluk menari: mengikuti musik, bersama yang lain, saat ada kabar baik, di tengah hujan, atau saat kamu mengucapkan “dance” (menari).\nUntuk dunia ini. Lihat Bantuan > Tarian.
 Creatures have quirks
 	Makhluk punya keunikan
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Kata bisa terlupakan
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Kata yang lama tidak terdengar akan memudar, kecuali didengar lagi setelah jeda atau dibawa tidur;\nkata yang sudah mantap diingat seumur hidup, dan yang terlupa cepat kembali.\nHapus centang, dan tidak ada yang memudar. Lihat Bantuan > Belajar bicara.
+Creatures make up words of their own
+	Makhluk mengarang kata sendiri
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Jika tidak punya kata untuk suatu benda, makhluk yang sudah melewati masa kecil bisa mengarangnya, dan yang lain ikut memakainya.\nAjarkan kata yang benar untuk benda itu, dan kata karangan itu akan memudar.\nJika tidak dicentang, mereka tidak mengarang kata, dan kata karangan yang sudah ada tidak diucapkan.\nNama yang kamu ajarkan sendiri selalu tetap ada.
 Names for new creatures
 	Nama untuk makhluk baru
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Mempelajari semua kata sekaligus (Batu Pengetahuan).
 Became friends with {1}.
 	Berteman dengan {1}.
+Became childhood friends with {1}.
+	Menjadi teman masa kecil {1}.
 Came to dislike {1}.
 	Jadi tidak suka pada {1}.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	sebuah kebutuhan (diredakan atau dinaikkan)
 body chemistry
 	kimia tubuh
-Harmful plant
-	Tanaman berbahaya
-Harmful bug
-	Serangga berbahaya
-Harmful critter
-	Hewan berbahaya
-Dispenser
-	=
 Media box
 	Kotak media
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Ini akan membantu {1} dari {2} makhluk saat ini.
 {1} more
 	{1} lagi
+Object
+	Objek
+Poisonous.
+	Beracun.
+Very filling.
+	Sangat mengenyangkan.
+Food.
+	Makanan.
+A little food.
+	Sedikit makanan.
+Medicine.
+	Obat.
+Eases {1}.
+	Meredakan {1}.
+Eases {1} and {2}.
+	Meredakan {1} dan {2}.
 Poisonous
 	Beracun
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Makhluk ini sudah mati.
 Overall health
 	Kesehatan umum
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	Kesehatan organ terlemahnya, yang paling mungkin membunuhnya jika gagal.\nSemua {1} organ: rata-rata {2}%, {3} di antaranya di bawah 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Sehat. Organ terlemahnya, {1}, berada di {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Tertahan oleh organ terlemahnya, {1}: jam penuaan, yang aus seiring usia pada semua makhluk. Tidak ada yang perlu diobati.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Rata-rata dari semua organnya, {1} jumlahnya ({2} di antaranya di bawah 75%), dikurangi keluhannya saat ini:\nhingga 15% untuk tiap penyakit, makin sedikit jika antibodinya makin banyak, dan 10% untuk tiap kebutuhan yang memuncak.\nDorongan kawin tidak dihitung.
+Organs: {1#}% on average.
+	Organ: rata-rata {1}%.
+Illness takes off {1#}%.
+	Penyakit mengurangi {1}%.
+Drive {1}
+	Kebutuhan {1}
+Needs at the full (taking off {1#}%): {2}.
+	Sedang memuncak (mengurangi {1}%): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Organ terlemahnya, {1}, sedang gagal, di {2}%; jika organ itu berhenti bekerja, ia mati. Beri makan terus dan jaga tetap tenang agar organnya pulih, paling tinggi sampai {3}% (Bantuan: Penyakit dan obat, Organ).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Organ terlemahnya, {1}, berada di {2}%: jam penuaan, yang aus seiring usia pada semua makhluk. Tidak ada yang perlu diobati.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Aus karena usia: organ terlemahnya, {1}, berada di {2}%. Semua organ aus seiring usia; itu bukan penyakit, dan tidak perlu diobati.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Tertahan oleh organ terlemahnya, {1}, yang sedang gagal. Beri makan terus dan jaga tetap tenang agar organnya pulih (Bantuan: Penyakit dan obat, Organ).
-Held back by their weakest organ, {1}.
-	Tertahan oleh organ terlemahnya, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Organ terlemahnya, {1}, berada di {2}%, dan kerusakannya menetap: yang hilang tidak akan tumbuh kembali. Ia bisa hidup dengan itu, tetapi jika organ itu berhenti bekerja, ia mati, jadi jaga agar ia tetap kenyang dan sehat.
+Their weakest organ, {1}, is at {2#}%.
+	Organ terlemahnya, {1}, berada di {2}%.
 Inherited trouble
 	Masalah turunan
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	Organ terlemah
 All {1#} organs in the Science Kit
 	Semua {1} organ di Kit Sains
-Drive {1}
-	Kebutuhan {1}
 Dryness
 	Kekeringan
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Ia melakukan yang kamu suruh.
 You told them "{1=}" {2} ago. {3}
 	Kamu berkata “{1}” kepadanya {2} lalu. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Ia mengira “{1}” berarti “{2}”. Ucapkan kata itu saat ia melihat benda yang benar, dan ia akan belajar.
 you told them to
 	kamu menyuruhnya
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1} lalu: {2}% tenang dan puas, paling terasa {3} ({4}%)\n(garis: seberapa tenang dan puas ia selama ini; warna di bawah: kebutuhan terkuatnya saat itu)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1} lalu: {2}% tenang dan puas\n(garis: seberapa tenang dan puas ia selama ini; warna di bawah: kebutuhan terkuatnya saat itu)
+Forget
+	Buat lupa
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Makhluk ini langsung melupakan nama itu. Ia bisa mempelajarinya lagi dari makhluk lain yang mengucapkannya,\nkecuali jika nama itu karangan dan ia tahu kata dari game untuk benda tersebut.
 Learning to talk
 	Belajar bicara
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Terjaga atau tidur
 Awake, asleep, or unconscious
 	Terjaga, tidur, atau pingsan
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Tertahan oleh organ terlemahnya: yang paling mungkin membunuhnya jika gagal. Kit Kesehatan menyebutkan organ yang mana.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Rata-rata dari semua organnya, dikurangi keluhannya saat ini: tiap penyakit, dan tiap kebutuhan yang memuncak (bukan dorongan kawin). Kit Kesehatan menampilkan hitungannya dan organ terlemahnya.
 Ailment
 	Keluhan
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Generasi
 Generations back to the first creatures (0: no parents)
 	Jumlah generasi sejak makhluk pertama (0: tanpa orang tua)
-Parents
-	Orang tua
 Their mother and father
 	Ibu dan ayahnya
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Hapus foto ini untuk selamanya?
 Delete it
 	Hapus
-Keep it
-	Simpan saja
 Egg laid
 	Bertelur
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Saudara betina
 Brother
 	Saudara jantan
-Sibling
-	Saudara
 Half-sister
 	Saudara betina seayah/seibu
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	Kisah hidup
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	kerabat jauh
 fears us
 	takut pada kita
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Atur ulang tampilan
 {1} and the hand (close kin)
 	{1} dan tangan (kerabat dekat)
+{1} and the hand (distant kin)
+	{1} dan tangan (kerabat jauh)
 {1} and the hand
 	{1} dan tangan
 {1} and {2} (close kin)
 	{1} dan {2} (kerabat dekat)
+{1} and {2} (distant kin)
+	{1} dan {2} (kerabat jauh)
 has not met it
 	belum bertemu dengannya
 has not met them
 	belum bertemu dengannya
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: belakangan {2}, akrab {3}%, takut {4}%
+friends since childhood
+	berteman sejak kecil
+childhood friendship {1#}%
+	persahabatan masa kecil {1}%
 Imprinted on it as a baby: this never fades.
 	Terikat padanya sejak bayi: ini tidak akan pudar.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Kata
 What to do
 	Tindakan
-Things
-	Benda
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	Kaki, kirimu
 Foot, your right
 	Kaki, kananmu
+
+@ Bag of Holding
+Space
+	Angkasa
 
 @ Breed Builder
 Cool

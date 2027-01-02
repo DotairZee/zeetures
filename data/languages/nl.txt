@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 Additions
 	Aanvullingen
 
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	De genen konden niet worden gekopieerd.
+It needs the add-on "{1}", which isn't here any more.
+	Hiervoor is de uitbreiding “{1}” nodig, en die is er niet meer.
+It couldn't be taken out.
+	Het kon er niet uit worden gehaald.
+Give the pocket a name first.
+	Geef het vak eerst een naam.
+There is a pocket of that name already.
+	Er is al een vak met die naam.
+There is nothing in the hand to put in.
+	Er zit niets in de hand om erin te stoppen.
+Creatures can't go in the bag.
+	Wezens kunnen niet in de tas.
+Lifts, doors, and vehicles can't go in the bag.
+	Liften, deuren en voertuigen kunnen niet in de tas.
+Scenery and fixed machines can't go in the bag.
+	Decor en vaste machines kunnen niet in de tas.
+That can't go in the bag.
+	Dat kan niet in de tas.
+The hand is already holding something.
+	De hand houdt al iets vast.
+Nobody knows who its parents are.
+	Niemand weet wie de ouders zijn.
+There is nothing in the bag to pack.
+	Er zit niets in de tas om in te pakken.
+It couldn't be sent there.
+	Het kon er niet naartoe worden gestuurd.
+
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
 	dapper: borst vooruit, staart hoog
@@ -1371,6 +1401,58 @@ How Do You Feel?
 	Hoe voel je je?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Vraag een wezen naar een gevoel (“sleepy?”: slaperig?) en het vertelt je hoe sterk het dat voelt.
+Tell Me Why
+	Zeg me waarom
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Vraag een wezen waarom het zich zo voelt (“why sad?”: waarom verdrietig?) en het weet de reden.
+Shall We Dance?
+	Zullen we dansen?
+A creature dances.
+	Een wezen danst.
+By Request
+	Op verzoek
+Say "dance" to a creature, and they do.
+	Zeg “dance” (dans) tegen een wezen, en het doet het.
+Strike Up the Band
+	Muziek, maestro
+A creature dances to music you play.
+	Een wezen danst op muziek die jij speelt.
+May I Have This Dance?
+	Mag ik deze dans van je?
+Two creatures share a slow dance, hand in hand.
+	Twee wezens dansen hand in hand een langzame dans.
+Form an Orderly Queue
+	Achteraan aansluiten
+Five creatures or more in one conga.
+	Vijf of meer wezens in één polonaise.
+Full Dance Floor
+	Volle dansvloer
+Five creatures or more dance together.
+	Vijf of meer wezens dansen samen.
+Not Afraid of Getting Wet
+	Niet van suiker
+A creature does the rain dance.
+	Een wezen doet de regendans.
+Dance It Off
+	Zand erover
+Two who had fallen out dance together until they no longer mind each other.
+	Twee wezens die ruzie hadden, dansen samen tot ze elkaar niets meer kwalijk nemen.
+Stomping Ground
+	Op grote voet
+A norn does the grendels' stomp.
+	Een norn doet de stampdans van de grendels.
+Family Footwork
+	De appel danst niet ver van de boom
+A creature picks up the favourite dance of their mother or father.
+	Een wezen neemt de lievelingsdans van zijn moeder of vader over.
+Fleet of Foot
+	Lichtvoetig
+A creature becomes a wonderful dancer, by dancing.
+	Een wezen wordt een geweldige danser door te dansen.
+Wake-Up Call
+	Wekdienst
+Loud music wakes a creature who was fast asleep.
+	Harde muziek maakt een wezen wakker dat diep in slaap was.
 Sound Advice
 	Goede raad
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1505,6 +1587,26 @@ Every Kit
 	Alle kits
 Open every kit at least once.
 	Open elke kit minstens één keer.
+Bigger on the Inside
+	Groter vanbinnen
+Have twenty things in the Bag of Holding at once.
+	Heb twintig dingen tegelijk in de Bodemloze tas.
+A Place for Everything
+	Alles op zijn plek
+Have things in three pockets of the Bag of Holding.
+	Heb dingen in drie vakken van de Bodemloze tas.
+Common Threads
+	De rode draad
+In the Bag of Holding's Space view, click a thing with five others like it.
+	Klik in de weergave Ruimte van de Bodemloze tas op een ding waar vijf andere op lijken.
+Seeing Double
+	Dubbel zien
+Copy an egg in the Bag of Holding.
+	Kopieer een ei in de Bodemloze tas.
+Forwarding Address
+	Graag doorsturen
+Send something to another world from the Bag of Holding.
+	Stuur iets vanuit de Bodemloze tas naar een andere wereld.
 The Lab Wakes
 	Het lab ontwaakt
 Unlock the Cryolab.
@@ -1685,6 +1787,18 @@ The Full Set
 	Het complete stel
 All three kinds of grendel alive at once.
 	Alle drie de soorten grendels tegelijk in leven.
+Thick as Thieves
+	Twee handen op één buik
+Two children play, eat, or dance together so often that they become childhood friends.
+	Twee kinderen spelen, eten of dansen zo vaak samen dat ze jeugdvrienden worden.
+We Go Way Back
+	Oude vriendschap roest niet
+Two childhood friends grow old, and are friends still.
+	Twee jeugdvrienden worden oud en zijn nog steeds vrienden.
+Childhood Sweethearts
+	Jeugdliefde
+Two childhood friends have a baby together.
+	Twee jeugdvrienden krijgen samen een baby.
 Unlikely Friends
 	Onwaarschijnlijke vrienden
 A grendel and a norn become friends.
@@ -2257,6 +2371,10 @@ Sounds
 	Geluiden
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	De ouders zijn in deze wereld niet bekend.
+The genes of one of its parents are gone.
+	De genen van een van de ouders zijn er niet meer.
 only in Creatures 2
 	alleen in Creatures 2
 they are not alive
@@ -2466,6 +2584,38 @@ nnngh!
 then hit {1}
 	=
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	geen levend wezen
+hand in hand
+	hand in hand
+danced when I was cross
+	danste toen ik een slecht humeur had
+danced with my mate
+	danste met mijn partner
+danced with somebody else
+	danste met iemand anders
+a fall
+	een val
+the rain
+	de regen
+switched off
+	uitgezet
+Favourite dance: the bop.
+	Lievelingsdans: de bop.
+Favourite dance: the high kicks.
+	Lievelingsdans: de hoge kicks.
+Favourite dance: the twirl.
+	Lievelingsdans: de pirouette.
+Favourite dance: the stomp.
+	Lievelingsdans: de stampdans.
+Favourite dance: the clockwork.
+	Lievelingsdans: het uurwerk.
+A wonderful dancer.
+	Danst geweldig.
+Dances it well.
+	Danst die goed.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	het kreeg {1}, wat het misschien had kunnen afweren.
@@ -2495,8 +2645,6 @@ a thing
 	iets
 your hand
 	je hand
-a fall
-	een val
 a walk
 	een wandeling
 a new place
@@ -2789,8 +2937,6 @@ danger ahead
 	gevaar verderop
 hurt or afraid
 	gewond of bang
-switched off
-	uitgezet
 hands joined with its mate (after the kiss), out of reach
 	hand in hand met de partner (na de kus), buiten bereik
 hands joined with its mate (after the kiss)
@@ -3563,8 +3709,6 @@ no longer has strange blood
 	heeft geen vreemd bloed meer
 happens once; nothing to undo
 	gebeurt eenmalig; niets om ongedaan te maken
-no living creature
-	geen levend wezen
 felt only the jolt
 	voelde alleen de schok
 is alive
@@ -3757,6 +3901,10 @@ Open to other kinds
 	Staat open voor andere soorten
 Slowly takes to creatures of other kinds that leave them in peace.
 	Raakt langzaam gesteld op wezens van andere soorten die het met rust laten.
+Likes to dance
+	Danst graag
+Likes to dance.
+	Danst graag.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4269,8 +4417,12 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	een behoefte
+ate with me
+	at samen met mij
+played with me
+	speelde met mij
 warmed up with me
-	kreeg een band met mij
+	warmde zich samen met mij op
 was shut in with me
 	zat met mij opgesloten
 hurt me
@@ -4283,6 +4435,8 @@ patted me
 	aaide me
 slapped me
 	gaf me een tik
+woke me with a noise
+	maakte me wakker met lawaai
 said no
 	zei nee
 said yes
@@ -4293,6 +4447,8 @@ brought me something that eased my
 	bracht me iets tegen mijn
 eased my
 	verlichtte mijn
+childhood friend
+	jeugdvriend
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4838,6 +4994,252 @@ Uninstall it
 Cancel
 	Annuleren
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Kleine tegels
+Space
+	Spatie
+My own order
+	Eigen volgorde
+Name
+	Naam
+Most of
+	Meeste eerst
+Nothing
+	Niets
+Pocket
+	Vak
+Kind
+	Soort
+Add-on
+	Uitbreiding
+Anything
+	Elke
+What it does
+	Wat het doet
+Parents
+	Ouders
+Its parents aren't known here.
+	De ouders zijn hier niet bekend.
+The only parent is {1}.
+	De enige ouder is {1}.
+The parents are {1} and {2}.
+	De ouders zijn {1} en {2}.
+Same parents
+	Dezelfde ouders
+The same
+	Precies hetzelfde
+Bug
+	Insect
+Also a bug
+	Ook een insect
+Critter
+	Diertje
+Also a critter
+	Ook een diertje
+Dispenser
+	Automaat
+Also a dispenser
+	Ook een automaat
+Drink
+	Drinken
+Also a drink
+	Ook iets te drinken
+Egg
+	Ei
+Also an egg
+	Ook een ei
+Also food
+	Ook voedsel
+Fruit
+	Vrucht
+Also a fruit
+	Ook een vrucht
+Harmful bug
+	Schadelijk insect
+Also a harmful bug
+	Ook een schadelijk insect
+Harmful critter
+	Schadelijk dier
+Also a harmful critter
+	Ook een schadelijk diertje
+Harmful plant
+	Schadelijke plant
+Also a harmful plant
+	Ook een schadelijke plant
+Implement
+	Werktuig
+Also an implement
+	Ook een werktuig
+Machine
+	Machine
+Also a machine
+	Ook een machine
+Also medicine
+	Ook een medicijn
+Plant
+	Plant
+Also a plant
+	Ook een plant
+Seed
+	Zaadje
+Also a seed
+	Ook een zaadje
+Toy
+	Speeltje
+Also a toy
+	Ook een speeltje
+The same kind
+	Dezelfde soort
+Also poisonous
+	Ook giftig
+Also eases {1}
+	Verlicht ook {1}
+Alike by:
+	Overeenkomst:
+Group by:
+	Groeperen op:
+Search the bag...
+	Zoeken in de tas...
+One thing poured out.
+	Eén ding uitgeschud.
+{1} things poured out.
+	{1} dingen uitgeschud.
+Here, in the middle of the view
+	Hier, midden in beeld
+At a place of yours
+	Op een van je favoriete plekken
+Sent. It will be in the bag in {1} when you next open that world.
+	Verstuurd. Als je {1} weer opent, zit het daar in de tas.
+You have no other world yet.
+	Je hebt nog geen andere wereld.
+Take out
+	Eruit halen
+Pour it out
+	Uitschudden
+Send it to a world
+	Naar een wereld sturen
+Pack it as a set
+	Als set inpakken
+Packed: see the Sets page. What is in the bag stays there.
+	Ingepakt: zie de pagina Sets. Wat in de tas zit, blijft daar.
+Rename
+	Naam wijzigen
+Rename it
+	Naam wijzigen
+Move up
+	Omhoog
+Move down
+	Omlaag
+Remove the pocket
+	Vak weghalen
+What is in it stays, loose in the bag
+	Wat erin zit, blijft los in de tas
+Something came from another world.
+	Er is iets uit een andere wereld gekomen.
+{1} things came from another world.
+	Er zijn {1} dingen uit een andere wereld gekomen.
+Click in the bag to put in what the hand holds.
+	Klik in de tas om erin te stoppen wat de hand vasthoudt.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	De tas is leeg. Pak een object of een ei op met de hand en klik dan hier om het erin te stoppen. In de tas rot en groeit niets.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Sleep dingen naar de plek waar je ze wilt hebben. Klik op een ding om te zien wat erop lijkt. Dubbelklik erop of sleep het uit het venster om het eruit te halen.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Dubbelklik op een ding om het in de hand te nemen, of sleep het naar de plek in de tas waar je het wilt hebben. Hierbinnen rot en groeit niets.
+Gather these
+	Deze verzamelen
+Put them back
+	Terugleggen
+Bring the things like the chosen one round it
+	Brengt de dingen die op het gekozen ding lijken eromheen bij elkaar
+Back to where they were
+	Terug naar waar ze waren
+Show everything
+	Alles tonen
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Brengt de hele tas in beeld. Sleep de ruimte om erin rond te kijken; het muiswiel zoomt.
+Loose in the bag
+	Los in de tas
+Creatures 2 and Zeetures
+	Creatures 2 en Zeetures
+Empty. Drag things onto its name.
+	Leeg. Sleep dingen naar de naam van het vak.
+Nothing in the bag is like that.
+	Zoiets zit er niet in de tas.
+{1} is in the bag.
+	{1} zit in de tas.
+Twin
+	Tweeling
+Duplicate
+	Dupliceren
+A twin's egg: the same genes, but a creature of their own.
+	Een tweelingei: dezelfde genen, maar een eigen wezen.
+Another egg with the same genes: an identical twin, with their own name and life
+	Nog een ei met dezelfde genen: een eeneiige tweeling, met een eigen naam en een eigen leven
+Another just like it
+	Nog precies zo een
+Sibling
+	Broer of zus
+A brother's or sister's egg, from the same parents.
+	Een ei voor een broer of zus, van dezelfde ouders.
+Another egg of the same parents, with their genes mixed afresh
+	Nog een ei van dezelfde ouders, met hun genen opnieuw gemengd
+Put in a pocket...
+	In een vak stoppen...
+New pocket...
+	Nieuw vak...
+Throw away
+	Weggooien
+A new pocket
+	Een nieuw vak
+What is the pocket called?
+	Hoe heet het vak?
+Make it
+	Maken
+Throw one of these away for good?
+	Een hiervan definitief weggooien?
+Throw it away for good?
+	Definitief weggooien?
+Throw it away
+	Weggooien
+Keep it
+	Bewaren
+Pour out these...
+	Deze uitschudden...
+Pour out all...
+	Alles uitschudden...
+Send these to a world...
+	Deze naar een wereld sturen...
+Send all to a world...
+	Alles naar een wereld sturen...
+Pack these as a set...
+	Deze als set inpakken...
+Pack all as a set...
+	Alles als set inpakken...
+What is the set called?
+	Hoe heet de set?
+Pack
+	Inpakken
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Nog geen sets. Pak op de pagina Dingen een paar dingen in als set (een picknick, een kraamkamer, een muziekhoek) en haal de hele set eruit zo vaak je wilt.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Haal je een set eruit, dan komt er van elk ding erin een kopie in de tas; de set blijft ingepakt.
+Put a copy in the bag
+	Kopie in de tas stoppen
+It's in the bag.
+	Het zit in de tas.
+Forget this set
+	Deze set vergeten
+Forget this set for good?
+	Deze set definitief vergeten?
+Forget it
+	Vergeten
+Things
+	Dingen
+Sets
+	Sets
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -5001,8 +5403,6 @@ New breed
 	Nieuw ras
 their name (Sapphire Norns)
 	de naam (Saffiernorns)
-Make it
-	Maken
 Open
 	Openen
 Projects are kept in {1=}
@@ -5309,8 +5709,6 @@ Rules
 	Regels
 Colour
 	Kleur
-Egg
-	Ei
 Voice
 	Stem
 Description
@@ -6001,8 +6399,6 @@ Close
 	Sluiten
 About the breed
 	Over het ras
-Name
-	Naam
 Made by
 	Gemaakt door
 you, as you would like to be known
@@ -6909,8 +7305,6 @@ Chemical 4
 	Stof 4
 Amount 4
 	Hoeveelheid 4
-Kind
-	Soort
 Part
 	Deel
 Breed
@@ -6971,8 +7365,6 @@ Only those changed
 	{1} genen, {2} getoond
 No.
 	Nee.
-What it does
-	Wat het doet
 In
 	In
 Changed by
@@ -7807,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Kon geen map maken voor het nieuwe ras.
 Advanced
 	Geavanceerd
-Duplicate
-	Dupliceren
 Delete...
 	Verwijderen...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9109,6 +9499,10 @@ Achievements Kit
 	Prestatiekit
 Achievements
 	Prestaties
+Bag of Holding
+	Bodemloze tas
+Bag
+	Tas
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Welke gebeurtenissen als melding op de statusbalk verschijnen.\nHet levenslogboek houdt ze hoe dan ook allemaal bij.
 Births
@@ -9283,12 +9677,12 @@ Health:
 	Gezondheid:
 Health: choose a creature to see how they are
 	Gezondheid: kies een wezen om te zien hoe het gaat
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Gezondheid van {1}: het zwakste orgaan is op {2}% (alle organen gemiddeld {3}%)\nBewusteloos
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Gezondheid van {1}: het zwakste orgaan is op {2}% (alle organen gemiddeld {3}%)\nEen orgaan begeeft het
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Gezondheid van {1}: het zwakste orgaan is op {2}% (alle organen gemiddeld {3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Gezondheid van {1}: {2}% (het zwakste orgaan is op {3}%)\nBewusteloos
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Gezondheid van {1}: {2}% (het zwakste orgaan is op {3}%)\nEen orgaan begeeft het
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Gezondheid van {1}: {2}% (het zwakste orgaan is op {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	Hartslag van {1}: zwak, ongeveer {2} per minuut
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9637,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Kroniekenkit: de geschiedenis en statistieken van de wereld
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Ecologiekit: de ruimtes van de wereld (licht, warmte, lucht, bodem), ruimtes in de gaten houden en een telling
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Bodemloze tas: neem objecten en eieren overal mee naartoe, kopieer ze en stuur ze naar andere werelden.\nKlik er met rechts op om erin te stoppen wat de hand vasthoudt.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Rassenbouwer: een eigen ras maken (afbeeldingen, genoom, ei)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9677,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Spelsnelheid: hoe snel de wereld loopt (1x is normaal, tot 10x).
 The world is busy and is running at about {1#}x.
 	De wereld heeft het druk en loopt op ongeveer {1}x.
-Space
-	Spatie
 Tab
 	=
 Insert
@@ -9911,6 +10305,10 @@ Creatures hold hands
 	Wezens lopen hand in hand
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Aangevinkt: wezens die ergens heen gaan, kunnen een ander bij de hand nemen en meenemen: ouders hun jongen, en vrienden en partners elkaar.\nVoor deze wereld. Zie Help > Relaties.
+Creatures dance
+	Wezens dansen
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Aangevinkt: wezens dansen op muziek, met anderen, bij goed nieuws, in de regen of als je “dance” (dans) zegt.\nVoor deze wereld. Zie Help > Dansen.
 Creatures have quirks
 	Wezens hebben trekjes
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -10051,6 +10449,10 @@ Words can be forgotten
 	Woorden kunnen vergeten worden
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Woorden die een tijd niet worden gehoord, vervagen, tenzij ze na een pauze weer klinken of het wezen erover slaapt;\neen ingesleten woord blijft voor het leven, en een vergeten woord komt snel terug.\nVink uit en niets vervaagt. Zie Help > Leren praten.
+Creatures make up words of their own
+	Wezens verzinnen eigen woorden
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Wezens die geen kind meer zijn en geen woord voor een ding hebben, kunnen er zelf een verzinnen, en andere nemen het over.\nLeer ze het echte woord voor het ding en het verzonnen woord vervaagt.\nUitgevinkt: ze verzinnen er geen, en de verzonnen woorden die ze al hebben, zeggen ze niet.\nNamen die jij ze zelf hebt geleerd, blijven altijd.
 Names for new creatures
 	Namen voor nieuwe wezens
 Norn 0005 (as before)
@@ -10343,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Leerde alle woorden tegelijk (de Steen van Oude Kennis).
 Became friends with {1}.
 	Werd bevriend met {1}.
+Became childhood friends with {1}.
+	Werd jeugdvrienden met {1}.
 Came to dislike {1}.
 	Kreeg een hekel aan {1}.
 Came to fear {1}.
@@ -10961,14 +11365,6 @@ a need (eased or raised)
 	een behoefte (gestild of versterkt)
 body chemistry
 	lichaamschemie
-Harmful plant
-	Schadelijke plant
-Harmful bug
-	Schadelijk insect
-Harmful critter
-	Schadelijk dier
-Dispenser
-	Automaat
 Media box
 	Mediabox
 Something
@@ -10999,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Zou nu {1} van de {2} wezens helpen.
 {1} more
 	nog {1}
+Object
+	Object
+Poisonous.
+	Giftig.
+Very filling.
+	Vult goed.
+Food.
+	Voedsel.
+A little food.
+	Een beetje voedsel.
+Medicine.
+	Medicijn.
+Eases {1}.
+	Verlicht {1}.
+Eases {1} and {2}.
+	Verlicht {1} en {2}.
 Poisonous
 	Giftig
 Very filling
@@ -11467,18 +11879,26 @@ This creature has died.
 	Dit wezen is overleden.
 Overall health
 	Algehele gezondheid
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	De gezondheid van het zwakste orgaan, dat bij uitval het meest waarschijnlijk dodelijk is.\nAlle {1} organen: gemiddeld {2}%, {3} ervan onder 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Gezond. Het zwakste orgaan, {1}, staat op {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Geremd door het zwakste orgaan, {1}: de verouderingsklok, die bij elk wezen met de leeftijd slijt. Niets te behandelen.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Het gemiddelde van alle {1} organen ({2} ervan onder 75%), min wat het wezen nu mankeert:\ntot 15% voor elke ziekte, minder naarmate het meer antistoffen heeft, en 10% voor elke behoefte op het maximum.\nParingsdrang telt niet mee.
+Organs: {1#}% on average.
+	Organen: gemiddeld {1}%.
+Illness takes off {1#}%.
+	Door ziekte gaat er {1}% af.
+Drive {1}
+	Behoefte {1}
+Needs at the full (taking off {1#}%): {2}.
+	Op het maximum (samen {1}% eraf): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Het zwakste orgaan, {1}, begeeft het en staat op {2}%; valt het helemaal uit, dan overlijdt het wezen. Houd het wezen gevoed en rustig zodat het orgaan kan herstellen, tot hoogstens {3}% (Help: Ziekte en medicijnen, Organen).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Het zwakste orgaan, {1}, staat op {2}%: de verouderingsklok, die bij elk wezen met de leeftijd slijt. Niets te behandelen.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Versleten door ouderdom: het zwakste orgaan, {1}, staat op {2}%. Elk orgaan slijt met de leeftijd; dat is geen ziekte en er is niets te behandelen.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Geremd door het zwakste orgaan, {1}, dat het begeeft. Houd het wezen gevoed en rustig zodat het orgaan kan herstellen (Help: Ziekte en medicijnen, Organen).
-Held back by their weakest organ, {1}.
-	Geremd door het zwakste orgaan, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Het zwakste orgaan, {1}, staat op {2}%, en de schade is blijvend: wat verloren is, groeit niet meer aan. Het wezen kan ermee leven, maar als het orgaan helemaal uitvalt, overlijdt het. Houd het dus goed gevoed en gezond.
+Their weakest organ, {1}, is at {2#}%.
+	Het zwakste orgaan, {1}, staat op {2}%.
 Inherited trouble
 	Erfelijke kwalen
 Breeding and eggs
@@ -11529,8 +11949,6 @@ Weakest organs
 	Zwakste organen
 All {1#} organs in the Science Kit
 	Alle {1} organen in de Wetenschapskit
-Drive {1}
-	Behoefte {1}
 Dryness
 	Uitdroging
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -12127,6 +12545,8 @@ They did as they were told.
 	Het wezen deed wat je zei.
 You told them "{1=}" {2} ago. {3}
 	Je zei {2} geleden “{1}” tegen het wezen. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Het wezen denkt dat “{1}” “{2}” betekent. Zeg het terwijl het naar het juiste kijkt, dan leert het dat.
 you told them to
 	omdat jij het zei
 following the scent of {1}
@@ -12449,6 +12869,10 @@ Not enough time has passed to show their mood.
 	{1} geleden: {2}% tevreden, vooral {3} ({4}%)\n(de lijn: hoe tevreden het was; de kleur eronder: de sterkste behoefte toen)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	{1} geleden: {2}% tevreden\n(de lijn: hoe tevreden het was; de kleur eronder: de sterkste behoefte toen)
+Forget
+	Laten vergeten
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Het wezen vergeet deze naam meteen. Het kan hem opnieuw leren van andere wezens die hem zeggen,\ntenzij de naam verzonnen is en het wezen het woord van het spel voor het ding kent.
 Learning to talk
 	Leren praten
 "{1}" (takes it for {2})
@@ -12575,8 +12999,8 @@ Awake or asleep
 	Wakker of slapend
 Awake, asleep, or unconscious
 	Wakker, slapend of bewusteloos
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Geremd door het zwakste orgaan: dat bij uitval het meest waarschijnlijk dodelijk is. De Gezondheidskit zegt welk orgaan het is.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Het gemiddelde van alle organen, min wat het wezen nu mankeert: elke ziekte en elke behoefte op het maximum (niet de paringsdrang). De Gezondheidskit toont de berekening en het zwakste orgaan.
 Ailment
 	Kwaal
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12599,8 +13023,6 @@ Generation
 	Generatie
 Generations back to the first creatures (0: no parents)
 	Generaties terug tot de eerste wezens (0: geen ouders)
-Parents
-	Ouders
 Their mother and father
 	De moeder en vader van het wezen
 Children
@@ -12771,8 +13193,6 @@ Delete this photo for good?
 	Deze foto definitief verwijderen?
 Delete it
 	Verwijderen
-Keep it
-	Bewaren
 Egg laid
 	Ei gelegd
 Unconscious
@@ -12927,8 +13347,6 @@ Sister
 	Zus
 Brother
 	Broer
-Sibling
-	Broer of zus
 Half-sister
 	Halfzus
 Half-brother
@@ -13151,6 +13569,8 @@ Life Story
 	Levensverhaal
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	verre familie
 fears us
 	is bang voor ons
 nothing yet
@@ -13187,16 +13607,24 @@ Reset view
 	Weergave herstellen
 {1} and the hand (close kin)
 	{1} en de hand (naaste familie)
+{1} and the hand (distant kin)
+	{1} en de hand (verre familie)
 {1} and the hand
 	{1} en de hand
 {1} and {2} (close kin)
 	{1} en {2} (naaste familie)
+{1} and {2} (distant kin)
+	{1} en {2} (verre familie)
 has not met it
 	heeft dit nog niet ontmoet
 has not met them
 	heeft dat wezen nog niet ontmoet
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: onlangs {2}, vertrouwd {3}%, angst {4}%
+friends since childhood
+	vrienden sinds hun kindertijd
+childhood friendship {1#}%
+	jeugdvriendschap {1}%
 Imprinted on it as a baby: this never fades.
 	Als baby hierop ingeprent: dit vervaagt nooit.
 The hand is you: how you feel about {1} is up to you.
@@ -13531,8 +13959,6 @@ Word
 	Woord
 What to do
 	Wat te doen
-Things
-	Dingen
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14867,6 +15293,10 @@ Foot, your left
 	Voet, links van jou
 Foot, your right
 	Voet, rechts van jou
+
+@ Bag of Holding
+Space
+	Ruimte
 
 @ Breed Builder
 Company

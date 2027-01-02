@@ -326,8 +326,8 @@ Favourites
 	**Snelheid:** hoe snel de wereld draait. De pijlen wijzigen die met 0,5, of typ een getal van 0,5 tot 10. Een drukke wereld haalt de gevraagde snelheid misschien niet, en de tooltip vertelt wat hij wel haalt.
 Special
 	Speciaal
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	De medaille van de [[Achievements Kit]], en daarna knoppen die de wereld al spelend ontgrendelt, elk te zien zodra hij ontgrendeld is.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	De [[Bag of Holding]], de [[Breed Builder]], de medaille van de [[Achievements Kit]], en daarna knoppen die de wereld al spelend ontgrendelt, elk te zien zodra hij ontgrendeld is.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**Geminimaliseerde kits,** als knopjes waarmee je ze terughaalt.
 **Notices,** newest on the right.
 	**Meldingen,** de nieuwste rechts.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**De gezondheid van het geselecteerde wezen:** een balk van doodshoofd tot glimlach, voor zijn zwakste orgaan; hij knippert zolang het wezen bewusteloos is of een orgaan uitvalt. Ernaast klopt zijn hart, sneller bij schrik of inspanning.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**De gezondheid van het geselecteerde wezen:** een balk van doodshoofd tot glimlach, voor zijn algehele gezondheid (zie [[Health Kit]]); hij knippert zolang het wezen bewusteloos is of er heel slecht aan toe is, of een orgaan het begeeft. Ernaast klopt zijn hart, sneller bij schrik of inspanning.
 Notices
 	Meldingen
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**“Stay”** (blijf) vraagt een wezen om ongeveer vijftien seconden stil te blijven staan waar het is, en te blijven kijken naar waar het naar keek (naar jou, als het zich omdraaide om te kijken). Elk wezen dat de andere werkwoorden opvolgt, volgt “stay” net zo gemakkelijk, en kietelen of een tik leert het dit net als bij de rest. Een sterke behoefte (pijn, angst, honger) trekt het toch weg. De werkwoordcomputer leert het, na de woorden van het spel zelf.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**“Fly”** (vlieg) stuurt een wezen dat kan vliegen de lucht in (zie [[Flying]]): naar een rustplek niet ver weg, of, met de naam van een ding (“fly toy”), naar dat ding, als het wezen het kan zien of weet waar het is. **“Swim”** (zwem) stuurt een wezen naar het dichtstbijzijnde water waar het heen kan lopen, en erin, om een poosje rond te zwemmen; een wezen dat al in het water is, blijft zwemmen. Zelfs een beginner gaat, want zo leert het, maar niet een dat bang is geworden voor water, en ook niet een dat te moe is. Ze volgen beide even gemakkelijk op als “stay”, en alleen zolang het bijbehorende vakje in Bestand > Voorkeuren > Wereld is aangevinkt: anders laat de werkwoordcomputer het woord weg en gebruikt niemand het. Wezens zeggen de woorden ook zelf, terwijl ze vliegen of zwemmen.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**“Dance”** (dans) vraagt een wezen om te dansen (zie [[Dancing]]). Geen enkele machine leert dit woord aan. Zeg het tegen een wezen terwijl het danst, dan leert het dat woord het snelst.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Een werkwoord is een voorstel, geen bevel. Of een wezen het doet, hangt af van:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	Antwoord geven
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Vraag hoe ze zich voelen.** Typ een gevoel met een vraagteken (“sleepy?”, “Alice hungry?”) en ze vertellen hoe sterk ze het voelen: “no”, “yes sleepy”, of, van zwak naar sterk, “very”, “really”, “seriously”, “intensely” of “extremely sleepy”. Ze kunnen alleen de woorden gebruiken die ze kennen, dus een wezen dat geen van de sterkere kent, probeert het met “very”. Een wezen dat het woord voor het gevoel niet kent, antwoordt “?”.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Vraag waarom ze zich zo voelen.** Typ “why” (waarom) en het gevoel, zoals “why sad” (waarom verdrietig) of “Alice why hungry” (Alice, waarom hongerig), en ze vertellen waardoor ze zich zo voelen: “grendel hit me” (grendel sloeg me), “no food” (geen voedsel), “no norn” (geen norn). Een denkwolkje toont het in plaatjes, dus ook een wezen dat weinig woorden kent, kan antwoorden. Het is altijd iets wat het wezen in de laatste vijf minuten is overkomen of wat nu zo is: wat het sloeg, bang maakte of ergerde, niets te eten, te drinken of om mee te spelen in zicht, geen gezelschap of juist te veel. Een wezen dat het gevoel niet heeft, zegt “no” (nee), en een wezen dat niet weet waarom, zegt alleen hoe het zich voelt, met een vraagteken boven zijn hoofd.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Als een wezen zegt wat het nodig heeft (“hungry”, “tired”), of vertelt hoe sterk het dat voelt, of vertelt waarvoor wanneer je “why” (waarom) vraagt, antwoord dan binnen ongeveer vijftien seconden door te beginnen met **then** (dan): “then eat food”, “then rest”. Het blijft een voorstel, maar een waar ze zelf om vroegen.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	De eigen woorden van een kolonie
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Eigen woorden.** Een puber of ouder wezen dat geen woord voor een ding heeft, kan er zelf een verzinnen in zijn eigen taaltje, uit de klanken van zijn stem, zoals “boba” voor een automaat. Anderen die het horen, kunnen het leren, net als een naam die jij aanleert (zie [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Het echte woord wint.** Leer ze het woord van het spel voor het ding en het verzonnen woord vervaagt: jouw stem telt het zwaarst, een leermachine telt ook mee, en wat andere wezens zeggen ongeveer half zo zwaar als wat jij zegt. Na ongeveer drie lessen, met een pauze ertussen, zeggen ze het verzonnen woord niet meer (hetzelfde woord meteen nog eens telt maar voor een derde), en na ongeveer zes zijn ze het helemaal kwijt.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Een wezen dat het echte woord kent,** of bijna, verzint geen woord voor dat ding en neemt er ook geen over van andere wezens.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**Ze worden het eens over één woord.** Als een wezen een naam hoort die het al gebruikt, laten beide hun andere namen voor dat ding vallen. Een groepje dat met elkaar praat, noemt een ding dus al snel bij één naam.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**Jonge wezens houden het bij het gewoonste woord.** Baby's, kinderen en pubers laten concurrerende namen twee keer zo snel vervagen als volwassen wezens.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	De pagina Woorden van de Breinkit somt **de eigen namen van de kolonie voor dingen** op, met hoeveel wezens elke naam gebruiken en waar de meeste daarvan zijn.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Wil je dit helemaal uitzetten,** vink dan **Wezens verzinnen eigen woorden** uit in Bestand > Voorkeuren > Wezens. Ze verzinnen er dan geen, en de verzonnen woorden die ze al hebben, zeggen ze niet totdat je het weer aanvinkt. Namen die jij ze zelf hebt geleerd, blijven hier helemaal buiten.
 Mistakes and growing up
 	Vergissingen en opgroeien
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Vrienden in de buurt verlichten angst en stress (net als een vertrouwd speeltje terwijl ermee wordt gespeeld: zie [[What creatures need]]); een partner die weg is, wordt gemist.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Twee wezens die elkaar niet mogen of bang voor elkaar zijn, krijgen samen geen ei; een geliefde partner maakt het waarschijnlijker.
-Those raised together as children are less drawn to each other later.
-	Wezens die als kinderen samen zijn opgegroeid, voelen zich later minder tot elkaar aangetrokken.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Naaste familie die samen is opgegroeid, voelt zich later minder tot elkaar aangetrokken. Voor jeugdvrienden die geen familie zijn, of alleen verre familie, geldt dat niet.
+Childhood friends
+	Jeugdvrienden
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Baby's en kinderen die het samen leuk hebben, worden jeugdvrienden. Daarvoor moeten ze ongeveer tien keer samen met hetzelfde speeltje spelen; samen eten, dansen en aardig zijn voor elkaar tellen ook mee. Gewoon elkaar gezelschap houden telt ook, maar dat alleen duurt bijna de hele kindertijd.
+Childhood friends like each other more, and become friends more easily.
+	Jeugdvrienden vinden elkaar aardiger en worden makkelijker vrienden.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Het is voor het leven. Hoelang ze elkaar ook niet zien, ze blijven op elkaar gesteld en zijn blij als ze elkaar weer tegenkomen.
+A child does not make friends this way with someone they dislike or fear.
+	Met iemand die het niet mag of vreest, sluit een kind niet op deze manier vriendschap.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Norns, grendels en ettins kunnen ook onderling jeugdvrienden worden. Bij hen duurt het langer.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Wil je zien hoe ver twee kinderen al zijn, wijs dan een van hen aan op de kaart op de pagina Relaties van de [[Owner's Kit]].
+Family
+	Familie
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Familieleden raken op elkaar gesteld door samen te zijn, en een deel daarvan blijft als ze uit elkaar zijn. Ook hier telt de tijd die ze als kind samen waren zwaarder. Het is het sterkst tussen ouders en hun kinderen en tussen broers en zussen, ongeveer half zo sterk bij grootouders, tantes, ooms en halfbroers en -zussen, een kwart zo sterk bij neven en nichten, en nog minder bij wie verder van elkaar af staat. Om vrienden te worden, moeten ze nog steeds goed voor elkaar zijn, en op naaste familie gesteld zijn maakt nooit dat ze eerder met elkaar paren.
 Company, good and bad
 	Goed en slecht gezelschap
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	Jou onthouden ze ook. Kietelen, een “yes” (ja) of eten dat je hebt gegeven bouwt genegenheid voor de hand op; een tik of een “no” (nee) breekt die af en laat angst achter. Ze leren de hand kennen doordat die bij ze in de buurt is (niet terwijl die onzichtbaar is). Wie als baby op de hand is ingeprent, laat dat nooit vervagen.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	De pagina Relaties van de [[Owner's Kit]] toont alles als kaart en als lijst. De pagina Populariteit van de [[Observation Kit]] rangschikt iedereen naar wat ze van jou vinden.
+
+# Dancing
+Dancing
+	Dansen
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Wezens dansen. Elke dans heeft dezelfde maat, dus wie samen dansen, bewegen gelijk, en je kunt zien wie het nog leert: een beginner zit iets achter de maat, en baby's een halve tel.
+What makes them dance
+	Waarom ze gaan dansen
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Muziek.** Een trommel, gitaar of hoorn die bij hen in de buurt wordt bespeeld, door een ander wezen of door jou. Ze dansen eerder op jouw spel als ze je aardig vinden. Voor ettins is een werkende machine ook muziek.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Anderen die dansen.** Het werkt aanstekelijk, het meest onder vrienden. Jonge wezens doen na wie er in de buurt is.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Goed nieuws.** Er komt een kind uit het ei, een partner of vriend is na lange tijd terug, of er is eindelijk voedsel na grote honger.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Tijd over.** Een wezen dat zich verveelt en vol energie zit, danst af en toe ook alleen.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Hofmakerij.** Naast een wezen waartoe ze zich aangetrokken voelen, het meest in de schemering en als het donker is.
+**Rain,** if they are out in it.
+	**Regen,** als ze er buiten in staan.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Een verzoek.** Zeg “dance” (dans) tegen een wezen dat het woord kent. Of het dat doet, hangt ervan af hoe het zich voelt en wat het van jou vindt; een wezen dat niet wil, zegt “no” (nee). Met “no dance” (niet dansen) houdt het op, en ook als je zegt dat het iets anders moet doen.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Pijn, angst, honger, vermoeidheid, woede en verdriet weerhouden een wezen van dansen. Verlegen wezens tikken misschien alleen met een voet tot anderen meedoen.
+The dances
+	De dansen
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**De bop, de hoge kicks en de pirouette** zijn voor elke dag. Elke norn wordt geboren met een voorliefde voor een ervan.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**De stampdans** is van de grendels zelf, en **het uurwerk** van de ettins.
+**The jump for joy** is for good news.
+	**De vreugdesprong** is voor goed nieuws.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**De langzame dans** is voor twee wezens die zich tot elkaar aangetrokken voelen, hand in hand.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**De polonaise** begint als er drie of meer dicht bij elkaar dansen. Anderen kunnen achteraan aansluiten, en bij een muur keert de hele rij om.
+**The rain dance** is for the rain.
+	**De regendans** is voor de regen.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Jonge wezens leren de dansen die ze het meest zien, en zo krijgt een familie, of een plek, op den duur een eigen dans. Een nornkind dat tussen grendels opgroeit, doet later misschien de stampdans. Wat elk wezen het liefst danst, staat in de [[Health Kit]].
+What dancing does
+	Wat dansen doet
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Voor de danser:** het wezen verveelt zich minder, is minder gestrest, krijgt het warmer en is in gezelschap minder eenzaam. Het wordt ook moe en hongerig, en slaapt daarna beter.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Voor wie samen dansen:** ze krijgen een hechtere band, en een ruzie kan worden bijgelegd.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**Voor wie toekijkt:** die wordt er wat vrolijker van, en voelt zich tot een goede danser aangetrokken.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Het is niet altijd welkom.** Van stampende voeten worden lichte slapers in de buurt wakker. Opvliegende wezens ergeren zich eraan als ze moe zijn of een slecht humeur hebben. Een wezen dat zijn partner een langzame dans met iemand anders ziet doen, is jaloers. En norns die niet met de stampdans zijn opgegroeid, worden er bang van.
+How much they like to
+	Hoe graag ze dansen
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Graag dansen zit in de genen, en kinderen hebben het van hun ouders. In de [[Breed Builder]] kun je het voor een ras instellen, van “Nooit” tot “Sterk”.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Wil je helemaal geen gedans, vink dan “Wezens dansen” uit in Bestand > Voorkeuren > Wereld.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	Slaap en rust
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Slaperigheid groeit in het donker en met de tijd, en alleen slaap helpt ertegen. Vermoeidheid komt van inspanning, en rust helpt ertegen. Een wezen blijft niet slapen als het te veel honger heeft of in het water is, tenzij het water ademt, zoals frog norns en volwassen MerNorns.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	De meeste slapen 's nachts, als het buiten donker wordt. Slapende wezens horen niets, dus praat tegen ze als ze wakker zijn.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	De meeste slapen 's nachts, als het buiten donker wordt. Slapende wezens horen je niet praten, dus praat tegen ze als ze wakker zijn.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Van luid speelgoed worden ze wakker.** Een trommel, gitaar, hoorn of gong, bespeeld door jou of door een ander wezen, wekt wie er dichtbij ligt te slapen, en hoe harder en dichterbij, hoe eerder. Een lichte slaper wordt na een noot of twee wakker; een uitgeput wezen slaapt door meerdere heen. Gewekt worden maakt ze een beetje bang, verlegen wezens het meest, en geeft ze een slecht humeur, vooral wie opvliegend is of de slaap nog nodig had. Ze vinden degene die het deed daarna iets minder aardig, en dat kun jij zijn.
 Dreams
 	Dromen
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Weer is in het begin aangevinkt en de andere niet, en elke wereld onthoudt hoe je ze achterlaat. Met Objecten uit tonen enkele plekken de ruimte zoals ze geschilderd is, waar gewoonlijk een object voor staat.
 Click a small photo to see it, and Delete to remove it.
 	Klik op een kleine foto om die te zien, en op Verwijderen om die weg te halen.
-Family
-	Familie
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Een stamboom met foto's, van levenden en doden: elke voorouder boven het wezen die in de gegevens van de wereld staat, een rij per generatie, en elke nakomeling eronder. Naast het wezen staan zijn broers en zussen en zijn partners. Elke kaart zegt hoe ze verwant zijn, en de doden worden getoond met de leeftijd waarop ze overleden. Een wezen dat op meer dan één manier verwant is (als neven en nichten samen jongen krijgen), heeft één kaart, die elke manier noemt; wijs de kaart aan om ze allemaal te zien.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Hoe het lichaam van een wezen eraan toe is, en wat je eraan kunt doen.
 Fitness
 	Conditie
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Algehele gezondheid:** de gezondheid van het zwakste orgaan, dat het wezen het waarschijnlijkst fataal wordt als het uitvalt. Laat de aanwijzer erop rusten voor het aantal organen en het gemiddelde van de organen; eronder staat het orgaan dat het tegenhoudt. Elk orgaan slijt met de leeftijd, dus bij een oud wezen staan ze allemaal lager, de huid het meest; dat is geen ziekte. Zie [[Illness and medicine]], Organen.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Algehele gezondheid:** het gemiddelde van alle organen, min wat het wezen nu mankeert: tot 15% voor elke ziekte (minder naarmate het meer antistoffen heeft) en 10% voor elke behoefte op het maximum, zoals honger of pijn. Paringsdrang telt niet mee. Eronder staan de berekening en het zwakste orgaan: valt er een helemaal uit, dan overlijdt het wezen, hoe goed de andere er ook aan toe zijn. Een orgaan kan na schade herstellen, maar alleen zover de blijvende schade het toelaat; wat voorgoed verloren is, groeit niet meer aan. Elk orgaan slijt met de leeftijd, dus bij een oud wezen staan ze allemaal lager, de huid het meest; dat is geen ziekte. Zie [[Illness and medicine]], Organen.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Lichaamstemperatuur, hartslag en levensfase.** De eerste twee tekenen de laatste twee minuten als lijn zolang de pagina open is. Klik op de temperatuur om te wisselen tussen Celsius en Fahrenheit.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**Woorden die nog geleerd worden,** met hoe ver het daarmee is.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Hoe het wezen leert praten (zie [[Learning to talk]]): hoe lang zijn zinnen kunnen zijn, woorden die het door elkaar haalt of niet zeker weet, woorden waarvan het de klank kent maar niet de betekenis, woorden die het voor altijd onthoudt, vergeten woorden die snel terugkomen en de eigen namen van de kolonie voor dingen.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Eigen namen,** die jij of anderen het wezen hebben geleerd. Zie [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Eigen namen,** die jij of anderen het wezen hebben geleerd. Zie [[Names of your own]]. Met **Laten vergeten** naast een naam vergeet het wezen die meteen.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	Wat een object met wezens doet, afgelezen uit zijn eigen scripts. Klik op **Object kiezen** en klik dan op het object in de wereld (het wordt omlijnd als de aanwijzer eroverheen gaat), of pak er een op met de hand, of klik op een categorie op de pagina Telling. Je ziet de afbeelding van het object, of het voedsel, giftig of medicijn is, en, voor elk ding dat ermee gedaan wordt (gegeten, geduwd, getrokken, geslagen, opgepakt, neergelegd of met het verstrijken van de tijd), de stoffen die het geeft en hoeveel. Een regel eronder vermeldt wanneer ze naar anderen gaan die het horen, zien of aanraken, of alleen in sommige stadia vrijkomen (bijvoorbeeld een vrucht alleen als die rijp is). Wat elke stof doet, staat in [[Chemicals]].
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Wie dit nu nodig heeft:** bij alles wat een behoefte verlicht (voedsel verlicht bijvoorbeeld honger): welke wezens het op dit moment het hardst nodig hebben, met naam, en hoeveel dat er zijn. Als het object dat je analyseert wordt opgegeten of weggenomen, springt de pagina naar een ander van dezelfde categorie, of meldt dat er geen meer over zijn.
+
+# Bag of Holding
+Bag of Holding
+	Bodemloze tas
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Een tas die vanbinnen groter is dan vanbuiten, om objecten en eieren overal mee naartoe te nemen. Het is de eerste knop van de werkbalk Speciaal. Elke wereld heeft een eigen tas.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Iets erin stoppen:** pak het op met de hand en klik dan in het venster van de tas, of klik met rechts op de tas op de werkbalk. Of druk met de rechtermuisknop op het ding, houd die ingedrukt en sleep het naar het venster.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Iets eruit halen:** dubbelklik erop of sleep het over de rand van het venster, en je hebt het in je hand.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**In de tas staat de tijd stil.** Voedsel rot niet en eieren groeien niet.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Wat erin kan:** alles wat de hand kan dragen. Wezens, liften, deuren, voertuigen, decor en vaste machines kunnen er niet in.
+**Duplicate** makes another just like it.
+	**Dupliceren** maakt er nog een die precies hetzelfde is.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Tweeling** kopieert een ei. De twee die uitkomen, zijn een eeneiige tweeling: dezelfde genen, maar elk met een eigen naam en een eigen leven.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Broer of zus** maakt nog een ei van dezelfde ouders, met hun genen opnieuw gemengd. De genen van beide ouders moeten dan nog in deze wereld zijn.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Hoe de dingen worden getoond:** als tegels, als kleine tegels (alleen de plaatjes, zodat er meer in past) of als lijst, met van elk ding de soort en wat het doet. Ook de ouders van een ei staan daar. Sorteer ze in je eigen volgorde, op naam, met de nieuwste eerst of op waar je het meest van hebt. De tas onthoudt je keuze in elke wereld.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Ruimte** is een zwarte ruimte met plek voor alles, waarin elk ding blijft waar je het laat. Sleep dingen erin rond, sleep de ruimte zelf om rond te kijken en zoom met het muiswiel. **Alles tonen** brengt alles in beeld.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Draden:** klik in Ruimte op een ding om te zien wat erop lijkt, en waarom. Een gele draad verbindt dingen van dezelfde soort, een groene dingen die hetzelfde doen voor wezens, en een roze eieren van dezelfde ouders. **Overeenkomst** beperkt het tot een van deze. **Deze verzamelen** brengt ze bij elkaar rond het ding waarop je klikte, en **Terugleggen** brengt ze terug.
+**Your own order:** drag a thing onto another to put it there.
+	**Je eigen volgorde:** sleep een ding op een ander om het daar neer te zetten.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Vakken** zijn delen van de tas met namen die je zelf geeft, zoals Kraamkamer of Picknick. Kies een ding en klik op **In een vak stoppen...**, of groepeer de tas op vak en sleep dingen naar de naam van een vak. Is de tas op vak gegroepeerd, dan gaat wat de hand vasthoudt in het vak waarin je klikt. Met de **...** naast de naam van een vak kun je het uitschudden, versturen, inpakken, een andere naam geven, verplaatsen of weghalen. Wat in een vak zat dat je weghaalt, blijft in de tas.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Groeperen op** zet dingen onder kopjes: op vak, op soort of op de uitbreiding waar ze vandaan komen. Klik op een kopje om het in te klappen.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Zoeken** vindt dingen op naam, soort, vak, uitbreiding, wat ze doen of de ouders van een ei. Is er niets gekozen, dan gelden Uitschudden, Sturen en Inpakken alleen voor wat er is gevonden.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Uitschudden** leegt de tas, midden in beeld of op een van je favoriete plekken. Kies eerst iets om alleen dat uit te schudden.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Naar een wereld sturen** verplaatst dingen naar de tas van een andere wereld van je. Ze zijn er als je die weer opent, in vakken met dezelfde namen.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Sets:** pak wat er in de tas zit in als set met een naam, bijvoorbeeld een picknick of een kraamkamer, en de pagina Sets stopt van alles een kopie in de tas, zo vaak je wilt.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Een object uit een uitbreiding neemt zijn uitbreiding mee. Heb je die uitbreiding intussen weggehaald, dan kan het er pas uit als je die weer toevoegt.
 
 # Achievements Kit
 Achievements Kit

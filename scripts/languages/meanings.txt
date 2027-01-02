@@ -33,3 +33,4 @@ Sound Report	Show it	a button: opens the folder the file is in
 Breed Builder	Nature	a page of the wizard: the character they are born with (elsewhere: plants and animals)
 Mind Kit	love	a noun: what a dream was about (elsewhere: "they love deep water")
 Health Kit	Body	a page: the whole creature, how their organs do (elsewhere: the torso, a part beside the head and the legs)
+Bag of Holding	Space	a button: a way of showing the bag, as one black open space where each thing lies where it was left (elsewhere: the Space key on the keyboard)

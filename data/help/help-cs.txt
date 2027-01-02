@@ -326,8 +326,8 @@ Favourites
 	**Rychlost:** jak rychle běží svět. Šipky ji mění po 0,5, nebo napiš číslo od 0,5 do 10. Rušný svět nemusí požadované rychlosti dosáhnout a popisek řekne, na kolik se dostane.
 Special
 	Speciální
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	Medaile z [[Achievements Kit|Kitu úspěchů]] a dál tlačítka, která svět odemyká během hry; každé se ukáže, jakmile je odemčené.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], medaile z [[Achievements Kit|Kitu úspěchů]] a dál tlačítka, která svět odemyká během hry; každé se ukáže, jakmile je odemčené.
 
 # The status bar and notices
 The status bar and notices
@@ -342,8 +342,8 @@ From left to right, along the foot of the window:
 	**Minimalizované kity** jako malá tlačítka, která je vrátí zpět.
 **Notices,** newest on the right.
 	**Oznámení,** nejnovější vpravo.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Zdraví vybraného tvora:** pruh od lebky po úsměv pro nejslabší orgán; bliká, když je tvor v bezvědomí nebo nějaký orgán selhává. Vedle bije jeho srdce, rychleji při strachu nebo námaze.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Zdraví vybraného tvora:** pruh od lebky po úsměv pro jeho celkové zdraví (viz [[Health Kit]]); bliká, když je tvor v bezvědomí, když je mu velmi zle nebo když nějaký orgán selhává. Vedle bije jeho srdce, rychleji při strachu nebo námaze.
 Notices
 	Oznámení
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -612,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**„Stay“** žádá tvora, aby asi patnáct sekund stál na místě a díval se na to, na co se díval (na tebe, pokud se otočil). Každý tvor, který poslouchá ostatní slovesa, poslechne „stay“ stejně ochotně a lechtání nebo plácnutí ho učí stejně jako u ostatních. Silná potřeba (bolest, strach, hlad) ho ale odtáhne. Učí ho počítač sloves, po slovech hry.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**„Fly“** pošle do vzduchu tvora, který umí létat (viz [[Flying]]): na nedaleké vyvýšené místo, nebo, s názvem věci („fly toy“), k té věci, pokud ji vidí nebo si pamatuje, kde je. **„Swim“** pošle tvora k nejbližší vodě, ke které dojde, a dovnitř, aby si chvíli zaplaval; kdo už ve vodě je, plave dál. Jde i začátečník, protože tak se učí, ale ne ten, kdo se vody začal bát, ani ten, kdo je příliš unavený. Obě slova poslouchají stejně ochotně jako „stay“, a to jen tehdy, když je zaškrtnuté příslušné políčko v Soubor > Nastavení > Svět: bez toho počítač sloves slovo vynechá a nikdo ho nepoužívá. Tvorové ta slova říkají i sami, když létají nebo plavou.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**„Dance“** (tancuj) vyzve tvora k tanci (viz [[Dancing]]). Tohle slovo neučí žádný stroj. Říkej mu ho, zrovna když tancuje, tak se ho naučí nejrychleji.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Sloveso je návrh, ne rozkaz. Zda ho tvor splní, záleží na tom:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -628,6 +630,8 @@ Answering them
 	Jak jim odpovídat
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Zeptej se, jak se cítí.** Napiš pocit s otazníkem („sleepy?“ = ospalý?, „Alice hungry?“ = Alice, máš hlad?) a řekne ti, jak silně ho cítí: „no“, „yes sleepy“, nebo od nejslabšího po nejsilnější „very“, „really“, „seriously“, „intensely“ či „extremely sleepy“. Používá jen slova, která zná, takže tvor, který žádné silnější neumí, zkusí „very“. Kdo slovo pro pocit nezná, odpoví „?“.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Zeptej se, proč to cítí.** Napiš „why“ (proč) a pocit („why sad“, proč smutný; „Alice why hungry“, Alice, proč máš hlad) a tvor ti řekne, z čeho to má: „grendel hit me“ (grendel mě uhodil), „no food“ (žádné jídlo), „no norn“ (žádný norn). Myšlenková bublina to ukáže v obrázcích, takže odpoví i ten, kdo umí jen pár slov. Vždycky jde jen o něco, co se mu stalo za posledních pět minut nebo co platí právě teď: co ho uhodilo, vyděsilo nebo naštvalo, že nevidí nic k jídlu, k pití nebo na hraní, že nemá společnost, nebo jí má až moc. Kdo to necítí, řekne „no“ (ne), a kdo neví proč, řekne jen, co cítí, a nad hlavou má otazník.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Když tvor řekne, co potřebuje („hungry“, „tired“), nebo ti poví, jak silně to cítí, či na otázku „why“ (proč) odpoví kvůli čemu, odpověz do patnácti sekund větou začínající slovem **then** (potom): „then eat food“, „then rest“. Pořád je to jen návrh, ale takový, o který stojí.
 **They weigh it more** than the same words said without "then."
@@ -780,6 +784,10 @@ A colony's own words
 	Vlastní slova kolonie
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Vlastní slova.** Dospívající nebo starší tvor, který pro nějakou věc nemá slovo, si ho může vymyslet ve vlastní řeči, ze zvuků svého hlasu, například „boba“ pro automat. Ostatní, kteří ho slyší, se ho mohou naučit stejně jako jméno, které učíš ty (viz [[Names of your own|Vlastní jména]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Správné slovo vyhrává.** Nauč tvory slovo, kterým věc nazývá hra, a to vymyšlené začne blednout: nejvíc platí tvůj hlas, výukové stroje se počítají taky a řeč ostatních tvorů má oproti tvojí asi poloviční váhu. Zhruba po třech lekcích s pauzami mezi nimi tvorové přestanou vymyšlené slovo říkat (stejné slovo zopakované hned platí jen z třetiny) a zhruba po šesti ho úplně zapomenou.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Tvor, který správné slovo zná** nebo skoro zná, si pro tu věc žádné nevymyslí a od ostatních žádné vymyšlené nepřevezme.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**Shodnou se na jednom.** Když tvor slyší jméno, které sám už používá, oba pro tu věc pustí z hlavy ostatní jména. Parta, která si spolu povídá, tak brzy říká věci jedním jménem.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -788,6 +796,8 @@ A colony's own words
 	**Mladí se drží nejběžnějšího slova.** U miminek, dětí a dospívajících blednou konkurenční jména dvakrát rychleji než u dospělých.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	Stránka Slova v Kitu mysli uvádí **vlastní jména kolonie pro věci,** kolik tvorů které používá a kde jich je většina.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Chceš-li to vypnout úplně,** zruš v Soubor > Nastavení > Tvorové zaškrtnutí **Tvorové si vymýšlejí vlastní slova**. Nic nového si nevymyslí a slova, která už si vymysleli, nebudou říkat, dokud políčko znovu nezaškrtneš. Jmen, která je naučíš ty, se nic z toho netýká.
 Mistakes and growing up
 	Chyby a dospívání
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -1270,8 +1280,26 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Přátelé nablízku zmírňují strach a stres (stejně jako známá hračka, když si s ní tvor hraje: viz [[What creatures need|Co tvorové potřebují]]); partner, který je pryč, chybí.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Dva tvorové, kteří se nemají rádi nebo se jeden druhého bojí, spolu nepočnou mládě; s oblíbeným partnerem je to pravděpodobnější.
-Those raised together as children are less drawn to each other later.
-	Ti, kdo spolu vyrůstali jako děti, se k sobě později tolik netáhnou.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Blízcí příbuzní, kteří spolu vyrůstali, se k sobě později tolik netáhnou. Přátel z dětství, kteří příbuzní nejsou nebo jen vzdáleně, se to netýká.
+Childhood friends
+	Přátelé z dětství
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Z miminek a dětí, kterým je spolu dobře, se stanou přátelé z dětství. Chce to zhruba desetkrát si spolu pohrát se stejnou hračkou a počítá se i jídlo bok po boku, tanec a laskavost. Stejně tak i to, že jsou prostě spolu, ale samo o sobě to zabere skoro celé dětství.
+Childhood friends like each other more, and become friends more easily.
+	Přátelé z dětství se mají radši a snáz se spřátelí.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Je to na celý život. Ať jsou od sebe jakkoli dlouho, pořád se mají rádi a těší je, když se zase potkají.
+A child does not make friends this way with someone they dislike or fear.
+	S někým, koho nemá rádo nebo se ho bojí, se dítě takhle nespřátelí.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Přáteli z dětství mohou být i nornové, grendelové a ettinové mezi sebou. Jen jim to trvá déle.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Chceš-li vidět, jak daleko dvě děti jsou, najeď kurzorem na jedno z nich na mapě na stránce Vztahy v [[Owner's Kit|Kitu majitele]].
+Family
+	Rodina
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Příbuzní k sobě přilnou, když jsou spolu, a něco z toho jim zůstane, i když jsou od sebe. Víc se počítá i čas, který spolu strávili jako děti. Nejsilnější je to mezi rodiči a jejich dětmi a mezi bratry a sestrami, asi poloviční u prarodičů, tet, strýců a polorodých sourozenců, čtvrtinové u bratranců a sestřenic a u vzdálenějších příbuzných ještě slabší. Aby se spřátelili, musejí na sebe být i tak hodní, a náklonnost k blízkým příbuzným nikdy nezvyšuje šanci na páření.
 Company, good and bad
 	Dobrá a špatná společnost
 **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
@@ -1308,6 +1336,62 @@ They remember you as well. A tickle, a "yes", or food that you gave builds likin
 	Pamatují si i tebe. Polechtání, „yes“ (ano) nebo jídlo od tebe buduje náklonnost k ruce; plácnutí nebo „no“ (ne) ji ubírá a zanechává strach. Ruku poznávají tím, že ji mají nablízku (ne když je neviditelná). Tvorovi, kterému se ruka vtiskla jako miminku, tohle pouto nikdy nevybledne.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	Stránka Vztahy v [[Owner's Kit|Kitu majitele]] to všechno ukazuje jako mapu a seznam. Stránka Oblíbenost v [[Observation Kit|Pozorovacím kitu]] řadí všechny podle toho, co k tobě cítí.
+
+# Dancing
+Dancing
+	Tanec
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Tvorové tancují. Všechny tance mají stejný rytmus, takže kdo tancuje spolu, drží krok, a na každém je vidět, když se teprve učí: začátečník je kousek za rytmem a miminka o půl doby.
+What makes them dance
+	Co je roztančí
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Hudba.** Buben, kytara nebo trubka poblíž, ať hraje jiný tvor, nebo ty. Na tvoje hraní tancují ochotněji, když tě mají rádi. Pro ettiny je hudba i stroj, který pracuje.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Tanec ostatních.** Je nakažlivý, nejvíc mezi přáteli. Mladí napodobují každého, kdo je poblíž.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Dobré zprávy.** Vylíhne se dítě, po dlouhé době se vrátí partner nebo přítel, nebo je po velkém hladu konečně jídlo.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Volná chvíle.** Kdo se nudí a má spoustu energie, si občas zatancuje i sám.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Námluvy.** Tancují vedle toho, kdo je přitahuje, nejčastěji za soumraku a po setmění.
+**Rain,** if they are out in it.
+	**Déšť,** když je zastihne venku.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Výzva.** Řekni „dance“ (tancuj) někomu, kdo to slovo zná. Jestli to udělá, záleží na tom, jak se cítí a co si o tobě myslí; když nechce, řekne „no“ (ne). „No dance“ (netancuj) tanec zastaví a stejně tak pokyn, ať dělá něco jiného.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Bolest, strach, hlad, únava, vztek a zármutek tvorovi tancovat nedovolí. Plaší si možná jen poklepávají nohou, dokud se nepřidají ostatní.
+The dances
+	Tance
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Bop, vysoké kopy a pirueta** jsou na každý den. Každý norn má od narození v oblibě jeden z nich.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Dupák** je tanec grendelů a **hodinový strojek** ettinů.
+**The jump for joy** is for good news.
+	**Výskok radosti** je pro dobré zprávy.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Ploužák** je pro dva, které to k sobě táhne, ruku v ruce.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Conga** začne, když blízko sebe tancují tři nebo víc. Ostatní se mohou přidat na konec a u stěny se celá řada otočí.
+**The rain dance** is for the rain.
+	**Tanec deště** je do deště.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Mladí se učí tance, které vidí nejčastěji, takže rodina nebo místo mívá časem svůj vlastní. Z dítěte nornů, které vyrůstá mezi grendely, může být tanečník dupáku. Co má který tvor nejradši, ukazuje [[Health Kit]].
+What dancing does
+	Co tanec dělá
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Kdo tancuje:** míň se nudí, má míň stresu, je mu tepleji a ve společnosti není tak osamělý. Taky se unaví, vyhládne mu a potom se mu líp spí.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Ti, kdo tancují spolu:** sblíží se a může se tím urovnat i hádka.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**Kdo se dívá:** trochu ho to rozveselí a dobrý tanečník ho přitahuje.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Ne vždycky je vítaný.** Dupot budí ty, kdo poblíž spí lehce. Výbušné tvory tanec zlobí, když jsou unavení nebo naštvaní. Tvor, který vidí svého partnera tančit ploužák s někým jiným, žárlí. A dupák děsí norny, kteří s ním nevyrůstali.
+How much they like to
+	Jak moc je to baví
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Záliba v tanci je v genech a děti jsou po rodičích. V [[Breed Builder|Dílně plemen]] ji můžeš plemeni nastavit, od „nikdy“ po „silně“.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Chceš-li veškeré tancování vypnout, zruš v Soubor > Nastavení > Svět zaškrtnutí „Tvorové tancují“.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1402,8 +1486,10 @@ Sleep and rest
 	Spánek a odpočinek
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Ospalost roste ve tmě a s časem a vyléčí ji jedině spánek. Únava vzniká námahou a vyléčí ji odpočinek. Tvor nezůstane spát, když má příliš velký hlad nebo je ve vodě, ledaže ji dýchá, jako Frog Norns a dospělejší MerNorns.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	Většina spí v noci, když venku zhasne světlo. Spící nic neslyší, takže na ně mluv, až budou vzhůru.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	Většina spí v noci, když venku zhasne světlo. Spící neslyší, když mluvíš, takže na ně mluv, až budou vzhůru.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Hlasité hračky je budí.** Buben, kytara, trubka nebo gong, ať na ně hraješ ty, nebo jiný tvor, vzbudí ty, kdo spí blízko, a čím hlasitěji a blíž, tím dřív. Kdo spí lehce, vzbudí se po jednom dvou tónech; kdo je vyčerpaný, jich pár zaspí. Vzbuzení se trochu leknou, nejvíc ti plaší, a naštvou se, nejvíc ti výbušní a ti, kdo spánek ještě nejvíc potřebovali. Toho, kdo to udělal, pak mají o něco míň rádi, a můžeš to být i ty.
 Dreams
 	Sny
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -2392,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Počasí je na začátku zaškrtnuté a ostatní ne a každý svět si pamatuje, jak to necháš. S vypnutými Objekty je na pár místech vidět místnost tak, jak je namalovaná, tam, kde obvykle něco stojí v popředí.
 Click a small photo to see it, and Delete to remove it.
 	Kliknutím na malou fotku ji zobrazíš a tlačítkem Smazat ji odstraníš.
-Family
-	Rodina
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Rodokmen s fotkami, živí i mrtví: nad tvorem všichni předkové, o kterých záznamy světa vědí, v jedné řadě každá generace, a pod ním všichni potomci. Vedle tvora jsou jeho bratři a sestry a jeho partneři. Každá kartička říká, jak jsou příbuzní, a u mrtvých je věk, kterého se dožili. Tvor, který je příbuzný víc způsoby (když mají mláďata bratranec a sestřenice), má jedinou kartičku, na které jsou uvedeny všechny; všechny uvidíš po najetí myší.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2454,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Jak je na tom tělo tvora a co s tím.
 Fitness
 	Kondice
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Celkové zdraví:** zdraví nejslabšího orgánu, tedy toho, který tvora nejspíš zabije, když selže. Po najetí kurzorem uvidíš, kolik má orgánů a jaký je jejich průměr; pod tím je orgán, který ho brzdí. Každý orgán se věkem opotřebovává, takže starý tvor je má všechny na nižších hodnotách, kůži nejvíc; to není nemoc. Viz [[Illness and medicine]], Orgány.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Celkové zdraví:** průměr všech orgánů minus to, co tvora trápí teď: až 15 % za každou nemoc (čím víc protilátek, tím míň) a 10 % za každou potřebu na maximu, třeba hlad nebo bolest. Pohlavní pud se nepočítá. Pod tím je celý výpočet a nejslabší orgán: když některý úplně vypoví službu, tvor umře, ať jsou na tom ostatní sebelíp. Orgán se po poškození může zahojit, ale jen tak, jak dovolí trvalá škoda; co je nadobro pryč, nedoroste. Každý orgán se věkem opotřebovává, takže starý tvor je má všechny slabší, nejvíc kůži; to není nemoc. Viz [[Illness and medicine]], Orgány.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Tělesná teplota, tep a životní fáze.** První dvě se kreslí jako křivka za poslední dvě minuty, dokud je stránka otevřená. Kliknutím na teplotu přepneš mezi stupni Celsia a Fahrenheita.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2632,8 +2716,8 @@ Words
 	**Slova, která se učí,** a jak daleko s nimi je.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Jak se učí mluvit (viz [[Learning to talk]]): jak dlouhé mohou být jeho věty, slova, která si popletl nebo jimi není jistý, slova, u kterých zná zvuk, ale ne význam, slova zapamatovaná na celý život, slova zapomenutá, ale rychle se vracející, a vlastní názvy kolonie pro věci.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Vlastní jména,** která ho naučíš ty nebo ostatní. Viz [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Vlastní jména,** která ho naučíš ty nebo ostatní. Viz [[Names of your own]]. Klikni u jména na **Ať zapomene** a tvor ho hned zapomene.
 
 # Observation Kit
 Observation Kit
@@ -2774,6 +2858,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 	Co který objekt dělá s tvory, vyčtené z jeho vlastních skriptů. Klikni na **Vybrat objekt** a potom na objekt ve světě (při přejíždění kurzorem se obkreslí), nebo ho vezmi rukou, nebo klikni na typ na stránce Sčítání. Uvidíš obrázek objektu, jestli je to jídlo, jed nebo lék, a u každé činnosti s ním (snězení, stlačení, tažení, uhození, vzetí, puštění nebo plynutí času), které látky dává a kolik. Řádek pod tím říká, kdy je dostanou i ostatní, kteří ho slyší, vidí nebo se ho dotknou, nebo kdy je dává jen v některých fázích (ovoce třeba jen zralé). Co která látka dělá, najdeš v tématu [[Chemicals]].
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Kdo to teď potřebuje:** u všeho, co tiší některou potřebu (jídlo třeba tiší hlad), kteří tvorové ji právě teď mají nejsilnější, jmenovitě, a kolik jich je. Když analyzovaný objekt někdo sní nebo zmizí, stránka přejde na jiný stejného typu, nebo řekne, že už žádný nezbývá.
+
+# Bag of Holding
+Bag of Holding
+	Bezedný vak
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Vak, který je uvnitř větší než zvenku, na nošení objektů a vajec, kam chceš. Je to první tlačítko na panelu nástrojů Speciální. Každý svět má svůj vlastní.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Vložit něco dovnitř:** vezmi to do ruky a klikni do okna vaku, nebo klikni pravým tlačítkem na vak na panelu nástrojů. Nebo na věci stiskni pravé tlačítko, podrž ho a přetáhni ji do okna.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Vyndat něco ven:** dvakrát na to klikni nebo to přetáhni za okraj okna a máš to v ruce.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Čas ve vaku stojí.** Jídlo se nekazí a vejce nerostou.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Co se dovnitř vejde:** všechno, co ruka unese. Tvorové, výtahy, dveře, vozidla, kulisy a pevně stojící stroje ne.
+**Duplicate** makes another just like it.
+	**Duplikovat** vytvoří další, úplně stejnou věc.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Dvojče** zkopíruje vejce. Dva tvorové, kteří se vylíhnou, jsou jednovaječná dvojčata: stejné geny, ale každý má vlastní jméno a život.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Sourozenec** vytvoří další vejce stejných rodičů, s nově zamíchanými geny. V tomto světě ještě musejí být geny obou rodičů.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Jak se věci zobrazují:** jako dlaždice, jako malé dlaždice (jen obrázky, ať se jich vejde víc), nebo jako seznam, kde je u každé věci typ a co dělá. U vajec jsou tam uvedení i rodiče. Seřadit je můžeš ve vlastním pořadí, podle názvu, od nejnovějších nebo od nejpočetnějších. Vak se drží tvé volby v každém světě.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Prostor** je černý prostor, kde je místo na všechno a každá věc zůstane tam, kam ji dáš. Přetahuj v něm věci, přetažením samotného prostoru se rozhlédni a kolečkem myši přibližuj a oddaluj. **Zobrazit vše** ukáže všechno najednou.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Nitky:** v zobrazení Prostor klikni na věc a uvidíš, co se jí podobá a proč. Žlutá nitka spojuje věci stejného typu, zelená ty, které s tvory dělají totéž, a růžová vejce stejných rodičů. **Podobnost** se omezí na jedno z toho. **Shromáždit podobné** je přisune k věci, na kterou klikneš, a **Vrátit na místo** je vrátí zpátky.
+**Your own order:** drag a thing onto another to put it there.
+	**Vlastní pořadí:** přetáhni věc na jinou a zařadí se na její místo.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Kapsy** jsou části vaku s názvy, které si vymyslíš, třeba Jesličky nebo Piknik. Vyber věc a klikni na **Dát do kapsy...**, nebo vak seskup podle kapes a přetahuj věci na název kapsy. Když je vak seskupený podle kapes, to, co drží ruka, půjde do kapsy, do které klikneš. Tlačítko **...** vedle názvu kapsy ji vysype, pošle, sbalí, přejmenuje, přesune nebo odebere. Co bylo v odebrané kapse, zůstane ve vaku.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Seskupit** rozdělí věci pod nadpisy: podle kapes, podle typu nebo podle doplňku, ze kterého jsou. Kliknutím na nadpis skupinu skryješ.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Hledat** najde věci podle názvu, typu, kapsy, doplňku, podle toho, co dělají, nebo podle rodičů vejce. Když není nic vybráno, Vysypat, Poslat a Sbalit pak vezmou jen to, co se našlo.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Vysypat** vyprázdní vak doprostřed pohledu nebo na jedno z tvých oblíbených míst. Chceš-li vysypat jen něco, nejdřív to vyber.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Poslat do světa** přesune věci do vaku jiného tvého světa. Budou tam, až ho příště otevřeš, v kapsách se stejnými názvy.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Sady:** sbal obsah vaku jako sadu s názvem, třeba piknik nebo jesličky, a stránka Sady ti dá do vaku kopii toho všeho, jak často chceš.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Objekt z doplňku si svůj doplněk přinese s sebou. Pokud už je doplněk odebraný, objekt nejde vyndat, dokud ho zase nepřidáš.
 
 # Achievements Kit
 Achievements Kit
