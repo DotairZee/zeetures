@@ -246,7 +246,7 @@ static void FitnessPage() {
 			std::vector<std::string> needs;
 			for (int d : h.full)
 				needs.push_back(names.size() > (size_t)(d + 1) ? names[d + 1] : fmt::format("Drive {}", d));
-			sum += " " + fmt::format("At the full, taking off {}%: {}.", (int)needs.size() * 10, listOf(needs));
+			sum += " " + fmt::format("Needs at the full (taking off {}%): {}.", (int)needs.size() * 10, listOf(needs));
 		}
 		KitNote("%s", sum.c_str());
 	}
@@ -269,7 +269,7 @@ static void FitnessPage() {
 	else if (aged && h.worst < 0.9f && h.worst >= 0.1f)
 		KitNote("Worn with age: their weakest organ, %s, is at %.0f%%. Every organ wears with age; that is not an illness, and nothing to treat.", weakName.c_str(), h.worst * 100);
 	else if (h.worst < 0.4f) // (what it lost for good: it mends no further)
-		KitNoteColored(ImVec4(1, 0.8f, 0.5f, 1), "Their weakest organ, %s, is at %.0f%%, and the harm is lasting: it will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.", weakName.c_str(), h.worst * 100);
+		KitNoteColored(ImVec4(1, 0.8f, 0.5f, 1), "Their weakest organ, %s, is at %.0f%%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.", weakName.c_str(), h.worst * 100);
 	else
 		KitNote("Their weakest organ, %s, is at %.0f%%.", weakName.c_str(), h.worst * 100);
 

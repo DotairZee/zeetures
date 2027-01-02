@@ -1409,7 +1409,7 @@ void MoodPage(const MindView& v) {
 // so the tab is not so tall: owner, 2026-12-01)
 // how wide ColumnList(items, cols) draws: each column as wide as its widest
 // bullet line, with the table's cell padding
-float ColumnListWidth(const std::vector<std::string>& items, int cols) {
+float ColumnListWidth(const std::vector<std::string>& items, int cols, float extra = 0) {
 	if (items.empty())
 		return 0;
 	cols = std::max(1, std::min(cols, (int)items.size()));
@@ -1421,12 +1421,13 @@ float ColumnListWidth(const std::vector<std::string>& items, int cols) {
 		for (size_t r = 0; r < rows; r++)
 			if (size_t i = k * rows + r; i < items.size())
 				widest = std::max(widest, ImGui::CalcTextSize(items[i].c_str()).x);
-		w += widest + ImGui::GetTreeNodeToLabelSpacing() + st.CellPadding.x * 2;
+		w += widest + extra + ImGui::GetTreeNodeToLabelSpacing() + st.CellPadding.x * 2;
 	}
 	return w;
 }
 
-void ColumnList(const char* id, const std::vector<std::string>& items, int cols) {
+// (after: drawn after each item, given its number)
+void ColumnList(const char* id, const std::vector<std::string>& items, int cols, const std::function<void(size_t)>& after = {}) {
 	if (items.empty())
 		return;
 	cols = std::max(1, std::min(cols, (int)items.size()));
@@ -1437,11 +1438,30 @@ void ColumnList(const char* id, const std::vector<std::string>& items, int cols)
 		ImGui::TableNextRow();
 		for (int k = 0; k < cols; k++) {
 			ImGui::TableNextColumn();
-			if (size_t i = k * rows + r; i < items.size())
+			if (size_t i = k * rows + r; i < items.size()) {
 				ImGui::BulletText("%s", items[i].c_str());
+				if (after)
+					after(i);
+			}
 		}
 	}
 	ImGui::EndTable();
+}
+
+// a small button after a name, to forget it (Caitlin, 2027-01-01: "the
+// ability to unlearn words")
+bool ForgetButton(int id) {
+	ImGui::SameLine();
+	ImGui::PushID(id);
+	const bool pressed = ImGui::SmallButton("Forget");
+	ImGui::PopID();
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.");
+	return pressed;
+}
+
+float ForgetButtonWidth() {
+	return ImGui::CalcTextSize("Forget").x + ImGui::GetStyle().FramePadding.x * 2 + ImGui::GetStyle().ItemSpacing.x;
 }
 
 // the language system (creatures/Language.h): what it takes
@@ -1592,19 +1612,21 @@ void WordsPage(oldCreature* c) {
 	// its own names for things, in three columns below: the widest thing on
 	// the page when it has many
 	std::vector<std::string> own;
+	std::vector<std::pair<std::string, int>> ownKeys; // (the name and kind of each)
 	for (auto& [name, for_] : c->ownNames)
 		for (auto& [category, v] : for_) {
 			if (v < 24)
 				continue;
 			std::string thing = (size_t)Language::wordOfKind(category) < engine.wordlist.size() ? word(Language::wordOfKind(category)) : std::string();
 			bool knows = ownNameMeans(c, name) == category;
+			ownKeys.push_back({name, category});
 			own.push_back(fmt::format("\"{}\": {}{}", name, thing.empty() ? "something" : thing, knows ? "" : fmt::format(" (learning, {:.0f}%)", std::min(99.0f, 100.0f * v / WORD_KNOWN))));
 		}
 	// the words wrap at 500, or as wide as that table where it is wider, so
 	// they fill the page instead of leaving its right side empty (560 until
 	// 2026-12-01, then 700, then 500; owner, 2026-12-06: the words should
 	// reach the right of the page, which makes the tab shorter)
-	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(500.0f, ColumnListWidth(own, 3) - 8));
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(500.0f, ColumnListWidth(own, 3, ForgetButtonWidth()) - 8));
 	ImGui::Text("Words they know (%d)", n);
 	if (c->imprintedOnHand) {
 		ImGui::SameLine();
@@ -1650,7 +1672,16 @@ void WordsPage(oldCreature* c) {
 	}
 	ImGui::Spacing();
 	ImGui::TextUnformatted("Names of their own for things");
-	ColumnList("ownnames", own, 3);
+	ImGui::PushID("ownnames");
+	ColumnList("ownnames", own, 3, [&](size_t i) {
+		if (ForgetButton((int)i))
+			if (auto it = c->ownNames.find(ownKeys[i].first); it != c->ownNames.end()) {
+				it->second.erase(ownKeys[i].second);
+				if (it->second.empty())
+					c->ownNames.erase(it);
+			}
+	});
+	ImGui::PopID();
 	if (own.empty())
 		ImGui::TextDisabled("None yet. Tickle them and type a name for your hand, or point the hand at a thing (or hold it) and type a name for that.");
 	// (names for particular things, as "mushroom", a kind of fruit:
@@ -1659,6 +1690,9 @@ void WordsPage(oldCreature* c) {
 		ImGui::Spacing();
 		ImGui::TextUnformatted("Names for particular things");
 		bool anyItem = false;
+		std::pair<std::string, unsigned int> forget;
+		int row = 0;
+		ImGui::PushID("itemnames");
 		for (auto& [name, for_] : c->itemNames)
 			for (auto& [type, v] : for_) {
 				if (v < 24)
@@ -1669,7 +1703,15 @@ void WordsPage(oldCreature* c) {
 				bool knows = Language::itemNameMeans(c, name) == type;
 				ImGui::BulletText("%s", fmt::format("\"{},\" a kind of {}{}", name, thing.empty() ? "thing" : thing,
 											 knows ? "" : fmt::format(" (learning, {:.0f}%)", std::min(99.0f, 100.0f * v / WORD_KNOWN))).c_str());
+				if (ForgetButton(row++))
+					forget = {name, type};
 			}
+		ImGui::PopID();
+		if (auto it = c->itemNames.find(forget.first); forget.second && it != c->itemNames.end()) {
+			it->second.erase(forget.second);
+			if (it->second.empty())
+				c->itemNames.erase(it);
+		}
 		if (!anyItem)
 			ImGui::TextDisabled("None yet. Point the hand at a thing (or hold it) while they look, and type a name for it, such as \"cheese\": they learn that name for that kind of thing, and still know what it is. The young learn these first.");
 		LanguagePart(c, word);

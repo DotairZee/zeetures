@@ -2215,6 +2215,31 @@ static void runDirector() {
 			for (auto& a : world.agents)
 				if (auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)
 					learnAllWords(dynamic_cast<oldCreature*>(ca->getCreature()));
+		} else if (cmd == "madeup") { // "madeup WHO KIND WORD": that creature made up the word for that kind (200 of 255 familiar); "madeup WHO? KIND": its names, and what it says for that kind
+			std::string who, word;
+			int kind = 0;
+			l >> who >> kind >> word;
+			const bool ask = !who.empty() && who.back() == '?';
+			if (ask)
+				who.pop_back();
+			for (auto& [mon, m] : world.history->all()) {
+				auto* ca = m.owner && !m.died && m.name == who ? dynamic_cast<CreatureAgent*>(m.owner.get()) : nullptr;
+				auto* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+				if (!c)
+					continue;
+				if (!ask) {
+					c->ownNames[word][kind] = 200;
+					Language::noteMadeUp(word);
+					continue;
+				}
+				const int w = Language::wordOfKind(kind);
+				const Language::Naming n = Language::nameFor(m.owner.get(), c, kind, false);
+				fmt::print("* NAMES of {}: \"{}\" {} known, says \"{}\"", who, engine.wordlist[w], (size_t)w < c->vocab.size() ? (int)c->vocab[w] : 0, !n.own.empty() ? n.own : n.word >= 0 ? engine.wordlist[n.word] : std::string("?"));
+				for (auto& [name, for_] : c->ownNames)
+					for (auto& [k, v] : for_)
+						fmt::print(", {} (kind {}) {}{}", name, k, v, Language::madeUp(name) ? " made up" : "");
+				fmt::print("\n");
+			}
 		} else if (cmd == "hearall") { // every creature hears the hand say word N to it
 			int w = -1;
 			if (l >> w)
@@ -5193,6 +5218,7 @@ bool Engine::initialSetup() {
 	if (version < 3 && !currentworlddir.empty()) {
 		Disease::reset(); // (the save, if any, then fills it)
 		Exposure::reset();
+		Language::reset();
 		Lightning::reset();
 		Experiments::reset();
 		Heredity::reset();

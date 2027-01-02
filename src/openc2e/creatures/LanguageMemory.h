@@ -45,5 +45,6 @@ struct LanguageMemory {
 	std::map<std::pair<int, int>, int> pairs;
 	unsigned int lastFade = 0; // world tick of the last fading pass
 	bool wasAsleep = false;
+	bool namesUnsorted = false; // from a save that did not note which of its names were made up (Language::madeUp)
 	unsigned int sleptAt = 0; // world tick it fell asleep (a nap settles nothing)
 };

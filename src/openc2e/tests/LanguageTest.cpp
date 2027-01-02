@@ -5,6 +5,8 @@
 #include "openc2e/creatures/Language.h"
 
 #include <gtest/gtest.h>
+#include <set>
+#include <string>
 
 using namespace Language;
 
@@ -148,4 +150,43 @@ TEST(Language, ItemNamesForgetTheLeastFamiliarPastTheMost) {
 	EXPECT_EQ(names.size(), 2u);
 	EXPECT_EQ(names.count("b"), 0u); // the least familiar went
 	EXPECT_EQ(names.count("c"), 1u); // never the one just heard
+}
+
+// Made-up words give way to taught ones (Caitlin, 2027-01-01)
+
+TEST(Language, MadeUpWordsAreNotedUntilTaught) {
+	Language::reset();
+	EXPECT_FALSE(madeUp("domah"));
+	noteMadeUp("domah");
+	EXPECT_TRUE(madeUp("domah"));
+	EXPECT_FALSE(madeUp("mummy"));
+	noteTaught("domah"); // the player teaches it: theirs now
+	EXPECT_FALSE(madeUp("domah"));
+	noteMadeUp("domah");
+	Language::reset(); // another world
+	EXPECT_FALSE(madeUp("domah"));
+}
+
+TEST(Language, MadeUpWordsAreTwoSounds) {
+	const std::set<std::string> sounds{"doh", "mah", "do", "klok"};
+	EXPECT_TRUE(twoSounds("dohmah", sounds));
+	EXPECT_TRUE(twoSounds("domah", sounds));
+	EXPECT_TRUE(twoSounds("klokdo", sounds));
+	EXPECT_FALSE(twoSounds("mah", sounds));
+	EXPECT_FALSE(twoSounds("dohmahdo", sounds));
+	EXPECT_FALSE(twoSounds("cheese", sounds));
+	EXPECT_FALSE(twoSounds("", sounds));
+}
+
+TEST(Language, AFewLessonsDriveAMadeUpWordOut) {
+	// the most familiar name there can be: unsaid (under 128) by the third
+	// spaced lesson from the hand, gone by the sixth; a word repeated at
+	// once counts a third, and another creature's half
+	EXPECT_LT(255 - 3 * fainterBy(FROM_HAND, false), 128);
+	EXPECT_LE(255 - 6 * fainterBy(FROM_HAND, false), 0);
+	EXPECT_EQ(fainterBy(FROM_HAND, true), 16);
+	EXPECT_EQ(2 * fainterBy(FROM_CREATURE, false), fainterBy(FROM_HAND, false));
+	EXPECT_GT(fainterBy(FROM_HAND, false), fainterBy(FROM_MACHINE, false));
+	EXPECT_GT(fainterBy(FROM_MACHINE, false), fainterBy(FROM_CREATURE, false));
+	EXPECT_EQ(fainterBy(FROM_SELF, false), 0);
 }

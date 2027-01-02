@@ -542,10 +542,13 @@ Untick it, and nothing fades; what was settled stays settled either way.
 ### A colony's own words
 
 - **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
+- **The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+- **A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
 - **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 - **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
 - **The young keep to the commonest word.** Babies, children, and adolescents let rival names fade twice as fast as the grown do.
 - The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
+- **To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
 
 ### Mistakes and growing up
 
@@ -866,7 +869,7 @@ Each creature remembers every other they have met, and feels something about eac
 
 ### Childhood friends
 
-Babies and children who have good times together become childhood friends. It takes about ten turns at the same toy, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
 
 - Childhood friends like each other more, and become friends more easily.
 - It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
@@ -1938,7 +1941,7 @@ Their mind's own inherited settings: teal for how fast they learn, how decisive 
 - **Words they know,** in two lists: **nouns**, their words for kinds of things (food, toys, the hand, other creatures, and "me"), and **verbs and other words**, their words for doing things ("push," "eat," "come") and the rest: feelings, "yes," "no," and questions.
 - **Words they are learning,** with how far along.
 - How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
-- **Names of their own,** which you or others taught them. See [[Names of your own]].
+- **Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
 
 ## Observation Kit
 

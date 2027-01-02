@@ -3392,6 +3392,11 @@ static void DrawPreferences() {
 					Language::setFading(fade);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.");
+				bool ownWords = Language::ownWords();
+				if (ImGui::Checkbox("Creatures make up words of their own", &ownWords))
+					Language::setOwnWords(ownWords);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.");
 			}
 			// names for new creatures (historyManager.h nextDefaultName;
 			// owner, 2026-12-17: the player's own pattern and names, in

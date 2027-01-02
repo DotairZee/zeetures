@@ -25,6 +25,9 @@ namespace Language {
 namespace {
 
 int s_fading = -1; // -1: not read yet
+int s_ownWords = -1;
+std::set<std::string> s_madeUp; // the words creatures of this world made up
+constexpr int NEARLY_KNOWN = 90; // 70% of WORD_STRENGTH_KNOWN
 
 bool watching() {
 	static const bool watch = devenv("OPENC2E_WATCH_SPEECH") != nullptr;
@@ -79,6 +82,133 @@ bool fading() {
 void setFading(bool on) {
 	s_fading = on ? 1 : 0;
 	writePlayerSetting("language-fading", on ? "1" : "0");
+}
+
+// ---- words made up, and words taught ----
+
+bool ownWords() {
+	if (s_ownWords < 0)
+		s_ownWords = readPlayerSetting("language-own-words") == "0" ? 0 : 1;
+	return s_ownWords == 1;
+}
+
+void setOwnWords(bool on) {
+	s_ownWords = on ? 1 : 0;
+	writePlayerSetting("language-own-words", on ? "1" : "0");
+}
+
+void reset() {
+	s_madeUp.clear();
+}
+
+bool madeUp(const std::string& word) {
+	return s_madeUp.count(word) != 0;
+}
+
+void noteMadeUp(const std::string& word) {
+	s_madeUp.insert(word);
+}
+
+void noteTaught(const std::string& word) {
+	s_madeUp.erase(word);
+}
+
+bool twoSounds(const std::string& word, const std::set<std::string>& sounds) {
+	for (size_t i = 1; i < word.size(); i++)
+		if (sounds.count(word.substr(0, i)) && sounds.count(word.substr(i)))
+			return true;
+	return false;
+}
+
+bool knowsKind(oldCreature* c, int kind) {
+	if (!c)
+		return false;
+	for (int w = 16; w < 56 && (size_t)w < c->vocab.size(); w++)
+		if (c->vocab[w] >= NEARLY_KNOWN && (kindOfWord(w) == kind || meaningOf(c, w) == kind))
+			return true;
+	return false;
+}
+
+bool refuses(oldCreature* c, const std::string& word, int kind) {
+	return kind != 1 && madeUp(word) && (!ownWords() || knowsKind(c, kind));
+}
+
+int fainterBy(Source from, bool atOnce) {
+	const int once = from == FROM_HAND ? 48 : from == FROM_MACHINE ? 32 : from == FROM_CREATURE ? 24 : from == FROM_MACHINE_FAR ? 16 : 0;
+	return atOnce ? once / 3 : once;
+}
+
+// the first sound of a word in a creature's own tongue
+static std::string firstSound(Agent* creature, const std::string& word) {
+	const std::string s = nativeWord(creature, word.empty() ? "ba" : word);
+	return s.substr(0, s.find('-'));
+}
+
+// two sounds of its own voice, from two words of the list; empty if the word
+// is taken: a name or word it has, or one the player taught (known to some
+// creature, and not made up)
+static std::string makeUpWord(Agent* creature, oldCreature* c) {
+	auto sound = [&]() {
+		return firstSound(creature, listWord((int)rand_size_t(0, engine.wordlist.size() ? engine.wordlist.size() - 1 : 0)));
+	};
+	const std::string word = sound() + sound();
+	if (word.size() < 3 || ownNameMeans(c, word) >= 0 || c->itemNames.count(word))
+		return {};
+	for (size_t w = 0; w < engine.wordlist.size(); w++)
+		if (listWord((int)w) == word)
+			return {};
+	if (!madeUp(word))
+		for (auto& a : world.agents)
+			if (oldCreature* o = a && !a->isDying() ? creatureOf(a.get()) : nullptr; o && (o->ownNames.count(word) || o->itemNames.count(word)))
+				return {};
+	noteMadeUp(word);
+	return word;
+}
+
+// a creature from a save that did not note it: which of its names were made
+// up, by their sounds
+static void sortNames(Agent* creature, oldCreature* c) {
+	c->lang.namesUnsorted = false;
+	if (!creature || (c->ownNames.empty() && c->itemNames.empty()))
+		return;
+	std::set<std::string> sounds;
+	for (auto& a : world.agents) // (names spread between kinds: every tongue here)
+		if (a && !a->isDying() && creatureOf(a.get()))
+			for (size_t w = 0; w < engine.wordlist.size(); w++)
+				sounds.insert(firstSound(a.get(), listWord((int)w)));
+	auto sort = [&](const std::string& word) {
+		if (twoSounds(word, sounds)) {
+			noteMadeUp(word);
+			if (watching())
+				fmt::print("* MADE UP, by its sounds: \"{}\"\n", word);
+		}
+	};
+	for (auto& [word, for_] : c->ownNames)
+		if (!for_.count(1)) // (none is made up for the hand)
+			sort(word);
+	for (auto& [word, for_] : c->itemNames)
+		sort(word);
+}
+
+// the game's word for a thing heard: the names made up for it grow fainter
+static void fadeMadeUp(oldCreature* c, int kind, int fainter) {
+	if (kind < 2 || fainter <= 0)
+		return;
+	auto fade = [&](const std::string& word, int& v) {
+		if (v <= 0 || !madeUp(word))
+			return;
+		const bool knew = v >= WORD_STRENGTH_KNOWN;
+		v = std::max(0, v - fainter);
+		if (knew && v < WORD_STRENGTH_KNOWN && watching())
+			fmt::print("* DROPS \"{}\" for \"{}\": {}\n", word, listWord(wordOfKind(kind)), world.history->findMoniker(c->getGenome()));
+	};
+	for (auto& [word, for_] : c->ownNames)
+		if (auto it = for_.find(kind); it != for_.end())
+			fade(word, it->second);
+	for (auto& [word, for_] : c->itemNames)
+		for (auto& [type, v] : for_)
+			if (v > 0 && kindOfType(type) == kind)
+				fade(word, v);
 }
 
 // ---- rules ----
@@ -400,6 +530,9 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 	int v = (size_t)word < c->vocab.size() ? c->vocab[word] : 0;
 	if (m.best >= WORD_STRENGTH_KNOWN && v < WORD_STRENGTH_KNOWN)
 		k *= 2.5f;
+	// (the hand's "food" works against "domah": Caitlin, 2027-01-01)
+	if (isNoun(word))
+		fadeMadeUp(c, kindOfWord(word), fainterBy(h.source, m.lastHeard != 0 && since < MASSED));
 	m.lastHeard = std::max(1u, t);
 	m.sinceSleep = true;
 	// a verb heard (or said) in use comes to join other words (verb islands)
@@ -483,6 +616,8 @@ void tick(Agent* creature, oldCreature* c) {
 	if (!c || !c->isAlive())
 		return;
 	LanguageMemory& L = c->lang;
+	if (L.namesUnsorted)
+		sortNames(creature, c);
 	// sleep settles what was heard that day (Williams & Horst 2014)
 	bool asleep = c->isAsleep();
 	const unsigned int t0 = now();
@@ -584,21 +719,12 @@ Naming nameFor(Agent* creature, oldCreature* c, int kind, bool mayCoin) {
 			return n;
 		}
 		// one it speaks of a lot and has no name for: in time it makes one
-		// up (as for kinds, below)
+		// up (as for kinds, below), unless it knows the kind's word (until
+		// 2027-01-01 even then: "mahyau" for a button it could name)
 		int& talked = c->lang.talkedOf[focusType];
 		talked = std::min(talked + 1, 1000);
-		if (mayCoin && stageOf(c) >= 2 && talked >= 8 && c->itemNames.size() < 40 && rand_float(0, 1) < 0.15f) {
-			auto sound = [&]() {
-				int w = (int)rand_size_t(0, engine.wordlist.size() ? engine.wordlist.size() - 1 : 0);
-				std::string s = nativeWord(creature, listWord(w).empty() ? "ba" : listWord(w));
-				size_t dash = s.find('-');
-				return dash == std::string::npos ? s : s.substr(0, dash);
-			};
-			std::string word = sound() + sound();
-			bool taken = word.size() < 3 || ownNameMeans(c, word) >= 0 || itemNameMeans(c, word) != 0 || c->itemNames.count(word);
-			for (size_t w = 0; w < engine.wordlist.size() && !taken; w++)
-				taken = listWord((int)w) == word;
-			if (!taken) {
+		if (mayCoin && ownWords() && stageOf(c) >= 2 && talked >= 8 && c->itemNames.size() < 40 && rand_float(0, 1) < 0.15f && !knowsKind(c, kind)) {
+			if (const std::string word = makeUpWord(creature, c); !word.empty()) {
 				c->itemNames[word][focusType] = 150;
 				n.own = word;
 				n.type = focusType;
@@ -650,7 +776,7 @@ Naming nameFor(Agent* creature, oldCreature* c, int kind, bool mayCoin) {
 		std::string best;
 		int most = 23;
 		for (auto& [w, for_] : c->ownNames)
-			if (auto it = for_.find(kind); it != for_.end() && it->second > most)
+			if (auto it = for_.find(kind); it != for_.end() && it->second > most && !refuses(c, w, kind))
 				most = it->second, best = w;
 		if (!best.empty()) {
 			n.own = best;
@@ -660,19 +786,8 @@ Naming nameFor(Agent* creature, oldCreature* c, int kind, bool mayCoin) {
 	}
 	// no word for it at all: make one up in its own tongue (Steels 2003;
 	// Baronchelli et al. 2006: a population settles on invented names)
-	if (mayCoin && stage >= 2 && kind >= 2 && kind <= 35 && c->ownNames.size() < 40 && rand_float(0, 1) < 0.15f) {
-		// two sounds of its own voice, from two words of the list
-		auto sound = [&]() {
-			int w = (int)rand_size_t(0, engine.wordlist.size() ? engine.wordlist.size() - 1 : 0);
-			std::string s = nativeWord(creature, listWord(w).empty() ? "ba" : listWord(w));
-			size_t dash = s.find('-');
-			return dash == std::string::npos ? s : s.substr(0, dash);
-		};
-		std::string word = sound() + sound();
-		bool taken = word.size() < 3 || ownNameMeans(c, word) >= 0;
-		for (size_t w = 0; w < engine.wordlist.size() && !taken; w++)
-			taken = listWord((int)w) == word;
-		if (!taken) {
+	if (mayCoin && ownWords() && stage >= 2 && kind >= 2 && kind <= 35 && c->ownNames.size() < 40 && rand_float(0, 1) < 0.15f && !knowsKind(c, kind)) {
+		if (const std::string word = makeUpWord(creature, c); !word.empty()) {
 			c->ownNames[word][kind] = 150;
 			n.own = word;
 			n.coined = true;
@@ -833,7 +948,7 @@ std::string itemNameFor(oldCreature* c, unsigned int type) {
 	int most = WORD_KNOWN - 1;
 	if (c && type)
 		for (auto& [word, for_] : c->itemNames)
-			if (auto it = for_.find(type); it != for_.end() && it->second > most && itemNameMeans(c, word) == type)
+			if (auto it = for_.find(type); (ownWords() || !madeUp(word)) && it != for_.end() && it->second > most && itemNameMeans(c, word) == type)
 				most = it->second, best = word;
 	return best;
 }

@@ -1020,7 +1020,7 @@ std::string ownNameFor(oldCreature* c, int category) {
 	int most = WORD_KNOWN - 1;
 	if (c)
 		for (auto& [word, for_] : c->ownNames)
-			if (auto it = for_.find(category); it != for_.end() && it->second > most && ownNameMeans(c, word) == category)
+			if (auto it = for_.find(category); it != for_.end() && it->second > most && ownNameMeans(c, word) == category && (category == 1 || Language::ownWords() || !Language::madeUp(word)))
 				most = it->second, best = word;
 	return best;
 }
@@ -1916,6 +1916,7 @@ void answerHand(const std::string& text) {
 				named = 1; // looking at the hand: the hand's
 			// (else nothing it can tell is meant: until 2026-12-04, the hand's)
 			if (named >= 0) {
+				Language::noteTaught(naming); // (the player's word from now on, whoever made it up)
 				if (namedType)
 					Language::hearItemName(l.c, naming, namedType, HEAR_HAND);
 				else
@@ -2174,8 +2175,7 @@ void tickReply(Agent* creature, oldCreature* c) {
 				Achievements::note("how_do_you_feel", world.history ? world.history->findMoniker(c->getGenome()) : "");
 			if (watching())
 				fmt::print("* FEELING asked of unid {}: need {} at {}: \"{}\"\n", creature->getUNID(), c->replyNeed, level, u.shown);
-		}
-		else if (q == 2 && c->replyNeed >= 0) {
+		} else if (q == 2 && c->replyNeed >= 0) {
 			// "why sad?": what made it feel so, in its words and in pictures
 			const int need = c->replyNeed, level = (int)c->getDrive((unsigned int)need);
 			const Reasons::Answer r = Reasons::why(creature, c, need);
@@ -2196,8 +2196,7 @@ void tickReply(Agent* creature, oldCreature* c) {
 			}
 			if (watching() || devenv("OPENC2E_WATCH_REASONS"))
 				fmt::print("* WHY asked of unid {}: need {} at {}: {} \"{}\"\n", creature->getUNID(), need, level, !r.feels ? "not felt" : r.known ? "because" : "does not know", u.shown);
-		}
-		else if (q == 3) {
+		} else if (q == 3) {
 			// (its noun: the very thing asked about, so it can give that
 			// thing's own name, before its eyes are on it)
 			AgentRef was = c->lookAt;
@@ -2376,6 +2375,9 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 				continue;
 			int amount = HEAR_CREATURE * (!from.empty() && closeKin(from, world.history->findMoniker(c->getGenome())) ? 2 : 1);
 			for (auto& [word, category] : u.own) {
+				// (a name made up, for a thing it has the game's word for: no)
+				if (Language::refuses(c, word, category))
+					continue;
 				// (a listener that already calls it so agrees, and both drop
 				// their other names for it: the naming game)
 				bool agrees = ownNameFor(c, category) == word;
@@ -2408,7 +2410,7 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 			const unsigned int sees = Language::typeOf(c->getAttentionFocus().get());
 			int amount = HEAR_CREATURE * (!from.empty() && closeKin(from, world.history->findMoniker(c->getGenome())) ? 2 : 1);
 			for (auto& [word, type] : u.items)
-				if (sees == type || Language::itemNameMeans(c, word) == type)
+				if ((sees == type || Language::itemNameMeans(c, word) == type) && !Language::refuses(c, word, Language::kindOfType(type)))
 					Language::hearItemName(c, word, type, amount);
 		}
 	}

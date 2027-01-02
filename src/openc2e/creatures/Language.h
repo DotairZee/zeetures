@@ -22,7 +22,8 @@
 // - A colony's own words: with no word for a thing, a creature may make one
 //   up in its own tongue; agreeing on a word, two creatures drop their other
 //   words for that thing, so a colony settles on one, and places apart drift
-//   into their own; the young keep to the commonest word.
+//   into their own; the young keep to the commonest word. The game's word
+//   for the thing, once taught, drives a made-up one out.
 // - Mistakes: a young creature calls a thing by the word for a similar kind
 //   it knows; a word heard for one thing only means just that thing.
 // - Growing up out loud: babies babble ("ba-ba"), more when spoken to; the
@@ -31,6 +32,7 @@
 #include "LanguageMemory.h"
 
 #include <functional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -61,6 +63,33 @@ constexpr int kindOfWord(int word) {
 bool fading();
 void setFading(bool on);
 
+// ---- words made up, and words taught (Caitlin, 2027-01-01) ----
+// A name a creature made up gives way to the game's own word for the thing:
+// each hearing of that word, from the hand most, makes the made-up name
+// fainter; and a creature that knows the word (or nearly) neither makes up a
+// name for the thing nor takes one up from others. Names the player taught
+// are not made up, and keep their place beside the game's words, as does any
+// name for the hand (creatures make up none for it).
+//
+// Preferences > Creatures > Language: whether creatures make up words
+// ("language-own-words" in settings.txt, on unless 0). Off, none are made up
+// or passed on, and those there are go unsaid (not forgotten).
+bool ownWords();
+void setOwnWords(bool on);
+void reset(); // at each world load, before the save is read
+// whether a creature made this word up (not the player), and the two ways
+// that changes: made up, or taught by the hand
+bool madeUp(const std::string& word);
+void noteMadeUp(const std::string& word);
+void noteTaught(const std::string& word);
+// whether a word is two of these sounds run together, as made-up words are
+// (to tell them apart in worlds saved before it was noted)
+bool twoSounds(const std::string& word, const std::set<std::string>& sounds);
+// it knows a word of the game's for the kind, or nearly (70% of knowing it)
+bool knowsKind(oldCreature* c, int kind);
+// a made-up name for a kind, heard from another: not taken up
+bool refuses(oldCreature* c, const std::string& word, int kind);
+
 // ---- rules (no world needed; tested in LanguageTest.cpp) ----
 // the most words in a phrase, by life stage (0 baby ... 6 senile) and words known
 int phraseLimit(int stage, int wordsKnown);
@@ -76,6 +105,9 @@ int likeKind(int kind);
 // how much a hearing teaches, before the life stage's rate: the source's
 // weight for this listener (see weightFor)
 enum Source { FROM_HAND, FROM_CREATURE, FROM_MACHINE, FROM_MACHINE_FAR, FROM_SELF };
+// how much fainter (of 255) a hearing of the game's word makes the made-up
+// names for its thing (atOnce: heard moments ago; its own voice: nothing)
+int fainterBy(Source from, bool atOnce);
 struct Weighing {
 	Source source = FROM_CREATURE;
 	int listenerStage = 4, speakerStage = 4;

@@ -52,6 +52,7 @@
 #include "creatures/Lightning.h"
 #include "Weather.h"
 #include "creatures/Kinds.h"
+#include "creatures/Language.h"
 #include "creatures/Relationships.h"
 #include "creatures/Breeding.h"
 
@@ -821,6 +822,20 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 			for (auto& [type, v] : for_)
 				if (v > 0)
 					out << "itemname " << type << " " << v << " " << escapeLine(word) << "\n";
+		// which of them creatures made up, not the player (Language.h; since
+		// 2027-01-01: without "nameorigins", told by their sounds)
+		if (!c->lang.namesUnsorted) {
+			out << "nameorigins 1\n";
+			std::set<std::string> madeUp;
+			for (auto& [word, for_] : c->ownNames)
+				if (Language::madeUp(word))
+					madeUp.insert(word);
+			for (auto& [word, for_] : c->itemNames)
+				if (Language::madeUp(word))
+					madeUp.insert(word);
+			for (auto& word : madeUp)
+				out << "coinedname " << escapeLine(word) << "\n";
+		}
 		// the experimental language system's memory of each word
 		// (Language.h): word, stability, last heard, best, guess,
 		// sureness, first thing, things, uses, alone, heard since sleep, first
@@ -1510,6 +1525,7 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	for (auto& [word, n] : s.ownNames)
 		if (!word.empty() && n.first >= 1 && n.first <= 35)
 			c->ownNames[word][n.first] = std::clamp(n.second, 0, 255);
+	c->lang.namesUnsorted = true; // (until "nameorigins", below)
 	for (auto& line : s.dreams)
 		Dreams::readLine(c, line);
 	for (auto& line : s.lang) {
@@ -1542,6 +1558,11 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 				m.firstType = firstType;
 				m.types = (unsigned char)std::clamp(types, 0, 3);
 			}
+		} else if (key == "nameorigins") {
+			c->lang.namesUnsorted = false;
+		} else if (key == "coinedname") {
+			if (std::string word; in >> word)
+				Language::noteMadeUp(unescapeLine(word));
 		} else if (key == "itemname") {
 			unsigned int type = 0;
 			int v = 0;
@@ -1850,7 +1871,7 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		std::string rest;
 		std::getline(l, rest);
 		c->dreams.push_back(rest);
-	} else if (key == "langword" || key == "langpair" || key == "langstate" || key == "itemname" || key == "langtalked") {
+	} else if (key == "langword" || key == "langpair" || key == "langstate" || key == "itemname" || key == "langtalked" || key == "nameorigins" || key == "coinedname") {
 		std::string rest;
 		std::getline(l, rest);
 		c->lang.push_back(key + rest);
