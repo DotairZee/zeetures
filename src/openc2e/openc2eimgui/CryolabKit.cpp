@@ -835,7 +835,7 @@ void DrawCryolabKit() {
 	char label[64];
 	snprintf(label, sizeof label, "Strain %d", strain);
 	KitBar(strain / (float)(Experiments::STRAIN_KNOCKOUT + 20), label, 240, true);
-	if (ImGui::IsItemHovered() || ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()))
+	if (ImGui::IsItemHovered() || ImGuiUtils::PointerIn(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()))
 		ImGuiUtils::SetTooltip("Every change strains a frozen body. At %d or more they are knocked out when they thaw (a quick thaw adds %d).", Experiments::STRAIN_KNOCKOUT,
 			Experiments::QUICK_THAW_STRAIN);
 	ImGui::SameLine();

@@ -71,6 +71,10 @@ ImVec2 GameWindowPos();
 // widths; owner, 2026-11-27: a long one ran off the side of the screen);
 // its own line breaks are kept. Use it in place of ImGui::SetTooltip.
 void SetTooltip(const char* fmt, ...) IM_FMTARGS(1);
+// where the pointer is, or far away while another window is in front of this one
+// there; and whether it is in that box, and nothing in front of it
+ImVec2 PointerHere();
+bool PointerIn(ImVec2 a, ImVec2 b);
 
 void KeepInGameWindow();
 // Before Begin(name) of a window that sizes itself to what it holds: if it

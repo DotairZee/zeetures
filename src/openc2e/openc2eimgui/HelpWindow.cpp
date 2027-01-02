@@ -394,7 +394,7 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 		while (latin[from] && to < pieces.size() && latin[to] && places[to].y == places[from].y)
 			to++;
 		const ImGui::KeepLeftToRight kept(origin.x + places[from].x, origin.x + places[to - 1].x + places[to - 1].w, latin[from]);
-		const ImVec2 mouse = ImGui::GetMousePos();
+		const ImVec2 mouse = ImGuiUtils::PointerHere();
 		for (; from < to; from++) {
 			const Piece& p = pieces[from];
 			const Place& place = places[from];

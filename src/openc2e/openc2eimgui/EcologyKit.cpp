@@ -950,7 +950,7 @@ void CensusPage() {
 	// a strip of the map for where is where, then the bars below it
 	dl->AddImage(pic.as<ImTextureID>(), o, ImVec2(o.x + MW, o.y + stripH));
 	float bw = MW / BANDS;
-	ImVec2 mouse = ImGui::GetIO().MousePos;
+	ImVec2 mouse = ImGuiUtils::PointerHere();
 	std::string tip;
 	for (int b = 0; b < BANDS; b++) {
 		float x0 = o.x + b * bw, x1 = x0 + bw - 2;

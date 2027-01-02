@@ -18,6 +18,7 @@
  */
 
 #include "SpritePart.h"
+#include "creatures/Believers.h"
 #include "creatures/Assimilation.h"
 #include "creatures/Collective.h"
 #include "creatures/Drying.h"
@@ -3275,14 +3276,11 @@ void oldCreature::tickMind() {
 		Relationships::sharedRite(this, who);
 	for (auto& h : out.happened) { // (Achievements.h)
 		Achievements::note(h, world.history->findMoniker(getGenome()));
-		if ((h == "weather_maker" || h == "pigeon_logic") && !Achievements::earned("common_knowledge")) { // (five who believe the same)
-			std::map<std::tuple<int, bool, int, int>, int> held;
-			for (Agent* ag : world.creaturesNow())
-				if (auto* ca = dynamic_cast<CreatureAgent*>(ag))
-					if (auto* oc = dynamic_cast<c2Creature*>(ca->getCreature()); oc && oc->getMind())
-						for (auto& b : oc->getMind()->beliefs())
-							if (b.strength >= 0.25f && ++held[{b.happening, b.comes, b.category, b.decision}] == 5)
-								Achievements::note("common_knowledge", world.history->findMoniker(getGenome()));
+		if ((h == "weather_maker" || h == "pigeon_logic") && !Achievements::earned("common_knowledge")) { // (five who believe the same: the one surest of it has it)
+			for (auto& b : mind->beliefs())
+				if (b.strength >= Believers::HELD)
+					if (auto c = Believers::count(b); c.n >= 5 && c.surest)
+						Achievements::note("common_knowledge", world.history->findMoniker(c.surest->getGenome()));
 		}
 	}
 	mindIntoWater = out.intoWater;

@@ -28,7 +28,28 @@ void Image(Texture texture) {
 	ImGui::Image(texture.as<ImTextureID>(), ImVec2(texture.width, texture.height));
 }
 
+// Whether the pointer is over this window (or a part of it), and not over
+// another in front of it. A drawing that looks for the pointer by its place
+// alone answered through whatever lay over it: late, 2027-01-02, "tooltips
+// register hidden windows behind the active window".
+static bool inFront() {
+	const ImGuiWindow* w = ImGui::GetCurrentWindowRead();
+	if (!w || w->IsFallbackWindow || (w->Flags & ImGuiWindowFlags_NoMouseInputs))
+		return true; // (said of the world, or by something the pointer goes through)
+	return ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows | ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
+}
+
+ImVec2 PointerHere() {
+	return inFront() ? ImGui::GetIO().MousePos : ImVec2(-1e6f, -1e6f);
+}
+
+bool PointerIn(ImVec2 a, ImVec2 b) {
+	return inFront() && ImGui::IsMouseHoveringRect(a, b);
+}
+
 void SetTooltip(const char* fmt, ...) {
+	if (!inFront())
+		return;
 	char buf[4096];
 	va_list args;
 	va_start(args, fmt);

@@ -25,6 +25,7 @@
 #include "World.h"
 #include "common/backend/Backend.h"
 #include "common/creaturesImage.h"
+#include "creatures/Believers.h"
 #include "creatures/CoatEffects.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/CreatureSpeech.h"
@@ -447,7 +448,7 @@ void FeelingsPage(const MindView& v) {
 	ImGui::SetWindowFontScale(1.0f);
 	ImVec2 cs = ImGui::CalcTextSize("content");
 	dl->AddText(ImVec2(c.x - cs.x / 2, c.y + 4), DIM, "content");
-	ImVec2 m = ImGui::GetIO().MousePos;
+	ImVec2 m = ImGuiUtils::PointerHere();
 	float dx = m.x - c.x, dy = m.y - c.y, dist = std::sqrt(dx * dx + dy * dy);
 	if (dist <= r0)
 		ImGuiUtils::SetTooltip("How content they are: how far their needs, as they push the creature, are from all at their worst.\n\n"
@@ -874,24 +875,26 @@ void ChoosingPage(const MindView& v) {
 
 // what it believes brings things about (HomeostatMind, "Superstitions"), and how many others do
 void BeliefsPart(const MindView& v, const Agent* self) {
-	std::vector<const MindView::Belief*> held;
+	std::vector<std::pair<const MindView::Belief*, int>> held; // and how many others hold it
 	for (auto& b : v.beliefs)
-		if (b.strength >= 0.15f && held.size() < 3)
-			held.push_back(&b);
+		if (b.strength >= 0.15f)
+			held.push_back({&b, 0});
 	if (held.empty())
 		return;
 	if (!KitSection("Superstitions"))
 		return;
-	for (auto* b : held) {
-		int others = 0;
-		for (Agent* a : world.creaturesNow()) {
-			auto* ca = a && a != self && !a->isDying() ? dynamic_cast<CreatureAgent*>(a) : nullptr;
-			auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
-			if (!oc || !oc->isAlive() || !oc->getMind())
-				continue;
-			for (auto& o : oc->getMind()->beliefs())
-				others += o.happening == b->happening && o.comes == b->comes && o.category == b->category && o.decision == b->decision && o.strength >= 0.25f;
-		}
+	// (three of them, its strongest; but one that it shares is not left out:
+	// late, 2027-01-02)
+	if (held.size() > 3) {
+		for (auto& h : held)
+			h.second = Believers::count(*h.first, self).n;
+		auto shared = std::max_element(held.begin() + 2, held.end(), [](auto& a, auto& b) { return a.second < b.second; });
+		if (shared->second > 0)
+			std::swap(held[2], *shared);
+		held.resize(3);
+	}
+	for (auto& [b, others] : held) {
+		others = Believers::count(*b, self).n;
 		static const char* const does[][2] = {{"stop the rain", "make it rain"}, {"end a storm", "bring a storm"}, {"end a heatwave", "bring a heatwave"}, {"stop the snow", "make it snow"},
 			{"bring the morning", "bring the night"}, {"make the hand go away", "make the hand come"}, {"", "make food turn up"}, {"", "bring a friend"}, {"make an enemy leave", ""},
 			{"get well", ""}, {"stop hurting", ""}, {"feel less afraid", ""}, {"feel less lonely", ""}};
@@ -1027,7 +1030,7 @@ void LearnedPage(const MindView& v) {
 				Cues::brokenRing(dl, cc, r + 3.0f, worse(), 2.0f);
 			else if (touched)
 				dl->AddCircle(cc, r + 3.0f, slapped ? worse() : better(), 24, 2.0f);
-			if (ImGui::IsMouseHoveringRect(a, b)) {
+			if (ImGuiUtils::PointerIn(a, b)) {
 				std::string tip = fmt::format("{} {}: done {} time{}\n", verb(l->decision), label, l->count, l->count == 1 ? "" : "s");
 				if (l->slaps)
 					tip += fmt::format("  you slapped them for it {} time{}\n", l->slaps, l->slaps == 1 ? "" : "s");
@@ -1103,7 +1106,7 @@ void MapPage(const MindView& v) {
 	}
 	for (auto& r : v.rides)
 		dl->AddLine(at(r.x, r.fromY), at(r.x, r.toY), IM_COL32(255, 200, 90, 255), 2.0f);
-	ImVec2 mouse = ImGui::GetIO().MousePos;
+	ImVec2 mouse = ImGuiUtils::PointerHere();
 	std::string tip;
 	for (auto& f : v.food) {
 		ImVec2 c = at(f.x, f.y);
@@ -1150,7 +1153,7 @@ void MapPage(const MindView& v) {
 		tip.clear();
 	if (!tip.empty())
 		ImGuiUtils::SetTooltip("%s", tip.c_str());
-	if (ImGui::IsMouseHoveringRect(here - ImVec2(8, 10), here + ImVec2(8, 5)))
+	if (ImGuiUtils::PointerIn(here - ImVec2(8, 10), here + ImVec2(8, 5)))
 		ImGuiUtils::SetTooltip("Where they are now");
 	kept.End();
 	// key, each mark drawn as it is on the map
@@ -1388,7 +1391,7 @@ void MoodPage(const MindView& v) {
 			}
 		}
 	}
-	ImVec2 mouse = ImGui::GetIO().MousePos;
+	ImVec2 mouse = ImGuiUtils::PointerHere();
 	if (mouse.x >= o.x && mouse.x <= o.x + W && mouse.y >= o.y && mouse.y <= o.y + H + 16) {
 		const MindView::Moment* best = &v.mood.front();
 		for (auto& mm : v.mood)
