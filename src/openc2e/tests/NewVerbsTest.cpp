@@ -17,6 +17,8 @@ TEST(NewVerbs, FillTheBlanksOnly) {
 	w[NewVerbs::SWIM] = "  ";
 	NewVerbs::fill(w, "a language it has no words for");
 	EXPECT_EQ(w[NewVerbs::SWIM], "swim");
+	ASSERT_GT(w.size(), (size_t)NewVerbs::DANCE); // (a place of its own after the list's last)
+	EXPECT_EQ(w[NewVerbs::DANCE], "tanz");
 }
 
 TEST(NewVerbs, AShortListIsLeftAlone) {

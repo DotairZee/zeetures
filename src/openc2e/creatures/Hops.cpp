@@ -76,6 +76,11 @@ float ceilingAt(const Room& r, float x) {
 
 // how far above where it is it is drawn now
 float SkeletalCreature::hopLift() const {
+	if (dance.leap > 0 && dance.air > 0) { // (a leap in a dance: Dancing.h)
+		const float t = ((float)(world.tickcount - dance.leapAt) - 1.0f + (smoothMovement() ? drawnTickFraction() : 1.0f)) / (float)dance.air;
+		if (t > 0 && t < 1)
+			return 4 * dance.leap * t * (1 - t);
+	}
 	if (hop.liftFrom == 0 && hop.liftTo == 0)
 		return 0;
 	// (a change in tick n is drawn over tick n + 1, as a pose's is: glideShare)

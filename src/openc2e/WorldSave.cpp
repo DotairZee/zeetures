@@ -45,6 +45,7 @@
 #include "creatures/Inbreeding.h"
 #include "creatures/Nature.h"
 #include "creatures/Quirks.h"
+#include "creatures/Dancing.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Dreams.h"
 #include "creatures/Exposure.h"
@@ -1072,6 +1073,7 @@ static bool takeSnapshot(const fs::path& worlddir, Snapshot& snapshot, std::stri
 	Inbreeding::save(out); // (the vigour genes, and those born dying: Inbreeding.h)
 	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
 	Quirks::save(out); // (quirks: Quirks.h)
+	Dancing::save(out); // (the dances each knows)
 	CoatEffects::save(out);
 	Nature::save(out); // (temperament's, the mind's, and the kinds' ways: Nature.h)
 	Collective::save(out); // (who has lost the link; blows they know)
@@ -2085,6 +2087,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Inbreeding::readLine(key, l);
 		} else if (key.rfind("coat-", 0) == 0) {
 			CoatEffects::readLine(key, l);
+		} else if (key == "dance") {
+			Dancing::readLine(key, l);
 		} else if (key.rfind("quirk", 0) == 0) {
 			Quirks::readLine(key, l);
 		} else if (key.rfind("nature", 0) == 0) {
@@ -2570,6 +2574,7 @@ static void writeOwnGenes(std::ostream& out, const std::string& mon, const std::
 	CoatEffects::save(all);
 	Flight::save(all);
 	Hopping::save(all);
+	Dancing::save(all); // (no gene, but it goes along)
 	for (std::string line; std::getline(all, line);) {
 		std::istringstream l(line);
 		std::string key, who;
@@ -2670,7 +2675,7 @@ Agent* objectFromRecord(const std::string& record) {
 						world.history->splicedGenomes[a] = {b, c};
 					else if (key == "metamorph-genome" && world.history->hasMoniker(b))
 						world.history->metamorphGenomes[a] = b;
-				} else if (!Heredity::readLine(key, l) && !Inbreeding::readLine(key, l) && !Nature::readLine(key, l) && !Quirks::readLine(key, l) && !CoatEffects::readLine(key, l) && !Flight::readLine(key, l))
+				} else if (!Heredity::readLine(key, l) && !Inbreeding::readLine(key, l) && !Nature::readLine(key, l) && !Quirks::readLine(key, l) && !CoatEffects::readLine(key, l) && !Flight::readLine(key, l) && !Dancing::readLine(key, l))
 					Hopping::readLine(key, l);
 			}
 			Heredity::importing(false);
@@ -2687,7 +2692,7 @@ static void readOwnGenes(const std::vector<std::string>& lines, const std::strin
 		l >> key >> who;
 		// (it may have another moniker in this world)
 		std::istringstream as(key == "heredity-loci" || who != was ? line.substr(std::min(line.size(), key.size() + 1)) : mon + " " + restOfLine(l));
-		if (!Heredity::readLine(key, as) && !Inbreeding::readLine(key, as) && !Nature::readLine(key, as) && !Quirks::readLine(key, as) && !CoatEffects::readLine(key, as) && !Flight::readLine(key, as))
+		if (!Heredity::readLine(key, as) && !Inbreeding::readLine(key, as) && !Nature::readLine(key, as) && !Quirks::readLine(key, as) && !CoatEffects::readLine(key, as) && !Flight::readLine(key, as) && !Dancing::readLine(key, as))
 			Hopping::readLine(key, as);
 	}
 	Heredity::importing(false);

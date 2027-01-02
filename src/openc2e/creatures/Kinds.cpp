@@ -800,7 +800,7 @@ std::vector<std::string> traits(oldCreature* c) {
 		t.push_back("Never tires, and is angry at norns; won over by long kindness, they may defend their friends.");
 	// and its ways, each as strong as its own gene (Nature.h)
 	for (int w = 0; w < Nature::WAYS; w++)
-		if (const float v = Nature::way(c, w); v >= 0.25f && !((w == Nature::COMPANY_SENSE || w == Nature::SIGN_SENSE || w == Nature::OPEN_KINDS) && v >= 0.7f && v <= 1.3f)) // (every creature has those)
+		if (const float v = Nature::way(c, w); v >= 0.25f && !((w == Nature::COMPANY_SENSE || w == Nature::SIGN_SENSE || w == Nature::OPEN_KINDS || w == Nature::DANCE_LOVE) && v >= 0.7f && v <= 1.3f)) // (every creature has those)
 			t.push_back(std::string(Nature::waySays(w)) + (v < 0.7f ? " (Only a little: a weak gene for it.)" : v > 1.3f ? " (More than most: a strong gene for it.)" : ""));
 	if (g == 1 && isC1(c))
 		return t;

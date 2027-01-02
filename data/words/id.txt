@@ -82,3 +82,4 @@
 79 benar-benar
 80 amat
 81 teramat
+82 menari

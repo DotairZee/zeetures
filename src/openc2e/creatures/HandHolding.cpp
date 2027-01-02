@@ -15,6 +15,7 @@
 #include "AgentHelpers.h"
 #include "CreatureMind.h"
 #include "CreatureSpeech.h" // readPlayerSetting
+#include "Dancing.h"
 #include "Engine.h"
 #include "Experiments.h"
 #include "HandSwing.h"
@@ -571,7 +572,7 @@ void scan() {
 		auto it = s_restUntil.find(a->getUNID());
 		return it == s_restUntil.end() || world.tickcount >= it->second;
 	};
-	auto free = [&](Agent* a) { return able(a) && !a->falling && !a->carrying && !holdOf(a, true, true) && !pairOf(a) && rested(a) && !TestCreatures::is(a); };
+	auto free = [&](Agent* a) { return able(a) && !a->falling && !a->carrying && !holdOf(a, true, true) && !pairOf(a) && rested(a) && !TestCreatures::is(a) && !Dancing::isDancing(a); };
 	for (Agent* l : all) {
 		if (!l || !goingSomewhere(l) || !free(l))
 			continue;

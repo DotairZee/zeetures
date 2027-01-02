@@ -18,7 +18,7 @@
 // English words typed by the hand.
 namespace WordLists {
 
-constexpr size_t SLOTS = 82;
+constexpr size_t SLOTS = 83;
 
 struct Preset {
 	std::string id; // "game:de", "nornish", "draft:ja", "world:NAME"

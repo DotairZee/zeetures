@@ -19,6 +19,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/CoatEffects.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/Dancing.h"
 #include "creatures/Reasons.h"
 #include "creatures/Relationships.h"
 #include "creatures/Temperament.h"
@@ -102,6 +103,7 @@ Upset upset(int sleepy, const Temperament& t) {
 }
 
 void made(Agent* from, Agent* by, const std::string& sound, bool loop) {
+	Dancing::heard(from, by, sound); // (creatures may dance to it)
 	if (off() || !from || !world.hand())
 		return;
 	// (set going by another object, or by its own timer: nobody's doing. A
@@ -110,9 +112,13 @@ void made(Agent* from, Agent* by, const std::string& sound, bool loop) {
 	Agent* hand = (Agent*)world.hand();
 	if (!by || by->isDying() || (by != hand && !dynamic_cast<CreatureAgent*>(by)))
 		return;
-	const float loud = loudness(sound) * (loop ? 1.5f : 1.0f);
-	if (loud <= 0)
+	stir(from, by, loudness(sound) * (loop ? 1.5f : 1.0f), sound.c_str());
+}
+
+void stir(Agent* from, Agent* by, float loud, const char* what) {
+	if (off() || !from || loud <= 0)
 		return;
+	Agent* hand = (Agent*)world.hand();
 	const float fx = from->x + from->getWidth() / 2.0f, fy = from->y + from->getHeight() / 2.0f;
 	const float width = world.map && world.map->getFallbackMetaroom() && world.map->getFallbackMetaroom()->wraparound() ? (float)world.map->getFallbackMetaroom()->width() : 0.0f;
 	const unsigned int now = world.tickcount;
@@ -133,7 +139,7 @@ void made(Agent* from, Agent* by, const std::string& sound, bool loop) {
 		const int sleepy = (int)c->getChemical(SLEEPINESS);
 		const float need = wakesAt(sleepy, c->temperament);
 		if (watching())
-			fmt::print("* NOISE {} by {} near sleeper {}: stirred {:.2f} of {:.2f} (Sleepiness {})\n", sound, by == hand ? std::string("the hand") : std::to_string(by->getUNID()), a->getUNID(), s.level, need, sleepy);
+			fmt::print("* NOISE {} by {} near sleeper {}: stirred {:.2f} of {:.2f} (Sleepiness {})\n", what, by == hand ? std::string("the hand") : std::to_string(by->getUNID()), a->getUNID(), s.level, need, sleepy);
 		if (s.level < need)
 			continue;
 		s_stir.erase(a->getUNID());

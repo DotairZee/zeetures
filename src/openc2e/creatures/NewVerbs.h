@@ -18,6 +18,10 @@ constexpr int FLY = 14, SWIM = 15;
 // "message": the game left it blank in Spanish, German, and Italian (late,
 // 2027-01-01)
 constexpr int MESSAGE = 46;
+// "Dance" (owner, 2027-01-01) has a place of its own after the list's last:
+// said to them, and by them as they dance (Dancing.h). The verb computer does
+// not teach it.
+constexpr int DANCE = 82;
 constexpr int LAST_VERB = 15; // (the word list's verbs are 0 to 15)
 
 // "Creatures can swim" (Preferences > World; "swimming" in settings.txt, on
@@ -27,10 +31,10 @@ constexpr int LAST_VERB = 15; // (the word list's verbs are 0 to 15)
 bool swimming();
 void setSwimming(bool on);
 
-// whether a word of the list is in use now (true for all but these two)
+// whether a word of the list is in use now (true for all but these three)
 bool inUse(int word);
 
-// the two words filled into a list in that language ("en", "de" ...), where
+// the three words filled into a list in that language ("en", "de" ...), where
 // it has none; an unknown language's are English (and "message" in
 // the languages that lack it)
 void fill(std::vector<std::string>& words, const std::string& language);

@@ -19,6 +19,7 @@
 #include "creatures/Nursing.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
+#include "creatures/Dancing.h"
 #include "creatures/Disease.h"
 #include "creatures/Lightning.h"
 #include "creatures/Assimilation.h"
@@ -864,6 +865,9 @@ void DrawHealthKit() {
 				ImGui::EndTooltip();
 			}
 		}
+		if (oc && world.history)
+			if (const std::string dance = Dancing::about(world.history->findMoniker(oc->getGenome())); !dance.empty())
+				ImGui::TextDisabled("%s", dance.c_str());
 	}
 	if (ImGui::BeginTabBar("pages")) {
 		if (KitTab("Fitness")) {

@@ -17,6 +17,7 @@
  */
 
 #include "CreatureSpeech.h"
+#include "Dancing.h"
 #include "NewVerbs.h"
 #include "SkeletalCreature.h"
 #include "HandWave.h"
@@ -1422,7 +1423,10 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 			focus = creature->carrying.get(); // (dropping: what it holds)
 		int verb;
 		auto* body = dynamic_cast<SkeletalCreature*>(creature);
-		if (body && body->flying() && isWord(NewVerbs::FLY)) {
+		if (Dancing::isDancing(creature) && isWord(NewVerbs::DANCE)) {
+			verb = NewVerbs::DANCE;
+			focus = nullptr;
+		} else if (body && body->flying() && isWord(NewVerbs::FLY)) {
 			verb = NewVerbs::FLY;
 			focus = nullptr;
 		} else if (body && body->swimming() && isWord(NewVerbs::SWIM)) {
@@ -1926,7 +1930,7 @@ void answerHand(const std::string& text) {
 		int praise = 0; // "yes" or "no", the last said (a word it knows)
 		int question = 0; // "what" or "why", the last asked
 		std::vector<int> knownWords; // (those it understood)
-		bool look = false;
+		bool look = false, dance = false;
 		int understood = s.noun >= 0 ? 1 : 0; // words it took in (a name of its own, or one being taught, counts)
 		for (auto& [at, w] : said) {
 			// (understood before it can be said)
@@ -1936,6 +1940,8 @@ void answerHand(const std::string& text) {
 			knownWords.push_back(w);
 			if (w == W_LOOK)
 				look = true;
+			else if (w == NewVerbs::DANCE)
+				dance = true;
 			else if (w == W_WHAT || w == W_WHY)
 				question = w == W_WHAT ? 1 : 2; // (a question: "why" is among C2's verbs, but no order)
 			else if (w <= NewVerbs::LAST_VERB)
@@ -1991,6 +1997,15 @@ void answerHand(const std::string& text) {
 			if (watching())
 				fmt::print("* HEARS \"{}\": {} {} {}\n", praise > 0 ? "yes" : "no", (int)l.a->family, (int)l.a->genus, l.a->getUNID());
 		}
+		// asked to dance ("no dance": to stop); told to do something else, it stops
+		bool unwilling = false;
+		if (dance && question == 0) {
+			if (praise < 0)
+				Dancing::stop(l.a, "told not to");
+			else
+				unwilling = !Dancing::asked(l.a, l.c);
+		} else if (s.verb >= 0 && question == 0 && Dancing::isDancing(l.a))
+			Dancing::stop(l.a, "told to do something");
 		s.named = l.named || l.waved;
 		s.tick = world.tickcount;
 		// "then ..." soon after it spoke of a need: an answer to it, which
@@ -2103,7 +2118,7 @@ void answerHand(const std::string& text) {
 			// so a puzzled creature is told from an unwilling one)
 			if (understood <= 0 && !said.empty() && l.c->replyQuestion == 0 && naming.empty())
 				l.c->replyQuestion = 4;
-			l.c->replyWord = said.empty() ? -1 : said.back().second;
+			l.c->replyWord = unwilling ? (int)W_NO : said.empty() ? -1 : said.back().second;
 			// (a name it is being taught, or one of its own, over the rest)
 			l.c->replyName = naming;
 			if (naming.empty())

@@ -38,6 +38,8 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/DanceSteps.h"
+#include "creatures/Dancing.h"
 #include "creatures/Disease.h"
 #include "creatures/HandHolding.h"
 #include "creatures/Lightning.h"
@@ -1039,8 +1041,8 @@ void goOn(Here& h, int q, Held& e) {
 		e.arrived = h.now;
 	if (h.now - e.arrived > stays(q))
 		return done(h, q, e, true);
-	if (q == DANCER && !h.p.falling && !h.p.carried && !h.p.riding && !h.p.swimming && !h.p.flying && !h.c->isAsleep())
-		Lightning::danceStep(h.a, h.now / 5);
+	if (q == DANCER && Dancing::on() && !Dancing::isDancing(h.a) && h.now == e.arrived)
+		Dancing::make(h.a, rand_bool() ? DanceSteps::TWIRL : DanceSteps::HIGH_KICKS, nullptr, stays(q));
 	wish(h, q, QuirkWish::STAY, q == DANCER || q == DAYDREAMER ? WANT_FEAR : WANT_PLACE, nullptr, WATCH, e.x, e.y);
 }
 
@@ -1531,6 +1533,9 @@ void acted(oldCreature* c, int decision, Agent* it) {
 	}
 	if (decision == EAT) {
 		l.eaten[classOf(it)]++;
+		// (a good meal when it was very hungry: something to dance about)
+		if (drive(HUNGER) > 0.75f)
+			Dancing::goodNews(c, 0.5f, "food at last");
 		if (drive(HUNGER) < 0.35f && std::max({drive(LONELY), drive(BORED), drive(FEAR)}) > 0.5f)
 			lived(c, COMFORT_EATER, 0.2f);
 		if (it->category == 25 || it->category == 23)
@@ -1538,6 +1543,13 @@ void acted(oldCreature* c, int decision, Agent* it) {
 	}
 	if ((tags & (CRITTER | BUG)) && (uses || decision == COME) && std::max(drive(LONELY), drive(BORED)) > 0.3f)
 		lived(c, PET_KEEPER, 0.16f, classOf(it));
+}
+
+bool isInstrument(Agent* a) {
+	return a && (tagsOf(a) & INSTRUMENT);
+}
+bool isMachine(Agent* a) {
+	return a && (tagsOf(a) & MACHINE);
 }
 
 void luck(oldCreature* c, int decision, int category, float reward, bool surprise) {

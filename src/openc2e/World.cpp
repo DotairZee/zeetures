@@ -40,6 +40,7 @@
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
 #include "creatures/HandHolding.h"
+#include "creatures/Dancing.h"
 #include "creatures/Hopping.h"
 #include "creatures/Nursing.h"
 #include "creatures/Hive.h"
@@ -517,6 +518,7 @@ void World::tick() {
 	haloOverHead();
 
 	HandHolding::tick(); // (creatures hand in hand: in the same tick as the steps they took, so both are drawn moving together)
+	Dancing::tick();
 
 	tickcount++;
 	worldtickcount++;

@@ -2937,7 +2937,7 @@ void SkeletalCreature::tick() {
 			direction = 3; // west
 	}
 
-	if (!water.on && !air.on)
+	if (!water.on && !air.on && !dance.on)
 		lookAtHand();
 	if (suckling && !water.on && !air.on)
 		suckleTick();
@@ -3870,6 +3870,47 @@ void SkeletalCreature::stepWith(unsigned int gait, int step, float every, float 
 	snapDownFoot();
 	glideSettle();
 	watchWalk("with");
+}
+
+// ---- dancing (Dancing.h) ----
+
+void SkeletalCreature::setDancing(bool on) {
+	if (on == dance.on)
+		return;
+	dance = Dance();
+	dance.on = on;
+	if (on) {
+		ledInHand(posedirection != 1);
+		return;
+	}
+	setArm(false);
+	setLed(false);
+}
+
+float SkeletalCreature::feetMiddle() {
+	return x + (attachmentX(11, 1) + attachmentX(12, 1)) / 2.0f;
+}
+
+void SkeletalCreature::danceTo(const std::string& to, float over, float at) {
+	if (!dance.on || engine.version != 2 || !creature || eyesclosed || falling || carriedby || invehicle || water.on || air.on || swim.on || hop.on)
+		return;
+	nextStepIn = std::clamp(over, 1.0f, 8.0f);
+	dance.stepping = true;
+	setPose(to);
+	dance.stepping = false;
+	nextStepIn = 0;
+	// (its weight over the one spot, whichever foot it is on; a wall still
+	// stops it: snapDownFoot)
+	if (const float dx = at - feetMiddle(); std::fabs(dx) < 40.0f)
+		moveTo(x + dx, y);
+	snapDownFoot();
+	glideSettle();
+}
+
+void SkeletalCreature::leap(float height, int ticks) {
+	dance.leap = height;
+	dance.leapAt = world.tickcount;
+	dance.air = ticks;
 }
 
 unsigned int SkeletalCreature::walkGait() const {

@@ -358,3 +358,46 @@ zeetures-world-lock 1
 unborn spliced-genome {1} {2} {3}
 unborn metamorph-genome {1} {2}
 BAG THING
+told to
+the director's
+told not to
+told to do something
+flying, swimming, or hopping
+held still
+a slow dance
+drawn to each other
+joins the line
+a stomp
+a dance
+it has had enough
+danced enough
+moved away
+no partner
+too shy to dance
+nothing else to do
+it likes to
+another dance
+made to
+asked to
+a child hatched
+food at last
+its mate is back
+a friend is back
+the hand's music
+others are
+resting {1} ticks
+no room
+dancing {1} ({2}) for {3#} s, hands held
+dancing {1} ({2}) for {3#} s, hands not held
+dancing {1} ({2}) for {3#} s
+{1}: love {2#} fit {3#} wish {4#} (music {5#} by the hand, others {6#}, news {7#}, rain {8}, courting {9}) favourite {10} knows
+{1}: love {2#} fit {3#} wish {4#} (music {5#}, others {6#}, news {7#}, rain {8}, courting {9}) favourite {10} knows
+the bop
+the high kicks
+the twirl
+the jump for joy
+the slow dance
+the conga
+the stomp
+the clockwork
+the rain dance

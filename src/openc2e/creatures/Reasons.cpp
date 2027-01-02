@@ -21,6 +21,7 @@
 #include "creatures/CreatureMind.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Language.h"
+#include "creatures/NewVerbs.h"
 #include "creatures/Relationships.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
@@ -170,6 +171,8 @@ Answer why(Agent* body, oldCreature* c, int need) {
 		if (noun >= 0) {
 			if (k.verb == W_HIT)
 				says(noun, {noun, W_HIT, W_ME}, t);
+			else if (k.verb == NewVerbs::DANCE && (size_t)NewVerbs::DANCE < engine.wordlist.size())
+				says(noun, {noun, NewVerbs::DANCE}, t); // ("grendel dance")
 			else
 				says(noun, {noun}, t);
 			return r;

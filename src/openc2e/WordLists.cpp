@@ -43,12 +43,13 @@ std::vector<std::string> fitted(std::vector<std::string> w) {
 	return w;
 }
 
-// a list from before "fly", "swim", and the languages' missing "message"
+// a list from before "fly", "swim", "dance", and the languages' missing "message"
 // were filled in (NewVerbs.h): in its own
 // language, if it is one of the presets as it stands
 void fillNewVerbs(std::vector<std::string>& w) {
+	w.resize(std::max(w.size(), SLOTS));
 	auto blank = [&](int k) { return w.size() > (size_t)k && w[k].find_first_not_of(' ') == std::string::npos; };
-	if (!blank(NewVerbs::FLY) && !blank(NewVerbs::SWIM) && !blank(NewVerbs::MESSAGE))
+	if (!blank(NewVerbs::FLY) && !blank(NewVerbs::SWIM) && !blank(NewVerbs::MESSAGE) && !blank(NewVerbs::DANCE))
 		return;
 	const auto def = defaultWords();
 	auto alike = [&](const std::vector<std::string>& o) {
@@ -64,7 +65,7 @@ void fillNewVerbs(std::vector<std::string>& w) {
 				from = &p.words;
 				break;
 			}
-	for (int k : {NewVerbs::FLY, NewVerbs::SWIM, NewVerbs::MESSAGE})
+	for (int k : {NewVerbs::FLY, NewVerbs::SWIM, NewVerbs::MESSAGE, NewVerbs::DANCE})
 		if (blank(k) && from->size() > (size_t)k)
 			w[k] = (*from)[k];
 }
@@ -339,7 +340,7 @@ bool writeFile(const fs::path& file, const std::vector<std::string>& words, cons
 	if (!out)
 		return false;
 	out << "* " << title << "\n";
-	out << "* Each line: a slot of the game's word list (0-81) and its word. Changed in Preferences > Words.\n";
+	out << "* Each line: a slot of the game's word list (0-82) and its word. Changed in Preferences > Words.\n";
 	auto& en = english();
 	for (size_t i = 0; i < words.size(); i++) {
 		out << i;

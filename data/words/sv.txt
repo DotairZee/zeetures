@@ -82,3 +82,4 @@
 79 allvarligt
 80 intensivt
 81 extremt
+82 dansa

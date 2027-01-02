@@ -29,6 +29,7 @@
 #include "creatures/Flight.h"
 #include "creatures/HeadSigns.h"
 #include "creatures/HandHolding.h"
+#include "creatures/Dancing.h"
 #include "creatures/Hopping.h"
 #include "creatures/NewVerbs.h"
 #include "PathResolver.h"
@@ -3104,6 +3105,14 @@ static void DrawPreferences() {
 					HandHolding::setCreaturesDo(hold);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.");
+			}
+			// (Dancing.h; owner, 2027-01-01)
+			{
+				bool dance = Dancing::on();
+				if (ImGui::Checkbox("Creatures dance", &dance))
+					Dancing::setOn(dance);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say \"dance\".\nFor this world. See Help > Dancing.");
 			}
 			// (Quirks.h; 2026-12-30: on by default)
 			{

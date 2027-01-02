@@ -177,6 +177,5 @@ float timeScale(const std::string& moniker);
 void save(std::ostream& out);
 bool readLine(const std::string& key, std::istringstream& line);
 
-void danceStep(Agent* a, unsigned int step); // one step of the jig (a dancer's too: Quirks.h)
 
 } // namespace Lightning

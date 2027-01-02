@@ -17,6 +17,7 @@
  *
  */
 
+#include "creatures/Dancing.h"
 #include "creatures/BreedTraits.h"
 #include "Engine.h"
 #include "common/devenv.h"
@@ -1431,7 +1432,8 @@ void c_NEW_CREA_c1(caosVM* vm) {
 	Nature::settle(c, world.history->findMoniker(genome)); // (after all that sets what a founder is)
 	// a mother whose genome uses Oxytocin gets it now (Nursing.h)
 	if (!world.history->quiet)
-		Nursing::hatched(AgentRef(a).lock(), world.history->findMoniker(genome)); // (its own name, not its genome's)
+		Nursing::hatched(AgentRef(a).lock(), world.history->findMoniker(genome)), // (its own name, not its genome's)
+			Dancing::hatched(world.history->findMoniker(genome));
 
 	vm->setTarg(a);
 }

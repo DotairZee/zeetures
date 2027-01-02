@@ -82,3 +82,4 @@
 79 cidden
 80 fena
 81 aşırı
+82 dans

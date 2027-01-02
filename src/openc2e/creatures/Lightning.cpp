@@ -26,6 +26,8 @@
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/DanceSteps.h"
+#include "creatures/Dancing.h"
 #include "creatures/Disease.h"
 #include "creatures/Exposure.h"
 #include "creatures/Achievements.h"
@@ -787,15 +789,6 @@ void strikeAround(Agent* bolt) {
 
 } // namespace
 
-// a short jig: arms up and a kick each way, turning about
-void danceStep(Agent* a, unsigned int step) {
-	auto* sc = dynamic_cast<SkeletalCreature*>(a);
-	if (!sc)
-		return;
-	static const char* frames[4] = {"211111211" "3300XX", "211211111" "0033XX", "311111211" "3300XX", "311211111" "0033XX"};
-	sc->setPose(frames[step % 4]);
-}
-
 DriveCosts::DriveCosts() {
 	up.fill(1.0f);
 	down.fill(1.0f);
@@ -1292,9 +1285,9 @@ void tick() {
 				s_photoWanted.push_back(AgentRef(a));
 			}
 		}
-		// the jig, every few ticks
-		if (on(s, DANCE) && now % 5 == 0)
-			danceStep(a.get(), now / 5);
+		// the jig (Dancing.h)
+		if (on(s, DANCE) && !Dancing::isDancing(a.get()) && now % 5 == 0)
+			Dancing::make(a.get(), DanceSteps::HIGH_KICKS, nullptr, 48);
 		if (!every10)
 			continue;
 		if (now % 50 == 0)

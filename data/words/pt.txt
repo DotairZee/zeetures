@@ -82,3 +82,4 @@
 79 seriamente
 80 intensamente
 81 extremamente
+82 dança

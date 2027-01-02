@@ -9,6 +9,7 @@
 
 #include "Blackboard.h"
 #include "CreatureSpeech.h"
+#include "Dancing.h"
 #include "Engine.h"
 #include "Flight.h"
 #include "World.h"
@@ -42,7 +43,7 @@ void setSwimming(bool on) {
 }
 
 bool inUse(int word) {
-	return word == FLY ? Flight::on() : word == SWIM ? swimming() : true;
+	return word == FLY ? Flight::on() : word == SWIM ? swimming() : word == DANCE ? Dancing::on() : true;
 }
 
 void fill(std::vector<std::string>& words, const std::string& language) {
@@ -56,6 +57,14 @@ void fill(std::vector<std::string>& words, const std::string& language) {
 		words[FLY] = w.first;
 	if (blank(words[SWIM]))
 		words[SWIM] = w.second;
+	static const std::map<std::string, const char*> dance = {{"en", "dance"}, {"de", "tanz"}, {"fr", "danse"}, {"it", "balla"}, {"nl", "dans"}, {"es", "baila"}};
+	if (words.size() >= 80) { // (a whole list, not a part of one)
+		if (words.size() <= (size_t)DANCE)
+			words.resize((size_t)DANCE + 1);
+		auto d = dance.find(language);
+		if (blank(words[DANCE]))
+			words[DANCE] = d == dance.end() ? "dance" : d->second;
+	}
 	static const std::map<std::string, const char*> message = {{"de", "Nachricht"}, {"it", "messaggio"}, {"es", "mensaje"}};
 	if (auto m = message.find(language); m != message.end() && words.size() > (size_t)MESSAGE && blank(words[MESSAGE]))
 		words[MESSAGE] = m->second;

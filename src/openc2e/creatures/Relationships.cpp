@@ -17,6 +17,7 @@
  */
 
 #include "Relationships.h"
+#include "creatures/Dancing.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Lightning.h"
@@ -557,6 +558,8 @@ void tick() {
 			Bond& b = me.c->bonds[them.moniker];
 			if (near) {
 				b.familiarity += 0.004f * (1.0f - b.familiarity);
+				if ((b.friend_ || b.mate) && b.affinity > 0.3f && b.lastContact && now - b.lastContact > 4500)
+					Dancing::goodNews(me.c, 0.6f, b.mate ? "its mate is back" : "a friend is back");
 				b.lastContact = now;
 				if (lonely) // company eased a need
 					move(b, 0.01f * me.c->temperament.factor(SOCIABILITY, 0.3f));
@@ -636,6 +639,38 @@ void sharedRite(oldCreature* c, const std::string& other) {
 	b.familiarity = std::min(1.0f, b.familiarity + 0.02f);
 	b.lastContact = world.worldtickcount;
 	b.events["sat out a storm my way"]++;
+}
+
+bool dancedTogether(oldCreature* c, const std::string& other, float warmth, bool watched) {
+	if (!c || other.empty() || warmth <= 0)
+		return false;
+	Bond& b = c->bonds[other];
+	if (b.fear > 0.5f)
+		return false;
+	const bool cross = b.affinity < -0.1f;
+	move(b, warmth * (cross ? 2.0f : 1.0f) * c->temperament.factor(SOCIABILITY, 0.3f)); // (making up counts double)
+	b.fear = std::max(0.0f, b.fear - 0.3f * warmth);
+	b.familiarity = std::min(1.0f, b.familiarity + 0.3f * warmth);
+	// (one dance, one event, however many seconds of it)
+	if (!watched && (b.lastDanced == 0 || world.worldtickcount - b.lastDanced > 300))
+		b.events["danced with me"]++;
+	if (!watched)
+		b.lastDanced = std::max(1u, world.worldtickcount);
+	b.lastContact = world.worldtickcount;
+	if (cross && b.affinity >= -0.1f) {
+		b.enemy = false;
+		return true;
+	}
+	return false;
+}
+
+void minded(oldCreature* c, const std::string& other, float harm, const std::string& what) {
+	if (!c || other.empty() || harm <= 0)
+		return;
+	Bond& b = c->bonds[other];
+	move(b, -harm);
+	b.lastContact = world.worldtickcount;
+	b.events[what]++;
 }
 
 void conceived(CreatureAgent* mum, CreatureAgent* dad) {

@@ -82,3 +82,4 @@
 79 vakavasti
 80 kovasti
 81 äärimmäisen
+82 tanssi

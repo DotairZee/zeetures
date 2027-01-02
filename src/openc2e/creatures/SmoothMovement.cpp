@@ -647,7 +647,7 @@ void SkeletalCreature::glideEnd() {
 		glide.start = 1.0f;
 		glide.settled = false;
 		glide.pending = false;
-		glide.evenTo = nextStepIn > 0 && !hop.on ? evenWalk() : 0;
+		glide.evenTo = nextStepIn > 0 && !hop.on && !dance.stepping ? evenWalk() : 0;
 		glide.changed = world.tickcount;
 	} else if (changed) {
 		glide.length = 0;

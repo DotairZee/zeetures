@@ -82,3 +82,4 @@
 79 seriøst
 80 intenst
 81 ekstremt
+82 dans

@@ -193,6 +193,8 @@ bool on(); // Preferences: "Creatures have quirks"
 void setOn(bool on);
 // how strongly it shows, 0-1 (cheap: kept for ten seconds)
 float strength(oldCreature* c, int q);
+bool isInstrument(Agent* a); // (a drum, a guitar ...: Dancing.h)
+bool isMachine(Agent* a);
 inline bool has(oldCreature* c, int q) { return strength(c, q) > 0; }
 struct Shown {
 	int quirk;

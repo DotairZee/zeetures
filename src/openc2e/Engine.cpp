@@ -56,6 +56,8 @@
 #include "creatures/Flight.h"
 #include "creatures/HiveSign.h"
 #include "creatures/HandHolding.h"
+#include "creatures/DanceSteps.h"
+#include "creatures/Dancing.h"
 #include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
 #include "creatures/Nature.h"
@@ -3344,6 +3346,31 @@ static void runDirector() {
 				AgentRef a = creature(who), b = creature(by);
 				fmt::print("* Director lead {} by {}: {}\n", who, by, a && b && HandHolding::takeHand(b.get(), a.get()) ? "taken" : "not taken");
 			}
+		} else if (cmd == "dance") { // "dance WHO bop|kicks|... [with WHO] [for TICKS]", "dance WHO off|like|news", "dance WHO?": printed (Dancing.h)
+			std::string who, how, word, other;
+			unsigned int ticks = 0;
+			l >> who >> how;
+			while (l >> word)
+				if (word == "with")
+					l >> other;
+				else if (word == "for")
+					l >> ticks;
+			const bool ask = !who.empty() && who.back() == '?';
+			if (ask)
+				who.pop_back();
+			AgentRef a = creature(who), b = other.empty() ? AgentRef() : creature(other);
+			auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+			auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+			if (!oc)
+				fmt::print("* Director dance: no creature {}\n", who);
+			else if (ask)
+				fmt::print("* Director dance {}\n", Dancing::describe(a.get()));
+			else if (how == "off")
+				Dancing::stop(a.get(), "told to");
+			else if (how == "news")
+				Dancing::goodNews(oc, 1, "the director's");
+			else
+				fmt::print("* Director dance {} {}: {}\n", who, how, Dancing::make(a.get(), DanceSteps::fromKey(how), b.get(), ticks) ? "dancing" : "cannot");
 		} else if (cmd == "hold") { // a creature picks up the nearest object of a kind, as its "get" does (the object's pickup, from it)
 			std::string who;
 			int f = 0, g = 0, sp = 0;
@@ -5170,6 +5197,7 @@ bool Engine::initialSetup() {
 		Hopping::reset();
 		Nursing::reset();
 		HandHolding::reset();
+		Dancing::reset();
 		Achievements::reset();
 		Hive::reset();
 		Collective::reset();

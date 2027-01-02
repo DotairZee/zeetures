@@ -100,6 +100,7 @@ const WayInfo WAY[WAYS] = {
 	{"company-sense", "Reads the room", {1, 1, 1, 1, 1}, "Learns what goes well with friends near, and what goes badly when outnumbered."},
 	{"sign-sense", "Sees signs", {1, 1, 1, 1, 1}, "Thinks that what they did just before something good happened is what did it."},
 	{"open-kinds", "Open to other kinds", {1, 1, 1, 1, 1}, "Slowly takes to creatures of other kinds that leave them in peace."},
+	{"dance-love", "Likes to dance", {1, 1, 1, 1, 1}, "Likes to dance."},
 };
 
 uint32_t hashOf(const std::string& s) { // (FNV-1a, its bits stirred: the same on every system)
@@ -325,7 +326,7 @@ bool read(std::istringstream& l, Genes& g) {
 	std::array<Pair*, WAYS> w{};
 	for (int i = 0; i < WAYS; i++)
 		w[i] = &g.way[i];
-	g.way[COMPANY_SENSE] = g.way[SIGN_SENSE] = g.way[OPEN_KINDS] = {1.0f, 1.0f}; // (every kind has it: those of older saves too)
+	g.way[COMPANY_SENSE] = g.way[SIGN_SENSE] = g.way[OPEN_KINDS] = g.way[DANCE_LOVE] = {1.0f, 1.0f}; // (every kind has it: those of older saves too)
 	std::array<Pair*, PATCHES> p{};
 	for (int i = 0; i < PATCHES; i++)
 		p[i] = &g.patch[i];

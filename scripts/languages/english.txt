@@ -725,6 +725,28 @@ How Do You Feel?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 Tell Me Why
 Ask a creature why they feel as they do ("why sad?") and they know the reason.
+Shall We Dance?
+A creature dances.
+By Request
+Say "dance" to a creature, and they do.
+Strike Up the Band
+A creature dances to music you play.
+May I Have This Dance?
+Two creatures share a slow dance, hand in hand.
+Form an Orderly Queue
+Five creatures or more in one conga.
+Full Dance Floor
+Five creatures or more dance together.
+Not Afraid of Getting Wet
+A creature does the rain dance.
+Dance It Off
+Two who had fallen out dance together until they no longer mind each other.
+Stomping Ground
+A norn does the grendels' stomp.
+Family Footwork
+A creature picks up the favourite dance of their mother or father.
+Fleet of Foot
+A creature becomes a wonderful dancer, by dancing.
 Wake-Up Call
 Loud music wakes a creature who was fast asleep.
 Sound Advice
@@ -1298,6 +1320,23 @@ nnngh!
 {1}...um... {2}
 then hit {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+hand in hand
+danced when I was cross
+danced with my mate
+danced with somebody else
+a fall
+the rain
+switched off
+Favourite dance: the bop.
+Favourite dance: the high kicks.
+Favourite dance: the twirl.
+Favourite dance: the stomp.
+Favourite dance: the clockwork.
+A wonderful dancer.
+Dances it well.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 a sneezing cold
@@ -1314,7 +1353,6 @@ healing fruit
 rotten fruit
 a thing
 your hand
-a fall
 a walk
 a new place
 {1} (bad; night {2})
@@ -1467,7 +1505,6 @@ long enough
 would not come
 danger ahead
 hurt or afraid
-switched off
 hands joined with its mate (after the kiss), out of reach
 hands joined with its mate (after the kiss)
 hands joined with its mate (kissing), out of reach
@@ -1867,7 +1904,6 @@ is not Frankenstein's creature
 is mortal again, and can have young
 no longer has strange blood
 happens once; nothing to undo
-no living creature
 felt only the jolt
 is alive
 no body
@@ -1968,6 +2004,8 @@ Sees signs
 Thinks that what they did just before something good happened is what did it.
 Open to other kinds
 Slowly takes to creatures of other kinds that leave them in peace.
+Likes to dance
+Likes to dance.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -5204,6 +5242,8 @@ Creatures can swim
 Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
 Creatures hold hands
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
+Creatures dance
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
 Creatures have quirks
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 Coats have gifts and drawbacks

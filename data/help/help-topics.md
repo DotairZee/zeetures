@@ -416,6 +416,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 
 - **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -894,6 +896,46 @@ To stop it, untick "Creatures hold hands" in File > Preferences > World.
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
+
+## Dancing
+
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+
+### What makes them dance
+
+- **Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+- **Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+- **Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+- **Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+- **Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+- **Rain,** if they are out in it.
+- **Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+
+### The dances
+
+- **The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+- **The stomp** is the grendels' own, and **the clockwork** the ettins'.
+- **The jump for joy** is for good news.
+- **The slow dance** is for two who are drawn to each other, hand in hand.
+- **The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+- **The rain dance** is for the rain.
+
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+
+### What dancing does
+
+- **For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+- **For those who dance together:** they grow closer, and a quarrel may be mended.
+- **For those who watch:** they are cheered a little, and drawn to a good dancer.
+- **It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+
+### How much they like to
+
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
 
 ## Growing up and growing old
 

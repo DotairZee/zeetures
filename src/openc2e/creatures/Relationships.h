@@ -60,6 +60,7 @@ struct Bond {
 	float fear = 0; // 0-1
 	unsigned int lastContact = 0; // world tick last together or dealt with
 	unsigned int lastHarm = 0;
+	unsigned int lastDanced = 0; // (not saved)
 	bool friend_ = false, enemy = false; // labels (with a gap, so they do not flicker)
 	bool mate = false; // they conceived together
 	bool coReared = false; // together as children
@@ -98,6 +99,13 @@ void annoyed(oldCreature* c, Agent* who, float harm, float fear);
 // It did the same as `other`, in sight of it, to end a storm (HomeostatMind,
 // "Rites"): it likes it a little better, whatever its kind, unless it fears it.
 void sharedRite(oldCreature* c, const std::string& other);
+
+// They danced, or one watched the other dance (Dancing.h): it likes it a
+// little better, unless it fears it. True if that mended a quarrel: one it
+// had begun to dislike is so no longer.
+bool dancedTogether(oldCreature* c, const std::string& other, float warmth, bool watched = false);
+// It minded what `other` did, a little (an event for its bond: "danced ...").
+void minded(oldCreature* c, const std::string& other, float harm, const std::string& what);
 
 // A pair conceived: each marks the other as its mate.
 void conceived(CreatureAgent* mum, CreatureAgent* dad);

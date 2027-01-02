@@ -11,6 +11,7 @@
 #include "UiFont.h"
 #include "UiLanguage.h"
 #include "WordLists.h"
+#include "creatures/NewVerbs.h"
 
 #include <algorithm>
 #include <fmt/format.h>
@@ -201,6 +202,8 @@ void DrawWordEditor() {
 			ImGui::TextDisabled("%s", g.name);
 			for (size_t s = g.from; s <= g.to; s++)
 				row(s);
+			if (!g.from)
+				row(NewVerbs::DANCE);
 		}
 		ImGui::EndTable();
 	}

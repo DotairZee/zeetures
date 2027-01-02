@@ -43,6 +43,7 @@
 #include "creatures/FlightWeather.h"
 #include "creatures/HiveQueen.h"
 #include "creatures/HandHolding.h"
+#include "creatures/Dancing.h"
 #include "creatures/NewVerbs.h"
 #include "creatures/Lightning.h"
 #include "creatures/LookAhead.h"
@@ -2135,7 +2136,7 @@ MindPerception oldCreature::buildPerception() {
 		p.walledDir = sc->wallBumpDir();
 		p.scriptMoved = sc->scriptMoveTick() > 0 && world.tickcount <= sc->scriptMoveTick() + 5;
 	}
-	p.carried = (bool)parentagent->carriedby || HandHolding::isLed(parentagent); // (or led by the hand: it goes where it is taken)
+	p.carried = (bool)parentagent->carriedby || HandHolding::isLed(parentagent) || Dancing::isDancing(parentagent); // (or led by the hand: it goes where it is taken; or dancing)
 	if (parentagent->carrying)
 		p.carryingCategory = parentagent->carrying->category;
 	if (world.map)
@@ -3335,7 +3336,7 @@ void oldCreature::tickMind() {
 	if (!out.thought.empty())
 		Thoughts::think(parentagent, out.thought, out.thoughtKey);
 
-	if (out.expression >= 0 && out.expression < 6) {
+	if (out.expression >= 0 && out.expression < 6 && !Dancing::isDancing(parentagent)) {
 		if (SkeletalCreature* sc = dynamic_cast<SkeletalCreature*>(parentagent)) {
 			sc->setFacialExpression((unsigned int)out.expression);
 			if (out.expression > 0 && sc->c1Faces && world.selectedcreature.get() == parentagent && world.history)
@@ -3395,8 +3396,8 @@ void oldCreature::tickMind() {
 
 	if (zombie)
 		return;
-	// (led by the hand: it starts nothing till it is let go; HandHolding.h)
-	if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent); HandHolding::startsNothing(parentagent) || (sk && sk->directed()))
+	// (led by the hand, or dancing: it starts nothing till that is over)
+	if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent); HandHolding::startsNothing(parentagent) || Dancing::isDancing(parentagent) || (sk && sk->directed()))
 		return;
 
 	// Run the world's script for the chosen action when the choice changes,
@@ -3437,6 +3438,7 @@ void oldCreature::notifyMindOfDeath() {
 		return;
 	minddied = true;
 	Quirks::died(this);
+	Dancing::died(this);
 	mind->died(buildPerception());
 }
 

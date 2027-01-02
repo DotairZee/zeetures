@@ -51,5 +51,8 @@ Upset upset(int sleepy, const Temperament& t);
 // a script played a sound (caosVM_sounds.cpp): `by` is who set the script
 // going (the hand or a creature count)
 void made(Agent* from, Agent* by, const std::string& sound, bool loop);
+// something else loud enough to disturb sleepers (feet coming down in a
+// dance: Dancing.h), as loud as `loud` (loudness); what: for the printout
+void stir(Agent* from, Agent* by, float loud, const char* what);
 
 } // namespace Noise
