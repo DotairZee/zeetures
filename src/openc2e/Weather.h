@@ -140,6 +140,8 @@ float wetness(Agent* creature);
 int wetLook(Agent* creature);
 // the room's pull toward the weather's warmth or cold (World::tickClimate):
 // true and a target and a share of the gap a step, or false
+bool inBiodome(float x, float y);
+bool keepsItsClimate(Room* r); // (a biodome's: World::tickClimate)
 bool climatePull(Room* r, float& target, float& pull);
 // the weather's effect on a creature's walking pace (heat, and walking into
 // or with the wind), and on how far it sees (fog)

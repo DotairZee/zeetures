@@ -3635,6 +3635,8 @@ static void runDirector() {
 				dumpRooms(x0, y0, x1, y1);
 				fmt::print("* Director dumprooms end\n");
 			}
+		} else if (cmd == "leafy") { // prints the objects whose leaves turn in autumn
+			PictureEffects::listLeafy();
 		} else if (cmd == "quit") {
 			engine.done = true;
 		} else if (cmd == "saveworld") { // as Save the world

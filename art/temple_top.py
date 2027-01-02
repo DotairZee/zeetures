@@ -239,7 +239,16 @@ def bell_mask(a):
     cx = int(PIVOT[0]) - BX0
     for y in range(BELL_TOP - BY0, BELL_BOTTOM - BY0 + 1):
         wy = y + BY0
-        if wy < 214:
+        gap = None
+        # (late, 2027-01-01: thin lines of sky across the top of the bell)
+        # under its yoke the painted sky shows through: the search out from
+        # the middle stopped there, and left out both sides of the rim
+        if 126 <= wy <= 130:
+            x0, x1 = 4616 - (wy - 126) - BX0, 4708 + (wy - 126) - BX0
+            gap = sky[y]
+        elif wy == 116:
+            x0, x1 = 4633 - BX0, 4691 - BX0   # where the rods touch the rim
+        elif wy < 214:
             x0 = cx
             while x0 > 0 and not sky[y, x0 - 1]:
                 x0 -= 1
@@ -283,7 +292,7 @@ def bell_mask(a):
             if wy >= 250:
                 while x0 > 4575 - BX0 and a[y, x0 - 1, 2] < 0.55 * a[y, x0 - 1, 0] and a[y, x0 - 1, 0] < 190:
                     x0 -= 1
-        m[y, x0:x1 + 1] = True
+        m[y, x0:x1 + 1] = True if gap is None else ~gap[x0:x1 + 1]
     # (owner, 2026-11-27: "the area at the bottom of the bell ... has some
     # artifacts") its lip: each column ends where the bronze does, not in
     # the row of stones and sky just under it
@@ -301,6 +310,12 @@ def bell_cover(c2):
     m = bell_mask(a)
     hole = dilate(m, 1)
     hole[:COVER_TOP - BY0] = False      # the crown stays; the turned bell covers its join
+    # (the two slanting rods, which do not move, stay where they meet the
+    # rim: covered there, they were cut off from it by a line of sky)
+    for wy in range(COVER_TOP, 122):
+        i = int((wy - 108) * 1.3)
+        hole[wy - BY0, 4615 + i - BX0:4627 + i - BX0] = False
+        hole[wy - BY0, 4697 - i - BX0:4709 - i - BX0] = False
     out = a.copy()
     h, w = hole.shape
     for y in range(h):
@@ -311,8 +326,10 @@ def bell_cover(c2):
         x0, x1 = xs[0], xs[-1]
         if wy < 214:
             # the sky carried across: left and right samples just outside
-            L = a[y, max(0, x0 - 6):x0].mean(axis=0)
-            R = a[y, x1 + 1:min(w, x1 + 7)].mean(axis=0)
+            # (beyond the rods, not the rods)
+            fr, to = (4610 - BX0, 4713 - BX0) if wy <= 121 else (x0, x1)
+            L = a[y, max(0, fr - 6):fr].mean(axis=0)
+            R = a[y, to + 1:min(w, to + 7)].mean(axis=0)
             t = (np.arange(x0, x1 + 1) - x0) / max(1, x1 - x0)
             out[y, x0:x1 + 1] = L[None] * (1 - t[:, None]) + R[None] * t[:, None]
         else:

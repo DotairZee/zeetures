@@ -62,11 +62,61 @@ bool eden(MetaRoom* m) {
 }
 const Box JUNGLE{2150, 600, 4050, 2300}; // (indoors by the sky's trace, but full of leaves)
 const Box SURFACE{900, 0, 6900, 620}; // (not the beach at either side: palms stay green)
-const Box NOT_LEAVES[] = {{2290, 1548, 3580, 1760}, {3580, 1400, 6000, 1760}}; // the glass tube, what lies east of it
+
+// Where in the painted background leaves turn, and what is left as it is
+// there (late, 2027-01-01: the boulder by the great tree turned brown, half
+// of a tree did not turn, the domes' plants did; and ivy does not turn). East
+// of the temple nothing does: its stones, the bell, and the dead tree only
+// look like leaves. (Traced on a map of what was found.)
+using Shape = std::vector<std::pair<int, int>>;
+Shape boxed(int x0, int y0, int x1, int y1) {
+	return {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
+}
+const Box LOOK[] = {{1190, 380, 1440, 630}, {2095, 0, 4110, 620}, {2150, 600, 4050, 2300}};
+const Shape TURNS[] = {
+	{{1195, 380}, {1440, 380}, {1440, 525}, {1290, 525}, {1290, 630}, {1195, 630}}, // the shrub before the great tree, above the boulder
+	boxed(2095, 0, 4110, 620), boxed(2150, 600, 4050, 2300)};
+// closed places with a climate of their own: the cave of the little bridge,
+// the glass globe and the domes, and the sheltered rock beside them
+const Box SHELTERED[] = {{1700, 1330, 2460, 2300}, {2460, 1760, 2900, 2300}};
+const Shape STAYS[] = {
+	boxed(2460, 1655, 2680, 1760), boxed(2150, 960, 2370, 1110), // ferns
+	boxed(2095, 620, 2395, 690), boxed(2150, 690, 2395, 910), boxed(2645, 615, 2715, 810), // the big-leaved plant, a hanging vine
+	{{2740, 775}, {2880, 775}, {2960, 850}, {2880, 870}, {2800, 860}}, // palms
+	{{3130, 590}, {3170, 470}, {3220, 430}, {3310, 418}, {3400, 425}, {3500, 480}, {3480, 500}, {3400, 520}, {3350, 560}},
+	boxed(3630, 600, 4050, 1020), boxed(3610, 945, 3790, 1065),
+	boxed(3800, 960, 4050, 1200), boxed(3985, 590, 4110, 960), // the arches, with their ivy
+	boxed(2110, 330, 2190, 700), {{3695, 960}, {3740, 410}, {3765, 410}, {3735, 960}}, {{3815, 355}, {3835, 355}, {3868, 615}, {3840, 615}}, boxed(3770, 545, 3812, 870), // posts
+	boxed(3380, 770, 3690, 945), // the boulder under the bridge
+	{{3245, 1405}, {3350, 1335}, {3450, 1335}, {3565, 1405}, {3535, 1420}, {3540, 1550}, {3265, 1550}}, // the huts
+	{{3060, 1840}, {3160, 1780}, {3390, 1780}, {3475, 1840}, {3450, 1860}, {3470, 1985}, {3065, 1985}},
+	{{2440, 1548}, {3350, 1606}, {3495, 1620}, {3548, 1680}, {3540, 1740}, {3480, 1754}, {3350, 1752}, {2440, 1690}}, // the glass tubes
+	{{3518, 1548}, {3530, 1475}, {3590, 1425}, {3660, 1404}, {4050, 1404}, {4050, 1548}}};
+const Box IVY[] = {{2745, 490, 2915, 715}, {3435, 455, 3680, 690}}; // on the rope bridge, before the misty trees: what is vivid here is ivy
+const int NO_MIST = 740; // lower than this no leaf is pale with distance, and what is pale is stone
+
+// that shape filled in, in a picture half the background's size
+void fill(std::vector<uint8_t>& in, int w, int h, const Shape& s, uint8_t with) {
+	for (int y = 0; y < h; y++) {
+		const float py = y * 2 + 1.0f;
+		std::vector<float> cuts;
+		for (size_t i = 0; i < s.size(); i++) {
+			const auto& a = s[i];
+			const auto& b = s[(i + 1) % s.size()];
+			if ((a.second <= py) != (b.second <= py))
+				cuts.push_back((a.first + (py - a.second) * (b.first - a.first) / (b.second - a.second)) / 2.0f);
+		}
+		std::sort(cuts.begin(), cuts.end());
+		for (size_t i = 0; i + 1 < cuts.size(); i += 2)
+			for (int x = std::max(0, (int)std::lround(cuts[i])); x < std::min(w, (int)std::lround(cuts[i + 1])); x++)
+				in[(size_t)y * w + x] = with;
+	}
+}
 
 // How surely each pixel is a leaf: green for its surroundings, and broken up.
-// Worked out at half the background's size, in the boxes asked for.
-std::vector<uint8_t> findLeaves(const Image& rgb, const std::vector<Box>& where) {
+// Worked out at half the background's size, in the boxes asked for; `ours` is
+// Creatures 2's own background, where more is known of what is not one.
+std::vector<uint8_t> findLeaves(const Image& rgb, const std::vector<Box>& where, bool ours) {
 	const int W = rgb.width, H = rgb.height, w2 = W / 2, h2 = H / 2;
 	std::vector<uint8_t> out((size_t)w2 * h2, 0);
 	// (in tiles, shared out over the processor's cores; a few at a time, as
@@ -83,7 +133,7 @@ std::vector<uint8_t> findLeaves(const Image& rgb, const std::vector<Box>& where)
 				const int w = x1 - x0, h = y1 - y0;
 				if (w <= 0 || h <= 0)
 					return;
-				std::vector<float> green((size_t)w * h), rough((size_t)w * h), light((size_t)w * h);
+				std::vector<float> green((size_t)w * h), rough((size_t)w * h), light((size_t)w * h), vivid(ours ? (size_t)w * h : 0);
 				for (int y = 0; y < h; y++)
 					for (int x = 0; x < w; x++) {
 						const uint8_t* p = rgb.data.data() + ((size_t)(y + y0) * W + x + x0) * 3;
@@ -91,6 +141,8 @@ std::vector<uint8_t> findLeaves(const Image& rgb, const std::vector<Box>& where)
 						const float hi = std::max({r, g, bl}), lo = std::min({r, g, bl});
 						light[(size_t)y * w + x] = 0.3f * r + 0.59f * g + 0.11f * bl;
 						green[(size_t)y * w + x] = g >= r * 0.97f && g > bl * 1.06f && hi - lo > 0.12f * std::max(hi, 1e-3f) && hi > 0.07f ? 1.0f : 0.0f;
+						if (ours)
+							vivid[(size_t)y * w + x] = green[(size_t)y * w + x] * (hi - lo) / std::max(hi, 1e-3f);
 					}
 				for (int y = 0; y < h; y++)
 					for (int x = 0; x < w; x++) {
@@ -122,10 +174,19 @@ std::vector<uint8_t> findLeaves(const Image& rgb, const std::vector<Box>& where)
 					return a;
 				};
 				const auto around = blur(green, 4), close = blur(green, 1), broken = blur(rough, 5);
+				const auto vividness = ours ? blur(vivid, 4) : vivid;
 				for (int y = std::max(top, 0); y < std::min({b.y1, top + TILE, h2 * 2}); y++)
 					for (int x = std::max(0, left); x < std::min({b.x1, left + TILE, w2 * 2}); x++) {
 						const size_t i = (size_t)(y - y0) * w + x - x0;
-						const float leaf = std::clamp((around[i] * std::min(1.0f, broken[i] * 3.5f) - 0.28f) / 0.25f, 0.0f, 1.0f) * std::min(1.0f, green[i] + close[i]);
+						float leaf = std::clamp((around[i] * std::min(1.0f, broken[i] * 3.5f) - 0.28f) / 0.25f, 0.0f, 1.0f) * std::min(1.0f, green[i] + close[i]);
+						if (ours && leaf > 0) {
+							const float v = vividness[i] / std::max(around[i], 0.05f);
+							if (y >= NO_MIST)
+								leaf *= smooth(0.30f, 0.42f, v);
+							for (auto& b : IVY)
+								if (b.has((float)x, (float)y))
+									leaf *= 1 - smooth(0.32f, 0.45f, v);
+						}
 						uint8_t& o = out[(size_t)(y / 2) * w2 + x / 2];
 						o = std::max(o, (uint8_t)(leaf * 255));
 					}
@@ -384,10 +445,10 @@ void prepare(MetaRoom* m) {
 		s_made.map = mapOf(m);
 		std::vector<Box> where{{0, 0, (int)m->width(), (int)m->height()}};
 		if (eden(m))
-			where = {SURFACE, JUNGLE};
-		s_made.leaves = std::async(std::launch::async, [picture = bkgd->images[0], where, ms = s_made.leavesMs] {
+			where.assign(std::begin(LOOK), std::end(LOOK));
+		s_made.leaves = std::async(std::launch::async, [picture = bkgd->images[0], where, ours = eden(m), ms = s_made.leavesMs] {
 			const auto from = std::chrono::steady_clock::now();
-			auto found = findLeaves(ImageUtils::ToRGB24(picture), where);
+			auto found = findLeaves(ImageUtils::ToRGB24(picture), where, ours);
 			*ms = (int)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - from).count();
 			return found;
 		});
@@ -397,13 +458,21 @@ void prepare(MetaRoom* m) {
 		const auto leaves = s_made.leaves.get();
 		const bool ours = eden(m);
 		size_t n = 0;
+		std::vector<uint8_t> turns;
+		if (ours) {
+			const int w = s_made.map.width, h = s_made.map.height;
+			turns.assign((size_t)w * h, 0);
+			for (auto& s : TURNS)
+				fill(turns, w, h, s, 1);
+			for (auto& s : STAYS)
+				fill(turns, w, h, s, 0);
+			for (auto& b : SHELTERED)
+				fill(turns, w, h, boxed(b.x0, b.y0, b.x1, b.y1), 0);
+		}
 		for (int y = 0; y < s_made.map.height; y++)
 			for (int x = 0; x < s_made.map.width; x++) {
 				const size_t i = (size_t)y * s_made.map.width + x;
-				bool may = ours || s_made.map.data.data()[i * 4 + 1] > 128;
-				if (ours)
-					for (auto& b : NOT_LEAVES)
-						may = may && !b.has((float)x * 2, (float)y * 2);
+				const bool may = ours ? turns[i] != 0 : s_made.map.data.data()[i * 4 + 1] > 128;
 				s_made.map.data.data()[i * 4 + 3] = may ? leaves[i] : 0;
 				n += may && leaves[i] > 128;
 			}
@@ -413,6 +482,22 @@ void prepare(MetaRoom* m) {
 }
 
 } // namespace
+
+bool paintedLeavesTurn(int x, int y) {
+	std::vector<uint8_t> in(1, 0);
+	auto here = [&](Shape s, uint8_t with) {
+		for (auto& p : s)
+			p = {p.first - x, p.second - y};
+		fill(in, 1, 1, s, with);
+	};
+	for (auto& s : TURNS)
+		here(s, 1);
+	for (auto& s : STAYS)
+		here(s, 0);
+	for (auto& b : SHELTERED)
+		here(boxed(b.x0, b.y0, b.x1, b.y1), 0);
+	return in[0] != 0;
+}
 
 bool on(Which w) {
 	if (s_on[w] < 0)
@@ -740,6 +825,15 @@ bool turns(Agent* a) {
 	return g_effects.leaves > 0 && leafy(a);
 }
 
+void listLeafy() {
+	for (auto& a : world.agents)
+		if (a && !a->isDying() && leafy(a.get())) {
+			auto* part = dynamic_cast<SpritePart*>(a->part(0));
+			fmt::print("* LEAFY {} {} {} at {:.0f},{:.0f} {}x{} sprite {} category {}\n", a->family, a->genus, a->species, a->x, a->y, a->getWidth(), a->getHeight(),
+				part && part->getSprite() ? part->getSprite()->getName() : "-", a->category);
+		}
+}
+
 static bool leafy(Agent* a) {
 	if (!a || a->carriedby || a->invehicle || dynamic_cast<CreatureAgent*>(a))
 		return false;
@@ -748,12 +842,27 @@ static bool leafy(Agent* a) {
 	const bool kind = a->family == 1 || (a->family == 2 && a->genus == 3) || a->category == 4 || a->category == 24;
 	if (!kind || (a->family == 2 && a->genus >= 13 && a->genus <= 20) || a->getWidth() < 10)
 		return false;
-	if (auto* part = dynamic_cast<SpritePart*>(a->part(0)); part && part->getSprite() && (part->getSprite()->getName() == "hall" || part->getSprite()->getName() == "zths"))
-		return false; // (the jungle's glass tubes, scenery like the foliage)
+	if (auto* part = dynamic_cast<SpritePart*>(a->part(0)); part && part->getSprite()) {
+		const std::string& name = part->getSprite()->getName();
+		if (name == "hall" || name == "zths")
+			return false; // (the jungle's glass tubes, scenery like the foliage)
+		// pieces of the background drawn again in front of creatures: ivy,
+		// ferns, rope, and stone, and one shrub, at the bridge's west end
+		if (a->family == 1 && (name == "fore" || name == "cut_" || (name == "brig" && part->getCurrentSprite() != 9)))
+			return false;
+		if (name == "spid")
+			return false; // (a web)
+	}
 	MetaRoom* m = world.map->metaRoomAt((unsigned int)std::max(0.0f, a->x), (unsigned int)std::max(0.0f, a->y));
 	if (!m)
 		return false;
 	const float x = a->x - m->x() + a->getWidth() / 2, y = a->y - m->y() + a->getHeight() / 2;
+	if (eden(m))
+		for (auto& b : SHELTERED)
+			if (b.has(x, y))
+				return false;
+	if (eden(m) && x > LOOK[1].x1 && a->category != 4 && a->category != 24)
+		return false; // (the temple's stones, and its bell, are a little green)
 	if (eden(m))
 		return JUNGLE.has(x, y) || (SURFACE.has(x, y) && SkyTint::outdoors(m, (int)a->x, (int)a->y, (int)(a->x + a->getWidth()), (int)(a->y + a->getHeight())) > 0.5f);
 	return SkyTint::outdoors(m, (int)a->x, (int)a->y, (int)(a->x + a->getWidth()), (int)(a->y + a->getHeight())) > 0.5f;

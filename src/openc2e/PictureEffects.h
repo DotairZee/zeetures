@@ -47,6 +47,9 @@ void tryAgain();
 void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom);
 // whether this object's green turns in autumn: a plant or scenery, out in
 // the open or in the jungle
+// whether painted leaves turn there, in Creatures 2's own background
+bool paintedLeavesTurn(int x, int y);
+void listLeafy(); // (developer aid: prints them)
 bool turns(Agent* a);
 // before an object is drawn, and after (nullptr): says to the backend
 // whether its leaves turn and how much snow reaches it

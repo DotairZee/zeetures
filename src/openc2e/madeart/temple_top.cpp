@@ -366,7 +366,17 @@ Mask bellMask(const Pic& a) {
 	const int cx = int(PIVOT_X) - BX0;
 	for (int y = BELL_TOP - BY0; y <= BELL_BOTTOM - BY0; y++) {
 		int wy = y + BY0, x0, x1;
-		if (wy < 214) {
+		bool gap = false;
+		// (late, 2027-01-01: thin lines of sky across the top of the bell)
+		// under its yoke the painted sky shows through: the search out from
+		// the middle stopped there, and left out both sides of the rim
+		if (wy >= 126 && wy <= 130) {
+			x0 = 4616 - (wy - 126) - BX0;
+			x1 = 4708 + (wy - 126) - BX0;
+			gap = true;
+		} else if (wy == 116) // (where the ropes touch the rim)
+			x0 = 4633 - BX0, x1 = 4691 - BX0;
+		else if (wy < 214) {
 			x0 = cx;
 			while (x0 > 0 && !sky(x0 - 1, y))
 				x0--;
@@ -420,7 +430,7 @@ Mask bellMask(const Pic& a) {
 			}
 		}
 		for (int x = x0; x <= x1; x++)
-			m[size_t(y) * w + x] = 1;
+			m[size_t(y) * w + x] = !gap || !sky(x, y);
 	}
 	// (owner, 2026-11-27: "the area at the bottom of the bell ... has some
 	// artifacts") its lip: each column ends where the bronze does, not in
@@ -444,6 +454,13 @@ std::vector<Rgba> bellCover() {
 	for (int y = 0; y < COVER_TOP - BY0; y++)
 		for (int x = 0; x < w; x++)
 			hole[size_t(y) * w + x] = 0;
+	// (the two slanting rods, which do not move, stay where they meet the
+	// rim: covered there, they were cut off from it by a line of sky)
+	for (int wy = COVER_TOP; wy <= 121; wy++) {
+		const int in = int((wy - 108) * 1.3f);
+		for (int k = -1; k <= 10; k++)
+			hole[size_t(wy - BY0) * w + 4616 + in + k - BX0] = hole[size_t(wy - BY0) * w + 4707 - in - k - BX0] = 0;
+	}
 	Pic out = a;
 	for (int y = 0; y < h; y++) {
 		int x0 = -1, x1 = -1;
@@ -458,10 +475,12 @@ std::vector<Rgba> bellCover() {
 		if (y + BY0 < 214) {
 			std::array<float, 3> L{0, 0, 0}, R{0, 0, 0};
 			int nl = 0, nr = 0;
-			for (int x = std::max(0, x0 - 6); x < x0; x++, nl++)
+			// (the sky beyond the rods, not the rods)
+			const int from = y + BY0 <= 121 ? 4610 - BX0 : x0, to = y + BY0 <= 121 ? 4713 - BX0 : x1;
+			for (int x = std::max(0, from - 6); x < from; x++, nl++)
 				for (int k = 0; k < 3; k++)
 					L[k] += a.at(x, y)[k];
-			for (int x = x1 + 1; x < std::min(w, x1 + 7); x++, nr++)
+			for (int x = to + 1; x < std::min(w, to + 7); x++, nr++)
 				for (int k = 0; k < 3; k++)
 					R[k] += a.at(x, y)[k];
 			for (int k = 0; k < 3; k++)

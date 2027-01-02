@@ -40,6 +40,7 @@
 #include "Agent.h"
 #include "Engine.h"
 #include "Map.h"
+#include "MetaRoom.h"
 #include "Room.h"
 #include "World.h"
 #include "creatures/CreatureAgent.h"
@@ -254,6 +255,30 @@ bool knowsSky(Agent* creature) {
 			if (openSky(cx + side, creature->y - up))
 				return true;
 	return false;
+}
+
+// The biodomes of Creatures 2's own map keep their temperature, whatever the
+// weather, and whatever goes in and out of them (owner, 2027-01-01): the globe
+// and the two domes in the west, and the garden globe at the map's seam with
+// the dome below it. By each room's middle; their pools are left out.
+bool inBiodome(float x, float y) {
+	static const int domes[][4] = {{1800, 1600, 2068, 1860}, {1670, 1860, 2460, 2190},
+		{8143, 690, 8352, 1190}, {0, 690, 300, 1190}, {0, 1190, 420, 1545}};
+	for (auto& d : domes)
+		if (x >= d[0] && x < d[2] && y >= d[1] && y < d[3])
+			return true;
+	return false;
+}
+
+bool keepsItsClimate(Room* r) {
+	if (engine.version != 2 || !r || r->type == 2)
+		return false;
+	const float x = ((float)r->x_left + (float)r->x_right) / 2;
+	const float y = (std::min((float)r->y_left_ceiling, (float)r->y_right_ceiling) + std::max((float)r->y_left_floor, (float)r->y_right_floor)) / 2;
+	if (!inBiodome(x, y))
+		return false;
+	MetaRoom* m = world.map ? world.map->metaRoomAt((unsigned int)x, (unsigned int)y) : nullptr;
+	return m && m->x() == 0 && m->y() == 0 && m->width() == 8352 && m->height() == 2400;
 }
 
 bool climatePull(Room* r, float& target, float& pull) {

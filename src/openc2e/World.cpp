@@ -2169,7 +2169,7 @@ void World::tickClimate() {
 		// open sky, a heatwave heats them, rain and fog cool them a little
 		if (float target, pull; Weather::climatePull(&r, target, pull))
 			t += std::min(1.0f, pull) * (target - r.tempf);
-		next[i] = std::clamp(t, 0.0f, 255.0f);
+		next[i] = Weather::keepsItsClimate(&r) ? ambient : std::clamp(t, 0.0f, 255.0f);
 	}
 	for (size_t i = 0; i < rooms.size(); i++) {
 		rooms[i]->tempf = next[i];

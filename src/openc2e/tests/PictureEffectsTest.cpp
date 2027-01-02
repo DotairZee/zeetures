@@ -120,3 +120,27 @@ TEST(PictureEffects, AnotherPaintingDoesNotGetTheMapsSnow) {
 	picture.width = 4096;
 	EXPECT_EQ(paintingLikeness(picture), 0);
 }
+
+// (late, 2027-01-01)
+TEST(PictureEffects, OnlyLeavesTurnInAutumn) {
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(1240, 480)); // the shrub by the great tree
+	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(1380, 590)); // the boulder beneath it
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(3000, 1000)); // the jungle tree, high and low
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(3700, 1600));
+	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(3980, 1780));
+	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(3000, 1660)); // the glass tube
+	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(2300, 2000)); // a dome's garden
+	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(4070, 700)); // ivy on the arch
+	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(4662, 180)); // the bell
+}
+
+TEST(Weather, TheBiodomesKeepTheirClimate) {
+	EXPECT_TRUE(Weather::inBiodome(1934, 1730)); // the globe
+	EXPECT_TRUE(Weather::inBiodome(1938, 2068)); // the two domes
+	EXPECT_TRUE(Weather::inBiodome(2380, 2068));
+	EXPECT_TRUE(Weather::inBiodome(8296, 968)); // the garden globe, on both sides of the map's seam
+	EXPECT_TRUE(Weather::inBiodome(29, 951));
+	EXPECT_TRUE(Weather::inBiodome(111, 1269)); // the dome below it
+	EXPECT_FALSE(Weather::inBiodome(3000, 1000)); // the jungle
+	EXPECT_FALSE(Weather::inBiodome(5000, 500)); // the desert
+}

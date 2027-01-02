@@ -1544,8 +1544,17 @@ int Agent::c2HungByEdge() {
 		return 0;
 	const float cx = x + getWidth() / 2.0f, bottom = y + getHeight();
 	std::shared_ptr<Room> r = world.map->roomAt(cx, bottom - 1);
-	if (!r || r->type == 2)
+	if (!r)
 		return 0;
+	// (what lies in the water stays there; but not what hangs over it with only
+	// its foot in: the slinky, stepping from the air beyond the east dock back
+	// toward it, hung by the dock's corner at the surface, and could not be
+	// picked up, as its script locks it till it lands: late, 2027-01-01)
+	if (r->type == 2) {
+		std::shared_ptr<Room> above = world.map->roomAt(cx, y + getHeight() / 2.0f);
+		if (!above || above->type == 2)
+			return 0;
+	}
 	// (on its floor line, or near enough: the search below does not always see it)
 	if (r->floorpoints.size() && size > r->floorvalue && std::fabs(r->floorYatX(cx) - bottom) <= 8.0f)
 		return 0;
@@ -1808,9 +1817,10 @@ void Agent::physicsTickC2() {
 		falling = true;
 
 	// C2: one held in mid-air by a ledge at its side slides off it; now and
-	// then a resting thing that can be moved looks too, for those saved so
+	// then a resting thing that can be moved, or is busy (the slinky stepping
+	// along takes that from itself), looks too, for those saved so
 	if (engine.version == 2 && family == 2 && !falling &&
-		(hungByEdge || ((attr & 3) && (world.tickcount + (unsigned int)getUNID() * 3) % 50 == 0)) && c2SlideOffEdge(true))
+		(hungByEdge || (((attr & 3) || actv != 0) && (world.tickcount + (unsigned int)getUNID() * 3) % 50 == 0)) && c2SlideOffEdge(true))
 		return;
 
 	// C2: an object at rest over open water sinks (owner, 2026-11-20: a toy,
