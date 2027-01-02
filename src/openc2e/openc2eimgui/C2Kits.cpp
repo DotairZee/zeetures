@@ -19,6 +19,7 @@
 #include "Engine.h"
 #include "PixelText.h"
 #include "PathResolver.h"
+#include "Weather.h"
 #include "World.h"
 #include "Camera.h"
 #include "creatures/Creature.h"
@@ -1437,6 +1438,8 @@ std::string KitEggState(Agent* egg) {
 	auto room = roomContainingAgent(AgentRef(egg));
 	if (room && room->type == 2 && !(eggsInWater() && egg->family == 2 && egg->genus == 5 && egg->species == 2))
 		return "in water: it hatches once it is on dry land";
+	if (Weather::snowedUnder(egg))
+		return "under the snow: it waits for the thaw, or to be carried indoors";
 	if (egg->timerrate == 0)
 		return "not counting down yet";
 	return "counting down to hatching";

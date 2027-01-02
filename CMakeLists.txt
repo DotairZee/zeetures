@@ -476,6 +476,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/Scriptorium.cpp
 	src/openc2e/SkyTint.cpp
 	src/openc2e/PictureEffects.cpp
+	src/openc2e/Spray.cpp
 	src/openc2e/Weather.cpp
 	src/openc2e/WeatherCreatures.cpp
 	src/openc2e/BirthPortrait.cpp
@@ -662,6 +663,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/QuirksTest.cpp
 	src/openc2e/tests/PoseTurnTest.cpp
 	src/openc2e/tests/HeadSignsTest.cpp
+	src/openc2e/tests/SprayTest.cpp
 	src/openc2e/tests/HeartSignTest.cpp
 	src/openc2e/tests/HiveSignTest.cpp
 	src/openc2e/tests/FlightWeatherTest.cpp

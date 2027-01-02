@@ -173,6 +173,7 @@ const std::vector<Def>& table() {
 		// ecology
 		{"year_goes_by", ECOLOGY, "A Year Goes By", "See all four seasons in one world.", "", false, NO, 4, 3},
 		{"every_sky", ECOLOGY, "Every Sky", "See all eight kinds of weather in one world.", "", false, ZW, 8, 3},
+		{"deep_freeze", ECOLOGY, "Deep Freeze", "Snow lies on an egg, which waits for the thaw.", "", false, ZW, 1, 2},
 		{"snowed_in", ECOLOGY, "Snowed In", "Snow lies on the ground.", "", false, ZW, 1, 2},
 		// (PictureEffects.cpp: by the calendar, whether or not this computer can draw it)
 		{"leaf_fall", ECOLOGY, "The Turn of the Leaf", "Autumn is at its height.", "", false, NO, 1, 2},
@@ -192,6 +193,7 @@ const std::vector<Def>& table() {
 		{"every_kit", KITS, "Every Kit", "Open every kit at least once.", "", false, NO, 10, 2},
 		// the Bag of Holding (Bag.h; late's idea, 2027-01-01)
 		{"bigger_on_the_inside", KITS, "Bigger on the Inside", "Have twenty things in the Bag of Holding at once.", "", false, NO, 1, 2},
+		{"nature_abhors_a_vacuum", KITS, "Nature Abhors a Vacuum", "Hoover up ten things or more into the Bag of Holding in one go.", "", false, NO, 1, 2},
 		{"a_place_for_everything", KITS, "A Place for Everything", "Have things in three pockets of the Bag of Holding.", "", false, NO, 1, 1},
 		{"common_threads", KITS, "Common Threads", "In the Bag of Holding's Space view, click a thing with five others like it.", "", false, NO, 1, 1},
 		{"seeing_double", KITS, "Seeing Double", "Copy an egg in the Bag of Holding.", "", false, NO, 1, 1},

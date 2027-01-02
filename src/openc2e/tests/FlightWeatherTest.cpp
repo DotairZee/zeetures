@@ -135,3 +135,16 @@ TEST(Weather, ABoltsLightFadesWithTheDistance) {
 	EXPECT_GT(Weather::strikeLightBy(0.7f), Weather::strikeLightBy(0.9f));
 	EXPECT_FLOAT_EQ(Weather::strikeLightBy(0.45f), 1);
 }
+
+// an egg's timer, held back every few ticks while snow lies on it, never
+// comes round, and goes on from where it was once the snow is gone
+TEST(EggWeather, AnEggUnderSnowDoesNotGrow) {
+	unsigned int timer = 250;
+	for (unsigned int t = 1; t <= 5000; t++) {
+		ASSERT_LT(++timer, 600u);
+		if (t % 5 == 0)
+			timer = Weather::heldBack(timer, 5);
+	}
+	EXPECT_EQ(timer, 250u);
+	EXPECT_EQ(Weather::heldBack(3, 5), 0u);
+}

@@ -15,6 +15,7 @@
 #include "creatures/CreatureSpeech.h" // readPlayerSetting
 #include "creatures/HeartSign.h"
 #include "creatures/HiveSign.h"
+#include "Spray.h"
 
 #include <string>
 
@@ -31,6 +32,11 @@ const std::vector<Kind>& kinds() {
 		{"Hiveminds",
 			"A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.",
 			HiveSign::on, HiveSign::setOn, HiveSign::offered, false, HiveSign::shown},
+		// (no picture of its own here: Spray.h draws it, from the mouth)
+		{"Sneezes",
+			"A small spray of droplets when a creature sneezes, so that you can tell who it was.",
+			Spray::on, Spray::setOn, nullptr, false,
+			[](Agent*, std::shared_ptr<creaturesImage>&, unsigned int&, float&) { return false; }},
 	};
 	return all;
 }
@@ -48,6 +54,7 @@ void setOn(bool o) {
 
 void reset() {
 	s_on = -1;
+	Spray::reset();
 }
 
 const Kind* over(Agent* creature, std::shared_ptr<creaturesImage>& picture, unsigned int& frame, float& up) {

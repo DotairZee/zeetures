@@ -70,6 +70,8 @@ struct EffectsNow {
 	int exposed = 0; // how far out in the snow that object stands, 0 (not at all) to 4
 	int piece = 0; // whether that object is a piece of the background (1), or scenery cut out to stand before it (2), and where in it that is
 	float piecex = 0, piecey = 0; // where in the background its picture is
+	float share = 1; // how much of its snow lies on it (a drum struck a while ago)
+	float under = 1e6f; // the row of its picture from which it is under the sea, where no snow falls
 };
 inline EffectsNow g_effects;
 

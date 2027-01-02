@@ -48,6 +48,7 @@
 #include "common/devenv.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/SkeletalCreature.h"
+#include "creatures/Drying.h"
 #include "creatures/FlightWeather.h"
 #include "creatures/Lightning.h"
 #include "creatures/Pheromones.h"
@@ -1963,8 +1964,8 @@ void floodTick() {
 }
 
 // The desert bloom. When a torrential spell ends (and after showers, now and
-// then), the dry open ground blooms by season, mostly in the desert east of
-// the temple: spring wildflowers (2 24 210), summer barrel cacti bearing
+// then), the dry open ground blooms by season, in the desert east of the
+// temple: spring wildflowers (2 24 210), summer barrel cacti bearing
 // fruit (2 25 210), autumn mushrooms (2 6 210, and a few toxic ones, 2 6
 // 211); none in winter. One plant comes up every 12 to 30 s until the
 // bloom's are all up; each grows, lives about half an hour to an hour, and
@@ -2010,11 +2011,10 @@ void plantOne() {
 	const int kind = s_bloomKind;
 	const int w = kind == 0 ? 64 : kind == 1 ? 60 : 44, h = kind == 0 ? 52 : kind == 1 ? 80 : 40;
 	for (int tries = 0; tries < 60; tries++) {
-		int c;
-		if (P->eden && (kind == 1 || rand_float(0, 1) < 0.7f))
-			c = (int)rand_uint32(4930, 5930) - P->mx; // the desert
-		else
-			c = (int)rand_uint32(0, P->W - 1);
+		// in Eden, on the desert's sand and nowhere else (a third of the
+		// flowers and mushrooms came up anywhere under the open sky, the rope
+		// bridge among them: late, 2027-01-02)
+		const int c = P->eden ? (int)rand_uint32(4930, 5930) - P->mx : (int)rand_uint32(0, P->W - 1);
 		if (c < w / 2 || c >= P->W - w / 2)
 			continue;
 		const float g = P->s0[c];
@@ -2535,9 +2535,9 @@ const std::vector<Puddle>& poolsFor(const Places& P) {
 //   keeps closed while no boat is moored: it is told, by its OV00) and the
 //   volcano's foot (142 to 233, open always). Thawed, every doorway is set
 //   back to what it was.
-// - No one is shut under the ice: as it freezes, and every two seconds
-//   while it is frozen, a creature in the water of either sea is lifted
-//   onto the ice above it. On the thaw, creatures and eggs on the ice are
+// - No one drowns under the ice: while it is frozen, a creature in the
+//   water of either sea who runs short of breath is lifted onto the ice
+//   above it. On the thaw, creatures and eggs on the ice are
 //   set on the nearer shore; anything else on it drops into the water.
 // - A world saved while frozen is saved so (weather-stage2) and freezes
 //   again as it loads.
@@ -2564,11 +2564,17 @@ bool edenSeas() {
 	return r140 && r215 && r140->x_left == 6565 && r140->y_left_floor == 693 && r215->x_left == 410 && r215->y_left_floor == 682;
 }
 
-// creatures in the water under the ice: onto the ice above them
+// Creatures in the water under the ice, once they run short of breath: onto
+// the ice above them. (Everyone in the water was, every two seconds, and
+// dived in again: one who breathes water, or had only just taken a breath,
+// popped out of the sea over and over. late, 2027-01-02.)
 int liftOntoIce() {
 	int n = 0;
 	for (auto& a : world.agents) {
 		if (!a || a->isDying() || !dynamic_cast<CreatureAgent*>(a.get()) || a->carriedby || a->invehicle)
+			continue;
+		auto* c = dynamic_cast<c2Creature*>(dynamic_cast<CreatureAgent*>(a.get())->getCreature());
+		if (c && !c->shortOfBreath())
 			continue;
 		const float cx = a->x + a->getWidth() / 2.0f, cy = a->y + a->getHeight() / 2.0f;
 		std::shared_ptr<Room> here = world.map->roomAt(cx, cy);
@@ -2874,6 +2880,18 @@ void icedBoats() {
 		}
 }
 
+// an egg the snow lies on does not grow: its timer stands still
+constexpr unsigned int EGG_EVERY = 5;
+void snowOnEggs() {
+	if (s_frost < EGG_FROST || world.tickcount % EGG_EVERY)
+		return;
+	for (auto& a : world.agents)
+		if (a && a->family == 2 && a->genus == 5 && snowedUnder(a.get())) {
+			a->setTimerPhase(heldBack(a->getTimerPhase(), EGG_EVERY));
+			Achievements::note("deep_freeze");
+		}
+}
+
 void seaIceTick() {
 	if (!world.map || !edenSeas())
 		return;
@@ -2963,6 +2981,7 @@ void stage2Tick() {
 	else
 		s_frost = std::max(0.0f, s_frost - 1.0f / 1800.0f);
 	seaIceTick();
+	snowOnEggs();
 	const unsigned int now = world.worldtickcount;
 	// creatures: drinking from puddles, gladdened by a rainbow
 	const bool rainbow = s_rainbowUntil && now < s_rainbowUntil && now - s_rainbowFrom > 60;
@@ -4191,6 +4210,12 @@ float frostNow() {
 
 unsigned int spellEnds() {
 	return s_until;
+}
+
+bool snowedUnder(Agent* egg) {
+	if (!on() || s_frost < EGG_FROST || !egg || egg->isDying() || egg->family != 2 || egg->genus != 5 || egg->carriedby || egg->invehicle || Drying::inWater(egg))
+		return false;
+	return openSky(egg->x + egg->getWidth() / 2.0f, egg->y);
 }
 
 bool openSky(float wx, float wy) {

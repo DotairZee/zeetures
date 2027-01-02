@@ -686,6 +686,9 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// or away), level with its snout tip; looking up, as high as the mouth
 	// point or a share of the head's height from its top if higher
 	bool bubbleSpot(float& bx, float& by);
+	// its mouth, in the world, and the way it faces: 1 right, -1 left, 0 toward
+	// the viewer; false facing away, or with no head picture
+	bool mouthSpot(float& mx, float& my, int& way);
 	// its head's pictures (part a, slot 1; frame 8 faces the viewer), for a thought
 	// bubble's picture of it
 	std::shared_ptr<creaturesImage> headSprite() { return images[1]; }

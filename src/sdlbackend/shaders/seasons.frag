@@ -6,11 +6,12 @@
 // changes. Leaves turn in autumn, leaf by leaf: green to gold, orange and
 // russet. Snow settles in winter: on the background where its map says, and
 // on objects where it would, along their tops and on the lit boughs of trees.
-layout(set = 2, binding = 1) uniform sampler2D u_map; // (a: leaves of the painted background)
+layout(set = 2, binding = 1) uniform sampler2D u_map; // (a: leaves of the painted background, where b, water, is nothing)
 layout(set = 2, binding = 2) uniform sampler2D u_snow; // the background's snow: r how deep it must be to lie here (1 never), g how bright it is (its upper five bits) and how far off (the lower three)
 layout(set = 3, binding = 0) uniform Params {
 	vec4 how; // how far the leaves have turned, how far they have browned (winter), 1 when the picture is the background, 1 when it has leaves, 2 when it is a plant, 3 when it is a piece of the background, with leaves where that has them
 	vec4 snow; // how deep it is here (0-1), 1 when the picture is a piece of the background (0.25: scenery before it), where in it that is
+	vec4 dry; // of a piece or of scenery: the row from which it is under the sea, or in the rock beside it, where no snow falls
 } u;
 const vec3 LUMA = vec3(0.3, 0.59, 0.11);
 
@@ -73,7 +74,7 @@ vec4 painted(vec4 c, ivec2 p, ivec2 from) {
 // an object: a cap along what faces up, and the lit tops of its leaves
 vec4 snowed(vec4 c, ivec2 p, float green) {
 	float deep = u.snow.x;
-	if (c.a < 0.5)
+	if (c.a < 0.5 || (u.snow.y > 0.1 && float(p.y) >= u.dry.x))
 		return c;
 	ivec2 s = textureSize(u_picture, 0);
 	vec2 q = vec2(p);
@@ -134,7 +135,8 @@ void main() {
 	vec2 q = cut ? p + u.snow.zw : p; // (where in the background, so that both turn alike)
 	float green = greenness(c.rgb);
 	if (u.how.x > 0.0 && u.how.w > 0.5) {
-		float leaf = ground ? texture(u_map, v_uv).a : cut ? texture(u_map, (q + 0.5) / (2.0 * vec2(textureSize(u_map, 0)))).a : 1.0;
+		vec4 m = ground ? texture(u_map, v_uv) : cut ? texture(u_map, (q + 0.5) / (2.0 * vec2(textureSize(u_map, 0)))) : vec4(0.0, 0.0, 0.0, 1.0);
+		float leaf = m.a * step(m.b, 0.01); // (under water it is the sand)
 		// (whole boughs first, then the leaves between them)
 		float turned = smoothstep(0.0, 0.3, u.how.x * 1.35 - noise(q / 38.0) * 0.7 - noise(q / 7.0) * 0.3);
 		float kind = noise(q / 60.0 + 7.0) * 0.7 + noise(q / 9.0) * 0.3;

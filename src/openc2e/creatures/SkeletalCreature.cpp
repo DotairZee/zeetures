@@ -1950,6 +1950,29 @@ bool SkeletalCreature::bubbleSpot(float& bx, float& by) {
 	return true;
 }
 
+bool SkeletalCreature::mouthSpot(float& mx, float& my, int& way) {
+	if (!images[1] || pose[1] >= images[1]->numframes() || pose[1] >= 9)
+		return false;
+	const unsigned int view = pose[1];
+	const HeadShape s = headShape(images[1].get(), view);
+	if (!s.ok)
+		return false;
+	way = view == 8 ? 0 : view <= 3 ? 1 : -1;
+	// (the second point of a head's att is its mouth; where a breed has none
+	// there, or it is far off the face, a little below the snout's tip)
+	float x = way > 0 ? s.r - 1.0f : way < 0 ? (float)s.l : (s.l + s.r) / 2.0f, y = s.t + 0.72f * (s.b - s.t);
+	if (att[1].nolines > view && att[1].noattachments[view] >= 4) {
+		const float ax = (float)att[1].attachments[view][2], ay = (float)att[1].attachments[view][3];
+		if (ax >= s.l - 4 && ax <= s.r + 4 && ay > s.t + 0.3f * (s.b - s.t) && ay <= s.b + 2) {
+			y = ay;
+			x = way == 0 ? ax : way > 0 ? std::max(ax, x - 6) : std::min(ax, x + 6);
+		}
+	}
+	mx = this->x + partx[1] + adjustx + x;
+	my = this->y + party[1] + adjusty + y;
+	return true;
+}
+
 int SkeletalCreature::attachmentY(unsigned int part, unsigned int id) {
 	return party[part] + att[part].attachments[pose[part]][1 + (id * 2)] + adjusty;
 }

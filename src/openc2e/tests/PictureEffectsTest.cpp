@@ -140,9 +140,16 @@ TEST(PictureEffects, OnlyLeavesTurnInAutumn) {
 	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(2300, 840)); // the big-leaved plant
 	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(2250, 730)); // the log over it
 	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(1800, 1130)); // the trees in the cave
-	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(1730, 100)); // the great tree's ivy
+	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(1730, 100)); // but not the great tree's ivy
 	EXPECT_TRUE(PictureEffects::paintedLeavesTurn(3850, 670)); // the palms at the bridge's east end
 	EXPECT_FALSE(PictureEffects::paintedLeavesTurn(3762, 760)); // a post before them
+}
+
+TEST(PictureEffects, SnowGathersOnADrumAgain) {
+	EXPECT_EQ(PictureEffects::gathered(0), 0);
+	EXPECT_EQ(PictureEffects::gathered(50), 0);
+	EXPECT_NEAR(PictureEffects::gathered(500), 0.5f, 0.01f);
+	EXPECT_EQ(PictureEffects::gathered(5000), 1);
 }
 
 TEST(Weather, TheBiodomesKeepTheirClimate) {

@@ -1317,7 +1317,7 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
 
 ### What the seasons do
 
@@ -1337,7 +1337,7 @@ Every so often, about once a day, the season chooses the weather for the whole w
 - **Thunderstorms:** heavy cloud, slanting rain, and lightning. A summer storm may bring hail, which bounces and lies a while.
 - **Torrential rain:** very heavy rain under dark cloud, most in autumn.
 - **Fog:** banks drifting low over the ground, in the cooler seasons.
-- **Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
+- **Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
 - **A heatwave,** only in summer: warm, bleached light and clear skies.
 - **A wind storm:** dust and leaves blowing past.
 
@@ -2095,6 +2095,7 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 - **Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
 - **Time stands still in the bag.** Food does not rot, and eggs do not grow.
 - **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+- **Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
 - **Duplicate** makes another just like it.
 - **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
 - **Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.

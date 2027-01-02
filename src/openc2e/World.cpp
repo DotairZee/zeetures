@@ -31,6 +31,7 @@
 #include "Lift.h"
 #include "Blackboard.h"
 #include "CallButton.h"
+#include "Spray.h"
 #include "creatures/Collective.h"
 #include "creatures/HiveQueen.h"
 #include "creatures/NewVerbs.h"
@@ -1701,6 +1702,8 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		}
 		if (!lit) {
 			if (front) {
+				if (!only_creature)
+					Spray::draw(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, engine.tickFraction());
 				if (!only_creature && cam == engine.camera.get())
 					Weather::draw(surface, m, adjustx, adjusty);
 				SkyTint::draw(surface, m, destx, desty);
@@ -1767,6 +1770,8 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	if (footed)
 		surface->setClip(Rect2f{});
 	if (!lit) {
+		if (!only_creature)
+			Spray::draw(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, engine.tickFraction());
 		if (!only_creature && cam == engine.camera.get())
 			Weather::draw(surface, m, adjustx, adjusty);
 		SkyTint::draw(surface, m, destx, desty);

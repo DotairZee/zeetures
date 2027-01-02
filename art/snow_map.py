@@ -27,6 +27,10 @@ VALLEY=[(2240,0),(2240,1080),(2270,1110),(2230,1150),(2260,1290),(2310,1325),(23
 WATER=[[(2447,792),(2478,792),(2527,880),(2562,960),(2602,1060),(2642,1165),(2628,1060),(2600,960),(2564,866),(2578,864),(2622,920),(2652,1000),(2674,1080),(2694,1160),(2718,1250),(2738,1360),(2752,1470),(2758,1600),(2580,1600),(2576,1440),(2556,1340),(2538,1150),(2517,1010),(2497,910)],
  [(3462,968),(3478,968),(3474,1090),(3446,1170),(3424,1200),(3412,1345),(3372,1345),(3384,1200),(3408,1110),(3438,1020)],
  [(2600,1700),(2640,1735),(2690,1762),(2872,1806),(2892,1832),(2866,2000),(3060,2000),(3070,1850),(3180,1785),(3330,1745),(3330,1710)]]
+# leaves that hang over the edge of the waterfall, and are not water (late, 2027-01-02)
+LEAVES=[[(2635,1085),(2652,1064),(2668,1056),(2700,1060),(2740,1180),(2705,1195),(2688,1178),(2668,1165),(2650,1138),(2643,1105)]]
+# under the two seas' surface, and in the rock beside them: x from, x to, the surface
+SEAS=[(0,1500,684),(6300,W,694)]
 GLASS=[[(2455,1560),(2500,1552),(2900,1588),(3330,1604),(3460,1612),(3545,1660),(3535,1745),(3300,1750),(2900,1735),(2455,1700)],
  [(3655,1548),(3655,1475),(3700,1440),(3783,1412),(4030,1408),(4030,1548)]]
 GLASSTOP=[[(2505,1562),(2640,1572),(2880,1586)],[(2925,1592),(3270,1605)],[(3330,1606),(3455,1614)],[(3672,1457),(3705,1438),(3745,1422),(3785,1414),(4010,1411)]]
@@ -189,7 +193,7 @@ def main(data,out):
         glass=ar(GLASS); rooms=ar(ROOMS,3); u=np.zeros(w,np.float32); under=np.zeros((h,w),np.float32)
         for y in range(h): u=np.where(glass[y]>.5,1,np.maximum(0,u-1/60)); under[y]=u
         op=ss(.15,.7,nd.gaussian_filter(d,(1.5,9)))*(1-.8*under); vl=ar([VALLEY],2)
-        far=nd.gaussian_filter(1-near,2); when,bright=region('valley',im,n,disp,sky,ar(WATER,1.5),op*vl,near,np.maximum(rooms,glass),.8*ss(650,760,np.arange(h,dtype=np.float32))[:,None],False)
+        far=nd.gaussian_filter(1-near,2); when,bright=region('valley',im,n,disp,sky,ar(WATER,1.5)*(1-ar(LEAVES,1)),op*vl,near,np.maximum(rooms,glass),.8*ss(650,760,np.arange(h,dtype=np.float32))[:,None],False)
         # caps along lines: the glass's tops and the game's own floors, thicker as the snow deepens
         rng=np.random.default_rng(7); ln=lambda s:(lambda k:np.clip(k/k.std()/3+.5,0,1))(nd.gaussian_filter1d(rng.standard_normal(w),s)); l1,l2=ln(14),ln(9)
         yy=np.arange(h,dtype=np.float32)[:,None]; ins=nd.gaussian_filter(np.maximum(ar(ROOMS,2),nd.binary_dilation(glass>.5,np.ones((1,9)))),(0,5))
@@ -216,6 +220,7 @@ def main(data,out):
     c=(slice(540,640),slice(5400,5760)); o=nd.grey_opening(when[c],(17,1)); q=(when[c]>.965)&(o<=.965)
     when[c]=np.where(q,o,when[c]); bright[c]=np.where(q,nd.maximum_filter(bright[c],(17,1))*.9,bright[c])
     l,_=nd.label(when<=.965,np.ones((3,3))); z=np.bincount(l.ravel()); when[(z[l]<16)]=1     # (no lone specks)
+    for a,b,y in SEAS: when[y:,a:b]=1; op[y:,a:b]=0
     never=when>.965; r=np.where(never,255,np.clip(np.rint((.07+.93*when)*50)*5,0,250)).astype(np.uint8)
     g=np.where(never,0,np.clip(np.rint(bright*31),0,31)*8+np.clip(np.rint(far*7),0,7)).astype(np.uint8); b=(nd.uniform_filter(op,8)[4::8,4::8]*15+.5).astype(np.uint8)*17; b=np.repeat(np.repeat(b,8,0),8,1)[:MAPH,:W]
     im=np.stack([r,g,b],-1); Image.fromarray(im).save(out,optimize=False,compress_level=7); say(out,'saved;',f'{(~never).mean():.1%} can be snowed on')

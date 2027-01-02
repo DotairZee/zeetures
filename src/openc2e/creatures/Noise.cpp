@@ -26,6 +26,7 @@
 #include "creatures/oldCreature.h"
 #include "Map.h"
 #include "MetaRoom.h"
+#include "PictureEffects.h"
 #include "Room.h"
 #include "common/devenv.h"
 #include "historyManager.h"
@@ -104,6 +105,7 @@ Upset upset(int sleepy, const Temperament& t) {
 
 void made(Agent* from, Agent* by, const std::string& sound, bool loop) {
 	Dancing::heard(from, by, sound); // (creatures may dance to it)
+	PictureEffects::struck(from, sound); // (the snow on a drum)
 	if (off() || !from || !world.hand())
 		return;
 	// (set going by another object, or by its own timer: nobody's doing. A

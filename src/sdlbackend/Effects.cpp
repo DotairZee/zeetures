@@ -312,7 +312,7 @@ void SDLBackend::effectsFrame() {
 		return;
 	for (int i = 0; i < 16; i++) { // (the last, as each piece is drawn)
 		const float deep = !effects->snow ? 0 : i == 0 ? g_effects.snow : g_effects.snow * (float)((i - 1) % 5) / 4;
-		const float how[8] = {g_effects.leaves, g_effects.browned, i == 0 ? 1.0f : 0.0f, i == 0 ? 1.0f : (float)((i - 1) / 5), deep, 0, 0, 0};
+		const float how[12] = {g_effects.leaves, g_effects.browned, i == 0 ? 1.0f : 0.0f, i == 0 ? 1.0f : (float)((i - 1) / 5), deep, 0, 0, 0, 1e6f, 0, 0, 0};
 		if (effects->seasonStates[i])
 			SDL_SetGPURenderStateFragmentUniforms(effects->seasonStates[i], 0, how, sizeof how);
 	}
@@ -323,8 +323,8 @@ bool SDLBackend::seasonsShader(bool begin) {
 		return SDL_SetGPURenderState(renderer, nullptr);
 	if (!effects || !g_effects.drawing || (g_effects.leaves <= 0 && g_effects.snow <= 0))
 		return false;
-	if (g_effects.drawing == 2 && (g_effects.piece || g_effects.grows) && effects->seasonStates[16]) {
-		const float how[8] = {g_effects.grows ? 0 : g_effects.leaves, g_effects.browned, 0, (float)g_effects.greens, effects->snow ? (g_effects.piece == 1 ? g_effects.snow : g_effects.snow * g_effects.exposed / 4) : 0, g_effects.piece == 1 ? 1.0f : g_effects.piece ? 0.25f : 0, g_effects.piecex, g_effects.piecey};
+	if (g_effects.drawing == 2 && (g_effects.piece || g_effects.grows || g_effects.share < 1) && effects->seasonStates[16]) {
+		const float how[12] = {g_effects.grows ? 0 : g_effects.leaves, g_effects.browned, 0, (float)g_effects.greens, effects->snow ? (g_effects.piece == 1 ? g_effects.snow : g_effects.snow * g_effects.share * g_effects.exposed / 4) : 0, g_effects.piece == 1 ? 1.0f : g_effects.piece ? 0.25f : 0, g_effects.piecex, g_effects.piecey, g_effects.under, 0, 0, 0};
 		SDL_SetGPURenderStateFragmentUniforms(effects->seasonStates[16], 0, how, sizeof how);
 		return SDL_SetGPURenderState(renderer, effects->seasonStates[16]);
 	}

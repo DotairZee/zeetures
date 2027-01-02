@@ -39,12 +39,18 @@ void main() {
 		if (u.how.x > 0.0 && m.b > 0.01) {
 			vec2 w = u.view.xy + px;
 			float t = u.view.z, depth = clamp(m.r / max(m.b, 0.01), 0.0, 1.0), deep = min(depth * u.rays.z, 1.0);
-			float light = ripples(w * vec2(1.0, 1.6), t) * (1.0 - 0.75 * deep) * u.sun.a;
+			// on the sand, and nowhere else: seen along it, so flat, and finer
+			// farther off; brightest in patches that drift
+			float light = 0.0;
+			if (m.a > 0.0) {
+				float pool = clamp(0.12 + 1.5 * pow(noise(vec2(w.x / 95.0 + t * 0.05, t * 0.07)), 1.6), 0.0, 1.25);
+				light = ripples(vec2(w.x, sqrt(m.a * 0.95 + 0.05) * 494.0), t) * smoothstep(0.0, 0.22, m.a) * pool * u.sun.a;
+			}
 			// (the rays swing round where they enter the water, as the sun crosses the sky)
 			float along = w.x + (w.y - u.view.w) * u.rays.x;
 			float beam = noise(vec2(along / 26.0 + t * 0.10, t * 0.15)) * noise(vec2(along / 61.0 - t * 0.06, 3.0));
 			beam = smoothstep(0.22, 0.6, beam) * (1.0 - deep) * u.rays.y;
-			vec3 shine = u.how.x * m.b * smoothstep(0.0, 0.03, depth) * (0.40 * light + 0.50 * beam) * u.sun.rgb;
+			vec3 shine = u.how.x * m.b * smoothstep(0.0, 0.03, depth) * (0.85 * light + 0.50 * beam) * u.sun.rgb;
 			c += shine * (c + u.rays.w);
 			float below = m.r / max(m.b, 0.01) * 500.0; // (px under the surface)
 			if (u.sky.y > 0.0 && below < 110.0)

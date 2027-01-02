@@ -25,6 +25,7 @@
 #include "Engine.h"
 #include "Map.h"
 #include "Room.h"
+#include "Spray.h"
 #include "World.h"
 #include "creatures/CreatureSpeech.h"
 #include "common/Random.h"
@@ -574,6 +575,7 @@ void ateRotten(Agent* eater) {
 }
 
 void sneeze(Agent* sneezer) {
+	Spray::sneezed(sneezer); // (seen, whatever it carries)
 	if (off() || engine.version != 2 || !sneezer || !world.history || !world.map)
 		return;
 	auto* ca = dynamic_cast<CreatureAgent*>(sneezer);

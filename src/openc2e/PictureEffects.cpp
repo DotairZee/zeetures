@@ -12,6 +12,8 @@
 #include "Weather.h"
 #include "Workers.h"
 #include "World.h"
+#include "CallButton.h"
+#include "Spray.h"
 #include "common/Image.h"
 #include "common/backend/Backend.h"
 #include "common/creaturesImage.h"
@@ -73,7 +75,7 @@ Shape boxed(int x0, int y0, int x1, int y1) {
 	return {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
 }
 const Box LOOK[] = {{1190, 380, 1440, 630}, {2095, 0, 4110, 620}, {2150, 600, 4050, 2300},
-	{1560, 0, 1800, 250}, {1690, 624, 1880, 802}, {1990, 622, 2180, 750}, {1594, 1050, 2150, 1262}}; // (the last four for TURN_TOO)
+	{1690, 624, 1880, 802}, {1990, 622, 2180, 750}, {1594, 1050, 2150, 1262}}; // (the last three for TURN_TOO)
 const Shape TURNS[] = {
 	{{1195, 380}, {1440, 380}, {1440, 525}, {1290, 525}, {1290, 630}, {1195, 630}}, // the shrub before the great tree, above the boulder
 	boxed(2095, 0, 4110, 620), boxed(2150, 600, 4050, 2300)};
@@ -97,7 +99,8 @@ const Box IVY[] = {{2745, 490, 2915, 715}, {3435, 455, 3680, 690}}; // on the ro
 // and leaves that turn all the same, each cluster traced by itself (owner,
 // 2027-01-02, who circled them: "some leaf clusters that should change in
 // autumn but don't"), with how vivid the least of them are: less so is stone,
-// glass, or wood
+// glass, or wood. (Not the great tree's ivy: "sorry, don't turn the great
+// tree's ivy", owner, the same day.)
 struct Cluster {
 	Shape shape;
 	float vivid;
@@ -108,12 +111,24 @@ const Cluster TURN_TOO[] = {
 	{{{2190, 795}, {2235, 763}, {2395, 763}, {2395, 862}, {2320, 908}, {2262, 922}, {2228, 905}, {2212, 880}, {2216, 855}, {2208, 840}, {2200, 815}}, 0.3f}, // the big-leaved plant
 	{{{2350, 735}, {2372, 700}, {2395, 690}, {2395, 755}, {2340, 755}}, 0.3f}, // and what is behind the log over it
 	{boxed(1594, 1050, 2150, 1262), 0.3f}, // the trees in the cave
-	{{{1560, 0}, {1800, 0}, {1790, 60}, {1785, 150}, {1778, 165}, {1782, 200}, {1765, 225}, {1735, 200}, {1725, 250}, {1705, 250}, {1700, 200}, {1660, 130}, {1560, 100}}, 0.25f}, // the great tree's ivy
 	{{{3642, 600}, {3965, 600}, {3965, 660}, {3998, 668}, {3998, 760}, {3972, 765}, {3960, 846}, {3935, 862}, {3925, 905}, {3925, 960}, {3995, 945}, {3990, 1005}, {3935, 1005}, {3880, 1045}, {3800, 1030}, {3800, 1000}, {3740, 1000}, {3700, 1070}, {3600, 1070}, {3600, 1000}, {3650, 930}, {3740, 860}, {3740, 770}, {3660, 770}, {3642, 730}}, 0.3f}, // the palms and bushes at the rope bridge's east end
 	{boxed(3970, 755, 4035, 815), 0.45f}}; // and the fern on the pillar there
 const Shape WOOD[] = { // the scaffold before those palms: its posts, its sign, and what one walks on
 	{{3726, 570}, {3743, 570}, {3701, 965}, {3686, 965}}, boxed(3754, 678, 3770, 870), {{3776, 570}, {3790, 570}, {3806, 836}, {3795, 836}, {3785, 690}},
 	boxed(3733, 645, 3794, 680), boxed(3670, 637, 3960, 651), boxed(3745, 846, 3955, 858)};
+// Where light from above falls on the floor of the east sea: the sand, from
+// the edge of it that is farthest off to the nearest (late, 2027-01-02, who
+// found the light's net through all of the water "a bit much", and the owner:
+// on the sea floor only, and not on "the seafloor cross-section (i.e., the
+// brown part)"). Under the nearest edge is the earth, cut through.
+const Shape SAND_FAR = {{6425, 1101}, {6450, 1095}, {6500, 1085}, {6540, 1074}, {6575, 1077}, {6610, 1092}, {6675, 1095}, {6700, 1099}, {6750, 1090}, {6900, 1081}, {6965, 1076}, {7050, 1067}, {7090, 1067}, {7115, 1081}, {7150, 1087}, {7250, 1115}, {7265, 1120}};
+const Shape SAND_NEAR = {{6440, 1140}, {6484, 1146}, {6508, 1140}, {6532, 1129}, {6556, 1121}, {6584, 1119}, {6620, 1125}, {6660, 1133}, {6700, 1139}, {6740, 1141}, {6776, 1142}, {6812, 1135}, {6848, 1127}, {6884, 1125}, {6916, 1126}, {6948, 1135}, {6980, 1143}, {7012, 1143}, {7044, 1135}, {7100, 1131}, {7132, 1136}, {7164, 1143}, {7220, 1149}, {7236, 1152}, {7265, 1135}};
+// and the earth, cut through, at both seas: in front of the water, and dry
+const Shape EARTH[] = {
+	{{6394, 1232}, {6440, 1180}, {6484, 1146}, {6508, 1140}, {6532, 1129}, {6556, 1121}, {6584, 1119}, {6620, 1125}, {6660, 1133}, {6700, 1139}, {6740, 1141}, {6776, 1142}, {6812, 1135}, {6848, 1127}, {6884, 1125}, {6916, 1126}, {6948, 1135}, {6980, 1143}, {7012, 1143}, {7044, 1135}, {7100, 1131}, {7132, 1136}, {7164, 1143}, {7220, 1149}, {7236, 1152}, {7262, 1115}, {7290, 1075}, {7300, 1030}, {7325, 985}, {7360, 985}, {7360, 1330}, {6394, 1330}},
+	{{296, 862}, {333, 875}, {346, 898}, {378, 907}, {355, 930}, {369, 953}, {398, 966}, {365, 994}, {355, 1030}, {296, 1039}},
+	{{160, 1025}, {278, 1030}, {215, 1144}, {160, 1144}},
+	{{573, 1207}, {596, 1175}, {669, 1144}, {742, 1128}, {851, 1125}, {887, 1098}, {1010, 1098}, {1010, 1330}, {672, 1373}, {647, 1327}, {640, 1287}, {613, 1233}, {580, 1221}}};
 const int NO_MIST = 740; // lower than this no leaf is pale with distance, and what is pale is stone
 
 // that shape filled in, in a picture half the background's size
@@ -333,6 +348,26 @@ Image mapOf(MetaRoom* m) {
 				q[0] = (uint8_t)std::clamp((y * 2 + (float)m->y() - surface[x][i]) * 0.5f, 0.0f, 255.0f);
 				q[2] = 255;
 			}
+	if (eden(m)) {
+		std::vector<uint8_t> earth((size_t)map.width * map.height, 0);
+		for (auto& s : EARTH)
+			fill(earth, map.width, map.height, s, 1);
+		for (size_t i = 0; i < earth.size(); i++)
+			if (earth[i])
+				p[i * 4] = p[i * 4 + 2] = 0;
+		auto at = [](const Shape& line, float x) { // how high it is there
+			for (size_t i = 1; i < line.size(); i++)
+				if (x < line[i].first)
+					return line[i - 1].second + (line[i].second - line[i - 1].second) * (x - line[i - 1].first) / (line[i].first - line[i - 1].first);
+			return (float)line.back().second;
+		};
+		for (int x = SAND_NEAR.front().first / 2; x < SAND_NEAR.back().first / 2; x++) {
+			const float far = at(SAND_FAR, x * 2 + 1.0f), near = at(SAND_NEAR, x * 2 + 1.0f);
+			for (int y = (int)far / 2; y * 2 + 1 < near; y++)
+				if (uint8_t* q = p + ((size_t)y * map.width + x) * 4; q[2])
+					q[3] = (uint8_t)std::clamp((y * 2 + 1 - far) / (near - far) * 255, 0.0f, 255.0f);
+		}
+	}
 	return map;
 }
 
@@ -400,6 +435,33 @@ void dumpPlaces(MetaRoom* m, const Image& picture) {
 	file = nullptr;
 }
 
+// the drums: Creatures 2's, and Creatures 1's in Old Albia
+bool drum(Agent* a) {
+	return a->family == 2 && ((a->genus == 13 && a->species == 16) || (a->genus == 9 && a->species == 439));
+}
+
+// Drums that were struck: how many ticks it has snowed on each since. Not in
+// the save: a world loaded in the snow has its drums capped again.
+struct Struck {
+	unsigned int seen = 0;
+	float snowed = 0;
+};
+std::map<int, Struck> s_struck; // by UNID
+
+float gatheredOn(Agent* a) {
+	auto it = s_struck.find(a->getUNID());
+	if (it == s_struck.end())
+		return 1;
+	Struck& s = it->second;
+	if (world.tickcount > s.seen && Weather::on() && Weather::spell() == Weather::SNOW)
+		s.snowed += (float)(world.tickcount - s.seen);
+	s.seen = world.tickcount;
+	const float g = gathered(s.snowed);
+	if (g >= 1)
+		s_struck.erase(it);
+	return g;
+}
+
 void snowFrame(MetaRoom* m) {
 	if (const auto background = m->getCurrentBackground(); snowMapHere() && s_snow.asked.lock() != background) {
 		s_snow.asked = background;
@@ -410,6 +472,7 @@ void snowFrame(MetaRoom* m) {
 	const float depth = snowLies() && eden(m) ? Weather::frostNow() : 0.0f;
 	const bool coming = snowLies() && eden(m) && (depth > 0 || (Weather::on() && Weather::spell() == Weather::SNOW));
 	if (!coming) {
+		s_struck.clear();
 		if (s_snow.map)
 			get_backend()->setSnowMap(0, 0, nullptr);
 		s_snow.map = nullptr;
@@ -444,14 +507,23 @@ void snowFrame(MetaRoom* m) {
 		g_effects.snow = depth;
 }
 
+// the surface of Eden's two seas: under it, and in the rock and the caves
+// beside them, no snow falls (late, 2027-01-02: "snow falls on some surfaces
+// in the water and in this cave")
+int noSnowUnder(float x) {
+	return x < 1500 ? 684 : x >= 6300 ? 694 : 1 << 20;
+}
+
 // how far out in the snow an object stands, 0-4: what stands still, or goes
 // up and down on a rope, and is not alive
 int snowOn(Agent* a) {
 	if (g_effects.snow <= 0 || !s_snow.map || a->carriedby || a->invehicle || dynamic_cast<CreatureAgent*>(a) || dynamic_cast<Bubble*>(a))
 		return 0;
 	const bool plant = a->family == 1 || (a->family == 2 && a->genus == 3) || a->category == 4 || a->category == 24;
-	const bool critter = a->family == 2 && a->genus >= 13 && a->genus <= 20;
-	if (critter || !(plant || a->family == 3) || a->getWidth() < 10 || (a->getHeight() > 400 && a->getWidth() < 80)) // (the last: a lift's ropes, which go down into the ground)
+	// (and the drums, the buttons that call a lift, and eggs: late, 2027-01-02)
+	const bool also = drum(a) || dynamic_cast<CallButton*>(a) || (a->family == 2 && a->genus == 5);
+	const bool critter = a->family == 2 && a->genus >= 13 && a->genus <= 20 && !also;
+	if (critter || !(plant || also || a->family == 3) || a->getWidth() < 10 || (a->getHeight() > 400 && a->getWidth() < 80)) // (the last: a lift's ropes, which go down into the ground)
 		return 0;
 	if (auto* part = dynamic_cast<SpritePart*>(a->part(0)); part && part->getSprite() && part->getSprite()->getName() == "dung")
 		return 0; // (the earth cut away in front of the caves: its top edge is not the ground's)
@@ -459,6 +531,8 @@ int snowOn(Agent* a) {
 	if (!m || !eden(m))
 		return 0;
 	const int x = (int)(a->x - m->x()), y = (int)(a->y - m->y());
+	if (y >= noSnowUnder((float)x))
+		return 0;
 	return s_snow.map->exposed(x, y, x + (int)a->getWidth(), y + (int)a->getHeight());
 }
 
@@ -508,6 +582,8 @@ void prepare(MetaRoom* m) {
 		for (int y = 0; y < s_made.map.height; y++)
 			for (int x = 0; x < s_made.map.width; x++) {
 				const size_t i = (size_t)y * s_made.map.width + x;
+				if (s_made.map.data.data()[i * 4 + 2]) // (under water: the sand)
+					continue;
 				const bool may = ours ? turns[i] != 0 : s_made.map.data.data()[i * 4 + 1] > 128;
 				s_made.map.data.data()[i * 4 + 3] = may ? leaves[i] : 0;
 				n += may && leaves[i] > 128;
@@ -871,6 +947,7 @@ void drawing(Agent* a) {
 	g_effects.grows = g_effects.greens && grows(a);
 	g_effects.exposed = a ? snowOn(a) : 0;
 	g_effects.piece = 0;
+	g_effects.share = g_effects.exposed && !s_struck.empty() && drum(a) ? gatheredOn(a) : 1;
 	MetaRoom* m = a && (g_effects.exposed || g_effects.leaves > 0) ? world.map->metaRoomAt((unsigned int)std::max(0.0f, a->x), (unsigned int)std::max(0.0f, a->y)) : nullptr;
 	if (!g_effects.greens && g_effects.leaves > 0 && a && cutout(a, m))
 		g_effects.greens = 3;
@@ -878,8 +955,25 @@ void drawing(Agent* a) {
 		g_effects.piece = pieceOfBackground(a, m) ? 1 : a->family == 1 || a->category == 3 ? 2 : 0;
 		g_effects.piecex = std::floor(a->x - m->x());
 		g_effects.piecey = std::floor(a->y - m->y());
+		g_effects.under = (float)noSnowUnder(g_effects.piecex) - g_effects.piecey;
 	}
 	g_effects.drawing = (g_effects.greens && !(g_effects.grows && g_effects.snow <= 0)) || g_effects.exposed ? 2 : 0;
+}
+
+float gathered(float snowed) {
+	return std::clamp((snowed - 50) / 900, 0.0f, 1.0f); // (bare for five seconds, whole again after a minute and a half of snowfall)
+}
+
+void struck(Agent* thing, const std::string& sound) {
+	if (!thing || sound.size() < 3 || !drum(thing) || !snowOn(thing))
+		return;
+	std::string s = sound.substr(0, 3);
+	std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+	if (s != "dru" && s != "drm")
+		return;
+	if (gatheredOn(thing) * g_effects.snow > 0.08f)
+		Spray::snowOff(thing);
+	s_struck[thing->getUNID()] = {world.tickcount, 0};
 }
 
 bool turns(Agent* a) {
@@ -888,10 +982,10 @@ bool turns(Agent* a) {
 
 void listLeafy() {
 	for (auto& a : world.agents)
-		if (a && !a->isDying() && (leafy(a.get()) || a->family == 1)) {
+		if (a && !a->isDying() && !dynamic_cast<CreatureAgent*>(a.get()) && (leafy(a.get()) || a->family == 1 || snowOn(a.get()))) {
 			auto* part = dynamic_cast<SpritePart*>(a->part(0));
-			fmt::print("{}LEAFY {} {} {} at {:.0f},{:.0f} {}x{} sprite {} category {}\n", leafy(a.get()) ? "* " : "* NOT ", a->family, a->genus, a->species, a->x, a->y, a->getWidth(), a->getHeight(),
-				part && part->getSprite() ? part->getSprite()->getName() : "-", a->category);
+			fmt::print("{}LEAFY {} {} {} at {:.0f},{:.0f} {}x{} sprite {} category {} in the snow {}{}\n", leafy(a.get()) ? "* " : "* NOT ", a->family, a->genus, a->species, a->x, a->y, a->getWidth(), a->getHeight(),
+				part && part->getSprite() ? part->getSprite()->getName() : "-", a->category, snowOn(a.get()), dynamic_cast<CallButton*>(a.get()) ? ", calls a lift" : "");
 		}
 }
 

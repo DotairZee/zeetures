@@ -1,5 +1,5 @@
 // The finished picture of the world, and where in the world it is
-layout(set = 2, binding = 1) uniform sampler2D u_map; // the background's, half its size: r depth under water, g how far outdoors, b water, a leaves
+layout(set = 2, binding = 1) uniform sampler2D u_map; // the background's, half its size: r depth under water, g how far outdoors, b water, a leaves, and under water the sand that light falls on, from its far edge to its near one
 layout(set = 3, binding = 0) uniform Params {
 	vec4 view; // the view's left and top in the background, seconds, where the water's surface is
 	vec4 size; // the picture's width and height, the background's

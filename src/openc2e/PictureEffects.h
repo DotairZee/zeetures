@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 // Effects the graphics card makes (owner, 2027-01-01, from a player's idea on
@@ -49,7 +50,13 @@ void frame(MetaRoom* m, int camx, int camy, int w, int h, float zoom);
 // the open or in the jungle
 // whether painted leaves turn there, in Creatures 2's own background
 bool paintedLeavesTurn(int x, int y);
-void listLeafy(); // (developer aid: prints them)
+void listLeafy();
+// this was played: a drum loses the snow that lies on it (late, 2027-01-02:
+// "if snow could also gather on the drums, but be dispelled by striking it")
+void struck(Agent* thing, const std::string& sound);
+// how much of its snow has gathered again on a thing after so many ticks of
+// snowfall since it was struck, 0-1
+float gathered(float snowed); // (developer aid: prints them)
 bool turns(Agent* a);
 // before an object is drawn, and after (nullptr): says to the backend
 // whether its leaves turn and how much snow reaches it

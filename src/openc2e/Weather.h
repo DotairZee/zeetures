@@ -120,6 +120,13 @@ float frostNow();
 unsigned int spellEnds();
 // under the open sky there (rain, hail and snow reach it)
 bool openSky(float wx, float wy);
+// an egg with snow lying on it: it waits, unharmed, until the thaw, or until
+// somebody carries it in (late, 2027-01-02)
+bool snowedUnder(Agent* egg);
+constexpr float EGG_FROST = 0.4f; // (how much snow has to lie)
+// its timer, set back by the ticks since it was last looked at, so that none
+// of them count (never past its start)
+constexpr unsigned int heldBack(unsigned int counted, unsigned int since) { return counted > since ? counted - since : 0; }
 // the wind a windsock there shows (WNDX for 2 9 6): its room's own, from the
 // air pressure, unless a storm blows, always eastward, out in the open
 int windsockWind(Agent* sock, int roomWind);
