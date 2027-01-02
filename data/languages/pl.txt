@@ -1555,6 +1555,10 @@ Every Sky
 	Każde niebo
 See all eight kinds of weather in one world.
 	Zobacz wszystkie osiem rodzajów pogody w jednym świecie.
+Deep Freeze
+	Głębokie mrożenie
+Snow lies on an egg, which waits for the thaw.
+	Na jajku leży śnieg, a ono czeka na odwilż.
 Snowed In
 	Zasypani
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Większa w środku
 Have twenty things in the Bag of Holding at once.
 	Trzymaj w Torbie przechowywania dwadzieścia rzeczy naraz.
+Nature Abhors a Vacuum
+	Natura nie znosi próżni
+Hoover up ten things or more into the Bag of Holding in one go.
+	Wciągnij naraz dziesięć lub więcej rzeczy do Torby przechowywania.
 A Place for Everything
 	Wszystko na swoim miejscu
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Umysły roju
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Komórka plastra miodu nad głową każdego stworzenia z umysłem roju, każdy rój w innym kolorze.\nPojawia się, gdy dołączają, i rozjaśnia się, gdy przechodzi między nimi lekcja.
+Sneezes
+	Kichnięcia
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Mała chmurka kropelek, gdy stworzenie kicha, żeby było widać, kto to był.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Działanie
 Parents
 	Rodzice
+{1} is in the bag.
+	W torbie jest teraz: {1}.
+{1} is in the bag. There is 1 more like it in the world.
+	W torbie jest teraz: {1}. Na świecie jest jeszcze 1 taka rzecz.
+{1} is in the bag. There are {2} more like it in the world.
+	W torbie jest teraz: {1}. Takich samych na świecie: {2}.
 Its parents aren't known here.
 	Rodzice nie są tu znani.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Pusta. Przeciągnij rzeczy na jej nazwę.
 Nothing in the bag is like that.
 	W torbie nie ma nic podobnego.
-{1} is in the bag.
-	W torbie jest teraz: {1}.
 Twin
 	Bliźniak
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Jajko brata lub siostry, od tych samych rodziców.
 Another egg of the same parents, with their genes mixed afresh
 	Jeszcze jedno jajko tych samych rodziców, z genami wymieszanymi na nowo
+Hoover up the rest ({1})
+	Wciągnij resztę ({1})
+Hoover up the rest
+	Wciągnij resztę
+1 more is in the bag.
+	Do torby trafiła jeszcze 1 rzecz.
+{1} more are in the bag.
+	Do torby trafiło jeszcze rzeczy: {1}.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: wkłada do torby także wszystkie inne takie same rzeczy na świecie.\nTo, co ktoś trzyma, i to, co jest zablokowane na swoim miejscu, zostaje tam, gdzie jest.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Włóż coś do torby albo kliknij rzecz, która w niej jest, żeby włożyć też wszystkie inne takie same rzeczy na świecie
 Put in a pocket...
 	Włóż do kieszeni...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	niesione
 in water: it hatches once it is on dry land
 	w wodzie: wykluje się, gdy znajdzie się na suchym lądzie
+under the snow: it waits for the thaw, or to be carried indoors
+	pod śniegiem: czeka na odwilż albo na przeniesienie pod dach
 not counting down yet
 	jeszcze nie odlicza
 counting down to hatching

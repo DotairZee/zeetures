@@ -1555,6 +1555,10 @@ Every Sky
 	ทุก​ฟ้า​ฝน
 See all eight kinds of weather in one world.
 	เห็น​สภาพ​อากาศ​ครบ​ทั้ง​แปด​แบบ​ใน​โลก​เดียว
+Deep Freeze
+	แช่แข็ง
+Snow lies on an egg, which waits for the thaw.
+	หิมะ​ปกคลุม​ไข่​ฟอง​หนึ่ง ซึ่ง​รอ​ให้​หิมะ​ละลาย
 Snowed In
 	ติด​หิมะ
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	ข้าง​ใน​กว้าง​กว่า​ที่​เห็น
 Have twenty things in the Bag of Holding at once.
 	มี​ของ​ใน​กระเป๋า​มิติ​พร้อม​กัน​ยี่​สิบ​ชิ้น
+Nature Abhors a Vacuum
+	ธรรมชาติ​รังเกียจ​ความ​ว่างเปล่า
+Hoover up ten things or more into the Bag of Holding in one go.
+	ดูด​ของ​สิบ​ชิ้น​ขึ้น​ไป​ลง​ใน​กระเป๋า​มิติ​ใน​ครั้ง​เดียว
 A Place for Everything
 	ทุก​อย่าง​มี​ที่​ของ​มัน
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	จิต​รวม
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	ช่อง​รังผึ้ง​เหนือ​หัว​ของ​สิ่ง​มี​ชีวิต​ทุก​ตัว​ที่​มี​จิต​รวม​ร่วม​กัน แต่ละ​กลุ่ม​มี​สี​ของ​ตัวเอง\nจะ​ค่อยๆ โต​ขึ้น​เมื่อ​เข้า​ร่วม และ​สว่าง​ขึ้น​เมื่อ​บทเรียน​ส่ง​ต่อ​กัน
+Sneezes
+	การ​จาม
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	ละออง​เล็ก ๆ เมื่อ​สัตว์​จาม เพื่อ​ให้​รู้​ว่า​ใคร​เป็น​คน​จาม
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	สิ่ง​ที่​ทำ
 Parents
 	พ่อ​แม่
+{1} is in the bag.
+	{1} อยู่​ใน​กระเป๋า​แล้ว
+{1} is in the bag. There is 1 more like it in the world.
+	{1} อยู่​ใน​กระเป๋า​แล้ว ใน​โลก​ยัง​มี​แบบ​เดียวกัน​อีก 1 ชิ้น
+{1} is in the bag. There are {2} more like it in the world.
+	{1} อยู่​ใน​กระเป๋า​แล้ว ใน​โลก​ยัง​มี​แบบ​เดียวกัน​อีก {2} ชิ้น
 Its parents aren't known here.
 	ไม่​รู้​ว่า​พ่อ​แม่​ของ​มัน​เป็น​ใคร​ที่​นี่
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	ว่างเปล่า ลาก​ของ​มา​วาง​บน​ชื่อ​ของ​ช่อง
 Nothing in the bag is like that.
 	ใน​กระเป๋า​ไม่​มี​อะไร​แบบ​นั้น
-{1} is in the bag.
-	{1} อยู่​ใน​กระเป๋า​แล้ว
 Twin
 	แฝด
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	ไข่​ของ​พี่น้อง​จาก​พ่อ​แม่​เดียวกัน
 Another egg of the same parents, with their genes mixed afresh
 	ไข่​อีก​ฟอง​ของ​พ่อ​แม่​เดียวกัน โดย​ผสม​ยีน​ใหม่​อีก​ครั้ง
+Hoover up the rest ({1})
+	ดูด​ที่​เหลือ ({1})
+Hoover up the rest
+	ดูด​ที่​เหลือ
+1 more is in the bag.
+	เพิ่ม​อีก 1 ชิ้น​ใน​กระเป๋า​แล้ว
+{1} more are in the bag.
+	เพิ่ม​อีก {1} ชิ้น​ใน​กระเป๋า​แล้ว
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: ใส่​ของ​แบบ​เดียวกัน​ทั้งหมด​ใน​โลก​ลง​ใน​กระเป๋า​ด้วย\nของ​ที่​มี​ใคร​ถือ​อยู่ และ​ของ​ที่​ล็อก​ไว้​กับ​ที่ จะ​อยู่​ที่​เดิม
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	ใส่​ของ​ลง​ใน​กระเป๋า หรือ​คลิก​ของ​ที่​อยู่​ข้าง​ใน เพื่อ​ใส่​ของ​แบบ​เดียวกัน​ทั้งหมด​ใน​โลก​ลง​ไป​ด้วย
 Put in a pocket...
 	ใส่​ใน​ช่อง...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	กำลัง​ถูก​อุ้ม​อยู่
 in water: it hatches once it is on dry land
 	อยู่​ใน​น้ำ: จะ​ฟัก​เมื่อ​อยู่​บน​บก
+under the snow: it waits for the thaw, or to be carried indoors
+	อยู่​ใต้​หิมะ: รอ​ให้​หิมะ​ละลาย หรือ​ให้​ใคร​พา​เข้า​ใน​ร่ม
 not counting down yet
 	ยัง​ไม่​เริ่ม​นับ​ถอย​หลัง
 counting down to hatching

@@ -1555,6 +1555,10 @@ Every Sky
 	Všechna nebe
 See all eight kinds of weather in one world.
 	Uvidíš v jednom světě všech osm druhů počasí.
+Deep Freeze
+	Hluboké zmrazení
+Snow lies on an egg, which waits for the thaw.
+	Na vejci leží sníh a ono čeká na tání.
 Snowed In
 	Zapadané sněhem
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Uvnitř větší než zvenku
 Have twenty things in the Bag of Holding at once.
 	Měj v Bezedném vaku dvacet věcí najednou.
+Nature Abhors a Vacuum
+	Příroda nesnáší prázdnotu
+Hoover up ten things or more into the Bag of Holding in one go.
+	Vysaj najednou deset nebo více věcí do Bezedného vaku.
 A Place for Everything
 	Všechno na svém místě
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Úlové mysli
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Buňka plástve nad hlavou každého tvora, který sdílí úlovou mysl, každý úl má svou barvu.\nVyroste, když se tvor připojí, a rozzáří se, když si mezi sebou předají lekci.
+Sneezes
+	Kýchnutí
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Malý obláček kapiček, když tvor kýchne, aby bylo vidět, kdo to byl.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Co dělá
 Parents
 	Rodiče
+{1} is in the bag.
+	Ve vaku je teď: {1}.
+{1} is in the bag. There is 1 more like it in the world.
+	Ve vaku je teď: {1}. Na světě je ještě 1 taková věc.
+{1} is in the bag. There are {2} more like it in the world.
+	Ve vaku je teď: {1}. Stejných věcí na světě: {2}.
 Its parents aren't known here.
 	Rodiče tu nejsou známí.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Prázdná. Přetáhni věci na její název.
 Nothing in the bag is like that.
 	Nic podobného ve vaku není.
-{1} is in the bag.
-	Ve vaku je teď: {1}.
 Twin
 	Dvojče
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Vejce sourozence, od stejných rodičů.
 Another egg of the same parents, with their genes mixed afresh
 	Další vejce stejných rodičů, s nově zamíchanými geny
+Hoover up the rest ({1})
+	Vysát zbytek ({1})
+Hoover up the rest
+	Vysát zbytek
+1 more is in the bag.
+	Do vaku přibyla ještě 1 věc.
+{1} more are in the bag.
+	Počet dalších věcí ve vaku: {1}.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: dá do vaku i všechny ostatní stejné věci na světě.\nCo někdo drží a co je na svém místě zamčené, zůstane, kde je.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Dej nějakou věc do vaku nebo klikni na některou v něm a můžeš do něj dát i všechny ostatní stejné věci na světě
 Put in a pocket...
 	Dát do kapsy...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	někdo ho nese
 in water: it hatches once it is on dry land
 	ve vodě: vylíhne se, až bude na suchu
+under the snow: it waits for the thaw, or to be carried indoors
+	pod sněhem: čeká na tání, nebo až bude přeneseno dovnitř
 not counting down yet
 	odpočet ještě neběží
 counting down to hatching

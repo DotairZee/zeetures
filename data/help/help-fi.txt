@@ -1890,8 +1890,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	Pimeän tultua jotkin asiat loistavat omaa valoaan: kiiltomadot, temppelin hiilipannut, laboratorion altaan yllä lepattavat lamput, tulivuoren lieska sen purkautuessa, teleportit, kun ne säteilyttävät jonkun pois, meduusat ja luolasienen lakit. Salamasta hehkumaan jäänyt olento valaisee pimeyttä ympärillään kulkiessaan. Jos et halua mitään näistä valoista, poista rasti kohdasta **Valot pimeällä** (Tiedosto > Asetukset > Maailma, kohta Sää; jokainen maailma säilyttää oman valintansa).
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	Jos näytönohjain pystyy piirtämään sen, auringonvalo leikkii myös merenpohjalla: aamunkoitteessa ruusunpunaisena ja viistosti idästä, keskipäivällä valkoisena ja jyrkästi, iltahämärässä meripihkanvärisenä lännestä ja kuutamolla himmeänä ja hopeisena. Sääkin yltää sinne: pilvet peittävät säteet, sade piirtää pintaan renkaita, ukonilma tai tuulimyrsky tekee valosta levottoman, sumu ja lumi himmeän ja hitaan, jää melkein pysäyttää sen, ja helleaallolla se on kirkasta ja raukeaa. Laava, liekit ja lamput luovat ympärilleen pehmeää hehkua. Näillä ja syksyn lehdillä on kullakin oma rastinsa kohdassa Tiedosto > Asetukset > Näyttö, otsikon **Kuvatehosteet** alla.
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
-	Samoilla näytönohjaimilla lumi kertyy Creatures 2:n omassa maailmassa sinne, minne se oikeastikin jäisi: reunuksille, rinteille, katoille ja oksille sekä ulkona olevien esineiden päälle, mutta ei ulkonemien alle. Se syvenee sitä mukaa kuin lunta sataa ja sulaa lopuksi taas. Jos haluat lunta vain maahan, poista samasta paikasta rasti kohdasta **Lumi kertyy sinne, minne se oikeastikin jäisi**.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
+	Samoilla näytönohjaimilla lumi kertyy Creatures 2:n omassa maailmassa sinne, minne se oikeastikin jäisi: reunuksille, rinteille, katoille ja oksille sekä ulkona olevien esineiden päälle, mutta ei ulkonemien alle. Se syvenee sitä mukaa kuin lunta sataa ja sulaa lopuksi taas. Jos haluat lunta vain maahan, poista samasta paikasta rasti kohdasta **Lumi kertyy sinne, minne se oikeastikin jäisi**. Sitä kertyy myös rumpujen päälle, kunnes joku lyö rumpua ja saa lumen lentämään.
 What the seasons do
 	Mitä vuodenajat tekevät
 **Spring** is the breeding season, and bushes blossom.
@@ -1918,8 +1918,8 @@ Every so often, about once a day, the season chooses the weather for the whole w
 	**Rankkasade:** hyvin runsasta sadetta tummien pilvien alla, useimmiten syksyllä.
 **Fog:** banks drifting low over the ground, in the cooler seasons.
 	**Sumu:** matalalla maan yllä ajelehtivia sumulauttoja viileinä vuodenaikoina.
-**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
-	**Lumisade,** vain talvella: hiutaleita leijailee, ja lunta on maassa sitä enemmän, mitä pidempään sitä sataa.
+**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
+	**Lumisade,** vain talvella: hiutaleita leijailee, ja lunta on maassa sitä enemmän, mitä pidempään sitä sataa. Muna, jonka päällä on lunta, ei kasva, mutta ei myöskään vahingoitu: se jatkaa kasvuaan, kun lumi on sulanut tai kun kannat sen sisälle.
 **A heatwave,** only in summer: warm, bleached light and clear skies.
 	**Helleaalto,** vain kesällä: lämmin, haalistava valo ja selkeä taivas.
 **A wind storm:** dust and leaves blowing past.
@@ -2920,6 +2920,8 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 	**Laukussa aika seisoo.** Ruoka ei mätäne eivätkä munat kasva.
 **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 	**Mitä laukkuun voi panna:** mitä tahansa, mitä käsi pystyy kantamaan. Olentoja, hissejä, ovia, kulkuneuvoja, maisemaa ja kiinteitä koneita ei voi.
+**Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
+	**Imuroi loput** panee laukkuun myös kaikki muut samanlaiset maailmasta. Klikkaa ensin esinettä laukussa tai tee se heti, kun olet pannut sinne jotain. Munan kohdalla se tarkoittaa kaikkia maailman munia. Se, mitä joku pitää kädessään, ja se, mikä on lukittu paikalleen, pysyy siellä missä on.
 **Duplicate** makes another just like it.
 	**Monista** tekee toisen aivan samanlaisen.
 **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.

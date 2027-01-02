@@ -1555,6 +1555,10 @@ Every Sky
 	Усяка погода
 See all eight kinds of weather in one world.
 	Побачте всі вісім видів погоди в одному світі.
+Deep Freeze
+	Глибоке заморожування
+Snow lies on an egg, which waits for the thaw.
+	На яйці лежить сніг, і воно чекає на відлигу.
 Snowed In
 	Замело
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Усередині більша, ніж зовні
 Have twenty things in the Bag of Holding at once.
 	Тримайте в Бездонній торбі двадцять речей одночасно.
+Nature Abhors a Vacuum
+	Природа не терпить порожнечі
+Hoover up ten things or more into the Bag of Holding in one go.
+	Засмокчіть у Бездонну торбу десять речей або більше за один раз.
 A Place for Everything
 	Усе на своїх місцях
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Колективний розум
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Комірка стільника над головою кожної істоти, яка має колективний розум, свій колір для кожного рою.\nВона виростає, коли істоти приєднуються, і яскравішає, коли між ними передається урок.
+Sneezes
+	Чхання
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Маленька хмарка крапель, коли істота чхає, щоб було видно, хто це був.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Що робить
 Parents
 	Батьки
+{1} is in the bag.
+	Тепер у торбі: {1}.
+{1} is in the bag. There is 1 more like it in the world.
+	Тепер у торбі: {1}. У світі є ще 1 така річ.
+{1} is in the bag. There are {2} more like it in the world.
+	Тепер у торбі: {1}. Таких самих речей у світі: {2}.
 Its parents aren't known here.
 	Батьки тут невідомі.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Порожньо. Перетягніть речі на назву кишені.
 Nothing in the bag is like that.
 	Нічого схожого в торбі немає.
-{1} is in the bag.
-	Тепер у торбі: {1}.
 Twin
 	Близнюк
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Яйце брата або сестри, від тих самих батьків.
 Another egg of the same parents, with their genes mixed afresh
 	Ще одне яйце тих самих батьків, із заново перемішаними генами
+Hoover up the rest ({1})
+	Засмоктати решту ({1})
+Hoover up the rest
+	Засмоктати решту
+1 more is in the bag.
+	У торбі ще 1 річ.
+{1} more are in the bag.
+	Додано в торбу речей: {1}.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: покласти в торбу й усі інші такі самі речі у світі.\nТе, що хтось тримає, і те, що закріплено на своєму місці, залишиться де є.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Покладіть річ у торбу або клацніть річ у ній, щоб покласти туди й усі інші такі самі речі у світі
 Put in a pocket...
 	Покласти в кишеню...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	її несуть
 in water: it hatches once it is on dry land
 	у воді: проклюнеться, коли опиниться на суходолі
+under the snow: it waits for the thaw, or to be carried indoors
+	під снігом: чекає на відлигу або поки його не занесуть у приміщення
 not counting down yet
 	відлік ще не почався
 counting down to hatching

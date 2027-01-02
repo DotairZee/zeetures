@@ -1555,6 +1555,10 @@ Every Sky
 	风云变幻
 See all eight kinds of weather in one world.
 	在一个世界里看遍全部八种天气。
+Deep Freeze
+	深度冷冻
+Snow lies on an egg, which waits for the thaw.
+	雪落在一颗蛋上，它在等待雪融。
 Snowed In
 	大雪封地
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	内有乾坤
 Have twenty things in the Bag of Holding at once.
 	让次元袋里同时装着二十件东西。
+Nature Abhors a Vacuum
+	自然厌恶真空
+Hoover up ten things or more into the Bag of Holding in one go.
+	一次把十件或更多东西吸进次元袋。
 A Place for Everything
 	各得其所
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	蜂巢思维
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	每只加入蜂巢思维的生物头顶都有一个蜂窝格，每个蜂巢一种颜色。\n加入时它慢慢长出，成员间传授一课时会亮起。
+Sneezes
+	喷嚏
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	生物打喷嚏时喷出的一小团飞沫，让你看出是谁打的。
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	作用
 Parents
 	父母
+{1} is in the bag.
+	{1}已放进袋子。
+{1} is in the bag. There is 1 more like it in the world.
+	{1}已放进袋子。世界里还有1个同样的。
+{1} is in the bag. There are {2} more like it in the world.
+	{1}已放进袋子。世界里还有{2}个同样的。
 Its parents aren't known here.
 	这里查不到它的父母。
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	空的。把东西拖到它的名称上。
 Nothing in the bag is like that.
 	袋子里没有这样的东西。
-{1} is in the bag.
-	{1}已放进袋子。
 Twin
 	双胞胎
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	来自同一对父母的兄弟姐妹的蛋。
 Another egg of the same parents, with their genes mixed afresh
 	再来一个同一对父母的蛋，基因重新混合
+Hoover up the rest ({1})
+	把其余的吸进来（{1}）
+Hoover up the rest
+	把其余的吸进来
+1 more is in the bag.
+	又有1个放进了袋子。
+{1} more are in the bag.
+	又有{1}个放进了袋子。
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}：把世界里其他同样的东西也全部放进袋子。\n有谁拿着的，以及锁定在原位的，都留在原处。
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	把一件东西放进袋子，或点击袋子里的一件，就能把世界里其他同样的东西也全部放进来
 Put in a pocket...
 	放进口袋...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	正被携带
 in water: it hatches once it is on dry land
 	在水中：上了旱地才会孵化
+under the snow: it waits for the thaw, or to be carried indoors
+	在雪下：等待雪融，或被带到室内
 not counting down yet
 	尚未开始倒计时
 counting down to hatching

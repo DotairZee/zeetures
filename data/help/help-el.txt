@@ -1890,8 +1890,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	Όταν σκοτεινιάζει, μερικά πράγματα βγάζουν δικό τους φως: οι πυγολαμπίδες, τα μαγκάλια του ναού, οι λάμπες που τρεμοπαίζουν πάνω από την πισίνα του εργαστηρίου, η φλόγα του ηφαιστείου όταν ξεσπάει, οι τηλεμεταφορείς όταν μεταφέρουν κάποιο πλάσμα, οι μέδουσες και τα μανιτάρια του μύκητα των σπηλαίων. Ένα πλάσμα που έμεινε να λάμπει από κεραυνό φωτίζει το σκοτάδι γύρω του όπου πάει. Για να μην έχεις κανένα από αυτά τα φώτα, αποεπίλεξε τα **Φώτα τη νύχτα** στο Αρχείο > Προτιμήσεις > Κόσμος, στην ενότητα «Καιρός» (κάθε κόσμος κρατάει τη δική του επιλογή).
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	Σε κάρτες γραφικών που μπορούν να το σχεδιάσουν, το φως του ήλιου παίζει και πάνω στον βυθό: ροδαλό και λοξό από την ανατολή την αυγή, λευκό και κατακόρυφο το μεσημέρι, κεχριμπαρένιο από τη δύση το σούρουπο, αχνό και ασημένιο στο φεγγαρόφωτο. Το επηρεάζει και ο καιρός: τα σύννεφα κρύβουν τις ακτίνες του, η βροχή κάνει κύκλους στην επιφάνεια, μια καταιγίδα ή μια ανεμοθύελλα το κάνει ανήσυχο, η ομίχλη και το χιόνι το κάνουν αχνό και αργό, ο πάγος σχεδόν το ακινητοποιεί, και ένας καύσωνας το κάνει έντονο και νωχελικό. Η λάβα, οι φλόγες και οι λάμπες σκορπίζουν γύρω τους μια απαλή λάμψη. Όλα αυτά, και τα φύλλα του φθινοπώρου, έχουν το καθένα το δικό του πλαίσιο στο Αρχείο > Προτιμήσεις > Οθόνη, στα **Εφέ εικόνας**.
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
-	Στις ίδιες κάρτες, το χιόνι στον κόσμο του ίδιου του Creatures 2 κάθεται όπου θα καθόταν: σε προεξοχές, πλαγιές, στέγες και κλαδιά, και πάνω σε ό,τι στέκεται στο ύπαιθρο, αλλά όχι κάτω από ό,τι προεξέχει από πάνω τους. Όσο περισσότερο χιονίζει τόσο βαθαίνει, και μετά λιώνει ξανά. Για χιόνι μόνο στο έδαφος, αποεπίλεξε εκεί το **Το χιόνι κάθεται όπου θα καθόταν**.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
+	Στις ίδιες κάρτες, το χιόνι στον κόσμο του ίδιου του Creatures 2 κάθεται όπου θα καθόταν: σε προεξοχές, πλαγιές, στέγες και κλαδιά, και πάνω σε ό,τι στέκεται στο ύπαιθρο, αλλά όχι κάτω από ό,τι προεξέχει από πάνω τους. Όσο περισσότερο χιονίζει τόσο βαθαίνει, και μετά λιώνει ξανά. Για χιόνι μόνο στο έδαφος, αποεπίλεξε εκεί το **Το χιόνι κάθεται όπου θα καθόταν**. Μαζεύεται και πάνω στα τύμπανα, ώσπου κάποιος να χτυπήσει ένα και να το τινάξει.
 What the seasons do
 	Τι κάνουν οι εποχές
 **Spring** is the breeding season, and bushes blossom.
@@ -1918,8 +1918,8 @@ Every so often, about once a day, the season chooses the weather for the whole w
 	**Καταρρακτώδης βροχή:** πολύ δυνατή βροχή κάτω από σκοτεινά σύννεφα, κυρίως το φθινόπωρο.
 **Fog:** banks drifting low over the ground, in the cooler seasons.
 	**Ομίχλη:** σύννεφα ομίχλης που σέρνονται χαμηλά πάνω από το έδαφος, στις πιο δροσερές εποχές.
-**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
-	**Χιόνι,** μόνο τον χειμώνα: νιφάδες που πέφτουν, και χιόνι που στρώνεται στο έδαφος όσο περισσότερο χιονίζει.
+**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
+	**Χιόνι,** μόνο τον χειμώνα: νιφάδες που πέφτουν, και χιόνι που στρώνεται στο έδαφος όσο περισσότερο χιονίζει. Ένα αυγό σκεπασμένο με χιόνι δεν μεγαλώνει, αλλά δεν παθαίνει τίποτα: συνεχίζει μόλις λιώσει το χιόνι ή μόλις το πας σε κλειστό χώρο.
 **A heatwave,** only in summer: warm, bleached light and clear skies.
 	**Καύσωνας,** μόνο το καλοκαίρι: ζεστό, ξεθωριασμένο φως και καθαρός ουρανός.
 **A wind storm:** dust and leaves blowing past.
@@ -2920,6 +2920,8 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 	**Στον σάκο ο χρόνος σταματάει.** Το φαγητό δεν σαπίζει και τα αυγά δεν μεγαλώνουν.
 **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 	**Τι μπαίνει μέσα:** ό,τι μπορεί να σηκώσει το χέρι. Δεν μπαίνουν πλάσματα, ασανσέρ, πόρτες, οχήματα, σκηνικά και σταθερές μηχανές.
+**Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
+	**Ρούφηξε τα υπόλοιπα** βάζει στον σάκο και όλα τα άλλα ίδια στον κόσμο. Κάνε πρώτα κλικ σε κάτι μέσα στον σάκο ή κάν' το αμέσως αφού βάλεις κάτι. Για ένα αυγό, είναι όλα τα αυγά του κόσμου. Ό,τι κρατάει κάποιος και ό,τι είναι κλειδωμένο στη θέση του μένει εκεί που είναι.
 **Duplicate** makes another just like it.
 	**Το Διπλότυπο** φτιάχνει άλλο ένα ακριβώς ίδιο.
 **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.

@@ -1555,6 +1555,10 @@ Every Sky
 	Todos os céus
 See all eight kinds of weather in one world.
 	Veja os oito tipos de clima em um mundo.
+Deep Freeze
+	Congelamento
+Snow lies on an egg, which waits for the thaw.
+	A neve cobre um ovo, que espera o degelo.
 Snowed In
 	Cobertos de neve
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Maior por dentro
 Have twenty things in the Bag of Holding at once.
 	Tenha vinte coisas ao mesmo tempo na Mochila de carga.
+Nature Abhors a Vacuum
+	A natureza abomina o vácuo
+Hoover up ten things or more into the Bag of Holding in one go.
+	Aspire dez coisas ou mais de uma só vez para a Mochila de carga.
 A Place for Everything
 	Cada coisa em seu lugar
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Mentes coletivas
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Uma célula de favo sobre a cabeça de cada criatura que faz parte de uma mente coletiva, uma cor por colmeia.\nEla cresce quando a criatura entra e brilha quando uma lição passa entre elas.
+Sneezes
+	Espirros
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Um pequeno jato de gotículas quando uma criatura espirra, para você saber quem foi.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	O que faz
 Parents
 	Pais
+{1} is in the bag.
+	{1} está na mochila.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} está na mochila. Há mais 1 igual no mundo.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} está na mochila. Há mais {2} iguais no mundo.
 Its parents aren't known here.
 	Os pais dele não são conhecidos aqui.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Vazio. Arraste coisas para o nome dele.
 Nothing in the bag is like that.
 	Nada na mochila se parece com isso.
-{1} is in the bag.
-	{1} está na mochila.
 Twin
 	Gêmeo
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	O ovo de um irmão ou de uma irmã, dos mesmos pais.
 Another egg of the same parents, with their genes mixed afresh
 	Outro ovo dos mesmos pais, com uma nova mistura dos genes deles
+Hoover up the rest ({1})
+	Aspirar o resto ({1})
+Hoover up the rest
+	Aspirar o resto
+1 more is in the bag.
+	Mais 1 está na mochila.
+{1} more are in the bag.
+	Mais {1} estão na mochila.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: coloca na mochila também todos os outros iguais no mundo.\nO que alguém está segurando e o que está travado no lugar fica onde está.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Guarde uma coisa na mochila, ou clique em uma que já esteja nela, para guardar também todas as outras iguais no mundo
 Put in a pocket...
 	Pôr em um bolso...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	sendo carregado
 in water: it hatches once it is on dry land
 	na água: eclode quando estiver em terra firme
+under the snow: it waits for the thaw, or to be carried indoors
+	debaixo da neve: espera o degelo, ou ser levado para um lugar fechado
 not counting down yet
 	ainda sem contagem regressiva
 counting down to hatching

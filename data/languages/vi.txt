@@ -1555,6 +1555,10 @@ Every Sky
 	Đủ mọi bầu trời
 See all eight kinds of weather in one world.
 	Thấy đủ tám kiểu thời tiết trong một thế giới.
+Deep Freeze
+	Đông lạnh sâu
+Snow lies on an egg, which waits for the thaw.
+	Tuyết phủ lên một quả trứng, và trứng chờ tuyết tan.
 Snowed In
 	Tuyết phủ
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Bên trong rộng hơn
 Have twenty things in the Bag of Holding at once.
 	Có hai mươi món cùng lúc trong Túi không đáy.
+Nature Abhors a Vacuum
+	Tự nhiên ghét khoảng trống
+Hoover up ten things or more into the Bag of Holding in one go.
+	Hút từ mười vật trở lên vào Túi không đáy trong một lần.
 A Place for Everything
 	Đâu vào đấy
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Ý thức bầy đàn
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Một ô tổ ong trên đầu mỗi sinh vật chung ý thức bầy đàn, mỗi bầy một màu.\nÔ lớn dần khi chúng gia nhập và sáng lên khi một bài học truyền giữa chúng.
+Sneezes
+	Hắt hơi
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Một làn giọt nhỏ bắn ra khi một sinh vật hắt hơi, để bạn biết đó là ai.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Tác dụng
 Parents
 	Cha mẹ
+{1} is in the bag.
+	{1} đang ở trong túi.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} đang ở trong túi. Trong thế giới còn 1 thứ giống vậy.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} đang ở trong túi. Trong thế giới còn {2} thứ giống vậy.
 Its parents aren't known here.
 	Ở đây không biết cha mẹ của nó.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Trống. Kéo đồ vào tên ngăn.
 Nothing in the bag is like that.
 	Trong túi không có gì giống vậy.
-{1} is in the bag.
-	{1} đang ở trong túi.
 Twin
 	Song sinh
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Trứng của anh chị em, cùng cha mẹ.
 Another egg of the same parents, with their genes mixed afresh
 	Thêm một trứng của cùng cha mẹ, với gen của chúng được trộn lại từ đầu
+Hoover up the rest ({1})
+	Hút hết phần còn lại ({1})
+Hoover up the rest
+	Hút hết phần còn lại
+1 more is in the bag.
+	Thêm 1 thứ đã vào túi.
+{1} more are in the bag.
+	Thêm {1} thứ đã vào túi.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: cho cả mọi thứ giống vậy trong thế giới vào túi.\nThứ đang được ai đó cầm và thứ đã khóa tại chỗ vẫn ở nguyên đó.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Cho một thứ vào túi, hoặc nhấp vào một thứ trong túi, để cho cả mọi thứ giống vậy trong thế giới vào
 Put in a pocket...
 	Cho vào ngăn...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	đang được mang đi
 in water: it hatches once it is on dry land
 	ở dưới nước: khi lên cạn mới nở
+under the snow: it waits for the thaw, or to be carried indoors
+	dưới tuyết: chờ tuyết tan, hoặc được mang vào trong nhà
 not counting down yet
 	chưa đếm ngược
 counting down to hatching

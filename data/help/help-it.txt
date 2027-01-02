@@ -1890,8 +1890,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	Dopo il tramonto, alcune cose fanno luce da sé: gli insetti luminosi, i bracieri del tempio, le lampade tremolanti sopra la vasca del laboratorio, la fiamma del vulcano quando erutta, i teletrasporti mentre portano via qualcuno, le meduse e i funghi delle grotte. Una creatura rimasta luminosa per un fulmine rischiara il buio intorno a sé mentre cammina. Per non avere nessuna di queste luci, togli la spunta da **Luci di notte** in File > Preferenze > Mondo, sotto Meteo (ogni mondo conserva la sua scelta).
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	Sulle schede grafiche in grado di disegnarla, la luce del sole gioca anche sul fondo del mare: rosata e obliqua da est all'alba, bianca e quasi verticale a mezzogiorno, ambrata da ovest al crepuscolo, fioca e argentea al chiaro di luna. Anche il meteo la raggiunge: le nuvole ne nascondono i raggi, la pioggia disegna cerchi sulla superficie, un temporale o una tempesta di vento la rende inquieta, nebbia e neve la rendono fioca e lenta, il ghiaccio quasi la ferma e un'ondata di caldo la rende viva e pigra. Lava, fiamme e lampade spandono un tenue bagliore tutt'intorno. Ognuno di questi effetti, come le foglie d'autunno, ha la sua spunta in File > Preferenze > Schermo, sotto **Effetti d'immagine**.
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
-	Sulle stesse schede, nel mondo originale di Creatures 2 la neve si posa dove si poserebbe: su cornicioni, pendii, tetti e rami, e su ciò che sta all'aperto, ma non sotto ciò che sporge sopra di essi. Più a lungo nevica, più diventa alta, e poi si scioglie. Per avere la neve solo sul terreno, togli lì la spunta da **La neve si posa dove si poserebbe**.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
+	Sulle stesse schede, nel mondo originale di Creatures 2 la neve si posa dove si poserebbe: su cornicioni, pendii, tetti e rami, e su ciò che sta all'aperto, ma non sotto ciò che sporge sopra di essi. Più a lungo nevica, più diventa alta, e poi si scioglie. Per avere la neve solo sul terreno, togli lì la spunta da **La neve si posa dove si poserebbe**. Si accumula anche sui tamburi, finché qualcuno non ne colpisce uno e la fa volare via.
 What the seasons do
 	Che cosa fanno le stagioni
 **Spring** is the breeding season, and bushes blossom.
@@ -1918,8 +1918,8 @@ Every so often, about once a day, the season chooses the weather for the whole w
 	**Pioggia torrenziale:** pioggia fortissima sotto nuvole scure, soprattutto in autunno.
 **Fog:** banks drifting low over the ground, in the cooler seasons.
 	**Nebbia:** banchi che si spostano bassi sul terreno, nelle stagioni più fresche.
-**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
-	**Neve,** solo in inverno: fiocchi che cadono, e neve a terra sempre più alta quanto più a lungo nevica.
+**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
+	**Neve,** solo in inverno: fiocchi che cadono, e neve a terra sempre più alta quanto più a lungo nevica. Un uovo coperto di neve non cresce, ma non subisce danni: riprende quando la neve si è sciolta o quando lo porti al chiuso.
 **A heatwave,** only in summer: warm, bleached light and clear skies.
 	**Un'ondata di caldo,** solo in estate: luce calda e sbiadita e cielo sereno.
 **A wind storm:** dust and leaves blowing past.
@@ -2920,6 +2920,8 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 	**Nella borsa il tempo si ferma.** Il cibo non marcisce, e le uova non crescono.
 **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 	**Cosa ci sta:** tutto ciò che la mano può portare. Non ci stanno creature, ascensori, porte, veicoli, paesaggio e macchine fisse.
+**Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
+	**Aspira il resto** mette nella borsa anche tutti gli altri uguali nel mondo. Prima fai clic su una cosa nella borsa, oppure fallo subito dopo averne messa una. Per un uovo, sono tutte le uova del mondo. Ciò che qualcuno tiene in mano e ciò che è bloccato al suo posto resta dov'è.
 **Duplicate** makes another just like it.
 	**Duplica** ne fa un altro identico.
 **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.

@@ -1890,8 +1890,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	Setelah gelap, beberapa benda memancarkan cahaya sendiri: kunang-kunang, anglo di kuil, lampu kelap-kelip di atas kolam lab, api gunung berapi saat menyembur, teleporter saat memindahkan seseorang, ubur-ubur, dan jamur dari cendawan gua. Makhluk yang jadi bercahaya karena petir menerangi kegelapan di sekitarnya saat berjalan. Agar tidak ada satu pun cahaya ini, hapus centang **Lampu di malam hari** di File > Preferensi > Dunia, di bawah Cuaca (tiap dunia menyimpan pilihannya sendiri).
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	Pada kartu grafis yang bisa menggambarnya, cahaya matahari juga bermain di dasar laut: merah muda dan miring dari timur saat fajar, putih dan hampir tegak saat tengah hari, kuning ambar dari barat saat senja, serta redup dan keperakan di bawah sinar bulan. Cuaca juga memengaruhinya: awan menutupi berkasnya, hujan membuat riak melingkar di permukaan, badai petir atau badai angin membuatnya gelisah, kabut dan salju membuatnya redup dan lambat, es membuatnya nyaris diam, dan gelombang panas membuatnya terang dan malas. Lava, api, dan lampu menebarkan pendar lembut di sekitarnya. Semua ini, dan daun musim gugur, masing-masing punya kotak centang di File > Preferensi > Layar, di bawah **Efek gambar**.
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
-	Pada kartu yang sama, salju di dunia asli Creatures 2 menumpuk di tempat yang semestinya: di tepian, lereng, atap, dan dahan, serta di atas benda-benda di luar ruangan, tetapi tidak di bawah sesuatu yang menaunginya. Makin lama turun, makin tebal saljunya, lalu mencair lagi sesudahnya. Agar salju hanya ada di tanah, hapus centang **Salju menumpuk di tempat yang semestinya** di tempat yang sama.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
+	Pada kartu yang sama, salju di dunia asli Creatures 2 menumpuk di tempat yang semestinya: di tepian, lereng, atap, dan dahan, serta di atas benda-benda di luar ruangan, tetapi tidak di bawah sesuatu yang menaunginya. Makin lama turun, makin tebal saljunya, lalu mencair lagi sesudahnya. Agar salju hanya ada di tanah, hapus centang **Salju menumpuk di tempat yang semestinya** di tempat yang sama. Salju juga menumpuk di atas gendang, sampai ada yang memukulnya dan membuatnya beterbangan.
 What the seasons do
 	Pengaruh musim
 **Spring** is the breeding season, and bushes blossom.
@@ -1918,8 +1918,8 @@ Every so often, about once a day, the season chooses the weather for the whole w
 	**Hujan deras:** hujan sangat lebat di bawah awan gelap, paling sering di musim gugur.
 **Fog:** banks drifting low over the ground, in the cooler seasons.
 	**Kabut:** gumpalan yang melayang rendah di atas tanah, di musim yang lebih sejuk.
-**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
-	**Salju,** hanya di musim dingin: serpihan berjatuhan, dan salju menumpuk di tanah makin lama ia turun.
+**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
+	**Salju,** hanya di musim dingin: serpihan berjatuhan, dan salju menumpuk di tanah makin lama ia turun. Telur yang tertutup salju tidak tumbuh, tetapi tidak celaka: telur itu tumbuh lagi setelah salju mencair, atau setelah kamu membawanya ke dalam ruangan.
 **A heatwave,** only in summer: warm, bleached light and clear skies.
 	**Gelombang panas,** hanya di musim panas: cahaya hangat yang menyilaukan dan langit cerah.
 **A wind storm:** dust and leaves blowing past.
@@ -2920,6 +2920,8 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 	**Waktu berhenti di dalam tas.** Makanan tidak membusuk, dan telur tidak tumbuh.
 **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 	**Apa yang bisa masuk:** apa saja yang bisa dibawa tangan. Makhluk, lift, pintu, kendaraan, pemandangan, dan mesin yang terpasang tetap tidak bisa.
+**Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
+	**Sedot sisanya** memasukkan juga semua yang sama di dunia ke dalam tas. Klik dulu sesuatu di dalam tas, atau lakukan segera setelah memasukkan sesuatu. Untuk telur, artinya semua telur di dunia. Yang sedang dipegang dan yang dikunci di tempatnya tetap di tempatnya.
 **Duplicate** makes another just like it.
 	**Gandakan** membuat satu lagi yang persis sama.
 **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.

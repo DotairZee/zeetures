@@ -1555,6 +1555,10 @@ Every Sky
 	Alla himlar
 See all eight kinds of weather in one world.
 	Se alla åtta sorters väder i en värld.
+Deep Freeze
+	Djupfryst
+Snow lies on an egg, which waits for the thaw.
+	Snö ligger på ett ägg, som väntar på tövädret.
 Snowed In
 	Insnöad
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Större på insidan
 Have twenty things in the Bag of Holding at once.
 	Ha tjugo saker i den bottenlösa väskan på en gång.
+Nature Abhors a Vacuum
+	Naturen avskyr tomrum
+Hoover up ten things or more into the Bag of Holding in one go.
+	Sug upp tio saker eller fler på en gång i Den bottenlösa väskan.
 A Place for Everything
 	Ordning och reda
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Svärmmedvetande
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	En vaxkakscell över huvudet på varje varelse som delar ett svärmmedvetande, en färg för varje svärm.\nDen växer fram när de går med, och lyser upp när en lärdom går mellan dem.
+Sneezes
+	Nysningar
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Ett litet moln av droppar när en varelse nyser, så att du ser vem det var.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Vad den gör
 Parents
 	Föräldrar
+{1} is in the bag.
+	{1} är i väskan.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} är i väskan. Det finns 1 till i världen.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} är i väskan. Det finns {2} till i världen.
 Its parents aren't known here.
 	Föräldrarna är inte kända här.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Tomt. Dra saker till fackets namn.
 Nothing in the bag is like that.
 	Något sådant finns inte i väskan.
-{1} is in the bag.
-	{1} är i väskan.
 Twin
 	Tvilling
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Ett syskonägg, från samma föräldrar.
 Another egg of the same parents, with their genes mixed afresh
 	Ett ägg till från samma föräldrar, med deras gener blandade på nytt
+Hoover up the rest ({1})
+	Sug upp resten ({1})
+Hoover up the rest
+	Sug upp resten
+1 more is in the bag.
+	1 till är i väskan.
+{1} more are in the bag.
+	{1} till är i väskan.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: lägger också alla andra av samma slag i världen i väskan.\nDet som någon håller i och det som är låst på sin plats blir kvar där det är.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Lägg en sak i väskan, eller klicka på en som ligger i den, för att också lägga i alla andra av samma slag i världen
 Put in a pocket...
 	Lägg i ett fack...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	blir buren
 in water: it hatches once it is on dry land
 	i vatten: kläcks när det kommer upp på torra land
+under the snow: it waits for the thaw, or to be carried indoors
+	under snön: väntar på töväder, eller på att bäras inomhus
 not counting down yet
 	räknar inte ner än
 counting down to hatching

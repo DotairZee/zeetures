@@ -1555,6 +1555,10 @@ Every Sky
 	Jeder Himmel
 See all eight kinds of weather in one world.
 	Erlebe alle acht Wetterarten in einer Welt.
+Deep Freeze
+	Tiefgefroren
+Snow lies on an egg, which waits for the thaw.
+	Schnee liegt auf einem Ei, das auf das Tauwetter wartet.
 Snowed In
 	Eingeschneit
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Innen größer als außen
 Have twenty things in the Bag of Holding at once.
 	Hab zwanzig Dinge auf einmal im Nimmervollen Beutel.
+Nature Abhors a Vacuum
+	Die Natur verabscheut die Leere
+Hoover up ten things or more into the Bag of Holding in one go.
+	Sauge zehn oder mehr Dinge auf einmal in den Nimmervollen Beutel.
 A Place for Everything
 	Alles an seinem Platz
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Schwarmbewusstsein
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Eine Wabenzelle über dem Kopf jedes Wesens, das ein Schwarmbewusstsein teilt, eine Farbe je Schwarm.\nSie wächst, wenn es beitritt, und leuchtet auf, wenn eine Lektion zwischen ihnen weitergegeben wird.
+Sneezes
+	Niesen
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Ein feiner Tröpfchennebel, wenn ein Wesen niest, damit du siehst, wer es war.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Wirkung
 Parents
 	Eltern
+{1} is in the bag.
+	{1} ist im Beutel.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} ist im Beutel. In der Welt gibt es noch 1 davon.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} ist im Beutel. In der Welt gibt es noch {2} davon.
 Its parents aren't known here.
 	Seine Eltern sind hier nicht bekannt.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Leer. Ziehe Dinge auf den Namen des Fachs.
 Nothing in the bag is like that.
 	So etwas ist nicht im Beutel.
-{1} is in the bag.
-	{1} ist im Beutel.
 Twin
 	Zwilling
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Ein Geschwister-Ei von denselben Eltern.
 Another egg of the same parents, with their genes mixed afresh
 	Noch ein Ei derselben Eltern, mit neu gemischten Genen
+Hoover up the rest ({1})
+	Den Rest aufsaugen ({1})
+Hoover up the rest
+	Den Rest aufsaugen
+1 more is in the bag.
+	1 weiteres Ding ist im Beutel.
+{1} more are in the bag.
+	{1} weitere Dinge sind im Beutel.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: Steckt auch alle anderen dieser Art in der Welt in den Beutel.\nWas jemand in der Hand hält und was an seinem Platz festgestellt ist, bleibt, wo es ist.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Lege ein Ding in den Beutel oder klicke darin eines an, um auch alle anderen dieser Art in der Welt hineinzustecken
 Put in a pocket...
 	In ein Fach legen...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	wird getragen
 in water: it hatches once it is on dry land
 	im Wasser: schlüpft erst an Land
+under the snow: it waits for the thaw, or to be carried indoors
+	unter dem Schnee: wartet auf Tauwetter oder darauf, ins Haus getragen zu werden
 not counting down yet
 	Countdown läuft noch nicht
 counting down to hatching

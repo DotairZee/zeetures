@@ -1890,8 +1890,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	暗くなると、いくつかのものが自分で光ります。ホタル、神殿の火鉢、研究所の池の上でまたたくランプ、噴き上がる火山の炎、誰かを転送しているときのテレポーター、クラゲ、洞窟のキノコです。落雷で光るようになった生き物は、歩きながらまわりの暗闇を照らします。これらの明かりをすべて消すには、ファイル > 環境設定 > ワールドの天気にある**暗くなると明かりがつく**をオフにします（ワールドごとに設定が保存されます）。
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	対応するグラフィックカードでは、日の光が海底にもゆらめきます。夜明けは東から斜めに差すばら色、真昼は真上近くからの白、夕暮れは西からの琥珀色、月夜にはほのかな銀色です。天気の影響も受けます。雲は光の筋を隠し、雨は水面に輪を描き、雷雨や暴風は光を激しく揺らし、霧や雪は光を弱くゆっくりにし、氷はほとんど止め、熱波は明るくゆったりさせます。溶岩、炎、ランプは、まわりにやわらかな光を広げます。これらと秋の紅葉は、ファイル > 環境設定 > 画面の**映像効果**で、それぞれオンとオフを切り替えられます。
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
-	同じグラフィックカードでは、Creatures 2のもとのワールドで雪が自然に積もります。岩棚、斜面、屋根、枝や、屋外にあるものの上に積もり、張り出したものの下には積もりません。降り続くほど深くなり、やんだ後はまた解けます。地面にだけ積もらせるには、同じ場所の**雪が自然に積もる**をオフにします。
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
+	同じグラフィックカードでは、Creatures 2のもとのワールドで雪が自然に積もります。岩棚、斜面、屋根、枝や、屋外にあるものの上に積もり、張り出したものの下には積もりません。降り続くほど深くなり、やんだ後はまた解けます。地面にだけ積もらせるには、同じ場所の**雪が自然に積もる**をオフにします。雪は太鼓にも積もり、だれかがたたくと飛び散ります。
 What the seasons do
 	季節の影響
 **Spring** is the breeding season, and bushes blossom.
@@ -1918,8 +1918,8 @@ Every so often, about once a day, the season chooses the weather for the whole w
 	**豪雨：**暗い雲の下のとても激しい雨で、秋にいちばん多くなります。
 **Fog:** banks drifting low over the ground, in the cooler seasons.
 	**霧：**涼しい季節に、地面の上を低く漂う霧の塊です。
-**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
-	**雪：**冬だけです。雪が舞い、降り続けるほど地面に積もります。
+**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
+	**雪：**冬だけです。雪が舞い、降り続けるほど地面に積もります。雪が積もった卵は育ちませんが、害はありません。雪が解けるか、屋内に運べば、また育ち始めます。
 **A heatwave,** only in summer: warm, bleached light and clear skies.
 	**熱波：**夏だけです。暖かく白っぽい光と、晴れた空になります。
 **A wind storm:** dust and leaves blowing past.
@@ -2920,6 +2920,8 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 	**バッグの中では時間が止まります。**食べ物は腐らず、卵は育ちません。
 **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 	**入れられる物：**手で運べる物なら何でも入ります。生き物、エレベーター、扉、乗り物、景色、固定された機械は入りません。
+**Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
+	**残りも吸い込む**を使うと、世界にある同じものもすべてバッグに入ります。先にバッグの中のものをクリックするか、何かを入れた直後に使います。卵の場合は、世界にあるすべての卵です。だれかが持っているものと、その場所に固定されているものは、そのまま残ります。
 **Duplicate** makes another just like it.
 	**複製**を押すと、まったく同じ物をもう1個作ります。
 **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.

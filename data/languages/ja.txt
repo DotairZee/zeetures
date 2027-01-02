@@ -1555,6 +1555,10 @@ Every Sky
 	あらゆる空
 See all eight kinds of weather in one world.
 	1つのワールドで8種類すべての天気を見る。
+Deep Freeze
+	急速冷凍
+Snow lies on an egg, which waits for the thaw.
+	卵に雪が積もり、雪解けを待っている。
 Snowed In
 	雪に閉ざされて
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	見た目より広いんです
 Have twenty things in the Bag of Holding at once.
 	バッグ・オブ・ホールディングに同時に20個の物を入れる。
+Nature Abhors a Vacuum
+	自然は真空を嫌う
+Hoover up ten things or more into the Bag of Holding in one go.
+	一度に10個以上のものをバッグ・オブ・ホールディングに吸い込む。
 A Place for Everything
 	あるべき物をあるべき場所に
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	集合意識
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	集合意識を共有する生き物の頭上にハチの巣の形のしるしを表示し、集合意識ごとに色を変えます。\n仲間に加わると大きくなって現れ、学んだことが伝わると明るく光ります。
+Sneezes
+	くしゃみ
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	生き物がくしゃみをすると小さなしぶきが飛び、だれがしたのかわかります。
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	働き
 Parents
 	親
+{1} is in the bag.
+	{1}をバッグに入れました。
+{1} is in the bag. There is 1 more like it in the world.
+	{1}をバッグに入れました。同じものが世界にあと1個あります。
+{1} is in the bag. There are {2} more like it in the world.
+	{1}をバッグに入れました。同じものが世界にあと{2}個あります。
 Its parents aren't known here.
 	ここでは親がわかりません。
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	空です。このポケットの名前の上へ物をドラッグしてください。
 Nothing in the bag is like that.
 	バッグに、そのような物はありません。
-{1} is in the bag.
-	{1}をバッグに入れました。
 Twin
 	双子
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	同じ親から生まれた、きょうだいの卵です。
 Another egg of the same parents, with their genes mixed afresh
 	同じ親の卵をもう1個作ります。遺伝子は新しく混ぜ合わせます
+Hoover up the rest ({1})
+	残りも吸い込む（{1}）
+Hoover up the rest
+	残りも吸い込む
+1 more is in the bag.
+	さらに1個をバッグに入れました。
+{1} more are in the bag.
+	さらに{1}個をバッグに入れました。
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}：世界にある同じものもすべてバッグに入れます。\nだれかが持っているものと、その場所に固定されているものは、そのまま残ります。
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	バッグに何かを入れるか、中のものをクリックすると、世界にある同じものもすべて入れられます
 Put in a pocket...
 	ポケットに入れる...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	運ばれている
 in water: it hatches once it is on dry land
 	水の中：乾いた地面に着くとかえる
+under the snow: it waits for the thaw, or to be carried indoors
+	雪の下：雪解けか、屋内に運ばれるのを待っている
 not counting down yet
 	まだ秒読みしていない
 counting down to hatching

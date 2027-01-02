@@ -1555,6 +1555,10 @@ Every Sky
 	Κάθε ουρανός
 See all eight kinds of weather in one world.
 	Δες και τα οκτώ είδη καιρού σε έναν κόσμο.
+Deep Freeze
+	Βαθιά κατάψυξη
+Snow lies on an egg, which waits for the thaw.
+	Χιόνι σκεπάζει ένα αυγό, που περιμένει να λιώσει.
 Snowed In
 	Αποκλεισμένοι από το χιόνι
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Μεγαλύτερος από μέσα
 Have twenty things in the Bag of Holding at once.
 	Έχε είκοσι πράγματα μαζί στον Απύθμενο σάκο.
+Nature Abhors a Vacuum
+	Η φύση απεχθάνεται το κενό
+Hoover up ten things or more into the Bag of Holding in one go.
+	Ρούφηξε δέκα ή περισσότερα πράγματα με τη μία στον Απύθμενο σάκο.
 A Place for Everything
 	Κάθε πράγμα στη θέση του
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Νόες κυψέλης
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Ένα κελί κηρήθρας πάνω από το κεφάλι κάθε πλάσματος σε νου κυψέλης, με άλλο χρώμα για κάθε κυψέλη.\nΜεγαλώνει όταν μπαίνουν και φωτίζει όταν περνάει μάθημα από το ένα στο άλλο.
+Sneezes
+	Φταρνίσματα
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Ένα μικρό σύννεφο από σταγονίδια όταν φταρνίζεται ένα πλάσμα, για να βλέπεις ποιο ήταν.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Τι κάνει
 Parents
 	Γονείς
+{1} is in the bag.
+	Στον σάκο: {1}.
+{1} is in the bag. There is 1 more like it in the world.
+	Στον σάκο: {1}. Υπάρχει άλλο 1 ίδιο στον κόσμο.
+{1} is in the bag. There are {2} more like it in the world.
+	Στον σάκο: {1}. Υπάρχουν άλλα {2} ίδια στον κόσμο.
 Its parents aren't known here.
 	Οι γονείς του δεν είναι γνωστοί εδώ.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Άδεια. Σύρε πράγματα πάνω στο όνομά της.
 Nothing in the bag is like that.
 	Τίποτα στον σάκο δεν ταιριάζει.
-{1} is in the bag.
-	Στον σάκο: {1}.
 Twin
 	Δίδυμο
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Αυγό ενός αδελφιού, από τους ίδιους γονείς.
 Another egg of the same parents, with their genes mixed afresh
 	Άλλο ένα αυγό των ίδιων γονέων, με τα γονίδιά τους ανακατεμένα από την αρχή
+Hoover up the rest ({1})
+	Ρούφηξε τα υπόλοιπα ({1})
+Hoover up the rest
+	Ρούφηξε τα υπόλοιπα
+1 more is in the bag.
+	Μπήκε άλλο 1 στον σάκο.
+{1} more are in the bag.
+	Μπήκαν άλλα {1} στον σάκο.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: βάζει στον σάκο και όλα τα άλλα ίδια στον κόσμο.\nΌ,τι κρατάει κάποιος και ό,τι είναι κλειδωμένο στη θέση του μένει εκεί που είναι.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Βάλε κάτι στον σάκο ή κάνε κλικ σε κάτι που είναι μέσα, για να βάλεις και όλα τα άλλα ίδια στον κόσμο
 Put in a pocket...
 	Σε τσέπη...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	το κουβαλούν
 in water: it hatches once it is on dry land
 	στο νερό: σκάει μόλις βγει στη στεριά
+under the snow: it waits for the thaw, or to be carried indoors
+	κάτω από το χιόνι: περιμένει να λιώσει ή να το πάει κάποιος μέσα
 not counting down yet
 	η αντίστροφη μέτρηση δεν άρχισε ακόμα
 counting down to hatching

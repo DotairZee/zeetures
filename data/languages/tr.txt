@@ -1555,6 +1555,10 @@ Every Sky
 	Her türlü gök
 See all eight kinds of weather in one world.
 	Bir dünyada sekiz hava durumunun hepsini gör.
+Deep Freeze
+	Derin dondurucu
+Snow lies on an egg, which waits for the thaw.
+	Bir yumurtanın üstünde kar var; yumurta karların erimesini bekliyor.
 Snowed In
 	Kar altında
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	İçi dışından büyük
 Have twenty things in the Bag of Holding at once.
 	Dipsiz Çanta'da aynı anda yirmi şey bulundur.
+Nature Abhors a Vacuum
+	Doğa boşluk sevmez
+Hoover up ten things or more into the Bag of Holding in one go.
+	Dipsiz Çanta'ya tek seferde on ya da daha fazla şey çek.
 A Place for Everything
 	Her şeyin bir yeri var
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Kovan zihinleri
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Kovan zihnini paylaşan her yaratığın başının üstünde bir petek gözü, her kovana ayrı renk.\nKatıldıklarında belirip büyür, aralarında bir ders geçtiğinde parlar.
+Sneezes
+	Hapşırıklar
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Bir canlı hapşırınca çıkan küçük damlacık bulutu; böylece kimin hapşırdığını görürsün.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Ne yapar
 Parents
 	Anne baba
+{1} is in the bag.
+	{1} çantada.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} çantada. Dünyada bunun gibi 1 tane daha var.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} çantada. Dünyada bunun gibi {2} tane daha var.
 Its parents aren't known here.
 	Anne babası burada bilinmiyor.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Boş. Bir şeyleri adının üzerine sürükle.
 Nothing in the bag is like that.
 	Çantada böyle bir şey yok.
-{1} is in the bag.
-	{1} çantada.
 Twin
 	İkiz
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Aynı anne babadan, bir kardeşin yumurtası.
 Another egg of the same parents, with their genes mixed afresh
 	Aynı anne babadan, genleri yeni baştan karılmış bir yumurta daha
+Hoover up the rest ({1})
+	Kalanını da çek ({1})
+Hoover up the rest
+	Kalanını da çek
+1 more is in the bag.
+	1 tane daha çantada.
+{1} more are in the bag.
+	{1} tane daha çantada.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: dünyadaki benzerlerinin hepsini de çantaya koyar.\nBirinin elinde tuttuğu ve yerine kilitlenmiş olanlar oldukları yerde kalır.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Dünyadaki benzerlerinin hepsini de koymak için çantaya bir şey koy ya da içindekilerden birine tıkla
 Put in a pocket...
 	Bir cebe koy...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	taşınıyor
 in water: it hatches once it is on dry land
 	suda: kuru yere çıkınca çatlar
+under the snow: it waits for the thaw, or to be carried indoors
+	kar altında: karların erimesini ya da içeri taşınmayı bekliyor
 not counting down yet
 	geri sayım henüz başlamadı
 counting down to hatching

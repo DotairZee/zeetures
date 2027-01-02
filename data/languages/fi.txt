@@ -1555,6 +1555,10 @@ Every Sky
 	Kaikki säät
 See all eight kinds of weather in one world.
 	Näe kaikki kahdeksan säätyyppiä samassa maailmassa.
+Deep Freeze
+	Syväjäädytys
+Snow lies on an egg, which waits for the thaw.
+	Munan päällä on lunta, ja se odottaa suojasäätä.
 Snowed In
 	Lumen saartamana
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Sisältä suurempi
 Have twenty things in the Bag of Holding at once.
 	Pidä pohjattomassa laukussa kahtakymmentä esinettä yhtä aikaa.
+Nature Abhors a Vacuum
+	Luonto kammoksuu tyhjiötä
+Hoover up ten things or more into the Bag of Holding in one go.
+	Imuroi vähintään kymmenen esinettä Pohjattomaan laukkuun yhdellä kertaa.
 A Place for Everything
 	Kaikelle paikkansa
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Parvimielet
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Kennokuvio jokaisen parvimieleen kuuluvan olennon pään päällä, oma väri joka parvelle.\nSe kasvaa esiin, kun olento liittyy, ja kirkastuu, kun oppi siirtyy niiden välillä.
+Sneezes
+	Aivastukset
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Pieni pisarapilvi, kun olento aivastaa, jotta näet, kuka se oli.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Mitä se tekee
 Parents
 	Vanhemmat
+{1} is in the bag.
+	{1} on laukussa.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} on laukussa. Maailmassa on vielä 1 samanlainen.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} on laukussa. Maailmassa on vielä {2} samanlaista.
 Its parents aren't known here.
 	Sen vanhempia ei tunneta täällä.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Tyhjä. Raahaa esineitä taskun nimen päälle.
 Nothing in the bag is like that.
 	Laukussa ei ole mitään sen kaltaista.
-{1} is in the bag.
-	{1} on laukussa.
 Twin
 	Kaksonen
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Veljen tai siskon muna, samoilta vanhemmilta.
 Another egg of the same parents, with their genes mixed afresh
 	Toinen muna samoilta vanhemmilta, geenit uudelleen sekoitettuina
+Hoover up the rest ({1})
+	Imuroi loput ({1})
+Hoover up the rest
+	Imuroi loput
+1 more is in the bag.
+	1 lisää on laukussa.
+{1} more are in the bag.
+	{1} lisää on laukussa.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: panee laukkuun myös kaikki muut samanlaiset maailmasta.\nSe, mitä joku pitää kädessään, ja se, mikä on lukittu paikalleen, pysyy siellä missä on.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Pane esine laukkuun tai klikkaa laukussa olevaa, niin voit panna sinne myös kaikki muut samanlaiset maailmasta
 Put in a pocket...
 	Pane taskuun...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	kannettavana
 in water: it hatches once it is on dry land
 	vedessä: kuoriutuu, kun on kuivalla maalla
+under the snow: it waits for the thaw, or to be carried indoors
+	lumen alla: odottaa suojasäätä tai sisälle kantamista
 not counting down yet
 	ei vielä laske aikaa
 counting down to hatching

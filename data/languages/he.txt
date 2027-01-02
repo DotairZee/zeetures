@@ -1556,6 +1556,10 @@ Every Sky
 	כל השמיים
 See all eight kinds of weather in one world.
 	לראות את כל שמונת סוגי מזג האוויר בעולם אחד.
+Deep Freeze
+	הקפאה עמוקה
+Snow lies on an egg, which waits for the thaw.
+	שלג מכסה ביצה, והיא מחכה להפשרה.
 Snowed In
 	קבורים בשלג
 Snow lies on the ground.
@@ -1620,6 +1624,10 @@ Bigger on the Inside
 	גדול יותר מבפנים
 Have twenty things in the Bag of Holding at once.
 	להחזיק עשרים דברים בבת אחת בתיק האינסופי.
+Nature Abhors a Vacuum
+	הטבע מתעב ריק
+Hoover up ten things or more into the Bag of Holding in one go.
+	לשאוב עשרה דברים או יותר בבת אחת אל התיק האינסופי.
 A Place for Everything
 	כל דבר במקומו
 Have things in three pockets of the Bag of Holding.
@@ -3034,6 +3042,10 @@ Hiveminds
 	תודעות כוורת
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	תא של חלת דבש מעל ראשו של כל יצור שחולק תודעת כוורת, צבע לכל כוורת.\nהוא צומח כשמצטרפים, ומתבהר כשלקח עובר ביניהם.
+Sneezes
+	עיטושים
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	ענן קטן של טיפות כשיצור מתעטש, כדי שיהיה אפשר לראות מי זה היה.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5104,6 +5116,12 @@ What it does
 	מה זה עושה
 Parents
 	הורים
+{1} is in the bag.
+	בתיק: {1}.
+{1} is in the bag. There is 1 more like it in the world.
+	בתיק: {1}. יש עוד 1 כזה בעולם.
+{1} is in the bag. There are {2} more like it in the world.
+	בתיק: {1}. יש עוד {2} כאלה בעולם.
 Its parents aren't known here.
 	ההורים שלו לא מוכרים כאן.
 The only parent is {1}.
@@ -5252,8 +5270,6 @@ Empty. Drag things onto its name.
 	ריק. גוררים דברים אל השם שלו.
 Nothing in the bag is like that.
 	אין בתיק שום דבר כזה.
-{1} is in the bag.
-	בתיק: {1}.
 Twin
 	תאום
 Duplicate
@@ -5270,6 +5286,18 @@ A brother's or sister's egg, from the same parents.
 	ביצה של אח או אחות, מאותם הורים.
 Another egg of the same parents, with their genes mixed afresh
 	עוד ביצה של אותם הורים, עם ערבוב חדש של הגנים שלהם
+Hoover up the rest ({1})
+	שאיבת השאר ({1})
+Hoover up the rest
+	שאיבת השאר
+1 more is in the bag.
+	עוד 1 נכנס לתיק.
+{1} more are in the bag.
+	עוד {1} נכנסו לתיק.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: מכניס לתיק גם את כל האחרים מאותו סוג בעולם.\nמה שמישהו מחזיק ומה שנעול במקומו נשאר היכן שהוא.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	מכניסים משהו לתיק, או לוחצים על משהו שבתוכו, כדי להכניס גם את כל האחרים מאותו סוג בעולם
 Put in a pocket...
 	הכנסה לכיס...
 New pocket...
@@ -9666,6 +9694,8 @@ being carried
 	נישא
 in water: it hatches once it is on dry land
 	במים: תבקע ברגע שתהיה על יבשה
+under the snow: it waits for the thaw, or to be carried indoors
+	מתחת לשלג: מחכה להפשרה, או שיישאו אותה פנימה
 not counting down yet
 	הספירה לאחור עוד לא התחילה
 counting down to hatching

@@ -1555,6 +1555,10 @@ Every Sky
 	Todos los cielos
 See all eight kinds of weather in one world.
 	Mira los ocho tipos de clima en un mismo mundo.
+Deep Freeze
+	Congelación
+Snow lies on an egg, which waits for the thaw.
+	La nieve cubre un huevo, que espera al deshielo.
 Snowed In
 	Bajo la nieve
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Más grande por dentro
 Have twenty things in the Bag of Holding at once.
 	Ten veinte cosas a la vez en la Bolsa de contención.
+Nature Abhors a Vacuum
+	La naturaleza aborrece el vacío
+Hoover up ten things or more into the Bag of Holding in one go.
+	Aspira diez cosas o más de una sola vez con la Bolsa de contención.
 A Place for Everything
 	Un lugar para cada cosa
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Mentes colmena
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Una celda de panal sobre la cabeza de cada criatura que comparte una mente colmena, un color por colmena.\nAparece al unirse y brilla cuando pasa una lección entre ellas.
+Sneezes
+	Estornudos
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Una pequeña nube de gotitas cuando una criatura estornuda, para que sepas quién ha sido.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Qué hace
 Parents
 	Padres
+{1} is in the bag.
+	{1} está en la bolsa.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} está en la bolsa. Hay 1 más igual en el mundo.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} está en la bolsa. Hay {2} más iguales en el mundo.
 Its parents aren't known here.
 	Aquí no se conoce a sus padres.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Vacío. Arrastra cosas a su nombre.
 Nothing in the bag is like that.
 	En la bolsa no hay nada parecido.
-{1} is in the bag.
-	{1} está en la bolsa.
 Twin
 	Gemelo
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	El huevo de un hermano, de los mismos padres.
 Another egg of the same parents, with their genes mixed afresh
 	Otro huevo de los mismos padres, con una nueva mezcla de sus genes
+Hoover up the rest ({1})
+	Aspirar el resto ({1})
+Hoover up the rest
+	Aspirar el resto
+1 more is in the bag.
+	Hay 1 más en la bolsa.
+{1} more are in the bag.
+	Hay {1} más en la bolsa.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: mete también en la bolsa todo lo demás igual que haya en el mundo.\nLo que alguien tiene en la mano y lo que está bloqueado en su sitio se queda donde está.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Mete una cosa en la bolsa, o haz clic en una de las que hay, para meter también todas las demás iguales que haya en el mundo
 Put in a pocket...
 	Meter en un bolsillo...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	alguien lo lleva
 in water: it hatches once it is on dry land
 	en el agua: eclosionará cuando esté en tierra firme
+under the snow: it waits for the thaw, or to be carried indoors
+	bajo la nieve: espera al deshielo, o a que se lleve a cubierto
 not counting down yet
 	aún sin cuenta atrás
 counting down to hatching

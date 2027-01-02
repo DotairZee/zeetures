@@ -1555,6 +1555,10 @@ Every Sky
 	Tous les ciels
 See all eight kinds of weather in one world.
 	Voir les huit types de météo dans un même monde.
+Deep Freeze
+	Grand froid
+Snow lies on an egg, which waits for the thaw.
+	La neige recouvre un œuf, qui attend le dégel.
 Snowed In
 	Sous la neige
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Plus grand à l'intérieur
 Have twenty things in the Bag of Holding at once.
 	Avoir vingt choses à la fois dans le Sac sans fond.
+Nature Abhors a Vacuum
+	La nature a horreur du vide
+Hoover up ten things or more into the Bag of Holding in one go.
+	Aspire dix choses ou plus d'un seul coup dans le Sac sans fond.
 A Place for Everything
 	Une place pour chaque chose
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Esprits de ruche
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Une alvéole de miel au-dessus de la tête de chaque créature partageant un esprit de ruche, une couleur par ruche.\nElle apparaît quand la créature rejoint la ruche et s'illumine quand une leçon passe de l'une à l'autre.
+Sneezes
+	Éternuements
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Un petit nuage de gouttelettes quand une créature éternue, pour que tu voies qui c'était.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Ce qu'il fait
 Parents
 	Parents
+{1} is in the bag.
+	{1} est dans le sac.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} est dans le sac. Il en reste 1 autre dans le monde.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} est dans le sac. Il en reste {2} autres dans le monde.
 Its parents aren't known here.
 	Ses parents ne sont pas connus ici.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Vide. Fais glisser des choses sur son nom.
 Nothing in the bag is like that.
 	Rien dans le sac n'y ressemble.
-{1} is in the bag.
-	{1} est dans le sac.
 Twin
 	Jumeau
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	L'œuf d'un frère ou d'une sœur, des mêmes parents.
 Another egg of the same parents, with their genes mixed afresh
 	Un autre œuf des mêmes parents, avec un nouveau mélange de leurs gènes
+Hoover up the rest ({1})
+	Aspirer le reste ({1})
+Hoover up the rest
+	Aspirer le reste
+1 more is in the bag.
+	1 de plus est dans le sac.
+{1} more are in the bag.
+	{1} de plus sont dans le sac.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1} : met aussi dans le sac tous les autres du même genre dans le monde.\nCe que quelqu'un tient et ce qui est verrouillé à sa place ne bouge pas.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Mets une chose dans le sac, ou clique sur l'une de celles qui y sont, pour y mettre aussi toutes les autres du même genre dans le monde
 Put in a pocket...
 	Mettre dans une poche...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	portée par quelqu'un
 in water: it hatches once it is on dry land
 	dans l'eau : l'éclosion attendra la terre ferme
+under the snow: it waits for the thaw, or to be carried indoors
+	sous la neige : attend le dégel, ou d'être porté à l'abri
 not counting down yet
 	pas encore de compte à rebours
 counting down to hatching

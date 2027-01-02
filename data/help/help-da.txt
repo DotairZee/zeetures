@@ -1890,8 +1890,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	Efter mørkets frembrud giver nogle ting deres eget lys: glødebillerne, templets fyrfade, de blafrende lamper over laboratoriets bassin, vulkanens flamme, når den bryder ud, teleporterne, når de stråler nogen væk, vandmændene og hulesvampens hatte. Et væsen, som lynet har efterladt glødende, lyser mørket op omkring sig, hvor det går. Vil du ikke have nogen af disse lys, så fjern fluebenet ved **Lys i mørket** i Fil > Indstillinger > Verden, under Vejr (hver verden har sit eget valg).
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	På grafikkort, der kan tegne det, spiller sollyset også hen over havbunden: rosa og skråt fra øst ved daggry, hvidt og stejlt midt på dagen, ravgult fra vest i skumringen og svagt og sølvfarvet i måneskin. Vejret når også derned: skyer skjuler strålerne, regn slår ringe i overfladen, tordenvejr eller stormvejr gør lyset uroligt, tåge og sne gør det svagt og langsomt, is får det næsten til at stå stille, og en hedebølge gør det klart og dovent. Lava, flammer og lamper kaster et blødt skær omkring sig. Disse effekter og efterårets blade har hver sit flueben i Fil > Indstillinger > Skærm, under **Billedeffekter**.
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
-	På de samme kort lægger sneen i Creatures 2's egen verden sig, hvor den ville: på afsatser, skråninger, tage og grene og på det, der står udendørs, men ikke under det, der rager ud over dem. Den bliver dybere, jo længere det sner, og smelter igen bagefter. Vil du kun have sne på jorden, så fjern fluebenet ved **Sneen lægger sig, hvor den ville** samme sted.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
+	På de samme kort lægger sneen i Creatures 2's egen verden sig, hvor den ville: på afsatser, skråninger, tage og grene og på det, der står udendørs, men ikke under det, der rager ud over dem. Den bliver dybere, jo længere det sner, og smelter igen bagefter. Vil du kun have sne på jorden, så fjern fluebenet ved **Sneen lægger sig, hvor den ville** samme sted. Den samler sig også på trommer, indtil nogen slår på en og får den til at flyve væk.
 What the seasons do
 	Hvad årstiderne gør
 **Spring** is the breeding season, and bushes blossom.
@@ -1918,8 +1918,8 @@ Every so often, about once a day, the season chooses the weather for the whole w
 	**Skybrud:** meget kraftig regn under mørke skyer, mest om efteråret.
 **Fog:** banks drifting low over the ground, in the cooler seasons.
 	**Tåge:** banker, der driver lavt hen over jorden, i de køligere årstider.
-**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
-	**Sne,** kun om vinteren: faldende snefnug og sne, der lægger sig på jorden, jo længere det sner.
+**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
+	**Sne,** kun om vinteren: faldende snefnug og sne, der lægger sig på jorden, jo længere det sner. Et æg med sne på vokser ikke, men tager ingen skade: det fortsætter, når sneen er smeltet, eller når du bærer det indenfor.
 **A heatwave,** only in summer: warm, bleached light and clear skies.
 	**En hedebølge,** kun om sommeren: varmt, falmet lys og klar himmel.
 **A wind storm:** dust and leaves blowing past.
@@ -2920,6 +2920,8 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 	**Tiden står stille i tasken.** Mad rådner ikke, og æg vokser ikke.
 **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 	**Hvad der kan komme i:** alt, hvad hånden kan bære. Væsner, elevatorer, døre, fartøjer, kulisser og faste maskiner kan ikke.
+**Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
+	**Sug resten op** lægger også alle andre af slagsen i verden i tasken. Klik først på en ting i tasken, eller gør det lige efter, at du har lagt en i. For et æg gælder det alle æg i verden. Det, nogen holder, og det, der er låst fast på sin plads, bliver, hvor det er.
 **Duplicate** makes another just like it.
 	**Duplikér** laver en til, der er præcis magen til.
 **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.

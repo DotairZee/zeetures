@@ -1890,8 +1890,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	Na het donker geven sommige dingen zelf licht: de gloeiwormen, de vuurkorven van de tempel, de flakkerende lampen boven het bassin van het lab, de vlam van de vulkaan als die uitbarst, de teleporters als ze iemand wegstralen, de kwallen en de paddenstoelen van de grotzwam. Een wezen dat door de bliksem is blijven gloeien, verlicht het donker om zich heen terwijl het rondloopt. Wil je geen van deze lichten, vink dan **Lichten in het donker** uit in Bestand > Voorkeuren > Wereld, onder Weer (elke wereld bewaart een eigen keuze).
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	Op grafische kaarten die het kunnen tekenen, speelt er ook zonlicht over de zeebodem: roze en schuin uit het oosten bij dageraad, wit en steil op het middaguur, amberkleurig uit het westen in de schemering, en zwak en zilverachtig bij maanlicht. Ook het weer heeft er invloed op: wolken verbergen de stralen, regen tekent kringen op het oppervlak, onweer of een storm maakt het licht onrustig, mist en sneeuw maken het zwak en traag, ijs zet het bijna stil, en een hittegolf maakt het fel en loom. Lava, vlammen en lampen verspreiden een zachte gloed om zich heen. Deze effecten en de herfstbladeren hebben elk een eigen vinkje in Bestand > Voorkeuren > Beeld, onder **Beeldeffecten**.
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
-	Op dezelfde kaarten blijft sneeuw in de eigen wereld van Creatures 2 liggen waar dat zou gebeuren: op richels, hellingen, daken en takken, en op wat buiten staat, maar niet onder wat erboven uitsteekt. Hoe langer het sneeuwt, hoe dieper de sneeuw wordt, en daarna smelt hij weer. Wil je alleen sneeuw op de grond, vink daar dan **Sneeuw blijft liggen waar dat zou gebeuren** uit.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
+	Op dezelfde kaarten blijft sneeuw in de eigen wereld van Creatures 2 liggen waar dat zou gebeuren: op richels, hellingen, daken en takken, en op wat buiten staat, maar niet onder wat erboven uitsteekt. Hoe langer het sneeuwt, hoe dieper de sneeuw wordt, en daarna smelt hij weer. Wil je alleen sneeuw op de grond, vink daar dan **Sneeuw blijft liggen waar dat zou gebeuren** uit. Ze blijft ook op trommels liggen, tot iemand erop slaat en de sneeuw wegvliegt.
 What the seasons do
 	Wat de seizoenen doen
 **Spring** is the breeding season, and bushes blossom.
@@ -1918,8 +1918,8 @@ Every so often, about once a day, the season chooses the weather for the whole w
 	**Stortregen:** heel zware regen onder donkere wolken, het vaakst in de herfst.
 **Fog:** banks drifting low over the ground, in the cooler seasons.
 	**Mist:** banken die laag over de grond drijven, in de koelere seizoenen.
-**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
-	**Sneeuw,** alleen in de winter: vallende vlokken, en sneeuw die op de grond blijft liggen, meer naarmate het langer sneeuwt.
+**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
+	**Sneeuw,** alleen in de winter: vallende vlokken, en sneeuw die op de grond blijft liggen, meer naarmate het langer sneeuwt. Een ei waar sneeuw op ligt groeit niet, maar lijdt er niet onder: het groeit verder zodra de sneeuw is gesmolten of je het naar binnen draagt.
 **A heatwave,** only in summer: warm, bleached light and clear skies.
 	**Een hittegolf,** alleen in de zomer: warm, verblekend licht en een heldere hemel.
 **A wind storm:** dust and leaves blowing past.
@@ -2920,6 +2920,8 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 	**In de tas staat de tijd stil.** Voedsel rot niet en eieren groeien niet.
 **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 	**Wat erin kan:** alles wat de hand kan dragen. Wezens, liften, deuren, voertuigen, decor en vaste machines kunnen er niet in.
+**Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
+	**De rest opzuigen** stopt ook alle andere van deze soort in de wereld in de tas. Klik eerst op een ding in de tas, of doe het meteen nadat je er een in hebt gestopt. Bij een ei zijn dat alle eieren in de wereld. Wat iemand vasthoudt en wat op zijn plaats is vergrendeld, blijft waar het is.
 **Duplicate** makes another just like it.
 	**Dupliceren** maakt er nog een die precies hetzelfde is.
 **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.

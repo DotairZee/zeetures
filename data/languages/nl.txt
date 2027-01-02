@@ -1555,6 +1555,10 @@ Every Sky
 	Alle luchten
 See all eight kinds of weather in one world.
 	Zie alle acht soorten weer in één wereld.
+Deep Freeze
+	Diepvries
+Snow lies on an egg, which waits for the thaw.
+	Er ligt sneeuw op een ei, dat op de dooi wacht.
 Snowed In
 	Ingesneeuwd
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Groter vanbinnen
 Have twenty things in the Bag of Holding at once.
 	Heb twintig dingen tegelijk in de Bodemloze tas.
+Nature Abhors a Vacuum
+	De natuur verafschuwt een vacuüm
+Hoover up ten things or more into the Bag of Holding in one go.
+	Zuig tien dingen of meer in één keer op in de Bodemloze tas.
 A Place for Everything
 	Alles op zijn plek
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Zwermbewustzijn
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Een honingraatcel boven het hoofd van elk wezen dat een zwermbewustzijn deelt, met een kleur per zwerm.\nDe cel groeit als ze zich aansluiten en licht op als een les van de een naar de ander gaat.
+Sneezes
+	Niezen
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Een klein wolkje druppeltjes als een wezen niest, zodat je ziet wie het was.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Wat het doet
 Parents
 	Ouders
+{1} is in the bag.
+	{1} zit in de tas.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} zit in de tas. Er is er nog 1 in de wereld.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} zit in de tas. Er zijn er nog {2} in de wereld.
 Its parents aren't known here.
 	De ouders zijn hier niet bekend.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Leeg. Sleep dingen naar de naam van het vak.
 Nothing in the bag is like that.
 	Zoiets zit er niet in de tas.
-{1} is in the bag.
-	{1} zit in de tas.
 Twin
 	Tweeling
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Een ei voor een broer of zus, van dezelfde ouders.
 Another egg of the same parents, with their genes mixed afresh
 	Nog een ei van dezelfde ouders, met hun genen opnieuw gemengd
+Hoover up the rest ({1})
+	De rest opzuigen ({1})
+Hoover up the rest
+	De rest opzuigen
+1 more is in the bag.
+	Er zit er nog 1 in de tas.
+{1} more are in the bag.
+	Er zitten er nog {1} in de tas.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: stopt ook alle andere van deze soort in de wereld in de tas.\nWat iemand vasthoudt en wat op zijn plaats is vergrendeld, blijft waar het is.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Stop een ding in de tas, of klik op een ding erin, om ook alle andere van die soort in de wereld erin te stoppen
 Put in a pocket...
 	In een vak stoppen...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	wordt gedragen
 in water: it hatches once it is on dry land
 	in water: komt pas uit op het droge
+under the snow: it waits for the thaw, or to be carried indoors
+	onder de sneeuw: wacht op de dooi, of tot het naar binnen wordt gedragen
 not counting down yet
 	telt nog niet af
 counting down to hatching

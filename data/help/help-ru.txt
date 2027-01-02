@@ -1890,8 +1890,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	После наступления темноты кое-что светится само: жуки-светляки, жаровни храма, мерцающие лампы над бассейном лаборатории, пламя вулкана, когда он извергается, телепорты, когда переносят кого-то, медузы и пещерные грибы. Существо, оставшееся светиться после молнии, освещает темноту вокруг себя на ходу. Чтобы убрать все эти огни, снимите флажок **Огни после заката** в меню «Файл > Настройки > Мир», в разделе «Погода» (у каждого мира свой выбор).
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	Если видеокарта это умеет, на морском дне играет солнечный свет: на рассвете розовый и косой, с востока, в полдень белый и отвесный, в сумерках янтарный, с запада, а при луне слабый и серебристый. Погода тоже на него влияет: тучи скрывают лучи, от дождя по воде идут круги, в грозу и ураган свет становится беспокойным, в туман и снег — слабым и медленным, подо льдом почти замирает, а в зной делается ярким и ленивым. Лава, пламя и лампы окружены мягким сиянием. У каждого из этих эффектов, как и у осенних листьев, есть свой флажок в «Файл > Настройки > Экран», в разделе **Эффекты изображения**.
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
-	На тех же видеокартах в собственном мире Creatures 2 снег ложится там, где лёг бы на самом деле: на уступах, склонах, крышах и ветвях и на том, что стоит под открытым небом, но не под тем, что над ними нависает. Чем дольше он идёт, тем он глубже, а потом снова тает. Чтобы снег лежал только на земле, снимите там же флажок **Снег ложится там, где лёг бы на самом деле**.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
+	На тех же видеокартах в собственном мире Creatures 2 снег ложится там, где лёг бы на самом деле: на уступах, склонах, крышах и ветвях и на том, что стоит под открытым небом, но не под тем, что над ними нависает. Чем дольше он идёт, тем он глубже, а потом снова тает. Чтобы снег лежал только на земле, снимите там же флажок **Снег ложится там, где лёг бы на самом деле**. Он скапливается и на барабанах, пока кто-нибудь не ударит по барабану и снег не разлетится.
 What the seasons do
 	Что делают сезоны
 **Spring** is the breeding season, and bushes blossom.
@@ -1918,8 +1918,8 @@ Every so often, about once a day, the season chooses the weather for the whole w
 	**Ливень:** очень сильный дождь из тёмной тучи, чаще всего осенью.
 **Fog:** banks drifting low over the ground, in the cooler seasons.
 	**Туман:** полосы, стелющиеся низко над землёй, в прохладные сезоны.
-**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
-	**Снег,** только зимой: падают снежинки, и чем дольше он идёт, тем больше снега лежит на земле.
+**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
+	**Снег,** только зимой: падают снежинки, и чем дольше он идёт, тем больше снега лежит на земле. Яйцо, на котором лежит снег, не растёт, но и не страдает: оно растёт дальше, когда снег растает или когда вы унесёте его в помещение.
 **A heatwave,** only in summer: warm, bleached light and clear skies.
 	**Зной,** только летом: тёплый, выбеленный свет и ясное небо.
 **A wind storm:** dust and leaves blowing past.
@@ -2920,6 +2920,8 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 	**Время в сумке стоит на месте.** Еда не портится, а яйца не растут.
 **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 	**Что туда помещается:** всё, что можно взять рукой. Существ, лифты, двери, транспорт, декорации и закреплённые машины положить нельзя.
+**Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
+	**Засосать остальное** кладёт в сумку и все остальные такие же вещи в мире. Сначала щёлкните вещь в сумке или сделайте это сразу после того, как положите её туда. Для яйца это все яйца в мире. То, что кто-то держит, и то, что закреплено на своём месте, останется где есть.
 **Duplicate** makes another just like it.
 	**Создать копию** — и появится ещё один точно такой же предмет.
 **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.

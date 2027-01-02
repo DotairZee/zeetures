@@ -1890,8 +1890,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	หลัง​มืด​แล้ว บาง​สิ่ง​จะ​เปล่ง​แสง​ของ​ตัวเอง: แมลง​เรืองแสง กระถาง​ไฟ​ของ​วิหาร โคม​ไฟ​กะพริบ​เหนือ​สระ​ของ​แล็บ เปลว​ไฟ​ภูเขาไฟ​ตอน​ปะทุ เครื่อง​เทเลพอร์ต​ตอน​ส่ง​ใคร​สัก​คน​ไป แมงกะพรุน และ​ดอก​เห็ด​ของ​รา​ถ้ำ สิ่ง​มี​ชีวิต​ที่​ตัว​เรืองแสง​เพราะ​โดน​ฟ้า​ผ่า​จะ​ส่อง​สว่าง​ใน​ความ​มืด​รอบ​ตัว​ไป​ด้วย ถ้า​ไม่​ต้องการ​แสง​เหล่า​นี้​เลย ให้​เอา​ติ๊ก **แสง​ไฟ​ยาม​มืด** ออก​ใน ไฟล์ > การ​ตั้ง​ค่า > โลก ใต้​หัวข้อ สภาพ​อากาศ (แต่ละ​โลก​เก็บ​ตัว​เลือก​ของ​ตัวเอง)
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	บน​การ์ด​จอ​ที่​วาด​ได้ แสง​แดด​จะ​พลิ้ว​ไหว​บน​พื้น​ทะเล​ด้วย: สี​ชมพู​ส่อง​เฉียง​จาก​ทาง​ตะวัน​ออก​ตอน​รุ่งสาง สี​ขาว​ส่อง​เกือบ​ตรง​ตอน​เที่ยง สี​อำพัน​จาก​ทาง​ตะวัน​ตก​ตอน​พลบค่ำ และ​สี​เงิน​จางๆ ใต้​แสง​จันทร์ สภาพ​อากาศ​ก็​มี​ผล​ด้วย: เมฆ​บัง​ลำแสง ฝน​ทำให้​ผิว​น้ำ​เป็น​วง พายุ​ฝน​ฟ้า​คะนอง​หรือ​พายุ​ลม​ทำให้​แสง​ไหว​ไม่​หยุด หมอก​และ​หิมะ​ทำให้​แสง​จาง​และ​ช้า น้ำแข็ง​ทำให้​แสง​แทบ​หยุด​นิ่ง และ​คลื่น​ความ​ร้อน​ทำให้​แสง​สว่าง​จ้า​และ​เอื่อย​เฉื่อย ลาวา เปลว​ไฟ และ​โคม​ไฟ​สาด​แสง​นวล​ไป​รอบๆ สิ่ง​เหล่า​นี้​และ​ใบไม้​ของ​ฤดู​ใบไม้​ร่วง​มี​ช่อง​ติ๊ก​ของ​ตัวเอง​ใน ไฟล์ > การ​ตั้ง​ค่า > การ​แสดง​ผล ใต้ **เอฟเฟกต์​ภาพ**
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
-	บน​การ์ด​จอ​เดียวกัน หิมะ​ใน​โลก​ดั้งเดิม​ของ Creatures 2 จะ​ทับถม​ตาม​ที่​ควร​เป็น: บน​ชะง่อน​หิน เนิน​ลาด หลังคา และ​กิ่ง​ไม้ รวม​ถึง​บน​สิ่ง​ที่​อยู่​กลางแจ้ง แต่​ไม่​อยู่​ใต้​สิ่ง​ที่​ยื่น​ออก​มา​ด้าน​บน ยิ่ง​ตก​นาน​หิมะ​ยิ่ง​หนา แล้ว​ละลาย​ไป​หลัง​จาก​นั้น ถ้า​ต้องการ​ให้​มี​หิมะ​บน​พื้น​เท่านั้น ให้​เอา​ติ๊ก **หิมะ​ทับถม​ตาม​ที่​ควร​เป็น** ออก​ใน​ที่​เดียวกัน
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
+	บน​การ์ด​จอ​เดียวกัน หิมะ​ใน​โลก​ดั้งเดิม​ของ Creatures 2 จะ​ทับถม​ตาม​ที่​ควร​เป็น: บน​ชะง่อน​หิน เนิน​ลาด หลังคา และ​กิ่ง​ไม้ รวม​ถึง​บน​สิ่ง​ที่​อยู่​กลางแจ้ง แต่​ไม่​อยู่​ใต้​สิ่ง​ที่​ยื่น​ออก​มา​ด้าน​บน ยิ่ง​ตก​นาน​หิมะ​ยิ่ง​หนา แล้ว​ละลาย​ไป​หลัง​จาก​นั้น ถ้า​ต้องการ​ให้​มี​หิมะ​บน​พื้น​เท่านั้น ให้​เอา​ติ๊ก **หิมะ​ทับถม​ตาม​ที่​ควร​เป็น** ออก​ใน​ที่​เดียวกัน หิมะ​ยัง​สะสม​บน​กลอง​ด้วย จน​กว่า​จะ​มี​ใคร​ตี​กลอง​ให้​หิมะ​กระเด็น​ไป
 What the seasons do
 	ผล​ของ​ฤดู
 **Spring** is the breeding season, and bushes blossom.
@@ -1918,8 +1918,8 @@ Every so often, about once a day, the season chooses the weather for the whole w
 	**ฝน​กระหน่ำ:** ฝน​หนัก​มาก​ใต้​เมฆ​ดำ พบ​มาก​ที่สุด​ใน​ฤดู​ใบไม้​ร่วง
 **Fog:** banks drifting low over the ground, in the cooler seasons.
 	**หมอก:** หมอก​เป็น​แถบ​ลอย​ต่ำ​เหนือ​พื้น ใน​ฤดู​ที่​อากาศ​เย็น​กว่า
-**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
-	**หิมะ** เฉพาะ​ใน​ฤดู​หนาว: เกล็ด​หิมะ​โปรย​ลง​มา และ​ยิ่ง​ตก​นาน​ก็​ยิ่ง​ทับถม​บน​พื้น
+**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
+	**หิมะ** เฉพาะ​ใน​ฤดู​หนาว: เกล็ด​หิมะ​โปรย​ลง​มา และ​ยิ่ง​ตก​นาน​ก็​ยิ่ง​ทับถม​บน​พื้น ไข่​ที่​มี​หิมะ​ปกคลุม​จะ​ไม่​โต แต่​ก็​ไม่​เป็น​อันตราย: มัน​จะ​โต​ต่อ​เมื่อ​หิมะ​ละลาย หรือ​เมื่อ​คุณ​พา​มัน​เข้า​ใน​ร่ม
 **A heatwave,** only in summer: warm, bleached light and clear skies.
 	**คลื่น​ความ​ร้อน** เฉพาะ​ใน​ฤดู​ร้อน: แสง​อุ่น​จ้า​จน​สี​ซีด และ​ฟ้า​โปร่ง
 **A wind storm:** dust and leaves blowing past.
@@ -2920,6 +2920,8 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 	**เวลา​ใน​กระเป๋า​หยุด​นิ่ง** อาหาร​ไม่​เน่า และ​ไข่​ไม่​โต
 **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 	**ใส่​อะไร​ได้​บ้าง:** ทุก​อย่าง​ที่​มือถือ​ได้ ยกเว้น​สิ่ง​มี​ชีวิต ลิฟต์ ประตู ยานพาหนะ ฉาก และ​เครื่องจักร​ที่​อยู่​กับ​ที่
+**Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
+	**ดูด​ที่​เหลือ** จะ​ใส่​ของ​แบบ​เดียวกัน​ทั้งหมด​ใน​โลก​ลง​ใน​กระเป๋า​ด้วย คลิก​ของ​ใน​กระเป๋า​ก่อน หรือ​ใช้​ทันที​หลัง​จาก​ใส่​ของ​ลง​ไป ถ้า​เป็น​ไข่ จะ​หมาย​ถึง​ไข่​ทุก​ฟอง​ใน​โลก ของ​ที่​มี​ใคร​ถือ​อยู่ และ​ของ​ที่​ล็อก​ไว้​กับ​ที่ จะ​อยู่​ที่​เดิม
 **Duplicate** makes another just like it.
 	**ทำ​สำเนา** สร้าง​อีก​ชิ้น​ที่​เหมือน​กัน​ทุก​อย่าง
 **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.

@@ -801,6 +801,8 @@ A Year Goes By
 See all four seasons in one world.
 Every Sky
 See all eight kinds of weather in one world.
+Deep Freeze
+Snow lies on an egg, which waits for the thaw.
 Snowed In
 Snow lies on the ground.
 The Turn of the Leaf
@@ -833,6 +835,8 @@ Every Kit
 Open every kit at least once.
 Bigger on the Inside
 Have twenty things in the Bag of Holding at once.
+Nature Abhors a Vacuum
+Hoover up ten things or more into the Bag of Holding in one go.
 A Place for Everything
 Have things in three pockets of the Bag of Holding.
 Common Threads
@@ -1562,6 +1566,8 @@ Mating hearts
 A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
 Hiveminds
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+Sneezes
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -2631,6 +2637,9 @@ Add-on
 Anything
 What it does
 Parents
+{1} is in the bag.
+{1} is in the bag. There is 1 more like it in the world.
+{1} is in the bag. There are {2} more like it in the world.
 Its parents aren't known here.
 The only parent is {1}.
 The parents are {1} and {2}.
@@ -2705,7 +2714,6 @@ Loose in the bag
 Creatures 2 and Zeetures
 Empty. Drag things onto its name.
 Nothing in the bag is like that.
-{1} is in the bag.
 Twin
 Duplicate
 A twin's egg: the same genes, but a creature of their own.
@@ -2714,6 +2722,12 @@ Another just like it
 Sibling
 A brother's or sister's egg, from the same parents.
 Another egg of the same parents, with their genes mixed afresh
+Hoover up the rest ({1})
+Hoover up the rest
+1 more is in the bag.
+{1} more are in the bag.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
 Put in a pocket...
 New pocket...
 Throw away
@@ -4932,6 +4946,7 @@ Choose a creature
 The creature these pages show; choose another here or click one in the world
 being carried
 in water: it hatches once it is on dry land
+under the snow: it waits for the thaw, or to be carried indoors
 not counting down yet
 counting down to hatching
 Volcanic fruit

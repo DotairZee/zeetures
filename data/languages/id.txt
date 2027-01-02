@@ -1555,6 +1555,10 @@ Every Sky
 	Segala langit
 See all eight kinds of weather in one world.
 	Lihat kedelapan jenis cuaca dalam satu dunia.
+Deep Freeze
+	Beku total
+Snow lies on an egg, which waits for the thaw.
+	Salju menutupi sebutir telur, yang menunggu salju mencair.
 Snowed In
 	Terkurung salju
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Lebih besar di dalam
 Have twenty things in the Bag of Holding at once.
 	Simpan dua puluh benda sekaligus di Tas Ajaib.
+Nature Abhors a Vacuum
+	Alam membenci kehampaan
+Hoover up ten things or more into the Bag of Holding in one go.
+	Sedot sepuluh benda atau lebih sekaligus ke dalam Tas Ajaib.
 A Place for Everything
 	Semua ada tempatnya
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Pikiran kawanan
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Sel sarang lebah di atas kepala setiap makhluk yang berbagi pikiran kawanan, satu warna untuk tiap kawanan.\nTanda ini tumbuh saat mereka bergabung, dan menyala terang saat sebuah pelajaran menjalar di antara mereka.
+Sneezes
+	Bersin
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Semburan kecil tetesan saat makhluk bersin, supaya kamu tahu siapa yang bersin.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Fungsinya
 Parents
 	Orang tua
+{1} is in the bag.
+	{1} ada di tas.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} ada di tas. Ada 1 lagi yang sama di dunia.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} ada di tas. Ada {2} lagi yang sama di dunia.
 Its parents aren't known here.
 	Orang tuanya tidak dikenal di sini.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Kosong. Seret benda ke namanya.
 Nothing in the bag is like that.
 	Tidak ada yang serupa di tas.
-{1} is in the bag.
-	{1} ada di tas.
 Twin
 	Kembaran
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Telur saudaranya, dari orang tua yang sama.
 Another egg of the same parents, with their genes mixed afresh
 	Satu telur lagi dari orang tua yang sama, dengan gen mereka yang dicampur ulang
+Hoover up the rest ({1})
+	Sedot sisanya ({1})
+Hoover up the rest
+	Sedot sisanya
+1 more is in the bag.
+	1 lagi masuk ke tas.
+{1} more are in the bag.
+	{1} lagi masuk ke tas.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: memasukkan juga semua yang sama di dunia ke dalam tas.\nYang sedang dipegang dan yang dikunci di tempatnya tetap di tempatnya.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Masukkan sesuatu ke tas, atau klik salah satu isinya, untuk memasukkan juga semua yang sama di dunia
 Put in a pocket...
 	Masukkan ke kantong...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	sedang dibawa
 in water: it hatches once it is on dry land
 	di air: menetas setelah berada di tanah kering
+under the snow: it waits for the thaw, or to be carried indoors
+	di bawah salju: menunggu salju mencair, atau dibawa ke dalam ruangan
 not counting down yet
 	belum mulai hitung mundur
 counting down to hatching

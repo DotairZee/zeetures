@@ -1890,8 +1890,8 @@ After dark, some things give light of their own: the glow bugs, the temple's bra
 	天黑后，有些东西会自己发光：发光虫、神庙的火盆、实验室水池上方闪烁的灯、喷发时的火山火焰、传送时的传送器、水母和洞穴真菌的蘑菇。被雷击后发光的生物走到哪里都照亮周围的黑暗。如果不想要这些光，请在文件 > 首选项 > 世界的“天气”下取消勾选**天黑后亮灯**（每个世界分别保存自己的选择）。
 On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
 	在能绘制这些效果的显卡上，阳光还会在海床上摇曳：黎明时从东边斜射，呈玫瑰色；正午时近乎直射，呈白色；黄昏时从西边照来，呈琥珀色；月光下则是淡淡的银色。天气也会影响它：云遮住光束，雨在水面打出圈圈涟漪，雷暴或风暴让光影晃动不安，雾和雪让它变淡变慢，冰几乎让它静止，热浪让它明亮而慵懒。熔岩、火焰和灯会向四周散出柔和的光晕。这些效果和秋叶变色，都可以在文件 > 首选项 > 显示的**画面效果**下分别勾选。
-On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
-	在同样的显卡上，Creatures 2原版世界里的雪会自然堆积：积在岩架、斜坡、屋顶和树枝上，也积在室外的物体上，但不会积在有东西遮挡的地方。雪下得越久积得越深，之后又会融化。如果只想让雪积在地面上，请在同一处取消勾选**雪自然堆积**。
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there. It gathers on drums as well, until somebody strikes one and sends it flying.
+	在同样的显卡上，Creatures 2原版世界里的雪会自然堆积：积在岩架、斜坡、屋顶和树枝上，也积在室外的物体上，但不会积在有东西遮挡的地方。雪下得越久积得越深，之后又会融化。如果只想让雪积在地面上，请在同一处取消勾选**雪自然堆积**。鼓上也会积雪，直到有谁敲响它，把雪震飞。
 What the seasons do
 	季节的影响
 **Spring** is the breeding season, and bushes blossom.
@@ -1918,8 +1918,8 @@ Every so often, about once a day, the season chooses the weather for the whole w
 	**暴雨：**乌云下的倾盆大雨，秋季最多。
 **Fog:** banks drifting low over the ground, in the cooler seasons.
 	**雾：**凉爽的季节里低低飘过地面的雾团。
-**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls.
-	**雪**，只在冬季：雪花飘落，下得越久地上积雪越厚。
+**Snow,** only in winter: flakes falling, and snow lying on the ground the longer it falls. An egg with snow lying on it does not grow, but comes to no harm: it goes on once the snow has melted, or you carry it indoors.
+	**雪**，只在冬季：雪花飘落，下得越久地上积雪越厚。积了雪的蛋不会生长，但也不会受伤：等雪化了，或你把它带进室内，它就会继续生长。
 **A heatwave,** only in summer: warm, bleached light and clear skies.
 	**热浪**，只在夏季：温暖刺白的光线和晴朗的天空。
 **A wind storm:** dust and leaves blowing past.
@@ -2920,6 +2920,8 @@ A bag that is bigger inside than out, for carrying objects and eggs anywhere. It
 	**袋子里的时间是静止的。**食物不会腐烂，蛋也不会生长。
 **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
 	**能放什么：**手能拿动的任何东西。生物、电梯、门、交通工具、景物和固定的机器不行。
+**Hoover up the rest** puts all the others like it in the world into the bag, too. Click a thing in the bag first, or just after putting one in. For an egg, it is every egg in the world. What somebody is holding, and what is locked in its place, stays where it is.
+	**把其余的吸进来**会把世界里其他同样的东西也全部放进袋子。先点击袋子里的一件东西，或者在刚放进一件之后使用。对蛋来说，就是世界里所有的蛋。有谁拿着的，以及锁定在原位的，都留在原处。
 **Duplicate** makes another just like it.
 	**创建副本**会再做出一个一模一样的。
 **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.

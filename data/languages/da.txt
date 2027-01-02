@@ -1555,6 +1555,10 @@ Every Sky
 	Al slags vejr
 See all eight kinds of weather in one world.
 	Se alle otte slags vejr i én verden.
+Deep Freeze
+	Dybfrost
+Snow lies on an egg, which waits for the thaw.
+	Der ligger sne på et æg, som venter på tøvejret.
 Snowed In
 	Sneet inde
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Større indeni
 Have twenty things in the Bag of Holding at once.
 	Hav tyve ting i den bundløse taske på én gang.
+Nature Abhors a Vacuum
+	Naturen afskyr tomrum
+Hoover up ten things or more into the Bag of Holding in one go.
+	Sug ti ting eller flere op i Den bundløse taske på én gang.
 A Place for Everything
 	Orden i sagerne
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Sværmbevidstheder
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	En bikagecelle over hovedet på alle væsner, der deler en sværmbevidsthed, en farve for hver sværm.\nDen vokser frem, når de slutter sig til, og lyser op, når en lektie går mellem dem.
+Sneezes
+	Nys
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	En lille sky af dråber, når et væsen nyser, så du kan se, hvem det var.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Hvad det gør
 Parents
 	Forældre
+{1} is in the bag.
+	{1} er i tasken.
+{1} is in the bag. There is 1 more like it in the world.
+	{1} er i tasken. Der er 1 mere af slagsen i verden.
+{1} is in the bag. There are {2} more like it in the world.
+	{1} er i tasken. Der er {2} mere af slagsen i verden.
 Its parents aren't known here.
 	Forældrene kendes ikke her.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Tom. Træk ting hen på lommens navn.
 Nothing in the bag is like that.
 	Sådan noget er der ikke i tasken.
-{1} is in the bag.
-	{1} er i tasken.
 Twin
 	Tvilling
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Et søskendeæg fra de samme forældre.
 Another egg of the same parents, with their genes mixed afresh
 	Endnu et æg fra de samme forældre, med deres gener blandet på ny
+Hoover up the rest ({1})
+	Sug resten op ({1})
+Hoover up the rest
+	Sug resten op
+1 more is in the bag.
+	1 mere er i tasken.
+{1} more are in the bag.
+	{1} mere er i tasken.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: lægger også alle andre af slagsen i verden i tasken.\nDet, nogen holder, og det, der er låst fast på sin plads, bliver, hvor det er.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Læg en ting i tasken, eller klik på en, der ligger i den, for også at lægge alle andre af slagsen i verden i
 Put in a pocket...
 	Læg i en lomme...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	bliver båret
 in water: it hatches once it is on dry land
 	i vand: det klækkes, når det er på land
+under the snow: it waits for the thaw, or to be carried indoors
+	under sneen: venter på tøvejr eller på at blive båret indenfor
 not counting down yet
 	tæller ikke ned endnu
 counting down to hatching

@@ -1555,6 +1555,10 @@ Every Sky
 	Любое небо
 See all eight kinds of weather in one world.
 	Увидьте все восемь видов погоды в одном мире.
+Deep Freeze
+	Глубокая заморозка
+Snow lies on an egg, which waits for the thaw.
+	На яйце лежит снег, и оно ждёт оттепели.
 Snowed In
 	Замело
 Snow lies on the ground.
@@ -1619,6 +1623,10 @@ Bigger on the Inside
 	Внутри больше, чем снаружи
 Have twenty things in the Bag of Holding at once.
 	Держите в Сумке хранения двадцать предметов сразу.
+Nature Abhors a Vacuum
+	Природа не терпит пустоты
+Hoover up ten things or more into the Bag of Holding in one go.
+	Засосите в Сумку хранения десять вещей или больше за один раз.
 A Place for Everything
 	Всему своё место
 Have things in three pockets of the Bag of Holding.
@@ -3033,6 +3041,10 @@ Hiveminds
 	Коллективный разум
 A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
 	Шестиугольная сота над головой каждого существа с коллективным разумом, у каждого роя свой цвет.\nОна вырастает, когда существо вступает в рой, и светлеет, когда по рою передаётся урок.
+Sneezes
+	Чихание
+A small spray of droplets when a creature sneezes, so that you can tell who it was.
+	Маленькое облачко капелек, когда существо чихает, чтобы было видно, кто это был.
 
 # src/openc2e/creatures/HeartSign.cpp
 heart sign
@@ -5103,6 +5115,12 @@ What it does
 	Что делает
 Parents
 	Родители
+{1} is in the bag.
+	Теперь в сумке: {1}.
+{1} is in the bag. There is 1 more like it in the world.
+	Теперь в сумке: {1}. В мире есть ещё 1 такая вещь.
+{1} is in the bag. There are {2} more like it in the world.
+	Теперь в сумке: {1}. Таких же вещей в мире: {2}.
 Its parents aren't known here.
 	Родители здесь неизвестны.
 The only parent is {1}.
@@ -5251,8 +5269,6 @@ Empty. Drag things onto its name.
 	Пусто. Перетащите предметы на название кармана.
 Nothing in the bag is like that.
 	Ничего похожего в сумке нет.
-{1} is in the bag.
-	Теперь в сумке: {1}.
 Twin
 	Близнец
 Duplicate
@@ -5269,6 +5285,18 @@ A brother's or sister's egg, from the same parents.
 	Яйцо брата или сестры, от тех же родителей.
 Another egg of the same parents, with their genes mixed afresh
 	Ещё одно яйцо тех же родителей, с заново перемешанными генами
+Hoover up the rest ({1})
+	Засосать остальное ({1})
+Hoover up the rest
+	Засосать остальное
+1 more is in the bag.
+	В сумке ещё 1 вещь.
+{1} more are in the bag.
+	Добавлено в сумку вещей: {1}.
+{1}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.
+	{1}: положить в сумку и все остальные такие же вещи в мире.\nТо, что кто-то держит, и то, что закреплено на своём месте, останется где есть.
+Put a thing in the bag, or click one in it, to put all the others like it in the world in, too
+	Положите вещь в сумку или щёлкните вещь в ней, чтобы положить туда и все остальные такие же вещи в мире
 Put in a pocket...
 	Положить в карман...
 New pocket...
@@ -9665,6 +9693,8 @@ being carried
 	несут в руках
 in water: it hatches once it is on dry land
 	в воде: проклюнется, когда окажется на суше
+under the snow: it waits for the thaw, or to be carried indoors
+	под снегом: ждёт оттепели или пока его не унесут в помещение
 not counting down yet
 	отсчёт ещё не начался
 counting down to hatching
