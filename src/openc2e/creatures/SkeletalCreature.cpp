@@ -623,6 +623,11 @@ static float partGrowth(char part, int species, bool female, int breed, int foun
 	return now / then * aging;
 }
 
+// a breed made in Zeetures: its pictures and joints are as they were made
+static bool madeInZeetures(int species, int breed) {
+	return engine.version == 2 && BreedTraits::of(species, breed) != nullptr;
+}
+
 // Young proportions for every breed (owner, 2026-11-27: Kai babies lacked
 // "the bigger head and other proportional elements of baby norns"). A breed
 // with pictures at several ages may have drawn its young as its adult
@@ -649,9 +654,14 @@ static float partGrowth(char part, int species, bool female, int breed, int foun
 // growth) only if their young are not drawn smaller at all: the Gecko
 // Ettins' baby and old pictures are the same, and those in between came
 // out as giants.
+// A breed made in Zeetures is left as it was made: the Breed Builder has
+// fitted each age already, by the breed each part is from. Judged again, as
+// one whole breed, a baby's bare head was taken as drawn too small beside
+// the grown-up's with its mohawk, and blown up a second time (late,
+// 2027-01-02: a baby with a Kai head, nearly half as large again).
 static float proportionFit(char part, int species, bool female, int breed, int foundstage) {
 	static const bool off = devenv("OPENC2E_PROPORTION_FIT") && std::string(devenv("OPENC2E_PROPORTION_FIT")) == "0";
-	if (off || engine.version != 2 || foundstage < 0 || foundstage >= 4)
+	if (off || engine.version != 2 || foundstage < 0 || foundstage >= 4 || madeInZeetures(species, breed))
 		return 1.0f;
 	const StageGrowth& g = stageGrowth(species);
 	if (g.breed < 0 || (g.species == species && g.breed == breed))
@@ -950,11 +960,6 @@ static float sourceScale(char part, int species, bool female, int breed, int fou
 	}
 	auto p = it->second.find(part);
 	return p == it->second.end() ? 0 : p->second;
-}
-
-// a breed made in Zeetures: its pictures and joints are as they were made
-static bool madeInZeetures(int species, int breed) {
-	return engine.version == 2 && BreedTraits::of(species, breed) != nullptr;
 }
 
 float SkeletalCreature::growthOf(char part, int species, bool female, int breed, int foundstage, int stage) {
