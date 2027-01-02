@@ -49,6 +49,7 @@ namespace Openc2eImgui {
 namespace {
 
 std::string s_message; // the last thing that could not be done, or was
+unsigned int s_lastIn = 0; // what the player last put in (Bag::Item::came)
 std::vector<size_t> s_chosen; // the group chosen, by place in the bag
 char s_setName[40] = "", s_pocketName[40] = "", s_rename[40] = "", s_find[60] = "";
 
@@ -118,6 +119,13 @@ std::vector<std::vector<size_t>> groups(const std::vector<Bag::Item>& items, boo
 			it->push_back(i);
 	}
 	return out;
+}
+
+// what is said when a thing was put in: how many more there are like it
+std::string putIn(const std::string& name) {
+	s_lastIn = Bag::items().back().came;
+	const size_t more = Bag::others(Bag::items().back()).size();
+	return fmt::format("{} is in the bag.", name) + (more == 0 ? "" : more == 1 ? " There is 1 more like it in the world." : fmt::format(" There are {} more like it in the world.", more));
 }
 
 // an item's picture: its parts, and the room they take
@@ -328,7 +336,7 @@ void besideIfRoom(float width) {
 		ImGui::SameLine();
 }
 const char* beside(const char* label) {
-	besideIfRoom(ImGui::CalcTextSize(label).x + ImGui::GetStyle().FramePadding.x * 2);
+	besideIfRoom(ImGui::CalcTextSize(label, nullptr, true).x + ImGui::GetStyle().FramePadding.x * 2);
 	return label;
 }
 
@@ -930,7 +938,7 @@ void thingsPage() {
 		const bool ok = Bag::put(hand, name, why, byPocket ? overPocket : "");
 		if (ok && inSpace)
 			Bag::leave(items.size() - 1, putAt.x, putAt.y);
-		say(ok, fmt::format("{} is in the bag.", name), why);
+		say(ok, ok ? putIn(name) : "", why);
 		s_chosen.clear();
 		return;
 	}
@@ -989,6 +997,27 @@ void thingsPage() {
 		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Another egg of the same parents, with their genes mixed afresh");
+	}
+	{ // the rest of the world's, of the chosen kind or of what was last put in
+		size_t like = i;
+		for (size_t k = 0; !one && k < items.size(); k++)
+			if (items[k].came == s_lastIn && s_lastIn)
+				like = k;
+		const bool some = one || (like < items.size() && s_lastIn && items[like].came == s_lastIn);
+		const size_t more = some ? Bag::others(items[like]).size() : 0;
+		ImGui::BeginDisabled(more == 0);
+		if (ImGui::Button(beside(more ? fmt::format("Hoover up the rest ({})###hoover", more).c_str() : "Hoover up the rest###hoover"))) {
+			const std::string pocket = items[like].pocket;
+			const int n = Bag::hoover(items[like], KitObjectName, why, pocket);
+			say(n > 0, n == 1 ? "1 more is in the bag." : fmt::format("{} more are in the bag.", n), why);
+			s_chosen.clear();
+			ImGui::EndDisabled();
+			return;
+		}
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip("%s", some ? fmt::format("{}: put all the others like it in the world into the bag, too.\nWhat somebody is holding, and what is locked in its place, stays where it is.", items[like].name).c_str()
+											  : "Put a thing in the bag, or click one in it, to put all the others like it in the world in, too");
+		ImGui::EndDisabled();
 	}
 	if (ImGui::Button(beside(one ? "Put in a pocket..." : "New pocket...")))
 		ImGui::OpenPopup("into");
@@ -1133,7 +1162,7 @@ bool BagPutHeld() {
 	std::string why;
 	const std::string name = KitObjectName(hand);
 	const bool ok = Bag::put(hand, name, why);
-	say(ok, fmt::format("{} is in the bag.", name), why);
+	say(ok, ok ? putIn(name) : "", why);
 	if (!ok)
 		OpenC2Kit("bag"); // (to say why)
 	return ok;

@@ -2255,7 +2255,7 @@ static void runDirector() {
 						hearWord(dynamic_cast<oldCreature*>(ca->getCreature()), w, HEAR_HAND, h);
 					}
 		} else if (cmd == "bag") {
-			// bag put F G S | hold | list | take N | dup N | sib N | pour X Y | pack NAME |
+			// bag put F G S | hold | list | hoover N | take N | dup N | sib N | pour X Y | pack NAME |
 			// unpack N | send WORLD | pocket NAME | into N NAME | place N M | show VIEW
 			// SORT GROUP [FIND]: the Bag of Holding (Bag.h)
 			std::string what, why;
@@ -2302,6 +2302,10 @@ static void runDirector() {
 				std::string view, sort, group, find;
 				l >> view >> sort >> group >> find;
 				Openc2eImgui::BagShow(view, sort, group, find);
+			} else if (what == "hoover") {
+				size_t n = 0;
+				l >> n;
+				fmt::print("* Director bag: {} more hoovered up\n", n < Bag::items().size() ? Bag::hoover(Bag::items()[n], Openc2eImgui::KitObjectName, why) : 0);
 			} else if (what != "list") {
 				size_t n = 0;
 				l >> n;

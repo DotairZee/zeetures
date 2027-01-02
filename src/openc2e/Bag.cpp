@@ -442,6 +442,28 @@ bool put(Agent* a, const std::string& name, std::string& why, const std::string&
 	return true;
 }
 
+std::vector<Agent*> others(const Item& like) {
+	std::vector<Agent*> out;
+	for (auto& p : world.agents) {
+		Agent* a = p.get();
+		if (!a || a->isDying() || !a->visible || a->family != like.family || a->genus != like.genus || (!like.egg && (int)a->species != like.species))
+			continue;
+		if (a->carriedby || a->invehicle || HandMovable::locked(a) || !refusal(a).empty())
+			continue;
+		out.push_back(a);
+	}
+	return out;
+}
+
+int hoover(const Item& like, const std::function<std::string(Agent*)>& named, std::string& why, const std::string& pocket) {
+	int n = 0;
+	for (Agent* a : others(like)) // (all found before the first goes in: the bag's list, and `like` with it, may move)
+		n += !a->isDying() && put(a, named(a), why, pocket);
+	if (n >= 10)
+		Achievements::note("nature_abhors_a_vacuum");
+	return n;
+}
+
 Agent* take(size_t i, std::string& why) {
 	PointerAgent* hand = world.hand();
 	if (i >= s_items.size() || !hand)

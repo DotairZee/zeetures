@@ -22,7 +22,8 @@
  *  Sets are packed items kept to be taken out again and again. Things can be
  *  poured out all at once, and sent to another of the player's worlds: that
  *  is a file in the other world's folder (bag-incoming.txt), taken into its
- *  bag when it next opens.
+ *  bag when it next opens. And all the things in the world like one that is in
+ *  the bag can be hoovered up into it.
  *
  *  It can be put in order: things stand in the order the player gives them
  *  (at first, the order they went in), and in pockets with names of their own
@@ -42,6 +43,7 @@
 #include <filesystem>
 #include <iosfwd>
 #include <sstream>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -124,6 +126,14 @@ void place(const std::vector<size_t>& which, size_t beside, bool after, bool its
 std::string refusal(Agent* a);
 // into the bag, out of the world
 bool put(Agent* a, const std::string& name, std::string& why, const std::string& pocket = "");
+// The others like it out in the world (late, 2027-01-02: "is there an option
+// to hoover up all things of that kind, once you put something in?"): the
+// same kind of object, or any egg for an egg. Not one that somebody holds or
+// that rides in something, nor one locked in its place.
+std::vector<Agent*> others(const Item& like);
+// all of those into the bag too, each under the name `named` gives it; how
+// many went in
+int hoover(const Item& like, const std::function<std::string(Agent*)>& named, std::string& why, const std::string& pocket = "");
 // out of the bag to the world: into the hand, or at a place (the middle of
 // its foot), set down there. nullptr (and why) if it could not be made.
 Agent* take(size_t i, std::string& why);
