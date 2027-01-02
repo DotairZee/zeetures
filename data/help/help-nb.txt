@@ -3134,10 +3134,10 @@ Step by step
 	Steg for steg
 **1. Start:** norn, grendel, or ettin; a name; and whether to mix breeds you have or draw your own.
 	**1. Start:** norn, grendel eller ettin; et navn; og om du vil blande raser du har, eller tegne din egen.
-**2. Look:** start from any breed of their kind, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. Or bring in your drawings.
-	**2. Utseende:** Start fra en hvilken som helst rase av arten, spillets egne eller en du har installert, og velg så hvem sitt hode, kropp, armer og ben og hale vesenene skal ha. Eller hent inn tegningene dine.
-**3. Colour:** colours for all of them, or for the females alone.
-	**3. Farge:** farger for alle, eller bare for hunnene.
+**2. Look:** start from any breed, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. The pieces can be norns', grendels', or ettins': yours stay the kind you chose at Start. Or bring in your drawings.
+	**2. Utseende:** Start fra en hvilken som helst rase, spillets egne eller en du har installert, og velg så hvem sitt hode, kropp, armer og ben og hale vesenene skal ha. Delene kan være fra norner, grendeler eller ettiner: Dine forblir den arten du valgte under Start. Eller hent inn tegningene dine.
+**3. Colour:** a colour and a pattern for each part, for all of them or for the females alone.
+	**3. Farge:** en farge og et mønster til hver del, for alle eller bare for hunnene.
 **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 	**4. Natur:** hvordan vesenene er, hvor store de er, hvor lenge de lever, hvilke vaner de har (se nedenfor), og hvor nært beslektet de første av dem er.
 **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
@@ -3150,6 +3150,22 @@ Go back to any step at the top. **Surprise Me** picks for you, and can be presse
 	Gå tilbake til hvilket som helst steg øverst. **Overrask meg** velger for deg og kan trykkes på igjen.
 Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
 	Under forhåndsvisningen velger de fire pilene hvilken vei vesenet vender: mot venstre, mot deg, bort fra deg eller mot høyre. Det står stille slik og blunker fortsatt, til du velger **Gå** eller **Drei**.
+Colours and patterns
+	Farger og mønstre
+At Colour, press a part on the creature, or choose it above the sliders: the head, body, upper arms, lower arms, hands, thighs, shins, feet, tail, or tail tip. **Every part** does all of them at once.
+	Under Farge klikker du på en del av vesenet eller velger den over glidebryterne: hode, kropp, overarmer, underarmer, hender, lår, legger, føtter, hale eller halespiss. **Hver del** endrer alle på én gang.
+**As they are:** the colours they were drawn in.
+	**Som de er:** fargene de ble tegnet i.
+**A colour:** set its hue, saturation, and brightness. **Strength** says how much of the old colour it covers.
+	**En farge:** Still inn fargetone, metning og lysstyrke. **Styrke** sier hvor mye av den gamle fargen den dekker.
+**Same as the mouth:** the skin about their mouth, whatever head or colour you give them later. It suits hands and feet.
+	**Som munnen:** huden rundt munnen, uansett hvilket hode eller hvilken farge du gir dem senere. Det passer godt til hender og føtter.
+**Take from...:** the colour of another part, or one of twelve to choose from.
+	**Ta fra...:** fargen til en annen del, eller en av tolv å velge mellom.
+**A pattern:** stars, lightning, spots, or stripes, with a colour, opacity, and size of its own. It goes over the part's colour, and leaves the eyes alone.
+	**Et mønster:** stjerner, lyn, flekker eller striper, med egen farge, dekkevne og størrelse. Det ligger over fargen på delen og lar øynene være i fred.
+Hair and ears are in the head's picture, so they take the head's colour. Colours and patterns keep the light and shade of the pictures, and stay in place as the creature moves and grows.
+	Hår og ører er med i bildet av hodet, så de får fargen til hodet. Farger og mønstre beholder lys og skygge i bildene, og holder seg på plass når vesenet beveger seg og vokser.
 Males and females
 	Hanner og hunner
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.
@@ -3228,8 +3244,8 @@ Open the Breed Builder, the speckled egg and pencil on the toolbar, and choose *
 	**Start.** Skriv et navn, for eksempel Bramble Norns. La **Norner** og **Bland og fargelegg** være valgt, og trykk på **Neste** nederst.
 **Look.** Click a breed under Start from. Then, under Swap a piece, press the arrows beside **Head** until you like the face. You see them walk on the right.
 	**Utseende.** Klikk på en rase under Begynn med. Under Bytt en del trykker du så på pilene ved siden av **Hode** til du liker ansiktet. Du ser vesenene gå til høyre.
-**Colour.** Click a colour for the body, and another for the hands, feet, and tail tip. **How strong** says how much of the old colour shows through.
-	**Farge.** Klikk på en farge til kroppen, og en annen til hendene, føttene og halespissen. **Hvor sterkt** sier hvor mye av den gamle fargen som skinner gjennom.
+**Colour.** Choose **Body**, and move **Hue** until you like it. Then choose **Hands**, and press **Same as the mouth**. For spots or stripes, press one under the sliders.
+	**Farge.** Velg **Kropp**, og flytt **Fargetone** til du liker den. Velg så **Hender**, og klikk på **Som munnen**. Vil du ha flekker eller striper, klikker du på en rute under glidebryterne.
 **Nature.** Choose **Explorer**. Under Their bodies, set Size to **Small**.
 	**Natur.** Velg **Utforsker**. Under Kroppen deres setter du Størrelse til **Liten**.
 **Abilities.** Click one gift, such as **Green thumb**. Read what it costs them: most gifts have a price.
@@ -3262,8 +3278,8 @@ At first, males and females look the same.
 	**Velg hunnene.** Gå til **Utseende**, og trykk på **Hunn** øverst.
 **Give them a face.** Swap their head for another breed's. Only the females change.
 	**Gi dem et ansikt.** Bytt hodet med hodet fra en annen rase. Bare hunnene forandres.
-**Give them a colour.** Go to **Colour**, with Female still on, and give them another colour. The swatch marked **=** follows the males.
-	**Gi dem en farge.** Gå til **Farge**, med Hunn fortsatt på, og gi dem en annen farge. Fargeruten merket **=** følger hannene.
+**Give them a colour.** Go to **Colour**, with Female still on, and give a part another colour. **As the males** takes it back.
+	**Gi dem en farge.** Gå til **Farge**, med Hunn fortsatt på, og gi en del en annen farge. **Som hannene** tar den tilbake.
 **Compare them.** See all four together under **Side by side**.
 	**Sammenlign dem.** Se alle fire sammen under **Side om side**.
 Press **Male** again when you are done, or all you do next is for the females alone. **Same as Males** takes back what the females have of their own on that page.

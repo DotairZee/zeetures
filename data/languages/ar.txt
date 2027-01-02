@@ -28,6 +28,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	وثمن ذلك الصحبة: الكل يبتعد، فيشعر بالوحدة.
 Presence
 	الحضور
+How strong
+	الشدة
 strong
 	قوي
 Who flees them
@@ -2122,6 +2124,14 @@ Mix and Match
 	خلط وتوفيق
 Install a breed mixed from three or more of the game's own.
 	تثبيت سلالة مزجت من ثلاث سلالات أو أكثر من سلالات اللعبة.
+Odds and Ends
+	من هنا وهناك
+Install a breed with the parts of two kinds of creature.
+	ثبت سلالة فيها أجزاء من نوعين من المخلوقات.
+Spots and Stripes
+	بقع وخطوط
+Install a breed of your own with two different patterns.
+	ثبت سلالة من صنعك بنقشين مختلفين.
 Made to Bounce
 	خلق للقفز
 Install a breed of your own that hops.
@@ -5842,22 +5852,6 @@ Breed Builder   -   {1} (project)
 	ورشة السلالات   -   {1} (مشروع)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	الرأس
-Body
-	الجسم
-Arms
-	الذراعان
-Hands
-	اليدان
-Legs
-	الساقان
-Feet
-	القدمان
-Tail
-	الذيل
-Tail tip
-	طرف الذيل
 under 1
 	أقل من 1
 as males
@@ -5874,10 +5868,22 @@ Night
 	ليلي
 Fawn
 	بني فاتح
+Pattern on
+	النقش على
+Every part
+	كل جزء
+opacity {1#}%
+	العتامة {1}%
+size {1#}%
+	الحجم {1}%
 1  Paint: in the pictures
 	1  الطلاء: في الصور
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	يحمله كل فرد من السلالة. يلون صورها ويحافظ على التظليل.
+Hand, near
+	اليد، الأقرب
+Hand, far
+	اليد، الأبعد
 Each of the 14 parts
 	كل جزء من الـ 14
 Eyes too
@@ -6000,10 +6006,20 @@ White patches
 	بقع بيضاء
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	مواضع البياض في المخلوق الأبلق، جين لكل موضع. خفي بدون نسختين من «أبلق» أعلاه.
+Feet
+	القدمان
 Shins
 	قصبتا الساقين
+Tail tip
+	طرف الذيل
+Tail
+	الذيل
+Hands
+	اليدان
 Upper arms
 	العضدان
+Body
+	الجسم
 Only with white feet.
 	مع القدمين البيضاوين فقط.
 Only with a white tail tip.
@@ -7462,6 +7478,12 @@ Starts at
 	يبدأ عند
 Harm without energy
 	الضرر دون طاقة
+Head
+	الرأس
+Legs
+	الساقان
+Arms
+	الذراعان
 {1} of {2} breed {3}
 	{1} من {2}، السلالة {3}
 pose {1}: {2}
@@ -7592,6 +7614,20 @@ Angry
 	غاضب
 Scared
 	خائف
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	الساعدان
+Thighs
+	الفخذان
+Stars
+	نجوم
+Lightning
+	برق
+Spots
+	بقع
+Stripes
+	خطوط
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8194,10 +8230,6 @@ Choose this step by chance. Click again for another.
 	اختيار عشوائي لهذه الخطوة. انقر مجددا لغيره.
 Arms and legs
 	الذراعان والساقان
-Body, arms, legs, and tail
-	الجسم والذراعان والساقان والذيل
-Hands, feet, and tail tip
-	اليدان والقدمان وطرف الذيل
 They have drawings made for their kind already. Start another breed for a different kind.
 	لها رسوم صنعت لنوعها بالفعل. ابدأ سلالة أخرى لنوع مختلف.
 They are in your game already. Start another breed for a different kind.
@@ -8468,10 +8500,14 @@ Draw them yourself
 	رسم يدوي
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	ورقة واحدة فيها مكان لكل جزء من 14 جزءا. الورشة تديرها إلى كل الزوايا وتصنع كل الأعمار.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	ابدأ من سلالة كاملة، ثم بدل أي قطعة بقطعة من سلالة أخرى. تبقى من النورن أيا كان صاحب القطع التي تحملها.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	ابدأ من سلالة كاملة، ثم بدل أي قطعة بقطعة من سلالة أخرى. تبقى من الغريندل أيا كان صاحب القطع التي تحملها.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	ابدأ من سلالة كاملة، ثم بدل أي قطعة بقطعة من سلالة أخرى. تبقى من الإتن أيا كان صاحب القطع التي تحملها.
 Put them together
 	جمعها معا
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	ابدأ من سلالة كاملة، من اللعبة أو مثبتة لديك، ثم بدل أي قطعة بقطعة من سلالة أخرى.
 The game has one breed of {1}. The next step makes yours different.
 	في اللعبة سلالة واحدة من {1}. الخطوة التالية تجعل سلالتك مختلفة.
 Start from
@@ -8568,22 +8604,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	وجه واحد يكفي. «متقدم» يقبل ستة مشاعر وعينين مغلقتين.
 Saved the sheet as {1=}.
 	تم حفظ الورقة باسم {1}.
+Hue
+	درجة اللون
+Saturation
+	التشبع
+Brightness
+	السطوع
 Colour them
 	تلوينها
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	يبقى تظليلها وعيناها وعلاماتها. اترك أي شيء منها كما هو.
-Set in Advanced
-	مضبوطة في «متقدم»
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	انقر على جزء من المخلوق، أو اختره هنا. النقطة الذهبية تعني أن عليه نقشا.
+Draw this part first, or take one of a breed's: the page before.
+	ارسم هذا الجزء أولا، أو خذه من إحدى السلالات في الصفحة السابقة.
 As they are
 	كما هي
-How strong
-	الشدة
-A hint
-	لمحة
-Light
-	الضوء
-Full
-	كامل
+A colour
+	لون من اختيارك
+Same as the mouth
+	مثل الفم
+The skin about their mouth, whatever head or colour you give them later.
+	الجلد حول فمها، أيا كان الرأس أو اللون الذي تعطيها إياه لاحقا.
+Take from...
+	خذ من...
+A pattern on every part
+	نقش على كل جزء
+A pattern on the head
+	نقش على الرأس
+A pattern on the body
+	نقش على الجسم
+A pattern on the upper arms
+	نقش على العضدين
+A pattern on the lower arms
+	نقش على الساعدين
+A pattern on the hands
+	نقش على اليدين
+A pattern on the thighs
+	نقش على الفخذين
+A pattern on the shins
+	نقش على قصبتي الساقين
+A pattern on the feet
+	نقش على القدمين
+A pattern on the tail
+	نقش على الذيل
+A pattern on the tail tip
+	نقش على طرف الذيل
+Opacity
+	العتامة
 As drawn
 	كما رسمت
 Newborns
@@ -8756,7 +8822,11 @@ your own drawings
 	رسومك الخاصة
 Your drawings are not in yet
 	لم تضف رسومك بعد
-set in Advanced
+the colour of their mouth
+	لون فمها
+colours of your own
+	ألوان من اختيارك
+Set in Advanced
 	مضبوطة في «متقدم»
 short lives
 	أعمار قصيرة
@@ -11298,6 +11368,8 @@ A body: raise it from the dead first, then choose what else to change.
 	جثة: أعده من الموت أولا، ثم اختر ما تغيره أيضا.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	الضوء
 Air pressure
 	ضغط الهواء
 Radiation
@@ -15482,6 +15554,8 @@ Foot, your left
 	القدم، يسارك
 Foot, your right
 	القدم، يمينك
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

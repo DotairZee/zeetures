@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Расплата — одиночество: все держатся подальше, и существо скучает без компании.
 Presence
 	Присутствие
+How strong
+	Сила действия
 strong
 	сильное
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Всего по чуть-чуть
 Install a breed mixed from three or more of the game's own.
 	Установите породу, смешанную из трёх или более пород самой игры.
+Odds and Ends
+	С миру по нитке
+Install a breed with the parts of two kinds of creature.
+	Установите породу с частями существ двух видов.
+Spots and Stripes
+	Пятна и полосы
+Install a breed of your own with two different patterns.
+	Установите свою породу с двумя разными узорами.
 Made to Bounce
 	Рождены прыгать
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Мастерская пород   -   {1} (проект)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Голова
-Body
-	Туловище
-Arms
-	Руки
-Hands
-	Кисти
-Legs
-	Ноги
-Feet
-	Ступни
-Tail
-	Хвост
-Tail tip
-	Кончик хвоста
 under 1
 	меньше 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Ночь
 Fawn
 	Палевый
+Pattern on
+	Узор на
+Every part
+	Каждая часть
+opacity {1#}%
+	непрозрачность {1}%
+size {1#}%
+	размер {1}%
 1  Paint: in the pictures
 	1  Краска: в картинках
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Есть у всех в породе. Красит картинки, сохраняя тени.
+Hand, near
+	Кисть, ближняя
+Hand, far
+	Кисть, дальняя
 Each of the 14 parts
 	Каждая из 14 частей
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Белые пятна
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Где у пегого существа белые пятна, по гену на каждое место. Не видно без двух копий гена пегости выше.
+Feet
+	Ступни
 Shins
 	Голени
+Tail tip
+	Кончик хвоста
+Tail
+	Хвост
+Hands
+	Кисти
 Upper arms
 	Плечи
+Body
+	Туловище
 Only with white feet.
 	Только с белыми ступнями.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Начинает с
 Harm without energy
 	Вред без энергии
+Head
+	Голова
+Legs
+	Ноги
+Arms
+	Руки
 {1} of {2} breed {3}
 	{1}: вид {2}, порода {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Злость
 Scared
 	Испуг
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Предплечья
+Thighs
+	Бёдра
+Stars
+	Звёзды
+Lightning
+	Молнии
+Spots
+	Пятна
+Stripes
+	Полосы
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Выбрать этот шаг наугад. Щёлкните ещё раз для другого варианта.
 Arms and legs
 	Руки и ноги
-Body, arms, legs, and tail
-	Туловище, руки, ноги и хвост
-Hands, feet, and tail tip
-	Кисти, ступни и кончик хвоста
 They have drawings made for their kind already. Start another breed for a different kind.
 	Для их вида уже есть рисунки. Для другого вида начните новую породу.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Нарисовать свои
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Один лист с местом для каждой из 14 частей. Мастерская повернёт их во все стороны и сделает все возрасты.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Возьмите целую породу, а потом замените любую часть на другую. Это по-прежнему будут норны, чьи бы части им ни достались.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Возьмите целую породу, а потом замените любую часть на другую. Это по-прежнему будут грендели, чьи бы части им ни достались.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Возьмите целую породу, а потом замените любую часть на другую. Это по-прежнему будут эттины, чьи бы части им ни достались.
 Put them together
 	Сложить вместе
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Возьмите целую породу, из игры или установленную, а потом замените любую часть на другую.
 The game has one breed of {1}. The next step makes yours different.
 	В игре одна порода ({1}). На следующем шаге сделайте свою непохожей.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Хватит одного лица. «Для опытных» берёт шесть эмоций и закрытые глаза.
 Saved the sheet as {1=}.
 	Лист сохранён: {1}.
+Hue
+	Оттенок
+Saturation
+	Насыщенность
+Brightness
+	Яркость
 Colour them
 	Раскрасьте их
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Тени, глаза и узоры сохраняются. Что угодно можно оставить как есть.
-Set in Advanced
-	Задано в «Для опытных»
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Щёлкните по части существа или выберите её здесь. Золотая точка: на ней есть узор.
+Draw this part first, or take one of a breed's: the page before.
+	Сначала нарисуйте эту часть или возьмите её у какой-нибудь породы: на предыдущей странице.
 As they are
 	Как есть
-How strong
-	Сила действия
-A hint
-	Чуть-чуть
-Light
-	Свет
-Full
-	Полностью
+A colour
+	Свой цвет
+Same as the mouth
+	Как у рта
+The skin about their mouth, whatever head or colour you give them later.
+	Кожа вокруг рта, какую бы голову или цвет вы ни дали им потом.
+Take from...
+	Взять у...
+A pattern on every part
+	Узор на каждой части
+A pattern on the head
+	Узор на голове
+A pattern on the body
+	Узор на туловище
+A pattern on the upper arms
+	Узор на плечах
+A pattern on the lower arms
+	Узор на предплечьях
+A pattern on the hands
+	Узор на кистях
+A pattern on the thighs
+	Узор на бёдрах
+A pattern on the shins
+	Узор на голенях
+A pattern on the feet
+	Узор на ступнях
+A pattern on the tail
+	Узор на хвосте
+A pattern on the tail tip
+	Узор на кончике хвоста
+Opacity
+	Непрозрачность
 As drawn
 	Как нарисовано
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	ваши собственные рисунки
 Your drawings are not in yet
 	Ваших рисунков в нём пока нет
-set in Advanced
-	задано в «Для опытных»
+the colour of their mouth
+	цвет кожи у рта
+colours of your own
+	свои цвета
+Set in Advanced
+	Задано в «Для опытных»
 short lives
 	короткая жизнь
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Это тело: сначала воскресите, потом выбирайте, что ещё изменить.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Свет
 Air pressure
 	Давление воздуха
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Ступня, слева от вас
 Foot, your right
 	Ступня, справа от вас
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

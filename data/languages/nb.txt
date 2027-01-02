@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Prisen er selskapet: alle holder avstand, og vesenet blir ensomt.
 Presence
 	Utstråling
+How strong
+	Hvor sterkt
 strong
 	sterk
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Bland og miks
 Install a breed mixed from three or more of the game's own.
 	Installer en rase blandet av tre eller flere av spillets egne.
+Odds and Ends
+	Litt av hvert
+Install a breed with the parts of two kinds of creature.
+	Installer en rase med deler fra to slags vesener.
+Spots and Stripes
+	Flekker og striper
+Install a breed of your own with two different patterns.
+	Installer en egen rase med to forskjellige mønstre.
 Made to Bounce
 	Skapt til å sprette
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Rasebygger   -   {1} (prosjekt)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Hode
-Body
-	Kropp
-Arms
-	Armer
-Hands
-	Hender
-Legs
-	Ben
-Feet
-	Føtter
-Tail
-	Hale
-Tail tip
-	Halespiss
 under 1
 	under 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Natt
 Fawn
 	Lysebrun
+Pattern on
+	Mønster på
+Every part
+	Hver del
+opacity {1#}%
+	dekkevne {1} %
+size {1#}%
+	størrelse {1} %
 1  Paint: in the pictures
 	1  Maling: i bildene
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Alle av rasen har dette. Det farger bildene deres og beholder skyggene.
+Hand, near
+	Hånd, nærmeste
+Hand, far
+	Hånd, fjerneste
 Each of the 14 parts
 	Hver av de 14 delene
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Hvite flekker
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Hvor et broket vesen er hvitt, ett gen for hvert sted. Synes ikke uten to kopier av Broket, over.
+Feet
+	Føtter
 Shins
 	Legger
+Tail tip
+	Halespiss
+Tail
+	Hale
+Hands
+	Hender
 Upper arms
 	Overarmer
+Body
+	Kropp
 Only with white feet.
 	Bare med hvite føtter.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Starter på
 Harm without energy
 	Skade uten energi
+Head
+	Hode
+Legs
+	Ben
+Arms
+	Armer
 {1} of {2} breed {3}
 	{1} av {2} rase {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Sint
 Scared
 	Redd
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Underarmer
+Thighs
+	Lår
+Stars
+	Stjerner
+Lightning
+	Lyn
+Spots
+	Flekker
+Stripes
+	Striper
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Velg dette steget tilfeldig. Klikk igjen for et annet.
 Arms and legs
 	Armer og ben
-Body, arms, legs, and tail
-	Kropp, armer, ben og hale
-Hands, feet, and tail tip
-	Hender, føtter og halespiss
 They have drawings made for their kind already. Start another breed for a different kind.
 	De har alt tegninger laget for arten sin. Start en annen rase for en annen art.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Tegn dem selv
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Ett ark med plass til hver av 14 deler. Rasebyggeren dreier dem til alle vinkler og lager alle aldre.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Begynn med en hel rase, og bytt så hvilken som helst del med en annens. De forblir norner, uansett hvem sine deler de har på.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Begynn med en hel rase, og bytt så hvilken som helst del med en annens. De forblir grendeler, uansett hvem sine deler de har på.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Begynn med en hel rase, og bytt så hvilken som helst del med en annens. De forblir ettiner, uansett hvem sine deler de har på.
 Put them together
 	Sett dem sammen
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Begynn med en hel rase, spillets egen eller en du har installert, og bytt så hvilken som helst del med en annens.
 The game has one breed of {1}. The next step makes yours different.
 	Spillet har én rase med {1}. Neste steg gjør din annerledes.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Ett ansikt er nok. Avansert tar seks følelser og lukkede øyne.
 Saved the sheet as {1=}.
 	Lagret arket som {1}.
+Hue
+	Fargetone
+Saturation
+	Metning
+Brightness
+	Lysstyrke
 Colour them
 	Fargelegg dem
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Skyggene, øynene og tegningene i pelsen beholdes. La hva du vil være som det er.
-Set in Advanced
-	Stilt inn i Avansert
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Klikk på en del av vesenet, eller velg den her. En gullprikk: den har et mønster.
+Draw this part first, or take one of a breed's: the page before.
+	Tegn denne delen først, eller ta en rases: på siden før.
 As they are
 	Som de er
-How strong
-	Hvor sterkt
-A hint
-	Et hint
-Light
-	Lys
-Full
-	Full
+A colour
+	En farge
+Same as the mouth
+	Som munnen
+The skin about their mouth, whatever head or colour you give them later.
+	Huden rundt munnen, uansett hvilket hode eller hvilken farge du gir dem senere.
+Take from...
+	Ta fra...
+A pattern on every part
+	Et mønster på hver del
+A pattern on the head
+	Et mønster på hodet
+A pattern on the body
+	Et mønster på kroppen
+A pattern on the upper arms
+	Et mønster på overarmene
+A pattern on the lower arms
+	Et mønster på underarmene
+A pattern on the hands
+	Et mønster på hendene
+A pattern on the thighs
+	Et mønster på lårene
+A pattern on the shins
+	Et mønster på leggene
+A pattern on the feet
+	Et mønster på føttene
+A pattern on the tail
+	Et mønster på halen
+A pattern on the tail tip
+	Et mønster på halespissen
+Opacity
+	Dekkevne
 As drawn
 	Som tegnet
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	dine egne tegninger
 Your drawings are not in yet
 	Tegningene dine er ikke inne ennå
-set in Advanced
-	stilt inn i Avansert
+the colour of their mouth
+	fargen på munnen deres
+colours of your own
+	dine egne farger
+Set in Advanced
+	Stilt inn i Avansert
 short lives
 	korte liv
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Et lik: vekk det opp fra de døde først, og velg så hva annet som skal endres.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Lys
 Air pressure
 	Lufttrykk
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Fot, din venstre
 Foot, your right
 	Fot, din høyre
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

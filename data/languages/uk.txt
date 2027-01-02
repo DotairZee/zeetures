@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	За це вона платить товариством: усі тримаються подалі, і їй стає самотньо.
 Presence
 	Присутність
+How strong
+	Сила дії
 strong
 	сильна
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Мікс
 Install a breed mixed from three or more of the game's own.
 	Установіть породу, змішану з трьох чи більше порід самої гри.
+Odds and Ends
+	З миру по нитці
+Install a breed with the parts of two kinds of creature.
+	Установіть породу з частинами істот двох видів.
+Spots and Stripes
+	Плями та смуги
+Install a breed of your own with two different patterns.
+	Установіть власну породу з двома різними візерунками.
 Made to Bounce
 	Народжені стрибати
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Майстерня порід   -   {1} (проєкт)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Голова
-Body
-	Тулуб
-Arms
-	Руки
-Hands
-	Кисті
-Legs
-	Ноги
-Feet
-	Стопи
-Tail
-	Хвіст
-Tail tip
-	Кінчик хвоста
 under 1
 	менше 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Нічний
 Fawn
 	Палевий
+Pattern on
+	Візерунок на
+Every part
+	Кожна частина
+opacity {1#}%
+	непрозорість {1}%
+size {1#}%
+	розмір {1}%
 1  Paint: in the pictures
 	1  Фарба: на малюнках
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Є в кожної істоти породи. Фарбує малюнки та зберігає тіні.
+Hand, near
+	Кисть, ближня
+Hand, far
+	Кисть, дальня
 Each of the 14 parts
 	Усі 14 частин
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Білі плями
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Де в пегої істоти білі плями, по гену на кожне місце. Без двох копій гена «Пегість» угорі не видно.
+Feet
+	Стопи
 Shins
 	Гомілки
+Tail tip
+	Кінчик хвоста
+Tail
+	Хвіст
+Hands
+	Кисті
 Upper arms
 	Плечі
+Body
+	Тулуб
 Only with white feet.
 	Лише з білими стопами.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Початок
 Harm without energy
 	Шкода без енергії
+Head
+	Голова
+Legs
+	Ноги
+Arms
+	Руки
 {1} of {2} breed {3}
 	{1} з {2}, порода {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Зле
 Scared
 	Налякане
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Передпліччя
+Thighs
+	Стегна
+Stars
+	Зірки
+Lightning
+	Блискавки
+Spots
+	Плями
+Stripes
+	Смуги
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Вибрати цей крок навмання. Клацніть ще раз для іншого варіанта.
 Arms and legs
 	Руки й ноги
-Body, arms, legs, and tail
-	Тулуб, руки, ноги й хвіст
-Hands, feet, and tail tip
-	Кисті, стопи й кінчик хвоста
 They have drawings made for their kind already. Start another breed for a different kind.
 	Для них уже є малюнки під їхній вид. Для іншого виду почніть нову породу.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Намалювати власні
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Один аркуш із місцем для кожної з 14 частин. Майстерня сама поверне їх під кожним кутом і зробить усі вікові групи.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Почніть із цілої породи, а тоді міняйте будь-яку частину на іншу. Це й далі будуть норни, хоч би чиї частини вони мали.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Почніть із цілої породи, а тоді міняйте будь-яку частину на іншу. Це й далі будуть гренделі, хоч би чиї частини вони мали.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Почніть із цілої породи, а тоді міняйте будь-яку частину на іншу. Це й далі будуть еттіни, хоч би чиї частини вони мали.
 Put them together
 	Скласти з частин
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Почніть із цілої породи, з гри чи встановленої, а тоді міняйте будь-яку частину на іншу.
 The game has one breed of {1}. The next step makes yours different.
 	У грі одна порода (вид: {1}). Наступний крок зробить вашу особливою.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Досить одного обличчя. «Для досвідч.» приймає шість і заплющені очі.
 Saved the sheet as {1=}.
 	Аркуш збережено як {1}.
+Hue
+	Відтінок
+Saturation
+	Насиченість
+Brightness
+	Яскравість
 Colour them
 	Розфарбувати
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Тіні, очі й позначки залишаються. Будь-що з цього можна не чіпати.
-Set in Advanced
-	Задано в «Для досвідчених»
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Клацніть частину істоти або виберіть її тут. Золота крапка: на ній є візерунок.
+Draw this part first, or take one of a breed's: the page before.
+	Спершу намалюйте цю частину або візьміть її в якоїсь породи: на попередній сторінці.
 As they are
 	Без змін
-How strong
-	Сила дії
-A hint
-	Ледь-ледь
-Light
-	Світло
-Full
-	Повна
+A colour
+	Свій колір
+Same as the mouth
+	Як біля рота
+The skin about their mouth, whatever head or colour you give them later.
+	Шкіра навколо рота, хоч би яку голову чи колір ви дали їм потім.
+Take from...
+	Узяти з...
+A pattern on every part
+	Візерунок на кожній частині
+A pattern on the head
+	Візерунок на голові
+A pattern on the body
+	Візерунок на тулубі
+A pattern on the upper arms
+	Візерунок на плечах
+A pattern on the lower arms
+	Візерунок на передпліччях
+A pattern on the hands
+	Візерунок на кистях
+A pattern on the thighs
+	Візерунок на стегнах
+A pattern on the shins
+	Візерунок на гомілках
+A pattern on the feet
+	Візерунок на стопах
+A pattern on the tail
+	Візерунок на хвості
+A pattern on the tail tip
+	Візерунок на кінчику хвоста
+Opacity
+	Непрозорість
 As drawn
 	Як намальовано
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	ваші власні малюнки
 Your drawings are not in yet
 	Ваших малюнків ще немає
-set in Advanced
-	задано в «Для досвідчених»
+the colour of their mouth
+	колір шкіри біля рота
+colours of your own
+	власні кольори
+Set in Advanced
+	Задано в «Для досвідчених»
 short lives
 	короткий вік
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Тіло: спершу воскресіть, потім виберіть, що ще змінити.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Світло
 Air pressure
 	Тиск повітря
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Стопа, ліворуч від вас
 Foot, your right
 	Стопа, праворуч від вас
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

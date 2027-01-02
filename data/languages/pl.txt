@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Płaci za to brakiem towarzystwa: wszyscy trzymają się z daleka i stworzenie robi się samotne.
 Presence
 	Obecność
+How strong
+	Intensywność
 strong
 	silna
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Pomieszaj i dobierz
 Install a breed mixed from three or more of the game's own.
 	Zainstaluj rasę zmieszaną z co najmniej trzech ras z gry.
+Odds and Ends
+	Z różnych parafii
+Install a breed with the parts of two kinds of creature.
+	Zainstaluj rasę z częściami dwóch rodzajów stworzeń.
+Spots and Stripes
+	Cętki i paski
+Install a breed of your own with two different patterns.
+	Zainstaluj własną rasę z dwoma różnymi wzorami.
 Made to Bounce
 	Stworzone do skakania
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Kreator ras   -   {1} (projekt)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Głowa
-Body
-	Tułów
-Arms
-	Ręce
-Hands
-	Dłonie
-Legs
-	Nogi
-Feet
-	Stopy
-Tail
-	Ogon
-Tail tip
-	Czubek ogona
 under 1
 	poniżej 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Noc
 Fawn
 	Płowy
+Pattern on
+	Wzór na
+Every part
+	Każda część
+opacity {1#}%
+	krycie {1}%
+size {1#}%
+	rozmiar {1}%
 1  Paint: in the pictures
 	1  Farba: na obrazkach
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Ma to każde stworzenie tej rasy. Barwi obrazki i zachowuje cieniowanie.
+Hand, near
+	Dłoń, bliższa
+Hand, far
+	Dłoń, dalsza
 Each of the 14 parts
 	Każda z 14 części
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Białe łaty
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Gdzie łaciate stworzenie jest białe, po genie na każde miejsce. Bez dwóch kopii genu łaciatości (wyżej) ich nie widać.
+Feet
+	Stopy
 Shins
 	Golenie
+Tail tip
+	Czubek ogona
+Tail
+	Ogon
+Hands
+	Dłonie
 Upper arms
 	Ramiona
+Body
+	Tułów
 Only with white feet.
 	Tylko przy białych stopach.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Zaczyna od
 Harm without energy
 	Szkoda bez energii
+Head
+	Głowa
+Legs
+	Nogi
+Arms
+	Ręce
 {1} of {2} breed {3}
 	{1}: {2}, rasa {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Zła
 Scared
 	Przestraszona
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Przedramiona
+Thighs
+	Uda
+Stars
+	Gwiazdy
+Lightning
+	Błyskawice
+Spots
+	Cętki
+Stripes
+	Paski
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Wybierz ten krok losowo. Kliknij ponownie, żeby wylosować inaczej.
 Arms and legs
 	Ręce i nogi
-Body, arms, legs, and tail
-	Tułów, ręce, nogi i ogon
-Hands, feet, and tail tip
-	Dłonie, stopy i czubek ogona
 They have drawings made for their kind already. Start another breed for a different kind.
 	Mają już rysunki zrobione dla swojego gatunku. Dla innego gatunku zacznij nową rasę.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Narysuj własne
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Jeden arkusz z miejscem na każdą z 14 części. Kreator obraca je pod każdym kątem i tworzy każdy wiek.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Zacznij od całej rasy, a potem podmień dowolny element na inny. To nadal będą norny, czyjekolwiek elementy noszą.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Zacznij od całej rasy, a potem podmień dowolny element na inny. To nadal będą grendele, czyjekolwiek elementy noszą.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Zacznij od całej rasy, a potem podmień dowolny element na inny. To nadal będą ettiny, czyjekolwiek elementy noszą.
 Put them together
 	Złóż je w całość
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Zacznij od całej rasy, z gry lub zainstalowanej, a potem podmień dowolny element na inny.
 The game has one breed of {1}. The next step makes yours different.
 	Gra ma tylko jedną rasę ({1}). Następny krok sprawi, że twoja będzie inna.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Jedna mina wystarczy. Tryb zaawans. przyjmuje sześć uczuć i zamknięte oczy.
 Saved the sheet as {1=}.
 	Zapisano arkusz jako {1}.
+Hue
+	Odcień
+Saturation
+	Nasycenie
+Brightness
+	Jasność
 Colour them
 	Pokoloruj je
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Cienie, oczy i znaczenia zostają. Cokolwiek możesz zostawić bez zmian.
-Set in Advanced
-	Ustawione w Zaawansowanych
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Kliknij część stworzenia lub wybierz ją tutaj. Złota kropka: ma wzór.
+Draw this part first, or take one of a breed's: the page before.
+	Najpierw narysuj tę część albo weź ją od jakiejś rasy: na poprzedniej stronie.
 As they are
 	Bez zmian
-How strong
-	Intensywność
-A hint
-	Odrobina
-Light
-	Światło
-Full
-	Pełne
+A colour
+	Kolor własny
+Same as the mouth
+	Jak pysk
+The skin about their mouth, whatever head or colour you give them later.
+	Skóra wokół ich pyska, niezależnie od tego, jaką głowę lub kolor dasz im później.
+Take from...
+	Weź z...
+A pattern on every part
+	Wzór na każdej części
+A pattern on the head
+	Wzór na głowie
+A pattern on the body
+	Wzór na tułowiu
+A pattern on the upper arms
+	Wzór na ramionach
+A pattern on the lower arms
+	Wzór na przedramionach
+A pattern on the hands
+	Wzór na dłoniach
+A pattern on the thighs
+	Wzór na udach
+A pattern on the shins
+	Wzór na goleniach
+A pattern on the feet
+	Wzór na stopach
+A pattern on the tail
+	Wzór na ogonie
+A pattern on the tail tip
+	Wzór na czubku ogona
+Opacity
+	Krycie
 As drawn
 	Jak na rysunku
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	twoje rysunki
 Your drawings are not in yet
 	Brak jeszcze twoich rysunków
-set in Advanced
-	ustawione w Zaawansowanych
+the colour of their mouth
+	kolor ich pyska
+colours of your own
+	własne kolory
+Set in Advanced
+	Ustawione w Zaawansowanych
 short lives
 	krótkie życie
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	To ciało: najpierw je wskrześ, a potem wybierz inne zmiany.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Światło
 Air pressure
 	Ciśnienie powietrza
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Stopa, po twojej lewej
 Foot, your right
 	Stopa, po twojej prawej
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

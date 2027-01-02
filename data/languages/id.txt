@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Bayarannya kebersamaan: semua menjauh, dan ia menjadi kesepian.
 Presence
 	Kehadiran
+How strong
+	Kekuatan
 strong
 	kuat
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Campur dan padu
 Install a breed mixed from three or more of the game's own.
 	Pasang ras campuran dari tiga ras bawaan game atau lebih.
+Odds and Ends
+	Campur Aduk
+Install a breed with the parts of two kinds of creature.
+	Pasang ras dengan bagian dari dua jenis makhluk.
+Spots and Stripes
+	Totol dan Belang
+Install a breed of your own with two different patterns.
+	Pasang ras buatanmu dengan dua pola yang berbeda.
 Made to Bounce
 	Dibuat untuk memantul
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Perancang Ras   -   {1} (proyek)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Kepala
-Body
-	Badan
-Arms
-	Lengan
-Hands
-	Tangan
-Legs
-	Tungkai
-Feet
-	Kaki
-Tail
-	Ekor
-Tail tip
-	Ujung ekor
 under 1
 	di bawah 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Malam
 Fawn
 	Cokelat rusa
+Pattern on
+	Pola di
+Every part
+	Setiap bagian
+opacity {1#}%
+	opasitas {1}%
+size {1#}%
+	ukuran {1}%
 1  Paint: in the pictures
 	1  Cat: pada gambar
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Semua anggota ras punya ini. Cat mewarnai gambarnya dan mempertahankan bayangan.
+Hand, near
+	Tangan, dekat
+Hand, far
+	Tangan, jauh
 Each of the 14 parts
 	Tiap bagian dari 14
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Bercak putih
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Letak warna putih pada makhluk belang, satu gen untuk tiap tempat. Tak terlihat tanpa dua salinan Belang, di atas.
+Feet
+	Kaki
 Shins
 	Betis
+Tail tip
+	Ujung ekor
+Tail
+	Ekor
+Hands
+	Tangan
 Upper arms
 	Lengan atas
+Body
+	Badan
 Only with white feet.
 	Hanya jika kakinya putih.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Mulai pada
 Harm without energy
 	Cedera tanpa energi
+Head
+	Kepala
+Legs
+	Tungkai
+Arms
+	Lengan
 {1} of {2} breed {3}
 	{1} {2} ras {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Marah
 Scared
 	Takut
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Lengan bawah
+Thighs
+	Paha
+Stars
+	Bintang
+Lightning
+	Petir
+Spots
+	Totol
+Stripes
+	Belang
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Pilih langkah ini secara acak. Klik lagi untuk yang lain.
 Arms and legs
 	Lengan dan kaki
-Body, arms, legs, and tail
-	Badan, lengan, kaki, dan ekor
-Hands, feet, and tail tip
-	Tangan, telapak kaki, dan ujung ekor
 They have drawings made for their kind already. Start another breed for a different kind.
 	Sudah ada gambar yang dibuat khusus untuk jenis mereka. Mulai ras lain untuk jenis yang berbeda.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Gambar sendiri
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Satu lembar dengan tempat untuk tiap dari 14 bagian. Perancang memutarnya ke semua sudut dan membuat semua usia.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Mulai dari satu ras utuh, lalu tukar bagian mana pun dengan milik ras lain. Mereka tetap norn, bagian siapa pun yang mereka pakai.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Mulai dari satu ras utuh, lalu tukar bagian mana pun dengan milik ras lain. Mereka tetap grendel, bagian siapa pun yang mereka pakai.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Mulai dari satu ras utuh, lalu tukar bagian mana pun dengan milik ras lain. Mereka tetap ettin, bagian siapa pun yang mereka pakai.
 Put them together
 	Gabungkan
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Mulai dari satu ras utuh, bawaan game atau yang kamu pasang, lalu tukar bagian mana pun dengan milik ras lain.
 The game has one breed of {1}. The next step makes yours different.
 	Game punya satu ras {1}. Langkah berikutnya membuat rasmu berbeda.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Satu wajah sudah cukup. Lanjutan menerima enam perasaan dan mata tertutup.
 Saved the sheet as {1=}.
 	Lembar disimpan sebagai {1}.
+Hue
+	Rona
+Saturation
+	Saturasi
+Brightness
+	Kecerahan
 Colour them
 	Warnai
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Bayangan, mata, dan coraknya tetap. Biarkan bagian mana pun apa adanya.
-Set in Advanced
-	Diatur di Lanjutan
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Klik satu bagian pada makhluk itu, atau pilih di sini. Titik emas: bagian itu punya pola.
+Draw this part first, or take one of a breed's: the page before.
+	Gambar bagian ini dulu, atau ambil milik suatu ras: di halaman sebelumnya.
 As they are
 	Apa adanya
-How strong
-	Kekuatan
-A hint
-	Samar
-Light
-	Cahaya
-Full
-	Penuh
+A colour
+	Satu warna
+Same as the mouth
+	Sama dengan mulut
+The skin about their mouth, whatever head or colour you give them later.
+	Kulit di sekitar mulut mereka, apa pun kepala atau warna yang kamu beri nanti.
+Take from...
+	Ambil dari...
+A pattern on every part
+	Pola di setiap bagian
+A pattern on the head
+	Pola di kepala
+A pattern on the body
+	Pola di badan
+A pattern on the upper arms
+	Pola di lengan atas
+A pattern on the lower arms
+	Pola di lengan bawah
+A pattern on the hands
+	Pola di tangan
+A pattern on the thighs
+	Pola di paha
+A pattern on the shins
+	Pola di betis
+A pattern on the feet
+	Pola di kaki
+A pattern on the tail
+	Pola di ekor
+A pattern on the tail tip
+	Pola di ujung ekor
+Opacity
+	Opasitas
 As drawn
 	Seperti gambar
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	gambarmu sendiri
 Your drawings are not in yet
 	Gambarmu belum masuk
-set in Advanced
-	diatur di Lanjutan
+the colour of their mouth
+	warna mulut mereka
+colours of your own
+	warna pilihanmu sendiri
+Set in Advanced
+	Diatur di Lanjutan
 short lives
 	umur pendek
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Jasad: hidupkan dulu, lalu pilih hal lain yang akan diubah.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Cahaya
 Air pressure
 	Tekanan udara
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Kaki, kirimu
 Foot, your right
 	Kaki, kananmu
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

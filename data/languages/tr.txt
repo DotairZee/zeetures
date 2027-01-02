@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Bunun bedeli arkadaşlıktır: herkes uzak durur ve yalnızlık çeker.
 Presence
 	Varlık
+How strong
+	Güç
 strong
 	güçlü
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Karıştır ve eşleştir
 Install a breed mixed from three or more of the game's own.
 	Oyunun kendi ırklarından üç veya daha fazlasını karıştırıp yaptığın bir ırkı kur.
+Odds and Ends
+	Ondan Bundan
+Install a breed with the parts of two kinds of creature.
+	İki tür yaratığın parçalarını taşıyan bir ırk kur.
+Spots and Stripes
+	Benekler ve Çizgiler
+Install a breed of your own with two different patterns.
+	İki farklı deseni olan kendi ırkını kur.
 Made to Bounce
 	Zıplamak için yapılmış
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Irk Atölyesi   -   {1} (proje)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Baş
-Body
-	Gövde
-Arms
-	Kollar
-Hands
-	Eller
-Legs
-	Bacaklar
-Feet
-	Ayaklar
-Tail
-	Kuyruk
-Tail tip
-	Kuyruk ucu
 under 1
 	1'den az
 as males
@@ -5873,10 +5867,22 @@ Night
 	Gece
 Fawn
 	Bej
+Pattern on
+	Desenin yeri
+Every part
+	Her parça
+opacity {1#}%
+	opaklık %{1}
+size {1#}%
+	boyut %{1}
 1  Paint: in the pictures
 	1  Boya: resimlerde
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Irkın her üyesinde bu vardır. Resimlerini renklendirir ve gölgeleri korur.
+Hand, near
+	El, yakın
+Hand, far
+	El, uzak
 Each of the 14 parts
 	14 parçanın her biri
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Beyaz lekeler
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Alaca bir yaratığın neresinin beyaz olduğu, her yer için bir gen. Yukarıdaki “Alaca” geninden iki kopya olmadan görünmez.
+Feet
+	Ayaklar
 Shins
 	Baldırlar
+Tail tip
+	Kuyruk ucu
+Tail
+	Kuyruk
+Hands
+	Eller
 Upper arms
 	Üst kollar
+Body
+	Gövde
 Only with white feet.
 	Yalnızca beyaz ayaklarla.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Başlangıç
 Harm without energy
 	Enerjisizken zarar
+Head
+	Baş
+Legs
+	Bacaklar
+Arms
+	Kollar
 {1} of {2} breed {3}
 	{1}: {2}, {3} ırkı
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Kızgın
 Scared
 	Korkmuş
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Ön kollar
+Thighs
+	Uyluklar
+Stars
+	Yıldızlar
+Lightning
+	Şimşekler
+Spots
+	Benekler
+Stripes
+	Çizgiler
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Bu adımı şansa bırakır. Başka biri için yeniden tıkla.
 Arms and legs
 	Kollar ve bacaklar
-Body, arms, legs, and tail
-	Gövde, kollar, bacaklar ve kuyruk
-Hands, feet, and tail tip
-	Eller, ayaklar ve kuyruk ucu
 They have drawings made for their kind already. Start another breed for a different kind.
 	Türüne göre yapılmış çizimleri zaten var. Farklı bir tür için başka bir ırk başlat.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Kendin çiz
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	14 parçanın her biri için yeri olan tek bir sayfa. Atölye onları her açıya döndürür ve her yaşı yapar.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Bütün bir ırkla başla, sonra istediğin parçayı başkasınınkiyle değiştir. Kimin parçalarını taşırlarsa taşısınlar, norn olarak kalırlar.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Bütün bir ırkla başla, sonra istediğin parçayı başkasınınkiyle değiştir. Kimin parçalarını taşırlarsa taşısınlar, grendel olarak kalırlar.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Bütün bir ırkla başla, sonra istediğin parçayı başkasınınkiyle değiştir. Kimin parçalarını taşırlarsa taşısınlar, ettin olarak kalırlar.
 Put them together
 	Bir araya getir
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Oyunun kendisinden veya kurduğun bir ırktan bütün olarak başla, sonra istediğin parçayı başkasınınkiyle değiştir.
 The game has one breed of {1}. The next step makes yours different.
 	Oyunda {1} için tek ırk var. Sonraki adım seninkini farklı kılar.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Tek yüz yeter. Gelişmiş, altı duygu ve kapalı gözler de alır.
 Saved the sheet as {1=}.
 	Sayfa kaydedildi: {1}.
+Hue
+	Ton
+Saturation
+	Doygunluk
+Brightness
+	Parlaklık
 Colour them
 	Renklendir
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Gölgeleri, gözleri ve desenleri kalır. İstediğini olduğu gibi bırak.
-Set in Advanced
-	Gelişmiş'te ayarlandı
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Yaratığın bir parçasına tıkla ya da buradan seç. Altın nokta: o parçada desen var.
+Draw this part first, or take one of a breed's: the page before.
+	Önce bu parçayı çiz ya da bir ırkınkini al: önceki sayfada.
 As they are
 	Olduğu gibi
-How strong
-	Güç
-A hint
-	Belli belirsiz
-Light
-	Işık
-Full
-	Tam
+A colour
+	Bir renk
+Same as the mouth
+	Ağızla aynı
+The skin about their mouth, whatever head or colour you give them later.
+	Onlara sonradan hangi başı ya da rengi verirsen ver, ağızlarının çevresindeki deri.
+Take from...
+	Şuradan al...
+A pattern on every part
+	Her parçada bir desen
+A pattern on the head
+	Başta bir desen
+A pattern on the body
+	Gövdede bir desen
+A pattern on the upper arms
+	Üst kollarda bir desen
+A pattern on the lower arms
+	Ön kollarda bir desen
+A pattern on the hands
+	Ellerde bir desen
+A pattern on the thighs
+	Uyluklarda bir desen
+A pattern on the shins
+	Baldırlarda bir desen
+A pattern on the feet
+	Ayaklarda bir desen
+A pattern on the tail
+	Kuyrukta bir desen
+A pattern on the tail tip
+	Kuyruk ucunda bir desen
+Opacity
+	Opaklık
 As drawn
 	Çizildiği gibi
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	kendi çizimlerin
 Your drawings are not in yet
 	Çizimlerin henüz içinde değil
-set in Advanced
-	Gelişmiş'te ayarlanmış
+the colour of their mouth
+	ağızlarının rengi
+colours of your own
+	kendi renklerin
+Set in Advanced
+	Gelişmiş'te ayarlandı
 short lives
 	kısa ömür
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Bu bir ceset: önce ölümden döndür, sonra başka neyin değişeceğini seç.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Işık
 Air pressure
 	Hava basıncı
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Ayak, solunda
 Foot, your right
 	Ayak, sağında
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

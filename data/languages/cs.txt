@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Platí za to samotou: všichni se drží dál a tvor je čím dál osamělejší.
 Presence
 	Vyzařování
+How strong
+	Intenzita
 strong
 	silné
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Namíchej si to
 Install a breed mixed from three or more of the game's own.
 	Nainstaluj plemeno namíchané ze tří nebo více plemen ze hry.
+Odds and Ends
+	Všehochuť
+Install a breed with the parts of two kinds of creature.
+	Nainstaluj plemeno s díly dvou druhů tvorů.
+Spots and Stripes
+	Skvrny a pruhy
+Install a breed of your own with two different patterns.
+	Nainstaluj vlastní plemeno se dvěma různými vzory.
 Made to Bounce
 	Zrozen ke skákání
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Dílna plemen   -   {1} (projekt)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Hlava
-Body
-	Tělo
-Arms
-	Paže
-Hands
-	Ruce
-Legs
-	Nohy
-Feet
-	Chodidla
-Tail
-	Ocas
-Tail tip
-	Špička ocasu
 under 1
 	pod 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Noc
 Fawn
 	Plavá
+Pattern on
+	Vzor na
+Every part
+	Každá část
+opacity {1#}%
+	krytí {1} %
+size {1#}%
+	velikost {1} %
 1  Paint: in the pictures
 	1  Nátěr: v obrázcích
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Má ho každý tvor z plemene. Obarví obrázky a zachová stínování.
+Hand, near
+	Ruka, bližší
+Hand, far
+	Ruka, vzdálená
 Each of the 14 parts
 	Každá ze 14 částí
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Bílé skvrny
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Kde má strakatý tvor bílou, pro každé místo jeden gen. Neprojeví se bez dvou kopií genu Strakatý výše.
+Feet
+	Chodidla
 Shins
 	Holeně
+Tail tip
+	Špička ocasu
+Tail
+	Ocas
+Hands
+	Ruce
 Upper arms
 	Nadloktí
+Body
+	Tělo
 Only with white feet.
 	Jen s bílými chodidly.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Začíná na
 Harm without energy
 	Újma bez energie
+Head
+	Hlava
+Legs
+	Nohy
+Arms
+	Paže
 {1} of {2} breed {3}
 	{1}: {2}, plemeno {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Naštvaný
 Scared
 	Vyděšený
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Předloktí
+Thighs
+	Stehna
+Stars
+	Hvězdy
+Lightning
+	Blesky
+Spots
+	Skvrny
+Stripes
+	Pruhy
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Vybrat tento krok náhodně. Dalším kliknutím jinak.
 Arms and legs
 	Paže a nohy
-Body, arms, legs, and tail
-	Tělo, paže, nohy a ocas
-Hands, feet, and tail tip
-	Ruce, chodidla a špička ocasu
 They have drawings made for their kind already. Start another breed for a different kind.
 	Už mají kresby udělané pro svůj druh. Pro jiný druh začni nové plemeno.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Nakreslit vlastní
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Jeden arch s místem pro každou ze 14 částí. Dílna je natočí do všech úhlů a vytvoří všechny věky.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Začni s celým plemenem a pak libovolný díl vyměň za jiný. Pořád to budou nornové, ať mají díly od kohokoli.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Začni s celým plemenem a pak libovolný díl vyměň za jiný. Pořád to budou grendelové, ať mají díly od kohokoli.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Začni s celým plemenem a pak libovolný díl vyměň za jiný. Pořád to budou ettinové, ať mají díly od kohokoli.
 Put them together
 	Poskládej je
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Začni s celým plemenem, ze hry nebo nainstalovaným, a pak libovolný díl vyměň za jiný.
 The game has one breed of {1}. The next step makes yours different.
 	Druh {1}: hra má jen jedno plemeno. V dalším kroku to svoje odlišíš.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Jeden obličej stačí. Pokročilé berou šest pocitů a zavřené oči.
 Saved the sheet as {1=}.
 	Arch je uložen jako {1}.
+Hue
+	Odstín
+Saturation
+	Sytost
+Brightness
+	Jas
 Colour them
 	Obarvi je
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Stínování, oči a kresba srsti zůstanou. Cokoli z toho můžeš nechat, jak je.
-Set in Advanced
-	Nastaveno v Pokročilých
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Klikni na část tvora nebo ji vyber tady. Zlatá tečka: má vzor.
+Draw this part first, or take one of a breed's: the page before.
+	Nejdřív tuto část nakresli, nebo ji vezmi od některého plemene: na předchozí stránce.
 As they are
 	Jak jsou
-How strong
-	Intenzita
-A hint
-	Náznak
-Light
-	Světlo
-Full
-	Plná
+A colour
+	Barva
+Same as the mouth
+	Jako tlama
+The skin about their mouth, whatever head or colour you give them later.
+	Kůže kolem jejich tlamy, ať jim později dáš jakoukoli hlavu nebo barvu.
+Take from...
+	Převzít z...
+A pattern on every part
+	Vzor na každé části
+A pattern on the head
+	Vzor na hlavě
+A pattern on the body
+	Vzor na těle
+A pattern on the upper arms
+	Vzor na nadloktích
+A pattern on the lower arms
+	Vzor na předloktích
+A pattern on the hands
+	Vzor na rukou
+A pattern on the thighs
+	Vzor na stehnech
+A pattern on the shins
+	Vzor na holeních
+A pattern on the feet
+	Vzor na chodidlech
+A pattern on the tail
+	Vzor na ocase
+A pattern on the tail tip
+	Vzor na špičce ocasu
+Opacity
+	Krytí
 As drawn
 	Podle kresby
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	tvoje kresby
 Your drawings are not in yet
 	Tvoje kresby tam ještě nejsou
-set in Advanced
-	nastaveno v Pokročilých
+the colour of their mouth
+	barva jejich tlamy
+colours of your own
+	vlastní barvy
+Set in Advanced
+	Nastaveno v Pokročilých
 short lives
 	krátký život
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Tělo: nejdřív ho vzkřis z mrtvých, pak vyber, co dalšího změnit.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Světlo
 Air pressure
 	Tlak vzduchu
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Chodidlo, po tvé levici
 Foot, your right
 	Chodidlo, po tvé pravici
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

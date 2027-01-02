@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Hinnaksi tulee yksinäisyys: kaikki pysyvät loitolla, ja heistä tulee yksinäisiä.
 Presence
 	Läsnäolo
+How strong
+	Voimakkuus
 strong
 	voimakas
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Sekoita ja yhdistä
 Install a breed mixed from three or more of the game's own.
 	Asenna rotu, joka on sekoitettu kolmesta tai useammasta pelin omasta rodusta.
+Odds and Ends
+	Sekalaista sakkia
+Install a breed with the parts of two kinds of creature.
+	Asenna rotu, jolla on kahdenlaisten olentojen osia.
+Spots and Stripes
+	Pilkkuja ja raitoja
+Install a breed of your own with two different patterns.
+	Asenna oma rotu, jolla on kaksi eri kuviota.
 Made to Bounce
 	Tehty pomppimaan
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Rotupaja   -   {1} (projekti)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Pää
-Body
-	Vartalo
-Arms
-	Käsivarret
-Hands
-	Kädet
-Legs
-	Jalat
-Feet
-	Jalkaterät
-Tail
-	Häntä
-Tail tip
-	Hännänpää
 under 1
 	alle 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Yö
 Fawn
 	Kellanruskea
+Pattern on
+	Kuvio kohdassa
+Every part
+	Joka osa
+opacity {1#}%
+	peittävyys {1} %
+size {1#}%
+	koko {1} %
 1  Paint: in the pictures
 	1  Maalaus: kuviin
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Tämä on kaikilla rodun olennoilla. Se värittää heidän kuvansa ja säilyttää varjostuksen.
+Hand, near
+	Käsi, lähempi
+Hand, far
+	Käsi, kauempi
 Each of the 14 parts
 	Jokainen 14 osasta
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Valkoiset läikät
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Missä laikukas olento on valkoinen, oma geeni joka kohtaan. Ei näy ilman kahta Laikukas-kopiota yllä.
+Feet
+	Jalkaterät
 Shins
 	Sääret
+Tail tip
+	Hännänpää
+Tail
+	Häntä
+Hands
+	Kädet
 Upper arms
 	Olkavarret
+Body
+	Vartalo
 Only with white feet.
 	Vain, jos jalkaterät ovat valkoiset.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Alkuarvo
 Harm without energy
 	Haitta ilman energiaa
+Head
+	Pää
+Legs
+	Jalat
+Arms
+	Käsivarret
 {1} of {2} breed {3}
 	{1}: {2}, rotu {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Vihainen
 Scared
 	Peloissaan
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Kyynärvarret
+Thighs
+	Reidet
+Stars
+	Tähdet
+Lightning
+	Salamat
+Spots
+	Pilkut
+Stripes
+	Raidat
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Valitse tämä vaihe sattumalta. Klikkaa uudelleen saadaksesi toisen.
 Arms and legs
 	Käsivarret ja jalat
-Body, arms, legs, and tail
-	Vartalo, käsivarret, jalat ja häntä
-Hands, feet, and tail tip
-	Kädet, jalkaterät ja hännänpää
 They have drawings made for their kind already. Start another breed for a different kind.
 	Heille on jo tehty piirrokset oman lajin mukaan. Aloita toinen rotu, jos haluat toisen lajin.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Piirrä itse
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Yksi arkki, jossa on paikka kullekin 14 osalle. Rotupaja kääntää ne joka kulmaan ja tekee joka iän.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Aloita kokonaisesta rodusta ja vaihda sitten mikä tahansa pala toisen rodun palaan. He pysyvät norneina, olivatpa palat kenen tahansa.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Aloita kokonaisesta rodusta ja vaihda sitten mikä tahansa pala toisen rodun palaan. He pysyvät grendeleinä, olivatpa palat kenen tahansa.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Aloita kokonaisesta rodusta ja vaihda sitten mikä tahansa pala toisen rodun palaan. He pysyvät ettineinä, olivatpa palat kenen tahansa.
 Put them together
 	Kokoa yhteen
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Aloita kokonaisesta rodusta, pelin omasta tai asentamastasi, ja vaihda sitten mikä tahansa pala toisen rodun palaan.
 The game has one breed of {1}. The next step makes yours different.
 	Pelissä on yksi rotu (laji: {1}). Seuraava vaihe tekee omastasi erilaisen.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Yksikin ilme riittää. Edistynyt ottaa kuusi tunnetta ja suljetut silmät.
 Saved the sheet as {1=}.
 	Arkki tallennettiin nimellä {1}.
+Hue
+	Sävy
+Saturation
+	Kylläisyys
+Brightness
+	Kirkkaus
 Colour them
 	Väritä
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Varjostus, silmät ja kuviot säilyvät. Voit jättää minkä tahansa ennalleen.
-Set in Advanced
-	Säädetty Edistyneessä
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Klikkaa olennon osaa tai valitse se tästä. Kultainen piste: osalla on kuvio.
+Draw this part first, or take one of a breed's: the page before.
+	Piirrä tämä osa ensin tai ota se joltain rodulta: edellisellä sivulla.
 As they are
 	Sellaisinaan
-How strong
-	Voimakkuus
-A hint
-	Aavistus
-Light
-	Valo
-Full
-	Täysi
+A colour
+	Väri
+Same as the mouth
+	Kuten suu
+The skin about their mouth, whatever head or colour you give them later.
+	Suun ympärillä oleva iho, annoitpa heille myöhemmin minkä pään tai värin tahansa.
+Take from...
+	Ota osasta...
+A pattern on every part
+	Kuvio joka osassa
+A pattern on the head
+	Kuvio päässä
+A pattern on the body
+	Kuvio vartalossa
+A pattern on the upper arms
+	Kuvio olkavarsissa
+A pattern on the lower arms
+	Kuvio kyynärvarsissa
+A pattern on the hands
+	Kuvio käsissä
+A pattern on the thighs
+	Kuvio reisissä
+A pattern on the shins
+	Kuvio säärissä
+A pattern on the feet
+	Kuvio jalkaterissä
+A pattern on the tail
+	Kuvio hännässä
+A pattern on the tail tip
+	Kuvio hännänpäässä
+Opacity
+	Peittävyys
 As drawn
 	Kuten piirretty
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	omat piirroksesi
 Your drawings are not in yet
 	Omat piirrokset puuttuvat vielä
-set in Advanced
-	säädetty Edistyneessä
+the colour of their mouth
+	heidän suunsa väri
+colours of your own
+	omat värit
+Set in Advanced
+	Säädetty Edistyneessä
 short lives
 	lyhyt elämä
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Vainaja: herätä hänet ensin kuolleista ja valitse sitten muut muutokset.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Valo
 Air pressure
 	Ilmanpaine
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Jalkaterä, sinusta vasemmalla
 Foot, your right
 	Jalkaterä, sinusta oikealla
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Things

@@ -3134,10 +3134,10 @@ Step by step
 	分步模式
 **1. Start:** norn, grendel, or ettin; a name; and whether to mix breeds you have or draw your own.
 	**1. 开始：**诺恩、格伦德尔还是艾丁；起个名称；并选择混搭已有品种还是自己画。
-**2. Look:** start from any breed of their kind, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. Or bring in your drawings.
-	**2. 外观：**从同种族的任意品种开始，游戏自带的或你安装的都行，再选择头、身体、手臂和腿、尾巴分别用谁的。也可以导入你的图画。
-**3. Colour:** colours for all of them, or for the females alone.
-	**3. 颜色：**给全体上色，或只给雌性上色。
+**2. Look:** start from any breed, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. The pieces can be norns', grendels', or ettins': yours stay the kind you chose at Start. Or bring in your drawings.
+	**2. 外观：**从任意品种开始，游戏自带的或你安装的都行，再选择头、身体、手臂和腿、尾巴分别用谁的。部位可以来自诺恩、格伦德尔或艾丁：你的生物仍然是你在“开始”中选的种族。也可以导入你的图画。
+**3. Colour:** a colour and a pattern for each part, for all of them or for the females alone.
+	**3. 颜色：**给每个部位选颜色和花纹，可以给全体，也可以只给雌性。
 **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 	**4. 性格：**它们的性情、体型、寿命长短、沿用谁的习性（见下文），以及第一批之间的亲缘有多近。
 **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
@@ -3150,6 +3150,22 @@ Go back to any step at the top. **Surprise Me** picks for you, and can be presse
 	顶部可以返回任意一步。**给我惊喜**会替你挑选，可以反复按。
 Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
 	预览下方的四个箭头用来选择朝向：左、面向你、背对你或右。生物会保持那个朝向站着不动，仍会眨眼，直到你选择**行走**或**旋转**。
+Colours and patterns
+	颜色与花纹
+At Colour, press a part on the creature, or choose it above the sliders: the head, body, upper arms, lower arms, hands, thighs, shins, feet, tail, or tail tip. **Every part** does all of them at once.
+	在“颜色”这一步，点击生物身上的部位，或在滑块上方选择：头、身体、上臂、前臂、手、大腿、小腿、脚、尾巴或尾尖。**每个部位**会一次改变全部。
+**As they are:** the colours they were drawn in.
+	**保持原样：**它们画出来时的颜色。
+**A colour:** set its hue, saturation, and brightness. **Strength** says how much of the old colour it covers.
+	**一种颜色：**设置色相、饱和度和亮度。**强度**决定盖住多少原来的颜色。
+**Same as the mouth:** the skin about their mouth, whatever head or colour you give them later. It suits hands and feet.
+	**与嘴同色：**它们嘴边皮肤的颜色，以后换了头或颜色也会跟着变。很适合手和脚。
+**Take from...:** the colour of another part, or one of twelve to choose from.
+	**取自...：**另一个部位的颜色，或十二种备选颜色之一。
+**A pattern:** stars, lightning, spots, or stripes, with a colour, opacity, and size of its own. It goes over the part's colour, and leaves the eyes alone.
+	**花纹：**星星、闪电、圆斑或条纹，有各自的颜色、不透明度和大小。花纹盖在部位的颜色上，不会碰到眼睛。
+Hair and ears are in the head's picture, so they take the head's colour. Colours and patterns keep the light and shade of the pictures, and stay in place as the creature moves and grows.
+	毛发和耳朵画在头的图片里，所以会用头的颜色。颜色和花纹会保留图片的明暗，生物活动和长大时也会留在原位。
 Males and females
 	雄性与雌性
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.
@@ -3228,8 +3244,8 @@ Open the Breed Builder, the speckled egg and pencil on the toolbar, and choose *
 	**开始。**输入名称，例如Bramble Norns。保持选中**诺恩**和**混搭上色**，然后按底部的**下一个**。
 **Look.** Click a breed under Start from. Then, under Swap a piece, press the arrows beside **Head** until you like the face. You see them walk on the right.
 	**外观。**在“以什么为基础”下点击一个品种。然后在“换一个部位”下按**头**旁边的箭头，直到挑到喜欢的脸。右侧可以看到它们走路。
-**Colour.** Click a colour for the body, and another for the hands, feet, and tail tip. **How strong** says how much of the old colour shows through.
-	**颜色。**给身体点选一种颜色，再给手、脚和尾尖点选另一种。**强度**决定原来的颜色透出多少。
+**Colour.** Choose **Body**, and move **Hue** until you like it. Then choose **Hands**, and press **Same as the mouth**. For spots or stripes, press one under the sliders.
+	**颜色。**选择**身体**，移动**色相**直到你满意。再选择**手**，然后点**与嘴同色**。想要圆斑或条纹，就点滑块下面的一种。
 **Nature.** Choose **Explorer**. Under Their bodies, set Size to **Small**.
 	**性格。**选择**探险家**。在“它们的身体”下把大小设为**小**。
 **Abilities.** Click one gift, such as **Green thumb**. Read what it costs them: most gifts have a price.
@@ -3262,8 +3278,8 @@ At first, males and females look the same.
 	**选中雌性。**进入**外观**，按顶部的**雌性**。
 **Give them a face.** Swap their head for another breed's. Only the females change.
 	**给它们换张脸。**把头换成另一个品种的。只有雌性会改变。
-**Give them a colour.** Go to **Colour**, with Female still on, and give them another colour. The swatch marked **=** follows the males.
-	**给它们换个颜色。**在仍选中“雌性”的情况下进入**颜色**，给它们另选一种颜色。标着**=**的色块表示跟随雄性。
+**Give them a colour.** Go to **Colour**, with Female still on, and give a part another colour. **As the males** takes it back.
+	**给它们换个颜色。**在仍选中“雌性”的情况下进入**颜色**，给某个部位另选一种颜色。**同雄性**可以撤回。
 **Compare them.** See all four together under **Side by side**.
 	**比较一下。**在**并排对比**下可以同时看到四只。
 Press **Male** again when you are done, or all you do next is for the females alone. **Same as Males** takes back what the females have of their own on that page.

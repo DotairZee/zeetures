@@ -3134,10 +3134,10 @@ Step by step
 	Krok po kroku
 **1. Start:** norn, grendel, or ettin; a name; and whether to mix breeds you have or draw your own.
 	**1. Początek:** norn, grendel lub ettin, nazwa oraz decyzja, czy mieszać posiadane rasy, czy narysować własną.
-**2. Look:** start from any breed of their kind, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. Or bring in your drawings.
-	**2. Wygląd:** zacznij od dowolnej rasy tego gatunku, z gry lub zainstalowanej, a potem wybierz, czyją ma mieć głowę, tułów, ręce i nogi oraz ogon. Możesz też wczytać własne rysunki.
-**3. Colour:** colours for all of them, or for the females alone.
-	**3. Kolor:** kolory dla wszystkich albo tylko dla samic.
+**2. Look:** start from any breed, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. The pieces can be norns', grendels', or ettins': yours stay the kind you chose at Start. Or bring in your drawings.
+	**2. Wygląd:** zacznij od dowolnej rasy, z gry lub zainstalowanej, a potem wybierz, czyją ma mieć głowę, tułów, ręce i nogi oraz ogon. Elementy mogą pochodzić od nornów, grendeli lub ettinów: twoje stworzenia pozostają gatunkiem wybranym w kroku Początek. Możesz też wczytać własne rysunki.
+**3. Colour:** a colour and a pattern for each part, for all of them or for the females alone.
+	**3. Kolor:** kolor i wzór dla każdej części, dla wszystkich albo tylko dla samic.
 **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 	**4. Charakter:** jakie są, jak duże, jak długo żyją, czyje mają nawyki (zobacz niżej) i jak blisko spokrewnione są pierwsze z nich.
 **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
@@ -3150,6 +3150,22 @@ Go back to any step at the top. **Surprise Me** picks for you, and can be presse
 	U góry można wrócić do dowolnego kroku. **Zaskocz mnie** wybiera za ciebie i można to naciskać wielokrotnie.
 Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
 	Pod podglądem cztery strzałki wybierają, w którą stronę zwrócone jest stworzenie: w lewo, przodem, tyłem albo w prawo. Stoi tak nieruchomo i dalej mruga, dopóki nie wybierzesz **Chód** lub **Obrót**.
+Colours and patterns
+	Kolory i wzory
+At Colour, press a part on the creature, or choose it above the sliders: the head, body, upper arms, lower arms, hands, thighs, shins, feet, tail, or tail tip. **Every part** does all of them at once.
+	W kroku Kolor kliknij część stworzenia lub wybierz ją nad suwakami: głowę, tułów, ramiona, przedramiona, dłonie, uda, golenie, stopy, ogon lub czubek ogona. **Każda część** zmienia wszystkie naraz.
+**As they are:** the colours they were drawn in.
+	**Bez zmian:** kolory, w jakich je narysowano.
+**A colour:** set its hue, saturation, and brightness. **Strength** says how much of the old colour it covers.
+	**Kolor własny:** ustaw odcień, nasycenie i jasność. **Siła** określa, ile dawnego koloru zakrywa.
+**Same as the mouth:** the skin about their mouth, whatever head or colour you give them later. It suits hands and feet.
+	**Jak pysk:** skóra wokół ich pyska, niezależnie od tego, jaką głowę lub kolor dasz im później. Pasuje do dłoni i stóp.
+**Take from...:** the colour of another part, or one of twelve to choose from.
+	**Weź z...:** kolor innej części lub jeden z dwunastu do wyboru.
+**A pattern:** stars, lightning, spots, or stripes, with a colour, opacity, and size of its own. It goes over the part's colour, and leaves the eyes alone.
+	**Wzór:** gwiazdy, błyskawice, cętki lub paski, z własnym kolorem, kryciem i rozmiarem. Leży na kolorze części i omija oczy.
+Hair and ears are in the head's picture, so they take the head's colour. Colours and patterns keep the light and shade of the pictures, and stay in place as the creature moves and grows.
+	Sierść i uszy są na obrazku głowy, więc przyjmują jej kolor. Kolory i wzory zachowują światła i cienie obrazków i pozostają na swoim miejscu, gdy stworzenie się porusza i rośnie.
 Males and females
 	Samce i samice
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.
@@ -3228,8 +3244,8 @@ Open the Breed Builder, the speckled egg and pencil on the toolbar, and choose *
 	**Początek.** Wpisz nazwę, na przykład Bramble Norns. Zostaw wybrane **Norny** oraz **Mieszanie i kolory** i naciśnij **Dalej** na dole.
 **Look.** Click a breed under Start from. Then, under Swap a piece, press the arrows beside **Head** until you like the face. You see them walk on the right.
 	**Wygląd.** Kliknij rasę pod „Zacznij od”. Potem pod „Podmień element” naciskaj strzałki obok **Głowa**, aż spodoba ci się buzia. Po prawej widać, jak chodzą.
-**Colour.** Click a colour for the body, and another for the hands, feet, and tail tip. **How strong** says how much of the old colour shows through.
-	**Kolor.** Kliknij kolor tułowia i drugi dla dłoni, stóp i czubka ogona. **Intensywność** określa, ile dawnego koloru prześwituje.
+**Colour.** Choose **Body**, and move **Hue** until you like it. Then choose **Hands**, and press **Same as the mouth**. For spots or stripes, press one under the sliders.
+	**Kolor.** Wybierz **Tułów** i przesuwaj **Odcień**, aż ci się spodoba. Potem wybierz **Dłonie** i kliknij **Jak pysk**. Jeśli chcesz cętki lub paski, kliknij je pod suwakami.
 **Nature.** Choose **Explorer**. Under Their bodies, set Size to **Small**.
 	**Charakter.** Wybierz **Odkrywca**. Pod „Ich ciała” ustaw „Rozmiar” na **Małe**.
 **Abilities.** Click one gift, such as **Green thumb**. Read what it costs them: most gifts have a price.
@@ -3262,8 +3278,8 @@ At first, males and females look the same.
 	**Wybierz samice.** Przejdź do kroku **Wygląd** i naciśnij u góry **Samica**.
 **Give them a face.** Swap their head for another breed's. Only the females change.
 	**Daj im buzię.** Podmień ich głowę na głowę innej rasy. Zmieniają się tylko samice.
-**Give them a colour.** Go to **Colour**, with Female still on, and give them another colour. The swatch marked **=** follows the males.
-	**Daj im kolor.** Przejdź do kroku **Kolor**, nadal z włączonym „Samica”, i daj im inny kolor. Próbka oznaczona **=** idzie za samcami.
+**Give them a colour.** Go to **Colour**, with Female still on, and give a part another colour. **As the males** takes it back.
+	**Daj im kolor.** Przejdź do kroku **Kolor**, nadal z włączonym „Samica”, i daj jednej części inny kolor. **Jak u samców** to cofa.
 **Compare them.** See all four together under **Side by side**.
 	**Porównaj je.** Całą czwórkę widać razem pod **Obok siebie**.
 Press **Male** again when you are done, or all you do next is for the females alone. **Same as Males** takes back what the females have of their own on that page.

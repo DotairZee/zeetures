@@ -3134,10 +3134,10 @@ Step by step
 	ที​ละ​ขั้น
 **1. Start:** norn, grendel, or ettin; a name; and whether to mix breeds you have or draw your own.
 	**1. เริ่มต้น:** นอร์น เกรน​เด​ล หรือ​เอ็ททิน ชื่อ และ​เลือก​ว่า​จะ​ผสม​สาย​พันธุ์​ที่​มี​หรือ​วาด​เอง
-**2. Look:** start from any breed of their kind, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. Or bring in your drawings.
-	**2. รูป​ลักษณ์:** เริ่ม​จาก​สาย​พันธุ์​ใด​ก็​ได้​ของ​เผ่า​นั้น ของ​เกม​เอง​หรือ​ที่​ติดตั้ง​ไว้ แล้ว​เลือก​ว่า​จะ​ใช้​หัว ลำ​ตัว แขน​ขา และ​หาง​ของ​ใคร หรือ​นำ​ภาพ​วาด​ของ​คุณ​เข้า​มา
-**3. Colour:** colours for all of them, or for the females alone.
-	**3. สี:** สี​สำหรับ​ทุก​ตัว หรือ​เฉพาะ​ตัวเมีย
+**2. Look:** start from any breed, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. The pieces can be norns', grendels', or ettins': yours stay the kind you chose at Start. Or bring in your drawings.
+	**2. รูป​ลักษณ์:** เริ่ม​จาก​สาย​พันธุ์​ใด​ก็​ได้ ของ​เกม​เอง​หรือ​ที่​ติดตั้ง​ไว้ แล้ว​เลือก​ว่า​จะ​ใช้​หัว ลำ​ตัว แขน​ขา และ​หาง​ของ​ใคร ชิ้น​ส่วน​จะ​เป็น​ของ​นอร์น เกรน​เด​ล หรือ​เอ็ท​ทิน​ก็​ได้ ตัว​ที่​คุณ​สร้าง​ยัง​เป็น​เผ่า​ที่​เลือก​ไว้​ใน​ขั้น​เริ่มต้น หรือ​นำ​ภาพ​วาด​ของ​คุณ​เข้า​มา
+**3. Colour:** a colour and a pattern for each part, for all of them or for the females alone.
+	**3. สี:** สี​และ​ลวดลาย​ของ​แต่ละ​ส่วน สำหรับ​ทุก​ตัว​หรือ​เฉพาะ​ตัวเมีย
 **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 	**4. นิสัย:** ลักษณะ​นิสัย ขนาด​ตัว อายุขัย ใช้​พฤติกรรม​ของ​ใคร (ดู​ด้าน​ล่าง) และ​รุ่น​แรก​เป็น​ญาติ​กัน​ใกล้​แค่​ไหน
 **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
@@ -3150,6 +3150,22 @@ Go back to any step at the top. **Surprise Me** picks for you, and can be presse
 	กลับ​ไป​ขั้น​ใด​ก็​ได้​ที่​ด้าน​บน ปุ่ม **สุ่ม​ให้​หน่อย** เลือก​ให้ และ​กด​ซ้ำ​ได้
 Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
 	ใต้​ภาพ​ตัวอย่าง ลูกศร​สี่​อัน​ใช้​เลือก​ว่า​จะ​ให้​หัน​ไป​ทาง​ไหน: ซ้าย หา​คุณ หัน​หลัง​ให้​คุณ หรือ​ขวา มัน​จะ​ยืน​นิ่ง​แบบ​นั้น​และ​ยัง​กะพริบ​ตา​อยู่ จน​กว่า​คุณ​จะ​เลือก **เดิน** หรือ **หมุน**
+Colours and patterns
+	สี​และ​ลวดลาย
+At Colour, press a part on the creature, or choose it above the sliders: the head, body, upper arms, lower arms, hands, thighs, shins, feet, tail, or tail tip. **Every part** does all of them at once.
+	ใน​ขั้น​สี คลิก​ส่วน​หนึ่ง​บน​ตัว​สิ่ง​มี​ชีวิต หรือ​เลือก​เหนือ​แถบ​เลื่อน ได้แก่ หัว ลำ​ตัว ต้น​แขน ปลาย​แขน มือ ต้น​ขา หน้าแข้ง เท้า หาง และ​ปลาย​หาง **ทุก​ส่วน** เปลี่ยน​ทั้งหมด​พร้อม​กัน
+**As they are:** the colours they were drawn in.
+	**ตาม​เดิม:** สี​ที่​วาด​ไว้​แต่​แรก
+**A colour:** set its hue, saturation, and brightness. **Strength** says how much of the old colour it covers.
+	**สี​ที่​เลือก​เอง:** ตั้ง​เฉด​สี ความ​อิ่ม​สี และ​ความ​สว่าง **ความ​แรง** กำหนด​ว่า​จะ​กลบ​สี​เดิม​มาก​แค่​ไหน
+**Same as the mouth:** the skin about their mouth, whatever head or colour you give them later. It suits hands and feet.
+	**เหมือน​ปาก:** สี​ผิว​รอบ​ปาก ไม่​ว่า​ภายหลัง​คุณ​จะ​ให้​หัว​หรือ​สี​ใด เหมาะ​กับ​มือ​และ​เท้า
+**Take from...:** the colour of another part, or one of twelve to choose from.
+	**ใช้​สี​จาก...:** สี​ของ​ส่วน​อื่น หรือ​หนึ่ง​ใน​สิบ​สอง​สี​ที่​มี​ให้​เลือก
+**A pattern:** stars, lightning, spots, or stripes, with a colour, opacity, and size of its own. It goes over the part's colour, and leaves the eyes alone.
+	**ลวดลาย:** ดาว สายฟ้า จุด หรือ​ลาย​ทาง มี​สี ความ​ทึบ และ​ขนาด​ของ​ตัวเอง ลวดลาย​จะ​ทับ​บน​สี​ของ​ส่วน​นั้น และ​ไม่​โดน​ดวงตา
+Hair and ears are in the head's picture, so they take the head's colour. Colours and patterns keep the light and shade of the pictures, and stay in place as the creature moves and grows.
+	ขน​และ​หู​อยู่​ใน​ภาพ​ของ​หัว จึง​ใช้​สี​เดียว​กับ​หัว สี​และ​ลวดลาย​ยัง​คง​แสง​และ​เงา​ของ​ภาพ​ไว้ และ​อยู่​ที่​เดิม​เมื่อ​สิ่ง​มี​ชีวิต​ขยับ​และ​โต​ขึ้น
 Males and females
 	ตัวผู้​และ​ตัวเมีย
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.
@@ -3228,8 +3244,8 @@ Open the Breed Builder, the speckled egg and pencil on the toolbar, and choose *
 	**เริ่มต้น** พิมพ์​ชื่อ เช่น Bramble Norns เลือก **นอร์น** กับ **ผสม​และ​ลง​สี** ไว้​ตาม​เดิม แล้ว​กด **ถัด​ไป** ด้าน​ล่าง
 **Look.** Click a breed under Start from. Then, under Swap a piece, press the arrows beside **Head** until you like the face. You see them walk on the right.
 	**รูป​ลักษณ์** คลิก​สาย​พันธุ์​หนึ่ง​ใต้ เริ่ม​จาก จาก​นั้น​ใต้ สลับ​ชิ้น กด​ลูกศร​ข้าง **หัว** จน​ได้​หน้าที่​ชอบ จะ​เห็น​มัน​เดิน​อยู่​ทาง​ขวา
-**Colour.** Click a colour for the body, and another for the hands, feet, and tail tip. **How strong** says how much of the old colour shows through.
-	**สี** คลิก​สี​หนึ่ง​สำหรับ​ลำ​ตัว และ​อีก​สี​สำหรับ​มือ เท้า และ​ปลาย​หาง **ความ​เข้ม** กำหนด​ว่า​สี​เดิม​จะ​ยัง​เห็น​ผ่าน​มา​แค่​ไหน
+**Colour.** Choose **Body**, and move **Hue** until you like it. Then choose **Hands**, and press **Same as the mouth**. For spots or stripes, press one under the sliders.
+	**สี** เลือก **ลำ​ตัว** แล้ว​เลื่อน **เฉด​สี** จน​กว่า​จะ​ชอบ จาก​นั้น​เลือก **มือ** แล้ว​กด **เหมือน​ปาก** ถ้า​อยาก​ได้​จุด​หรือ​ลาย​ทาง ให้​กด​แบบ​ที่​ต้องการ​ใต้​แถบ​เลื่อน
 **Nature.** Choose **Explorer**. Under Their bodies, set Size to **Small**.
 	**นิสัย** เลือก **นัก​สำรวจ** ใต้ ร่างกาย ตั้ง ขนาด เป็น **เล็ก**
 **Abilities.** Click one gift, such as **Green thumb**. Read what it costs them: most gifts have a price.
@@ -3262,8 +3278,8 @@ At first, males and females look the same.
 	**เลือก​ตัวเมีย** ไป​ที่ **รูป​ลักษณ์** แล้ว​กด **ตัวเมีย** ด้าน​บน
 **Give them a face.** Swap their head for another breed's. Only the females change.
 	**เปลี่ยนหน้า** สลับ​หัว​เป็น​ของ​สาย​พันธุ์​อื่น เปลี่ยน​เฉพาะ​ตัวเมีย
-**Give them a colour.** Go to **Colour**, with Female still on, and give them another colour. The swatch marked **=** follows the males.
-	**ให้​สี** ไป​ที่ **สี** โดย​ยัง​เลือก ตัวเมีย อยู่ แล้ว​ให้​สี​อื่น ช่อง​สี​ที่​มี​เครื่องหมาย **=** จะ​ตาม​ตัวผู้
+**Give them a colour.** Go to **Colour**, with Female still on, and give a part another colour. **As the males** takes it back.
+	**ให้​สี** ไป​ที่ **สี** โดย​ยัง​เลือก ตัวเมีย อยู่ แล้ว​ให้​สี​อื่น​กับ​ส่วน​หนึ่ง **ตาม​ตัวผู้** จะ​คืน​ค่า​เดิม
 **Compare them.** See all four together under **Side by side**.
 	**เปรียบเทียบ** ดู​ทั้ง​สี่​ตัว​พร้อม​กัน​ใต้ **วาง​เทียบ​กัน**
 Press **Male** again when you are done, or all you do next is for the females alone. **Same as Males** takes back what the females have of their own on that page.

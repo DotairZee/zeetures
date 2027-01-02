@@ -3134,10 +3134,10 @@ Step by step
 	단계별
 **1. Start:** norn, grendel, or ettin; a name; and whether to mix breeds you have or draw your own.
 	**1. 시작:** 노른, 그렌델, 에틴 중 하나를 고르고, 이름을 짓고, 가진 품종을 섞을지 직접 그릴지 정해요.
-**2. Look:** start from any breed of their kind, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. Or bring in your drawings.
-	**2. 겉모습:** 게임의 품종이든 설치한 품종이든 같은 종류 중 아무것에서나 시작한 다음, 누구의 머리, 몸통, 팔다리, 꼬리를 쓸지 골라요. 또는 그림을 가져와요.
-**3. Colour:** colours for all of them, or for the females alone.
-	**3. 색:** 모두의 색, 또는 암컷만의 색이에요.
+**2. Look:** start from any breed, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. The pieces can be norns', grendels', or ettins': yours stay the kind you chose at Start. Or bring in your drawings.
+	**2. 겉모습:** 게임의 품종이든 설치한 품종이든 아무것에서나 시작한 다음, 누구의 머리, 몸통, 팔다리, 꼬리를 쓸지 골라요. 노른, 그렌델, 에틴 누구의 부위든 쓸 수 있고, 만드는 생물은 시작에서 고른 종류 그대로예요. 또는 그림을 가져와요.
+**3. Colour:** a colour and a pattern for each part, for all of them or for the females alone.
+	**3. 색:** 부위마다 색과 무늬를 모두에게, 또는 암컷에게만 정해요.
 **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 	**4. 성격:** 어떤 성격인지, 몸집, 수명, 누구의 습관을 지니는지(아래 참고), 첫 세대끼리 얼마나 가까운 친척인지 정해요.
 **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
@@ -3150,6 +3150,22 @@ Go back to any step at the top. **Surprise Me** picks for you, and can be presse
 	위쪽에서 어느 단계로든 돌아갈 수 있어요. **알아서 만들기**는 대신 골라 주며, 다시 눌러도 돼요.
 Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
 	미리보기 아래의 화살표 네 개로 향할 방향을 골라요: 왼쪽, 정면, 뒤쪽, 오른쪽. **걷기**나 **회전**을 고를 때까지 눈을 깜박이며 그대로 가만히 서 있어요.
+Colours and patterns
+	색과 무늬
+At Colour, press a part on the creature, or choose it above the sliders: the head, body, upper arms, lower arms, hands, thighs, shins, feet, tail, or tail tip. **Every part** does all of them at once.
+	색 단계에서 생물의 부위를 누르거나 슬라이더 위에서 고르세요. 머리, 몸통, 위팔, 아래팔, 손, 허벅지, 정강이, 발, 꼬리, 꼬리 끝이 있어요. **모든 부위**는 전부 한꺼번에 바꿔요.
+**As they are:** the colours they were drawn in.
+	**원래대로:** 그려진 그대로의 색이에요.
+**A colour:** set its hue, saturation, and brightness. **Strength** says how much of the old colour it covers.
+	**원하는 색:** 색조, 채도, 밝기를 정해요. **세기**는 원래 색을 얼마나 덮는지를 정해요.
+**Same as the mouth:** the skin about their mouth, whatever head or colour you give them later. It suits hands and feet.
+	**입과 같게:** 나중에 어떤 머리나 색을 주더라도 입 주변 피부색을 따라가요. 손과 발에 잘 어울려요.
+**Take from...:** the colour of another part, or one of twelve to choose from.
+	**가져오기...:** 다른 부위의 색, 또는 준비된 열두 가지 색 중 하나예요.
+**A pattern:** stars, lightning, spots, or stripes, with a colour, opacity, and size of its own. It goes over the part's colour, and leaves the eyes alone.
+	**무늬:** 별, 번개, 반점, 줄무늬가 있고, 색과 불투명도와 크기를 따로 정해요. 부위의 색 위에 얹히고 눈은 건드리지 않아요.
+Hair and ears are in the head's picture, so they take the head's colour. Colours and patterns keep the light and shade of the pictures, and stay in place as the creature moves and grows.
+	털과 귀는 머리 그림에 들어 있어서 머리의 색을 따라요. 색과 무늬는 그림의 밝고 어두운 부분을 그대로 살리고, 생물이 움직이고 자라도 제자리에 있어요.
 Males and females
 	수컷과 암컷
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.
@@ -3228,8 +3244,8 @@ Open the Breed Builder, the speckled egg and pencil on the toolbar, and choose *
 	**시작.** Bramble Norns 같은 이름을 입력하세요. **노른**과 **섞고 색칠하기**는 선택된 그대로 두고, 아래의 **다음**을 누르세요.
 **Look.** Click a breed under Start from. Then, under Swap a piece, press the arrows beside **Head** until you like the face. You see them walk on the right.
 	**겉모습.** “시작점” 아래에서 품종을 하나 클릭하세요. 그런 다음 “부위 바꾸기”에서 **머리** 옆의 화살표를 눌러 마음에 드는 얼굴을 고르세요. 오른쪽에서 걷는 모습이 보여요.
-**Colour.** Click a colour for the body, and another for the hands, feet, and tail tip. **How strong** says how much of the old colour shows through.
-	**색.** 몸의 색을 클릭하고, 손, 발, 꼬리 끝의 색을 또 하나 클릭하세요. **진하기**는 원래 색이 얼마나 비치는지를 정해요.
+**Colour.** Choose **Body**, and move **Hue** until you like it. Then choose **Hands**, and press **Same as the mouth**. For spots or stripes, press one under the sliders.
+	**색.** **몸통**을 고르고 마음에 들 때까지 **색조**를 움직이세요. 그런 다음 **손**을 고르고 **입과 같게**를 누르세요. 반점이나 줄무늬를 넣으려면 슬라이더 아래에서 하나를 누르세요.
 **Nature.** Choose **Explorer**. Under Their bodies, set Size to **Small**.
 	**성격.** **탐험가**를 고르세요. “몸” 아래에서 크기를 **작게**로 정하세요.
 **Abilities.** Click one gift, such as **Green thumb**. Read what it costs them: most gifts have a price.
@@ -3262,8 +3278,8 @@ At first, males and females look the same.
 	**암컷 고르기.** **겉모습**으로 가서 위쪽의 **암컷**을 누르세요.
 **Give them a face.** Swap their head for another breed's. Only the females change.
 	**얼굴 주기.** 머리를 다른 품종의 것으로 바꾸세요. 암컷만 바뀌어요.
-**Give them a colour.** Go to **Colour**, with Female still on, and give them another colour. The swatch marked **=** follows the males.
-	**색 주기.** “암컷”을 켠 채 **색**으로 가서 다른 색을 주세요. **=** 표시가 있는 색 칸은 수컷을 따라가요.
+**Give them a colour.** Go to **Colour**, with Female still on, and give a part another colour. **As the males** takes it back.
+	**색 주기.** “암컷”을 켠 채 **색**으로 가서 한 부위에 다른 색을 주세요. **수컷처럼**을 누르면 되돌아가요.
 **Compare them.** See all four together under **Side by side**.
 	**비교하기.** **나란히 비교**에서 넷을 함께 보세요.
 Press **Male** again when you are done, or all you do next is for the females alone. **Same as Males** takes back what the females have of their own on that page.

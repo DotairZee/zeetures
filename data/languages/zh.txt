@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	代价是没人作伴：大家都离它远远的，它会越来越孤单。
 Presence
 	气场强度
+How strong
+	强度
 strong
 	强
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	混搭
 Install a breed mixed from three or more of the game's own.
 	安装一个由三个以上游戏自带品种混合成的品种。
+Odds and Ends
+	东拼西凑
+Install a breed with the parts of two kinds of creature.
+	安装一个带有两种生物部位的品种。
+Spots and Stripes
+	斑点与条纹
+Install a breed of your own with two different patterns.
+	安装一个你自己的、带有两种不同花纹的品种。
 Made to Bounce
 	天生爱蹦
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	品种工坊   -   {1}（项目）
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	头
-Body
-	身体
-Arms
-	手臂
-Hands
-	手
-Legs
-	腿
-Feet
-	脚
-Tail
-	尾巴
-Tail tip
-	尾尖
 under 1
 	不到1
 as males
@@ -5873,10 +5867,22 @@ Night
 	夜晚
 Fawn
 	浅褐
+Pattern on
+	花纹位置
+Every part
+	每个部位
+opacity {1#}%
+	不透明度 {1}%
+size {1#}%
+	大小 {1}%
 1  Paint: in the pictures
 	1  上色：在图片里
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	该品种的每一只都有。给图片着色并保留明暗。
+Hand, near
+	手（近）
+Hand, far
+	手（远）
 Each of the 14 parts
 	14个部位各自
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	白斑
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	花斑生物的白色部位，每处一个基因。没有上面的两个花斑拷贝时不显现。
+Feet
+	脚
 Shins
 	小腿
+Tail tip
+	尾尖
+Tail
+	尾巴
+Hands
+	手
 Upper arms
 	上臂
+Body
+	身体
 Only with white feet.
 	仅限白脚时。
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	起始于
 Harm without energy
 	缺能量时的损害
+Head
+	头
+Legs
+	腿
+Arms
+	手臂
 {1} of {2} breed {3}
 	{2}的品种{3}的{1}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	生气
 Scared
 	害怕
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	前臂
+Thighs
+	大腿
+Stars
+	星星
+Lightning
+	闪电
+Spots
+	圆斑
+Stripes
+	条纹
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	这一步随机选择。再点一次换一个。
 Arms and legs
 	手臂和腿
-Body, arms, legs, and tail
-	身体、手臂、腿和尾巴
-Hands, feet, and tail tip
-	手、脚和尾尖
 They have drawings made for their kind already. Start another breed for a different kind.
 	已经按它们的种族画好了图画。换种族请另建一个品种。
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	自己画
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	一张画稿，14个部位各有位置。工坊会把它们转到各个角度，并生成所有年龄。
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	从一个完整品种开始，再把任意部位换成别的品种的。无论用的是谁的部位，它们仍然是诺恩。
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	从一个完整品种开始，再把任意部位换成别的品种的。无论用的是谁的部位，它们仍然是格伦德尔。
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	从一个完整品种开始，再把任意部位换成别的品种的。无论用的是谁的部位，它们仍然是艾丁。
 Put them together
 	组合起来
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	从一个完整品种开始（游戏自带或你安装的），再把任意部位换成别的品种的。
 The game has one breed of {1}. The next step makes yours different.
 	游戏里只有一个{1}品种。下一步让你的品种与众不同。
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	一张脸就够了。高级支持六种表情和闭眼。
 Saved the sheet as {1=}.
 	画稿已保存为{1}。
+Hue
+	色相
+Saturation
+	饱和度
+Brightness
+	亮度
 Colour them
 	给它们上色
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	明暗、眼睛和斑纹保留。哪里不改都可以。
-Set in Advanced
-	在高级中设置
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	点击生物身上的部位，或在这里选择。金色圆点表示有花纹。
+Draw this part first, or take one of a breed's: the page before.
+	请先画出这个部位，或在上一页选用某个品种的。
 As they are
 	保持原样
-How strong
-	强度
-A hint
-	一点点
-Light
-	光照
-Full
-	完全
+A colour
+	一种颜色
+Same as the mouth
+	与嘴同色
+The skin about their mouth, whatever head or colour you give them later.
+	它们嘴边皮肤的颜色，以后换了头或颜色也会跟着变。
+Take from...
+	取自...
+A pattern on every part
+	每个部位的花纹
+A pattern on the head
+	头上的花纹
+A pattern on the body
+	身体上的花纹
+A pattern on the upper arms
+	上臂的花纹
+A pattern on the lower arms
+	前臂的花纹
+A pattern on the hands
+	手上的花纹
+A pattern on the thighs
+	大腿的花纹
+A pattern on the shins
+	小腿的花纹
+A pattern on the feet
+	脚上的花纹
+A pattern on the tail
+	尾巴的花纹
+A pattern on the tail tip
+	尾尖的花纹
+Opacity
+	不透明度
 As drawn
 	按原画
 Newborns
@@ -8755,7 +8821,11 @@ your own drawings
 	你自己的图画
 Your drawings are not in yet
 	你的图画还没放进去
-set in Advanced
+the colour of their mouth
+	它们嘴边的颜色
+colours of your own
+	你自己的颜色
+Set in Advanced
 	在高级中设置
 short lives
 	寿命短
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	这是遗体：先让它复活，再选择其他改造。
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	光照
 Air pressure
 	气压
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	脚，你的左侧
 Foot, your right
 	脚，你的右侧
+{1=} are {2}.
+	{1}：{2}。
 
 @ Bag of Holding
 Space

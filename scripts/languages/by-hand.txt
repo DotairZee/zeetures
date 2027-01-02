@@ -628,3 +628,6 @@ Shin, your left
 Shin, your right
 Foot, your left
 Foot, your right
+
+# what the breed being built is like (BreedBuilderWizard.cpp: InWords)
+{1=} are {2}.

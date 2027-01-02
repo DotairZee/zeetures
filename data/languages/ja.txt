@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	代わりに仲間を失います。みんなが離れていくので、寂しくなります。
 Presence
 	気配
+How strong
+	強さ
 strong
 	強い
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	組み合わせ自在
 Install a breed mixed from three or more of the game's own.
 	ゲーム本来の品種を3つ以上混ぜた品種をインストールする。
+Odds and Ends
+	寄せ集め
+Install a breed with the parts of two kinds of creature.
+	2種類の生き物のパーツを持つ品種をインストールする。
+Spots and Stripes
+	斑点としま模様
+Install a breed of your own with two different patterns.
+	2つの違う模様を持つ自作の品種をインストールする。
 Made to Bounce
 	はねるために生まれた
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	品種工房   -   {1}（プロジェクト）
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	頭
-Body
-	胴
-Arms
-	腕
-Hands
-	手
-Legs
-	脚
-Feet
-	足
-Tail
-	しっぽ
-Tail tip
-	しっぽの先
 under 1
 	1未満
 as males
@@ -5873,10 +5867,22 @@ Night
 	夜
 Fawn
 	薄茶
+Pattern on
+	模様を付ける所
+Every part
+	すべての部分
+opacity {1#}%
+	不透明度 {1}%
+size {1#}%
+	大きさ {1}%
 1  Paint: in the pictures
 	1  塗り：絵に
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	この品種の全員にあります。陰影を残して絵に色をつけます。
+Hand, near
+	手（手前）
+Hand, far
+	手（奥）
 Each of the 14 parts
 	14パーツそれぞれ
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	白いぶち
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	ぶちの生き物の白い所を、場所ごとの遺伝子で決めます。上の「ぶち」が2コピーないと現れません。
+Feet
+	足
 Shins
 	すね
+Tail tip
+	しっぽの先
+Tail
+	しっぽ
+Hands
+	手
 Upper arms
 	上腕
+Body
+	胴
 Only with white feet.
 	足が白い場合のみ。
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	開始値
 Harm without energy
 	エネルギー切れの害
+Head
+	頭
+Legs
+	脚
+Arms
+	腕
 {1} of {2} breed {3}
 	{2}の品種{3}の{1}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	怒り
 Scared
 	こわい
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	前腕
+Thighs
+	太もも
+Stars
+	星
+Lightning
+	稲妻
+Spots
+	斑点
+Stripes
+	しま
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	このステップを運任せで選びます。クリックするたびに変わります。
 Arms and legs
 	腕と脚
-Body, arms, legs, and tail
-	胴、腕、脚、しっぽ
-Hands, feet, and tail tip
-	手、足、しっぽの先
 They have drawings made for their kind already. Start another breed for a different kind.
 	今の種族用の絵がもうあります。別の種族には新しい品種を始めてください。
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	自分で描く
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	14個のパーツの枠がある1枚のシートです。品種工房があらゆる角度に回し、すべての年齢を作ります。
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	品種を丸ごともとにして、好きなパーツをほかの品種のものと入れ替えます。だれのパーツを付けても、ノルンのままです。
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	品種を丸ごともとにして、好きなパーツをほかの品種のものと入れ替えます。だれのパーツを付けても、グレンデルのままです。
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	品種を丸ごともとにして、好きなパーツをほかの品種のものと入れ替えます。だれのパーツを付けても、エティンのままです。
 Put them together
 	組み合わせる
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	ゲーム本来の品種かインストールした品種を丸ごともとにして、好きなパーツをほかの品種のものと入れ替えます。
 The game has one breed of {1}. The next step makes yours different.
 	ゲームにある{1}の品種は1つです。次のステップで違いを出します。
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	顔は1つで十分です。「上級」なら6つの気持ちと閉じた目も使えます。
 Saved the sheet as {1=}.
 	シートを{1}として保存しました。
+Hue
+	色相
+Saturation
+	彩度
+Brightness
+	明るさ
 Colour them
 	色をつける
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	陰影、目、模様はそのまま残ります。どれもそのままでかまいません。
-Set in Advanced
-	上級で設定
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	生き物の部分をクリックするか、ここで選びます。金色の点は、模様があるしるしです。
+Draw this part first, or take one of a breed's: the page before.
+	先にこの部分を描くか、前のページでどれかの品種のものを使ってください。
 As they are
 	そのまま
-How strong
-	強さ
-A hint
-	ほんのり
-Light
-	光
-Full
-	しっかり
+A colour
+	好きな色
+Same as the mouth
+	口と同じ
+The skin about their mouth, whatever head or colour you give them later.
+	口のまわりの肌の色。あとで頭や色を変えても、それに合わせます。
+Take from...
+	ほかから取る...
+A pattern on every part
+	すべての部分の模様
+A pattern on the head
+	頭の模様
+A pattern on the body
+	胴の模様
+A pattern on the upper arms
+	上腕の模様
+A pattern on the lower arms
+	前腕の模様
+A pattern on the hands
+	手の模様
+A pattern on the thighs
+	太ももの模様
+A pattern on the shins
+	すねの模様
+A pattern on the feet
+	足の模様
+A pattern on the tail
+	しっぽの模様
+A pattern on the tail tip
+	しっぽの先の模様
+Opacity
+	不透明度
 As drawn
 	描いたまま
 Newborns
@@ -8755,7 +8821,11 @@ your own drawings
 	自分の絵
 Your drawings are not in yet
 	あなたの絵はまだ入っていません
-set in Advanced
+the colour of their mouth
+	口と同じ色
+colours of your own
+	自分で選んだ色
+Set in Advanced
 	上級で設定
 short lives
 	短命
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	これは亡きがらです。先によみがえらせてから、ほかの変更を選んでください。
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	光
 Air pressure
 	気圧
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	足、向かって左
 Foot, your right
 	足、向かって右
+{1=} are {2}.
+	{1}：{2}。
 
 @ Bag of Holding
 Space

@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Το πληρώνει σε παρέα: όλοι κρατούν αποστάσεις και νιώθει μοναξιά.
 Presence
 	Παρουσία
+How strong
+	Ένταση
 strong
 	έντονη
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Ανακάτεψε και ταίριαξε
 Install a breed mixed from three or more of the game's own.
 	Εγκατάστησε μια φυλή φτιαγμένη από τρεις ή περισσότερες του ίδιου του παιχνιδιού.
+Odds and Ends
+	Από λίγο απ' όλα
+Install a breed with the parts of two kinds of creature.
+	Εγκατέστησε μια φυλή με κομμάτια από δύο είδη πλασμάτων.
+Spots and Stripes
+	Βούλες και ρίγες
+Install a breed of your own with two different patterns.
+	Εγκατέστησε μια δική σου φυλή με δύο διαφορετικά μοτίβα.
 Made to Bounce
 	Φτιαγμένο να αναπηδάει
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Εργαστήρι φυλών   -   {1} (έργο)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Κεφάλι
-Body
-	Σώμα
-Arms
-	Χέρια
-Hands
-	Παλάμες
-Legs
-	Πόδια
-Feet
-	Πέλματα
-Tail
-	Ουρά
-Tail tip
-	Άκρη ουράς
 under 1
 	κάτω από 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Νύχτα
 Fawn
 	Καστανόξανθο
+Pattern on
+	Μοτίβο σε
+Every part
+	Κάθε μέρος
+opacity {1#}%
+	αδιαφάνεια {1}%
+size {1#}%
+	μέγεθος {1}%
 1  Paint: in the pictures
 	1  Βαφή: στις εικόνες
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Το έχουν όλα της φυλής. Χρωματίζει τις εικόνες τους και κρατάει τις σκιές.
+Hand, near
+	Παλάμη, κοντινή
+Hand, far
+	Παλάμη, μακρινή
 Each of the 14 parts
 	Καθένα από τα 14 μέρη
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Λευκές κηλίδες
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Πού είναι λευκό ένα παρδαλό πλάσμα, ένα γονίδιο για κάθε σημείο. Δεν φαίνεται χωρίς δύο αντίγραφα του «Παρδαλό», πιο πάνω.
+Feet
+	Πέλματα
 Shins
 	Κνήμες
+Tail tip
+	Άκρη ουράς
+Tail
+	Ουρά
+Hands
+	Παλάμες
 Upper arms
 	Μπράτσα
+Body
+	Σώμα
 Only with white feet.
 	Μόνο με λευκά πέλματα.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Ξεκινάει στο
 Harm without energy
 	Βλάβη χωρίς ενέργεια
+Head
+	Κεφάλι
+Legs
+	Πόδια
+Arms
+	Χέρια
 {1} of {2} breed {3}
 	{1} ({2}, φυλή {3})
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Θυμωμένο
 Scared
 	Φοβισμένο
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Πήχεις
+Thighs
+	Μηροί
+Stars
+	Αστέρια
+Lightning
+	Αστραπές
+Spots
+	Βούλες
+Stripes
+	Ρίγες
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Τυχαία επιλογή για αυτό το βήμα. Κάνε ξανά κλικ για άλλη.
 Arms and legs
 	Χέρια και πόδια
-Body, arms, legs, and tail
-	Σώμα, χέρια, πόδια και ουρά
-Hands, feet, and tail tip
-	Παλάμες, πέλματα και άκρη ουράς
 They have drawings made for their kind already. Start another breed for a different kind.
 	Έχουν ήδη σχέδια φτιαγμένα για το είδος τους. Ξεκίνα άλλη φυλή για διαφορετικό είδος.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Σχεδίασέ τα εσύ
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Ένα φύλλο με μια θέση για καθένα από τα 14 μέρη. Το Εργαστήρι τα γυρίζει σε κάθε γωνία και φτιάχνει κάθε ηλικία.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Ξεκίνα από μια ολόκληρη φυλή και άλλαξε όποιο κομμάτι θες με το αντίστοιχο άλλης φυλής. Παραμένουν νορν, όποιου κι αν είναι τα κομμάτια που φορούν.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Ξεκίνα από μια ολόκληρη φυλή και άλλαξε όποιο κομμάτι θες με το αντίστοιχο άλλης φυλής. Παραμένουν γκρέντελ, όποιου κι αν είναι τα κομμάτια που φορούν.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Ξεκίνα από μια ολόκληρη φυλή και άλλαξε όποιο κομμάτι θες με το αντίστοιχο άλλης φυλής. Παραμένουν έτιν, όποιου κι αν είναι τα κομμάτια που φορούν.
 Put them together
 	Σύνθεσέ τα
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Ξεκίνα από μια ολόκληρη φυλή, του παιχνιδιού ή εγκατεστημένη, και άλλαξε όποιο κομμάτι θες με το αντίστοιχο άλλης φυλής.
 The game has one breed of {1}. The next step makes yours different.
 	Το παιχνίδι έχει μία φυλή {1}. Το επόμενο βήμα κάνει τη δική σου διαφορετική.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Φτάνει ένα πρόσωπο. Το «Προχωρ.» θέλει έξι, και κλειστά μάτια.
 Saved the sheet as {1=}.
 	Το φύλλο αποθηκεύτηκε ως {1}.
+Hue
+	Απόχρωση
+Saturation
+	Κορεσμός
+Brightness
+	Φωτεινότητα
 Colour them
 	Χρωμάτισέ τα
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Η σκίαση, τα μάτια και τα σημάδια τους μένουν. Άσε ό,τι θες όπως είναι.
-Set in Advanced
-	Ρυθμίστηκε στα Προχωρημένα
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Κάνε κλικ σε ένα μέρος του πλάσματος ή διάλεξέ το εδώ. Χρυσή κουκκίδα: έχει μοτίβο.
+Draw this part first, or take one of a breed's: the page before.
+	Σχεδίασε πρώτα αυτό το μέρος ή πάρε το από μια φυλή: στην προηγούμενη σελίδα.
 As they are
 	Όπως είναι
-How strong
-	Ένταση
-A hint
-	Μια ιδέα
-Light
-	Φως
-Full
-	Πλήρως
+A colour
+	Ένα χρώμα
+Same as the mouth
+	Ίδιο με το στόμα
+The skin about their mouth, whatever head or colour you give them later.
+	Το δέρμα γύρω από το στόμα τους, όποιο κεφάλι ή χρώμα κι αν τους δώσεις αργότερα.
+Take from...
+	Πάρε από...
+A pattern on every part
+	Μοτίβο σε κάθε μέρος
+A pattern on the head
+	Μοτίβο στο κεφάλι
+A pattern on the body
+	Μοτίβο στο σώμα
+A pattern on the upper arms
+	Μοτίβο στα μπράτσα
+A pattern on the lower arms
+	Μοτίβο στους πήχεις
+A pattern on the hands
+	Μοτίβο στις παλάμες
+A pattern on the thighs
+	Μοτίβο στους μηρούς
+A pattern on the shins
+	Μοτίβο στις κνήμες
+A pattern on the feet
+	Μοτίβο στα πέλματα
+A pattern on the tail
+	Μοτίβο στην ουρά
+A pattern on the tail tip
+	Μοτίβο στην άκρη της ουράς
+Opacity
+	Αδιαφάνεια
 As drawn
 	Όπως σχεδιάστηκαν
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	τα δικά σου σχέδια
 Your drawings are not in yet
 	Τα σχέδιά σου δεν μπήκαν ακόμα
-set in Advanced
-	ρυθμισμένο στα Προχωρημένα
+the colour of their mouth
+	το χρώμα του στόματός τους
+colours of your own
+	δικά σου χρώματα
+Set in Advanced
+	Ρυθμίστηκε στα Προχωρημένα
 short lives
 	σύντομη ζωή
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Ένα νεκρό σώμα: κάνε πρώτα ανάσταση και μετά διάλεξε τι άλλο θα αλλάξεις.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Φως
 Air pressure
 	Πίεση αέρα
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Πέλμα, αριστερά σου
 Foot, your right
 	Πέλμα, δεξιά σου
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

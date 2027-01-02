@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Cái giá là chẳng có bầu bạn: con nào cũng tránh xa, và nó thấy cô đơn.
 Presence
 	Khí chất
+How strong
+	Độ mạnh
 strong
 	mạnh
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Trộn và ghép
 Install a breed mixed from three or more of the game's own.
 	Cài một giống pha từ ba giống trở lên của game.
+Odds and Ends
+	Mỗi thứ một chút
+Install a breed with the parts of two kinds of creature.
+	Cài một giống có các phần của hai loài sinh vật.
+Spots and Stripes
+	Đốm và sọc
+Install a breed of your own with two different patterns.
+	Cài một giống của riêng bạn có hai hoa văn khác nhau.
 Made to Bounce
 	Sinh ra để nhún
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Xưởng tạo giống   -   {1} (dự án)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Đầu
-Body
-	Thân
-Arms
-	Tay
-Hands
-	Bàn tay
-Legs
-	Chân
-Feet
-	Bàn chân
-Tail
-	Đuôi
-Tail tip
-	Chót đuôi
 under 1
 	dưới 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Đêm
 Fawn
 	Nâu hươu
+Pattern on
+	Hoa văn trên
+Every part
+	Mọi phần
+opacity {1#}%
+	độ đục {1}%
+size {1#}%
+	cỡ {1}%
 1  Paint: in the pictures
 	1  Tô: trên hình
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Mọi con trong giống đều có. Nó tô màu lên hình và giữ độ bóng đổ.
+Hand, near
+	Bàn tay, gần
+Hand, far
+	Bàn tay, xa
 Each of the 14 parts
 	Từng bộ phận trong 14
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Mảng trắng
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Chỗ trắng của sinh vật loang mảng, mỗi chỗ một gen. Không có hai bản sao Loang mảng ở trên thì không thấy.
+Feet
+	Bàn chân
 Shins
 	Cẳng chân
+Tail tip
+	Chót đuôi
+Tail
+	Đuôi
+Hands
+	Bàn tay
 Upper arms
 	Cánh tay trên
+Body
+	Thân
 Only with white feet.
 	Chỉ khi bàn chân trắng.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Bắt đầu ở
 Harm without energy
 	Tổn hại khi hết năng lượng
+Head
+	Đầu
+Legs
+	Chân
+Arms
+	Tay
 {1} of {2} breed {3}
 	{1} của giống {3} thuộc {2}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Giận
 Scared
 	Sợ
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Cẳng tay
+Thighs
+	Đùi
+Stars
+	Ngôi sao
+Lightning
+	Tia chớp
+Spots
+	Đốm tròn
+Stripes
+	Sọc
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Chọn ngẫu nhiên cho bước này. Nhấp lần nữa để đổi.
 Arms and legs
 	Tay và chân
-Body, arms, legs, and tail
-	Thân, tay, chân và đuôi
-Hands, feet, and tail tip
-	Bàn tay, bàn chân và chót đuôi
 They have drawings made for their kind already. Start another breed for a different kind.
 	Chúng đã có hình vẽ riêng cho loài của mình. Hãy tạo giống khác cho loài khác.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Tự vẽ
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Một bảng có chỗ cho đủ 14 bộ phận. Xưởng xoay chúng ra mọi góc và tạo mọi độ tuổi.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Bắt đầu từ một giống nguyên vẹn, rồi thay mảnh nào cũng được bằng mảnh của giống khác. Chúng vẫn là norn, dù mang mảnh của ai.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Bắt đầu từ một giống nguyên vẹn, rồi thay mảnh nào cũng được bằng mảnh của giống khác. Chúng vẫn là grendel, dù mang mảnh của ai.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Bắt đầu từ một giống nguyên vẹn, rồi thay mảnh nào cũng được bằng mảnh của giống khác. Chúng vẫn là ettin, dù mang mảnh của ai.
 Put them together
 	Ghép lại
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Bắt đầu từ một giống nguyên vẹn, của game hoặc bạn đã cài, rồi thay mảnh nào cũng được bằng mảnh của giống khác.
 The game has one breed of {1}. The next step makes yours different.
 	Game chỉ có một giống {1}. Bước tiếp theo làm giống của bạn khác đi.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Một nét mặt là đủ. Nâng cao nhận sáu cảm xúc và mắt nhắm.
 Saved the sheet as {1=}.
 	Đã lưu bảng thành {1}.
+Hue
+	Sắc độ
+Saturation
+	Độ bão hòa
+Brightness
+	Độ sáng
 Colour them
 	Tô màu
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Đổ bóng, mắt và hoa văn vẫn giữ. Muốn để nguyên chỗ nào cũng được.
-Set in Advanced
-	Đặt trong Nâng cao
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Nhấp vào một phần của sinh vật, hoặc chọn ở đây. Chấm vàng: phần đó có hoa văn.
+Draw this part first, or take one of a breed's: the page before.
+	Hãy vẽ phần này trước, hoặc lấy của một giống: ở trang trước.
 As they are
 	Để nguyên
-How strong
-	Độ mạnh
-A hint
-	Thoáng nhẹ
-Light
-	Ánh sáng
-Full
-	Đậm hẳn
+A colour
+	Một màu
+Same as the mouth
+	Giống miệng
+The skin about their mouth, whatever head or colour you give them later.
+	Phần da quanh miệng, dù sau này bạn cho chúng cái đầu hay màu nào.
+Take from...
+	Lấy từ...
+A pattern on every part
+	Hoa văn trên mọi phần
+A pattern on the head
+	Hoa văn trên đầu
+A pattern on the body
+	Hoa văn trên thân
+A pattern on the upper arms
+	Hoa văn trên cánh tay trên
+A pattern on the lower arms
+	Hoa văn trên cẳng tay
+A pattern on the hands
+	Hoa văn trên bàn tay
+A pattern on the thighs
+	Hoa văn trên đùi
+A pattern on the shins
+	Hoa văn trên cẳng chân
+A pattern on the feet
+	Hoa văn trên bàn chân
+A pattern on the tail
+	Hoa văn trên đuôi
+A pattern on the tail tip
+	Hoa văn trên chót đuôi
+Opacity
+	Độ đục
 As drawn
 	Như đã vẽ
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	hình bạn tự vẽ
 Your drawings are not in yet
 	Hình vẽ của bạn chưa được nhập
-set in Advanced
-	đặt trong Nâng cao
+the colour of their mouth
+	màu quanh miệng của chúng
+colours of your own
+	màu của riêng bạn
+Set in Advanced
+	Đặt trong Nâng cao
 short lives
 	tuổi thọ ngắn
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Một thi thể: hồi sinh trước, rồi mới chọn thay đổi khác.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Ánh sáng
 Air pressure
 	Áp suất không khí
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Bàn chân, bên trái bạn
 Foot, your right
 	Bàn chân, bên phải bạn
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

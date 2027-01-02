@@ -3134,10 +3134,10 @@ Step by step
 	خطوة بخطوة
 **1. Start:** norn, grendel, or ettin; a name; and whether to mix breeds you have or draw your own.
 	**1. البداية:** نورن أو غريندل أو إتن؛ واسم؛ وهل تمزج سلالات لديك أم ترسم سلالتك.
-**2. Look:** start from any breed of their kind, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. Or bring in your drawings.
-	**2. المظهر:** ابدأ من أي سلالة من نوعها، من سلالات اللعبة أو مما ثبته، ثم اختر رأس من وجسمه وذراعيه وساقيه وذيله. أو أدخل رسومك.
-**3. Colour:** colours for all of them, or for the females alone.
-	**3. اللون:** ألوان للجميع، أو للإناث وحدها.
+**2. Look:** start from any breed, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. The pieces can be norns', grendels', or ettins': yours stay the kind you chose at Start. Or bring in your drawings.
+	**2. المظهر:** ابدأ من أي سلالة، من سلالات اللعبة أو مما ثبته، ثم اختر رأس من وجسمه وذراعيه وساقيه وذيله. يمكن أن تكون القطع من النورن أو الغريندل أو الإتن: تبقى مخلوقاتك من النوع الذي اخترته في البداية. أو أدخل رسومك.
+**3. Colour:** a colour and a pattern for each part, for all of them or for the females alone.
+	**3. اللون:** لون ونقش لكل جزء، للجميع أو للإناث وحدها.
 **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 	**4. الشخصية:** طباعها، وحجمها، ومدى عمرها، وعادات من تأخذ (انظر أدناه)، ومدى القرابة بين أوائلها.
 **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
@@ -3150,6 +3150,22 @@ Go back to any step at the top. **Surprise Me** picks for you, and can be presse
 	ارجع إلى أي خطوة من الأعلى. **فاجئني** يختار لك، ويمكن الضغط عليه مرة أخرى.
 Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
 	تحت المعاينة، تحدد الأسهم الأربعة الاتجاه: يسارا أو نحوك أو بعيدا عنك أو يمينا. يقف المخلوق ساكنا هكذا، مع استمراره في الرمش، إلى أن تختار **مشي** أو **دوران**.
+Colours and patterns
+	الألوان والنقوش
+At Colour, press a part on the creature, or choose it above the sliders: the head, body, upper arms, lower arms, hands, thighs, shins, feet, tail, or tail tip. **Every part** does all of them at once.
+	في اللون، انقر على جزء من المخلوق، أو اختره فوق أشرطة التمرير: الرأس أو الجسم أو العضدين أو الساعدين أو اليدين أو الفخذين أو قصبتي الساقين أو القدمين أو الذيل أو طرف الذيل. و**كل جزء** يغيرها كلها معا.
+**As they are:** the colours they were drawn in.
+	**كما هي:** الألوان التي رسمت بها.
+**A colour:** set its hue, saturation, and brightness. **Strength** says how much of the old colour it covers.
+	**لون من اختيارك:** اضبط درجته وتشبعه وسطوعه. و**القوة** تحدد مقدار ما يغطيه من اللون القديم.
+**Same as the mouth:** the skin about their mouth, whatever head or colour you give them later. It suits hands and feet.
+	**مثل الفم:** الجلد حول فمها، أيا كان الرأس أو اللون الذي تعطيها إياه لاحقا. يناسب اليدين والقدمين.
+**Take from...:** the colour of another part, or one of twelve to choose from.
+	**خذ من...:** لون جزء آخر، أو واحد من اثني عشر لونا تختار منها.
+**A pattern:** stars, lightning, spots, or stripes, with a colour, opacity, and size of its own. It goes over the part's colour, and leaves the eyes alone.
+	**نقش:** نجوم أو برق أو بقع أو خطوط، بلون وعتامة وحجم خاصة به. يوضع فوق لون الجزء ولا يمس العينين.
+Hair and ears are in the head's picture, so they take the head's colour. Colours and patterns keep the light and shade of the pictures, and stay in place as the creature moves and grows.
+	الشعر والأذنان في صورة الرأس، فتأخذ لون الرأس. تحافظ الألوان والنقوش على ضوء الصور وظلها، وتبقى في مكانها حين يتحرك المخلوق ويكبر.
 Males and females
 	الذكور والإناث
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.
@@ -3228,8 +3244,8 @@ Open the Breed Builder, the speckled egg and pencil on the toolbar, and choose *
 	**البداية.** اكتب اسما، مثل Bramble Norns. اترك **النورن** و**مزج وتلوين** مختارين، واضغط على **التالي** في الأسفل.
 **Look.** Click a breed under Start from. Then, under Swap a piece, press the arrows beside **Head** until you like the face. You see them walk on the right.
 	**المظهر.** انقر على سلالة تحت «البدء من». ثم، تحت «تبديل قطعة»، اضغط على السهمين بجانب **الرأس** حتى يعجبك الوجه. وترى المخلوق يمشي على اليسار.
-**Colour.** Click a colour for the body, and another for the hands, feet, and tail tip. **How strong** says how much of the old colour shows through.
-	**اللون.** انقر على لون للجسم، وآخر لليدين والقدمين وطرف الذيل. و**شدة اللون** تحدد مقدار ما يظهر من اللون القديم.
+**Colour.** Choose **Body**, and move **Hue** until you like it. Then choose **Hands**, and press **Same as the mouth**. For spots or stripes, press one under the sliders.
+	**اللون.** اختر **الجسم**، وحرك **درجة اللون** حتى تعجبك. ثم اختر **اليدان**، واضغط **مثل الفم**. للبقع أو الخطوط، اضغط واحدا منها تحت أشرطة التمرير.
 **Nature.** Choose **Explorer**. Under Their bodies, set Size to **Small**.
 	**الشخصية.** اختر **المستكشف**. وتحت «أجسامها»، اضبط الحجم على **صغير**.
 **Abilities.** Click one gift, such as **Green thumb**. Read what it costs them: most gifts have a price.
@@ -3262,8 +3278,8 @@ At first, males and females look the same.
 	**اختر الإناث.** اذهب إلى **المظهر**، واضغط على **أنثى** في الأعلى.
 **Give them a face.** Swap their head for another breed's. Only the females change.
 	**أعطها وجها.** بدل رأسها برأس سلالة أخرى. لا تتغير إلا الإناث.
-**Give them a colour.** Go to **Colour**, with Female still on, and give them another colour. The swatch marked **=** follows the males.
-	**أعطها لونا.** اذهب إلى **اللون**، و«أنثى» ما زالت مفعلة، وأعطها لونا آخر. المربع اللوني المعلم بـ **=** يتبع الذكور.
+**Give them a colour.** Go to **Colour**, with Female still on, and give a part another colour. **As the males** takes it back.
+	**أعطها لونا.** اذهب إلى **اللون**، و«أنثى» ما زالت مفعلة، وأعط أحد الأجزاء لونا آخر. و**كالذكور** يعيده كما كان.
 **Compare them.** See all four together under **Side by side**.
 	**قارن بينها.** انظر الأربعة معا تحت **جنبا إلى جنب**.
 Press **Male** again when you are done, or all you do next is for the females alone. **Same as Males** takes back what the females have of their own on that page.

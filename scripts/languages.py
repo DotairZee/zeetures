@@ -92,7 +92,7 @@ FIRST_IS_ID = set("KitStatTile".split())
 # calls that show their arguments whatever they look like (single lowercase words, too)
 FORMATS = {"fmt::format": 0, "ImGui::Text": 0, "ImGui::TextWrapped": 0, "ImGui::TextDisabled": 0, "ImGui::BulletText": 0, "ImGui::TextColored": 1,
            "ImGuiUtils::SetTooltip": 0, "SetTooltip": 0, "ImGui::SetTooltip": 0, "KitNote": 0, "KitNoteColored": 1, "ImGui::LabelText": 1,
-           "ImGui::SetItemTooltip": 0, "Note": 0, "snprintf": 2, "ImGui::TreeNode": 1, "format": 0, "fmt::sprintf": 0,
+           "ImGui::SetItemTooltip": 0, "Note": 0, "snprintf": 2, "slide": 3, "ImGui::TreeNode": 1, "format": 0, "fmt::sprintf": 0,
            "Openc2eImgui::KitNote": 0, "Tip": 0, "tip": 0, "Wrapped": 0, "say": 0}
 
 # what is filled in as it stands: names the player or the game gave

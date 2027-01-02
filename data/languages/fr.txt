@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Le prix, c'est la solitude : tout le monde garde ses distances, et elle se sent seule.
 Presence
 	Présence
+How strong
+	Intensité
 strong
 	forte
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Méli-mélo
 Install a breed mixed from three or more of the game's own.
 	Installer une race mêlant au moins trois races du jeu.
+Odds and Ends
+	De bric et de broc
+Install a breed with the parts of two kinds of creature.
+	Installe une race avec des parties de deux espèces de créatures.
+Spots and Stripes
+	Taches et rayures
+Install a breed of your own with two different patterns.
+	Installe une race à toi avec deux motifs différents.
 Made to Bounce
 	Faite pour bondir
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Créateur de races   -   {1} (projet)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Tête
-Body
-	Corps
-Arms
-	Bras
-Hands
-	Pattes
-Legs
-	Jambes
-Feet
-	Pieds
-Tail
-	Queue
-Tail tip
-	Bout de la queue
 under 1
 	moins de 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Nuit
 Fawn
 	Fauve
+Pattern on
+	Motif sur
+Every part
+	Chaque partie
+opacity {1#}%
+	opacité {1} %
+size {1#}%
+	taille {1} %
 1  Paint: in the pictures
 	1  Peinture : sur les images
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Toute la race a ceci. Cela colore leurs images en gardant les ombres.
+Hand, near
+	Patte avant proche
+Hand, far
+	Patte avant éloignée
 Each of the 14 parts
 	Chacune des 14 parties
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Taches blanches
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Où une créature pie est blanche, avec un gène par endroit. Invisible sans deux copies de Pie, ci-dessus.
+Feet
+	Pieds
 Shins
 	Tibias
+Tail tip
+	Bout de la queue
+Tail
+	Queue
+Hands
+	Pattes
 Upper arms
 	Hauts des bras
+Body
+	Corps
 Only with white feet.
 	Seulement avec les pieds blancs.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Commence à
 Harm without energy
 	Dégâts sans énergie
+Head
+	Tête
+Legs
+	Jambes
+Arms
+	Bras
 {1} of {2} breed {3}
 	{1} de {2}, race {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Colère
 Scared
 	Peur
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Avant-bras
+Thighs
+	Cuisses
+Stars
+	Étoiles
+Lightning
+	Éclairs
+Spots
+	Taches
+Stripes
+	Rayures
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Choisit cette étape au hasard. Clique encore pour un autre choix.
 Arms and legs
 	Bras et jambes
-Body, arms, legs, and tail
-	Corps, bras, jambes et queue
-Hands, feet, and tail tip
-	Pattes, pieds et bout de queue
 They have drawings made for their kind already. Start another breed for a different kind.
 	Elles ont déjà des dessins faits pour leur espèce. Commence une autre race pour une espèce différente.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Les dessiner toi-même
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Une planche avec une place pour chacune des 14 parties. Le Créateur les tourne sous tous les angles et crée chaque âge.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Pars d'une race entière, puis échange n'importe quelle pièce avec celle d'une autre. Ils restent des norns, quelles que soient les pièces qu'ils portent.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Pars d'une race entière, puis échange n'importe quelle pièce avec celle d'une autre. Ils restent des grendels, quelles que soient les pièces qu'ils portent.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Pars d'une race entière, puis échange n'importe quelle pièce avec celle d'une autre. Ils restent des ettins, quelles que soient les pièces qu'ils portent.
 Put them together
 	Les assembler
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Pars d'une race entière, du jeu ou installée par toi, puis échange n'importe quelle pièce avec celle d'une autre.
 The game has one breed of {1}. The next step makes yours different.
 	Le jeu a une seule race de {1}. La prochaine étape rend la tienne différente.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Un seul visage suffit. Avancé accepte six émotions et les yeux fermés.
 Saved the sheet as {1=}.
 	Planche enregistrée sous {1}.
+Hue
+	Teinte
+Saturation
+	Saturation
+Brightness
+	Luminosité
 Colour them
 	Les colorer
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Leurs ombres, yeux et marques restent. Laisse tel quel ce que tu veux.
-Set in Advanced
-	Réglé dans Avancé
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Clique sur une partie de la créature, ou choisis-la ici. Un point doré : elle a un motif.
+Draw this part first, or take one of a breed's: the page before.
+	Dessine d'abord cette partie, ou prends celle d'une race : à la page précédente.
 As they are
 	Tels quels
-How strong
-	Intensité
-A hint
-	Un soupçon
-Light
-	Lumière
-Full
-	Totale
+A colour
+	Une couleur
+Same as the mouth
+	Comme la bouche
+The skin about their mouth, whatever head or colour you give them later.
+	La peau autour de leur bouche, quelles que soient la tête ou la couleur que tu leur donnes ensuite.
+Take from...
+	Prendre de...
+A pattern on every part
+	Un motif sur chaque partie
+A pattern on the head
+	Un motif sur la tête
+A pattern on the body
+	Un motif sur le corps
+A pattern on the upper arms
+	Un motif sur les hauts des bras
+A pattern on the lower arms
+	Un motif sur les avant-bras
+A pattern on the hands
+	Un motif sur les pattes
+A pattern on the thighs
+	Un motif sur les cuisses
+A pattern on the shins
+	Un motif sur les tibias
+A pattern on the feet
+	Un motif sur les pieds
+A pattern on the tail
+	Un motif sur la queue
+A pattern on the tail tip
+	Un motif sur le bout de la queue
+Opacity
+	Opacité
 As drawn
 	Telles que dessinées
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	tes propres dessins
 Your drawings are not in yet
 	Tes dessins n'y sont pas encore
-set in Advanced
-	réglé dans Avancé
+the colour of their mouth
+	la couleur de leur bouche
+colours of your own
+	des couleurs à toi
+Set in Advanced
+	Réglé dans Avancé
 short lives
 	une vie courte
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Un corps : ramène-le d'abord à la vie, puis choisis les autres changements.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Lumière
 Air pressure
 	Pression de l'air
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Pied, à ta gauche
 Foot, your right
 	Pied, à ta droite
+{1=} are {2}.
+	{1} : {2}.
 
 @ Bag of Holding
 Space

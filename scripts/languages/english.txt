@@ -14,6 +14,7 @@ Others flee them.
 Others smell danger on this creature. They keep out of the creature's way, and grow afraid when the creature comes close.
 They pay for it in company: everyone keeps away, and they grow lonely.
 Presence
+How strong
 strong
 Who flees them
 every creature
@@ -1084,6 +1085,10 @@ Quite the Menagerie
 Have ten breeds of your own in the Breed Builder.
 Mix and Match
 Install a breed mixed from three or more of the game's own.
+Odds and Ends
+Install a breed with the parts of two kinds of creature.
+Spots and Stripes
+Install a breed of your own with two different patterns.
 Made to Bounce
 Install a breed of your own that hops.
 By Your Own Hand
@@ -3002,14 +3007,6 @@ Description
 Breed Builder   -   {1} (project)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-Body
-Arms
-Hands
-Legs
-Feet
-Tail
-Tail tip
 under 1
 as males
 Draw this part first, or take one of the game's (Sprites tab).
@@ -3018,8 +3015,14 @@ Sapphire
 Ember
 Night
 Fawn
+Pattern on
+Every part
+opacity {1#}%
+size {1#}%
 1  Paint: in the pictures
 Every one of the breed has this. It colours their pictures and keeps the shading.
+Hand, near
+Hand, far
 Each of the 14 parts
 Eyes too
 Colourways v
@@ -3081,8 +3084,13 @@ Coats bring mild gifts and drawbacks: point at a gene above to read them. With t
 none, only colours
 White patches
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
+Feet
 Shins
+Tail tip
+Tail
+Hands
 Upper arms
+Body
 Only with white feet.
 Only with a white tail tip.
 Only with white hands.
@@ -3815,6 +3823,9 @@ Damage rate
 Life force
 Starts at
 Harm without energy
+Head
+Legs
+Arms
 {1} of {2} breed {3}
 pose {1}: {2}
 usual gait: poses
@@ -3881,6 +3892,14 @@ Happy
 Sad
 Angry
 Scared
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+Thighs
+Stars
+Lightning
+Spots
+Stripes
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -4189,8 +4208,6 @@ Finish
 Surprise Me
 Choose this step by chance. Click again for another.
 Arms and legs
-Body, arms, legs, and tail
-Hands, feet, and tail tip
 They have drawings made for their kind already. Start another breed for a different kind.
 They are in your game already. Start another breed for a different kind.
 Their genes were changed one by one for their kind, in Advanced. Start another breed for a different kind.
@@ -4326,8 +4343,10 @@ Start from the game's own {1} and colour them. No drawing.
 This copy of the game has no breeds of that kind to start from.
 Draw them yourself
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
 Put them together
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
 The game has one breed of {1}. The next step makes yours different.
 Start from
 Swap a piece
@@ -4376,14 +4395,29 @@ Your sheet{1}
 Do as many as you like: any part left as it is shows its side view.
 One face is enough. Advanced takes six feelings and shut eyes.
 Saved the sheet as {1=}.
+Hue
+Saturation
+Brightness
 Colour them
-Their shading, eyes, and markings stay. Leave any of it as it is.
-Set in Advanced
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+Draw this part first, or take one of a breed's: the page before.
 As they are
-How strong
-A hint
-Light
-Full
+A colour
+Same as the mouth
+The skin about their mouth, whatever head or colour you give them later.
+Take from...
+A pattern on every part
+A pattern on the head
+A pattern on the body
+A pattern on the upper arms
+A pattern on the lower arms
+A pattern on the hands
+A pattern on the thighs
+A pattern on the shins
+A pattern on the feet
+A pattern on the tail
+A pattern on the tail tip
+Opacity
 As drawn
 Newborns
 Extra vivid
@@ -4470,7 +4504,9 @@ One file for other players, with your drawings in it.
 Change
 your own drawings
 Your drawings are not in yet
-set in Advanced
+the colour of their mouth
+colours of your own
+Set in Advanced
 short lives
 long lives
 few eggs
@@ -5756,6 +5792,7 @@ Every change waits for the thaw.
 A body: raise it from the dead first, then choose what else to change.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
 Air pressure
 Radiation
 Organic nutrients

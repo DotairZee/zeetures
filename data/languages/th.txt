@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	สิ่ง​ที่​ต้อง​แลก​คือ​เรื่อง​เพื่อน ใครๆ ก็​อยู่​ห่าง แล้ว​มัน​ก็​จะ​เหงา
 Presence
 	ออ​ร่า
+How strong
+	ความ​เข้ม
 strong
 	แรง
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	จับ​ผสม​ตามใจ
 Install a breed mixed from three or more of the game's own.
 	ติดตั้ง​สาย​พันธุ์​ที่​ผสม​จาก​สาย​พันธุ์​ของ​เกม​สาม​สาย​พันธุ์​ขึ้น​ไป
+Odds and Ends
+	ปะติดปะต่อ
+Install a breed with the parts of two kinds of creature.
+	ติดตั้ง​สาย​พันธุ์​ที่​มี​ชิ้น​ส่วน​ของ​สิ่ง​มี​ชีวิต​สอง​เผ่า
+Spots and Stripes
+	ลาย​จุด​และ​ลาย​ทาง
+Install a breed of your own with two different patterns.
+	ติดตั้ง​สาย​พันธุ์​ของ​คุณ​เอง​ที่​มี​ลวดลาย​ต่าง​กัน​สอง​แบบ
 Made to Bounce
 	เกิด​มา​เพื่อ​เด้ง
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	ห้อง​สร้าง​สาย​พันธุ์   -   {1} (โปรเจกต์)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	หัว
-Body
-	ลำ​ตัว
-Arms
-	แขน
-Hands
-	มือ
-Legs
-	ขา
-Feet
-	เท้า
-Tail
-	หาง
-Tail tip
-	ปลาย​หาง
 under 1
 	ต่ำ​กว่า 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	ราตรี
 Fawn
 	ลูก​กวาง
+Pattern on
+	ลวดลาย​บน
+Every part
+	ทุก​ส่วน
+opacity {1#}%
+	ความ​ทึบ {1}%
+size {1#}%
+	ขนาด {1}%
 1  Paint: in the pictures
 	1  สี​ทา: ใน​ภาพ
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	ทุก​ตัว​ใน​สาย​พันธุ์​มี​สี​นี้ ย้อม​สี​ภาพ​โดย​ยัง​คง​แสง​เงา​ไว้
+Hand, near
+	มือ (ใกล้)
+Hand, far
+	มือ (ไกล)
 Each of the 14 parts
 	ครบ​ทั้ง 14 ชิ้น​ส่วน
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	แต้ม​ขาว
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	ตำแหน่ง​แต้ม​ขาว​ของ​ตัว​ที่​ด่าง ตำแหน่ง​ละ​หนึ่ง​ยีน จะ​ซ่อน​อยู่​หาก​ไม่​มี​ยีน​ด่าง​สอง​สำเนา​ด้าน​บน
+Feet
+	เท้า
 Shins
 	หน้าแข้ง
+Tail tip
+	ปลาย​หาง
+Tail
+	หาง
+Hands
+	มือ
 Upper arms
 	ต้น​แขน
+Body
+	ลำ​ตัว
 Only with white feet.
 	เฉพาะ​เมื่อ​เท้า​ขาว
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	เริ่ม​ที่
 Harm without energy
 	อันตราย​เมื่อ​ขาด​พลังงาน
+Head
+	หัว
+Legs
+	ขา
+Arms
+	แขน
 {1} of {2} breed {3}
 	{1} ของ{2} สาย​พันธุ์ {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	โกรธ
 Scared
 	กลัว
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	ปลาย​แขน
+Thighs
+	ต้น​ขา
+Stars
+	ดาว
+Lightning
+	สายฟ้า
+Spots
+	จุด
+Stripes
+	ลาย​ทาง
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	เลือก​ขั้น​นี้​แบบ​สุ่ม คลิก​อีก​ครั้ง​เพื่อ​เปลี่ยน
 Arms and legs
 	แขน​และ​ขา
-Body, arms, legs, and tail
-	ลำ​ตัว แขน ขา และ​หาง
-Hands, feet, and tail tip
-	มือ เท้า และ​ปลาย​หาง
 They have drawings made for their kind already. Start another breed for a different kind.
 	มี​ภาพ​วาด​ที่​ทำ​สำหรับ​เผ่า​นี้​แล้ว ถ้า​ต้องการ​เผ่า​อื่น ให้​เริ่ม​สาย​พันธุ์​ใหม่
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	วาด​เอง
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	แผ่น​เดียว​มี​ช่อง​สำหรับ​ชิ้น​ส่วน​ทั้ง 14 ชิ้น ห้อง​สร้าง​จะ​หมุน​ให้​ครบ​ทุก​มุม​และ​สร้าง​ทุก​ช่วง​วัย
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	เริ่ม​จาก​สาย​พันธุ์​ทั้ง​ตัว แล้ว​สลับ​ชิ้น​ไหน​ก็​ได้​กับ​ของ​ตัว​อื่น พวก​เขา​ยัง​เป็น​นอร์น ไม่​ว่า​จะ​ใช้​ชิ้น​ส่วน​ของ​ใคร
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	เริ่ม​จาก​สาย​พันธุ์​ทั้ง​ตัว แล้ว​สลับ​ชิ้น​ไหน​ก็​ได้​กับ​ของ​ตัว​อื่น พวก​เขา​ยัง​เป็น​เกรน​เด​ล ไม่​ว่า​จะ​ใช้​ชิ้น​ส่วน​ของ​ใคร
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	เริ่ม​จาก​สาย​พันธุ์​ทั้ง​ตัว แล้ว​สลับ​ชิ้น​ไหน​ก็​ได้​กับ​ของ​ตัว​อื่น พวก​เขา​ยัง​เป็น​เอ็ททิน ไม่​ว่า​จะ​ใช้​ชิ้น​ส่วน​ของ​ใคร
 Put them together
 	ประกอบ​เข้า​ด้วย​กัน
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	เริ่ม​จาก​สาย​พันธุ์​ทั้ง​ตัว ของ​เกม​เอง​หรือ​ที่​ติดตั้ง​ไว้ แล้ว​สลับ​ชิ้น​ไหน​ก็​ได้​กับ​ของ​ตัว​อื่น
 The game has one breed of {1}. The next step makes yours different.
 	เกม​มี{1}อยู่​สาย​พันธุ์​เดียว ขั้น​ถัด​ไป​จะ​ทำให้​ของ​คุณ​ต่าง​ออก​ไป
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	หน้า​เดียว​ก็​พอ ขั้น​สูง​ใส่​ได้​หก​ความ​รู้สึก​และ​ตอน​หลับ​ตา
 Saved the sheet as {1=}.
 	บันทึก​แผ่น​เป็น {1} แล้ว
+Hue
+	เฉด​สี
+Saturation
+	ความ​อิ่ม​สี
+Brightness
+	ความ​สว่าง
 Colour them
 	ลง​สี
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	เงา ตา และ​ลวดลาย​ยัง​อยู่ ส่วน​ไหน​จะ​ปล่อย​ไว้​ตาม​เดิม​ก็​ได้
-Set in Advanced
-	ตั้ง​ค่า​ใน​ขั้น​สูง
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	คลิก​ส่วน​หนึ่ง​บน​ตัว​สิ่ง​มี​ชีวิต หรือ​เลือก​ที่​นี่ จุด​สี​ทอง​แปล​ว่า​ส่วน​นั้น​มี​ลวดลาย
+Draw this part first, or take one of a breed's: the page before.
+	วาด​ส่วน​นี้​ก่อน หรือ​ใช้​ของ​สาย​พันธุ์​อื่น​ที่​หน้า​ก่อน​นี้
 As they are
 	ตาม​เดิม
-How strong
-	ความ​เข้ม
-A hint
-	จางๆ
-Light
-	แสง
-Full
-	เต็ม​ที่
+A colour
+	สี​ที่​เลือก​เอง
+Same as the mouth
+	เหมือน​ปาก
+The skin about their mouth, whatever head or colour you give them later.
+	สี​ผิว​รอบ​ปาก ไม่​ว่า​ภายหลัง​คุณ​จะ​ให้​หัว​หรือ​สี​ใด
+Take from...
+	ใช้​สี​จาก...
+A pattern on every part
+	ลวดลาย​บน​ทุก​ส่วน
+A pattern on the head
+	ลวดลาย​บน​หัว
+A pattern on the body
+	ลวดลาย​บน​ลำ​ตัว
+A pattern on the upper arms
+	ลวดลาย​บน​ต้น​แขน
+A pattern on the lower arms
+	ลวดลาย​บน​ปลาย​แขน
+A pattern on the hands
+	ลวดลาย​บน​มือ
+A pattern on the thighs
+	ลวดลาย​บน​ต้น​ขา
+A pattern on the shins
+	ลวดลาย​บน​หน้าแข้ง
+A pattern on the feet
+	ลวดลาย​บน​เท้า
+A pattern on the tail
+	ลวดลาย​บน​หาง
+A pattern on the tail tip
+	ลวดลาย​บน​ปลาย​หาง
+Opacity
+	ความ​ทึบ
 As drawn
 	ตาม​ที่​วาด
 Newborns
@@ -8755,7 +8821,11 @@ your own drawings
 	ภาพ​วาด​ของ​คุณ​เอง
 Your drawings are not in yet
 	ภาพ​วาด​ของ​คุณ​ยัง​ไม่​ได้​ใส่
-set in Advanced
+the colour of their mouth
+	สี​รอบ​ปาก​ของ​พวก​เขา
+colours of your own
+	สี​ที่​คุณ​เลือก​เอง
+Set in Advanced
 	ตั้ง​ค่า​ใน​ขั้น​สูง
 short lives
 	อายุ​สั้น
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	เป็น​ร่าง​ไร้​ชีวิต: ปลุก​คืน​ชีพ​ก่อน แล้ว​จึง​เลือก​ว่า​จะ​เปลี่ยน​อะไร​อีก
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	แสง
 Air pressure
 	ความ​กด​อากาศ
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	เท้า ซ้าย​ของ​คุณ
 Foot, your right
 	เท้า ขวา​ของ​คุณ
+{1=} are {2}.
+	{1}: {2}
 
 @ Bag of Holding
 Space

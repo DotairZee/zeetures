@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Priset är sällskapet: alla håller sig undan, och varelsen blir ensam.
 Presence
 	Utstrålning
+How strong
+	Hur starkt
 strong
 	stark
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Blanda och ge
 Install a breed mixed from three or more of the game's own.
 	Installera en ras blandad av tre eller fler av spelets egna.
+Odds and Ends
+	Lite av varje
+Install a breed with the parts of two kinds of creature.
+	Installera en ras med delar från två sorters varelser.
+Spots and Stripes
+	Fläckar och ränder
+Install a breed of your own with two different patterns.
+	Installera en egen ras med två olika mönster.
 Made to Bounce
 	Skapad att studsa
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Rasbyggare   -   {1} (projekt)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Huvud
-Body
-	Kropp
-Arms
-	Armar
-Hands
-	Händer
-Legs
-	Ben
-Feet
-	Fötter
-Tail
-	Svans
-Tail tip
-	Svansspets
 under 1
 	=
 as males
@@ -5873,10 +5867,22 @@ Night
 	Natt
 Fawn
 	Rådjursbrun
+Pattern on
+	Mönster på
+Every part
+	Varje del
+opacity {1#}%
+	täckning {1} %
+size {1#}%
+	storlek {1} %
 1  Paint: in the pictures
 	1  Målning: i bilderna
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Alla av rasen har detta. Det färgar bilderna och behåller skuggningen.
+Hand, near
+	Hand, närmre
+Hand, far
+	Hand, bortre
 Each of the 14 parts
 	Var och en av de 14 delarna
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Vita fläckar
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Var en skäckig varelse är vit, en gen för varje ställe. Syns inte utan två kopior av Skäckig, ovanför.
+Feet
+	Fötter
 Shins
 	Underben
+Tail tip
+	Svansspets
+Tail
+	Svans
+Hands
+	Händer
 Upper arms
 	Överarmar
+Body
+	Kropp
 Only with white feet.
 	Bara med vita fötter.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Börjar på
 Harm without energy
 	Skada utan energi
+Head
+	Huvud
+Legs
+	Ben
+Arms
+	Armar
 {1} of {2} breed {3}
 	{1} av {2}, ras {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Arg
 Scared
 	Rädd
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Underarmar
+Thighs
+	Lår
+Stars
+	Stjärnor
+Lightning
+	Blixtar
+Spots
+	Fläckar
+Stripes
+	Ränder
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Välj det här steget på måfå. Klicka igen för ett nytt.
 Arms and legs
 	Armar och ben
-Body, arms, legs, and tail
-	Kropp, armar, ben och svans
-Hands, feet, and tail tip
-	Händer, fötter och svansspets
 They have drawings made for their kind already. Start another breed for a different kind.
 	De har redan teckningar gjorda för sin art. Börja på en ny ras för en annan art.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Rita dem själv
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Ett ark med en plats för var och en av 14 delar. Rasbyggaren vrider dem till alla vinklar och gör alla åldrar.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Utgå från en hel ras och byt sedan ut valfri del mot en annans. De förblir norner, vems delar de än bär.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Utgå från en hel ras och byt sedan ut valfri del mot en annans. De förblir grendlar, vems delar de än bär.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Utgå från en hel ras och byt sedan ut valfri del mot en annans. De förblir ettiner, vems delar de än bär.
 Put them together
 	Sätt ihop dem
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Utgå från en hel ras, spelets egen eller en du installerat, och byt sedan ut valfri del mot en annans.
 The game has one breed of {1}. The next step makes yours different.
 	Spelet har en ras av sorten {1}. Nästa steg gör din annorlunda.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Ett ansikte räcker. Avancerat tar sex känslor och slutna ögon.
 Saved the sheet as {1=}.
 	Sparade arket som {1}.
+Hue
+	Nyans
+Saturation
+	Mättnad
+Brightness
+	Ljusstyrka
 Colour them
 	Färglägg dem
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Skuggning, ögon och mönster finns kvar. Lämna vad du vill som det är.
-Set in Advanced
-	Inställt i Avancerat
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Klicka på en del av varelsen, eller välj den här. En guldprick: den har ett mönster.
+Draw this part first, or take one of a breed's: the page before.
+	Rita den här delen först, eller ta en ras del: på sidan före.
 As they are
 	Som de är
-How strong
-	Hur starkt
-A hint
-	En antydan
-Light
-	Ljus
-Full
-	Full
+A colour
+	En färg
+Same as the mouth
+	Som munnen
+The skin about their mouth, whatever head or colour you give them later.
+	Huden kring munnen, vilket huvud eller vilken färg du än ger dem senare.
+Take from...
+	Ta från...
+A pattern on every part
+	Ett mönster på varje del
+A pattern on the head
+	Ett mönster på huvudet
+A pattern on the body
+	Ett mönster på kroppen
+A pattern on the upper arms
+	Ett mönster på överarmarna
+A pattern on the lower arms
+	Ett mönster på underarmarna
+A pattern on the hands
+	Ett mönster på händerna
+A pattern on the thighs
+	Ett mönster på låren
+A pattern on the shins
+	Ett mönster på underbenen
+A pattern on the feet
+	Ett mönster på fötterna
+A pattern on the tail
+	Ett mönster på svansen
+A pattern on the tail tip
+	Ett mönster på svansspetsen
+Opacity
+	Täckning
 As drawn
 	Som ritade
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	dina egna teckningar
 Your drawings are not in yet
 	Dina teckningar är inte med än
-set in Advanced
-	inställd i Avancerat
+the colour of their mouth
+	färgen på deras mun
+colours of your own
+	egna färger
+Set in Advanced
+	Inställt i Avancerat
 short lives
 	korta liv
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	En kropp: väck den från de döda först och välj sedan vad mer som ska ändras.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Ljus
 Air pressure
 	Lufttryck
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Fot, till vänster för dig
 Foot, your right
 	Fot, till höger för dig
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	대신 교류를 잃어요. 모두 멀리해서 외로워져요.
 Presence
 	존재감
+How strong
+	진하기
 strong
 	강하게
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	섞고 맞추기
 Install a breed mixed from three or more of the game's own.
 	게임 품종 3개 이상을 섞은 품종을 설치해요.
+Odds and Ends
+	이것저것
+Install a breed with the parts of two kinds of creature.
+	두 종류 생물의 부위를 가진 품종을 설치하세요.
+Spots and Stripes
+	반점과 줄무늬
+Install a breed of your own with two different patterns.
+	서로 다른 무늬가 두 가지 있는 나만의 품종을 설치하세요.
 Made to Bounce
 	통통 튀게
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	품종 공방   -   {1} (프로젝트)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	머리
-Body
-	몸통
-Arms
-	팔
-Hands
-	손
-Legs
-	다리
-Feet
-	발
-Tail
-	꼬리
-Tail tip
-	꼬리 끝
 under 1
 	1 미만
 as males
@@ -5873,10 +5867,22 @@ Night
 	밤
 Fawn
 	황갈색
+Pattern on
+	무늬 위치
+Every part
+	모든 부위
+opacity {1#}%
+	불투명도 {1}%
+size {1#}%
+	크기 {1}%
 1  Paint: in the pictures
 	1  칠하기: 그림에
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	이 품종 모두에게 적용돼요. 음영은 살리고 그림에 색을 입혀요.
+Hand, near
+	손 (가까운)
+Hand, far
+	손 (먼)
 Each of the 14 parts
 	14개 부위 각각
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	흰 얼룩
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	얼룩무늬 생물의 흰 곳, 자리마다 유전자 하나씩. 위의 “얼룩무늬” 사본 2개가 없으면 안 보여요.
+Feet
+	발
 Shins
 	정강이
+Tail tip
+	꼬리 끝
+Tail
+	꼬리
+Hands
+	손
 Upper arms
 	위팔
+Body
+	몸통
 Only with white feet.
 	흰 발일 때만.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	시작값
 Harm without energy
 	에너지 없을 때 해
+Head
+	머리
+Legs
+	다리
+Arms
+	팔
 {1} of {2} breed {3}
 	{2} 품종 {3}의 {1}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	화남
 Scared
 	무서움
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	아래팔
+Thighs
+	허벅지
+Stars
+	별
+Lightning
+	번개
+Spots
+	반점
+Stripes
+	줄무늬
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	이 단계를 무작위로 골라요. 다시 클릭하면 다른 것이 나와요.
 Arms and legs
 	팔과 다리
-Body, arms, legs, and tail
-	몸통, 팔, 다리, 꼬리
-Hands, feet, and tail tip
-	손, 발, 꼬리 끝
 They have drawings made for their kind already. Start another breed for a different kind.
 	이미 지금 종족에 맞춘 그림이 있어요. 다른 종족은 새 품종을 시작하세요.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	직접 그리기
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	14개 부위의 자리가 있는 시트 하나예요. 공방이 모든 각도로 돌리고 모든 나이를 만들어 줘요.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	품종 하나에서 시작한 다음, 원하는 부위를 다른 품종의 것으로 바꿔요. 누구의 부위를 달아도 여전히 노른이에요.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	품종 하나에서 시작한 다음, 원하는 부위를 다른 품종의 것으로 바꿔요. 누구의 부위를 달아도 여전히 그렌델이에요.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	품종 하나에서 시작한 다음, 원하는 부위를 다른 품종의 것으로 바꿔요. 누구의 부위를 달아도 여전히 에틴이에요.
 Put them together
 	조합하기
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	게임의 품종이나 설치한 품종 하나에서 시작한 다음, 원하는 부위를 다른 품종의 것으로 바꿔요.
 The game has one breed of {1}. The next step makes yours different.
 	게임에 {1}의 품종은 하나예요. 다음 단계에서 색다르게 만들어요.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	표정 하나면 충분해요. 고급에서는 여섯 가지 감정과 감은 눈도 넣을 수 있어요.
 Saved the sheet as {1=}.
 	시트 저장함: {1}.
+Hue
+	색조
+Saturation
+	채도
+Brightness
+	밝기
 Colour them
 	색칠하기
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	음영, 눈, 무늬는 남아요. 원하는 부분은 그대로 두세요.
-Set in Advanced
-	고급에서 설정
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	생물의 부위를 누르거나 여기에서 고르세요. 금색 점은 무늬가 있다는 뜻이에요.
+Draw this part first, or take one of a breed's: the page before.
+	먼저 이 부위를 그리거나, 이전 페이지에서 어느 품종의 것을 가져오세요.
 As they are
 	원래대로
-How strong
-	진하기
-A hint
-	살짝
-Light
-	빛
-Full
-	완전히
+A colour
+	원하는 색
+Same as the mouth
+	입과 같게
+The skin about their mouth, whatever head or colour you give them later.
+	나중에 어떤 머리나 색을 주더라도 입 주변 피부색을 따라가요.
+Take from...
+	가져오기...
+A pattern on every part
+	모든 부위의 무늬
+A pattern on the head
+	머리의 무늬
+A pattern on the body
+	몸통의 무늬
+A pattern on the upper arms
+	위팔의 무늬
+A pattern on the lower arms
+	아래팔의 무늬
+A pattern on the hands
+	손의 무늬
+A pattern on the thighs
+	허벅지의 무늬
+A pattern on the shins
+	정강이의 무늬
+A pattern on the feet
+	발의 무늬
+A pattern on the tail
+	꼬리의 무늬
+A pattern on the tail tip
+	꼬리 끝의 무늬
+Opacity
+	불투명도
 As drawn
 	그린 그대로
 Newborns
@@ -8755,7 +8821,11 @@ your own drawings
 	내 그림
 Your drawings are not in yet
 	그림이 아직 없음
-set in Advanced
+the colour of their mouth
+	입과 같은 색
+colours of your own
+	직접 고른 색
+Set in Advanced
 	고급에서 설정
 short lives
 	짧은 수명
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	시신: 먼저 되살린 다음 다른 변화를 고르세요.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	빛
 Air pressure
 	기압
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	발, 보는 사람의 왼쪽
 Foot, your right
 	발, 보는 사람의 오른쪽
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space

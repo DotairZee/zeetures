@@ -3134,10 +3134,10 @@ Step by step
 	Vaihe vaiheelta
 **1. Start:** norn, grendel, or ettin; a name; and whether to mix breeds you have or draw your own.
 	**1. Aloitus:** norn, grendel vai ettin, nimi ja se, sekoitatko olemassa olevia rotuja vai piirrätkö oman.
-**2. Look:** start from any breed of their kind, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. Or bring in your drawings.
-	**2. Ulkonäkö:** lähde mistä tahansa heidän lajinsa rodusta, pelin omasta tai asentamastasi, ja valitse sitten, kenen pää, vartalo, käsivarret ja jalat sekä häntä heillä on. Tai tuo omat piirroksesi.
-**3. Colour:** colours for all of them, or for the females alone.
-	**3. Väri:** värit kaikille tai pelkästään naaraille.
+**2. Look:** start from any breed, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. The pieces can be norns', grendels', or ettins': yours stay the kind you chose at Start. Or bring in your drawings.
+	**2. Ulkonäkö:** lähde mistä tahansa rodusta, pelin omasta tai asentamastasi, ja valitse sitten, kenen pää, vartalo, käsivarret ja jalat sekä häntä heillä on. Palat voivat olla nornien, grendelien tai ettinien: omasi pysyvät sinä lajina, jonka valitsit Aloitus-vaiheessa. Tai tuo omat piirroksesi.
+**3. Colour:** a colour and a pattern for each part, for all of them or for the females alone.
+	**3. Väri:** väri ja kuvio joka osalle, kaikille tai pelkästään naaraille.
 **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 	**4. Luonne:** millaisia he ovat, kuinka isoja, kuinka kauan he elävät, kenen tavat heillä on (katso alta) ja kuinka läheistä sukua ensimmäiset ovat toisilleen.
 **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
@@ -3150,6 +3150,22 @@ Go back to any step at the top. **Surprise Me** picks for you, and can be presse
 	Voit palata mihin tahansa vaiheeseen yläreunasta. **Yllätä minut** valitsee puolestasi, ja sitä voi painaa uudelleen.
 Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
 	Esikatselun alla olevat neljä nuolta valitsevat, mihin olento katsoo: vasemmalle, sinuun päin, poispäin tai oikealle. Se seisoo niin paikallaan ja räpyttelee yhä silmiään, kunnes valitset **Kävelee** tai **Pyöritä**.
+Colours and patterns
+	Värit ja kuviot
+At Colour, press a part on the creature, or choose it above the sliders: the head, body, upper arms, lower arms, hands, thighs, shins, feet, tail, or tail tip. **Every part** does all of them at once.
+	Klikkaa Väri-vaiheessa olennon osaa tai valitse se liukusäädinten yläpuolelta: pää, vartalo, olkavarret, kyynärvarret, kädet, reidet, sääret, jalkaterät, häntä tai hännänpää. **Joka osa** muuttaa ne kaikki kerralla.
+**As they are:** the colours they were drawn in.
+	**Sellaisinaan:** värit, joilla heidät on piirretty.
+**A colour:** set its hue, saturation, and brightness. **Strength** says how much of the old colour it covers.
+	**Väri:** säädä sävyä, kylläisyyttä ja kirkkautta. **Voimakkuus** määrää, kuinka paljon vanhasta väristä se peittää.
+**Same as the mouth:** the skin about their mouth, whatever head or colour you give them later. It suits hands and feet.
+	**Kuten suu:** suun ympärillä oleva iho, annoitpa heille myöhemmin minkä pään tai värin tahansa. Se sopii käsiin ja jalkateriin.
+**Take from...:** the colour of another part, or one of twelve to choose from.
+	**Ota osasta...:** toisen osan väri tai yksi kahdestatoista vaihtoehdosta.
+**A pattern:** stars, lightning, spots, or stripes, with a colour, opacity, and size of its own. It goes over the part's colour, and leaves the eyes alone.
+	**Kuvio:** tähtiä, salamoita, pilkkuja tai raitoja, joilla on oma väri, peittävyys ja koko. Se tulee osan värin päälle eikä peitä silmiä.
+Hair and ears are in the head's picture, so they take the head's colour. Colours and patterns keep the light and shade of the pictures, and stay in place as the creature moves and grows.
+	Karvat ja korvat ovat pään kuvassa, joten ne saavat pään värin. Värit ja kuviot säilyttävät kuvien valot ja varjot ja pysyvät paikoillaan, kun olento liikkuu ja kasvaa.
 Males and females
 	Urokset ja naaraat
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.
@@ -3228,8 +3244,8 @@ Open the Breed Builder, the speckled egg and pencil on the toolbar, and choose *
 	**Aloitus.** Kirjoita nimi, vaikkapa Bramble Norns. Jätä **Nornit** ja **Sekoita ja väritä** valituiksi ja paina alareunasta **Seuraava**.
 **Look.** Click a breed under Start from. Then, under Swap a piece, press the arrows beside **Head** until you like the face. You see them walk on the right.
 	**Ulkonäkö.** Klikkaa jotakin rotua kohdassa Lähtökohta. Paina sitten kohdassa Vaihda pala nuolia **Pää**-kohdan vieressä, kunnes kasvot miellyttävät. Näet heidän kävelevän oikealla.
-**Colour.** Click a colour for the body, and another for the hands, feet, and tail tip. **How strong** says how much of the old colour shows through.
-	**Väri.** Klikkaa väri vartalolle ja toinen käsille, jalkaterille ja hännänpäälle. **Voimakkuus** määrää, kuinka paljon vanhaa väriä kuultaa läpi.
+**Colour.** Choose **Body**, and move **Hue** until you like it. Then choose **Hands**, and press **Same as the mouth**. For spots or stripes, press one under the sliders.
+	**Väri.** Valitse **Vartalo** ja siirrä **Sävy**-säädintä, kunnes pidät tuloksesta. Valitse sitten **Kädet** ja paina **Kuten suu**. Jos haluat pilkkuja tai raitoja, paina niitä liukusäädinten alta.
 **Nature.** Choose **Explorer**. Under Their bodies, set Size to **Small**.
 	**Luonne.** Valitse **Seikkailija**. Aseta kohdassa Heidän kehonsa Koko arvoon **Pieni**.
 **Abilities.** Click one gift, such as **Green thumb**. Read what it costs them: most gifts have a price.
@@ -3262,8 +3278,8 @@ At first, males and females look the same.
 	**Valitse naaraat.** Siirry vaiheeseen **Ulkonäkö** ja paina yläreunasta **Naaras**.
 **Give them a face.** Swap their head for another breed's. Only the females change.
 	**Anna heille kasvot.** Vaihda heidän päänsä toisen rodun päähän. Vain naaraat muuttuvat.
-**Give them a colour.** Go to **Colour**, with Female still on, and give them another colour. The swatch marked **=** follows the males.
-	**Anna heille väri.** Siirry vaiheeseen **Väri** Naaras yhä valittuna ja anna heille toinen väri. **=**-merkillä merkitty väriruutu seuraa uroksia.
+**Give them a colour.** Go to **Colour**, with Female still on, and give a part another colour. **As the males** takes it back.
+	**Anna heille väri.** Siirry vaiheeseen **Väri** Naaras yhä valittuna ja anna jollekin osalle toinen väri. **Kuten uroksilla** palauttaa sen.
 **Compare them.** See all four together under **Side by side**.
 	**Vertaa heitä.** Näet kaikki neljä yhdessä kohdassa **Vierekkäin**.
 Press **Male** again when you are done, or all you do next is for the females alone. **Same as Males** takes back what the females have of their own on that page.

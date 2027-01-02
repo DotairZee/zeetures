@@ -27,6 +27,8 @@ They pay for it in company: everyone keeps away, and they grow lonely.
 	Het wezen betaalt ervoor met gezelschap: iedereen blijft weg en het wordt eenzaam.
 Presence
 	Uitstraling
+How strong
+	Hoe sterk
 strong
 	sterk
 Who flees them
@@ -2121,6 +2123,14 @@ Mix and Match
 	Mixen maar
 Install a breed mixed from three or more of the game's own.
 	Installeer een ras gemengd uit drie of meer rassen van het spel.
+Odds and Ends
+	Bij elkaar geraapt
+Install a breed with the parts of two kinds of creature.
+	Installeer een ras met delen van twee soorten wezens.
+Spots and Stripes
+	Stippen en strepen
+Install a breed of your own with two different patterns.
+	Installeer een eigen ras met twee verschillende patronen.
 Made to Bounce
 	Gemaakt om te stuiteren
 Install a breed of your own that hops.
@@ -5841,22 +5851,6 @@ Breed Builder   -   {1} (project)
 	Rassenbouwer   -   {1} (project)
 
 # src/openc2e/openc2eimgui/BreedBuilderColour.cpp
-Head
-	Hoofd
-Body
-	Romp
-Arms
-	Armen
-Hands
-	Handen
-Legs
-	Benen
-Feet
-	Voeten
-Tail
-	Staart
-Tail tip
-	Staart, punt
 under 1
 	onder 1
 as males
@@ -5873,10 +5867,22 @@ Night
 	Nacht
 Fawn
 	Reebruin
+Pattern on
+	Patroon op
+Every part
+	Elk deel
+opacity {1#}%
+	dekking {1}%
+size {1#}%
+	grootte {1}%
 1  Paint: in the pictures
 	1  Verf: in de afbeeldingen
 Every one of the breed has this. It colours their pictures and keeps the shading.
 	Elk wezen van het ras heeft dit. Het kleurt de afbeeldingen en behoudt de schaduwen.
+Hand, near
+	Hand, voor
+Hand, far
+	Hand, achter
 Each of the 14 parts
 	Elk van de 14 delen
 Eyes too
@@ -5999,10 +6005,20 @@ White patches
 	Witte vlekken
 Where a piebald creature is white, a gene for each place. Unseen without two copies of Piebald, above.
 	Waar een bont wezen wit is, een gen voor elke plek. Niet te zien zonder twee kopieën van Bont, hierboven.
+Feet
+	Voeten
 Shins
 	Onderbenen
+Tail tip
+	Staart, punt
+Tail
+	Staart
+Hands
+	Handen
 Upper arms
 	Bovenarmen
+Body
+	Romp
 Only with white feet.
 	Alleen bij witte voeten.
 Only with a white tail tip.
@@ -7461,6 +7477,12 @@ Starts at
 	Begint bij
 Harm without energy
 	Schade zonder energie
+Head
+	Hoofd
+Legs
+	Benen
+Arms
+	Armen
 {1} of {2} breed {3}
 	{1} van {2} ras {3}
 pose {1}: {2}
@@ -7591,6 +7613,20 @@ Angry
 	Boos
 Scared
 	Bang
+
+# src/openc2e/openc2eimgui/BreedBuilderPaint.cpp
+Lower arms
+	Onderarmen
+Thighs
+	Bovenbenen
+Stars
+	Sterren
+Lightning
+	Bliksem
+Spots
+	Stippen
+Stripes
+	Strepen
 
 # src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 Things of the kind {1} {2} {3}
@@ -8193,10 +8229,6 @@ Choose this step by chance. Click again for another.
 	Laat het toeval deze stap kiezen. Klik nog eens voor iets anders.
 Arms and legs
 	Armen en benen
-Body, arms, legs, and tail
-	Romp, armen, benen en staart
-Hands, feet, and tail tip
-	Handen, voeten en staartpunt
 They have drawings made for their kind already. Start another breed for a different kind.
 	Er zijn al tekeningen voor hun soort gemaakt. Begin een nieuw ras voor een andere soort.
 They are in your game already. Start another breed for a different kind.
@@ -8467,10 +8499,14 @@ Draw them yourself
 	Zelf tekenen
 One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.
 	Eén vel met een plek voor elk van 14 delen. De Rassenbouwer draait ze naar elke hoek en maakt elke leeftijd.
+Start from a whole breed, then swap any piece for another's. They stay norns, whoever's pieces they wear.
+	Begin met een heel ras en ruil dan elk stuk voor dat van een ander. Het blijven norns, van wie de stukken ook zijn.
+Start from a whole breed, then swap any piece for another's. They stay grendels, whoever's pieces they wear.
+	Begin met een heel ras en ruil dan elk stuk voor dat van een ander. Het blijven grendels, van wie de stukken ook zijn.
+Start from a whole breed, then swap any piece for another's. They stay ettins, whoever's pieces they wear.
+	Begin met een heel ras en ruil dan elk stuk voor dat van een ander. Het blijven ettins, van wie de stukken ook zijn.
 Put them together
 	Samenstellen
-Start from a whole breed, the game's own or one you have installed, then swap any piece for another's.
-	Begin met een heel ras, van het spel zelf of een dat je hebt geïnstalleerd, en ruil dan elk stuk voor dat van een ander.
 The game has one breed of {1}. The next step makes yours different.
 	Het spel heeft maar één ras {1}. De volgende stap maakt het jouwe anders.
 Start from
@@ -8567,22 +8603,52 @@ One face is enough. Advanced takes six feelings and shut eyes.
 	Eén gezicht is genoeg. Geavanc. kan zes gevoelens en dichte ogen aan.
 Saved the sheet as {1=}.
 	Het vel is opgeslagen als {1}.
+Hue
+	Tint
+Saturation
+	Verzadiging
+Brightness
+	Helderheid
 Colour them
 	Kleuren
-Their shading, eyes, and markings stay. Leave any of it as it is.
-	Schaduwen, ogen en tekening van de vacht blijven. Laat ervan wat je wilt zoals het is.
-Set in Advanced
-	Ingesteld in Geavanceerd
+Press a part on the creature, or choose it here. A gold dot: it has a pattern.
+	Klik op een deel van het wezen of kies het hier. Een gouden stip: het heeft een patroon.
+Draw this part first, or take one of a breed's: the page before.
+	Teken dit deel eerst of neem dat van een ras: op de vorige pagina.
 As they are
 	Zoals ze zijn
-How strong
-	Hoe sterk
-A hint
-	Een vleugje
-Light
-	Licht
-Full
-	Vol
+A colour
+	Een kleur
+Same as the mouth
+	Net als de mond
+The skin about their mouth, whatever head or colour you give them later.
+	De huid om hun mond, welk hoofd of welke kleur je ze later ook geeft.
+Take from...
+	Overnemen van...
+A pattern on every part
+	Een patroon op elk deel
+A pattern on the head
+	Een patroon op het hoofd
+A pattern on the body
+	Een patroon op de romp
+A pattern on the upper arms
+	Een patroon op de bovenarmen
+A pattern on the lower arms
+	Een patroon op de onderarmen
+A pattern on the hands
+	Een patroon op de handen
+A pattern on the thighs
+	Een patroon op de bovenbenen
+A pattern on the shins
+	Een patroon op de onderbenen
+A pattern on the feet
+	Een patroon op de voeten
+A pattern on the tail
+	Een patroon op de staart
+A pattern on the tail tip
+	Een patroon op de staartpunt
+Opacity
+	Dekking
 As drawn
 	Zoals getekend
 Newborns
@@ -8755,8 +8821,12 @@ your own drawings
 	je eigen tekeningen
 Your drawings are not in yet
 	Je tekeningen zitten er nog niet in
-set in Advanced
-	ingesteld in Geavanceerd
+the colour of their mouth
+	de kleur van hun mond
+colours of your own
+	eigen kleuren
+Set in Advanced
+	Ingesteld in Geavanceerd
 short lives
 	korte levens
 long lives
@@ -11297,6 +11367,8 @@ A body: raise it from the dead first, then choose what else to change.
 	Een lichaam: wek het eerst uit de dood op en kies dan wat je nog meer verandert.
 
 # src/openc2e/openc2eimgui/EcologyKit.cpp
+Light
+	Licht
 Air pressure
 	Luchtdruk
 Radiation
@@ -15481,6 +15553,8 @@ Foot, your left
 	Voet, links van jou
 Foot, your right
 	Voet, rechts van jou
+{1=} are {2}.
+	{1}: {2}.
 
 @ Bag of Holding
 Space
