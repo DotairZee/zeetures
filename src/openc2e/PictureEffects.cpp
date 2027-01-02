@@ -294,9 +294,11 @@ Image mapOf(MetaRoom* m) {
 			for (auto& [x, i] : sea)
 				surface[x][i] = open ? (float)level * 4 : INDOORS;
 		}
+	// (from that level down: under the dock the rooms start in the air, and
+	// the rings of the rain were drawn there, over the sky: late, 2027-01-01)
 	for (int x = 0; x < map.width; x++)
 		for (size_t i = 0; i < spans[x].size(); i++)
-			for (int y = surface[x][i] == INDOORS ? map.height : std::max(0, (int)(spans[x][i].top - m->y()) / 2); y < std::min(map.height, (int)(spans[x][i].foot - m->y()) / 2); y++) {
+			for (int y = surface[x][i] == INDOORS ? map.height : std::max(0, (int)(std::max(spans[x][i].top, surface[x][i]) - m->y()) / 2); y < std::min(map.height, (int)(spans[x][i].foot - m->y()) / 2); y++) {
 				uint8_t* q = p + ((size_t)y * map.width + x) * 4;
 				q[0] = (uint8_t)std::clamp((y * 2 + (float)m->y() - surface[x][i]) * 0.5f, 0.0f, 255.0f);
 				q[2] = 255;
@@ -807,9 +809,16 @@ static bool pieceOfBackground(Agent* a, MetaRoom* m) {
 }
 
 static bool leafy(Agent* a);
+// a plant that grows, withers, or walks about, and not scenery: it turns brown
+// in its own pictures, so autumn leaves its colors alone (late, 2027-01-01);
+// snow still lies on it
+static bool grows(Agent* a) {
+	return a->category == 4 || a->category == 24;
+}
 
 void drawing(Agent* a) {
 	g_effects.greens = a && (g_effects.leaves > 0 || g_effects.snow > 0) && leafy(a) ? (a->category == 4 ? 2 : 1) : 0;
+	g_effects.grows = g_effects.greens && grows(a);
 	g_effects.exposed = a ? snowOn(a) : 0;
 	g_effects.piece = 0;
 	if (g_effects.exposed) {
@@ -818,11 +827,11 @@ void drawing(Agent* a) {
 		g_effects.piecex = std::floor(a->x - m->x());
 		g_effects.piecey = std::floor(a->y - m->y());
 	}
-	g_effects.drawing = g_effects.greens || g_effects.exposed ? 2 : 0;
+	g_effects.drawing = (g_effects.greens && !(g_effects.grows && g_effects.snow <= 0)) || g_effects.exposed ? 2 : 0;
 }
 
 bool turns(Agent* a) {
-	return g_effects.leaves > 0 && leafy(a);
+	return g_effects.leaves > 0 && leafy(a) && !grows(a);
 }
 
 void listLeafy() {

@@ -66,6 +66,7 @@ struct EffectsNow {
 	float snow = 0; // how deep the snow lies (0-1)
 	int drawing = 0; // whose picture is drawn now: 1 the background, 2 an object that changes with the seasons, 0 anything else
 	int greens = 0; // whether that object has leaves (1), or is a plant (2)
+	bool grows = false; // it is a growing plant, whose leaves autumn leaves alone
 	int exposed = 0; // how far out in the snow that object stands, 0 (not at all) to 4
 	int piece = 0; // whether that object is a piece of the background (1), or scenery cut out to stand before it (2), and where in it that is
 	float piecex = 0, piecey = 0; // where in the background its picture is

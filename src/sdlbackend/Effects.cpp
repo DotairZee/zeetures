@@ -323,8 +323,8 @@ bool SDLBackend::seasonsShader(bool begin) {
 		return SDL_SetGPURenderState(renderer, nullptr);
 	if (!effects || !g_effects.drawing || (g_effects.leaves <= 0 && g_effects.snow <= 0))
 		return false;
-	if (g_effects.drawing == 2 && g_effects.piece && effects->seasonStates[16]) {
-		const float how[8] = {g_effects.leaves, g_effects.browned, 0, (float)g_effects.greens, effects->snow ? (g_effects.piece == 1 ? g_effects.snow : g_effects.snow * g_effects.exposed / 4) : 0, g_effects.piece == 1 ? 1.0f : 0.25f, g_effects.piecex, g_effects.piecey};
+	if (g_effects.drawing == 2 && (g_effects.piece || g_effects.grows) && effects->seasonStates[16]) {
+		const float how[8] = {g_effects.grows ? 0 : g_effects.leaves, g_effects.browned, 0, (float)g_effects.greens, effects->snow ? (g_effects.piece == 1 ? g_effects.snow : g_effects.snow * g_effects.exposed / 4) : 0, g_effects.piece == 1 ? 1.0f : g_effects.piece ? 0.25f : 0, g_effects.piecex, g_effects.piecey};
 		SDL_SetGPURenderStateFragmentUniforms(effects->seasonStates[16], 0, how, sizeof how);
 		return SDL_SetGPURenderState(renderer, effects->seasonStates[16]);
 	}
