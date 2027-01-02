@@ -758,7 +758,7 @@ class c2Creature : public oldCreature {
 	// its head under water now (the Observation Kit: drowning)
 	bool headUnderWater() const { return underwaterTicks > 0; }
 	// three quarters of its breath is gone (and it has no use for water)
-	bool shortOfBreath() { return !breathesWater() && underwaterTicks > breathTicks * 3 / 4; }
+	bool shortOfBreath() { return !breathesWater() && underwaterTicks > 0 && breathHeld > breathTicks * 3 / 4; }
 
   protected:
 	void updateUnderwater();
