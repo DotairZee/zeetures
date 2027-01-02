@@ -817,6 +817,12 @@ Struck Lucky
 Lightning strikes a plant and it fruits.
 Something Fishy
 Goldfish spawn.
+Pincer Movement
+Crabs have young.
+Shellfish Behaviour
+Steam a crab in the sauna.
+Feed Me!
+A flytrap drops a seed after you feed it a harmful bug.
 Restless Roots
 A creeping plant wanders far from where it began.
 Soil Scientist

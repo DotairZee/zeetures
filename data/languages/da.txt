@@ -1587,6 +1587,18 @@ Something Fishy
 	Noget med fisk
 Goldfish spawn.
 	Guldfisk gyder.
+Pincer Movement
+	Knibtangsmanøvre
+Crabs have young.
+	Krabber har fået unger.
+Shellfish Behaviour
+	Skaldyrsopførsel
+Steam a crab in the sauna.
+	Damp en krabbe i saunaen.
+Feed Me!
+	Giv mig mad!
+A flytrap drops a seed after you feed it a harmful bug.
+	En fluefælde taber et frø, efter at du har fodret den med et skadeligt insekt.
 Restless Roots
 	Rastløse rødder
 A creeping plant wanders far from where it began.

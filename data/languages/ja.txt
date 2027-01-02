@@ -1587,6 +1587,18 @@ Something Fishy
 	魚の気配
 Goldfish spawn.
 	金魚が生まれる。
+Pincer Movement
+	はさみ撃ち
+Crabs have young.
+	カニに子どもが生まれる。
+Shellfish Behaviour
+	カニにもほどがある
+Steam a crab in the sauna.
+	サウナでカニを蒸す。
+Feed Me!
+	食べさせて！
+A flytrap drops a seed after you feed it a harmful bug.
+	害虫を食べさせたハエトリグサが種を落とす。
 Restless Roots
 	さまよう根
 A creeping plant wanders far from where it began.

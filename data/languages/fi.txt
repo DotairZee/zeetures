@@ -1587,6 +1587,18 @@ Something Fishy
 	Jotain kalaisaa
 Goldfish spawn.
 	Kultakalat kutevat.
+Pincer Movement
+	Saksiliike
+Crabs have young.
+	Ravut saavat poikasia.
+Shellfish Behaviour
+	Äyriäismäistä käytöstä
+Steam a crab in the sauna.
+	Höyrytä rapu saunassa.
+Feed Me!
+	Syötä minua!
+A flytrap drops a seed after you feed it a harmful bug.
+	Kärpäsloukku pudottaa siemenen, kun olet syöttänyt sille haitallisen ötökän.
 Restless Roots
 	Levottomat juuret
 A creeping plant wanders far from where it began.

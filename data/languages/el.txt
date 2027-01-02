@@ -1587,6 +1587,18 @@ Something Fishy
 	Ψαροδουλειές
 Goldfish spawn.
 	Τα χρυσόψαρα γεννούν.
+Pincer Movement
+	Κίνηση λαβίδας
+Crabs have young.
+	Τα καβούρια έκαναν μικρά.
+Shellfish Behaviour
+	Οστρακοειδής συμπεριφορά
+Steam a crab in the sauna.
+	Μαγείρεψε στον ατμό ένα καβούρι στη σάουνα.
+Feed Me!
+	Τάισέ με!
+A flytrap drops a seed after you feed it a harmful bug.
+	Μια διονέα ρίχνει έναν σπόρο αφού την ταΐσεις ένα βλαβερό έντομο.
 Restless Roots
 	Ανήσυχες ρίζες
 A creeping plant wanders far from where it began.

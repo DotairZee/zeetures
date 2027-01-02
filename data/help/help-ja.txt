@@ -250,6 +250,8 @@ If you know the original game, these are the main differences.
 	**卵はどこに置いてあってもかえります。**ふ化器の中だけでなく、乾いた地面でも水中でもかえります（ファイル > 環境設定 > ワールドで「卵が水中でも育ってかえる」をオフにしなければ）。
 **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
 	**金魚の産卵。**春になると、仲間のいる金魚が卵をいくつか産みます。卵は底に沈み、数分後に金魚がかえります。海の魚は、元のゲームと同じく毎年秋に繁殖します。
+**Crabs breed.** In spring and summer, two grown crabs close together in the water have one to three young, which start out tiny and are fully grown in an hour. A grown crab lives for two or three of the world's years and leaves an empty shell behind, but the last two never die of old age. No sea or pool ever holds more than a handful.
+	**カニは繁殖します。**春と夏、水の中で近くにいる大人のカニ2匹に、1〜3匹の子どもが生まれます。最初はとても小さく、1時間で大人になります。大人のカニは世界の2〜3年を生き、空の殻を残しますが、最後の2匹が老衰で死ぬことはありません。どの海や池でも、ほんの数匹より増えることはありません。
 **Colour genes show.** Creatures are tinted by the pigment genes they inherit. See [[Breeding and eggs]].
 	**色の遺伝子が見た目に出ます。**生き物は受け継いだ色素の遺伝子で色が付きます。[[Breeding and eggs]]をご覧ください。
 **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
@@ -1466,6 +1468,8 @@ Food is chemistry. Starch, fat, and protein become glucose, the glucose becomes 
 	**そのほかの食べ物：**ゲームで食べ物とされているすべてのものと、研究所の自販機から出るゼリーの粒です。そこまでたどり着いた子へのごちそうです。
 **Honey pots** hold nothing until they are filled: drop one just under a beehive and it holds twenty helpings of honey. An empty pot does not smell of food, and creatures leave it alone.
 	**ハチミツ壺**は、満たされるまで空っぽです。ハチの巣のすぐ下に置くと、ハチミツが20回分たまります。空の壺は食べ物のにおいがせず、生き物は見向きもしません。
+**Steamed crab.** Put a crab on the platform under the steam sauna and the sauna takes it in by itself. It comes back down a few moments later red, steaming, and ready to eat: a filling meal, rich in protein, and a warming one while it is hot. It goes stale after a quarter of an hour.
+	**蒸しガニ。**スチームサウナの下の台にカニを置くと、サウナがひとりでに中へ入れます。しばらくすると、赤くなって湯気を立て、食べごろになって下りてきます。たんぱく質たっぷりのおなかにたまる食事で、熱いうちは体も温まります。15分たつと古くなります。
 **Dispensers:** say "push" to a creature beside one, and tickle them when they do.
 	**自販機：**そばにいる生き物に「push」（押す）と言い、押したらくすぐってあげましょう。
 Creatures remember where they ate, follow the smell of food through doorways, eat ahead of a long time without, and find food less pleasant the fuller they are. A starving creature with no food about leaves for somewhere else, by lift or boat if they must.
@@ -2040,8 +2044,10 @@ Plants of the old world
 	**花とその種**も少し食べ物になります。生き物は、育ったラッパ花（甘い蜜）、とげのある花（とげが少し刺さります）、青緑のさやの植物をかじることができます。とげのある植物はそのあと枯れます。ラッパ花と青緑のさやの植物は代わりに種をまくので、食べられることで広がり、最後の種のあとで枯れます。風や虫もときどき種をつけさせます。この3つの植物の種とサボテンの種は、小さなおやつになります。ホコリタケの漂う胞子は食べ物ではありません。
 Harmful plants
 	有害な植物
-**The flytrap** snaps shut on a creature that pushes it: a sharp pain.
-	**ハエトリグサ**は、押した生き物をぱくっと挟み、鋭い痛みを与えます。
+**The flytrap** snaps shut on a creature that pushes it: a sharp pain. It also eats harmful bugs (gnats, ants, bees, and wasps) that come near its mouth, one every couple of minutes, so creatures living close by are bitten and stung less.
+	**ハエトリグサ**は、押した生き物をぱくっと挟み、鋭い痛みを与えます。口の近くに来た害虫（ブヨ、アリ、ハチ、スズメバチ）も数分に1匹食べるので、近くに住む生き物はかまれたり刺されたりしにくくなります。
+**Feeding a flytrap.** Pick up a harmful bug with the hand and let go of it over a flytrap. It snaps the bug up, and a few seconds later drops a seed. Now and then a bug it caught by itself gives a seed too. Put the seed on dry ground with some soil in it, well away from any other flytrap (600 pixels, more than half a screen's width, on the same level), and in about 25 minutes it grows into another. Too close to one, or with eight flytraps in the world already, the seed only lies there and withers. You can pick it up and try another place until it does.
+	**ハエトリグサにえさをやる。**害虫を手でつかみ、ハエトリグサの上で放します。ぱくっと食べて、数秒後に種を落とします。自分で捕まえた虫から種ができることもたまにあります。種は、少し土のある乾いた地面に、ほかのハエトリグサから十分離して置きます（同じ高さで600ピクセル、画面の幅の半分より少し多く）。約25分で新しいハエトリグサに育ちます。近すぎるときや、世界にもう8本あるときは、種はそのまましおれます。それまでは拾って別の場所を試せます。
 **Cacti** prick a creature that pushes them, with pain (and the Spinnomosa a touch of fever too), and throw out seeds. Their seeds are juicy: food, and something to drink. A new world starts with Spikeocausius cacti in the desert; the Spinnomosa grows only where its seed launcher's seeds take root. See [[Getting about, and new places]].
 	**サボテン**は押した生き物を刺して痛みを与え（スピンノモサは少し熱も出させます）、種を飛ばします。種はみずみずしく、食べ物にも飲み物にもなります。新しいワールドでは砂漠にSpikeocausiusサボテンがあります。スピンノモサは、その種の発射器の種が根づいた場所にだけ生えます。[[Getting about, and new places]]をご覧ください。
 **Death caps** feed on rich soil in the caves and gardens, and drop poisonous mushrooms.

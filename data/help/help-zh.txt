@@ -250,6 +250,8 @@ If you know the original game, these are the main differences.
 	**蛋在哪里就在哪里孵化**，不只在孵化器里，在陆地上或水里都行（除非你在文件 > 首选项 > 世界中取消勾选“蛋可在水中发育和孵化”）。
 **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
 	**金鱼会产卵。**春天，有同伴的金鱼会产下几颗卵，沉到水底，几分钟后孵成小金鱼。海鱼和原版游戏一样，每年秋天繁殖。
+**Crabs breed.** In spring and summer, two grown crabs close together in the water have one to three young, which start out tiny and are fully grown in an hour. A grown crab lives for two or three of the world's years and leaves an empty shell behind, but the last two never die of old age. No sea or pool ever holds more than a handful.
+	**螃蟹会繁殖。**春天和夏天，水中靠得很近的两只成年螃蟹会生下一到三只幼崽，起初很小，一小时就完全长大。成年螃蟹能活世界里的两三年，死后留下空壳，但最后两只永远不会老死。任何海域或池塘里都不会超过寥寥几只。
 **Colour genes show.** Creatures are tinted by the pigment genes they inherit. See [[Breeding and eggs]].
 	**颜色基因看得见。**生物会按遗传到的色素基因着色。见[[Breeding and eggs|繁殖与蛋]]。
 **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
@@ -1466,6 +1468,8 @@ Food is chemistry. Starch, fat, and protein become glucose, the glucose becomes 
 	**其他食物：**游戏本身称为食物的一切，以及实验室售货机掉出的凝胶滴，谁能到那里，谁就能享用。
 **Honey pots** hold nothing until they are filled: drop one just under a beehive and it holds twenty helpings of honey. An empty pot does not smell of food, and creatures leave it alone.
 	**蜂蜜罐**装满之前是空的：把一个罐子放在蜂巢正下方，它就能装二十份蜂蜜。空罐子没有食物气味，生物不会理它。
+**Steamed crab.** Put a crab on the platform under the steam sauna and the sauna takes it in by itself. It comes back down a few moments later red, steaming, and ready to eat: a filling meal, rich in protein, and a warming one while it is hot. It goes stale after a quarter of an hour.
+	**清蒸螃蟹。**把螃蟹放在蒸汽桑拿下面的平台上，桑拿会自己把它送进去。过一会儿它就下来了，通红、冒着热气，可以吃了：一顿富含蛋白质的饱餐，趁热吃还能暖身。一刻钟后就不新鲜了。
 **Dispensers:** say "push" to a creature beside one, and tickle them when they do.
 	**售货机：**对站在旁边的生物说“push”（推），它照做时给它挠痒。
 Creatures remember where they ate, follow the smell of food through doorways, eat ahead of a long time without, and find food less pleasant the fuller they are. A starving creature with no food about leaves for somewhere else, by lift or boat if they must.
@@ -2040,8 +2044,10 @@ Plants of the old world
 	**花和花籽**也能当一点食物。生物可以咬一口长成的喇叭花（甜花蜜）、带刺的开花植物（刺会轻轻扎一下）或青绿荚果植物。带刺植物之后会枯萎；喇叭花和青绿荚果植物则会撒出种子，啃食反而帮它们扩散，撒完最后的种子才枯萎。风和昆虫偶尔也会让它们结籽。这三种植物的种子和仙人掌的种子都能当小零食。马勃飘散的孢子不是食物。
 Harmful plants
 	有害植物
-**The flytrap** snaps shut on a creature that pushes it: a sharp pain.
-	**捕蝇草**会猛地合上，夹住推它的生物：一阵剧痛。
+**The flytrap** snaps shut on a creature that pushes it: a sharp pain. It also eats harmful bugs (gnats, ants, bees, and wasps) that come near its mouth, one every couple of minutes, so creatures living close by are bitten and stung less.
+	**捕蝇草**会猛地合上，夹住推它的生物：一阵剧痛。它还会吃掉靠近它嘴边的害虫（蚊蚋、蚂蚁、蜜蜂和黄蜂），每隔几分钟一只，所以住在附近的生物会少挨咬、少挨蜇。
+**Feeding a flytrap.** Pick up a harmful bug with the hand and let go of it over a flytrap. It snaps the bug up, and a few seconds later drops a seed. Now and then a bug it caught by itself gives a seed too. Put the seed on dry ground with some soil in it, well away from any other flytrap (600 pixels, more than half a screen's width, on the same level), and in about 25 minutes it grows into another. Too close to one, or with eight flytraps in the world already, the seed only lies there and withers. You can pick it up and try another place until it does.
+	**喂捕蝇草。**用手抓起一只害虫，在捕蝇草上方松开。它会一口咬住，几秒钟后掉下一颗种子。它自己抓到的虫子偶尔也会带来种子。把种子放在有些土壤的干地上，离别的捕蝇草远一些（同一高度上600像素，超过半个屏幕宽），大约25分钟就会长成新的一株。离别的太近，或者世界里已经有八株时，种子只会躺在那里枯萎。在那之前，你可以把它捡起来换个地方试试。
 **Cacti** prick a creature that pushes them, with pain (and the Spinnomosa a touch of fever too), and throw out seeds. Their seeds are juicy: food, and something to drink. A new world starts with Spikeocausius cacti in the desert; the Spinnomosa grows only where its seed launcher's seeds take root. See [[Getting about, and new places]].
 	**仙人掌**会扎推它的生物，让它疼痛（Spinnomosa还带一点发烧），并抛出种子。种子多汁：能吃，还能解渴。新世界开始时，沙漠里长着Spikeocausius仙人掌；Spinnomosa只长在它的种子发射器射出的种子生根的地方。见[[Getting about, and new places]]。
 **Death caps** feed on rich soil in the caves and gardens, and drop poisonous mushrooms.

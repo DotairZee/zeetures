@@ -1587,6 +1587,18 @@ Something Fishy
 	Napp i vannet
 Goldfish spawn.
 	Gullfisken gyter.
+Pincer Movement
+	Knipetangsmanøver
+Crabs have young.
+	Krabber får unger.
+Shellfish Behaviour
+	Skalldyroppførsel
+Steam a crab in the sauna.
+	Damp en krabbe i badstuen.
+Feed Me!
+	Gi meg mat!
+A flytrap drops a seed after you feed it a harmful bug.
+	En fluefelle slipper et frø etter at du har matet den med et skadelig insekt.
 Restless Roots
 	Rastløse røtter
 A creeping plant wanders far from where it began.

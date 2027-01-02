@@ -1587,6 +1587,18 @@ Something Fishy
 	수상한 냄새
 Goldfish spawn.
 	금붕어가 알을 낳아요.
+Pincer Movement
+	집게 작전
+Crabs have young.
+	게가 새끼를 낳아요.
+Shellfish Behaviour
+	갑각류다운 행동
+Steam a crab in the sauna.
+	사우나에서 게를 쪄요.
+Feed Me!
+	먹이를 줘!
+A flytrap drops a seed after you feed it a harmful bug.
+	해로운 벌레를 먹인 파리지옥이 씨앗을 떨어뜨려요.
 Restless Roots
 	떠도는 뿌리
 A creeping plant wanders far from where it began.

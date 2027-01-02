@@ -250,6 +250,8 @@ If you know the original game, these are the main differences.
 	**Trứng nở ở bất cứ đâu chúng nằm**, không chỉ trong lò ấp, trên cạn hay dưới nước (trừ khi bạn bỏ dấu “Trứng lớn và nở được dưới nước” trong Tệp > Tùy chọn > Thế giới).
 **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
 	**Cá vàng đẻ trứng.** Vào mùa xuân, cá vàng có bạn ở cùng sẽ đẻ vài quả trứng, trứng chìm xuống đáy và vài phút sau nở thành cá vàng. Cá biển sinh sản vào mỗi mùa thu, như trong game gốc.
+**Crabs breed.** In spring and summer, two grown crabs close together in the water have one to three young, which start out tiny and are fully grown in an hour. A grown crab lives for two or three of the world's years and leaves an empty shell behind, but the last two never die of old age. No sea or pool ever holds more than a handful.
+	**Cua sinh sản.** Vào mùa xuân và mùa hè, hai con cua trưởng thành ở gần nhau dưới nước có từ một đến ba con non, lúc đầu bé xíu và lớn hẳn sau một giờ. Một con cua trưởng thành sống hai hoặc ba năm của thế giới rồi để lại chiếc mai rỗng, nhưng hai con cuối cùng không bao giờ chết già. Không vùng biển hay ao nào có nhiều hơn một nhúm cua.
 **Colour genes show.** Creatures are tinted by the pigment genes they inherit. See [[Breeding and eggs]].
 	**Gen màu lộ ra ngoài.** Sinh vật được nhuộm màu theo gen sắc tố chúng được di truyền. Xem [[Breeding and eggs]].
 **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
@@ -1466,6 +1468,8 @@ Food is chemistry. Starch, fat, and protein become glucose, the glucose becomes 
 	**Đồ ăn khác:** mọi thứ chính game gọi là đồ ăn, và những giọt gel từ máy bán hàng trong phòng thí nghiệm, món quà vặt cho ai đến được đó.
 **Honey pots** hold nothing until they are filled: drop one just under a beehive and it holds twenty helpings of honey. An empty pot does not smell of food, and creatures leave it alone.
 	**Hũ mật ong** trống rỗng cho đến khi được đổ đầy: đặt một hũ ngay dưới tổ ong, nó sẽ chứa hai mươi phần mật. Hũ rỗng không có mùi đồ ăn, và sinh vật để yên.
+**Steamed crab.** Put a crab on the platform under the steam sauna and the sauna takes it in by itself. It comes back down a few moments later red, steaming, and ready to eat: a filling meal, rich in protein, and a warming one while it is hot. It goes stale after a quarter of an hour.
+	**Cua hấp.** Đặt một con cua lên bệ dưới phòng xông hơi và phòng xông hơi sẽ tự đưa nó vào. Lát sau nó xuống lại, đỏ au, bốc khói và sẵn sàng để ăn: một bữa no, giàu đạm, và làm ấm người khi còn nóng. Sau mười lăm phút thì nó cũ đi.
 **Dispensers:** say "push" to a creature beside one, and tickle them when they do.
 	**Máy bán hàng:** nói “push” (đẩy) với sinh vật đứng cạnh một máy, và cù nó khi nó làm theo.
 Creatures remember where they ate, follow the smell of food through doorways, eat ahead of a long time without, and find food less pleasant the fuller they are. A starving creature with no food about leaves for somewhere else, by lift or boat if they must.
@@ -2040,8 +2044,10 @@ Plants of the old world
 	**Hoa và hạt của chúng** cũng là chút đồ ăn. Sinh vật có thể cắn một miếng hoa loa kèn đã lớn (mật ngọt), cây hoa gai (gai chích hơi đau) hoặc cây quả đậu xanh mòng két. Sau đó cây hoa gai tàn; còn hoa loa kèn và cây quả đậu thì rắc hạt, nên bị gặm lại lan ra thêm, và chỉ tàn sau những hạt cuối cùng. Gió và côn trùng thỉnh thoảng cũng làm chúng kết hạt. Hạt của cả ba loài, và hạt xương rồng, là món ăn vặt. Bào tử bay của nấm trứng không phải đồ ăn.
 Harmful plants
 	Cây độc
-**The flytrap** snaps shut on a creature that pushes it: a sharp pain.
-	**Cây bắt ruồi** sập lại vào sinh vật nào đẩy nó: đau nhói.
+**The flytrap** snaps shut on a creature that pushes it: a sharp pain. It also eats harmful bugs (gnats, ants, bees, and wasps) that come near its mouth, one every couple of minutes, so creatures living close by are bitten and stung less.
+	**Cây bắt ruồi** sập lại vào sinh vật nào đẩy nó: đau nhói. Nó cũng ăn những con bọ có hại (muỗi mắt, kiến, ong và ong bắp cày) đến gần miệng, cứ vài phút một con, nên các sinh vật sống gần đó ít bị cắn và đốt hơn.
+**Feeding a flytrap.** Pick up a harmful bug with the hand and let go of it over a flytrap. It snaps the bug up, and a few seconds later drops a seed. Now and then a bug it caught by itself gives a seed too. Put the seed on dry ground with some soil in it, well away from any other flytrap (600 pixels, more than half a screen's width, on the same level), and in about 25 minutes it grows into another. Too close to one, or with eight flytraps in the world already, the seed only lies there and withers. You can pick it up and try another place until it does.
+	**Cho cây bắt ruồi ăn.** Dùng bàn tay nhặt một con bọ có hại rồi thả phía trên cây bắt ruồi. Nó đớp lấy con bọ, và vài giây sau thả ra một hạt giống. Thỉnh thoảng con bọ nó tự bắt cũng cho hạt. Đặt hạt lên chỗ đất khô có chút đất màu, cách xa mọi cây bắt ruồi khác (600 pixel, hơn nửa chiều ngang màn hình, ở cùng độ cao), và khoảng 25 phút sau nó lớn thành một cây nữa. Nếu quá gần cây khác, hoặc thế giới đã có tám cây, hạt chỉ nằm đó rồi héo. Trước lúc ấy bạn có thể nhặt nó lên và thử chỗ khác.
 **Cacti** prick a creature that pushes them, with pain (and the Spinnomosa a touch of fever too), and throw out seeds. Their seeds are juicy: food, and something to drink. A new world starts with Spikeocausius cacti in the desert; the Spinnomosa grows only where its seed launcher's seeds take root. See [[Getting about, and new places]].
 	**Xương rồng** đâm sinh vật nào đẩy nó, gây đau (riêng Spinnomosa còn gây sốt nhẹ), và bắn hạt ra. Hạt của chúng mọng nước: vừa là đồ ăn, vừa là chút nước uống. Thế giới mới bắt đầu có xương rồng Spikeocausius ở sa mạc; Spinnomosa chỉ mọc nơi hạt từ súng bắn hạt của nó bén rễ. Xem [[Getting about, and new places]].
 **Death caps** feed on rich soil in the caves and gardens, and drop poisonous mushrooms.

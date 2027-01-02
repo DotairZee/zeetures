@@ -250,6 +250,8 @@ If you know the original game, these are the main differences.
 	**ביצים בוקעות בכל מקום שבו הן מונחות**, לא רק במדגרה, ביבשה או במים (אלא אם מבטלים את הסימון ”ביצים גדלות ובוקעות במים” בקובץ > העדפות > עולם).
 **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
 	**דגי זהב משריצים.** באביב, דג זהב שיש לו חברה מטיל כמה ביצים, ששוקעות לקרקעית ובוקעות לדגי זהב כמה דקות אחר כך. דגי הים מתרבים בכל סתיו, כמו במשחק המקורי.
+**Crabs breed.** In spring and summer, two grown crabs close together in the water have one to three young, which start out tiny and are fully grown in an hour. A grown crab lives for two or three of the world's years and leaves an empty shell behind, but the last two never die of old age. No sea or pool ever holds more than a handful.
+	**הסרטנים מתרבים.** באביב ובקיץ, לשני סרטנים בוגרים הקרובים זה לזה במים נולדים אחד עד שלושה צאצאים, שמתחילים זעירים וגדלים לגמרי בתוך שעה. סרטן בוגר חי שנתיים או שלוש משנות העולם ומשאיר אחריו שריון ריק, אבל שני האחרונים לעולם אינם מתים מזקנה. בשום ים או בריכה אין אף פעם יותר מקומץ.
 **Colour genes show.** Creatures are tinted by the pigment genes they inherit. See [[Breeding and eggs]].
 	**גנים של צבע ניכרים.** היצורים מקבלים גוון לפי גני הפיגמנט שהם יורשים. ראו [[Breeding and eggs]].
 **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
@@ -1466,6 +1468,8 @@ Food is chemistry. Starch, fat, and protein become glucose, the glucose becomes 
 	**אוכל אחר:** כל מה שהמשחק עצמו קורא לו אוכל, וטיפות הג׳ל ממתקן החלוקה שבמעבדה, חטיף לכל מי שמגיע לשם.
 **Honey pots** hold nothing until they are filled: drop one just under a beehive and it holds twenty helpings of honey. An empty pot does not smell of food, and creatures leave it alone.
 	**צנצנות דבש** ריקות עד שממלאים אותן: מניחים אחת ממש מתחת לכוורת דבורים והיא תכיל עשרים מנות דבש. לצנצנת ריקה אין ריח של אוכל, ויצורים עוזבים אותה בשקט.
+**Steamed crab.** Put a crab on the platform under the steam sauna and the sauna takes it in by itself. It comes back down a few moments later red, steaming, and ready to eat: a filling meal, rich in protein, and a warming one while it is hot. It goes stale after a quarter of an hour.
+	**סרטן מאודה.** מניחים סרטן על המשטח שמתחת לסאונת הקיטור, והסאונה מכניסה אותו בעצמה. כעבור רגעים אחדים הוא יורד אדום, מהביל ומוכן לאכילה: ארוחה משביעה ועשירה בחלבון, וגם מחממת כל עוד היא חמה. אחרי רבע שעה הוא כבר לא טרי.
 **Dispensers:** say "push" to a creature beside one, and tickle them when they do.
 	**מתקני חלוקה:** אומרים ”push” (דחוף) ליצור שנמצא ליד אחד מהם, ומדגדגים אותו כשהוא עושה את זה.
 Creatures remember where they ate, follow the smell of food through doorways, eat ahead of a long time without, and find food less pleasant the fuller they are. A starving creature with no food about leaves for somewhere else, by lift or boat if they must.
@@ -2040,8 +2044,10 @@ Plants of the old world
 	**פרחים והזרעים שלהם** הם גם קצת אוכל. יצור יכול לנגוס בפרח חצוצרה בוגר (צוף מתוק), בצמח פורח קוצני (הקוצים שלו דוקרים קצת) או בצמח תרמילי טורקיז. הצמח הקוצני קמל אז; פרח החצוצרה וצמח תרמילי הטורקיז מפזרים במקום זאת את זרעיהם, כך שהליחוך מפיץ אותם, וקמלים רק אחרי הזרעים האחרונים. גם הרוח והחרקים גורמים להם לזרוע מדי פעם. הזרעים של שלושתם, וזרעי הקקטוס, הם נשנוש קטן. הנבגים המרחפים של פטריית האבקה אינם אוכל.
 Harmful plants
 	צמחים מזיקים
-**The flytrap** snaps shut on a creature that pushes it: a sharp pain.
-	**דיונאה** נסגרת בחטף על יצור שדוחף אותה: כאב חד.
+**The flytrap** snaps shut on a creature that pushes it: a sharp pain. It also eats harmful bugs (gnats, ants, bees, and wasps) that come near its mouth, one every couple of minutes, so creatures living close by are bitten and stung less.
+	**דיונאה** נסגרת בחטף על יצור שדוחף אותה: כאב חד. היא גם אוכלת חרקים מזיקים (יתושים, נמלים, דבורים וצרעות) שמתקרבים לפיה, אחד בכל שתי דקות בערך, כך שיצורים שגרים בקרבתה ננשכים ונעקצים פחות.
+**Feeding a flytrap.** Pick up a harmful bug with the hand and let go of it over a flytrap. It snaps the bug up, and a few seconds later drops a seed. Now and then a bug it caught by itself gives a seed too. Put the seed on dry ground with some soil in it, well away from any other flytrap (600 pixels, more than half a screen's width, on the same level), and in about 25 minutes it grows into another. Too close to one, or with eight flytraps in the world already, the seed only lies there and withers. You can pick it up and try another place until it does.
+	**האכלת דיונאה.** מרימים חרק מזיק ביד ומשחררים אותו מעל דיונאה. היא חוטפת אותו, וכעבור כמה שניות מפילה זרע. מדי פעם גם חרק שתפסה בעצמה נותן זרע. מניחים את הזרע על קרקע יבשה עם מעט אדמה, הרחק מכל דיונאה אחרת (600 פיקסלים, יותר מחצי רוחב מסך, באותו גובה), ובתוך כ-25 דקות הוא גדל לדיונאה נוספת. קרוב מדי לאחרת, או אם כבר יש שמונה דיונאות בעולם, הזרע רק מונח שם ונובל. עד אז אפשר להרים אותו ולנסות מקום אחר.
 **Cacti** prick a creature that pushes them, with pain (and the Spinnomosa a touch of fever too), and throw out seeds. Their seeds are juicy: food, and something to drink. A new world starts with Spikeocausius cacti in the desert; the Spinnomosa grows only where its seed launcher's seeds take root. See [[Getting about, and new places]].
 	**קקטוסים** דוקרים יצור שדוחף אותם, וגורמים כאב (והספינומוזה גם קצת חום גבוה), ומעיפים זרעים. הזרעים שלהם עסיסיים: אוכל, וגם משהו לשתות. עולם חדש מתחיל עם קקטוסי ספיקאוקאוזיוס (Spikeocausius) במדבר; הספינומוזה גדלה רק במקום שבו הזרעים של משגר הזרעים שלה משתרשים. ראו [[Getting about, and new places]].
 **Death caps** feed on rich soil in the caves and gardens, and drop poisonous mushrooms.

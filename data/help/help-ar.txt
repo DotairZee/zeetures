@@ -250,6 +250,8 @@ If you know the original game, these are the main differences.
 	**البيض يفقس حيث يوضع**، لا في الحاضنة وحدها، على اليابسة أو في الماء (إلا إذا ألغيت تحديد «البيض ينمو ويفقس في الماء» في ملف > التفضيلات > العالم).
 **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
 	**السمك الذهبي يتكاثر.** في الربيع تضع السمكة الذهبية التي لها صحبة بضع بيضات، تغوص إلى القاع وتفقس سمكا ذهبيا بعد دقائق قليلة. ويتكاثر سمك البحر كل خريف، كما في اللعبة الأصلية.
+**Crabs breed.** In spring and summer, two grown crabs close together in the water have one to three young, which start out tiny and are fully grown in an hour. A grown crab lives for two or three of the world's years and leaves an empty shell behind, but the last two never die of old age. No sea or pool ever holds more than a handful.
+	**السلطعونات تتكاثر.** في الربيع والصيف، ينجب سلطعونان بالغان متقاربان في الماء من واحد إلى ثلاثة صغار، تبدأ ضئيلة ويكتمل نموها خلال ساعة. يعيش السلطعون البالغ سنتين أو ثلاثا من سنوات العالم ويترك خلفه صدفة فارغة، لكن الأخيرين لا يموتان من الشيخوخة أبدا. ولا يضم أي بحر أو بركة أكثر من حفنة منها.
 **Colour genes show.** Creatures are tinted by the pigment genes they inherit. See [[Breeding and eggs]].
 	**جينات اللون تظهر.** تصطبغ المخلوقات بجينات الصبغة التي ترثها. انظر [[Breeding and eggs]].
 **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
@@ -1466,6 +1468,8 @@ Food is chemistry. Starch, fat, and protein become glucose, the glucose becomes 
 	**طعام آخر:** كل ما تسميه اللعبة نفسها طعاما، وقطرات الهلام من موزع المختبر، وهي حلوى لمن يصل إلى هناك.
 **Honey pots** hold nothing until they are filled: drop one just under a beehive and it holds twenty helpings of honey. An empty pot does not smell of food, and creatures leave it alone.
 	**جرار العسل** لا تحوي شيئا حتى تملأ: أفلت واحدة تحت خلية نحل مباشرة فتحوي عشرين حصة من العسل. الجرة الفارغة لا تفوح منها رائحة طعام، وتتركها المخلوقات.
+**Steamed crab.** Put a crab on the platform under the steam sauna and the sauna takes it in by itself. It comes back down a few moments later red, steaming, and ready to eat: a filling meal, rich in protein, and a warming one while it is hot. It goes stale after a quarter of an hour.
+	**سلطعون مطهو بالبخار.** ضع سلطعونا على المنصة تحت حمام البخار فيأخذه الحمام إلى الداخل من تلقاء نفسه. ينزل بعد لحظات أحمر يتصاعد منه البخار وجاهزا للأكل: وجبة مشبعة غنية بالبروتين، ومدفئة ما دامت ساخنة. ويفسد بعد ربع ساعة.
 **Dispensers:** say "push" to a creature beside one, and tickle them when they do.
 	**الموزعات:** قل «push» (ادفع) لمخلوق بجانب موزع، ودغدغه حين يفعل.
 Creatures remember where they ate, follow the smell of food through doorways, eat ahead of a long time without, and find food less pleasant the fuller they are. A starving creature with no food about leaves for somewhere else, by lift or boat if they must.
@@ -2040,8 +2044,10 @@ Plants of the old world
 	**الأزهار وبذورها** طعام قليل أيضا. يمكن للمخلوق أن يقضم من زهرة بوق ناضجة (رحيق حلو)، أو من نبتة مزهرة شائكة (أشواكها تخز قليلا)، أو من نبتة القرون الفيروزية. بعدها تذبل النبتة الشائكة وتزول؛ أما زهرة البوق ونبتة القرون الفيروزية فتنثران بذورهما بدلا من ذلك، فينشرهما الرعي، ولا تذبلان إلا بعد آخر بذورهما. وتدفعهما الرياح والحشرات إلى الإبذار من حين لآخر أيضا. وبذور الثلاثة، وبذور الصبار، وجبة صغيرة. أما أبواغ الفطر المنتفخ السابحة في الهواء فليست طعاما.
 Harmful plants
 	النباتات المؤذية
-**The flytrap** snaps shut on a creature that pushes it: a sharp pain.
-	**صائدة الذباب** تنطبق على المخلوق الذي يدفعها: ألم حاد.
+**The flytrap** snaps shut on a creature that pushes it: a sharp pain. It also eats harmful bugs (gnats, ants, bees, and wasps) that come near its mouth, one every couple of minutes, so creatures living close by are bitten and stung less.
+	**صائدة الذباب** تنطبق على المخلوق الذي يدفعها: ألم حاد. كما تأكل الحشرات المؤذية (البعوض والنمل والنحل والدبابير) التي تقترب من فمها، واحدة كل دقيقتين تقريبا، فتتعرض المخلوقات التي تعيش بالقرب منها لعض ولسع أقل.
+**Feeding a flytrap.** Pick up a harmful bug with the hand and let go of it over a flytrap. It snaps the bug up, and a few seconds later drops a seed. Now and then a bug it caught by itself gives a seed too. Put the seed on dry ground with some soil in it, well away from any other flytrap (600 pixels, more than half a screen's width, on the same level), and in about 25 minutes it grows into another. Too close to one, or with eight flytraps in the world already, the seed only lies there and withers. You can pick it up and try another place until it does.
+	**إطعام صائدة الذباب.** التقط حشرة مؤذية باليد واتركها فوق صائدة ذباب. تلتقمها، وبعد ثوان قليلة تسقط بذرة. وأحيانا تعطي حشرة اصطادتها بنفسها بذرة أيضا. ضع البذرة على أرض جافة فيها بعض التربة، بعيدا عن أي صائدة أخرى (600 بكسل، أي أكثر من نصف عرض الشاشة، على المستوى نفسه)، فتنمو خلال نحو 25 دقيقة لتصبح صائدة أخرى. أما إن كانت قريبة جدا من واحدة، أو كان في العالم ثماني صائدات، فتبقى البذرة ملقاة حتى تذبل. ويمكنك قبل ذلك التقاطها وتجربة مكان آخر.
 **Cacti** prick a creature that pushes them, with pain (and the Spinnomosa a touch of fever too), and throw out seeds. Their seeds are juicy: food, and something to drink. A new world starts with Spikeocausius cacti in the desert; the Spinnomosa grows only where its seed launcher's seeds take root. See [[Getting about, and new places]].
 	**الصبار** يخز المخلوق الذي يدفعه، فيؤلمه (ونوع Spinnomosa يصيبه بشيء من الحمى أيضا)، ويقذف بذورا. بذوره كثيرة العصارة: طعام، وشيء يشرب. يبدأ العالم الجديد بصبار Spikeocausius في الصحراء؛ أما Spinnomosa فلا ينمو إلا حيث تتجذر بذور قاذف بذوره. انظر [[Getting about, and new places]].
 **Death caps** feed on rich soil in the caves and gardens, and drop poisonous mushrooms.

@@ -250,6 +250,8 @@ If you know the original game, these are the main differences.
 	**알은 놓인 자리에서 부화해요.** 부화기뿐 아니라 마른 땅이나 물속에서도요(파일 > 환경 설정 > 월드에서 “알이 물속에서도 자라고 부화함”을 선택 해제하지 않았다면요).
 **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
 	**금붕어가 산란해요.** 봄에 곁에 친구가 있는 금붕어가 알을 몇 개 낳으면, 알은 바닥으로 가라앉고 몇 분 뒤 새끼 금붕어가 돼요. 바닷물고기는 원작처럼 매년 가을에 번식해요.
+**Crabs breed.** In spring and summer, two grown crabs close together in the water have one to three young, which start out tiny and are fully grown in an hour. A grown crab lives for two or three of the world's years and leaves an empty shell behind, but the last two never die of old age. No sea or pool ever holds more than a handful.
+	**게가 번식해요.** 봄과 여름에 물속에서 가까이 있는 다 자란 게 두 마리가 새끼를 한 마리에서 세 마리 낳아요. 처음엔 아주 작고, 한 시간이면 다 자라요. 다 자란 게는 세계의 시간으로 2~3년을 살고 빈 껍데기를 남기지만, 마지막 두 마리는 늙어 죽지 않아요. 어느 바다나 웅덩이에도 몇 마리보다 많아지지 않아요.
 **Colour genes show.** Creatures are tinted by the pigment genes they inherit. See [[Breeding and eggs]].
 	**색 유전자가 드러나요.** 생물은 물려받은 색소 유전자에 따라 물들어요. [[Breeding and eggs]]을 참고하세요.
 **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
@@ -1466,6 +1468,8 @@ Food is chemistry. Starch, fat, and protein become glucose, the glucose becomes 
 	**그 밖의 음식:** 게임이 음식이라고 부르는 모든 것, 그리고 연구실 자판기에서 나오는 젤 방울이에요. 젤 방울은 거기까지 간 생물을 위한 간식이에요.
 **Honey pots** hold nothing until they are filled: drop one just under a beehive and it holds twenty helpings of honey. An empty pot does not smell of food, and creatures leave it alone.
 	**꿀단지**는 채워지기 전에는 비어 있어요. 벌집 바로 아래에 놓으면 스무 번 먹을 꿀이 담겨요. 빈 단지는 음식 냄새가 나지 않아서 생물이 건드리지 않아요.
+**Steamed crab.** Put a crab on the platform under the steam sauna and the sauna takes it in by itself. It comes back down a few moments later red, steaming, and ready to eat: a filling meal, rich in protein, and a warming one while it is hot. It goes stale after a quarter of an hour.
+	**게찜.** 증기 사우나 아래 승강대에 게를 올려 두면 사우나가 알아서 안으로 데려가요. 잠시 뒤 빨갛게 익어 김을 내며 먹기 좋게 내려와요. 단백질이 풍부한 든든한 한 끼이고, 뜨거울 때는 몸도 데워 줘요. 15분이 지나면 신선하지 않게 돼요.
 **Dispensers:** say "push" to a creature beside one, and tickle them when they do.
 	**자판기:** 옆에 있는 생물에게 “push”(밀어)라고 말하고, 밀면 간지럽혀 주세요.
 Creatures remember where they ate, follow the smell of food through doorways, eat ahead of a long time without, and find food less pleasant the fuller they are. A starving creature with no food about leaves for somewhere else, by lift or boat if they must.
@@ -2040,8 +2044,10 @@ Plants of the old world
 	**꽃과 그 씨앗**도 작은 먹거리예요. 생물은 다 자란 나팔꽃(달콤한 꿀), 가시 꽃식물(가시가 살짝 찔러요), 청록 꼬투리 식물을 한 입 베어 물 수 있어요. 가시 꽃식물은 그러고 나면 시들어요. 나팔꽃과 청록 꼬투리 식물은 대신 씨앗을 흩뿌리므로 뜯어 먹으면 퍼지며, 마지막 씨앗을 뿌린 뒤에야 시들어요. 바람과 곤충 때문에도 가끔 씨앗이 맺혀요. 이 세 가지의 씨앗과 선인장 씨앗은 작은 간식이 돼요. 말불버섯의 떠다니는 홀씨는 음식이 아니에요.
 Harmful plants
 	해로운 식물
-**The flytrap** snaps shut on a creature that pushes it: a sharp pain.
-	**파리지옥**은 자신을 미는 생물을 덥석 물어요. 날카로운 통증이 와요.
+**The flytrap** snaps shut on a creature that pushes it: a sharp pain. It also eats harmful bugs (gnats, ants, bees, and wasps) that come near its mouth, one every couple of minutes, so creatures living close by are bitten and stung less.
+	**파리지옥**은 자신을 미는 생물을 덥석 물어요. 날카로운 통증이 와요. 입 가까이 오는 해로운 벌레(각다귀, 개미, 벌, 말벌)도 몇 분에 한 마리씩 잡아먹어서, 근처에 사는 생물이 덜 물리고 덜 쏘여요.
+**Feeding a flytrap.** Pick up a harmful bug with the hand and let go of it over a flytrap. It snaps the bug up, and a few seconds later drops a seed. Now and then a bug it caught by itself gives a seed too. Put the seed on dry ground with some soil in it, well away from any other flytrap (600 pixels, more than half a screen's width, on the same level), and in about 25 minutes it grows into another. Too close to one, or with eight flytraps in the world already, the seed only lies there and withers. You can pick it up and try another place until it does.
+	**파리지옥에게 먹이 주기.** 해로운 벌레를 손으로 집어 파리지옥 위에서 놓으세요. 덥석 잡아먹고 몇 초 뒤에 씨앗을 떨어뜨려요. 가끔은 스스로 잡은 벌레에서도 씨앗이 나와요. 씨앗을 흙이 조금 있는 마른 땅에, 다른 파리지옥과 충분히 떨어뜨려 놓으면(같은 높이에서 600픽셀, 화면 너비의 절반 이상) 25분쯤 뒤에 새 파리지옥으로 자라요. 다른 것과 너무 가깝거나 세계에 이미 여덟 그루가 있으면 씨앗은 그대로 놓여 있다 시들어요. 그 전까지는 집어서 다른 곳에 놓아 볼 수 있어요.
 **Cacti** prick a creature that pushes them, with pain (and the Spinnomosa a touch of fever too), and throw out seeds. Their seeds are juicy: food, and something to drink. A new world starts with Spikeocausius cacti in the desert; the Spinnomosa grows only where its seed launcher's seeds take root. See [[Getting about, and new places]].
 	**선인장**은 자신을 미는 생물을 찔러 아프게 하고(스피노모사는 열도 살짝 나게 해요), 씨앗을 뿜어내요. 씨앗은 즙이 많아서 음식이자 마실 거리예요. 새 월드는 사막의 스파이키오카우시우스 선인장과 함께 시작해요. 스피노모사는 씨앗 발사기의 씨앗이 뿌리를 내린 곳에서만 자라요. [[Getting about, and new places]]를 참고하세요.
 **Death caps** feed on rich soil in the caves and gardens, and drop poisonous mushrooms.

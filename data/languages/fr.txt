@@ -1587,6 +1587,18 @@ Something Fishy
 	Histoire de poisson
 Goldfish spawn.
 	Des poissons rouges frayent.
+Pincer Movement
+	Prise en tenaille
+Crabs have young.
+	Des crabes ont des petits.
+Shellfish Behaviour
+	Un comportement de crustacé
+Steam a crab in the sauna.
+	Cuis un crabe à la vapeur dans le sauna.
+Feed Me!
+	Nourris-moi !
+A flytrap drops a seed after you feed it a harmful bug.
+	Un attrape-mouche lâche une graine après que tu l'as nourri d'un insecte nuisible.
 Restless Roots
 	Racines voyageuses
 A creeping plant wanders far from where it began.

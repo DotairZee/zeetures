@@ -1587,6 +1587,18 @@ Something Fishy
 	มี​อะไร​แปลกๆ ใน​น้ำ
 Goldfish spawn.
 	ปลาทอง​วาง​ไข่
+Pincer Movement
+	กลยุทธ์​ก้ามปู
+Crabs have young.
+	ปู​มี​ลูก
+Shellfish Behaviour
+	นิสัย​เปลือก​แข็ง
+Steam a crab in the sauna.
+	นึ่ง​ปู​ใน​ซาว​น่า
+Feed Me!
+	ป้อน​ฉัน​ที!
+A flytrap drops a seed after you feed it a harmful bug.
+	ต้น​กาบ​หอย​แครง​ทำ​เมล็ด​หล่น​หลัง​จาก​คุณ​ป้อน​แมลง​ร้าย​ให้​มัน
 Restless Roots
 	ราก​อยู่​ไม่​สุข
 A creeping plant wanders far from where it began.

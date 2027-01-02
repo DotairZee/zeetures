@@ -1587,6 +1587,18 @@ Something Fishy
 	有鱼腥味
 Goldfish spawn.
 	金鱼产卵了。
+Pincer Movement
+	钳形攻势
+Crabs have young.
+	螃蟹有了幼崽。
+Shellfish Behaviour
+	横行霸道
+Steam a crab in the sauna.
+	在桑拿里蒸一只螃蟹。
+Feed Me!
+	喂我！
+A flytrap drops a seed after you feed it a harmful bug.
+	你喂了一只害虫之后，捕蝇草掉下一颗种子。
 Restless Roots
 	不安分的根
 A creeping plant wanders far from where it began.
