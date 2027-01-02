@@ -182,6 +182,9 @@ const std::vector<Def>& table() {
 		{"bad_apple", ECOLOGY, "Bad Apple", "A creature eats rotten fruit.", "", false, NO, 1, 1},
 		{"struck_lucky", ECOLOGY, "Struck Lucky", "Lightning strikes a plant and it fruits.", "", false, SL, 1, 3},
 		{"something_fishy", ECOLOGY, "Something Fishy", "Goldfish spawn.", "", false, NO, 1, 2},
+		{"pincer_movement", ECOLOGY, "Pincer Movement", "Crabs have young.", "", false, NO, 1, 2},
+		{"shellfish_behaviour", ECOLOGY, "Shellfish Behaviour", "Steam a crab in the sauna.", "", false, NO, 1, 2},
+		{"feed_me", ECOLOGY, "Feed Me!", "A flytrap drops a seed after you feed it a harmful bug.", "", false, NO, 1, 2},
 		{"restless_roots", ECOLOGY, "Restless Roots", "A creeping plant wanders far from where it began.", "", false, NO, 1, 3},
 		{"soil_scientist", ECOLOGY, "Soil Scientist", "Analyse something with the Ecology Kit.", "", false, NO, 1, 1},
 		// kits and science

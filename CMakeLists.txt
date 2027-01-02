@@ -344,6 +344,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/madeart/MadeArt.cpp
 	src/openc2e/madeart/pillarfoot.cpp
 	src/openc2e/madeart/shooter_labels.cpp
+	src/openc2e/madeart/critters.cpp
 	src/openc2e/madeart/potion_lift.cpp
 	src/openc2e/madeart/sauna.cpp
 	src/openc2e/madeart/head_box.cpp
@@ -655,6 +656,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/CreatureFacingTest.cpp
 	src/openc2e/tests/FlightPicturesTest.cpp
 	src/openc2e/tests/GrendelFacesTest.cpp
+	src/openc2e/tests/CritterArtTest.cpp
 	src/openc2e/tests/HandHoldingTest.cpp
 	src/openc2e/tests/PictureEffectsTest.cpp
 	src/openc2e/tests/HandSwingTest.cpp

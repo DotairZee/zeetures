@@ -64,6 +64,8 @@
 2 15 1 Spinnomosa
 2 21 2 Spinnomosa seed
 2 15 2 Venus flytrap
+2 15 210 Young Venus flytrap
+2 21 260 Venus flytrap seed
 2 15 3 Fever cactus
 2 15 4 Spikeocausius
 2 21 6 Spikeocausius seed
@@ -99,6 +101,10 @@
 2 9 253 Sea-willow seed shooter
 2 24 210 Wildflowers
 2 25 210 Barrel cactus
+2 19 2 Crab
+2 19 210 Young crab
+2 11 220 Empty crab shell
+2 6 220 Steamed crab
 2 6 210 Mushroom
 2 6 211 Toxic mushroom
 2 3 236 Treat dispenser

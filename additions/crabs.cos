@@ -1,0 +1,196 @@
+* Crabs breed (openc2e Creatures 2 project, our own script; late's
+* suggestion, 2027-01: "do the crabs breed? [...] if not, please add
+* breedable crabs?"). Run by openc2e after the world loads (Additions
+* folder); safe to repeat.
+*
+* The game's crabs (2 19 2) only walk up and down, and nip whoever pushes
+* them: their two scripts never make another. Now they breed, and grow old.
+*
+* A grown crab in the water with another grown crab within 150 px across and
+* 100 down has a brood with it: 1 to 3 young (2 19 210, sprites zcr1 and
+* zcr2: the crab's own pictures, smaller, made on the player's machine,
+* madeart/critters.cpp). In spring and again in summer, once each: both
+* parents are marked (OV70, the season + 1). No brood while 16 crabs of any
+* age are in the world, or 5 within 400 px of them, so that no sea or pond
+* fills up.
+*
+* The young are OV70 1 (about half the size), then 2, and then a grown crab,
+* each after 30 minutes (OV71 counts their steps, 2 s each). They walk as
+* their parents do, in smaller steps, and their nip is smaller too.
+*
+* A grown crab lives 16 to 24 hours of play (two to three of the world's
+* years: OV73, in looks of 30 s, chosen when it is first seen; OV71 its age),
+* but while there are only two grown crabs, neither dies of old age, so they
+* never die out of a world that has them. An old crab leaves its empty shell
+* (2 11 220), which lies about five minutes and feeds the water or soil.
+*
+* OV72 1: in the sauna (sauna.cos); it is left alone. A watcher (2 1 180,
+* invisible) looks every 30 seconds.
+enum 2 1 180 kill targ next
+inst new: simp blnk 1 0 0 0 setv cls2 2 1 180 setv attr 16 mvto 100 100 tick 300 slow
+
+scrp 2 1 180 9
+  inst
+  setv var8 sean
+  addv var8 1
+  enum 2 19 2
+    setv var5 targ
+* growing old
+    doif ov73 eq 0
+      rndv ov73 1920 2880
+    endi
+    addv ov71 1
+    setv var7 totl 2 19 2
+    doif ov71 ge ov73 and var7 gt 2 and ov72 eq 0 and tcar eq 0
+      setv var0 posl
+      setv var1 post
+      new: simp zcrr 9 0 1000 0
+      setv cls2 2 11 220
+      setv attr 195
+      bhvr 0 0
+      setv accg 10
+      setv rest 40
+      setv size 20
+      pose 6
+      mvto var0 var1
+      setv grav 1
+      tick 3000
+      kill var5
+    else
+* a brood
+      setv var7 totl 2 19 2
+      addv var7 totl 2 19 210
+      doif var8 le 2 and ov70 ne var8 and ov72 eq 0 and tcar eq 0 and rtyp eq 2 and var7 lt 16
+        setv var0 posx
+        setv var1 posy
+        setv var2 0
+        setv var6 0
+        enum 2 19 2
+          doif targ ne var5 and rtyp eq 2
+            setv var3 posx subv var3 var0 doif var3 lt 0 negv var3 endi
+            setv var4 posy subv var4 var1 doif var4 lt 0 negv var4 endi
+            doif var4 lt 100 and var3 lt 400
+              addv var6 1
+              doif var3 lt 150 and ov70 ne var8 and ov72 eq 0 and tcar eq 0
+                setv var2 targ
+              endi
+            endi
+          endi
+        next
+        enum 2 19 210
+          setv var3 posx subv var3 var0 doif var3 lt 0 negv var3 endi
+          doif var3 lt 400 and rtyp eq 2
+            addv var6 1
+          endi
+        next
+        targ var5
+        rndv var3 0 3
+        doif var2 ne 0 and var6 lt 4 and var3 eq 0
+          setv ov70 var8
+          targ var2
+          setv ov70 var8
+          achv [pincer_movement]
+          targ var5
+          setv var0 posx
+          subv var0 11
+          setv var1 posb
+          subv var1 14
+          rndv var9 1 3
+          reps var9
+            new: simp zcr1 16 0 1000 0
+            setv cls2 2 19 210
+            setv attr 199
+            bhvr 0 1
+            setv accg 10
+            setv rest 40
+            setv size 20
+            rndv var4 -8 8
+            addv var4 var0
+            mvto var4 var1
+            setv ov70 1
+            rndv ov00 0 1
+            doif ov00 eq 0
+              setv ov00 -1
+            endi
+            rndv ov71 0 60
+            setv grav 1
+            tick 20
+          repe
+        endi
+      endi
+      targ var5
+    endi
+  next
+endm
+
+* a young crab: a few short steps every 2 s, and growing
+scrp 2 19 210 9
+  doif ov72 ne 0
+    stop
+  endi
+  addv ov71 1
+  doif ov71 ge 900 and tcar eq 0
+    inst
+    setv var0 posx
+    setv var1 posb
+    setv var2 ov00
+    setv var3 ov70
+    setv var4 ownr
+    doif var3 eq 1
+      new: simp zcr2 16 0 1000 0
+      setv cls2 2 19 210
+      setv ov70 2
+    else
+      new: simp crab 16 0 1000 0
+      setv cls2 2 19 2
+    endi
+    setv attr 199
+    bhvr 0 1
+    setv accg 10
+    setv rest 40
+    setv size 20
+    setv ov00 var2
+    setv var5 wdth
+    divv var5 2
+    subv var0 var5
+    subv var1 hght
+    mvto var0 var1
+    setv grav 1
+    tick 20
+    kill var4
+    stop
+  endi
+  setv thrt 20
+  doif ov00 lt 0
+    base 0
+    setv var0 -5
+  else
+    base 8
+    setv var0 5
+  endi
+  anim [01234567]
+  setv velx var0
+  setv vely -8
+endm
+* (turned by a wall)
+scrp 2 19 210 6
+  doif wall eq 0 or wall eq 1
+    negv ov00
+  endi
+endm
+* (pushed, or clicked: it turns, and nips)
+scrp 2 19 210 1
+  setv thrt 60
+  negv ov00
+  stim writ from 0 255 0 0 18 25 10 10 0 0 0 0
+  setv actv 0
+endm
+
+* an old crab's shell
+scrp 2 11 220 9
+  doif tcar ne 0
+    stop
+  endi
+  addv ontr 3
+  kill ownr
+endm

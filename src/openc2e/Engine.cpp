@@ -3438,12 +3438,12 @@ static void runDirector() {
 				for (auto& [mon, m] : world.history->all())
 					if (m.owner && !m.died && !m.name.empty() && m.name == who)
 						a = m.owner;
-			Agent* best = nullptr;
+			std::shared_ptr<Agent> best; // (held: its script may end with it gone)
 			float least = 1e9f;
 			for (auto& o : world.agents)
 				if (a && o && o.get() != a.get() && !o->isDying() && (!f || o->family == f) && (!g || o->genus == g) && (!sp || o->species == sp))
 					if (float d = std::hypot(o->x - a->x, o->y - a->y); d < least)
-						least = d, best = o.get();
+						least = d, best = o;
 			if (best && best->fireScript(script, a.get(), caosValue(), caosValue()))
 				fmt::print("* Director {}: {} {} {} {} {} at {:.0f},{:.0f}\n", cmd, who, script == 1 ? "pushes" : "eats from", (int)best->family, (int)best->genus, best->species, best->x, best->y);
 			else

@@ -150,6 +150,7 @@ If you know the original game, these are the main differences.
 - **Germs.** The diseases the original manual described, and the game never had, are here.
 - **Eggs hatch wherever they lie**, not only in the incubator, on dry land or in water (unless you untick "Eggs grow and hatch in water" in File > Preferences > World).
 - **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
+- **Crabs breed.** In spring and summer, two grown crabs close together in the water have one to three young, which start out tiny and are fully grown in an hour. A grown crab lives for two or three of the world's years and leaves an empty shell behind, but the last two never die of old age. No sea or pool ever holds more than a handful.
 - **Colour genes show.** Creatures are tinted by the pigment genes they inherit. See [[Breeding and eggs]].
 - **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
 - **Each kind's own voice.** Ettins speak a tongue of their own, and grendels and ettins have their own cries where they once borrowed the norns'. See [[Talking to creatures]].
@@ -1010,6 +1011,7 @@ Food is chemistry. Starch, fat, and protein become glucose, the glucose becomes 
 - **Volcanic fruit,** from the ember-red bushes by the volcano, is food and also a cure. See [[Radiation and heavy metals]].
 - **Other food:** everything the game itself calls food, and the gel drops from the lab's dispenser, a treat for anyone who gets there.
 - **Honey pots** hold nothing until they are filled: drop one just under a beehive and it holds twenty helpings of honey. An empty pot does not smell of food, and creatures leave it alone.
+- **Steamed crab.** Put a crab on the platform under the steam sauna and the sauna takes it in by itself. It comes back down a few moments later red, steaming, and ready to eat: a filling meal, rich in protein, and a warming one while it is hot. It goes stale after a quarter of an hour.
 - **Dispensers:** say "push" to a creature beside one, and tickle them when they do.
 
 Creatures remember where they ate, follow the smell of food through doorways, eat ahead of a long time without, and find food less pleasant the fuller they are. A starving creature with no food about leaves for somewhere else, by lift or boat if they must.
@@ -1431,7 +1433,8 @@ Two seed shooters, like the cactus seed launchers, grow more of them: one in the
 
 ### Harmful plants
 
-- **The flytrap** snaps shut on a creature that pushes it: a sharp pain.
+- **The flytrap** snaps shut on a creature that pushes it: a sharp pain. It also eats harmful bugs (gnats, ants, bees, and wasps) that come near its mouth, one every couple of minutes, so creatures living close by are bitten and stung less.
+- **Feeding a flytrap.** Pick up a harmful bug with the hand and let go of it over a flytrap. It snaps the bug up, and a few seconds later drops a seed. Now and then a bug it caught by itself gives a seed too. Put the seed on dry ground with some soil in it, well away from any other flytrap (600 pixels, more than half a screen's width, on the same level), and in about 25 minutes it grows into another. Too close to one, or with eight flytraps in the world already, the seed only lies there and withers. You can pick it up and try another place until it does.
 - **Cacti** prick a creature that pushes them, with pain (and the Spinnomosa a touch of fever too), and throw out seeds. Their seeds are juicy: food, and something to drink. A new world starts with Spikeocausius cacti in the desert; the Spinnomosa grows only where its seed launcher's seeds take root. See [[Getting about, and new places]].
 - **Death caps** feed on rich soil in the caves and gardens, and drop poisonous mushrooms.
 - **Puffballs** burst into drifting spores that grow new puffballs where they land. They do no harm.

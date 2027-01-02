@@ -1,0 +1,352 @@
+* Flytraps catch bugs, and seed (openc2e Creatures 2 project, our own script;
+* late's suggestion, 2027-01: "a utility for the venus flytrap where you can
+* feed it a badbug to get a seed, which you can use to grow another flytrap
+* elsewhere, to help keep badbugs away from norns"). Run by openc2e after the
+* world loads (Additions folder); safe to repeat.
+*
+* The game's flytrap (2 15 2) only sways, and snaps at whoever pushes it. Now
+* every flytrap also:
+* - catches a harmful bug (2 17: gnats, ants, bees, wasps, and the packs')
+*   that comes within 80 px of its mouth, then digests for 2 minutes before
+*   it looks for another. It leaves alone an ants' queen (2 17 3) and a
+*   swarm of bees looking for a home (2 17 5 and 6), which found the nests
+*   the other bugs come from;
+* - eats at once, digesting or not, a harmful bug the hand lets go of over
+*   it. The game's gnats (2 17 4) could not be picked up; now they can be;
+* - 10 seconds after a meal given by hand, and after one in six of those it
+*   caught itself, drops a seed, unless 6 seeds already lie in the world.
+*
+* The seed (2 21 260, sprite zvsd) sprouts a minute after it is put down, on
+* dry ground with some soil (INTR 10 or more, as our other plants), if no
+* other flytrap, grown or growing, is within 600 px of it on about the same
+* level (250 px up or down), and fewer than 8 are in the world. Otherwise it
+* lies there, withers after 3 minutes, and is gone after 5. Put down again
+* (by a creature or the hand), it tries again where it lands. So flytraps
+* never spread without limit. Eaten, it is a small snack as other seeds are.
+*
+* A young flytrap (2 15 210, sprites zvf1-zvf3: the game's own, smaller,
+* rooted in a mound of earth) grows in three sizes, OV70 1 to 3, about 8
+* minutes each (OV71 counts its swayings, 2 s each), into a flytrap as the game's own
+* (2 15 2, sprite zvf4). It cannot catch anything yet; its nip is a small one.
+*
+* A flytrap's OV70 1 while it is snapping up a bug, OV71 looks left of its
+* digesting, OV72 looks left until it drops a seed, OV73 the bug, OV74 1 if
+* from the hand, OV75 the side it snaps to (0 left, 1 in front). A bug's OV70
+* counts down from 4 once the hand lets go of it, and OV71 is 1 when caught.
+* The watcher (2 1 182, invisible) looks twice a second. The pictures:
+* madeart/critters.cpp.
+enum 2 1 182 kill targ next
+* (a flytrap saved in the middle of a snap)
+enum 2 17 0
+  doif ov71 eq 1
+    kill targ
+  endi
+next
+enum 2 15 2
+  setv ov70 0
+next
+inst new: simp blnk 1 0 0 0 setv cls2 2 1 182 setv attr 16 mvto 100 100 tick 5 slow
+
+scrp 2 1 182 9
+  inst
+  enum 2 17 0
+    setv var5 targ
+    setv var0 0
+    doif spcs eq 4 and attr eq 68
+      setv attr 70
+    endi
+    doif tcar eq pntr
+      setv ov70 4
+    else
+      doif tcar eq 0 and ov71 eq 0
+        setv var0 1
+        setv var1 posx
+        setv var2 posy
+        setv var3 ov70
+        setv var4 spcs
+        doif ov70 gt 0
+          subv ov70 1
+        endi
+      endi
+    endi
+* (queens and swarms)
+    doif var3 eq 0
+      doif var4 eq 3 or var4 eq 5 or var4 eq 6
+        setv var0 0
+      endi
+    endi
+    doif var0 eq 1
+      setv var9 0
+      enum 2 15 2
+        doif ov70 eq 0 and var9 eq 0
+* from its mouth, or from the middle of it for the hand's
+          setv var6 posl addv var6 46 subv var6 var1
+          setv var7 post addv var7 52 subv var7 var2
+          doif var6 lt 0 negv var6 endi
+          doif var7 lt 0 negv var7 endi
+          setv var8 80
+          doif var3 gt 0
+            setv var8 90
+          endi
+          doif var6 lt var8 and var7 lt 80
+            doif var3 gt 0 or ov71 le 0
+              setv var9 1
+              setv ov70 1
+              setv ov73 var5
+              setv ov74 0
+              doif var3 gt 0
+                setv ov74 1
+              endi
+              setv ov75 0
+              setv var6 posl addv var6 52
+              doif var1 gt var6
+                setv ov75 1
+              endi
+              mesg writ targ 200
+            endi
+          endi
+        endi
+      next
+      doif var9 eq 1
+        targ var5
+        setv ov71 1
+        tick 0
+        setv velx 0
+        setv vely 0
+        setv grav 0
+        setv attr 0
+      endi
+    endi
+    targ var5
+  next
+  enum 2 15 2
+    doif ov71 gt 0
+      subv ov71 1
+    endi
+    doif ov72 gt 0 and ov70 eq 0
+      subv ov72 1
+      doif ov72 eq 0
+        setv var7 totl 2 21 260
+        doif var7 lt 6
+          setv var6 ov74
+          setv var0 posl
+          addv var0 62
+          setv var1 post
+          addv var1 66
+          setv var5 targ
+          new: simp zvsd 2 0 1100 0
+          setv cls2 2 21 260
+          setv attr 195
+          bhvr 0 67
+          setv accg 3
+          setv rest 10
+          setv size 10
+          pose 0
+          mvto var0 var1
+          rndv velx -6 -2
+          setv vely -6
+          setv grav 1
+          tick 20
+          doif var6 eq 1
+            achv [feed_me]
+          endi
+          targ var5
+        endi
+      endi
+    endi
+  next
+endm
+
+* ---- snapping up the bug OV73 on the side OV75: the head turns that way as
+* the bug is drawn in, rears back, and snaps shut on it
+scrp 2 15 2 200
+  lock
+  setv thrt 200
+  tick 0
+  setv var5 ov73
+  setv var0 posl
+  setv var1 post
+  base 0
+  doif ov75 eq 0
+    setv var2 8
+    addv var0 18
+    addv var1 58
+  else
+    setv var2 23
+    addv var0 62
+    addv var1 64
+  endi
+  reps 15
+    inst
+    targ ownr
+    setv var3 pose
+    doif var3 lt var2 addv var3 1 endi
+    doif var3 gt var2 subv var3 1 endi
+    pose var3
+    doif var5 ne 0
+      targ var5
+      setv var3 var0 subv var3 posx divv var3 3
+      setv var4 var1 subv var4 posy divv var4 3
+      mvby var3 var4
+    endi
+    slow
+    wait 1
+  repe
+  targ ownr
+  doif ov75 eq 0
+    base 29
+  else
+    base 38
+  endi
+  anim [01234] over
+  anim [56] over
+  snde snap
+  doif var5 ne 0
+    kill var5
+  endi
+  anim [78] over
+  base 0
+  pose var2
+* digested for 2 minutes; and a seed to come?
+  setv ov71 240
+  doif ov74 eq 1
+    setv ov72 20
+  else
+    rndv var3 0 5
+    doif var3 eq 0
+      setv ov72 20
+    endi
+  endi
+  setv ov70 0
+  rndv var3 10 50
+  tick var3
+  unlk
+endm
+
+* ---- the seed: OV00 0 in the air or not yet tried, 1 taken root, 2 lying,
+* 3 withered
+scrp 2 21 260 9
+  inst
+  doif tcar ne 0 or grav ne 0
+    stop
+  endi
+  doif ov00 eq 3
+    addv ontr 5
+    kill ownr
+    stop
+  endi
+  doif ov00 eq 2
+    setv ov00 3
+    pose 1
+    tick 1200
+    stop
+  endi
+* is the ground its kind's, and are the other flytraps far enough away?
+* (across the world's wrap, the short way round)
+  setv var0 1
+  doif rtyp eq 2 or intr lt 10
+    setv var0 0
+  endi
+  setv var1 posx
+  setv var2 posb
+  setv var7 totl 2 15 2
+  addv var7 totl 2 15 210
+  doif var7 ge 8
+    setv var0 0
+  endi
+  enum 2 15 0
+    doif spcs eq 2 or spcs eq 210
+      setv var3 posx subv var3 var1
+      doif var3 lt 0 negv var3 endi
+      doif var3 gt 4176
+        setv var4 8352 subv var4 var3 setv var3 var4
+      endi
+      setv var4 posb subv var4 var2
+      doif var4 lt 0 negv var4 endi
+      doif var3 lt 600 and var4 lt 250
+        setv var0 0
+      endi
+    endi
+  next
+  targ ownr
+  doif var0 eq 0
+    setv ov00 2
+    tick 1800
+    stop
+  endi
+  doif ov00 eq 0
+    setv ov00 1
+    tick 600
+    stop
+  endi
+  setv var4 ownr
+  new: simp zvf1 28 0 1000 0
+  setv cls2 2 15 210
+  setv attr 196
+  bhvr 0 1
+  setv ov70 1
+  setv var3 wdth mulv var3 95 divv var3 132
+  subv var1 var3
+  subv var2 hght
+  mvto var1 var2
+  tick 20
+  kill var4
+endm
+scrp 2 21 260 5
+  setv ov00 0
+  pose 0
+  tick 20
+endm
+scrp 2 21 260 12
+  snde chwp
+  stim writ from 0 255 0 0 73 40 74 30 79 10 37 30
+  kill ownr
+endm
+
+* ---- a young flytrap: swaying as the grown one does, and growing
+scrp 2 15 210 9
+  inst
+  setv thrt 30
+  doif pose lt 27
+    setv var0 pose
+    addv var0 1
+    pose var0
+  else
+    pose 0
+  endi
+  addv ov71 1
+  doif ov71 ge 240
+    setv var0 wdth mulv var0 95 divv var0 132 addv var0 posl
+    setv var1 posb
+    setv var2 ov70
+    setv var4 ownr
+    doif var2 eq 1
+      new: simp zvf2 28 0 1000 0
+    endi
+    doif var2 eq 2
+      new: simp zvf3 28 0 1000 0
+    endi
+    doif var2 ge 3
+      new: simp zvf4 47 0 1000 0
+      setv cls2 2 15 2
+    else
+      setv cls2 2 15 210
+      setv ov70 var2
+      addv ov70 1
+    endi
+    setv attr 196
+    bhvr 0 1
+    setv var3 wdth mulv var3 95 divv var3 132
+    subv var0 var3
+    subv var1 hght
+    mvto var0 var1
+    tick 20
+    kill var4
+  endi
+endm
+scrp 2 15 210 1
+  setv thrt 100
+  snde snap
+  stim writ from 0 255 0 0 18 30 0 0 0 0 0 0
+  setv actv 0
+endm
