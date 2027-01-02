@@ -5632,18 +5632,18 @@ Live preview
 	معاينة حية
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	«تجربة في اللعبة» تضع واحدا منها في يدك لتجربه، مؤقتا فقط. و«تثبيت في اللعبة» يضيف السلالة إلى مجلد بياناتك دائما، للجنسين ولكل الأعمار. كلاهما يحتاج الأجزاء الـ 14 كلها: مرسومة، ولكل منها منظر جانبي ومفاصله على الأقل، أو مأخوذة من إحدى سلالات اللعبة.
-No body or head to show.
-	لا جسم ولا رأس لعرضه.
-Yours (with the reference's parts where none are chosen)
-	سلالتك (بأجزاء المرجع حيث لم يختر شيء)
-The reference breed until you draw a part
-	السلالة المرجعية إلى أن ترسم جزءا
 Stand
 	وقوف
 Walk
 	مشي
 Turn
 	دوران
+No body or head to show.
+	لا جسم ولا رأس لعرضه.
+Yours (with the reference's parts where none are chosen)
+	سلالتك (بأجزاء المرجع حيث لم يختر شيء)
+The reference breed until you draw a part
+	السلالة المرجعية إلى أن ترسم جزءا
 Expression
 	تعبير الوجه
 Blink
@@ -11098,6 +11098,12 @@ Nothing yet: no crash file or log has been written.
 	لا شيء بعد: لم يكتب أي ملف انهيار أو سجل.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	تذكر السجلات ما كانت اللعبة تفعله، وأسماء عوالمك ومخلوقاتك ومجلدات الكمبيوتر. لا يرسل شيء آخر، ولا يرسل شيء حتى ترسله.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	باتجاهك
+Facing away
+	مدير ظهره
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

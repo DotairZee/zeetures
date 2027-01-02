@@ -5631,18 +5631,18 @@ Live preview
 	Pratinjau langsung
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	Uji di game menaruh satu di tanganmu untuk dicoba, sementara saja. Pasang di game menambahkan ras ini ke folder datamu untuk seterusnya, untuk kedua kelamin dan semua usia. Keduanya butuh ke-14 bagian: digambar, masing-masing dengan setidaknya tampak samping dan sendinya, atau diambil dari salah satu ras di game.
-No body or head to show.
-	Tidak ada badan atau kepala untuk ditampilkan.
-Yours (with the reference's parts where none are chosen)
-	Milikmu (dengan bagian acuan jika belum dipilih)
-The reference breed until you draw a part
-	Ras acuan sampai kamu menggambar satu bagian
 Stand
 	Berdiri
 Walk
 	Jalan
 Turn
 	Berputar
+No body or head to show.
+	Tidak ada badan atau kepala untuk ditampilkan.
+Yours (with the reference's parts where none are chosen)
+	Milikmu (dengan bagian acuan jika belum dipilih)
+The reference breed until you draw a part
+	Ras acuan sampai kamu menggambar satu bagian
 Expression
 	Raut muka
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Belum ada apa-apa: belum ada file crash atau log yang ditulis.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	Log mencatat apa yang dilakukan game, dan menyebut nama dunia, makhluk, dan folder di komputermu. Tidak ada lagi yang dikirim, dan tidak ada yang dikirim sampai kamu mengirimnya.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	Menghadapmu
+Facing away
+	Membelakangimu
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

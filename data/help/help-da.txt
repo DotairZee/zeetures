@@ -2454,8 +2454,8 @@ Breeds
 	Racer
 Every breed you have, by kind.
 	Alle racer, du har, efter art.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**Vælg en** for at se en hel voksen af hvert køn, de kropsdele og aldre, den har, og hvor den kom fra. En stjerne markerer racer i din egen datamappe.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**Vælg en** for at se en hel voksen af hvert køn, de kropsdele og aldre, den har, og hvor den kom fra. En stjerne markerer racer i din egen datamappe. Pilene under billederne drejer dem, så du kan se alle sider, før du vælger, hvem der skal udklækkes.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**Læg et æg af denne race,** af et hvilket som helst køn eller det, du vælger, eller vælg **Par** for to på én gang, en hun og en han.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. Afslutning:** prøv dem, behold dem, eller del dem.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	Gå tilbage til et hvilket som helst trin øverst. **Overrask mig** vælger for dig og kan trykkes på igen.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	Under forhåndsvisningen vælger de fire pile, hvilken vej væsenet vender: mod venstre, mod dig, væk fra dig eller mod højre. Det står stille sådan og blinker stadig, indtil du vælger **Gå** eller **Drej**.
 Males and females
 	Hanner og hunner
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

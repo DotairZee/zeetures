@@ -5631,18 +5631,18 @@ Live preview
 	ดู​ตัวอย่าง​สด
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	“ทดสอบ​ใน​เกม” จะ​ใส่​ตัว​หนึ่ง​ไว้​ใน​มือ​ให้​ลอง​เล่น เฉพาะ​ตอน​นี้​เท่านั้น “ติดตั้ง​ใน​เกม” จะ​เพิ่ม​สาย​พันธุ์​ลง​ใน​โฟลเดอร์​ข้อมูล​อย่าง​ถาวร ทั้ง​สอง​เพศ​และ​ทุก​วัย ทั้ง​สอง​อย่าง​ต้อง​มี​ครบ 14 ชิ้น​ส่วน: วาด​เอง โดย​แต่ละ​ชิ้น​ต้อง​มี​ภาพ​ด้าน​ข้าง​และ​ข้อ​ต่อ​เป็น​อย่าง​น้อย หรือ​หยิบ​มา​จาก​สาย​พันธุ์​ใน​เกม
-No body or head to show.
-	ไม่​มี​ลำ​ตัว​หรือ​หัว​ให้​แสดง
-Yours (with the reference's parts where none are chosen)
-	ของ​คุณ (ชิ้น​ที่​ยัง​ไม่​ได้​เลือก​ใช้​ของ​ต้นแบบ)
-The reference breed until you draw a part
-	สาย​พันธุ์​ต้นแบบ จน​กว่า​จะ​วาด​ชิ้น​ส่วน
 Stand
 	ยืน
 Walk
 	เดิน
 Turn
 	หมุน
+No body or head to show.
+	ไม่​มี​ลำ​ตัว​หรือ​หัว​ให้​แสดง
+Yours (with the reference's parts where none are chosen)
+	ของ​คุณ (ชิ้น​ที่​ยัง​ไม่​ได้​เลือก​ใช้​ของ​ต้นแบบ)
+The reference breed until you draw a part
+	สาย​พันธุ์​ต้นแบบ จน​กว่า​จะ​วาด​ชิ้น​ส่วน
 Expression
 	สีหน้า
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	ยัง​ไม่​มี​อะไร: ยัง​ไม่​มี​การ​เขียน​ไฟล์​ข้อมูล​เกม​ล่ม​หรือ​ล็อก
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	ล็อก​จะ​บอก​ว่า​เกม​กำลัง​ทำ​อะไร และ​มี​ชื่อ​โลก สิ่ง​มี​ชีวิต และ​โฟลเดอร์​ใน​คอมพิวเตอร์​ของ​คุณ ไม่​ส่ง​อย่าง​อื่น และ​จะ​ไม่​ส่ง​อะไร​จน​กว่า​คุณ​จะ​ส่ง​เอง
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	หัน​หน้า​หา​คุณ
+Facing away
+	หัน​หลัง​ให้​คุณ
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

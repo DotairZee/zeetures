@@ -5631,18 +5631,18 @@ Live preview
 	Suora esikatselu
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	Testaa pelissä antaa yhden käteesi kokeiltavaksi, vain toistaiseksi. Asenna peliin lisää rodun datakansioosi pysyvästi, kumpaankin sukupuoleen ja kaikkiin ikiin. Molemmat vaativat kaikki 14 osaa: piirrettyinä, kussakin vähintään sivukuva ja nivelet, tai otettuina jostakin pelin rodusta.
-No body or head to show.
-	Ei vartaloa tai päätä näytettäväksi.
-Yours (with the reference's parts where none are chosen)
-	Sinun (viiterodun osat, joissa et ole valinnut)
-The reference breed until you draw a part
-	Viiterotu, kunnes piirrät osan
 Stand
 	Seisoo
 Walk
 	Kävelee
 Turn
 	Pyöritä
+No body or head to show.
+	Ei vartaloa tai päätä näytettäväksi.
+Yours (with the reference's parts where none are chosen)
+	Sinun (viiterodun osat, joissa et ole valinnut)
+The reference breed until you draw a part
+	Viiterotu, kunnes piirrät osan
 Expression
 	Ilme
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Ei vielä mitään: kaatumistiedostoa tai lokia ei ole kirjoitettu.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	Lokit kertovat, mitä peli oli tekemässä, ja niissä näkyy maailmojesi, olentojesi ja tietokoneesi kansioiden nimiä. Mitään muuta ei lähetetä, eikä mitään lähetetä ennen kuin itse lähetät.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	Sinuun päin
+Facing away
+	Poispäin
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

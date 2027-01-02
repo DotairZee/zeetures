@@ -5631,18 +5631,18 @@ Live preview
 	ライブプレビュー
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	「ゲームで試す」は1匹をお試し用にプレイヤーの手に出します（今回だけ）。「ゲームにインストール」は両方の性別と全年齢の品種をデータフォルダーにずっと追加します。どちらも14パーツすべてが必要です：横向きの絵と関節のある自作の絵か、ゲームの品種から借りたもの。
-No body or head to show.
-	表示する胴も頭もありません。
-Yours (with the reference's parts where none are chosen)
-	あなたの絵（未選択のパーツは参考品種）
-The reference breed until you draw a part
-	パーツを描くまでは参考品種
 Stand
 	立つ
 Walk
 	歩く
 Turn
 	回転
+No body or head to show.
+	表示する胴も頭もありません。
+Yours (with the reference's parts where none are chosen)
+	あなたの絵（未選択のパーツは参考品種）
+The reference breed until you draw a part
+	パーツを描くまでは参考品種
 Expression
 	表情
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	まだ何もありません。強制終了ファイルやログは書かれていません。
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	ログにはゲームの動きと、ワールド名、生き物の名前、コンピューターのフォルダー名が含まれます。それ以外は送らず、送るまで何も送信されません。
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	正面向き
+Facing away
+	後ろ向き
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

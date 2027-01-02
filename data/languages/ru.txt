@@ -5631,18 +5631,18 @@ Live preview
 	Живой просмотр
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	«Проверить в игре» даёт вам в руку одно такое существо на пробу, только на время. «Установить в игру» навсегда добавляет породу в вашу папку данных, для обоих полов и всех возрастов. И там и там нужны все 14 частей: нарисованные, каждая хотя бы с видом сбоку и суставами, или взятые из породы игры.
-No body or head to show.
-	Нет туловища или головы, нечего показать.
-Yours (with the reference's parts where none are chosen)
-	Своя (где не выбрано — части образца)
-The reference breed until you draw a part
-	Порода-образец, пока нет своих частей
 Stand
 	Стоит
 Walk
 	Идёт
 Turn
 	Повернуть
+No body or head to show.
+	Нет туловища или головы, нечего показать.
+Yours (with the reference's parts where none are chosen)
+	Своя (где не выбрано — части образца)
+The reference breed until you draw a part
+	Порода-образец, пока нет своих частей
 Expression
 	Выражение
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Пока нечего: ни файла сбоя, ни журнала ещё нет.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	В журналах записано, что делала игра, и названы ваши миры, существа и папки компьютера. Больше ничего не отправляется, и ничего не отправляется, пока вы не отправите сами.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	К вам
+Facing away
+	Спиной к вам
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

@@ -2454,8 +2454,8 @@ Breeds
 	Rasy
 Every breed you have, by kind.
 	Wszystkie twoje rasy, według gatunków.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**Wybierz którąś,** żeby zobaczyć w całości dorosłe stworzenie każdej płci, dostępne części ciała i etapy życia oraz pochodzenie rasy. Gwiazdka oznacza rasy z twojego folderu danych.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**Wybierz którąś,** żeby zobaczyć w całości dorosłe stworzenie każdej płci, dostępne części ciała i etapy życia oraz pochodzenie rasy. Gwiazdka oznacza rasy z twojego folderu danych. Strzałki pod obrazkami je obracają, żeby można było obejrzeć każdą stronę przed wyborem rasy do wyklucia.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**Złóż jajko tej rasy,** dowolnej lub wybranej płci, albo wybierz **Para**, żeby dostać dwa naraz: samicę i samca.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. Koniec:** wypróbuj je, zachowaj albo udostępnij.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	U góry można wrócić do dowolnego kroku. **Zaskocz mnie** wybiera za ciebie i można to naciskać wielokrotnie.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	Pod podglądem cztery strzałki wybierają, w którą stronę zwrócone jest stworzenie: w lewo, przodem, tyłem albo w prawo. Stoi tak nieruchomo i dalej mruga, dopóki nie wybierzesz **Chód** lub **Obrót**.
 Males and females
 	Samce i samice
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

@@ -2454,8 +2454,8 @@ Breeds
 	السلالات
 Every breed you have, by kind.
 	كل سلالة لديك، حسب النوع.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**اختر واحدة** لترى بالغا كاملا من كل جنس، وأجزاء الجسم والأعمار التي لديها، ومصدرها. وتميز النجمة السلالات الموجودة في مجلد بياناتك.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**اختر واحدة** لترى بالغا كاملا من كل جنس، وأجزاء الجسم والأعمار التي لديها، ومصدرها. وتميز النجمة السلالات الموجودة في مجلد بياناتك. الأسهم تحت الصورتين تديرهما، لترى كل الجوانب قبل أن تختار سلالة للتفقيس.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**وضع بيضة من هذه السلالة،** من أي من الجنسين أو من الجنس الذي تختاره، أو اختر **الزوج** للحصول على اثنتين معا، أنثى وذكر.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. النهاية:** جربها، أو احتفظ بها، أو شاركها.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	ارجع إلى أي خطوة من الأعلى. **فاجئني** يختار لك، ويمكن الضغط عليه مرة أخرى.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	تحت المعاينة، تحدد الأسهم الأربعة الاتجاه: يسارا أو نحوك أو بعيدا عنك أو يمينا. يقف المخلوق ساكنا هكذا، مع استمراره في الرمش، إلى أن تختار **مشي** أو **دوران**.
 Males and females
 	الذكور والإناث
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

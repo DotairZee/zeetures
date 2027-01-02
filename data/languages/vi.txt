@@ -5631,18 +5631,18 @@ Live preview
 	Xem trước trực tiếp
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	Thử trong game đặt một con vào tay bạn để chạy thử, chỉ tạm thời. Cài vào game thêm hẳn giống này vào thư mục dữ liệu, cho cả hai giới và mọi lứa tuổi. Cả hai đều cần đủ 14 bộ phận: đã vẽ, mỗi cái có ít nhất hình nhìn ngang cùng các khớp, hoặc lấy từ một giống của game.
-No body or head to show.
-	Không có thân hay đầu để hiện.
-Yours (with the reference's parts where none are chosen)
-	Của bạn (chỗ chưa chọn thì dùng bộ phận của giống tham khảo)
-The reference breed until you draw a part
-	Giống tham khảo cho đến khi bạn vẽ một bộ phận
 Stand
 	Đứng
 Walk
 	Đi
 Turn
 	Xoay
+No body or head to show.
+	Không có thân hay đầu để hiện.
+Yours (with the reference's parts where none are chosen)
+	Của bạn (chỗ chưa chọn thì dùng bộ phận của giống tham khảo)
+The reference breed until you draw a part
+	Giống tham khảo cho đến khi bạn vẽ một bộ phận
 Expression
 	Nét mặt
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Chưa có gì: chưa ghi tệp sự cố hay nhật ký nào.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	Nhật ký cho biết game đang làm gì, và nêu tên thế giới, sinh vật và thư mục trên máy của bạn. Ngoài ra không gửi gì khác, và không gửi gì cho đến khi bạn gửi.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	Hướng về bạn
+Facing away
+	Quay lưng lại
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

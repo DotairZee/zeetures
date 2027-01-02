@@ -5631,18 +5631,18 @@ Live preview
 	Aperçu en direct
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	Tester en jeu en met une dans ta main pour essayer, seulement pour cette fois. Installer dans le jeu ajoute la race à ton dossier de données pour de bon, pour les deux sexes et tous les âges. Les deux demandent les 14 parties : dessinées, chacune avec au moins une vue de profil et ses articulations, ou prises à une race du jeu.
-No body or head to show.
-	Pas de corps ni de tête à afficher.
-Yours (with the reference's parts where none are chosen)
-	La tienne (avec les parties de la référence là où rien n'est choisi)
-The reference breed until you draw a part
-	La race de référence tant que tu n'as pas dessiné de partie
 Stand
 	Debout
 Walk
 	Marche
 Turn
 	Tourner
+No body or head to show.
+	Pas de corps ni de tête à afficher.
+Yours (with the reference's parts where none are chosen)
+	La tienne (avec les parties de la référence là où rien n'est choisi)
+The reference breed until you draw a part
+	La race de référence tant que tu n'as pas dessiné de partie
 Expression
 	Expression
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Rien pour l'instant : aucun fichier de plantage ni journal n'a été écrit.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	Les journaux disent ce que faisait le jeu et nomment tes mondes, tes créatures et les dossiers de ton ordinateur. Rien d'autre n'est envoyé, et rien n'est envoyé tant que tu ne l'envoies pas.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	Vers toi
+Facing away
+	De dos
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

@@ -2454,8 +2454,8 @@ Breeds
 	품종
 Every breed you have, by kind.
 	가진 모든 품종이 종족별로 있어요.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**하나를 고르면** 성별마다 온전한 어른의 모습, 품종이 가진 부위와 나이대, 출처를 볼 수 있어요. 별은 자기 데이터 폴더에 있는 품종이에요.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**하나를 고르면** 성별마다 온전한 어른의 모습, 품종이 가진 부위와 나이대, 출처를 볼 수 있어요. 별은 자기 데이터 폴더에 있는 품종이에요. 그림 아래 화살표로 돌려 보면, 부화시킬 품종을 고르기 전에 모든 면을 볼 수 있어요.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**이 품종의 알 놓기**: 아무 성별이나 원하는 성별로 놓아요. **한 쌍**을 고르면 암컷과 수컷 두 개를 한 번에 놓아요.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. 마무리:** 시험하고, 게임에 남기고, 공유해요.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	위쪽에서 어느 단계로든 돌아갈 수 있어요. **알아서 만들기**는 대신 골라 주며, 다시 눌러도 돼요.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	미리보기 아래의 화살표 네 개로 향할 방향을 골라요: 왼쪽, 정면, 뒤쪽, 오른쪽. **걷기**나 **회전**을 고를 때까지 눈을 깜박이며 그대로 가만히 서 있어요.
 Males and females
 	수컷과 암컷
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

@@ -5631,18 +5631,18 @@ Live preview
 	Prévia ao vivo
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	Testar no jogo coloca uma dessas criaturas na sua mão para experimentar, só por enquanto. Instalar no jogo adiciona a raça à sua pasta de dados de vez, para os dois sexos e todas as idades. Os dois precisam das 14 partes: desenhadas, cada uma com pelo menos uma vista de lado e suas articulações, ou tiradas de uma das raças do jogo.
-No body or head to show.
-	Sem corpo nem cabeça para mostrar.
-Yours (with the reference's parts where none are chosen)
-	A sua (com partes da referência onde não há escolha)
-The reference breed until you draw a part
-	A raça de referência até você desenhar uma parte
 Stand
 	Parado
 Walk
 	Andando
 Turn
 	Girar
+No body or head to show.
+	Sem corpo nem cabeça para mostrar.
+Yours (with the reference's parts where none are chosen)
+	A sua (com partes da referência onde não há escolha)
+The reference breed until you draw a part
+	A raça de referência até você desenhar uma parte
 Expression
 	Expressão
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Nada ainda: nenhum arquivo de falha ou registro foi escrito.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	Os registros dizem o que o jogo fazia e citam seus mundos, criaturas e as pastas do computador. Nada mais é enviado, e nada é enviado até você enviar.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	De frente
+Facing away
+	De costas
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

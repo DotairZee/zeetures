@@ -2454,8 +2454,8 @@ Breeds
 	สาย​พันธุ์
 Every breed you have, by kind.
 	ทุก​สาย​พันธุ์​ที่​มี แยก​ตาม​เผ่า
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**เลือก​หนึ่ง​สาย​พันธุ์** เพื่อ​ดู​ตัวผู้​ใหญ่​เต็ม​ตัว​ของ​แต่ละ​เพศ ชิ้น​ส่วน​และ​ช่วง​วัย​ที่​มี และ​ที่​มา รูป​ดาว​บอก​สาย​พันธุ์​ที่​อยู่​ใน​โฟลเดอร์​ข้อมูล​ของ​คุณ​เอง
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**เลือก​หนึ่ง​สาย​พันธุ์** เพื่อ​ดู​ตัวผู้​ใหญ่​เต็ม​ตัว​ของ​แต่ละ​เพศ ชิ้น​ส่วน​และ​ช่วง​วัย​ที่​มี และ​ที่​มา รูป​ดาว​บอก​สาย​พันธุ์​ที่​อยู่​ใน​โฟลเดอร์​ข้อมูล​ของ​คุณ​เอง ลูกศร​ใต้​ภาพ​ใช้​หมุน​ตัว เพื่อ​ให้​เห็น​ทุก​ด้าน​ก่อน​เลือก​ว่า​จะ​ฟัก​ตัว​ไหน
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**วาง​ไข่​สาย​พันธุ์​นี้** เป็น​เพศ​ใด​ก็​ได้​หรือ​เพศ​ที่​เลือก หรือ​เลือก **คู่** เพื่อ​วาง​ที​เดียว 2 ฟอง คือ​ตัวเมีย​และ​ตัวผู้
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. ขั้น​สุดท้าย:** ลอง​ใช้ เก็บ​ไว้ หรือ​แบ่งปัน
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	กลับ​ไป​ขั้น​ใด​ก็​ได้​ที่​ด้าน​บน ปุ่ม **สุ่ม​ให้​หน่อย** เลือก​ให้ และ​กด​ซ้ำ​ได้
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	ใต้​ภาพ​ตัวอย่าง ลูกศร​สี่​อัน​ใช้​เลือก​ว่า​จะ​ให้​หัน​ไป​ทาง​ไหน: ซ้าย หา​คุณ หัน​หลัง​ให้​คุณ หรือ​ขวา มัน​จะ​ยืน​นิ่ง​แบบ​นั้น​และ​ยัง​กะพริบ​ตา​อยู่ จน​กว่า​คุณ​จะ​เลือก **เดิน** หรือ **หมุน**
 Males and females
 	ตัวผู้​และ​ตัวเมีย
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

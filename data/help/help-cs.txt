@@ -2454,8 +2454,8 @@ Breeds
 	Plemena
 Every breed you have, by kind.
 	Všechna plemena, která máš, podle druhu.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**Vyber jedno** a uvidíš celého dospělého každého pohlaví, jaké má části těla a věky a odkud pochází. Hvězdička označuje plemena ve tvé vlastní datové složce.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**Vyber jedno** a uvidíš celého dospělého každého pohlaví, jaké má části těla a věky a odkud pochází. Hvězdička označuje plemena ve tvé vlastní datové složce. Šipky pod obrázky je otáčejí, aby byly vidět ze všech stran, než si některé vybereš k vylíhnutí.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**Snést vejce tohoto plemene:** kteréhokoli pohlaví, nebo toho, které zvolíš, případně vyber **Pár** a budou dvě najednou, samice a samec.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. Dokončení:** vyzkoušej je, ponech si je, nebo se o ně poděl.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	K libovolnému kroku se vrátíš nahoře. **Překvap mě** vybere za tebe a dá se stisknout znovu.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	Čtyři šipky pod náhledem určují, kam se tvor dívá: doleva, k tobě, od tebe, nebo doprava. Tak zůstane stát a jen mrká, dokud nezvolíš **Chůze** nebo **Otáčení**.
 Males and females
 	Samci a samice
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

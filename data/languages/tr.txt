@@ -5631,18 +5631,18 @@ Live preview
 	Canlı önizleme
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	“Oyunda dene”, denemen için eline bunlardan bir tane verir, yalnızca şimdilik. “Oyuna kur”, ırkı iki cinsiyet ve her yaş için veri klasörüne kalıcı olarak ekler. İkisi de 14 parçanın hepsini ister: her biri en az yan görünümü ve eklemleriyle çizilmiş ya da oyunun ırklarından birinden alınmış olmalı.
-No body or head to show.
-	Gösterilecek gövde ya da baş yok.
-Yours (with the reference's parts where none are chosen)
-	Seninki (seçilmeyen yerlerde örnek ırkın parçalarıyla)
-The reference breed until you draw a part
-	Sen bir parça çizene kadar örnek ırk
 Stand
 	Duruş
 Walk
 	Yürüyüş
 Turn
 	Döndür
+No body or head to show.
+	Gösterilecek gövde ya da baş yok.
+Yours (with the reference's parts where none are chosen)
+	Seninki (seçilmeyen yerlerde örnek ırkın parçalarıyla)
+The reference breed until you draw a part
+	Sen bir parça çizene kadar örnek ırk
 Expression
 	Yüz ifadesi
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Henüz bir şey yok: çökme dosyası ya da günlük yazılmadı.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	Günlükler oyunun ne yaptığını anlatır; dünyalarının, yaratıklarının ve bilgisayarındaki klasörlerin adlarını içerir. Başka hiçbir şey gönderilmez, sen göndermeden de hiçbir şey gitmez.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	Sana bakan
+Facing away
+	Sırtı sana dönük
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

@@ -5631,18 +5631,18 @@ Live preview
 	Livevoorbeeld
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	Testen in spel zet er een in je hand om uit te proberen, alleen voor nu. Installeren in spel voegt het ras voorgoed toe aan je gegevensmap, voor beide geslachten en elke leeftijd. Voor allebei zijn alle 14 delen nodig: getekend, elk met minstens een zijaanzicht en gewrichten, of overgenomen van een ras uit het spel.
-No body or head to show.
-	Geen romp of hoofd om te tonen.
-Yours (with the reference's parts where none are chosen)
-	Van jou (met delen van het voorbeeld waar niets gekozen is)
-The reference breed until you draw a part
-	Het voorbeeldras tot je een deel tekent
 Stand
 	Staan
 Walk
 	Lopen
 Turn
 	Draaien
+No body or head to show.
+	Geen romp of hoofd om te tonen.
+Yours (with the reference's parts where none are chosen)
+	Van jou (met delen van het voorbeeld waar niets gekozen is)
+The reference breed until you draw a part
+	Het voorbeeldras tot je een deel tekent
 Expression
 	Uitdrukking
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Nog niets: er is geen crashbestand of logboek geschreven.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	De logboeken zeggen wat het spel deed en noemen je werelden, je wezens en de mappen van je computer. Verder wordt niets verstuurd, en er wordt niets verstuurd tot jij het verstuurt.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	Naar je toe
+Facing away
+	Van je af
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

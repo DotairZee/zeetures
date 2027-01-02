@@ -5631,18 +5631,18 @@ Live preview
 	Živý náhled
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	Vyzkoušet ve hře: dostaneš jednoho do ruky na zkoušku, jen pro tuto chvíli. Nainstalovat do hry: plemeno se natrvalo přidá do tvé datové složky, pro obě pohlaví a všechny věky. Obojí potřebuje všech 14 částí: nakreslených, každá aspoň s pohledem z boku a klouby, nebo převzatých z některého plemene ze hry.
-No body or head to show.
-	Není tělo ani hlava k zobrazení.
-Yours (with the reference's parts where none are chosen)
-	Tvoje (kde nemáš vybráno, jsou části z předlohy)
-The reference breed until you draw a part
-	Vzorové plemeno, dokud nenakreslíš část
 Stand
 	Stání
 Walk
 	Chůze
 Turn
 	Otáčení
+No body or head to show.
+	Není tělo ani hlava k zobrazení.
+Yours (with the reference's parts where none are chosen)
+	Tvoje (kde nemáš vybráno, jsou části z předlohy)
+The reference breed until you draw a part
+	Vzorové plemeno, dokud nenakreslíš část
 Expression
 	Výraz
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Zatím nic: žádný soubor o pádu ani záznam ještě nevznikl.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	Záznamy popisují, co hra dělala, a uvádějí tvoje světy, tvory a složky v počítači. Nic jiného se neposílá a nic se neodešle, dokud to neodešleš.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	K tobě
+Facing away
+	Zády k tobě
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

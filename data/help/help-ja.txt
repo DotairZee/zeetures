@@ -2454,8 +2454,8 @@ Breeds
 	品種
 Every breed you have, by kind.
 	持っているすべての品種を、種族ごとに表示します。
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**1つ選ぶ**と、オスとメスそれぞれの大人の全身、用意されているパーツと年齢、入手元が表示されます。星印は、自分のデータフォルダーにある品種です。
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**1つ選ぶ**と、オスとメスそれぞれの大人の全身、用意されているパーツと年齢、入手元が表示されます。星印は、自分のデータフォルダーにある品種です。画像の下の矢印で向きを変えられるので、かえす品種を選ぶ前にどの側も見られます。
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**この品種の卵を置く：**性別はどちらでも、または選んだ性別にできます。**つがい**を選ぶと、メスとオスの卵を一度に2個置きます。
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. 仕上げ：**試したり、残したり、共有したりします。
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	上部からどの手順にも戻れます。**おまかせ**は代わりに選んでくれて、何度でも押せます。
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	プレビューの下の4つの矢印で、向きを選びます。左、正面、後ろ、右です。**歩く**か**回転**を選ぶまで、まばたきをしながらその向きでじっと立っています。
 Males and females
 	オスとメス
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

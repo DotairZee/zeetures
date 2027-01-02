@@ -5632,18 +5632,18 @@ Live preview
 	תצוגה מקדימה חיה
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	בדיקה במשחק שמה אחד מהם ביד כדי להתנסות, לעת עתה בלבד. התקנה במשחק מוסיפה את הגזע לתיקיית הנתונים לתמיד, לשני המינים ולכל הגילאים. בשני המקרים צריך את כל 14 החלקים: מצוירים, כל אחד לפחות עם מבט מהצד והמפרקים שלו, או לקוחים מאחד הגזעים של המשחק.
-No body or head to show.
-	אין גוף או ראש להצגה.
-Yours (with the reference's parts where none are chosen)
-	הגזע שלך (ובמקום חלקים שלא נבחרו, אלה של גזע הייחוס)
-The reference breed until you draw a part
-	גזע הייחוס, עד שמציירים חלק
 Stand
 	עמידה
 Walk
 	הליכה
 Turn
 	סיבוב
+No body or head to show.
+	אין גוף או ראש להצגה.
+Yours (with the reference's parts where none are chosen)
+	הגזע שלך (ובמקום חלקים שלא נבחרו, אלה של גזע הייחוס)
+The reference breed until you draw a part
+	גזע הייחוס, עד שמציירים חלק
 Expression
 	הבעה
 Blink
@@ -11098,6 +11098,12 @@ Nothing yet: no crash file or log has been written.
 	עדיין אין כלום: לא נכתב קובץ קריסה או יומן.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	ביומנים כתוב מה המשחק עשה, והם מציינים את שמות העולמות, היצורים והתיקיות במחשב שלך. שום דבר אחר לא נשלח, ושום דבר לא נשלח עד ששולחים.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	פונה אליך
+Facing away
+	עם הגב אליך
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

@@ -2454,8 +2454,8 @@ Breeds
 	Raças
 Every breed you have, by kind.
 	Todas as raças que você tem, por espécie.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**Escolha uma** para ver um adulto inteiro de cada sexo, as partes do corpo e as idades que ela tem e de onde veio. Uma estrela marca as raças que estão na sua própria pasta de dados.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**Escolha uma** para ver um adulto inteiro de cada sexo, as partes do corpo e as idades que ela tem e de onde veio. Uma estrela marca as raças que estão na sua própria pasta de dados. As setas abaixo das imagens as giram, para você ver todos os lados antes de escolher qual chocar.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**Botar um ovo desta raça,** de qualquer sexo ou do que você escolher, ou escolha **Casal** para dois de uma vez, uma fêmea e um macho.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. Final:** experimente, guarde ou compartilhe.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	Volte a qualquer passo pelo alto. **Me surpreenda** escolhe por você e pode ser pressionado de novo.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	Abaixo da prévia, as quatro setas escolhem para onde a criatura olha: para a esquerda, para você, de costas ou para a direita. Ela fica parada assim, ainda piscando, até você escolher **Andando** ou **Girar**.
 Males and females
 	Machos e fêmeas
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

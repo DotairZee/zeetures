@@ -2454,8 +2454,8 @@ Breeds
 	Các giống
 Every breed you have, by kind.
 	Mọi giống bạn có, xếp theo loài.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**Chọn một giống** để xem một con trưởng thành nguyên vẹn của mỗi giới, các bộ phận cơ thể và độ tuổi mà giống đó có, cùng nguồn gốc của nó. Dấu sao đánh dấu các giống nằm trong thư mục dữ liệu của riêng bạn.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**Chọn một giống** để xem một con trưởng thành nguyên vẹn của mỗi giới, các bộ phận cơ thể và độ tuổi mà giống đó có, cùng nguồn gốc của nó. Dấu sao đánh dấu các giống nằm trong thư mục dữ liệu của riêng bạn. Các mũi tên dưới hình xoay chúng, để bạn xem mọi phía trước khi chọn giống nào để ấp nở.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**Tạo trứng giống này,** giới nào cũng được hoặc giới bạn chọn, hay chọn **Cả đôi** để có hai quả cùng lúc, một cái và một đực.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. Hoàn tất:** chơi thử, giữ lại, hoặc chia sẻ.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	Có thể quay lại bất kỳ bước nào ở phía trên. **Tạo bất ngờ** chọn giúp bạn, và nhấn lại bao nhiêu lần cũng được.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	Bên dưới phần xem trước, bốn mũi tên chọn hướng quay của sinh vật: sang trái, về phía bạn, quay lưng lại, hoặc sang phải. Nó đứng yên như vậy, vẫn chớp mắt, cho đến khi bạn chọn **Đi** hoặc **Xoay**.
 Males and females
 	Đực và cái
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

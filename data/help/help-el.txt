@@ -2454,8 +2454,8 @@ Breeds
 	Φυλές
 Every breed you have, by kind.
 	Όλες οι φυλές που έχεις, κατά είδος.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**Διάλεξε μία** για να δεις ένα ολόκληρο ενήλικο κάθε φύλου, τα μέρη του σώματος και τις ηλικίες που έχει και από πού ήρθε. Ένα αστέρι σημειώνει τις φυλές στον δικό σου φάκελο δεδομένων.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**Διάλεξε μία** για να δεις ένα ολόκληρο ενήλικο κάθε φύλου, τα μέρη του σώματος και τις ηλικίες που έχει και από πού ήρθε. Ένα αστέρι σημειώνει τις φυλές στον δικό σου φάκελο δεδομένων. Τα βελάκια κάτω από τις εικόνες τα γυρίζουν, για να δεις κάθε πλευρά πριν διαλέξεις ποιο θα εκκολαφθεί.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**Νέο αυγό αυτής της φυλής,** όποιου φύλου να 'ναι ή εκείνου που διαλέγεις, ή διάλεξε **Ζευγάρι** για δύο μαζί, ένα θηλυκό και ένα αρσενικό.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. Τέλος:** δοκίμασέ τα, κράτα τα ή μοιράσου τα.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	Γύρνα σε όποιο βήμα θέλεις από την κορυφή. Το **Κάνε μου έκπληξη** διαλέγει για σένα, και μπορείς να το πατήσεις ξανά.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	Κάτω από την προεπισκόπηση, τα τέσσερα βελάκια ορίζουν προς τα πού κοιτάζει το πλάσμα: αριστερά, προς εσένα, μακριά σου ή δεξιά. Μένει ακίνητο έτσι, ανοιγοκλείνοντας τα μάτια, ώσπου να διαλέξεις **Βάδισμα** ή **Στροφή**.
 Males and females
 	Αρσενικά και θηλυκά
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

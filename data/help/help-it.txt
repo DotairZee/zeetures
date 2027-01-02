@@ -2454,8 +2454,8 @@ Breeds
 	Razze
 Every breed you have, by kind.
 	Tutte le razze che hai, divise per specie.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**Scegline una** per vedere un adulto intero di ciascun sesso, le parti del corpo e le età di cui dispone e la sua provenienza. Una stella indica le razze nella tua cartella dei dati.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**Scegline una** per vedere un adulto intero di ciascun sesso, le parti del corpo e le età di cui dispone e la sua provenienza. Una stella indica le razze nella tua cartella dei dati. Le frecce sotto le immagini le fanno girare, così vedi ogni lato prima di sceglierne una da far schiudere.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**Deponi un uovo di questa razza,** di un sesso qualsiasi o di quello che scegli, oppure scegli **Coppia** per averne due insieme, una femmina e un maschio.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. Fine:** provali, tienili o condividili.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	Puoi tornare a qualsiasi passo dall'alto. **Sorprendimi** sceglie per te, e si può premere quante volte vuoi.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	Sotto l'anteprima, le quattro frecce scelgono da che parte guarda la creatura: a sinistra, verso di te, di spalle o a destra. Resta ferma così, continuando a sbattere le palpebre, finché non scegli **Cammina** o **Ruota**.
 Males and females
 	Maschi e femmine
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

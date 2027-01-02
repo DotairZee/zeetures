@@ -5631,18 +5631,18 @@ Live preview
 	Ζωντανή προεπισκόπηση
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	Η «Δοκιμή στο παιχνίδι» βάζει ένα τους στο χέρι σου για να το δοκιμάσεις, μόνο προσωρινά. Η «Εγκατάσταση στο παιχνίδι» προσθέτει τη φυλή στον φάκελο δεδομένων σου μόνιμα, για τα δύο φύλα και κάθε ηλικία. Και οι δύο χρειάζονται και τα 14 μέρη: σχεδιασμένα, το καθένα με τουλάχιστον μια πλάγια όψη και τις αρθρώσεις του, ή παρμένα από μια φυλή του παιχνιδιού.
-No body or head to show.
-	Δεν υπάρχει σώμα ή κεφάλι για εμφάνιση.
-Yours (with the reference's parts where none are chosen)
-	Η δική σου (με τα μέρη της φυλής αναφοράς όπου δεν έχεις διαλέξει)
-The reference breed until you draw a part
-	Η φυλή αναφοράς μέχρι να σχεδιάσεις ένα μέρος
 Stand
 	Στάση
 Walk
 	Βάδισμα
 Turn
 	Στροφή
+No body or head to show.
+	Δεν υπάρχει σώμα ή κεφάλι για εμφάνιση.
+Yours (with the reference's parts where none are chosen)
+	Η δική σου (με τα μέρη της φυλής αναφοράς όπου δεν έχεις διαλέξει)
+The reference breed until you draw a part
+	Η φυλή αναφοράς μέχρι να σχεδιάσεις ένα μέρος
 Expression
 	Έκφραση
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Τίποτα ακόμα: δεν έχει γραφτεί αρχείο κατάρρευσης ή καταγραφής.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	Τα αρχεία καταγραφής λένε τι έκανε το παιχνίδι και αναφέρουν τους κόσμους, τα πλάσματα και τους φακέλους του υπολογιστή σου. Τίποτε άλλο δεν στέλνεται, και τίποτα ώσπου να το στείλεις.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	Προς εσένα
+Facing away
+	Με την πλάτη
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

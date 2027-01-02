@@ -2454,8 +2454,8 @@ Breeds
 	Rodut
 Every breed you have, by kind.
 	Kaikki rotusi lajeittain.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**Valitse yksi** nähdäksesi kummankin sukupuolen kokonaisen aikuisen, rodun ruumiinosat ja iät sekä sen alkuperän. Tähti merkitsee omassa datakansiossasi olevat rodut.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**Valitse yksi** nähdäksesi kummankin sukupuolen kokonaisen aikuisen, rodun ruumiinosat ja iät sekä sen alkuperän. Tähti merkitsee omassa datakansiossasi olevat rodut. Kuvien alla olevat nuolet kääntävät niitä, jotta näet joka puolen ennen kuin valitset, mikä kuoriutuu.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**Luo tämän rodun muna,** kumpaa tahansa tai valitsemaasi sukupuolta, tai valitse **Pari**, niin saat kaksi kerralla, naaraan ja uroksen.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. Viimeistely:** kokeile heitä, säilytä heidät tai jaa heidät.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	Voit palata mihin tahansa vaiheeseen yläreunasta. **Yllätä minut** valitsee puolestasi, ja sitä voi painaa uudelleen.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	Esikatselun alla olevat neljä nuolta valitsevat, mihin olento katsoo: vasemmalle, sinuun päin, poispäin tai oikealle. Se seisoo niin paikallaan ja räpyttelee yhä silmiään, kunnes valitset **Kävelee** tai **Pyöritä**.
 Males and females
 	Urokset ja naaraat
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

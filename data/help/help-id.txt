@@ -2454,8 +2454,8 @@ Breeds
 	Ras
 Every breed you have, by kind.
 	Semua ras yang kamu punya, menurut jenis.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**Pilih satu** untuk melihat satu makhluk dewasa utuh dari tiap kelamin, bagian tubuh dan usia yang dimilikinya, serta asalnya. Bintang menandai ras di folder datamu sendiri.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**Pilih satu** untuk melihat satu makhluk dewasa utuh dari tiap kelamin, bagian tubuh dan usia yang dimilikinya, serta asalnya. Bintang menandai ras di folder datamu sendiri. Panah di bawah gambar memutarnya, supaya kamu bisa melihat setiap sisi sebelum memilih yang akan ditetaskan.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**Buat telur ras ini,** dengan salah satu kelamin atau yang kamu pilih, atau pilih **Pasangan** untuk dua sekaligus, betina dan jantan.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. Akhir:** coba, simpan, atau bagikan.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	Kembali ke langkah mana pun lewat bagian atas. **Beri aku kejutan** memilihkan untukmu, dan bisa ditekan lagi.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	Di bawah pratinjau, keempat panah menentukan arah hadapnya: ke kiri, menghadapmu, membelakangimu, atau ke kanan. Makhluk itu berdiri diam seperti itu, tetap berkedip, sampai kamu memilih **Jalan** atau **Berputar**.
 Males and females
 	Jantan dan betina
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

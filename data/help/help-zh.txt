@@ -2454,8 +2454,8 @@ Breeds
 	品种
 Every breed you have, by kind.
 	你拥有的所有品种，按种族分类。
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**选一个**品种，可以看到两种性别的完整成年个体、它拥有的身体部位和年龄阶段，以及来源。星号标记你自己数据文件夹里的品种。
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**选一个**品种，可以看到两种性别的完整成年个体、它拥有的身体部位和年龄阶段，以及来源。星号标记你自己数据文件夹里的品种。图片下方的箭头可以转动它们，让你在选择孵化哪一种之前看清每一面。
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**产一个该品种的蛋，**性别随机或由你指定，也可以选**一对**，一次产两个，一雌一雄。
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. 完成：**试玩、保留或分享。
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	顶部可以返回任意一步。**给我惊喜**会替你挑选，可以反复按。
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	预览下方的四个箭头用来选择朝向：左、面向你、背对你或右。生物会保持那个朝向站着不动，仍会眨眼，直到你选择**行走**或**旋转**。
 Males and females
 	雄性与雌性
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

@@ -2454,8 +2454,8 @@ Breeds
 	גזעים
 Every breed you have, by kind.
 	כל הגזעים שיש לך, לפי סוג.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**בוחרים אחד** כדי לראות בוגר שלם מכל מין, את חלקי הגוף והגילים שיש לגזע ומאיפה הוא הגיע. כוכב מסמן גזעים שבתיקיית הנתונים שלך.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**בוחרים אחד** כדי לראות בוגר שלם מכל מין, את חלקי הגוף והגילים שיש לגזע ומאיפה הוא הגיע. כוכב מסמן גזעים שבתיקיית הנתונים שלך. החצים מתחת לתמונות מסובבים אותן, כדי לראות כל צד לפני שבוחרים גזע לבקיעה.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**הנחת ביצה מהגזע הזה,** מאחד המינים או מזה שבוחרים, או **זוג** בשביל שתיים בבת אחת, נקבה וזכר.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. סיום:** לנסות, לשמור או לשתף.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	אפשר לחזור לכל שלב בחלק העליון. **הפתעה** בוחר בשבילך, ואפשר ללחוץ עליו שוב.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	מתחת לתצוגה המקדימה, ארבעת החצים קובעים לאן היצור פונה: שמאלה, אליך, עם הגב אליך או ימינה. כך הוא עומד במקומו וממשיך למצמץ, עד שבוחרים **הליכה** או **סיבוב**.
 Males and females
 	זכרים ונקבות
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

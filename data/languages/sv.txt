@@ -5631,18 +5631,18 @@ Live preview
 	Förhandsvisning
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	Testa i spelet lägger en av dem i handen så att du kan prova, bara för stunden. Installera i spelet lägger till rasen i datamappen för gott, för båda könen och alla åldrar. Båda kräver alla 14 delar: ritade, var och en med minst en sidovy och dess leder, eller tagna från en av spelets raser.
-No body or head to show.
-	Ingen kropp eller huvud att visa.
-Yours (with the reference's parts where none are chosen)
-	Din (med referensens delar där inga är valda)
-The reference breed until you draw a part
-	Referensrasen tills du ritar en del
 Stand
 	Stå
 Walk
 	Gå
 Turn
 	Vrid
+No body or head to show.
+	Ingen kropp eller huvud att visa.
+Yours (with the reference's parts where none are chosen)
+	Din (med referensens delar där inga är valda)
+The reference breed until you draw a part
+	Referensrasen tills du ritar en del
 Expression
 	Ansiktsuttryck
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	Inget än: ingen kraschfil eller logg har skrivits.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	Loggarna säger vad spelet gjorde och nämner dina världar, dina varelser och datorns mappar. Inget annat skickas, och inget skickas förrän du skickar det.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	Mot dig
+Facing away
+	Bort från dig
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

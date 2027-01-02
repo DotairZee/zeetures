@@ -2454,8 +2454,8 @@ Breeds
 	Irklar
 Every breed you have, by kind.
 	Sahip olduğun her ırk, türüne göre.
-**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-	**Birini seç:** her cinsiyetten tam bir yetişkini, ırkın sahip olduğu vücut parçalarını ve yaşları, nereden geldiğini görürsün. Yıldız, kendi veri klasöründeki ırkları işaretler.
+**Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder. The arrows below the pictures turn them, to see every side before you choose one to hatch.
+	**Birini seç:** her cinsiyetten tam bir yetişkini, ırkın sahip olduğu vücut parçalarını ve yaşları, nereden geldiğini görürsün. Yıldız, kendi veri klasöründeki ırkları işaretler. Resimlerin altındaki oklar onları çevirir; böylece hangisini kuluçkadan çıkaracağını seçmeden önce her yanını görürsün.
 **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 	**Bu ırktan yumurta bırak:** her iki cinsiyetten ya da seçtiğin cinsiyetten; bir dişi ile bir erkeği birden almak için **Çift** seçeneğini seç.
 **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
@@ -3142,6 +3142,8 @@ Step by step
 	**7. Bitiş:** onları dene, sakla ya da paylaş.
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
 	Üstten istediğin adıma dönebilirsin. **Şaşırt beni** senin yerine seçer; yine basabilirsin.
+Below the preview, the four arrows choose which way they face: left, toward you, away, or right. They stand still that way, still blinking, until you choose **Walk** or **Turn**.
+	Önizlemenin altındaki dört ok canlının ne yöne bakacağını seçer: sola, sana, sırtı sana dönük ya da sağa. **Yürüyüş** ya da **Döndür** seçene kadar öylece kıpırdamadan durur, gözlerini kırpmayı sürdürür.
 Males and females
 	Erkekler ve dişiler
 **Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.

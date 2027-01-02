@@ -5631,18 +5631,18 @@ Live preview
 	실시간 미리보기
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
 	“게임에서 시험”은 시험해 보도록 한 마리를 손에 올려 줘요(이번만). “게임에 설치”는 암수와 모든 나이의 품종을 데이터 폴더에 계속 남게 추가해요. 둘 다 14개 부위가 모두 있어야 해요. 각 부위를 옆모습 이상과 관절까지 그리거나, 게임의 품종에서 가져오세요.
-No body or head to show.
-	표시할 몸통이나 머리가 없어요.
-Yours (with the reference's parts where none are chosen)
-	내 것(고르지 않은 곳은 참고 품종의 부위)
-The reference breed until you draw a part
-	부위를 그리기 전까지는 참고 품종
 Stand
 	서기
 Walk
 	걷기
 Turn
 	회전
+No body or head to show.
+	표시할 몸통이나 머리가 없어요.
+Yours (with the reference's parts where none are chosen)
+	내 것(고르지 않은 곳은 참고 품종의 부위)
+The reference breed until you draw a part
+	부위를 그리기 전까지는 참고 품종
 Expression
 	표정
 Blink
@@ -11097,6 +11097,12 @@ Nothing yet: no crash file or log has been written.
 	아직 없음: 비정상 종료 파일이나 로그가 기록되지 않았어요.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
 	로그에는 게임이 하던 일이 담기고, 월드, 생물, 컴퓨터 폴더의 이름이 들어가요. 그 밖에는 보내지 않고, 직접 보내기 전에는 아무것도 전송되지 않아요.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+	정면 향함
+Facing away
+	등 돌림
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks

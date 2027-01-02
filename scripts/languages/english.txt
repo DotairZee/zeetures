@@ -2896,12 +2896,12 @@ No drawing yet: Choose PNG...
 {1} x {2}, shown {3#}%
 Live preview
 Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.
-No body or head to show.
-Yours (with the reference's parts where none are chosen)
-The reference breed until you draw a part
 Stand
 Walk
 Turn
+No body or head to show.
+Yours (with the reference's parts where none are chosen)
+The reference breed until you draw a part
 Expression
 Blink
 Every face in turn
@@ -5653,6 +5653,10 @@ If Zeetures crashed or froze, you can send its report to the people who make it,
 2. Open the report page (on GitHub, which needs a free account), say what you were doing, and drag the zip into the box.
 Nothing yet: no crash file or log has been written.
 The logs say what the game was doing, and name your worlds, your creatures, and your computer's folders. Nothing else is sent, and nothing is sent until you send it.
+
+# src/openc2e/openc2eimgui/CreatureFacing.h
+Facing you
+Facing away
 
 # src/openc2e/openc2eimgui/CryolabKit.cpp
 Looks
