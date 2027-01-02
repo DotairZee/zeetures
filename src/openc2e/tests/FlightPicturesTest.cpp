@@ -116,6 +116,24 @@ bool isOpen(const PoseModel::Drawn& d) {
 
 } // namespace
 
+// The body posed for the Breed Builder's previews is not in the world: it
+// stood in the world's corner once, and drawing it there crashed the game.
+TEST(PoseModel, IsNotDrawnInTheWorldNorClicked) {
+	SmallWorld here;
+	const size_t drawn = world.renders.size(), clicked = world.zorder.size();
+	{
+		PoseModel model;
+		ASSERT_TRUE(model.setParts(parts(true)));
+		model.fly(0);
+		EXPECT_EQ(world.renders.size(), drawn);
+		EXPECT_EQ(world.zorder.size(), clicked);
+		ASSERT_TRUE(model.setParts(parts(false))); // (a new one in its place)
+		EXPECT_EQ(world.renders.size(), drawn);
+	}
+	EXPECT_EQ(world.renders.size(), drawn);
+	EXPECT_EQ(world.zorder.size(), clicked);
+}
+
 TEST(FlightPictures, ShownInTheAirAndTheCreatureDoesNotJump) {
 	SmallWorld here;
 	PoseModel plain, open;

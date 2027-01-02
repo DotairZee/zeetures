@@ -21,11 +21,15 @@
 using namespace FlyPoses;
 
 // (family 0: nothing that looks for creatures could take it for one; it is
-// never given to the world, so nothing does)
+// never given to the world, so nothing does. Nor is it in the world's drawing
+// and clicking lists, which every part joins as it is made: it stood in the
+// world's upper left corner, and when the view came there while the Breed
+// Builder was open, drawing it crashed the game. A playtester, 2027-01-02)
 class PoseModel::Body : public SkeletalCreature {
   public:
 	Body()
 		: SkeletalCreature(0) {
+		((CompoundPart*)skeleton)->zapZOrder();
 		posedirection = 0;
 		width = height = adjustx = adjusty = 0;
 		oldfootx = oldfooty = lastgoodfootx = lastgoodfooty = 0;

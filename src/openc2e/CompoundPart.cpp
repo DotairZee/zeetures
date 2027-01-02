@@ -90,7 +90,8 @@ CompoundPart::CompoundPart(Agent* p, unsigned int _id, int _x, int _y, int _z)
 }
 
 CompoundPart::~CompoundPart() {
-	world.zorder.erase(zorder_iter);
+	if (added) // (not when it was taken out of the world's lists: PoseModel)
+		world.zorder.erase(zorder_iter);
 }
 
 unsigned int CompoundPart::getZOrder() const {
