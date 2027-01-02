@@ -109,7 +109,9 @@ bool watching() {
 	static const bool w = devenv("OPENC2E_WATCH_DANCING") != nullptr;
 	return w;
 }
-SkeletalCreature* bodyOf(Agent* a) { return dynamic_cast<SkeletalCreature*>(a); }
+SkeletalCreature* bodyOf(Agent* a) {
+	return dynamic_cast<SkeletalCreature*>(a);
+}
 oldCreature* creatureOf(Agent* a) {
 	auto* ca = dynamic_cast<CreatureAgent*>(a);
 	return ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
@@ -123,7 +125,9 @@ float middleX(Agent* a) {
 		return mx;
 	return a->x + a->getWidth() / 2.0f;
 }
-float feetY(Agent* a) { return a->y + a->getHeight(); }
+float feetY(Agent* a) {
+	return a->y + a->getHeight();
+}
 // from x0 to x1, the short way round a world whose ends join
 float across(Agent* by, float x0, float x1) {
 	float dx = x1 - x0;
@@ -183,7 +187,9 @@ const char* unable(Agent* a) {
 		return "held still";
 	return nullptr;
 }
-bool able(Agent* a) { return !unable(a); }
+bool able(Agent* a) {
+	return !unable(a);
+}
 // ... and it could begin where it is: its hands empty, with room about it
 bool ready(Agent* a) {
 	if (!able(a) || a->falling || a->carrying || TestCreatures::is(a) || dancerOf(a))

@@ -23,7 +23,7 @@ const char *const CROUCH = "223023020000", *const LEAP = "331101103332";
 const char *const SWAY = "321222122222", *const SWAY_BACK = "212121222222";
 const char *const WALK = "222220112222", *const WALK_BACK = "320112222222", *const WALK_KICK = "321223332222";
 const char *const PLANT = "212122121111", *const LIFT = "321223123301", *const LIFT_BACK = "323121220133";
-const char *const WORKS[4] = {"221221222311", "211221221123", "122122122222", "231222220032"};
+const char* const WORKS[4] = {"221221222311", "211221221123", "122122122222", "231222220032"};
 const char *const REACH = "331223123332", *const REACH_BACK = "333121223233";
 const char *const TOE_UP = "221221231111", *const TOE_DOWN = "221221221111";
 
